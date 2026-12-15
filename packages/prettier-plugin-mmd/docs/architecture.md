@@ -284,9 +284,10 @@ architecture-beta
 ### Label forms
 
 Keep the whole ArchitectureLabel range and its quote spelling, except that a
-label in quotes is printed without them where it is plain (see
-[Quotes](#quotes)). The pinned mermaid.js rejects an unquoted `[` inside a label
-(`[a[b]`), so the quotes of `['a[b']` and `["a[b"]` stay.
+label in quotes is printed without them where it is plain, and that a run of
+spaces and tabs in the title of a group or a service is printed as one space
+(see [Quotes](#quotes) for both). The pinned mermaid.js rejects an unquoted `[`
+inside a label (`[a[b]`), so the quotes of `['a[b']` and `["a[b"]` stay.
 
 [fixture: architecture/quotes/labels-that-need-quotes] [corpus fixture:
 architecture/lex-title-single-quoted-brackets]

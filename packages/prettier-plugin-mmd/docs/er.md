@@ -494,13 +494,13 @@ CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
 The text of a type is kept as written because trimming its inner padding changes
 the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-except that a run of spaces and tabs inside a tilde word is printed as one
-space. A name stays as written except that a run of spaces and tabs inside a
-backquoted word is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and the text of a comment stays as written. Rule 1 does not decide the inside of
-a tilde word or a backquoted word
-([A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
+except that a run of spaces and tabs inside a tilde word or a backquoted word of
+the type is printed as one space:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words of a text that is drawn the same with a run between them (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A name stays as written, also in backquotes, and the text of a comment stays as
+written.
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed] [fixture:
 attribute-spacing/backquoted-word-runs-collapsed]

@@ -313,9 +313,16 @@ that mermaid.js writes an `accDescr` into, is printed `<desc>a b</desc>`). A
 string of JavaScript, a scalar of YAML, and the text in an attribute of HTML
 such as `title` are no such texts: a program reads them with the run in them,
 and `x = "a   b";`, `a: b   c`, and `<p title="a   b">x</p>` are printed as
-written. Neither is a text that is drawn with its runs, as the text of a `pre`
-element of HTML is, which Prettier prints as written. Which texts of a diagram
-are drawn the same is said in
+written. The alternative text of an image and the title of a link of Markdown
+are such attributes, `alt` and `title` in the HTML that Markdown is turned into,
+and `![a   b](u)` and `[t](u "c   d")` are printed as written. Neither is a text
+that is drawn with its runs: the text of a `pre` element of HTML, and a code
+span of Markdown, which shows code as it is written. The
+[CommonMark specification](https://spec.commonmark.org/0.31.2/#code-spans) does
+not collapse the spaces inside a code span, and recommends the CSS
+`white-space: pre-wrap` for it, so that a browser draws them. Prettier prints
+`<pre>a   b</pre>` and ``x `a   b` y`` as written. Which texts of a diagram are
+drawn the same is said in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 The end of a line, the end of the text, and blank lines are the same in
@@ -535,9 +542,12 @@ the space and the `?` or `=` as text.
 ### A text that the tree holds whole
 
 This rule decides the whitespace beside the marks that the syntax tree of the
-parser holds as tokens. A text that the tree holds whole is printed as written
-inside: the text of a label and of a string, and the body of a data block
-(`@{ … }`) that mermaid.js reads as YAML, so that `A@{ shape : circle }` in a
+parser holds as tokens, and the whitespace between two words of a text that is
+drawn the same with a run of spaces and tabs between them as with one space,
+also where the tree holds the text whole: `title Sales   report` is printed
+`title Sales report`. It decides nothing else inside a text that the tree holds
+whole, which is the text of a label and of a string, and the body of a data
+block (`@{ … }`) that mermaid.js reads as YAML: `A@{ shape : circle }` in a
 flowchart keeps the space before its colon. What the formatter changes in such a
 text is defined in the document of its diagram type.
 

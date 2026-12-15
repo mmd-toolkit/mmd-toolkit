@@ -6123,17 +6123,16 @@ are the `title` and the `accDescr` of every diagram type, except the `title`,
 the `accDescr:`, and the `accDescr { }` block of an eventmodeling diagram (see
 [Title](./eventmodeling.md#title)), and the texts that these diagram types draw
 as SVG text: the labels of an architecture diagram, a block diagram, a quadrant
-chart, and a radar chart, the class names of a block diagram, the titles of the
-subgraphs of a flowchart and the flows of an agentflow diagram, the members and
-annotations of a class diagram, the types of the attributes of an ER diagram,
-the fields and class lists of a requirement diagram, the texts of a sequence
-diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
-labels, technologies, types, and descriptions among the arguments of a C4
-diagram, the items of a Cynefin diagram, the literals of an ishikawa diagram,
-the labels of a packet and a Venn diagram, the links of a Wardley map, the names
-of a treemap, and the strings and special sequences of a railroad diagram. A
-string of spaces and tabs only is a string like any other: `["   "]` is printed
-`[" "]`.
+chart, and a radar chart, the titles of the subgraphs of a flowchart and the
+flows of an agentflow diagram, the members and annotations of a class diagram,
+the types of the attributes of an ER diagram, the fields of a requirement
+diagram, the texts of a sequence diagram (the messages, notes, blocks, boxes,
+and descriptions after `as`), the labels, technologies, types, and descriptions
+among the arguments of a C4 diagram, the items of a Cynefin diagram, the
+literals of an ishikawa diagram, the labels of a packet and a Venn diagram, the
+links of a Wardley map, the names of a treemap, and the strings and special
+sequences of a railroad diagram. A string of spaces and tabs only is printed as
+one space: `["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -10994,8 +10993,10 @@ before a nonempty return type.
 spaces and tabs: no whitespace before the `(` and inside the parentheses, as
 Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
 and the return type, which are values that follow one another, as Prettier
-prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. Methods with trivia,
-ignored text, line separators or semicolon protection keep their source.
+prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run of spaces and
+tabs inside an attribute or a field of a method is printed as one space (see
+[Member lines](./class.md#member-lines)). Methods with trivia, ignored text,
+line separators or semicolon protection keep their source.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
@@ -13440,8 +13441,11 @@ venn/blank-lines/whitespace-before-empty-braces] [fixture:
 venn/blank-lines/blank-before-empty-braces-explicit]
 
 Names, labels, complete bare/quoted styles, titles, repetitions and swallowed
-fragments remain authored text, and so do the sizes that are not plain decimals;
-a plain decimal size is printed in the shortest form (see
+fragments remain authored text, apart from a run of spaces and tabs inside a
+label or the title, which is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and so do the sizes that are not plain decimals; a plain decimal size is printed
+in the shortest form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same)). Empty
 quoted names and styles are real values; bare whitespace, quoted whitespace and
 empty quoted labels keep their different readings. Every version that counts
@@ -13462,14 +13466,15 @@ venn/comments/ignored-fragment] [fixture:
 venn/line-rule-and-kept-lines/line-rule-suffix-spacing] [test: venn:
 ls-kept-comment-whitespace-line] [test: venn: ps-kept-directive]
 
-Only accepted whitespace roles and the spellings of the section above normalize:
-ordinary ASCII gaps, configured implicit indentation and the title's consumed
-first separator. CR/CRLF use shared EOL handling; Unicode value characters
-remain, and invalid ordinary gaps remain rejected. A U+00A0 inside a bare Venn
-label stays as written. The shared failure, Markdown, frontmatter and final
-newline paths apply. Specified token-boundary divergences still fail, while
-C4-detection and opaque-YAML divergences use the specified reading; raw
-rejection provides no raw Db.
+Only accepted whitespace roles, the runs of spaces and tabs named above, and the
+spellings of the section above normalize; the roles are ordinary ASCII gaps,
+configured implicit indentation and the title's consumed first separator.
+CR/CRLF use shared EOL handling; Unicode value characters remain, and invalid
+ordinary gaps remain rejected. A U+00A0 inside a bare Venn label stays as
+written. The shared failure, Markdown, frontmatter and final newline paths
+apply. Specified token-boundary divergences still fail, while C4-detection and
+opaque-YAML divergences use the specified reading; raw rejection provides no raw
+Db.
 
 [corpus fixture: venn/db-grid-nbsp-label-bare]
 
@@ -14132,9 +14137,11 @@ source ranges, including bare/quoted kind, quote spelling, empty quoted text,
 escapes, HTML and entities, except for the spaces, tabs, and no-break spaces
 next to the brackets of a title or an arrow label, which are dropped (see
 [Label content](./architecture.md#label-content)). Interior whitespace stays as
-written; converting an escape in a bracketed label is rejected. Text icons
-retain their complete StringLiteral source, and named icons retain their names:
-trimming, decoding or replacing these values can change what mermaid.js reads.
+written, except that a run of spaces and tabs in the title of a group or a
+service is printed as one space (see [Quotes](./architecture.md#quotes));
+converting an escape in a bracketed label is rejected. Text icons retain their
+complete StringLiteral source, and named icons retain their names: trimming,
+decoding or replacing these values can change what mermaid.js reads.
 `singleQuote` does not rewrite icons or labels. Keep the actual arrow marker
 characters, including reversed `>--<`, rather than reconstructing them from
 presence flags.
@@ -14394,8 +14401,11 @@ class that set the same property changes the drawing. Swapping two `title`
 assignments changes the drawing. Swapping two `accTitle` lines, two `accDescr`
 lines, or two `accDescr` blocks changes the accessible text. Common values and
 description blocks use shared exterior spacing while retaining internal text and
-trivia. Every semicolon stays, and the protected segments of a statement over
-several lines retain their columns without extra indentation inside them.
+trivia, except that a run of spaces and tabs inside the text of a `title` or an
+`accDescr` is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+Every semicolon stays, and the protected segments of a statement over several
+lines retain their columns without extra indentation inside them.
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
@@ -14768,8 +14778,10 @@ railroad/long-lines/ir-semicolon-kept] [fixture: railroad/long-lines/ebnf-width]
 railroad/long-lines/peg-width]
 
 Strings keep their complete source spans, including empty and whitespace-only
-values, escape spelling, HTML, entities and continuation columns; an IR, EBNF,
-or PEG string between `'` is printed between `"` as under
+values, escape spelling, HTML, entities and continuation columns, except that a
+run of spaces and tabs inside a string is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
+an IR, EBNF, or PEG string between `'` is printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same), and
 `singleQuote` is not read. ABNF backslash is ordinary content; the other three
 dialects have backslash escapes. ABNF repeat bounds retain leading zeroes,

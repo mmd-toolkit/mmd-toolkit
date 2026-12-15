@@ -401,19 +401,20 @@ A bracket label touches its name or text id, as
 tabs: a bracket that opens the label of a name touches the name, as Prettier
 prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
 the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
-trims, and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]`
-is printed `set A["L"]`. A label that holds a directive stays as written. The
-padding is dropped on a line with a kept `;` too, apart from the stretch read by
-the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
-dropping it outside that stretch moves no `;`, so the line rule selects the same
-one. `set A[ a; ]` is printed `set A[a;]` and `set B[ a;b ]` is printed
-`set B[a;b]`. One space stays where the padding lies between a `:` and a `#` of
-a line that the line rule may read, since whether it is there decides which `;`
-is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
-`set "a:b"[ #x; ]` has no `style` before the `:` and is printed
-`set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
-read by the rule, so it makes no stretch:
-`set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
+trims, and the runs of spaces and tabs inside the label, which are printed as
+one space as the paragraphs below say, and a label is printed in quotes as
+[Quotes](#quotes) says: `set A[ L ]` is printed `set A["L"]`. A label that holds
+a directive stays as written. The padding is dropped on a line with a kept `;`
+too, apart from the stretch read by the line rule (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): dropping it outside that
+stretch moves no `;`, so the line rule selects the same one. `set A[ a; ]` is
+printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`. One space stays
+where the padding lies between a `:` and a `#` of a line that the line rule may
+read, since whether it is there decides which `;` is ignored:
+`set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while `set "a:b"[ #x; ]`
+has no `style` before the `:` and is printed `set "a:b"[#x;]`. A `style`, a `:`,
+a `#`, or a `;` inside a directive is not read by the rule, so it makes no
+stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
 `set "style:"[#x]%%{init:{"a":";"}}%%`.
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
@@ -433,11 +434,14 @@ U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped]
 
-A run of spaces and tabs inside a label is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-also inside quotes. A quoted label of whitespace only stays quoted, with its
-whitespace printed as one space. Embedded trivia stays inside the label, and gap
-items retain attachment instead of applying tight spacing.
+A run of spaces and tabs inside a label is printed as one space, also inside
+quotes. Between two words of the label,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A quoted label of whitespace only stays quoted, with its whitespace printed as
+one space. Embedded trivia stays inside the label, and gap items retain
+attachment instead of applying tight spacing.
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
