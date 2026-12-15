@@ -409,6 +409,11 @@ Contents:
   block over several lines that holds a `;`, which stays as written); the
   citation names a section that holds the sentence, or the fixture that records
   the behavior.
+- "A `;` that ends the value and that the line rule ignores is a part of that
+  title too" for the `accTitle:` line of a pie chart and a gitGraph, where the
+  oldest version that counts reads a `%%` after the `;` as a part of the title.
+  mermaid.js removes that `;` from the text; what stays in the title is the
+  whitespace on both sides of it, as one run, and the sentence says that.
 
 ## 3. How a sentence is backed
 
@@ -675,6 +680,15 @@ Contents:
   where the whitespace before the `;` printed differently in eight of them
   (`style:#x ;` against `style:#x;`) and no input had whitespace before it. The
   input of a case that is about a gap has the gap, on each side of the mark.
+- A sentence about the whitespace beside a `;` that the line rule ignores, at
+  the end of an `accTitle:` line of a pie chart and a gitGraph or of a one-line
+  block, backed by the first form of each clause only: the `%%{` that no word
+  character follows with `%%{}%%` alone (not `%%{ }%%`, `%%{-}%%`, nor an empty
+  directive before or after another directive), a `%%` with a line feed after it
+  and one at the end of the text, a directive that is not closed, two
+  directives, a tab in the gitGraph and with directives only, and, in a block, a
+  tab and a directive in the text. Each form that the words of the sentence name
+  has a fixture and a drawing in each version that counts.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a

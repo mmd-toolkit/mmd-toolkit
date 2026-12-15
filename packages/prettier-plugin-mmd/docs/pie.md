@@ -341,9 +341,10 @@ printed `"A": 1`), as does the whitespace before a `%%` that follows an
 `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
-(`accTitle: Value   %%{}%%`), and the whitespace before a `;` that the line rule
-ignores at the end of the value where such a `%%` follows, which is a part of
-the title as well (`accTitle: a style:#x  ;  %% note`; see
+(`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
+line rule ignores at the end of the value where such a `%%` follows, which that
+version reads as one run of the title once mermaid.js removes the `;`
+(`accTitle: a style:#x  ;  %% note`; see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and so does a
 whitespace character that is no space or tab, one of those named in
 [Title](#title), before a `%%` or such a `%%{` that follows an `accDescr` value,
@@ -407,6 +408,24 @@ pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-fina
 pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [test: a whitespace character that is no space or tab before an empty directive
 after the accTitle line of a pie chart] [test: a whitespace character that is no
 space or tab before an empty directive after the accDescr line of a pie chart]

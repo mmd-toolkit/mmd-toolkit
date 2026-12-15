@@ -8758,6 +8758,10 @@ usecase/direction-and-accessibility/block-blanks-before-ignored-semicolon-droppe
 [fixture: radar/semicolons/block-blanks-before-ignored-semicolon-dropped]
 [fixture: treemap/semicolons/block-blanks-before-ignored-semicolon-dropped]
 [fixture: treeview/semicolons/block-blanks-before-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-tab-before-ignored-semicolon-dropped]
+[fixture: treeview/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture:
+pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
 [fixture: wardley/semicolons/block-ignored-semicolon-line-kept] [fixture:
 railroad/semicolons/block-ignored-semicolon-line-kept]
 
@@ -10508,6 +10512,24 @@ pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-droppe
 [fixture:
 pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
 [fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
@@ -10519,6 +10541,24 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directiv
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture:
 pie/directives-and-semicolons/title-ignored-semicolon-then-tab-and-directive]
 [test: ignored semicolon trailing blanks: pie/nbsp] [test: ignored semicolon
@@ -10925,9 +10965,10 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   also when a directive stands before the `%%`, a directive that is not closed
   included, whose own whitespace is removed with it
   (`accTitle: Value   %%{x: w  %% note`). A `;` that ends the value and that the
-  line rule ignores is a part of that title too, so the whitespace before it
-  stays as well (`accTitle: a style:#x  ;  %% note`), where the other lines
-  print no whitespace before such a `;` (see
+  line rule ignores is removed from the text by mermaid.js, so the whitespace on
+  both sides of it is one run of that title, and both sides stay as written
+  (`accTitle: a style:#x  ;  %% note`), where the other lines print no
+  whitespace before such a `;` (see
   [Lines that hold a `;`](#lines-that-hold-a-)). A comment after the `}` of a
   block keeps the block: the form with the colon, `accDescr: a %% c`, has the
   description `a %% c`, where the block has `a` (see
@@ -10971,6 +11012,24 @@ pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-droppe
 [fixture:
 pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
 [fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
@@ -10982,6 +11041,24 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directiv
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: pie/accessibility-lines/a11y-next-join-kept] [fixture:
 pie/accessibility-lines/a11y-next-section] [fixture:
 pie/accessibility-lines/accessibility-next-trivia] [fixture:

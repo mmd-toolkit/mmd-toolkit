@@ -8815,6 +8815,9 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: radar/semicolons/block-blanks-before-ignored-semicolon-dropped]
 [fixture: treemap/semicolons/block-blanks-before-ignored-semicolon-dropped]
 [fixture: treeview/semicolons/block-blanks-before-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-tab-before-ignored-semicolon-dropped]
+[fixture: treeview/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
 [fixture: wardley/semicolons/block-ignored-semicolon-line-kept]
 [fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
 
@@ -10636,12 +10639,30 @@ pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあ�
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-tab-and-directive]
 [test: ignored semicolon trailing blanks: pie/nbsp]
 [test: ignored semicolon trailing blanks: pie/ideographic-space]
@@ -11039,8 +11060,11 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   `%%` の前にディレクティブがあっても同じです。
   閉じていないディレクティブでも、その空白は、ディレクティブと一緒に取られます。
   例は `accTitle: Value   %%{x: w  %% note` です。
-  値が、行の規則が無視する `;` で終わるときは、その `;` もタイトルの一部です。
-  そのため、`;` の前の空白も残します（`accTitle: a style:#x  ;  %% note`）。
+  値が、行の規則が無視する `;` で終わるときは、
+  mermaid.js がその `;` をテキストから取り除くので、`;` の両側の空白は、
+  タイトルの 1 つの連なりになります。
+  そのため、
+  両側の空白を書かれたまま残します（`accTitle: a style:#x  ;  %% note`）。
   ほかの行は、
   そうした `;` の前の空白を印字しません（詳しくは
   [`;` を含む行](#-を含む行)を参照）。
@@ -11087,12 +11111,30 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: pie/accessibility-lines/a11y-next-join-kept]
 [fixture: pie/accessibility-lines/a11y-next-section]
 [fixture: pie/accessibility-lines/accessibility-next-trivia]
