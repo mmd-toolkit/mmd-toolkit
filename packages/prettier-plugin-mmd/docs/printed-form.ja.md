@@ -738,7 +738,7 @@ U+3000 など）についての理由である。
 エディターは、このような文字を、空白、幅の広い隙間、改行、印のどれかで見せるか、
 何も見せない。
 どれになるかは、文字とエディターによって違う。
-そのため、読み手がそこに見るものは、mermaid.js の読みと合わない。
+そのため、読み手がそこに見るものは、mermaid.js の読みと合わないことがある。
 mermaid.js は、空白があるときと同じに読むからである。
 そこで、記号の横、2 つの単位の間、行の始まりと終わり、その文字だけの行では、
 その文字の場所に空白を書いた同じテキストと同じに印字するほうが読みやすい。
@@ -746,8 +746,9 @@ Venn 図の `title`、改行しない空白、空白、`T` は `title T` と印�
 flowchart のサブグラフの `end` の後の U+2028 は落とす。
 整形器がその文字を残す所と、改行に替えて印字する所では、この理由は形を与えない。
 
-[test: venn: nbsp-title-separator] [test: U+2028 after the `end` of a subgraph]
-[test: U+00A0 in the indentation] [test: kanban: lex-nbsp-whitespace-first]
+[test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
+[test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
+[test: kanban: lex-nbsp-whitespace-first]
 
 ### 規則 4 で決めた形
 

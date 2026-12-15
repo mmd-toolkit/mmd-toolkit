@@ -666,17 +666,18 @@ One such reason holds for every diagram type, for a whitespace character that is
 no space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
 like). An editor shows such a character as a space, as a wider gap, as a line
 break, as a mark, or as nothing, and which of these depends on the character and
-on the editor. What a reader sees there is then not what mermaid.js reads, which
-is the same as with a space. So, beside a mark, between two units, at the start
-or the end of a line, and on a line of its own, the text reads better printed as
-the same text is with a space in place of the character: `title`, a no-break
-space, a space, and `T` in a Venn diagram are printed `title T`, and a U+2028
-after the `end` of a subgraph of a flowchart is left out. Where the formatter
-keeps the character, or prints a line break in its place, this reason does not
-give the form.
+on the editor. What a reader sees there may then differ from what mermaid.js
+reads, which is the same as with a space. So, beside a mark, between two units,
+at the start or the end of a line, and on a line of its own, the text reads
+better printed as the same text is with a space in place of the character:
+`title`, a no-break space, a space, and `T` in a Venn diagram are printed
+`title T`, and a U+2028 after the `end` of a subgraph of a flowchart is left
+out. Where the formatter keeps the character, or prints a line break in its
+place, this reason does not give the form.
 
-[test: venn: nbsp-title-separator] [test: U+2028 after the `end` of a subgraph]
-[test: U+00A0 in the indentation] [test: kanban: lex-nbsp-whitespace-first]
+[test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
+[test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
+[test: kanban: lex-nbsp-whitespace-first]
 
 ### Forms decided under rule 4
 
