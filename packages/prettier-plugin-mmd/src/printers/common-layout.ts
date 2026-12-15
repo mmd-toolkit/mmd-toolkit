@@ -62,6 +62,7 @@ import {
 import {
   blanksBeforeIgnoredSemicolonEdits,
   collapsedRunsAtom,
+  findTextEnd,
 } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -358,16 +359,18 @@ export function layoutCommonLine(
   // The runs inside the text are drawn as one space (docs/compatibility.md,
   // Runs of whitespace in a text that are drawn the same), except in an
   // `accTitle`, which the browser shows as a tooltip, and whose text still ends
-  // before the blanks that stand before an ignored `;` (see `findTextEnd`). The
-  // edits of the end of the line come first, so that the atom keeps them (see
-  // `replaceInAtoms`).
+  // before the blanks that stand before an ignored `;` (see `findTextEnd`),
+  // unless a `%%` follows the `;`: the oldest version that counts reads that
+  // `%%` as a part of the title, with the blanks before the `;` that the line
+  // rule leaves in it (docs/pie.md, Accessibility lines). The edits of the end
+  // of the line come first, so that the atom keeps them (see `replaceInAtoms`).
   const valueIndex = atoms.findIndex(
     (atom) => atom.start === valueStart && atom.end === valueEnd,
   )
   if (printedValue !== null && valueIndex !== -1) {
     if (!isAccTitle(statement))
       atoms[valueIndex] = collapsedRunsAtom(source, atoms[valueIndex])
-    else
+    else if (!accTitleReachesComment)
       replaceInAtoms(
         source,
         atoms,
@@ -426,7 +429,8 @@ export function layoutCommonDescription(
   const closing = findTokensBetween(source, start, after).findLast(
     (token) => isStructural(source, token) && token.value === "}",
   )
-  const blockEnd = expectToken(closing, "the description closer").range[1]
+  const closer = expectToken(closing, "the description closer")
+  const blockEnd = closer.range[1]
   const block = {
     ...statement,
     range: [start, blockEnd] as [number, number],
@@ -447,16 +451,24 @@ export function layoutCommonDescription(
     trimValueEdges: true,
     opening: brace.range[0],
   })
+  // An ignored `;` that ends the text stands against it, as it does in the
+  // other diagram types (docs/compatibility.md, Lines that hold a `;`).
+  const { semicolon, blanks } =
+    statement.value === null
+      ? { semicolon: null, blanks: null }
+      : findTextEnd(source, statement.value.range[0], closer.range[0])
+  if (semicolon !== null && blanks !== null)
+    layout = {
+      ...layout,
+      rules: new Map([...layout.rules, [semicolon, "none"]]),
+    }
   const gapHasTrivia =
     findTriviaBetween(source, opener.range[1], brace.range[0]).length > 0
   // Plain whitespace before the opener is consumed by the block terminal;
   // real trivia keeps its authored break (docs/pie.md, Description blocks).
   layout = {
     ...layout,
-    outdented: new Set([
-      brace.range[0],
-      expectToken(closing, "the description closer").range[0],
-    ]),
+    outdented: new Set([brace.range[0], closer.range[0]]),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
       ...(gapHasTrivia ? [] : [brace.range[0]]),

@@ -662,6 +662,19 @@ Contents:
   type states the gap before the earlier directive as written. A rule stated for
   every diagram type is run with two directives, and the document of a type that
   states another form for the same gap names it.
+- A sentence that gives the whitespace before a `;` that the line rule ignores
+  for the text of every diagram type that trims it ("The spaces and tabs before
+  the `;` are not printed"), tried on a title and on the `accDescr:` line and
+  not on the `accTitle:` line of a pie chart and a gitGraph with a comment after
+  the `;`: the oldest version that counts reads that `%%` as a part of the
+  title, with the whitespace before the `;`, and shows another title as a
+  tooltip. A rule stated for the text of every line is run for each kind of line
+  of the type, with a comment after the `;`, in the oldest version that counts.
+- A case table of a printed form that holds a `;` with the input written as the
+  formatter prints it: `accDescr { a   b style:#x; }` for eleven diagram types,
+  where the whitespace before the `;` printed differently in eight of them
+  (`style:#x ;` against `style:#x;`) and no input had whitespace before it. The
+  input of a case that is about a gap has the gap, on each side of the mark.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a
