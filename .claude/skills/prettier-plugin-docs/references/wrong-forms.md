@@ -689,6 +689,21 @@ Contents:
   directives, a tab in the gitGraph and with directives only, and, in a block, a
   tab and a directive in the text. Each form that the words of the sentence name
   has a fixture and a drawing in each version that counts.
+- A sentence that says a one-line block whose text ends with a `;` that the line
+  rule ignores is printed as the same text written with the colon is, for the
+  eleven diagram types that it lists, tried with nothing after the `;` and with
+  a comment: nine of the eleven (every type but a use case and a treeView) kept
+  `accDescr { a   b style:#x  ;  %%{x}%% }` as written, since the tree of those
+  types ends the text before the `;` and has no node for what follows it. The
+  sentence is run in every type that it lists with each thing that can stand
+  between the `;` and the `}`: nothing, spaces, a directive, two directives, a
+  directive that touches the `;`, and a `;` that touches the `}`.
+- A case table of that block run with spaces between the `;` and the `}` and not
+  with a `;` that touches the `}`: a use case kept the space before the `;`
+  (`accDescr {a style:#x ;}`), and a C4 moved it behind the `;` and put a space
+  before the `}` that the source did not have (`accDescr {a style:#x; }`), where
+  the other nine types print `accDescr {a style:#x;}`. A case about a gap is run
+  with the gap empty as well as full, on each side of the mark.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a

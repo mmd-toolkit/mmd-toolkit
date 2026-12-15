@@ -720,7 +720,9 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、

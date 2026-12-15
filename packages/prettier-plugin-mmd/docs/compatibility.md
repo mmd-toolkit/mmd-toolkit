@@ -8640,14 +8640,23 @@ pie, gitGraph, C4, use case, architecture, cynefin, info, packet, radar,
 treemap, and treeView diagram. A Wardley and a railroad diagram keep a line that
 holds both `style` and a `;` as written (see
 [Semicolons](./wardley.md#semicolons) and
-[Semicolons](./railroad.md#semicolons)). A directive stays where it is, and the
-block is printed as the same text written with the colon is. The whitespace
-beside a directive inside the text is part of the description, so a directive
-that touches the text on both sides stays so: in a pie chart,
-`accDescr {a%%{init: {}}%%b}` has the accessible description `ab` in every
-version that counts, and the same block with a space on each side of the
-directive has `a b` in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and `a` and `b` with
-two spaces between them in 10.9.8 (see
+[Semicolons](./railroad.md#semicolons)). What stands after that `;` is printed
+as it is after the text of a line: a directive is one space after the `;` where
+the source has whitespace between them, and touches it where it has none, and
+each directive after the first is placed the same way after the one before it.
+The `}` is one space after the last of them, or after the `;` where no directive
+follows, where the source has spaces or tabs there, and touches it where it has
+none: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
+`accDescr { a b style:#x; %%{x}%% %%{y}%% }`, `accDescr { a style:#x ;%%{x}%% }`
+is printed `accDescr { a style:#x;%%{x}%% }`, and `accDescr {a style:#x  ;}` is
+printed `accDescr {a style:#x;}`, in each of those eleven diagram types. A
+directive stays where it is, and the block is printed as the same text written
+with the colon is. The whitespace beside a directive inside the text is part of
+the description, so a directive that touches the text on both sides stays so: in
+a pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible description `ab`
+in every version that counts, and the same block with a space on each side of
+the directive has `a b` in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and `a` and `b`
+with two spaces between them in 10.9.8 (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
@@ -8762,6 +8771,87 @@ usecase/direction-and-accessibility/block-blanks-before-ignored-semicolon-droppe
 [fixture: treeview/semicolons/block-tab-before-ignored-semicolon-dropped]
 [fixture:
 pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture: info/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+packet/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+radar/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+treemap/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+treeview/semicolons/block-ignored-semicolon-then-directive-runs-collapsed]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+info/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+packet/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+radar/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+treemap/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+treeview/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-touching-directive-kept]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-kept]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-touching-directive-kept]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-touching-directive-kept]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-kept]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: info/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture: info/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+packet/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+radar/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+treemap/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
+[fixture:
+treeview/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: wardley/semicolons/block-ignored-semicolon-line-kept] [fixture:
 railroad/semicolons/block-ignored-semicolon-line-kept]
 
@@ -10528,6 +10618,8 @@ pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-d
 [fixture:
 pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
 [fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
+[fixture:
 pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
@@ -10558,7 +10650,11 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
 [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture:
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 pie/directives-and-semicolons/title-ignored-semicolon-then-tab-and-directive]
 [test: ignored semicolon trailing blanks: pie/nbsp] [test: ignored semicolon
@@ -11028,6 +11124,8 @@ pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-d
 [fixture:
 pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
 [fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
+[fixture:
 pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
@@ -11058,7 +11156,11 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
 [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture:
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [fixture: pie/accessibility-lines/a11y-next-join-kept] [fixture:
 pie/accessibility-lines/a11y-next-section] [fixture:
 pie/accessibility-lines/accessibility-next-trivia] [fixture:

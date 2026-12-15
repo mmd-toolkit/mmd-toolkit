@@ -20,12 +20,12 @@ import {
   expectToken,
   findLayoutEnd,
   keptAsWritten,
-  layoutDescriptionBlock,
   walk,
   protectSemicolonPrefixes,
   replaceInAtoms,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
+import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
@@ -435,7 +435,7 @@ function layoutUsecaseAccessibility(
 ): AtomLayout {
   const start = statement.range[0]
   if (statement.type === "UsecaseAccDescrBlockStatement") {
-    const layout = layoutDescriptionBlock(
+    const layout = layoutDescriptionBlockEndingInSemicolon(
       source,
       statement,
       end,

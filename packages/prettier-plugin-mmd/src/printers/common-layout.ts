@@ -47,9 +47,15 @@ import type {
 } from "@mmd-toolkit/ast"
 import { diagramTypesWithJisonAccessibilityLines } from "./acc-value-join.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import type {
+  DescriptionBlockOptions,
+  DescriptionBlockStatement,
+} from "./layout.ts"
 import {
   collectAtoms,
   expectToken,
+  findAccDescrBlockClosing,
+  findDescriptionOpening,
   layoutDescriptionBlock,
   replaceInAtoms,
 } from "./layout.ts"
@@ -63,11 +69,13 @@ import {
   blanksBeforeIgnoredSemicolonEdits,
   collapsedRunsAtom,
   findTextEnd,
+  ignoredSemicolonEdits,
 } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
+  findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
@@ -415,6 +423,74 @@ export function layoutCommonLine(
 }
 
 /**
+ * The layout of a block whose text may end with a `;` that the line rule
+ * ignores, with directives after it (docs/compatibility.md, A description block
+ * on one line). The text of such a block runs to the `}`, as the text of a line
+ * runs to its end, and it is printed as the text of a line is: the runs inside
+ * it are one space, except where a directive stands in it, the `;` stands
+ * against the text, and a run before a directive that follows the `;` is one
+ * space. A diagram type whose tree stops the range of the text before the `;`
+ * has no node for what follows it, so the range is extended here.
+ */
+export function layoutDescriptionBlockEndingInSemicolon(
+  source: Source,
+  statement: DescriptionBlockStatement,
+  end: number,
+  valueTypes: ReadonlySet<Node["type"]>,
+  options: DescriptionBlockOptions = {},
+): AtomLayout {
+  const value = statement.value
+  const closer = findAccDescrBlockClosing(source, {
+    range: statement.range,
+    value,
+    closed: statement.closed ?? true,
+  })
+  if (value === null || closer === null)
+    return layoutDescriptionBlock(source, statement, end, valueTypes, options)
+  // The spaces and tabs before the `}` end no part of the text, as
+  // `findTextEnd` reads them; a line break or another whitespace character
+  // before the `}` stops the text, and no `;` then ends it.
+  let textEnd = closer
+  while (textEnd > value.range[0] && isSpaceOrTab(source.text[textEnd - 1]))
+    textEnd--
+  const { semicolon } = findTextEnd(source, value.range[0], textEnd)
+  if (semicolon === null)
+    return layoutDescriptionBlock(source, statement, end, valueTypes, options)
+  const layout = layoutDescriptionBlock(source, statement, end, valueTypes, {
+    ...options,
+    textEnd,
+  })
+  const atoms = [...layout.atoms]
+  const index = atoms.findIndex(
+    (atom) =>
+      atom.doc === undefined &&
+      atom.start <= semicolon &&
+      semicolon < atom.end &&
+      atom.end <= closer,
+  )
+  if (index === -1) return layout
+  const keyword = expectToken(
+    findTokenStartingAt(source, statement.range[0]),
+    "the description keyword",
+  )
+  const brace = expectToken(
+    findDescriptionOpening(source, keyword, options.opening),
+    "the description opener",
+  )
+  // A text that holds a directive keeps its runs, also where the directive
+  // stands before its first word (docs/compatibility.md, Runs of whitespace in
+  // a text that are drawn the same).
+  if (findTriviaBetween(source, brace.range[1], atoms[index].start).length > 0)
+    replaceInAtoms(
+      source,
+      atoms,
+      ignoredSemicolonEdits(source, atoms[index].start, atoms[index].end),
+    )
+  else atoms[index] = collapsedRunsAtom(source, atoms[index])
+  return { ...layout, atoms }
+}
+
+/**
  * Shared block edges and aligned closer, followed by retained hidden suffixes
  * (docs/pie.md, Description blocks; docs/gitgraph.md, Title and common values).
  */
@@ -444,24 +520,19 @@ export function layoutCommonDescription(
     ),
     "the description opener",
   )
-  let layout = layoutDescriptionBlock(source, block, blockEnd, valueTypes, {
-    ...options,
-    keepsTrailingTrivia: true,
-    formatsEmptyTrivia: true,
-    trimValueEdges: true,
-    opening: brace.range[0],
-  })
-  // An ignored `;` that ends the text stands against it, as it does in the
-  // other diagram types (docs/compatibility.md, Lines that hold a `;`).
-  const { semicolon, blanks } =
-    statement.value === null
-      ? { semicolon: null, blanks: null }
-      : findTextEnd(source, statement.value.range[0], closer.range[0])
-  if (semicolon !== null && blanks !== null)
-    layout = {
-      ...layout,
-      rules: new Map([...layout.rules, [semicolon, "none"]]),
-    }
+  let layout = layoutDescriptionBlockEndingInSemicolon(
+    source,
+    block,
+    blockEnd,
+    valueTypes,
+    {
+      ...options,
+      keepsTrailingTrivia: true,
+      formatsEmptyTrivia: true,
+      trimValueEdges: true,
+      opening: brace.range[0],
+    },
+  )
   const gapHasTrivia =
     findTriviaBetween(source, opener.range[1], brace.range[0]).length > 0
   // Plain whitespace before the opener is consumed by the block terminal;

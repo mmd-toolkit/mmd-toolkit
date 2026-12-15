@@ -684,7 +684,11 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives
 [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
 [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture:
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the

@@ -20,11 +20,11 @@ import {
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
-  layoutDescriptionBlock,
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
   spaceDescriptionOpening,
 } from "./layout.ts"
+import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -436,9 +436,13 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     // diagrams. The shared layout aligns body lines and the closer while
     // preserving interior edge contacts (diagrams/c4.md, Title
     // and accessibility statements; docs/c4.md, Description blocks).
-    return layoutDescriptionBlock(source, statement, end, c4ValueNodeTypes, {
-      keepsTrailingTrivia: true,
-    })
+    return layoutDescriptionBlockEndingInSemicolon(
+      source,
+      statement,
+      end,
+      c4ValueNodeTypes,
+      { keepsTrailingTrivia: true },
+    )
   }
   if (
     source.text.slice(start, end).includes("\n") &&

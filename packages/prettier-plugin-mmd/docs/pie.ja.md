@@ -435,6 +435,7 @@ U+2029 があるときを除きます。
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
 [fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
 [fixture: pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [test: a whitespace character that is no space or tab before an empty directive after the accTitle line of a pie chart]
 [test: a whitespace character that is no space or tab before an empty directive after the accDescr line of a pie chart]
