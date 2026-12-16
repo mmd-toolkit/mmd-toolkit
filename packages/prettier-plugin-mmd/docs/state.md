@@ -710,7 +710,7 @@ after the last style is no part of the statement, which is formatted as usual
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/comma-kept] [fixture:
-whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept]

@@ -1086,13 +1086,13 @@ whitespace-between-tokens/string-unclosed-kept] [fixture:
 whitespace-between-tokens/string-end-spaced] [fixture:
 whitespace-between-tokens/comma-outside-string-spaced] [fixture:
 whitespace-between-tokens/string-run-after-spaced] [fixture:
-whitespace-between-tokens/string-comma-semicolon-and-comment-kept] [fixture:
-whitespace-between-tokens/swimlane-string-end-kept] [fixture:
+whitespace-between-tokens/string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/swimlane-string-end-kept] [fixture:
 whitespace-between-tokens/swimlane-string-unclosed-kept] [fixture:
 whitespace-between-tokens/swimlane-string-end-spaced] [fixture:
 whitespace-between-tokens/swimlane-comma-outside-string-spaced] [fixture:
 whitespace-between-tokens/swimlane-string-run-after-spaced] [fixture:
-whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-kept]
+whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
 comment holds: CSS reads `\:` as a character of a name, and the text of a
@@ -4376,7 +4376,7 @@ quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
 quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
 quotes/subgraph-names-with-runs-without-quotes] [fixture:
-quotes/subgraph-names-before-a-comment] [fixture:
+quotes/subgraph-names-before-a-comment-mark] [fixture:
 quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
 

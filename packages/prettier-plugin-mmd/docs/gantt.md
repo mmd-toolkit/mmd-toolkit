@@ -556,7 +556,7 @@ it writes before the lines (see
 task-data/colon-column-name-with-semicolon] [fixture:
 task-data/colon-column-style-rule-line] [fixture:
 task-data/colon-column-directive-inside-name] [fixture:
-task-data/colon-column-comment-after-data] [fixture:
+task-data/colon-column-comment-mark-after-data] [fixture:
 task-data/colon-column-statement-after-task-moves] [fixture:
 task-data/colon-column-width-of-following-statement-ignored]
 

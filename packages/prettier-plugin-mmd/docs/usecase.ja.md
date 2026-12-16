@@ -1422,6 +1422,38 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 最後のディレクティブの前の隙間だけを空白 1 つにします。
 `accTitle: A;b  %%{x}%%  %%{z}%%  ` は `accTitle: A;b  %%{x}%% %%{z}%%`
 と印字します。
+最後のディレクティブの前の隙間は、どの空白でも空白 1 つにします。
+mermaid.js は、ディレクティブをテキストから取り除き、
+値の両端からすべての空白文字を落とすので、
+テキストと最後のディレクティブの間にある U+2028、U+2029、
+no-break space は隙間の一部です。
+ディレクティブの後ろに空白が続いても続かなくても、同じに印字します。
+`accTitle: A;`、U+2028、`%%{z}%%`、
+空白 1 つは `accTitle: A; %%{z}%%` と印字します。
+U+200B と U+0085 は空白ではないので、テキストに残ります。
+行の規則が無視して、テキストを終わらせる `;` の後ろでは、
+ディレクティブの前と間の隙間を、書かれたままにせず、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
+`accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` は
+`accTitle: a style:#x; %%{x}%% %%{z}%%` と印字します。
+その `;` の後ろの U+2028 や U+2029 は、`accTitle:` と `accDescr:` の行から、
+C4 図のこの行と同じく除き（詳しくは
+[C4 図のアクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
+`;` がテキストを終わらせます。
+`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;`
+と印字します。
+`;` とその文字の間の U+200B はテキストの文字なので、`;` はテキストを終わらせず、
+行はテキストの連なりと `;` の前の空白を保ちます。
+`accTitle: a   b style:#x  ;` と U+200B と U+2028 は
+`accTitle: a   b style:#x  ;` と U+200B と印字し、
+U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで置きます。
+`;` とディレクティブの間の no-break space は、空白のときと同じに印字します。
+`accTitle: a   b style:#x  ;` と no-break space と `%%{y}%%` は
+`accTitle: a   b style:#x; %%{y}%%` と印字します。
+その `;` の後ろで行をまたぐディレクティブは、
+またがないディレクティブと同じに印字し、その後ろの空白は印字しません。
+`accDescr: a   b style:#x  ;  %%{x`、改行、`}%%`、
+空白 1 つは `accDescr: a b style:#x; %%{x`、改行、`}%%` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
 `accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
 ディレクティブが前にあると書かれたままにします。
@@ -1436,6 +1468,22 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  %%{z}%%  ` は
 `accTitle: %%{x}%% T  %%{y}%% %%{z}%%` と印字します。
 
+[test: U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after an ignored semicolon at the end of an accessibility line]
+[test: spaces beside U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: a directive and U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2028 and a directive after an ignored semicolon at the end of an accessibility line]
+[test: a directive before an ignored semicolon and U+2028 at the end of an accessibility line]
+[test: a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line]
+[test: another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line]
+[test: spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: spaces after another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: a tab after another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line]
+[test: U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line]
+[test: spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line]
+[test: U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line]
 [fixture: direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture: direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-before-text-end-directives-gap-kept]
@@ -1444,9 +1492,33 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 [fixture: direction-and-accessibility/accdescr-directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-after-semicolon-text-last-gap-printed]
+[fixture: statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
 [fixture: direction-and-accessibility/acctitle-directive-before-text-directive-lines-end-blanks-dropped]
 [test: usecase accTitle: U+2028 in the text before the last directive]
 [test: usecase accDescr: U+2029 in the text before the last directive]
+[test: usecase accTitle: U+2028 between a `;` that ends the text and a directive]
+[test: usecase accTitle: U+2029 between a `;` that ends the text and a directive]
+[test: usecase accDescr: U+2028 between a text that holds a `;` and a directive]
+[test: usecase accTitle: spaces, U+2028, and spaces between a `;` and a directive]
+[test: usecase accTitle: U+00A0 between a `;` and a directive]
+[test: usecase accTitle: U+2028 between a `;` and two directives that touch each other]
+[test: usecase accTitle: a directive before the text, and U+2028 between a `;` and a directive]
+[test: usecase accTitle: U+2028 between a `;` that the line rule ignores and a directive]
+[test: usecase accTitle: U+200B and U+2028 between a `;` and a directive]
+[test: usecase accTitle: U+0085 between a `;` and a directive is no blank]
+[test: usecase accTitle: U+2028 between a `;` and a directive at the end of the text]
+[test: usecase accDescr: a run of spaces in the text, and U+2028 between a `;` and a directive]
+[test: usecase accTitle: U+2028 after the last of two `;` and before a directive]
+[test: usecase accTitle: a `;` that the line rule ignores and a directive over a line break]
+[test: usecase accDescr: a `;` that the line rule ignores and a directive over a line break]
+[test: U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line]
+[test: a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line]
+[test: U+200B and U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: a no-break space between an ignored semicolon and a directive]
+[test: a directive before an ignored semicolon, and a no-break space between it and a directive]
+[test: spaces and a no-break space between an ignored semicolon and a directive]
+[test: a no-break space after an ignored semicolon at the end of a line]
+[test: a directive before an ignored semicolon and a no-break space after it at the end of a line]
 
 [fixture: direction-and-accessibility/acctitle-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/direction-values]
@@ -1575,7 +1647,8 @@ mermaid.js は拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
-[fixture: comments/comments-inline-label] [test: usecase: comment-region-join]
+[fixture: comments/comment-marks-inline-label]
+[test: usecase: comment-region-join]
 [corpus fixture: usecase/div-comment-preheader-bare]
 [fixture: comments/div-preheader-braces]
 [fixture: comments/inline-note-css-accessibility]
@@ -1858,6 +1931,8 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 [test: usecase: U+2028, a comment, and a directive that is not closed after the text of an accTitle line]
 [test: usecase: U+2028, a comment, and an empty line after an accTitle line of whitespace]
 [test: usecase: U+2028, a comment that ends in a semicolon, and an empty line after an accDescr line whose text holds an ignored semicolon]
+[test: usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds an ignored semicolon]
+[test: usecase: spaces, U+2029, a comment that touches it, and an empty line after an accDescr line whose text holds another semicolon and an ignored semicolon]
 [test: usecase: two U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2029, a comment, and a directive line after the text of an accDescr line]
 [test: usecase: U+2029, a comment, and a directive line with a space before it after the text of an accDescr line]

@@ -1119,13 +1119,13 @@ swimlane の `style` は、対象にする版のすべてで両方の形を同�
 [fixture: whitespace-between-tokens/string-end-spaced]
 [fixture: whitespace-between-tokens/comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/string-run-after-spaced]
-[fixture: whitespace-between-tokens/string-comma-semicolon-and-comment-kept]
+[fixture: whitespace-between-tokens/string-comma-semicolon-and-comment-mark-kept]
 [fixture: whitespace-between-tokens/swimlane-string-end-kept]
 [fixture: whitespace-between-tokens/swimlane-string-unclosed-kept]
 [fixture: whitespace-between-tokens/swimlane-string-end-spaced]
 [fixture: whitespace-between-tokens/swimlane-comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/swimlane-string-run-after-spaced]
-[fixture: whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-kept]
+[fixture: whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
 コメントにも含まれない最初の `:` です。
@@ -4625,7 +4625,7 @@ mermaid.js は引用符がなくても同じ名前を読むので、
 [fixture: quotes/swimlane-names-that-are-keywords-elsewhere]
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
-[fixture: quotes/subgraph-names-before-a-comment]
+[fixture: quotes/subgraph-names-before-a-comment-mark]
 [fixture: quotes/subgraph-names-with-dots]
 [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]

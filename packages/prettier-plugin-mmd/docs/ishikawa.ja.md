@@ -387,7 +387,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 節点のテキスト開始後の `%%` は、引用符らしい形の中も文字列です。
 `#` と単独の `%` も普通の節点テキストです。
 
-[fixture: ishikawa/comments/comment-detach-unsafe]
+[fixture: ishikawa/comments/comment-mark-detach-unsafe]
 [fixture: ishikawa/comments/comment-inline-value]
 [corpus fixture: ishikawa/div-c4-inline-percent-eof]
 [corpus fixture: ishikawa/div-c4-inline-percent-ls-eof]
@@ -402,7 +402,7 @@ Unicode の終端と共通領域の結合は、[行区切り文字](#line-separa
 ```
 
 出力
-([comments/comment-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-detach-unsafe-output.mmd)):
+([comments/comment-mark-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-mark-detach-unsafe-output.mmd)):
 
 ```mmd
 ishikawa
@@ -613,17 +613,17 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 [fixture: ishikawa/inline-directives/literal-side-whitespace]
 [fixture: ishikawa/inline-directives/directive-middle-runs-kept]
 [fixture: ishikawa/inline-directives/directive-leading-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-then-comment-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-two-then-text-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-tab-and-comment-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept]
 [test: ishikawa: directive-last-then-u3000-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-touching-comment-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
 [fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-start-and-end-then-comment-runs-kept]
-[fixture: ishikawa/inline-directives/directive-start-then-comment-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-two-end-then-comment-runs-kept]
+[fixture: ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept]
 [test: ishikawa: directive-last-then-nbsp-runs-kept]
 [test: ishikawa: directive-last-then-u2028-runs-kept]
@@ -790,7 +790,18 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ディレクティブの後に空白とタブがない同じ行と同じ形です。
 `A;  <b  %%{z}%%  ` は `A;  <b  %%{z}%%` と印字します。
+行の規則が無視して、リテラルを終わらせる `;` の後ろでは、
+ディレクティブの前と間の隙間を、書かれたままにせず、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
+`A style:#x;  %%{x}%%  %%{z}%%  ` は `A style:#x; %%{x}%% %%{z}%%`
+と印字します。
+その `;` の後ろで行をまたぐディレクティブも同じに印字し、
+後ろの空白とタブは除きます。
+`title a   b style:#x  ;  %%{x`、改行、`}%%`、
+スペース 2 つは `title a b style:#x; %%{x`、改行、`}%%` と印字します。
 
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-multi-line-directive-and-blanks]
+[fixture: ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
@@ -936,6 +947,38 @@ ishikawa
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger]
 [test: ishikawa: crossing-region-semicolon]
 [test: ishikawa: unicode-comment-kept]
+
+行の規則が無視する `;` と別の `;` の間に、空白とディレクティブしかないときは、
+最後の `;` までの行を、
+最初の `;` の前と `;` の間にある空白とディレクティブも含めて、
+書かれたままにします。
+規則はディレクティブを先に取り除くので、2 つの `;` は規則から見て隣り合い、
+規則が無視するのは行の最後の `;` だけです。
+最後の `;` を除いて印字すると、その前の `;` が無視される側に変わるので、
+どの図種でも、その行は書かれたまま印字します。
+詳しくは、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+`title a   b style:#x  ;  ;`、`title a   b style:#x  ;  %%{x}%%  ;`、
+`title a   b style:#x  %%{x}%%  ;  ;` は、そのまま残ります。
+同じ形の `accTitle:` と `accDescr:` の行も同じです。
+ishikawa 図はこれらの行を、ノードとして読みます。
+閉じていないディレクティブも、これらのディレクティブの 1 つになります。
+引数が U+2028 か U+2029 の手前で止まり、その後に `;` が続くときです。
+ディレクティブはその文字を空白として取ります。
+`a   b style:#x ; %%{x A`、U+2028、`;` は、そのまま残ります。
+どのリテラルの末尾とも同じく、
+最後の `;`
+の後ろのスペースとタブは除きます（[末尾の空白](#trailing-whitespace)を参照）。
+
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
+[test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]
+[test: ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
 コロンとハッシュ記号の隙間、不一致、実体参照、Unicode の区間境界、
 閉じていないディレクティブを止めるセミコロンの違いも保ちます。

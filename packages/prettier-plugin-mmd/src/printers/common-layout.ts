@@ -47,18 +47,38 @@ import type {
 } from "@mmd-toolkit/ast"
 import { diagramTypesWithJisonAccessibilityLines } from "./acc-value-join.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { collectAtoms, expectToken, layoutDescriptionBlock } from "./layout.ts"
+import type {
+  DescriptionBlockOptions,
+  DescriptionBlockStatement,
+  TextEdit,
+} from "./layout.ts"
+import {
+  collectAtoms,
+  expectToken,
+  findAccDescrBlockClosing,
+  findDescriptionOpening,
+  layoutDescriptionBlock,
+  replaceInAtoms,
+} from "./layout.ts"
 import {
   accessibilityRules,
   endsWithDirectives,
   trimTextAfterKeyword,
   trimmedTextEnd,
 } from "./statement-rules.ts"
-import { collapsedRunsAtom } from "./text-runs.ts"
+import {
+  collapsedRunsAtom,
+  editsBesides,
+  findSemicolonTail,
+  findTextEnd,
+  semicolonEndedTextEdits,
+  semicolonTailEdits,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
+  findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
@@ -272,22 +292,44 @@ export function layoutCommonLine(
       : diagramTypesWithJisonAccessibilityLines.has(diagramType)) &&
     holdsOtherWhitespaceBeforeComment(source, value.range[0], commentStart)
   const valueReachesComment = accTitleReachesComment || gapReachesComment
+  // The `;` that the line rule ignores and that ends the text, with the
+  // directives and blanks after it, is what follows the text. The tree holds it
+  // in the value where whitespace follows the last directive and leaves it out
+  // where nothing does, and the text is printed as it is in the second case, so
+  // that the line is printed the same with and without the whitespace at its end
+  // (docs/compatibility.md, Lines that hold a `;`).
+  const tail =
+    value === null ||
+    valueReachesComment ||
+    (statement.textAfter?.length ?? 0) > 0
+      ? null
+      : findSemicolonTail(source, value.range, isInlineWhitespace)
+  const textHasTrivia =
+    tail === null
+      ? hasTrivia
+      : findTriviaBetween(source, value!.range[0], tail.semicolon).length > 0
   const endsInDirectives =
-    hasTrivia &&
+    textHasTrivia &&
     !valueReachesComment &&
     (statement.textAfter?.length ?? 0) === 0 &&
-    endsWithDirectives(source, value.range)
+    endsWithDirectives(
+      source,
+      [value!.range[0], tail?.semicolon ?? value!.range[1]],
+      isSpaceOrTab,
+      "ends",
+      true,
+    )
   let valueStart = value?.range[0] ?? delimiter.range[1]
-  let valueEnd = value?.range[1] ?? valueStart
+  let valueEnd = tail?.semicolon ?? value?.range[1] ?? valueStart
   const valueTextEnd = trimmedTextEnd(
     source,
     valueStart,
     valueEnd,
     isWhitespace,
   )
-  const trimsEnd = !valueReachesComment && (!hasTrivia || endsInDirectives)
+  const trimsEnd = !valueReachesComment && (!textHasTrivia || endsInDirectives)
   if (trimsEnd) valueEnd = valueTextEnd.end
-  if (!hasTrivia) {
+  if (!textHasTrivia) {
     // The text of a value that follows a second whitespace character starts
     // at that character, so a `;` that the line rule ignores can come before
     // the first character that is read. It is a gap item, as it is when one
@@ -309,8 +351,19 @@ export function layoutCommonLine(
     while (valueStart < valueEnd && source.text[valueStart].trim() === "")
       valueStart++
   }
-  const holdsTrivia = hasTrivia && !endsInDirectives
+  const holdsTrivia = textHasTrivia && !endsInDirectives
   if (holdsTrivia) valueStart = delimiter.range[1]
+  // A text that holds a directive stays as written, but the blanks before a
+  // `;` that the line rule ignores and that ends it are left out whatever
+  // stands after the `;` (see `findTextEnd`): the value of the tree ends before
+  // that `;` where nothing but blanks follows it.
+  if (
+    holdsTrivia &&
+    !valueReachesComment &&
+    value !== null &&
+    source.ignoredSemicolons.has(valueEnd)
+  )
+    valueEnd = commonValueTextEnd(source, value.range[0], valueEnd)
   const printedValue =
     valueStart < valueEnd
       ? { ...value!, range: [valueStart, valueEnd] as [number, number] }
@@ -323,26 +376,24 @@ export function layoutCommonLine(
       })
   if (printedValue !== null)
     lineRules.set(valueStart, holdsTrivia ? "none" : "space")
+  if (tail !== null) lineRules.set(tail.semicolon, "none")
   // Collect only the keyword/delimiter and the trimmed value. The original
   // RawText token includes padding and must not be collected a second time.
   const atoms: Atom[] = [
     ...collectAtoms(source, start, delimiter.range[1], [], []),
-    ...(printedValue === null
-      ? []
-      : [
-          // The runs inside the text are drawn as one space (docs/
-          // compatibility.md, Runs of whitespace in a text that are drawn
-          // the same), except in an `accTitle`, which the browser shows as
-          // a tooltip.
-          isAccTitle(statement)
-            ? { start: valueStart, end: valueEnd }
-            : collapsedRunsAtom(source, { start: valueStart, end: valueEnd }),
-        ]),
+    ...(printedValue === null ? [] : [{ start: valueStart, end: valueEnd }]),
+    ...(tail === null ? [] : [{ start: tail.semicolon, end: tail.end }]),
     ...(statement.textAfter ?? []).map((item) => ({
       start: item.range[0],
       end: item.range[1],
     })),
   ]
+  if (tail !== null)
+    replaceInAtoms(
+      source,
+      atoms,
+      semicolonTailEdits(source, tail.semicolon, tail.end, isInlineWhitespace),
+    )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
   // keyword that are drawn the same). The runs inside an `accTitle` stay. The
@@ -356,6 +407,27 @@ export function layoutCommonLine(
       statement.type.includes("AccTitle") ? "kept" : "collapsed",
       isInlineWhitespace,
     )
+  }
+  // The runs inside the text are drawn as one space (docs/compatibility.md,
+  // Runs of whitespace in a text that are drawn the same), except in an
+  // `accTitle`, which the browser shows as a tooltip, and whose text still ends
+  // before the blanks that stand before an ignored `;` (see `findTextEnd`),
+  // unless a `%%` follows the `;`: the oldest version that counts reads that
+  // `%%` as a part of the title, with the blanks before the `;` that the line
+  // rule leaves in it (docs/pie.md, Accessibility lines). The edits of the end
+  // of the line come first, so that the atom keeps them (see `replaceInAtoms`).
+  const valueIndex = atoms.findIndex(
+    (atom) => atom.start === valueStart && atom.end === valueEnd,
+  )
+  if (printedValue !== null && valueIndex !== -1) {
+    if (!isAccTitle(statement))
+      atoms[valueIndex] = collapsedRunsAtom(source, atoms[valueIndex])
+    else if (!accTitleReachesComment)
+      replaceInAtoms(
+        source,
+        atoms,
+        semicolonEndedTextEdits(source, valueStart, valueEnd, false),
+      )
   }
   // An ignored `;` at the trimmed end stays against the text, as when its
   // trailing blanks lie outside the value (docs/pie.md, Accessibility lines).
@@ -395,6 +467,82 @@ export function layoutCommonLine(
 }
 
 /**
+ * The layout of a block whose text may end with a `;` that the line rule
+ * ignores, with directives after it (docs/compatibility.md, A description block
+ * on one line). The text of such a block runs to the `}`, as the text of a line
+ * runs to its end, and it is printed as the text of a line is, by the same edits
+ * (`semicolonEndedTextEdits`): the runs inside it are one space, except where a
+ * directive stands in it, the `;` stands against the text, and a run before a
+ * directive that follows the `;` is one space. A diagram type whose tree stops
+ * the range of the text before the `;` has no node for what follows it, so the
+ * range is extended here.
+ */
+export function layoutDescriptionBlockEndingInSemicolon(
+  source: Source,
+  statement: DescriptionBlockStatement,
+  end: number,
+  valueTypes: ReadonlySet<Node["type"]>,
+  options: DescriptionBlockOptions = {},
+): AtomLayout {
+  const value = statement.value
+  const closer = findAccDescrBlockClosing(source, {
+    range: statement.range,
+    value,
+    closed: statement.closed ?? true,
+  })
+  if (value === null || closer === null)
+    return layoutDescriptionBlock(source, statement, end, valueTypes, options)
+  // The whitespace before the `}` that is no line break is trimmed from the
+  // text by mermaid.js, so it ends no part of it; a line break stops the text,
+  // and no `;` then ends it.
+  let textEnd = closer
+  while (
+    textEnd > value.range[0] &&
+    isInlineWhitespace(source.text[textEnd - 1])
+  )
+    textEnd--
+  const { semicolon } = findTextEnd(source, value.range[0], textEnd)
+  if (semicolon === null)
+    return layoutDescriptionBlock(source, statement, end, valueTypes, options)
+  const layout = layoutDescriptionBlock(source, statement, end, valueTypes, {
+    ...options,
+    textEnd,
+  })
+  const atoms = [...layout.atoms]
+  const keyword = expectToken(
+    findTokenStartingAt(source, statement.range[0]),
+    "the description keyword",
+  )
+  const brace = expectToken(
+    findDescriptionOpening(source, keyword, options.opening),
+    "the description opener",
+  )
+  // Whitespace of any kind between the text and the `;` is left out, as it is
+  // in a line, whose text the tree ends before it.
+  let gapStart = semicolon
+  while (
+    gapStart > value.range[0] &&
+    isInlineWhitespace(source.text[gapStart - 1])
+  )
+    gapStart--
+  const gap: TextEdit[] =
+    gapStart > value.range[0] && gapStart < semicolon
+      ? [{ range: [gapStart, semicolon], replacement: "" }]
+      : []
+  // The text starts after the `{`, so that a directive before its first word is
+  // among its marks, as it is in a line (docs/compatibility.md, Runs of
+  // whitespace in a text that are drawn the same).
+  replaceInAtoms(source, atoms, [
+    ...gap,
+    ...editsBesides(
+      gap,
+      semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
+    ),
+  ])
+  return { ...layout, atoms }
+}
+
+/**
  * Shared block edges and aligned closer, followed by retained hidden suffixes
  * (docs/pie.md, Description blocks; docs/gitgraph.md, Title and common values).
  */
@@ -409,7 +557,8 @@ export function layoutCommonDescription(
   const closing = findTokensBetween(source, start, after).findLast(
     (token) => isStructural(source, token) && token.value === "}",
   )
-  const blockEnd = expectToken(closing, "the description closer").range[1]
+  const closer = expectToken(closing, "the description closer")
+  const blockEnd = closer.range[1]
   const block = {
     ...statement,
     range: [start, blockEnd] as [number, number],
@@ -423,23 +572,26 @@ export function layoutCommonDescription(
     ),
     "the description opener",
   )
-  let layout = layoutDescriptionBlock(source, block, blockEnd, valueTypes, {
-    ...options,
-    keepsTrailingTrivia: true,
-    formatsEmptyTrivia: true,
-    trimValueEdges: true,
-    opening: brace.range[0],
-  })
+  let layout = layoutDescriptionBlockEndingInSemicolon(
+    source,
+    block,
+    blockEnd,
+    valueTypes,
+    {
+      ...options,
+      keepsTrailingTrivia: true,
+      formatsEmptyTrivia: true,
+      trimValueEdges: true,
+      opening: brace.range[0],
+    },
+  )
   const gapHasTrivia =
     findTriviaBetween(source, opener.range[1], brace.range[0]).length > 0
   // Plain whitespace before the opener is consumed by the block terminal;
   // real trivia keeps its authored break (docs/pie.md, Description blocks).
   layout = {
     ...layout,
-    outdented: new Set([
-      brace.range[0],
-      expectToken(closing, "the description closer").range[0],
-    ]),
+    outdented: new Set([brace.range[0], closer.range[0]]),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
       ...(gapHasTrivia ? [] : [brace.range[0]]),

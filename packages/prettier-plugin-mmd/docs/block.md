@@ -915,7 +915,7 @@ The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
 
 [fixture: styles/class-definition-spaces] [fixture:
-styles/style-comment-and-directive-after-last-style-formatted] [fixture:
+styles/style-comment-mark-and-directive-after-last-style-formatted] [fixture:
 styles/style-spaces] [fixture: styles/class-spaces] [fixture:
 styles/style-commas-spaced] [fixture: styles/class-definition-commas-spaced]
 [fixture: styles/class-definition-comma-spaced] [fixture:
@@ -1161,7 +1161,7 @@ written, as it does inside any other style.
 styles/style-string-unclosed-kept] [fixture: styles/style-string-end-spaced]
 [fixture: styles/style-comma-outside-string-spaced] [fixture:
 styles/style-string-run-after-spaced] [fixture:
-styles/style-string-comma-semicolon-and-comment-kept] [fixture:
+styles/style-string-comma-semicolon-and-comment-mark-kept] [fixture:
 styles/style-string-comma-directive-kept]
 
 A `style` with no styles is printed as `style A`: the id stands after one space

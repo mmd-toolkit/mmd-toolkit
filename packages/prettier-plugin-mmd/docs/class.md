@@ -570,7 +570,7 @@ A line that holds a kept `;` stays as written, since
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
 [fixture:
-whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
@@ -889,7 +889,7 @@ whitespace-between-tokens/class-def-string-unclosed-kept] [fixture:
 whitespace-between-tokens/class-def-string-end-spaced] [fixture:
 whitespace-between-tokens/class-def-comma-outside-string-spaced] [fixture:
 whitespace-between-tokens/class-def-string-run-after-spaced] [fixture:
-whitespace-between-tokens/class-def-string-comma-comment-kept] [fixture:
+whitespace-between-tokens/class-def-string-comma-comment-mark-kept] [fixture:
 whitespace-between-tokens/class-def-string-comma-directive-kept]
 
 A `,` that a comment or the parentheses of `url(` holds stays as written in a
@@ -945,7 +945,7 @@ U+2029 among them.
 whitespace-between-tokens/class-def-member-comma-gaps-kept] [fixture:
 whitespace-between-tokens/class-def-member-comma-runs-collapsed] [fixture:
 whitespace-between-tokens/class-def-member-comma-after-string-kept] [fixture:
-whitespace-between-tokens/class-def-member-comma-trailing-comment-kept]
+whitespace-between-tokens/class-def-member-comma-trailing-comment-mark-kept]
 [fixture: whitespace-between-tokens/class-def-member-comma-directive-kept]
 [test: U+2028 before the comma of a classDef statement with one colon] [test:
 U+2029 after the comma of a classDef statement with one colon]
@@ -1821,8 +1821,8 @@ the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
 keeps its backquotes on a line with a comment.
 
-[fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-as-written]
+[fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
+quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
@@ -2306,7 +2306,7 @@ direction-lines/text-before-touching-kept] [fixture:
 direction-lines/text-before-collapsed] [fixture: direction-lines/in-namespace]
 [fixture: direction-lines/values-and-tabs] [fixture:
 direction-lines/directive-around-value] [fixture:
-direction-lines/comment-after-value-kept] [corpus fixture:
+direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 

@@ -991,7 +991,7 @@ block arrow がそれを書かれたまま使うからです。
 flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの行末の空白)
 と同じに落とします。
 
-[fixture: styles/style-comment-and-directive-after-last-style-formatted]
+[fixture: styles/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: styles/class-definition-spaces] [fixture: styles/style-spaces]
 [fixture: styles/class-spaces] [fixture: styles/style-commas-spaced]
 [fixture: styles/class-definition-commas-spaced]
@@ -1280,7 +1280,7 @@ CSS はどちらの形でも宣言を捨てるので、画素は同じです。
 [fixture: styles/style-string-end-spaced]
 [fixture: styles/style-comma-outside-string-spaced]
 [fixture: styles/style-string-run-after-spaced]
-[fixture: styles/style-string-comma-semicolon-and-comment-kept]
+[fixture: styles/style-string-comma-semicolon-and-comment-mark-kept]
 [fixture: styles/style-string-comma-directive-kept]
 
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
