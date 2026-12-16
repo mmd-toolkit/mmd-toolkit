@@ -619,9 +619,13 @@ text the same without them:
   spaces belong to the alias and that the argument is empty; without them,
   `Person( a , "A")` looks like a call with padding, and `Person(, "A")` looks
   like a call from which an argument was left out.
-- its text ends with a `-` on the left of a relationship in an ER diagram
-  (`"a-" ||--o{ B : x`). Without the quotes, the name runs into the line of the
-  relationship.
+- its text ends with a `-`, or holds two `-` together, where the name of an
+  entity takes quotes in an ER diagram (`"a-" ||--o{ B : x`,
+  `A ||--o{ "a-" : x`, `"a-"`, `"a-"["Al"]`, `"a-" {`, `"a-":::c`,
+  `"a--b" ||--o{ B : x`). Without the quotes, a `-` at the end of the name looks
+  like the start of the line of a relationship, like a mistyped one, or like
+  part of the `:::` that follows, `--` looks like the line itself, and on the
+  left of a relationship the name runs into the line.
 - its text starts with a `-` where the name of a subgraph stands in a flowchart
   or a swimlane diagram (`subgraph "-S"`). Without the quotes, the name starts
   like a link.
@@ -632,6 +636,11 @@ text the same without them:
   swimlane diagram (`subgraph "a.b"`, `subgraph ".a"`, `subgraph "a."`). Without
   the quotes, the dot looks like the separator of a path or like a stray mark,
   and the quotes show that it belongs to the name.
+- its text holds `%%` after its first character where a value or the name of a
+  requirement diagram stands (`text: "x%%y"`, `id: "1%%2"`,
+  `requirement "r%%x" {`, `type: "a%%b"`, `docRef: "d%%e"`). Without the quotes,
+  the `%%` looks like the start of a comment, and the quotes show that it
+  belongs to the text.
 - its text holds a tab in a diagram that holds `white-space`, where the printer
   keeps the tab and no pair of marks stands round the text: `text: "a b"` of a
   requirement diagram, `quadrant-2 "c d"` of a quadrant chart, and
@@ -647,8 +656,9 @@ whose form reads worse than another form that draws the same. The rules of each
 diagram type name its cases (see [Quotes of C4](./c4.md#quotes),
 [Entities of ER](./er.md#entities),
 [Quotes of flowchart](./flowchart.md#quotes), which also covers swimlane
-diagrams, and [The quotes of a text](./compatibility.md#the-quotes-of-a-text)
-for the requirement diagram and the quadrant chart).
+diagrams, [Directives of requirement](./requirement.md#directives), and
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text) for the
+requirement diagram and the quadrant chart).
 
 ## 4. Where none of these rules gives a form
 

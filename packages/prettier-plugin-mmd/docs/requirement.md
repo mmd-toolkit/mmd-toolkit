@@ -1953,6 +1953,19 @@ a `type`, or a `docRef` value that holds one also keeps its quotes.
 [fixture: directives/name-in-quotes-kept] [fixture:
 directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
 
+An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
+`%%` after its first character keeps its quotes by the correction of
+[rule 3](./printed-form.md#3-a-spelling) (`text: "x%%y"`, `id: "1%%2"`,
+`requirement "r%%x" {`, `type: "a%%b"`, `docRef: "d%%e"`): without them, the
+`%%` looks like the start of a comment, and the quotes show that it belongs to
+the text. mermaid.js reads both forms as the same text, except that 10.9.8
+rejects both forms of a name with such a `%%` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A value or a name with such a `%%` that is written without quotes stays without
+them.
+
+[fixture: directives/percent-signs-in-quotes-kept]
+
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
 also on the next line, and the directive takes the whitespace after it, line
