@@ -538,9 +538,10 @@ export function layoutTreemapStatement(
   )
   // mermaid.js splits the style at the commas that no backslash escapes, and
   // takes the whitespace around the name and the value of each style away
-  // before it draws, so the styles are printed as in the other diagram types
-  // (docs/treemap.md, Styles; docs/compatibility.md, Styles that are drawn the
-  // same).
+  // before it draws, except in the selector of a rule (see
+  // `StyleListUse.readsRules`), so the styles are printed as in the other
+  // diagram types (docs/treemap.md, Styles; docs/compatibility.md, Styles that
+  // are drawn the same).
   if (statement.type === "TreemapClassDefStatement")
     normalizeTreemapStyle(source, atoms, statement)
   return { ...layout, atoms }
@@ -552,8 +553,8 @@ export function layoutTreemapStatement(
  * each style, between the words of a style, and at the end of the style are
  * set. mermaid.js splits the style at the commas that no backslash escapes, and
  * takes the whitespace around the name and the value of each style away before
- * it draws (docs/treemap.md, Styles; docs/compatibility.md, Styles that are
- * drawn the same). An empty style between two commas, or after the last one,
+ * it draws, except in the selector of a rule (docs/treemap.md, Styles;
+ * docs/compatibility.md, Styles that are drawn the same). An empty style between two commas, or after the last one,
  * stays as written (see `normalizeStyleList`), and so does a style that holds a
  * `;`, or that has a comment or a directive on its line: they may take part in
  * the line rule, and a second formatting must find the same. `styleEnd` is

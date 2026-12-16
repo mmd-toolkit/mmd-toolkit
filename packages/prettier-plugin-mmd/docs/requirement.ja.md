@@ -676,7 +676,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
-[fixture: styles-and-classes/style-colon-after-comma-empty-value]
+[fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。

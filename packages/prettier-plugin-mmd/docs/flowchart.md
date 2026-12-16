@@ -1370,7 +1370,7 @@ directive inside any other style does.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
-whitespace-between-tokens/style-colon-after-comma-empty-value] [fixture:
+whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon] [fixture:
 whitespace-between-tokens/style-colon-after-comma-directive-kept] [fixture:
 whitespace-between-tokens/swimlane-style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]

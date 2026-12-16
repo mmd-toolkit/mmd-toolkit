@@ -914,7 +914,7 @@ directive inside any other style does.
 
 [fixture: single-space-gaps/style-colon-after-comma-touching] [fixture:
 single-space-gaps/style-colon-after-comma-spaced] [fixture:
-single-space-gaps/style-colon-after-comma-empty-value] [fixture:
+single-space-gaps/style-colon-after-comma-empty-value-and-double-colon] [fixture:
 single-space-gaps/style-colon-after-comma-directive-kept]
 
 The tab after linkStyle and the tab before an interpolation name each supply the

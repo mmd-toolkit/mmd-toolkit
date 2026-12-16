@@ -656,7 +656,7 @@ style does.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:
-styles-and-classes/style-colon-after-comma-empty-value] [fixture:
+styles-and-classes/style-colon-after-comma-empty-value-and-double-colon] [fixture:
 styles-and-classes/style-colon-after-comma-directive-kept]
 
 A header or exterior line break that ordinarily joins does not delay this

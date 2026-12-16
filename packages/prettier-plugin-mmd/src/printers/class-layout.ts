@@ -385,7 +385,8 @@ export function layoutClassStatement(
     !spansKeptBreaks(source, keptBreaks, start, end)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // and the `,` of the styles (docs/class.md, Styles), except after a
+    // and the `,` of the styles (docs/class.md, Styles), except in the selector
+    // of a rule of a `style` (see `StyleListUse.readsRules`) and after a
     // backslash that ends a style of a `style` or a `classDef`, whose
     // whitespace the last atom takes up to `end` (see `findClassPrintedEnd`).
     // A statement with a kept line break keeps its styles as written: printing
@@ -406,6 +407,7 @@ export function layoutClassStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "ClassStyleStatement",
       readsRules: statement.type === "ClassStyleStatement",
+      dropsGapBeforeFirstColon: statement.type === "ClassStyleStatement",
     })
   }
   return {

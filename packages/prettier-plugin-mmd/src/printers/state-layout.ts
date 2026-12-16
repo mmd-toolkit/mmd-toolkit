@@ -66,7 +66,7 @@ import {
   printStyleWithColon,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
-import { readsStyleAsDescription } from "./style-text.ts"
+import { readsStyleAsDescription, readStyles } from "./style-text.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -398,7 +398,9 @@ export function layoutStateStatement(
     !spansKeptBreaks(source, keptBreaks, start, end)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // of the styles (docs/state.md, Styles). A statement with a kept line break
+    // of the styles (docs/state.md, Styles), except in the selector of a rule
+    // of a `classDef` (see `StyleListUse.readsRules`). A statement with a kept
+    // line break
     // keeps its styles as written: printing them changes whether joining its
     // lines is safe, so a second pass would join them.
     normalizeStyleList(source, atoms, statement, {
@@ -704,16 +706,25 @@ function findDroppedSemicolonStretches(
   ) {
     return []
   }
+  const first = statement.styles.find((item) => item !== null)
   const style = statement.styles.findLast((item) => item !== null)
+  if (first === undefined || first === null) return []
   if (style === undefined || style === null) return []
   const semicolon = style.range[1] - 1
   if (!isDroppedSemicolon(source, semicolon)) return []
   const printedEnd = findStateStyleEnd(source, style)
+  // The `classDef` reads its styles as one text, as `normalizeStyleList` does.
+  const reading =
+    statement.type === "StateClassDefStatement"
+      ? readStyles(source, first.range[0], style.range[1]).at(-1)
+      : undefined
   return [
     {
       start: style.range[0],
       end: style.range[1],
-      doc: printStyleWithColon(source, [style.range[0], printedEnd]),
+      doc: printStyleWithColon(source, [style.range[0], printedEnd], {
+        reading,
+      }),
     },
   ]
 }

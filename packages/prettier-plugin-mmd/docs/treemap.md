@@ -583,37 +583,73 @@ as a directive on the line of any other style does.
 treemap/styles/style-colon-at-start-forms] [fixture:
 treemap/styles/style-colon-after-comma-touching] [fixture:
 treemap/styles/style-colon-after-comma-spaced] [fixture:
-treemap/styles/style-colon-after-comma-empty-value] [fixture:
+treemap/styles/style-colon-after-comma-empty-value-and-double-colon] [fixture:
 treemap/styles/style-colon-after-comma-directive-kept]
 
-The styles of a `classDef` reach the style sheet of the figure, where a style
-that has a `{` after its first `:` is a rule, not a name with a value:
+The styles of a `classDef` reach the style sheet of the figure, where mermaid.js
+puts them one after the other, so that CSS reads them as one text. A style whose
+first `:` ends the selector of a rule is a rule, not a name with a value:
 `classDef kk a:hover {color:red}` gives the rule `a:hover` with the declaration
 `color:red`, and `classDef kk :is(span) {color:red}` the rule `:is(span)`. The
-whitespace before and after the `:` of such a style stays as written, and a run
-of spaces and tabs there is printed as one space:
-`classDef kk a :  hover {color:red}` is printed
-`classDef kk a : hover {color:red}`. A space before the `:` belongs to the
-selector, and some of the versions that count draw no rule where whitespace
+whitespace before and after that `:` stays as written, and a run of spaces and
+tabs there is printed as one space: `classDef kk a :  hover {color:red}` is
+printed `classDef kk a : hover {color:red}`. A space before the `:` belongs to
+the selector, and some of the versions that count draw no rule where whitespace
 follows the `:`, so the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
 of a key changes the figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A style is printed as any other where its `{` stands before its first `:`, since
-that `:` is then inside the braces, where the whitespace around it is no part of
-a selector, and where a backslash escapes the `{` or a string, a comment, or
-`url(` holds it: `classDef kk fill:#f00,a {color  :  red}` is printed
-`classDef kk fill: #f00, a {color: red}`, and `classDef kk content   :   "{"` is
-printed `classDef kk content: "{"`. A `,` ends a style also inside the braces,
-and the style after it is printed as any other. A directive inside such a style
-leaves the statement as written, as it does inside any other style.
 
 [fixture: treemap/styles/class-def-rule-colon-touching-kept] [fixture:
 treemap/styles/class-def-rule-colon-spaced] [fixture:
-treemap/styles/class-def-rule-colon-in-block-spaced] [fixture:
-treemap/styles/class-def-rule-second-style-spaced] [fixture:
-treemap/styles/class-def-rule-brace-in-string-or-comment-spaced] [fixture:
-treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced] [fixture:
+treemap/styles/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef kk fill:red,a {color  :  red}`
+is printed `classDef kk fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector; `classDef kk --x : {a:b}` is
+printed `classDef kk --x: {a:b}`, since CSS reads the value of a custom property
+as it is; `classDef kk content   :   "{"` is printed `classDef kk content: "{"`,
+since a string holds the `{`; and `classDef kk a:hover,b:hover {color:red}` is
+printed `classDef kk a: hover, b:hover {color:red}`, since a `,` ends the text
+between the `:` and the `{`. A string holds a `:` too:
+`classDef kk div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` is
+printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: treemap/styles/class-def-rule-colon-in-block-spaced] [fixture:
+treemap/styles/class-def-rule-comma-in-block-spaced] [fixture:
+treemap/styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: treemap/styles/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: treemap/styles/class-def-rule-comma-before-brace-spaced] [fixture:
+treemap/styles/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef kk :is(div,span)  :  hover {color:red}` is printed
+`classDef kk :is(div, span) : hover {color:red}`, with one space after the `,`
+and the whitespace around the `:` of the second style as written, and the `:` of
+`a:hover` in `classDef kk :is(div,a:hover) {color:red}` is left as written,
+since a parenthesis is open at it. The whitespace after the `,` is printed as
+one space also in a string, and the rest of the string stays as written:
+`classDef kk div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef kk div:not([x="a, b  c"]) {background: yellow}`.
+
+[fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
+
+A `;` that ends the statement is dropped, and the style before it is read in the
+same way: `classDef kk a:hover {color:red};` is printed
+`classDef kk a:hover {color:red}`. A directive inside such a style leaves the
+statement as written, as it does inside any other style.
+
+[fixture: treemap/styles/class-def-rule-semicolon-kept] [fixture:
 treemap/styles/class-def-rule-directive-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`

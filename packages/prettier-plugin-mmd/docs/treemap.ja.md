@@ -602,11 +602,13 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: treemap/styles/style-colon-at-start-forms]
 [fixture: treemap/styles/style-colon-after-comma-touching]
 [fixture: treemap/styles/style-colon-after-comma-spaced]
-[fixture: treemap/styles/style-colon-after-comma-empty-value]
+[fixture: treemap/styles/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: treemap/styles/style-colon-after-comma-directive-kept]
 
 `classDef` のスタイルは、図のスタイルシートに入ります。
-最初の `:` の後ろに `{` があるスタイルは、名前と値の組ではなくルールです。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
 `classDef kk a:hover {color:red}` は、
 宣言 `color:red` を持つルール `a:hover` になり、
 `classDef kk :is(span) {color:red}` は、ルール `:is(span)` になります。
@@ -621,24 +623,70 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 図が変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`{` が最初の `:` の前にあるスタイルは、ほかのスタイルと同じ形で印字します。
-その `:` は波括弧の中にあり、周りの空白はセレクターの一部ではないからです。
-バックスラッシュがエスケープする `{` や、文字列、コメント、
-`url(` の中の `{` も同じです。
-`classDef kk fill:#f00,a {color  :  red}` は、
-`classDef kk fill: #f00, a {color: red}` と印字し、
-`classDef kk content   :   "{"` は、`classDef kk content: "{"` と印字します。
-波括弧の中でも `,` はスタイルを終わらせ、
-その後のスタイルはほかのスタイルと同じ形で印字します。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
 
 [fixture: treemap/styles/class-def-rule-colon-touching-kept]
 [fixture: treemap/styles/class-def-rule-colon-spaced]
+[fixture: treemap/styles/class-def-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`classDef kk fill:red,a {color  :  red}` は、
+`classDef kk fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`classDef kk --x : {a:b}` は、`classDef kk --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`classDef kk content   :   "{"` は、`classDef kk content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`classDef kk a:hover,b:hover {color:red}` は、
+`classDef kk a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`classDef kk div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` は、
+文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
 [fixture: treemap/styles/class-def-rule-colon-in-block-spaced]
-[fixture: treemap/styles/class-def-rule-second-style-spaced]
+[fixture: treemap/styles/class-def-rule-comma-in-block-spaced]
+[fixture: treemap/styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
 [fixture: treemap/styles/class-def-rule-brace-in-string-or-comment-spaced]
 [fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: treemap/styles/class-def-rule-comma-before-brace-spaced]
+[fixture: treemap/styles/class-def-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`classDef kk :is(div,span)  :  hover {color:red}` は、
+`classDef kk :is(div, span) : hover {color:red}` と印字します。
+`,` の後は空白 1 つで、
+2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
+`classDef kk :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+`,` の後の空白は、文字列の中でも空白 1 つで印字し、
+文字列の残りは書かれたまま残します。
+`classDef kk div:not([x="a,  b  c"]) {background:yellow}` は、
+`classDef kk div:not([x="a, b  c"]) {background: yellow}` と印字します。
+
+[fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
+
+文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
+`classDef kk a:hover {color:red};` は、
+`classDef kk a:hover {color:red}` と印字します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: treemap/styles/class-def-rule-semicolon-kept]
 [fixture: treemap/styles/class-def-rule-directive-kept]
 
 バックスラッシュの後ろで `:` の前にある空白と同じく、

@@ -474,7 +474,8 @@ function addStyledStatementRules(
     { start, end: printsStyles && dropsSemicolon ? stylesEnd : printedEnd },
   ]
   // mermaid.js draws the same figure whatever the whitespace around the `:`
-  // and the `,` of the styles (docs/block.md, Styles), except after a
+  // and the `,` of the styles (docs/block.md, Styles), except in the selector
+  // of a rule of a `classDef` (see `StyleListUse.readsRules`) and after a
   // backslash that ends a style of a `style`. A statement with a kept line
   // break keeps its styles as written: printing them changes whether joining
   // its lines is safe, so a second pass would join them.

@@ -177,28 +177,158 @@ export function findStyleColon(
 }
 
 /**
- * Whether a `{` stands in `[start, end)` that is read: no escape, string,
- * comment, `url(`, or directive holds it. In a style sheet it opens the block
- * of a rule, and the text before it is the selector of that rule.
+ * What the first `:` of a style is in the style sheet of the figure. mermaid.js
+ * puts the styles of a statement in the style sheet one after the other, so
+ * that CSS reads them as one text, not style by style.
  */
-export function holdsRuleBlock(
+export type StyleColonRole =
+  /**
+   * The `:` stands in the text before a `{` that opens a block, outside every
+   * pair of parentheses and brackets, and not in a name that starts with `--`:
+   * the style is a rule, and the text before the `{` is its selector.
+   */
+  | "selector"
+  /** The `:` stands inside parentheses or brackets that the text opens. */
+  | "inside"
+  /** Any other `:`: the colon between a name and a value. */
+  | "declaration"
+
+/** How the style sheet reads one style of a list (see `readStyles`). */
+export interface StyleReading {
+  /** The offset where the style starts: after the `,` before it. */
+  readonly start: number
+  /** The offset of the first `:` that is read, or -1 (see `readStyles`). */
+  readonly colon: number
+  /** What the first `:` is. */
+  readonly role: StyleColonRole
+  /**
+   * The offset where the string, comment, or `url(` that the style before it
+   * opens ends, if the style starts inside one; `start` otherwise.
+   */
+  readonly continuedUntil: number
+}
+
+/**
+ * Reads the styles at `[from, to)`, which mermaid.js splits at every `,`, as
+ * the style sheet reads the text that it joins them into: a `,` inside a
+ * string, a comment, `url(`, parentheses, or brackets does not end the text
+ * that CSS reads, so the style after it goes on with the selector or the value
+ * that the style before it opened (`div:not([x="a,b"]) {…}` and
+ * `:is(div,span) {…}` are rules whose selectors hold a `,`). A `,` after a
+ * backslash ends a style, or is part of it where `escapesComma` is set.
+ *
+ * The first `:` of a style is the first one that no escape, string, comment, or
+ * `url(` holds. It is a selector's where no `{` stands before it that is not
+ * closed yet, no parenthesis or bracket is open, the text before it is no name
+ * that starts with `--`, and a `{` follows it in the text up to the next `,`
+ * that ends the text (docs/compatibility.md, Styles that are drawn the same).
+ */
+export function readStyles(
   source: Source,
-  start: number,
-  end: number,
-): boolean {
-  let position = start
-  while (position < end) {
+  from: number,
+  to: number,
+  escapesComma = false,
+): readonly StyleReading[] {
+  const { text } = source
+  const readings: StyleReadingInProgress[] = []
+  let current = beginReading(from, from)
+  // The styles whose first `:` is in a selector if a `{` follows it: a selector
+  // can hold the first `:` of several styles (`:is(div,span):hover {…}`).
+  let waiting: StyleReadingInProgress[] = []
+  // Where the text that CSS reads as one starts.
+  let textStart = from
+  let braces = 0
+  let nesting = 0
+
+  /**
+   * Ends the style at the `,` at `comma`; the next one starts after it, and
+   * goes on with a string, a comment, or `url(` up to `continuedUntil`.
+   */
+  function endStyle(comma: number, continuedUntil: number): void {
+    readings.push(current)
+    current = beginReading(comma + 1, continuedUntil)
+    if (continuedUntil === comma + 1 && nesting === 0) {
+      waiting = []
+      textStart = comma + 1
+    }
+  }
+
+  let position = from
+  while (position < to) {
     const read = skipRemoved(source, position)
     if (read !== position) {
       position = read
       continue
     }
-    const regionEnd = endOfStyleRegion(source, position, end)
-    if (regionEnd !== undefined) position = regionEnd
-    else if (source.text[position] === "{") return true
-    else position++
+    const character = text[position]
+    // A `,` that a backslash comes before ends the style, unless the statement
+    // reads it as part of the style (`StyleListUse.escapesComma`).
+    if (character === "\\" && text[position + 1] === ",") {
+      if (!escapesComma) endStyle(position + 1, position + 2)
+      position += 2
+      continue
+    }
+    const regionEnd = endOfStyleRegion(source, position, to)
+    if (regionEnd !== undefined) {
+      for (let index = position; index < regionEnd; index++)
+        if (text[index] === ",") endStyle(index, regionEnd)
+      position = regionEnd
+      continue
+    }
+    if (character === "(" || character === "[") nesting++
+    else if ((character === ")" || character === "]") && nesting > 0) nesting--
+    else if (character === "{" && nesting === 0) {
+      for (const style of waiting) style.role = "selector"
+      waiting = []
+      braces++
+    } else if (character === "}" && nesting === 0 && braces > 0) {
+      braces--
+      if (braces === 0) textStart = position + 1
+    } else if (character === ":" && current.colon === -1) {
+      current.colon = position
+      if (braces > 0) current.role = "declaration"
+      else if (nesting > 0) current.role = "inside"
+      else if (!isCustomPropertyName(textRead(source, textStart, position)))
+        waiting.push(current)
+    } else if (character === ",") endStyle(position, position + 1)
+    position++
   }
-  return false
+  readings.push(current)
+  return readings
+}
+
+/** A `StyleReading` that `readStyles` has not finished. */
+interface StyleReadingInProgress {
+  readonly start: number
+  colon: number
+  role: StyleColonRole
+  readonly continuedUntil: number
+}
+
+/** The reading of a style that starts at `start`, before any `:` is read. */
+function beginReading(
+  start: number,
+  continuedUntil: number,
+): StyleReadingInProgress {
+  return { start, colon: -1, role: "declaration", continuedUntil }
+}
+
+/**
+ * Whether the text before a `:` is the name of a custom property: a name that
+ * starts with `--` and holds no space or tab, whitespace at its ends left out.
+ * CSS reads the value of a custom property as it is, so a `{` in it opens no
+ * rule.
+ */
+function isCustomPropertyName(text: string): boolean {
+  let start = 0
+  let end = text.length
+  while (start < end && isSpaceOrTab(text[start])) start++
+  while (end > start && isSpaceOrTab(text[end - 1])) end--
+  const name = text.slice(start, end)
+  return (
+    name.startsWith("--") &&
+    ![...name].some((character) => isSpaceOrTab(character))
+  )
 }
 
 /** Whether a character is a hexadecimal digit. */

@@ -2050,7 +2050,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
-[fixture: styles-and-classes/style-colon-after-comma-empty-value]
+[fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 キーワードや名前の後の空白が改行を取り込んで、

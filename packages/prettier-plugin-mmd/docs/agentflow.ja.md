@@ -956,7 +956,7 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 
 [fixture: single-space-gaps/style-colon-after-comma-touching]
 [fixture: single-space-gaps/style-colon-after-comma-spaced]
-[fixture: single-space-gaps/style-colon-after-comma-empty-value]
+[fixture: single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: single-space-gaps/style-colon-after-comma-directive-kept]
 
 linkStyleの後とinterpolate名の前のタブは、
