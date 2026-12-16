@@ -938,6 +938,7 @@ mermaid.js も、候補が色かを問い合わせる前に、同じように分
 [fixture: sequence/db-box-colour-function-unclosed]
 [fixture: sequence/db-box-no-colour-candidate]
 [fixture: sequence/db-box-wrap-without-colour]
+[fixture: sequence/db-box-colour-css-wide-keyword-hyphenated]
 
 ## 文法
 

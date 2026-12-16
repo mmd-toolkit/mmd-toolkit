@@ -1,6 +1,7 @@
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
+  findLinesWithIgnoredSemicolonNextToSemicolon,
   findLinesWithOwnSemicolons,
   joinsNextLine,
   lineStartOf,
@@ -51,14 +52,15 @@ export function findIshikawaKeptLines(
     ),
   )
   if (keepsRootOnHeaderLine(source, lines)) joined.add(headerLine)
-  const verbatim = new Set(
-    [...findLinesEndedBySemicolon(source)].filter((line) =>
+  const verbatim = new Set([
+    ...[...findLinesEndedBySemicolon(source)].filter((line) =>
       source.root.directives.some(
         (directive) =>
           !directive.closed && lineStartOf(source, directive.range[1]) === line,
       ),
     ),
-  )
+    ...findLinesWithIgnoredSemicolonNextToSemicolon(source),
+  ])
   return {
     joined,
     verbatim,

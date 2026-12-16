@@ -684,7 +684,7 @@ wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: wardley/semicolon-labels/label-apparent-syntax]
 
-[fixture: wardley/semicolon-labels/label-comment-native]
+[fixture: wardley/semicolon-labels/label-comment-mark-native]
 
 Input (escaped): `"wardley-beta\nAlpha->Beta;; extra"`.
 

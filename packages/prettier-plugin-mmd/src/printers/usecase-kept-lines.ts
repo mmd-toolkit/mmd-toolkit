@@ -7,21 +7,44 @@ import {
 import type { Source } from "./source.ts"
 
 /**
- * Every semicolon stays; only an open directive needs a whole verbatim line.
- * Other prefixes protect complete crossing atoms in the layout (common.md,
- * Style and classDef lines; docs/usecase.md, Statements and semicolons).
+ * Every semicolon stays; only an open directive needs a whole verbatim line,
+ * and so does a line of an accessibility statement that a `;` decides the end
+ * of, as it does in the other diagram types that have such a statement (see
+ * `findLinesEndedBySemicolon`). Other prefixes protect complete crossing atoms
+ * in the layout (common.md, Style and classDef lines; docs/usecase.md,
+ * Statements and semicolons).
  */
 export function findUsecaseKeptLines(source: Source): KeptLines {
+  const diagram = source.root.body
+  if (diagram.type !== "UsecaseDiagram") {
+    throw new Error("prettier-plugin-mmd: kept lines of a non-usecase diagram")
+  }
+  const accessibilityLines = new Set<number>()
+  /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
+  const textLines = new Set<number>()
+  for (const statement of diagram.body) {
+    if (
+      statement.type !== "UsecaseAccTitleStatement" &&
+      statement.type !== "UsecaseAccDescrStatement" &&
+      statement.type !== "UsecaseAccDescrBlockStatement"
+    )
+      continue
+    const line = lineStartOf(source, statement.range[0])
+    accessibilityLines.add(line)
+    if (statement.type !== "UsecaseAccDescrBlockStatement") textLines.add(line)
+  }
   return {
     unjoined: findAccessibilityLinesBeforeEmptyRegion(source),
     joined: findLinesWithOwnSemicolons(source),
     verbatim: new Set(
-      [...findLinesEndedBySemicolon(source)].filter((line) =>
-        source.root.directives.some(
-          (directive) =>
-            !directive.closed &&
-            lineStartOf(source, directive.range[1]) === line,
-        ),
+      [...findLinesEndedBySemicolon(source, textLines)].filter(
+        (line) =>
+          accessibilityLines.has(line) ||
+          source.root.directives.some(
+            (directive) =>
+              !directive.closed &&
+              lineStartOf(source, directive.range[1]) === line,
+          ),
       ),
     ),
     ownIndentation: new Set(),
