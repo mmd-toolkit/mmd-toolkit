@@ -437,12 +437,11 @@ Contents:
   `;` is followed by spaces, worded for every node of a mindmap, where a node
   with a shape or an icon is printed without those spaces, and a class line
   draws the same with them.
-- "Whitespace inside values remains unchanged" (class, multi-line statements)
-  and "Internal characters and whitespace … stay" (use case, accessibility
-  lines), beside the sentences of the same documents that print a run in the
-  text of `accDescr` as one space; "boundary title padding … remain authored"
-  (use case), where the padding inside the brackets is dropped and only the
-  padding inside the quotes stays.
+- "Whitespace inside values remains unchanged" (class, multi-line statements),
+  beside the sentence of the same document that prints a run in the text of
+  `accDescr` as one space; "boundary title padding … remain authored" (use
+  case), where the padding inside the brackets is dropped and only the padding
+  inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
 - "Whitespace after the `;` is not printed", beside the example of the same
