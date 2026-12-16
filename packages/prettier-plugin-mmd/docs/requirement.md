@@ -1536,11 +1536,29 @@ A directive after the semicolon on the same line keeps the `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed stops the scan of the directive (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
+printed as written. The text without the `;` is drawn differently, or is
+rejected, in the versions that count, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style r` and `classDef c` with `fill:red` or `fill:#f00` and `%%{wrap;` or
+  `%%{wrap foo;`, each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style r fill:red %%{wrap foo;` at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in any other
+form too, such as `classDef c fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: requirement before U+2028] [test: style semicolons:

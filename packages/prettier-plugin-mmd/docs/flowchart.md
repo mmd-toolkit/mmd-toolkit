@@ -683,13 +683,65 @@ part of the statement.
 
 [fixture: semicolons/kept-before-trailing-directive]
 
-A line that dropping a `;` would change the end of, or the `;` that the line
-rule ignores in, is printed as written: a `;` after a directive that is not
-closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+A `;` after a directive that is not closed stops the scan of the directive (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
+printed as written, in a flowchart and in a swimlane diagram. The text without
+the `;` is drawn differently, or is rejected, in the versions that count, in
+these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
-[corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b] [corpus
-fixture: flowchart/style-line-separator-semicolon-2a0f3253]
+- `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
+  `classDef c fill:red %%{wrap foo;`, and `classDef c fill:#f00 %%{wrap foo;`,
+  each before a line that holds a statement.
+
+  [fixture: semicolons/unclosed-directive-argument-style-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-style-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `subgraph S %%{wrap foo;`, each before a line
+  that holds a statement, and `direction LR %%{wrap foo;` in a subgraph.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-title-subgraph-direction-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
+
+- `linkStyle 0 stroke:red %%{wrap;` and `linkStyle 0 stroke:red %%{wrap foo;`,
+  each before a line that holds a statement, and
+  `linkStyle 0 stroke:red %%{init: {}  ;` at the end of the text.
+
+  [fixture: semicolons/unclosed-directive-link-style-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-link-style-kept]
+
+- `N %%{wrap foo;` and `N-->M %%{wrap foo;`, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-node-and-edge-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-node-and-edge-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in any other
+form too, such as `A %%{init: {}  ;` before a line that holds a statement, and
+so is an ignored `;` next to another `;`.
+
+[corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
+
+A `;` before U+2028 and U+2029 is printed as written too; see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
+without the `;` is drawn differently in the versions that count, in this form
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red;`, U+2028 or U+2029, and a statement on the same line.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a
+  statement on the same line] [test: style semicolons: swimlane, a `;` and
+  U+2028 or U+2029 before a statement on the same line]
+
+A `;` before U+2028 and U+2029 is printed as written in any other form too.
+
+[corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 
 A `style` or `classDef` line of this kind is printed as written from the start
 of its statement, so only the indentation before the statement changes.

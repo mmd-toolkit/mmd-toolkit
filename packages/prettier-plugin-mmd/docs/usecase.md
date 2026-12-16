@@ -1024,17 +1024,25 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays. In `style A fill:red %%{wrap;` before
-the line `actor B`, removing it changes the drawing in every version that
-counts, since the directive then ends after `actor` instead of taking the rest
-of the text, and `B` is read as a part of the style (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `;` after a directive that is not closed stops the scan of the directive (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
+printed as written. The text without the `;` is drawn differently in the
+versions that count, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red %%{wrap;`, `style A fill:#f00 %%{wrap;`,
+  `style A fill:#f00 %%{wrap foo;`, and `classDef c fill:#f00 %%{wrap foo;`,
+  each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in any other
+form too, such as `classDef c fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
-[fixture:
-semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: usecase before U+2028] [test: style semicolons: usecase

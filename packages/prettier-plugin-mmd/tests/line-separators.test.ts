@@ -39605,6 +39605,36 @@ describe("style semicolons", () => {
       "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
     ],
     [
+      "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
+      "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
+      "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line",
+      "block-beta\nA\nstyle A fill:red;\u2028B\nstyle A fill:red;\u2029C\nclassDef c fill:red;\u2028;\nclassDef d fill:red;\u2029;\n",
+      "block-beta\n  A\n  style A fill:red;\u2028B\n  style A fill:red;\u2029C\n  classDef c fill:red;\u2028;\n  classDef d fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: state, a `;` and U+2028 or U+2029 at the end of a line or before a statement on the same line",
+      "stateDiagram-v2\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
+      "style semicolons: state, a `;` and U+2028 or U+2029 before a `;`",
+      "stateDiagram-v2\nA\nclassDef c fill:red;\u2028;\nclassDef d fill:red;\u2029;\n",
+      "stateDiagram-v2\n  A\n  classDef c fill:red;\u2028;\n  classDef d fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line",
+      "swimlane-beta LR\nA-->B\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "swimlane-beta LR\n  A --> B\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
       "style semicolons: state CRLF terminator",
       "stateDiagram-v2\r\nstyle A fill:red ;\r\n",
       "stateDiagram-v2\n  style A fill:red ;\n",

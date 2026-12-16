@@ -2192,12 +2192,48 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
+この `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:red %%{wrap foo;`、`style A fill:#f00 %%{wrap foo;`、
+  `classDef c fill:red %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- テキストの末尾の `style A fill:red %%{wrap foo;`。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+ほかの形でも、
+閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+テキストの末尾の `classDef c fill:#f00 %%{wrap;`がその例です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- 行末、または同じ行の文の前の、`style A fill:red;` と U+2028 か U+2029。
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 at the end of a line or before a statement on the same line]
+
+- `classDef c fill:red;`、U+2028 か U+2029、`;` の形。
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 before a `;`]
+
+U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 
 [test: style semicolons: state before U+2028]
 [test: style semicolons: state before U+2029]

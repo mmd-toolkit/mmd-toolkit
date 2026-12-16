@@ -688,13 +688,64 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 
 [fixture: semicolons/kept-before-trailing-directive]
 
-`;` を落とすと、行の終わりか、行の規則が無視する `;` が変わる行は、
-書かれたまま印字します。
-閉じていないディレクティブの後の `;`、別の `;` に接する無視される `;`、
-U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは、
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
+この `;` は、flowchart 図でも swimlane 図でも、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、対象にする版で違って描かれるか、拒否されます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:red %%{wrap foo;`、`style A fill:#f00 %%{wrap foo;`、
+  `classDef c fill:red %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons/unclosed-directive-argument-style-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-style-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` と `subgraph S %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+  subgraph の中の `direction LR %%{wrap foo;` も同じです。
+
+  [fixture: semicolons/unclosed-directive-argument-title-subgraph-direction-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
+
+- `linkStyle 0 stroke:red %%{wrap;` と `linkStyle 0 stroke:red %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+  テキストの末尾の `linkStyle 0 stroke:red %%{init: {}  ;` も同じです。
+
+  [fixture: semicolons/unclosed-directive-link-style-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-link-style-kept]
+
+- `N %%{wrap foo;` と `N-->M %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons/unclosed-directive-argument-node-and-edge-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-node-and-edge-before-line-kept]
+
+ほかの形でも、
+閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+文のある行の前の `A %%{init: {}  ;` がその例です。
+別の `;` に接する無視される `;` も同じです。
 
 [corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
+
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:red;`、U+2028 か U+2029、同じ行の文の形です。
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line]
+  [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line]
+
+U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+
 [corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 
 この種の `style` や `classDef` の行は、文の先頭から書かれたまま印字するので、

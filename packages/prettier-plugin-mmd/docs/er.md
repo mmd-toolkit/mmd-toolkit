@@ -3181,11 +3181,41 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed stops the scan of the directive (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
+printed as written. The text without the `;` is drawn differently, or is
+rejected, in the versions that count, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
+
+- `style A fill:red%%{wrap foo;`, `style A fill:#f00%%{wrap foo;`,
+  `classDef c fill:red%%{wrap foo;`, and `classDef c fill:#f00%%{wrap foo;`,
+  with no whitespace before the directive, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in any other
+form too, such as `classDef c fill:#f00%%{wrap;` before a line that holds a
+statement.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: er before U+2028] [test: style semicolons: er before
