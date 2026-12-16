@@ -1,6 +1,8 @@
 import type { Node, SequenceBoxText } from "@mmd-toolkit/ast"
+import { answerAboutColor } from "./color-reading.ts"
 import { settingsEnableWrap } from "./settings.ts"
 import type { Source } from "./source.ts"
+import { textRead } from "./source.ts"
 import { wrappableTextSlots, wrappedTextSlots } from "./text-slots.ts"
 
 /**
@@ -18,21 +20,39 @@ function readWrapPrefix(text: string): "wrap" | "nowrap" | null {
 
 /**
  * Whether mermaid.js can wrap the text of a `box`. It reads the prefix from the
- * text after the colour, and takes the whole text where the first word is no
- * colour, which the browser decides (ast/sequence.md, SequenceBoxText). A
- * prefix at the start of the whole text decides, since `wrap` and `nowrap` are
- * no colours. A `wrap:` after the first word wraps where that word is a colour,
- * and a `nowrap:` after it leaves the settings to decide where it is none, so
- * the text can be wrapped there, and the settings decide where there is no
- * prefix.
+ * text after the color candidate, where the browser says that the candidate is
+ * a color, and takes the whole text where it is none (ast/sequence.md,
+ * SequenceBoxText). A prefix at the start of the whole text decides, since
+ * `wrap` and `nowrap` are no colors. Otherwise the answer about the candidate
+ * decides which reading counts (see `answerAboutColor`): the text after a
+ * color wraps where a `wrap:` starts it, or where no prefix starts it and the
+ * settings make the diagram wrap; the whole text wraps where the settings do.
+ * Where the answer depends on the browser, the text wraps if it does in either
+ * reading (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
  */
 function canWrapBoxText(source: Source, text: SequenceBoxText): boolean {
   const prefix = readWrapPrefix(text.value)
   if (prefix !== null) return prefix === "wrap"
-  return (
-    readWrapPrefix(text.remainder?.value ?? "") === "wrap" ||
-    settingsEnableWrap(source)
-  )
+  const wrapsAsWhole = settingsEnableWrap(source)
+  if (text.colorCandidate === null) return wrapsAsWhole
+  const remainderPrefix = readWrapPrefix(text.remainder?.value ?? "")
+  const wrapsAfterColor =
+    remainderPrefix === "wrap" || (remainderPrefix === null && wrapsAsWhole)
+  const [start, end] = text.colorCandidate.range
+  const answer = answerAboutColor(textRead(source, start, end))
+  switch (answer) {
+    case "color":
+      return wrapsAfterColor
+    case "not a color":
+      return wrapsAsWhole
+    case "depends on the browser":
+      return wrapsAfterColor || wrapsAsWhole
+    default:
+      throw new Error(
+        `prettier-plugin-mmd: unknown answer about a color ${JSON.stringify(answer satisfies never)}`,
+      )
+  }
 }
 
 /**

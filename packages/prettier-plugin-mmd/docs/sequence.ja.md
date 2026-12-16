@@ -490,9 +490,13 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
 `box` のテキストは全体を残します。
-最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
-タブだけの連なりは、最初の語を色と読むか名前の一部と読むかの、
-少なくとも一方で折り返されるテキストで残します（詳しくは
+最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にし、
+接頭辞 `wrap:` と `nowrap:` もそこから読むからです。
+タブだけの連なりは、折り返されるテキストで残します。
+折り返されるかどうかは、最初の語が色かどうかで変わります。
+設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
+`Purple` が色なので折り返されず、`box Group nowrap: x` は、
+`Group` が色ではないので折り返されます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
@@ -500,6 +504,8 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set]
 [fixture: whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture: whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
 BOM が書かれていても同じです。

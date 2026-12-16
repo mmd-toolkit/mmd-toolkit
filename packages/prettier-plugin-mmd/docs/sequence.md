@@ -473,16 +473,22 @@ whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-The text of a `box` is kept as a whole: when its first word is no colour,
-mermaid.js takes the whole text as the name of the box. A run of tabs alone in
-it stays where the text can wrap with the first word as a colour or as a part of
-the name, as defined under
+The text of a `box` is kept as a whole: when its first word is no color,
+mermaid.js takes the whole text as the name of the box, and reads the prefix
+`wrap:` or `nowrap:` from it. A run of tabs alone in it stays where the text
+wraps, which depends on whether the first word is a color:
+`box Purple nowrap: x` does not wrap where the settings make the diagram wrap,
+since `Purple` is a color, and `box Group nowrap: x` does, since `Group` is
+none, as defined under
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set] [fixture:
-whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
+whitespace-between-tokens/box-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture:
+whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
 no-break space, an ideographic space or a byte order mark stood between them:
