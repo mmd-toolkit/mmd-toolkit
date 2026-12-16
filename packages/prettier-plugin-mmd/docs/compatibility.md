@@ -8616,7 +8616,7 @@ category `007` or `1.50` of the x-axis of an xychart), where it has an exponent
 (`1e3`), where it is no plain decimal (`abc`, `1_0`, `0x1` as the value of a
 sankey link), and in a diagram type that this section does not list, apart from
 what the paragraph below names: the coordinates of a Wardley map have a zero at
-the end of the fraction in 81 of its 168 decimals. A number of more than 15
+the end of the fraction in 76 of its 162 decimals. A number of more than 15
 digits stays as written.
 
 [fixture: venn/sizes-and-numbers/text-number-forms] [fixture:
