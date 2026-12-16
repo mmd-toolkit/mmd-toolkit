@@ -784,12 +784,19 @@
   空白が入ると CSS が捨てる url になるので、
   `url(a : b)` は `url(a:b)` と別の画素を描く。
 - class 図の `classDef` の記録の表の行が、
-  クラスを `cssClass "A" k` でノードに付け、対照を持たなかった。
-  11.7.0 以降では、
-  この文はクラスを付けない（`fill:red` と `fill:blue` が同じに描かれる）ので、
-  行は 11.7.0 以降が両方の形を同じに描くと述べ、
-  そこでルールを失う印字（`classDef k a:hover {color:red}` を
-  `classDef k a: hover {color:red}` と印字した）が見つからなかった。
+  クラスを `classDef` の後ろでノードに付け（`cssClass "A" k` や
+  `class A:::k`）、対照なしで描かれた。
+  11.7.0、11.17.2、12.0.0、12.3.0 では、
+  その文が `classDef` より前にあるときだけ、クラスがノードに付くので、
+  後ろでは `fill:red` と `fill:blue` の画素が同じに描かれ、
+  `classDef k a:hover {color:red}` と `classDef k a: hover {color:red}` も、
+  クラスを先にノードに付けると 11.17.2、12.0.0、12.3.0 が違って描くのに、
+  同じに描かれた。
+- 対照を SVG で読んだ。
+  state、block、flowchart、swimlane、treemap の図で、
+  `classDef` をどのノードも使わないとき、`fill:red` と `fill:blue` は、
+  対象にする版のすべてで SVG が違い、画素が同じに描かれるので、
+  そのような対照は、クラスがノードに付いていなくても違う。
 
 ## 4. 文書の変更を確かめる
 
