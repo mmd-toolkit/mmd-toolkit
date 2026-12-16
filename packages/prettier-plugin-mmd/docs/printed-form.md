@@ -858,9 +858,8 @@ are:
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, defined in
   [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-  where the class names of a block diagram and the classes of a requirement
-  diagram are not among them if the CSS of the diagram can read the `class`
-  attribute, as
+  where the class names of a block diagram are not among them if the CSS of the
+  diagram can read the `class` attribute, as
   [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)
   defines;
 - the whitespace around the arguments of a `click` call in flowchart, agentflow,

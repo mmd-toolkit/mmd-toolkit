@@ -578,11 +578,18 @@ class-lists/class-statement-class-runs-kept] [fixture:
 class-lists/class-statement-class-tabs-kept] [fixture:
 class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
 [fixture: class-lists/classes-with-spaces] [fixture:
+class-lists/element-classes-with-spaces] [fixture:
+class-lists/element-classes-with-tabs] [fixture:
+class-lists/element-string-classes-with-spaces] [fixture:
 class-lists/white-space-classdef-runs-kept] [fixture:
 class-lists/white-space-style-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
 class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
-class-lists/white-space-theme-css-shorthand-class-runs-kept]
+class-lists/white-space-theme-css-shorthand-class-runs-kept] [fixture:
+class-lists/white-space-classdef-element-class-runs-kept] [fixture:
+class-lists/white-space-style-element-class-runs-kept] [fixture:
+class-lists/white-space-font-family-direct-element-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
@@ -598,38 +605,37 @@ node of `r:::c; %% c`, and none to the node of `r:::c;  %% c` (see
 class-lists/shorthand-class-percent-and-semicolon-runs-kept] [fixture:
 class-lists/class-statement-class-percent-and-semicolon-runs-kept]
 
-A run of spaces and tabs inside the class of a requirement, of an element, and
-of a statement of names and classes, is printed as one space where mermaid.js
-draws it the same (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and stays as written where the CSS of the diagram can read the value of a
-`class` attribute, since mermaid.js writes the run into the attribute (see
-[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
-The whitespace at the ends of a class that is not in quotes is dropped in every
-case, since mermaid.js does not write it into the attribute. The whitespace at
-the ends of a string is inside its quotes and is a run like any other: it stays
-as written where such CSS stands, since the attribute holds it.
+The whitespace at the ends of a string is inside its quotes, so it is part of
+the class like a run inside it, and stays as written:
+`requirement r:::"  c  " {` takes no style from `classDef " c " fill:red`, and
+printed `requirement r:::" c " {` it takes it (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A selector of the settings that compares the characters of the `class`
+attribute, such as `[class*="c d"]`, changes none of this.
 
-[fixture: class-lists/element-classes-with-spaces] [fixture:
-class-lists/element-classes-with-tabs] [fixture:
-class-lists/element-string-classes-with-spaces] [fixture:
-class-lists/white-space-theme-css-element-class-runs-collapsed] [fixture:
-class-lists/white-space-classdef-element-class-runs-collapsed] [fixture:
-class-lists/white-space-style-element-class-runs-collapsed] [fixture:
-class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
-[fixture: class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
-class-lists/string-classes-kept-where-css-reads-class] [fixture:
+[fixture: class-lists/requirement-string-class-ends-kept] [fixture:
+class-lists/element-string-class-ends-kept] [fixture:
+class-lists/shorthand-string-class-ends-kept] [fixture:
+class-lists/class-statement-string-class-ends-kept] [fixture:
+class-lists/classdef-name-string-ends-kept] [fixture:
+class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
 class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
-class-lists/class-padding-dropped-where-css-reads-class] [fixture:
-class-lists/class-tabs-kept-where-css-reads-class] [fixture:
-class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
-class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
-[fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class]
-[fixture: class-lists/element-string-classes-kept-where-css-reads-class]
-[fixture: class-lists/element-class-padding-dropped-where-css-reads-class]
-[fixture: class-lists/element-class-tabs-kept-where-css-reads-class] [fixture:
-class-lists/element-string-class-ends-kept-where-css-reads-class] [fixture:
-class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
+class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+
+The spaces and tabs between a class and a directive after it are one space, and
+the runs in the class stay: `r ::: c   d  %%{init: {}}%%  ` is printed
+`r:::c   d %%{init: {}}%%`. A directive inside the class
+(`c  %%{init: {}}%%  d`) leaves the class as written, and so does a `;` that
+ends it (`c   d;`). A U+2028 or a U+2029 after a class is whitespace to
+mermaid.js, which no class holds: it is dropped with the whitespace at the end
+of the line, and the runs of the class stay.
+
+[fixture: class-lists/shorthand-class-ends-dropped-before-directive] [fixture:
+class-lists/shorthand-class-directive-inside-kept] [fixture:
+class-lists/shorthand-class-ends-with-semicolon-kept] [fixture:
+class-lists/element-class-ends-dropped-before-directive] [fixture:
+class-lists/element-class-directive-inside-kept] [test: U+2028 after the class
+of a requirement] [test: U+2029 after the class of a requirement]
 
 A directive between the parts stays where it is.
 

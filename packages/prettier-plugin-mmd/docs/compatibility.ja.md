@@ -2687,10 +2687,6 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)          | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じ画素で、ノードの `style` が `fill:#f00; !important` と `fill:#f00 !important` で違う              |
 | [requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)          | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill: #f00\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じ画素で、ノードの `style` が `fill:#f00; !important` と `fill:#f00 !important` で違う              |
 | [requirement](./requirement.ja.md#アクセシビリティの文)                        | `requirementDiagram\n  accTitle: Qa \t Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  accTitle: Qa Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
-| [requirement](./compatibility.ja.md#css-が読めるクラスのテキスト)              | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                |
-| [requirement](./compatibility.ja.md#css-が読めるクラスのテキスト)              | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、11.7.0 は違って描く、ほかは同じに描く                                                                       |
-| [requirement](./compatibility.ja.md#css-が読めるクラスのテキスト)              | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nelement e:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  element e:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                |
-| [requirement](./compatibility.ja.md#css-が読めるクラスのテキスト)              | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nelement e:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  element e:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、11.7.0 は違って描く、ほかは同じに描く                                                                       |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\nrequirement r:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\n  requirement r:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\nelement e:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\n  element e:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nrequirementDiagram\nelement e:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nrequirementDiagram\n  element e:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
@@ -2741,6 +2737,11 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c   d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "c d"\n  classDef "c   d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "c d"\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c\t\td" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
+| [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::"  c  " {\n    id: 1\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `requirementDiagram\n  requirement r:::" c " {\n    id: 1\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
+| [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  element e:::"  c  " {\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `requirementDiagram\n  element e:::" c " {\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
+| [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  r:::"  c  "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  r:::" c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
+| [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "  c  "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
+| [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef "  c  " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::c  %%  d {\n    id: 1\n  }\n  classDef "c %% d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  requirement r:::c %% d {\n    id: 1\n  }\n  classDef "c %% d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::e;   f {\n    id: 1\n  }\n  classDef "e; f" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `requirementDiagram\n  requirement r:::e; f {\n    id: 1\n  }\n  classDef "e; f" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
 | [requirement](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)    | `requirementDiagram\n  requirement r:::g;  %%  h {\n    id: 1\n  }\n  classDef "g; %% h" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\n  requirement r:::g; %% h {\n    id: 1\n  }\n  classDef "g; %% h" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは違って描く。`fill:red !important` を持つのは、比べたテキストのノードだけ。`dagre` も同じ              |
@@ -7227,14 +7228,12 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: pie/directives-and-semicolons/global-value]
 
-- block 図のクラス名と requirement 図のクラス。
+- block 図のクラス名。
   図の CSS が `class` 属性の値を読める場合です。
   詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
   を参照してください。
 
   [fixture: block/styles/class-name-runs-kept-selector-contains]
-  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
-  [fixture: requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
 
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
@@ -7298,7 +7297,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
-  [fixture: requirement/class-lists/white-space-theme-css-element-class-runs-collapsed]
   [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
   [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
   [fixture: architecture/label-content/white-space-theme-css-bare-padding-runs-collapsed]
@@ -7611,7 +7609,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: quadrant/keywords-and-texts/white-space-font-family-direct-title-runs-collapsed]
   [fixture: radar/labels/white-space-font-family-direct-label-runs-collapsed]
   [fixture: railroad/quotes/white-space-font-family-direct-terminal-runs-collapsed]
-  [fixture: requirement/class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
   [fixture: sequence/title/white-space-font-family-direct-title-runs-collapsed]
   [fixture: timeline/titles-and-sections/white-space-font-family-direct-title-runs-collapsed]
   [fixture: treemap/names/white-space-font-family-direct-name-runs-collapsed]
@@ -7850,8 +7847,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-style-runs-collapsed]
-  [fixture: requirement/class-lists/white-space-classdef-element-class-runs-collapsed]
-  [fixture: requirement/class-lists/white-space-style-element-class-runs-collapsed]
   [fixture: venn/labels/white-space-style-runs-collapsed]
   [fixture: c4/argument-forms/white-space-update-element-style-runs-collapsed]
   [fixture: c4/argument-forms/white-space-update-rel-style-runs-collapsed]
@@ -8927,6 +8922,19 @@ railroad 図の文字列と特殊シーケンスです。
   11.7.0、11.17.2、12.0.0、12.3.0 では（後ろの 2 つは `dagre` でも）、
   `classDef` のスタイルが付くのは空白 1 つのテキストのノードだけです（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  文字列の両端の空白は引用符の中にあり、クラスと名前の一部なので、
+  これも書かれたまま残します。
+  両端に空白 2 つの文字列のクラスは、
+  両端に空白 1 つで名づけた `classDef` と組にして、
+  両端に空白 1 つの同じクラスと描いて比べました。
+  両端に空白 2 つで名づけた `classDef` は、
+  両端に空白 1 つの文字列のクラスと組にして、
+  両端に空白 1 つの同じ名前と描いて比べました。
+  10.9.8 は各組の 2 つのテキストをどちらも拒否します。
+  11.7.0、11.17.2、12.0.0、12.3.0 では（後ろの 2 つは `dagre` でも）、
+  `classDef` のスタイルが付くのは、
+  両端に空白 1 つのテキストのノードだけです（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   引用符のないクラスの先頭と末尾の空白はクラスの一部ではなく、落とします。
   引用符のないクラスの 1 文字目より後ろの `%%` と `;` はクラスの文字なので、
   `%%` より後ろはコメントではなく、それらの隣の連なりはクラスの中の連なりです。
@@ -8950,11 +8958,23 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: requirement/class-lists/class-statement-class-tabs-kept]
   [fixture: requirement/class-lists/classdef-name-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
+  [fixture: requirement/class-lists/element-classes-with-spaces]
+  [fixture: requirement/class-lists/element-classes-with-tabs]
+  [fixture: requirement/class-lists/element-string-classes-with-spaces]
+  [fixture: requirement/class-lists/requirement-string-class-ends-kept]
+  [fixture: requirement/class-lists/element-string-class-ends-kept]
+  [fixture: requirement/class-lists/shorthand-string-class-ends-kept]
+  [fixture: requirement/class-lists/class-statement-string-class-ends-kept]
+  [fixture: requirement/class-lists/classdef-name-string-ends-kept]
   [fixture: requirement/class-lists/white-space-classdef-runs-kept]
   [fixture: requirement/class-lists/white-space-style-runs-kept]
   [fixture: requirement/class-lists/white-space-font-family-direct-class-list-runs-kept]
   [fixture: requirement/class-lists/white-space-theme-css-requirement-class-runs-kept]
   [fixture: requirement/class-lists/white-space-theme-css-shorthand-class-runs-kept]
+  [fixture: requirement/class-lists/white-space-theme-css-element-class-runs-kept]
+  [fixture: requirement/class-lists/white-space-classdef-element-class-runs-kept]
+  [fixture: requirement/class-lists/white-space-style-element-class-runs-kept]
+  [fixture: requirement/class-lists/white-space-font-family-direct-element-class-list-runs-kept]
   [fixture: requirement/class-lists/requirement-class-percent-and-semicolon-runs-kept]
   [fixture: requirement/class-lists/element-class-percent-and-semicolon-runs-kept]
   [fixture: requirement/class-lists/shorthand-class-percent-and-semicolon-runs-kept]
@@ -9789,9 +9809,6 @@ SVG は `class` 属性の空白を除いて同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: block/styles/class-name-runs-collapsed]
-[fixture: requirement/class-lists/element-classes-with-spaces]
-[fixture: requirement/class-lists/element-classes-with-tabs]
-[fixture: requirement/class-lists/element-string-classes-with-spaces]
 [fixture: sequence/whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 
 テストは、印字したテキストの Db に、
@@ -10086,7 +10103,7 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
-対象にする版は、`[class*="c d"]` の下で、block 図と requirement 図を、
+対象にする版は、`[class*="c d"]` の下で、block 図を、
 2 つのテキストで違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
@@ -10098,14 +10115,6 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
   ノードの属性は、10.9.8 と 11.7.0 では `node default c   d flowchart-label`、
   ほかの版では `node c   d flowchart-label ` です。
   名前の両端の空白とタブは書かれません。
-- requirement 図の `:::` の後のクラス。
-  素の一覧でも、文字列でも、名前とクラスだけの文でも、11.7.0、11.17.2、12.0.0、
-  12.3.0 で入ります（10.9.8 は `:::` を拒否します）。
-  属性は `node default c   d ` です。
-  引用符のない一覧の両端の空白とタブは書かれません。
-  文字列は、引用符の中の両端の空白とタブも、
-  残りの部分と一緒に書かれます（`"  c  d  "` は `node default   c  d   `
-  になります）。
 - mindmap のノードの class。
   どの版でも、両端の空白とタブも含めて入ります。
   `:::   c d   ` は、
@@ -10134,15 +10143,6 @@ kanban のカードの class とアイコンは、
 
 [fixture: block/styles/class-name-runs-kept-selector-contains]
 [fixture: block/styles/class-name-runs-kept-with-tabs]
-[fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
-[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
-[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-string-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-tabs-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-string-class-ends-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class]
 [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
@@ -10189,8 +10189,6 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
 一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
 テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
-requirement 図の `classDef` と `style` の文はセレクターを持てません。
-それらがある 11.7.0 以降の版は、`}`、`[`、`"`、`*` を拒否します。
 mermaid.js を使う側の設定のうち、テキストの外にあるものは読みません。
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
@@ -10272,8 +10270,6 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-in-frontmatter]
 [fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-in-font-family]
 [fixture: block/styles/class-name-runs-kept-selector-after-line-comment]
-[fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
-[fixture: requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 規則のセレクターは、規則の `{` の前のテキストです。
@@ -10411,24 +10407,17 @@ CSS の文字列かコメントの中のセレクターと、
 
 クラスのテキストを書かれたまま残すとき、印字したテキストの Db のクラスは、
 書かれたテキストの Db のクラスと同じです。
-block 図のクラスと、requirement 図の引用符のないクラスの両端の空白とタブは、
-それを持つ属性がないので、そのときも落とします。
+block 図のクラスの両端の空白とタブは、それを持つ属性がないので、
+そのときも落とします。
 アイコンの閉じ括弧の後ろの空白とタブも、同じように落とします。
 mindmap のノードのテキストの余白も、クラスを読む CSS がない図と同じに落とし、
 そのノードの Db は余白の分だけ違います。
 詳しくは [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
-requirement 図の文字列の引用符の中の両端の空白とタブは、属性が持つので残します。
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept]
 [fixture: block/styles/class-name-with-a-comma-runs-kept]
 [fixture: block/styles/class-name-runs-kept-with-tabs]
-[fixture: requirement/class-lists/class-padding-dropped-where-css-reads-class]
-[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
-[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-padding-dropped-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-tabs-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-string-class-ends-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
 [fixture: mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
@@ -10436,8 +10425,7 @@ requirement 図の文字列の引用符の中の両端の空白とタブは、�
 
 クラスのテキストにディレクティブ、コメント、`;`、行区切りが出会うときは、
 上の決まりに次のように従います。
-block 図か requirement 図のクラスと、
-その後ろのディレクティブの間の空白とタブは、空白 1 つにし、
+block 図のクラスと、その後ろのディレクティブの間の空白とタブは、空白 1 つにし、
 クラスの中の連なりは残します。
 `class A c   d  %%{init: {}}%%  ` は `class A c   d %%{init: {}}%%`
 と印字します。
@@ -10463,12 +10451,6 @@ mindmap のクラスのテキストは行の終わりまで続くので、
 [fixture: block/styles/class-name-runs-kept-directive-inside-name]
 [fixture: block/styles/class-name-runs-kept-comment-after]
 [fixture: block/styles/class-name-runs-kept-semicolon-after]
-[fixture: requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
-[fixture: requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-ends-dropped-before-directive-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-directive-inside-kept-where-css-reads-class]
-[fixture: requirement/class-lists/class-comment-after-kept-where-css-reads-class]
-[fixture: requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
@@ -10482,8 +10464,6 @@ mindmap のクラスのテキストは行の終わりまで続くので、
 [test: U+2029 after the class of a block diagram]
 [test: U+2028 between the words of the class of a block diagram]
 [test: U+2029 between the words of the class of a block diagram]
-[test: U+2028 after the class of a requirement]
-[test: U+2029 after the class of a requirement]
 [test: U+2028 after the class of a mindmap node]
 [test: U+2029 after the class of a mindmap node]
 [test: U+2028 after the icon of a mindmap node]
@@ -15106,9 +15086,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
-  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
   [fixture: requirement/class-lists/element-classes-with-spaces]
-  [fixture: requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、図が変わるので、

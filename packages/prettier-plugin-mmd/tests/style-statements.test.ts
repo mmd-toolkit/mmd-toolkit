@@ -104,14 +104,9 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Er: ["ErAttribute"],
   Treemap: ["TreemapLeaf", "TreemapSection"],
   Venn: ["VennSubsetStatement", "VennTitleStatement"],
-  // The class lists are the value of a `class` attribute, whose whitespace the
-  // drawing ignores, and the values of the fields stay as written (see
-  // `keptTextSlots`), so no style changes what formatting collapses there.
-  Requirement: [
-    "RequirementElementField",
-    "RequirementElementStatement",
-    "RequirementValueField",
-  ],
+  // The values of the fields stay as written (see `keptTextSlots`), so no style
+  // changes what formatting collapses there.
+  Requirement: ["RequirementElementField", "RequirementValueField"],
 }
 
 /** Whether the node type is a statement that gives styles to CSS. */

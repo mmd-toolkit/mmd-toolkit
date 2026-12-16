@@ -34,8 +34,6 @@ export const textSlots: TextSlots = {
   QuadrantTitleStatement: ["value"],
   // xychart
   XychartTitleStatement: ["value"],
-  // requirement
-  RequirementElementStatement: ["cssClasses"],
   // venn
   VennSubsetStatement: ["label"],
   VennTitleStatement: ["value"],
@@ -167,7 +165,6 @@ export const unreachedTextSlots: TextSlots = {
   PacketTitleStatement: ["value"],
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
-  RequirementElementStatement: ["cssClasses"],
   SequenceBreakStatement: ["text"],
   SequenceLoopStatement: ["text"],
   SequenceOptStatement: ["text"],
@@ -260,9 +257,6 @@ export const classAttributeSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
-  RequirementClassShorthandStatement: ["cssClasses"],
-  RequirementElementStatement: ["cssClasses"],
-  RequirementRequirementStatement: ["cssClasses"],
 }
 
 const c4PersonOrSystem = ["alias", "label", "descr"]

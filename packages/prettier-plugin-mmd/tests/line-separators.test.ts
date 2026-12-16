@@ -48391,11 +48391,10 @@ function themeCssReadingIcon(value: string): string {
 }
 
 /**
- * Each example is a diagram of a block, a requirement, or a mindmap whose
- * `themeCSS` holds such a selector. A line separator is whitespace to
- * mermaid.js, so it ends the text of the class and no attribute holds it; the
- * formatter drops it with the whitespace at the end of the line and keeps the
- * runs before it.
+ * Each example is a diagram of a block or a mindmap whose `themeCSS` holds such
+ * a selector. A line separator is whitespace to mermaid.js, so it ends the text
+ * of the class and no attribute holds it; the formatter drops it with the
+ * whitespace at the end of the line and keeps the runs before it.
  */
 const classTextLineSeparatorExamples: readonly (readonly [
   string,
@@ -48411,11 +48410,6 @@ const classTextLineSeparatorExamples: readonly (readonly [
     "U+2028 between the words of the class of a block diagram",
     `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
     `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
-  ],
-  [
-    "U+2028 after the class of a requirement",
-    `${themeCssReadingClass("c   d")}requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2028\n`,
-    `${themeCssReadingClass("c   d")}requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n`,
   ],
   [
     "U+2028 after the class of a mindmap node",
@@ -48438,11 +48432,6 @@ const classTextLineSeparatorExamples: readonly (readonly [
     `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2029  d\n`,
   ],
   [
-    "U+2029 after the class of a requirement",
-    `${themeCssReadingClass("c   d")}requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2029\n`,
-    `${themeCssReadingClass("c   d")}requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n`,
-  ],
-  [
     "U+2029 after the class of a mindmap node",
     `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \u2029\n`,
     `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \n`,
@@ -48456,6 +48445,38 @@ const classTextLineSeparatorExamples: readonly (readonly [
 
 describe("the class texts that stay as written where CSS reads the class, with a line separator", () => {
   it.each(classTextLineSeparatorExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * A line separator after the class of a requirement diagram is whitespace to
+ * mermaid.js, which no class holds: the formatter drops it with the whitespace
+ * at the end of the line and keeps the runs of the class (docs/requirement.md,
+ * Class lists).
+ */
+const requirementClassLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+2028 after the class of a requirement",
+    "requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2028\n",
+    "requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n",
+  ],
+  [
+    "U+2029 after the class of a requirement",
+    "requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2029\n",
+    "requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n",
+  ],
+]
+
+describe("the class of a requirement, with a line separator", () => {
+  it.each(requirementClassLineSeparatorExamples)(
     "prints %s",
     async (_name, input, output) => {
       await expectKept(input, output)

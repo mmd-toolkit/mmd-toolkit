@@ -599,11 +599,18 @@ mermaid.js は、
 [fixture: class-lists/class-statement-class-tabs-kept]
 [fixture: class-lists/classdef-name-runs-kept]
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/element-classes-with-spaces]
+[fixture: class-lists/element-classes-with-tabs]
+[fixture: class-lists/element-string-classes-with-spaces]
 [fixture: class-lists/white-space-classdef-runs-kept]
 [fixture: class-lists/white-space-style-runs-kept]
 [fixture: class-lists/white-space-font-family-direct-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-kept]
 [fixture: class-lists/white-space-theme-css-shorthand-class-runs-kept]
+[fixture: class-lists/white-space-classdef-element-class-runs-kept]
+[fixture: class-lists/white-space-style-element-class-runs-kept]
+[fixture: class-lists/white-space-font-family-direct-element-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -622,41 +629,41 @@ mermaid.js は、
 [fixture: class-lists/shorthand-class-percent-and-semicolon-runs-kept]
 [fixture: class-lists/class-statement-class-percent-and-semicolon-runs-kept]
 
-requirement、element、名前とクラスだけの文のクラスの中の空白とタブの連なりは、
-mermaid.js が連なりなしで描く場合は、空白 1 つにして印字します。
-詳しくは
+文字列の両端の空白は引用符の中にあり、クラスの一部なので、中の連なりと同じく、
+書かれたまま残します。
+`requirement r:::"  c  " {` のノードは `classDef " c " fill:red`
+のスタイルを受けず、
+`requirement r:::" c " {` と印字するとそのスタイルを受けます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
-図の CSS が `class` 属性の値を読める場合は、
-mermaid.js が連なりを属性に書くので、書かれたまま残します。
-詳しくは
-[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
-を参照してください。
-引用符のないクラスの両端の空白とタブは、mermaid.js が属性に書かないので、
-どの場合でも落とします。
-文字列の両端の空白とタブは引用符の中にあり、ほかの連なりと同じです。
-属性が持つので、そのような CSS がある図では書かれたまま残します。
+を参照）。
+`class` 属性の文字を比べる設定のセレクター（`[class*="c d"]` など）があっても、
+これらは変わりません。
 
-[fixture: class-lists/element-classes-with-spaces]
-[fixture: class-lists/element-classes-with-tabs]
-[fixture: class-lists/element-string-classes-with-spaces]
-[fixture: class-lists/white-space-theme-css-element-class-runs-collapsed]
-[fixture: class-lists/white-space-classdef-element-class-runs-collapsed]
-[fixture: class-lists/white-space-style-element-class-runs-collapsed]
-[fixture: class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
+[fixture: class-lists/requirement-string-class-ends-kept]
+[fixture: class-lists/element-string-class-ends-kept]
+[fixture: class-lists/shorthand-string-class-ends-kept]
+[fixture: class-lists/class-statement-string-class-ends-kept]
+[fixture: class-lists/classdef-name-string-ends-kept]
 [fixture: class-lists/classes-with-spaces-kept-where-css-reads-class]
-[fixture: class-lists/string-classes-kept-where-css-reads-class]
 [fixture: class-lists/shorthand-classes-kept-where-css-reads-class]
-[fixture: class-lists/class-padding-dropped-where-css-reads-class]
-[fixture: class-lists/class-tabs-kept-where-css-reads-class]
-[fixture: class-lists/string-class-ends-kept-where-css-reads-class]
-[fixture: class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 [fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class]
-[fixture: class-lists/element-string-classes-kept-where-css-reads-class]
-[fixture: class-lists/element-class-padding-dropped-where-css-reads-class]
-[fixture: class-lists/element-class-tabs-kept-where-css-reads-class]
-[fixture: class-lists/element-string-class-ends-kept-where-css-reads-class]
-[fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
+
+クラスと、その後ろのディレクティブの間の空白とタブは、空白 1 つにし、
+クラスの中の連なりは残します。
+`r ::: c   d  %%{init: {}}%%  ` は `r:::c   d %%{init: {}}%%` と印字します。
+クラスの中のディレクティブ（`c  %%{init: {}}%%  d`）と、
+クラスの最後の `;`（`c   d;`）は、クラスを書かれたまま残します。
+クラスの後ろの U+2028 と U+2029 は mermaid.js にとって空白で、
+どのクラスもこれを持ちません。
+行末の空白と一緒に落とし、クラスの連なりは残します。
+
+[fixture: class-lists/shorthand-class-ends-dropped-before-directive]
+[fixture: class-lists/shorthand-class-directive-inside-kept]
+[fixture: class-lists/shorthand-class-ends-with-semicolon-kept]
+[fixture: class-lists/element-class-ends-dropped-before-directive]
+[fixture: class-lists/element-class-directive-inside-kept]
+[test: U+2028 after the class of a requirement]
+[test: U+2029 after the class of a requirement]
 
 各部の間のディレクティブは、その場に残します。
 

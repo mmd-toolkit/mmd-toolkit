@@ -2662,10 +2662,6 @@ clicked.
 | [requirement](./compatibility.md#keywords-in-one-case)                                      | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw the same pixels, and the `style` of the node has `fill:#f00; !important` against `fill:#f00 !important`                                    |
 | [requirement](./compatibility.md#keywords-in-one-case)                                      | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill: #f00\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw the same pixels, and the `style` of the node has `fill:#f00; !important` against `fill:#f00 !important`                                    |
 | [requirement](./requirement.md#accessibility-statements)                                    | `requirementDiagram\n  accTitle: Qa \t Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  accTitle: Qa Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
-| [requirement](./compatibility.md#class-texts-that-css-can-read)                             | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                  |
-| [requirement](./compatibility.md#class-texts-that-css-can-read)                             | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0 draws them differently; the others draw them the same                                                                                               |
-| [requirement](./compatibility.md#class-texts-that-css-can-read)                             | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nelement e:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  element e:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                  |
-| [requirement](./compatibility.md#class-texts-that-css-can-read)                             | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nelement e:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"themeCSS": "// /*\u005cn[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  element e:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0 draws them differently; the others draw them the same                                                                                               |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\nrequirement r:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\n  requirement r:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\nelement e:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nrequirementDiagram\n  element e:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nrequirementDiagram\nelement e:::alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nrequirementDiagram\n  element e:::alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
@@ -2716,6 +2712,11 @@ clicked.
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c   d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "c d"\n  classDef "c   d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "c d"\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c\t\td" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `requirementDiagram\n  requirement r:::"c d" {\n    id: 1\n  }\n  classDef "c d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
+| [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::"  c  " {\n    id: 1\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `requirementDiagram\n  requirement r:::" c " {\n    id: 1\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
+| [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  element e:::"  c  " {\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `requirementDiagram\n  element e:::" c " {\n  }\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
+| [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  r:::"  c  "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  r:::" c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
+| [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r "  c  "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
+| [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef "  c  " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `requirementDiagram\n  requirement r {\n    id: 1\n  }\n  class r " c "\n  classDef " c " fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::c  %%  d {\n    id: 1\n  }\n  classDef "c %% d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  requirement r:::c %% d {\n    id: 1\n  }\n  classDef "c %% d" fill: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::e;   f {\n    id: 1\n  }\n  classDef "e; f" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `requirementDiagram\n  requirement r:::e; f {\n    id: 1\n  }\n  classDef "e; f" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
 | [requirement](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)      | `requirementDiagram\n  requirement r:::g;  %%  h {\n    id: 1\n  }\n  classDef "g; %% h" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\n  requirement r:::g; %% h {\n    id: 1\n  }\n  classDef "g; %% h" fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them differently: only the node of the compared text has the style `fill:red !important`; also with `dagre` in 12.0.0 and 12.3.0           |
@@ -7127,14 +7128,11 @@ These stay as written:
 
   [fixture: pie/directives-and-semicolons/global-value]
 
-- The class name of a block diagram and the classes of a requirement diagram,
-  where the CSS of the diagram can read the value of a `class` attribute (see
+- The class name of a block diagram, where the CSS of the diagram can read the
+  value of a `class` attribute (see
   [Class texts that CSS can read](#class-texts-that-css-can-read)).
 
-  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
-  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
-  [fixture:
-  requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+  [fixture: block/styles/class-name-runs-kept-selector-contains]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
@@ -7202,8 +7200,6 @@ These stay as written:
   c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
-  [fixture:
-  requirement/class-lists/white-space-theme-css-element-class-runs-collapsed]
   [fixture: block/styles/white-space-theme-css-class-name-runs-collapsed]
   [fixture: architecture/quotes/white-space-theme-css-label-runs-collapsed]
   [fixture:
@@ -7530,8 +7526,6 @@ These stay as written:
   [fixture: radar/labels/white-space-font-family-direct-label-runs-collapsed]
   [fixture:
   railroad/quotes/white-space-font-family-direct-terminal-runs-collapsed]
-  [fixture:
-  requirement/class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
   [fixture: sequence/title/white-space-font-family-direct-title-runs-collapsed]
   [fixture:
   timeline/titles-and-sections/white-space-font-family-direct-title-runs-collapsed]
@@ -7810,10 +7804,6 @@ These stay as written:
   requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture:
   requirement/accessibility-statements/white-space-style-runs-collapsed]
-  [fixture:
-  requirement/class-lists/white-space-classdef-element-class-runs-collapsed]
-  [fixture:
-  requirement/class-lists/white-space-style-element-class-runs-collapsed]
   [fixture: venn/labels/white-space-style-runs-collapsed] [fixture:
   c4/argument-forms/white-space-update-element-style-runs-collapsed] [fixture:
   c4/argument-forms/white-space-update-rel-style-runs-collapsed] [fixture:
@@ -8932,6 +8922,16 @@ These stay as written:
   with `dagre` as well in the last two, the node has the style of the `classDef`
   only in the text with one space (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  The whitespace at the ends of a string is inside its quotes, so it is part of
+  the class and of the name, and stays as written too: a string class with two
+  spaces at each end, with a `classDef` named with one space at each end, was
+  drawn with the same class with one space at each end, and a `classDef` named
+  with two spaces at each end, with a string class with one space at each end,
+  was drawn with the same name with one space at each end. 10.9.8 rejects both
+  texts of each pair, and in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, with `dagre`
+  as well in the last two, the node has the style of the `classDef` only in the
+  text with one space at each end (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The whitespace at the start and at the end of an unquoted class is no part of
   the class, and is dropped. A `%%` or a `;` after the first character of an
   unquoted class is a character of the class, so the text after a `%%` is no
@@ -8956,6 +8956,14 @@ These stay as written:
   requirement/class-lists/class-statement-class-tabs-kept] [fixture:
   requirement/class-lists/classdef-name-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces] [fixture:
+  requirement/class-lists/element-classes-with-spaces] [fixture:
+  requirement/class-lists/element-classes-with-tabs] [fixture:
+  requirement/class-lists/element-string-classes-with-spaces] [fixture:
+  requirement/class-lists/requirement-string-class-ends-kept] [fixture:
+  requirement/class-lists/element-string-class-ends-kept] [fixture:
+  requirement/class-lists/shorthand-string-class-ends-kept] [fixture:
+  requirement/class-lists/class-statement-string-class-ends-kept] [fixture:
+  requirement/class-lists/classdef-name-string-ends-kept] [fixture:
   requirement/class-lists/white-space-classdef-runs-kept] [fixture:
   requirement/class-lists/white-space-style-runs-kept] [fixture:
   requirement/class-lists/white-space-font-family-direct-class-list-runs-kept]
@@ -8963,6 +8971,13 @@ These stay as written:
   requirement/class-lists/white-space-theme-css-requirement-class-runs-kept]
   [fixture:
   requirement/class-lists/white-space-theme-css-shorthand-class-runs-kept]
+  [fixture:
+  requirement/class-lists/white-space-theme-css-element-class-runs-kept]
+  [fixture:
+  requirement/class-lists/white-space-classdef-element-class-runs-kept]
+  [fixture: requirement/class-lists/white-space-style-element-class-runs-kept]
+  [fixture:
+  requirement/class-lists/white-space-font-family-direct-element-class-list-runs-kept]
   [fixture:
   requirement/class-lists/requirement-class-percent-and-semicolon-runs-kept]
   [fixture:
@@ -9954,9 +9969,6 @@ whitespace of the `class` attribute (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: block/styles/class-name-runs-collapsed] [fixture:
-requirement/class-lists/element-classes-with-spaces] [fixture:
-requirement/class-lists/element-classes-with-tabs] [fixture:
-requirement/class-lists/element-string-classes-with-spaces] [fixture:
 sequence/whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 
 The tests compare the Db of the printed text with the runs restored from the Db
@@ -10224,8 +10236,8 @@ for the two texts, so the sections that print a run as one space do not apply to
 it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
-The versions that count draw a block and a requirement differently for the two
-texts under `[class*="c d"]` (see
+The versions that count draw a block differently for the two texts under
+`[class*="c d"]` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 These texts reach the attribute, in these versions (the attribute that each
@@ -10236,12 +10248,6 @@ version wrote was read from the SVG):
   `node default c   d flowchart-label` in 10.9.8 and 11.7.0, and
   `node c   d flowchart-label ` in the others. The spaces and tabs at the ends
   of the name are not written.
-- The classes after `:::` of a requirement diagram, whether a bare list, a
-  string, or the statement of a name and its classes, in 11.7.0, 11.17.2,
-  12.0.0, and 12.3.0 (10.9.8 rejects the `:::`). The attribute is
-  `node default c   d `. The spaces and tabs at the ends of a bare list are not
-  written; those inside the quotes of a string are, with the rest of the string
-  (`"  c  d  "` gives `node default   c  d   `).
 - The class of a mindmap node, in every version, with the spaces and tabs at
   both its ends: `:::   c d   ` gives
   `   c d    mindmap-node section--1 section-root` in 10.9.8 and 11.7.0, and
@@ -10264,20 +10270,8 @@ mermaid.js draws (11.7.0 to 12.3.0; 10.9.8 draws no `kanban` diagram).
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-with-tabs] [fixture:
-requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
-[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
-[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-string-classes-kept-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-tabs-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-string-class-ends-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class] [fixture:
+mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/class-tabs-kept-where-css-reads-class] [fixture:
 mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
 mindmap/decorations/icon-tabs-kept-where-css-reads-class] [fixture:
 mindmap/decorations/shape-text-padding-kept-where-css-reads-class] [fixture:
@@ -10318,10 +10312,8 @@ a declaration or in a rule nested there
 (`x{fill:red} [class*="c d"] * {fill:blue`). A selector that matches every class
 text, in each of them, drew the same figure as one that matches none, so the CSS
 did not apply, and both texts were drawn the same in every version that counts
-and accepts the text. A `classDef` and a `style` statement of a requirement
-diagram cannot hold a selector: the versions that have them, 11.7.0 and later,
-reject a `}`, a `[`, a `"`, and a `*` in them. A setting of the host of
-mermaid.js, outside the text, is not read.
+and accepts the text. A setting of the host of mermaid.js, outside the text, is
+not read.
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
@@ -10400,10 +10392,6 @@ block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-i
 [fixture:
 block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-in-font-family]
 [fixture: block/styles/class-name-runs-kept-selector-after-line-comment]
-[fixture:
-requirement/class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
-[fixture:
-requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 [fixture:
 mindmap/decorations/class-padding-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
@@ -10538,67 +10526,45 @@ block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-string]
 
 Where the class texts stay as written, the classes of the printed text in the Db
 are the classes of the written text. The spaces and tabs at the ends of a class
-of a block diagram and of a bare class of a requirement diagram are dropped also
-there, since no attribute holds them, and so are the spaces and tabs after the
-closing parenthesis of an icon. The padding of the text of a node of a mindmap
-is dropped too, as where no CSS reads the class, and the Db of the node differs
-by that padding, as
+of a block diagram are dropped also there, since no attribute holds them, and so
+are the spaces and tabs after the closing parenthesis of an icon. The padding of
+the text of a node of a mindmap is dropped too, as where no CSS reads the class,
+and the Db of the node differs by that padding, as
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)
-states. The spaces and tabs inside the quotes of a string class of a requirement
-diagram stay, since the attribute holds them.
+states.
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept] [fixture:
 block/styles/class-name-with-a-comma-runs-kept] [fixture:
 block/styles/class-name-runs-kept-with-tabs] [fixture:
-requirement/class-lists/class-padding-dropped-where-css-reads-class] [fixture:
-requirement/class-lists/class-tabs-kept-where-css-reads-class] [fixture:
-requirement/class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
-requirement/class-lists/element-class-padding-dropped-where-css-reads-class]
-[fixture: requirement/class-lists/element-class-tabs-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-string-class-ends-kept-where-css-reads-class]
-[fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
 mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
 [fixture: mindmap/decorations/shape-text-padding-kept-where-css-reads-class]
 
 A directive, a comment, a `;`, or a line separator that meets a class text meets
-the rules above as follows. The spaces and tabs between the class of a block or
-a requirement diagram and a directive after it are one space, and the runs in
-the class stay: `class A c   d  %%{init: {}}%%  ` is printed
-`class A c   d %%{init: {}}%%`. A directive inside the class
-(`c  %%{init: {}}%%  d`), a comment (`%% x`) after it, and a `;` after it leave
-the class as written. The text of a mindmap class runs to the end of the line,
-so the spaces and tabs around a directive that ends the line belong to the
-attribute, and so do a comment and a `;` after it, which the attribute holds
-with the rest (`cls   %% x`): `:::cls   %%{init: {}}%%  ` stays, also with two
-directives, with a class of blanks only, with a directive before the text, and
-with a directive inside it. The text of an icon is the text inside its
-parentheses, so the spaces and tabs between the closing parenthesis and a
-directive after it are one space (`::icon(c   d)   %%{init: {}}%%  ` is printed
-`::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses leaves
-the text as written. A U+2028 or a U+2029 after a class or an icon is whitespace
-to mermaid.js, which no attribute holds: it is dropped with the whitespace at
-the end of the line, and the runs of the class stay (in a mindmap class the
-spaces before it belong to the class and stay).
+the rules above as follows. The spaces and tabs between the class of a block
+diagram and a directive after it are one space, and the runs in the class stay:
+`class A c   d  %%{init: {}}%%  ` is printed `class A c   d %%{init: {}}%%`. A
+directive inside the class (`c  %%{init: {}}%%  d`), a comment (`%% x`) after
+it, and a `;` after it leave the class as written. The text of a mindmap class
+runs to the end of the line, so the spaces and tabs around a directive that ends
+the line belong to the attribute, and so do a comment and a `;` after it, which
+the attribute holds with the rest (`cls   %% x`): `:::cls   %%{init: {}}%%  `
+stays, also with two directives, with a class of blanks only, with a directive
+before the text, and with a directive inside it. The text of an icon is the text
+inside its parentheses, so the spaces and tabs between the closing parenthesis
+and a directive after it are one space (`::icon(c   d)   %%{init: {}}%%  ` is
+printed `::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses
+leaves the text as written. A U+2028 or a U+2029 after a class or an icon is
+whitespace to mermaid.js, which no attribute holds: it is dropped with the
+whitespace at the end of the line, and the runs of the class stay (in a mindmap
+class the spaces before it belong to the class and stay).
 
 [fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
 [fixture: block/styles/class-name-runs-kept-directive-inside-name] [fixture:
 block/styles/class-name-runs-kept-comment-after] [fixture:
 block/styles/class-name-runs-kept-semicolon-after] [fixture:
-requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
-[fixture:
-requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-class-ends-dropped-before-directive-where-css-reads-class]
-[fixture:
-requirement/class-lists/element-class-directive-inside-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/class-comment-after-kept-where-css-reads-class]
-[fixture:
-requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
-[fixture:
+mindmap/decorations/class-directive-after-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
@@ -10611,10 +10577,9 @@ mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
 [test: U+2028 after the class of a block diagram] [test: U+2029 after the class
 of a block diagram] [test: U+2028 between the words of the class of a block
 diagram] [test: U+2029 between the words of the class of a block diagram] [test:
-U+2028 after the class of a requirement] [test: U+2029 after the class of a
-requirement] [test: U+2028 after the class of a mindmap node] [test: U+2029
-after the class of a mindmap node] [test: U+2028 after the icon of a mindmap
-node] [test: U+2029 after the icon of a mindmap node]
+U+2028 after the class of a mindmap node] [test: U+2029 after the class of a
+mindmap node] [test: U+2028 after the icon of a mindmap node] [test: U+2029
+after the icon of a mindmap node]
 
 Both texts of each case were drawn with the CSS that the fixture holds, in
 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
@@ -14938,9 +14903,7 @@ them as they are written. See [Names](./requirement.md#names),
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces] [fixture:
-  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
-  [fixture: requirement/class-lists/element-classes-with-spaces] [fixture:
-  requirement/class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+  requirement/class-lists/element-classes-with-spaces]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing, so the comment is not moved or touched.
