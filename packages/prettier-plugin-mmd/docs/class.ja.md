@@ -1043,13 +1043,15 @@ classDiagram
 詳しくは
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
-フィールドの中の空白とタブの連なりは、空白 1 つで印字します。
+名前と引数の中の空白とタブの連なりは、空白 1 つで印字します。
+戻り値型の中の連なりは、書かれたまま残します。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
 注釈類、無視される文字、物理・Unicode の改行、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
 
 [fixture: member-lines/method-padding]
 [fixture: member-lines/method-values-and-classifiers-runs-collapsed]
+[fixture: member-lines/return-type-runs-kept]
 [fixture: member-lines/method-trivia-and-semicolon-kept]
 
 mermaid.js の文書と同じく、属性の分類記号はそのテキストに接します。
@@ -1057,15 +1059,17 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 [fixture: member-lines/attribute-classifier-touches]
 
-属性と注釈の行は、本体内でもクラス名の `:` の後でも、
-内部の空白とタブの連なりを除き、中身を保ちます。
-本体内の注釈の行は、属性の行と違って、空白とタブの連なりを残します。
-`<< y  z >>` はそのまま残します。
+属性と注釈の行は、本体内でもクラス名の `:` の後でも、中身を保ちます。
+ただし、属性の中の空白とタブの連なりは、空白 1 つにして印字します。
+注釈の行は、属性の行と違って、空白とタブの連なりを残します。
+`A : <<alpha  beta>>` はそのまま残します。
+本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、
 テキストと形状を違って描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-メソッドの名前・引数・戻り値の中身も、連なりを除いて保ちます。
+メソッドの名前・引数・戻り値の中身も保ちます。
+ただし、名前と引数の中の連なりは、空白 1 つにして印字します。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
@@ -1075,6 +1079,7 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 を参照してください。
 
 [fixture: member-lines/runs-collapsed]
+[fixture: member-lines/colon-annotation-runs-kept]
 [fixture: member-lines/percent-text-runs-collapsed]
 [fixture: member-lines/trailing-whitespace-dropped]
 [fixture: member-lines/directive-inside-kept]

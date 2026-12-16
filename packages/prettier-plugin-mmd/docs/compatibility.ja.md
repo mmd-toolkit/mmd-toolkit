@@ -6216,12 +6216,16 @@ Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し
 `accDescr { }` ブロックは除きます（[Title](./eventmodeling.ja.md#title)
 を参照）。
 このほかに、次の図種が SVG のテキストとして描くテキストも対象です。
-architecture 図、ブロック図、象限チャート、radar チャートのラベル、
-flowchart の subgraph と agentflow 図の flow の題、class 図のメンバーと注釈、
-ER 図の属性の型、requirement 図のフィールド、sequence 図のテキスト（メッセージ、
-ノート、ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、
-type、description、Cynefin 図の項目、ishikawa 図のリテラル、
-packet 図と Venn 図のラベル、Wardley マップのリンク、treemap の名前、
+architecture 図のグループとサービスのラベルとアイコンのテキスト、ブロック図の、
+ブロック矢印を除く形のラベル、象限チャートと radar チャートのラベル、
+flowchart の subgraph と agentflow 図の flow の題、class 図の属性と、
+メソッドの名前と引数、ER 図の属性の型、requirement 図のフィールド、
+sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
+C4 図の引数のうち label、technology、type、description、Cynefin 図の項目、
+ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
+両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
+`0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
+Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
@@ -11190,7 +11194,9 @@ class の属性と注釈は、可視性の印の後の空白や注釈内の余�
 Prettier は `f (  a  )` を `f(a);` と印字します。
 丸括弧と戻り型は並んで続く値で、その間には空白 1 つを置き、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-属性とメソッドの各値の中の空白とタブの連なりは、空白 1 つにして印字します。
+属性の中と、メソッドの名前と引数の中の空白とタブの連なりは、
+空白 1 つにして印字します。
+注釈の中と、メソッドの戻り値型の中の連なりは、書かれたまま残します。
 詳しくは [メンバーの行](./class.ja.md#メンバーの行) を参照してください。
 注釈類、無視されたテキスト、行区切り、
 セミコロンの保護があるメソッドは原文を保ちます。
@@ -14468,7 +14474,10 @@ Markdown では埋め込みを辞退して本文を修復しません。
 ただし、group と service の題の中の空白とタブの連なりは、
 空白 1 つにして印字します（[引用符](./architecture.ja.md#quotes)を参照）。
 角括弧ラベルのエスケープを変えた形は、mermaid.js が拒否します。
-文字アイコンは `StringLiteral` の原文全体、名前付きアイコンは名前を保ちます。
+文字アイコンは `StringLiteral` の原文全体を保ちます。
+ただし、テキストの中の空白とタブの連なりは、空白 1 つにして印字します。
+詳しくは[文字アイコン](./architecture.ja.md#text-icons)を参照してください。
+名前付きアイコンは名前を保ちます。
 両端の空白の除去、復号、置き換えは mermaid.js の読みを変え得るためです。
 `singleQuote` はアイコンとラベルを書き換えません。
 矢印の印は有無の真偽値から組み立てず、逆向きの `>--<` も実際の文字を保ちます。

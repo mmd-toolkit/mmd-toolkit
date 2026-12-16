@@ -6122,17 +6122,22 @@ Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. The texts
 are the `title` and the `accDescr` of every diagram type, except the `title`,
 the `accDescr:`, and the `accDescr { }` block of an eventmodeling diagram (see
 [Title](./eventmodeling.md#title)), and the texts that these diagram types draw
-as SVG text: the labels of an architecture diagram, a block diagram, a quadrant
-chart, and a radar chart, the titles of the subgraphs of a flowchart and the
-flows of an agentflow diagram, the members and annotations of a class diagram,
-the types of the attributes of an ER diagram, the fields of a requirement
-diagram, the texts of a sequence diagram (the messages, notes, blocks, boxes,
-and descriptions after `as`), the labels, technologies, types, and descriptions
+as SVG text: the labels of the groups and services and the icon texts of an
+architecture diagram, the shape labels of a block diagram other than those of
+block arrows, the labels of a quadrant chart and a radar chart, the titles of
+the subgraphs of a flowchart and the flows of an agentflow diagram, the
+attributes and the names and parameters of the methods of a class diagram, the
+types of the attributes of an ER diagram, the fields of a requirement diagram,
+the texts of a sequence diagram (the messages, notes, blocks, boxes, and
+descriptions after `as`), the labels, technologies, types, and descriptions
 among the arguments of a C4 diagram, the items of a Cynefin diagram, the
-literals of an ishikawa diagram, the labels of a packet and a Venn diagram, the
-links of a Wardley map, the names of a treemap, and the strings and special
-sequences of a railroad diagram. A string of spaces and tabs only is printed as
-one space: `["   "]` is printed `[" "]`.
+literals of an ishikawa diagram, the labels of the fields of a packet diagram
+that are written with a single position or with a range whose two ends are the
+same and that has only whitespace and the `-` between them (`0-0`, which is
+printed as the position alone), the labels of the `set` and `union` statements
+of a Venn diagram, the links of a Wardley map, the names of a treemap, and the
+strings and special sequences of a railroad diagram. A string of spaces and tabs
+only is printed as one space: `["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -10994,9 +10999,11 @@ spaces and tabs: no whitespace before the `(` and inside the parentheses, as
 Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
 and the return type, which are values that follow one another, as Prettier
 prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run of spaces and
-tabs inside an attribute or a field of a method is printed as one space (see
-[Member lines](./class.md#member-lines)). Methods with trivia, ignored text,
-line separators or semicolon protection keep their source.
+tabs inside an attribute, or inside the name or the parameters of a method, is
+printed as one space, and a run inside an annotation or inside the return type
+of a method stays as written (see [Member lines](./class.md#member-lines)).
+Methods with trivia, ignored text, line separators or semicolon protection keep
+their source.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
@@ -14140,11 +14147,12 @@ next to the brackets of a title or an arrow label, which are dropped (see
 written, except that a run of spaces and tabs in the title of a group or a
 service is printed as one space (see [Quotes](./architecture.md#quotes));
 converting an escape in a bracketed label is rejected. Text icons retain their
-complete StringLiteral source, and named icons retain their names: trimming,
-decoding or replacing these values can change what mermaid.js reads.
-`singleQuote` does not rewrite icons or labels. Keep the actual arrow marker
-characters, including reversed `>--<`, rather than reconstructing them from
-presence flags.
+complete StringLiteral source, except that a run of spaces and tabs inside the
+text is printed as one space (see [Text icons](./architecture.md#text-icons)),
+and named icons retain their names: trimming, decoding or replacing these values
+can change what mermaid.js reads. `singleQuote` does not rewrite icons or
+labels. Keep the actual arrow marker characters, including reversed `>--<`,
+rather than reconstructing them from presence flags.
 
 [fixture: architecture/label-forms/padded-quotes] [fixture:
 architecture/label-content/bare-padding] [fixture:
