@@ -337,14 +337,14 @@ Prettier は、
 [fixture: names-and-headings/name-directive-trailing-kept]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-tab-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-space-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-space-before-ignored-semicolon-dropped]
 [fixture: names-and-headings/heading-with-comment-and-directive-short-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
 
 ディレクティブを含む名前のすぐ後で文を区切る `;` も、同じように落とします。
 その前の空白とタブもいっしょです。
@@ -1285,10 +1285,18 @@ ID、形、:::、データの接触、プロパティのIdentifier、
 詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
-IDの分割、並べ替え、末尾コンマの補完はしません。
-スタイルの対象、classの接尾辞、2つ目のclassのID、
-コンマを含む頂点IDは1つのIdentifierで、
-コンマで分かれるのは文法上のIDリストだけです。
+スタイルの対象、classの接尾辞、`class` の文の2つ目のID、コンマを含む頂点IDは、
+それぞれ1つのIdentifierで、コンマで分かれるのは文法上のIDリストだけです。
+これらのコンマの後には空白を置きません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コンマの後に空白を1つ置く形を与えます（Prettier は `f(a,b)` を `f(a, b);`
+と印字します）。
+しかし、対象にする版のすべてが、頂点ID `A, B`、classの接尾辞 `A:::c, d`、
+`class A c, d` を拒否し、`style A, B fill: red` は、
+頂点 `A,B` ではなく頂点 `A,` として描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+リストの並べ替えと末尾コンマの補完はしません。
 `class A c` にコンマは足しません。
 `class A, c` は、2 つのノードのリストで class がないように見えるためです。
 mermaid.js は `class A, c` を `class A c` と同じに読み、
@@ -1301,6 +1309,10 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 [fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
+[fixture: vertices-and-lists/comma-vertex-id]
+[fixture: vertices-and-lists/comma-style-target]
+[fixture: vertices-and-lists/comma-class-suffix]
+[fixture: vertices-and-lists/comma-second-class-id]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA&B"`。
 
@@ -1725,8 +1737,8 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
-[fixture: blank-lines/blank-comment-content] [fixture: blank-lines/blank-runs]
-[fixture: blank-lines/blank-value]
+[fixture: blank-lines/blank-comment-looking-content]
+[fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\n%% c\n\n\nB"`。
 
@@ -1941,6 +1953,11 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 `direction` は値の前のキーワードです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
+無視される文字の後の、行末の空白とタブは取り除きます。
+行末の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除くからです。
+Prettier は `a = 1;   ` を `a = 1;` と印字します。
+`direction LR %% d;  ` は `direction LR %% d;` と印字します。
 
 [fixture: direction/direction-text]
 [corpus fixture: agentflow/lex-direction-value-priority]
@@ -1951,6 +1968,8 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 [fixture: direction/direction-lowercase-value]
 [fixture: direction/direction-title-column]
 [fixture: direction/direction-value-directive]
+[fixture: direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
+[fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 
 非方向行の字下げでdirectionと、その後の空白とTB/BT/RL/LR/TDが、
 方向文として読まれる場合は元の桁位置を保ちます。
@@ -2038,6 +2057,7 @@ usecaseと両方のgraphで、`accTitle: value`と`accDescr: value`に揃えま�
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed]
 [fixture: accessibility/inline-percent-hash]
+[fixture: accessibility/inline-comment-mark-semicolon-trailing-whitespace-trimmed]
 [fixture: accessibility/acctitle-runs-kept]
 [test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 
@@ -2207,8 +2227,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-close-column-zero]
 [fixture: accessibility/block-close-indented]
-[fixture: accessibility/block-comment-close-column-zero]
-[fixture: accessibility/block-comment-close-indented]
+[fixture: accessibility/block-comment-looking-line-close-column-zero]
+[fixture: accessibility/block-comment-looking-line-close-indented]
 
 `tabWidth: 0`の本文の最小幅でも同じ空ブロックと閉じ括弧の規則を使います。
 
@@ -2232,7 +2252,7 @@ Prettier がブロック内の各行をその深さに置くためです。
 [corpus fixture: agentflow/db-accessibility-block]
 
 [fixture: accessibility/accessibility-block]
-[fixture: accessibility/accessibility-comment-indent-alternative]
+[fixture: accessibility/accessibility-comment-looking-line-indent-alternative]
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
@@ -2310,7 +2330,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 [fixture: accessibility/block-trailing-whitespace]
 [fixture: accessibility/block-trailing-tab]
-[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-comment-looking-line]
 [fixture: accessibility/block-trailing-before-directive-line]
 [fixture: accessibility/block-trailing-before-closed-directive]
 [fixture: accessibility/block-trailing-semicolon]
@@ -2839,7 +2859,7 @@ callback と tooltip が接しているときは、接したままにします�
 を参照してください。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
-hrefの両側も同じです。
+clickを除くどれも、hrefの両側に置けます。
 コールバック名とtargetの前には前置部分の欄がありません。
 tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は後続文とします。
 消される前置きを保ちます。
@@ -2852,6 +2872,9 @@ agentflowには当てません。
 [fixture: click-statements/callback-tooltip-touching-kept]
 [fixture: click-statements/tooltip-required-tab]
 [fixture: click-statements/url-form-kept]
+[fixture: click-statements/prefix-gaps-before-url-kept]
+[fixture: click-statements/prefix-gaps-before-url-tooltip-kept]
+[fixture: click-statements/prefix-gaps-before-callback-tooltip-kept]
 
 固定のリンクtarget前のタブも保ちます。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。

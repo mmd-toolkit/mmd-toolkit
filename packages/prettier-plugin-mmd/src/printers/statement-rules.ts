@@ -17,7 +17,7 @@ import {
   readStyles,
   styleRunEdits,
 } from "./style-text.ts"
-import { collapseRunEdits, staysAsWritten } from "./text-runs.ts"
+import { collapseRunEdits, findTextEnd, staysAsWritten } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
@@ -631,6 +631,11 @@ export function trimmedTextEnd(
  * printed so leaves out the whitespace at its end, and prints the whitespace
  * around the directives as the end of a line (see `trimTextAfterKeyword`).
  *
+ * `allowsSemicolonInText` tells that a `;` before the first directive is a
+ * character of the text, as it is in the lines of the diagram types of
+ * `common-layout.ts`, so it does not stop the text; a `;` in a directive or
+ * after it does.
+ *
  * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
  * directive does. A directive that one cuts ends before it, so it is not in
  * the range, and what follows is text; one in the range belongs to a directive
@@ -653,13 +658,22 @@ export function endsWithDirectives(
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   separatorInDirective: "ends" | "removed" = "ends",
+  allowsSemicolonInText = false,
 ): boolean {
   const text = source.text.slice(from, to)
-  if ([";", "\n", "\r"].some((c) => text.includes(c))) return false
+  if (["\n", "\r"].some((c) => text.includes(c))) return false
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
   const trivia = findTriviaBetween(source, from, to)
   const first = trivia[0]
+  if (
+    text.includes(";") &&
+    !(
+      allowsSemicolonInText &&
+      !source.text.slice(first?.range[0] ?? to, to).includes(";")
+    )
+  )
+    return false
   const follows = findTriviaBetween(source, to, to + 1).some(
     (item) => item.type === "Directive" && item.range[0] === to,
   )
@@ -805,6 +819,7 @@ export function collectLineEndEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
+      isBlank,
     )
   return null
 }
@@ -823,12 +838,14 @@ function holdsOnlyBlanksToLineEnd(
  * The place at the end of `[from, to)`: the directives that touch each other
  * after the spaces and tabs at its end. `afterPlace` is where the place ends,
  * `placeStart` where it starts, the same offset where there is none, and
- * `headEnd` where the text before it ends, without the spaces and tabs that
- * stand before the place.
+ * `headEnd` where the text before it ends, without the blanks that stand before
+ * the place (`isBlank` says which characters are blanks, as in
+ * `collectLineEndEdits`).
  */
 function findPlace(
   source: Source,
   [from, to]: Range,
+  isBlank: (character: string) => boolean,
 ): {
   readonly placeStart: number
   readonly afterPlace: number
@@ -844,7 +861,7 @@ function findPlace(
     placeStart = directive.range[0]
   }
   let headEnd = placeStart
-  while (headEnd > from && isSpaceOrTab(source.text[headEnd - 1])) headEnd--
+  while (headEnd > from && isBlank(source.text[headEnd - 1])) headEnd--
   return { placeStart, afterPlace, headEnd }
 }
 
@@ -867,7 +884,7 @@ function endsWithBreakingDirectives(
   isBlank: (character: string) => boolean,
 ): boolean {
   if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace } = findPlace(source, [from, to])
+  const { placeStart, afterPlace } = findPlace(source, [from, to], isBlank)
   const place = [...source.text.slice(placeStart, afterPlace)]
   if (
     !place.some(
@@ -900,7 +917,11 @@ function endsWithPlaceAfterText(
   gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
   if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace, headEnd } = findPlace(source, [from, to])
+  const { placeStart, afterPlace, headEnd } = findPlace(
+    source,
+    [from, to],
+    isBlank,
+  )
   if (placeStart === afterPlace) return false
   if (headEnd <= from) return false
   return gapBeforePlace === "oneSpace" || !staysAsWritten(source, from, headEnd)
@@ -908,8 +929,9 @@ function endsWithPlaceAfterText(
 
 /**
  * The edits that print the end of a line that `endsWithPlaceAfterText` accepts:
- * the spaces and tabs after the place are left out, and those before it are
- * printed as one space, as the gap before a directive that ends a line is.
+ * the blanks after the place are left out, and those before it are printed as
+ * one space, as the gap before a directive that ends a line is (`isBlank` says
+ * which characters are blanks, as in `collectLineEndEdits`).
  * `collapsesRuns` tells that the runs of spaces and tabs in the text before the
  * place are printed as one space too, which the collapse of the runs in the
  * texts prints for the same text when the place stands after it, and which it
@@ -919,13 +941,16 @@ function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
+  isBlank: (character: string) => boolean,
 ): TextEdit[] {
   const [from, to] = range
-  const { placeStart, afterPlace, headEnd } = findPlace(source, range)
+  const { placeStart, afterPlace, headEnd } = findPlace(source, range, isBlank)
   const edits: TextEdit[] = []
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
+  const { blanks } = findTextEnd(source, from, headEnd)
+  if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
   return edits
 }
@@ -1130,6 +1155,12 @@ export function collectTextEndEdits(
     if (directive === undefined || directive.range[0] <= offset) break
     position = directive.range[0]
     afterLastDirective = false
+  }
+  // A `;` that the line rule ignores ends the text, and the blanks before it are
+  // left out, whatever stands after it (see `findTextEnd`).
+  if (position !== to && headEnd > offset) {
+    const { blanks } = findTextEnd(source, offset, headEnd)
+    if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   }
   // A text that directives end holds them, so the collapse of the runs in the
   // texts does not reach it; the runs before them are the same as when the

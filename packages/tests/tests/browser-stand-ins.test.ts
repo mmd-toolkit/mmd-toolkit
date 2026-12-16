@@ -29,6 +29,8 @@ describe("cssSupportsColor", () => {
       "currentColor",
       "inherit",
       "revert-layer",
+      "revert-rule",
+      "Revert-Rule",
       "Canvas",
       "ActiveBorder",
     ]) {

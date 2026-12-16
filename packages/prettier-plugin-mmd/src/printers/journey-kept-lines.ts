@@ -2,11 +2,13 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  isNextToSemicolon,
   lineStartOf,
 } from "./kept-lines.ts"
 import {
   endsWithNeededWhitespace,
   findBlankRemainder,
+  findTitleTail,
 } from "./journey-layout.ts"
 import type { Source } from "./source.ts"
 
@@ -30,12 +32,36 @@ export function findJourneyKeptLines(source: Source): KeptLines {
     joined: findLinesWithOwnSemicolons(source),
     verbatim: new Set([
       ...findLinesEndedBySemicolon(source),
+      ...findLinesWithTitleSemicolonNextToSemicolon(source),
       ...findLinesReadByTheirWhitespace(source),
     ]),
     ownIndentation: new Set(),
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The lines of a `title` whose `;` that the line rule ignores has only
+ * whitespace and directives between it and another `;` before it, where that
+ * `;` stands inside the comment that the `#` starts and the tree has no token
+ * for it (it has one only where nothing follows it, so
+ * `findLinesEndedBySemicolon` finds the line only there): the line is printed as
+ * written whatever follows the `;` (docs/compatibility.md, A line that a `;`
+ * ends).
+ */
+function findLinesWithTitleSemicolonNextToSemicolon(source: Source): number[] {
+  const body = source.root.body
+  if (body.type !== "JourneyDiagram") {
+    throw new Error("prettier-plugin-mmd: kept lines of a non-journey diagram")
+  }
+  const lines: number[] = []
+  for (const statement of body.body) {
+    const tail = findTitleTail(source, statement)
+    if (tail !== null && isNextToSemicolon(source, tail.semicolon))
+      lines.push(lineStartOf(source, statement.range[0]))
+  }
+  return lines
 }
 
 /**

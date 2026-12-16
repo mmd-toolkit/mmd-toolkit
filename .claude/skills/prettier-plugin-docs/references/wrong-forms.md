@@ -76,6 +76,14 @@ Contents:
   "every version that counts" or "some of the versions that count" and points to
   the section that a row links to; where it would print no other form, it states
   what the pinned version does and names no other version.
+- A sentence that says a kept form changes the drawing, with no word for the
+  versions: "which changes the drawing" (railroad, a hidden YAML after a leading
+  line feed) and "changes the name or the description that is drawn" (treeview,
+  the only selector of a text that holds a line of nothing but `│` and
+  whitespace). The sentence says "every version that counts" where each counted
+  version draws the other form differently (railroad), and "some of the versions
+  that count" where a counted version rejects the written form or both forms
+  (11.14.0 for treeview), and points to the row that names them.
 - The same version claim written in a second section that no row of the two
   tables links to (a rules document of a diagram type that repeats a claim of
   compatibility.md, or the reverse), such as "changing it changes the drawing in
@@ -239,6 +247,13 @@ Contents:
   versions that draw it differently, and the sentences of the diagram document
   and of the compatibility document that said "another style sheet in every
   version that counts" name `content` and the attribute selector apart.
+- "Printing the line without the last `;`, or with the whitespace and the
+  directives moved, makes the other `;` the ignored one" (ishikawa), given as
+  the reason to print a line that holds another `;` as written. Only the first
+  half holds: the line rule ignores the last `;` of the line, so dropping it
+  changes which `;` is ignored. Dropping or moving the whitespace between two
+  `;` does not change which one is last, and the written line and the line
+  without that whitespace draw the same in every version that counts.
 
 ## 2. What a sentence states
 
@@ -438,6 +453,41 @@ Contents:
   padding inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
+- "Whitespace after the `;` is not printed", beside the example of the same
+  paragraph in which the whitespace between the `;` and a directive is printed
+  as one space (`a b style:#x; %%{x}%%`). A general clause that its own example
+  contradicts; the sentence states what stands at each place: the whitespace up
+  to the end of the line, and the whitespace before a directive or a comment.
+- A comment in the code that cites a section of the rules documents for a
+  behavior the section does not state ("docs/c4.md, Description blocks" for a
+  block over several lines that holds a `;`, which stays as written); the
+  citation names a section that holds the sentence, or the fixture that records
+  the behavior.
+- "A `;` that ends the value and that the line rule ignores is a part of that
+  title too" for the `accTitle:` line of a pie chart and a gitGraph, where the
+  oldest version that counts reads a `%%` after the `;` as a part of the title.
+  mermaid.js removes that `;` from the text; what stays in the title is the
+  whitespace on both sides of it, as one run, and the sentence says that.
+- A sentence that lists the diagram types that print a form differently, for a
+  form that the formatter prints from one shared decision:
+  `accDescr { a   b style:#x  ;  ; }` "stays as written in every one of the
+  eleven diagram types but a use case, which prints it
+  `accDescr { a b style:#x ;; }`". The difference came from how the printer of
+  that type keeps a line, not from how mermaid.js reads the text or what the
+  tree holds. The formatter prints the one form in every type, and a sentence
+  names a difference only where the tree or mermaid.js differs (the whitespace
+  beside a directive before the first word, which the tree of a use case and of
+  a treeView diagram holds in the text).
+- A sentence for a block that states three conditions of a form ("with no
+  directive before the first word of the text, with no other `;` before that `;`
+  after only whitespace and directives, and with only spaces and tabs between
+  that `;` and a directive after it") where the line of the same text has none
+  of them. A block and a line of the same text are decided in one place, and the
+  sentence states the forms that the decision leaves as written in a list of
+  their own, each with an example.
+- A Japanese sentence that defines a set of whitespace characters and uses the
+  same word for U+0020 too (「この文と次の文以降の空白は、空白、タブ、…」).
+  U+0020 is written スペース, and 空白 names the defined set.
 - A list of the reasons of one form written with commas only, where a clause
   that starts with a preposition reads as the end of the clause before it ("`--`
   looks like the line itself, before a `{` a name that holds `--` looks cut
@@ -462,6 +512,46 @@ Contents:
   and of `[x="a ,  b"]` is held by a string and by `url(` or a bracket. The
   first list names the `,` that no string holds, but a comment, `url(`, a
   parenthesis, or a bracket does.
+- A list of the places where a `%%` after the text starts a comment ("in a pie,
+  …, and info diagram, and in the title of a journey diagram"), and of the
+  places where it is part of the text, that names the title of a user journey
+  among the first and leaves out the `accTitle:` and `accDescr:` lines of a C4
+  and a user journey diagram among the second. A `%%` after the text of a
+  journey title starts no comment: the `#` of `style:#x` does, and that comment
+  holds the `;` and what follows it. After an ignored `;` in the `accTitle:` and
+  `accDescr:` lines of C4 and of user journey, a `%%` is part of the text, as it
+  is in the statements of a timeline, an ishikawa, a Venn, a use case, and a
+  Gantt diagram.
+- A sentence for the title of a user journey that says what follows an ignored
+  `;` is "one space after it", where a directive that touches the `;` stays
+  touching it (`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
+  `title a b style:#x;%%{x}%%%%{y}%%`), and one that gives the condition "where
+  spaces and tabs or nothing follow the `;`" above examples in which a directive
+  or a comment follows.
+- A changeset sentence that an ishikawa line "is no longer rewritten into a line
+  that mermaid.js draws differently", where the line that the released version
+  printed drew the same as the written line in every version that draws
+  ishikawa. What changes for a user is that the second formatting no longer
+  changes the line.
+- A comment of the printer that states a condition narrower than the code
+  applies: the comment gave the case of a directive that holds a line break
+  after the `;` as the reason to print the runs of an `accDescr:` text as one
+  space, while the code did so for the value of every `accDescr:` statement of a
+  use case diagram, and found the value as the third atom of the statement, by
+  its index.
+- A sentence for the whitespace before the `#` of a user journey title that says
+  "A space or a tab before the `#` of a title is one space": it names one
+  character where a run of spaces and tabs is one space too, and it gives no
+  case for a title whose text before the `#` is only spaces and tabs, where
+  `title   #b c` stays as written, since every version that counts rejects
+  `title #b c`.
+- A comment of a function that says how it differs from the function beside it
+  (it also takes a directive that a comment or a token holds) and not why it
+  takes the directives that are not closed, which the other leaves out: a
+  directive that is not closed stops before a U+2028 or U+2029 that it takes as
+  whitespace, so a `;` can follow it, and a journey title with it between two
+  `;` stays as written whatever follows the last `;`, as does an ishikawa line,
+  the spaces and tabs at its end aside.
 
 ## 3. How a sentence is backed
 
@@ -718,6 +808,72 @@ Contents:
   fixture for a treemap row, a fixture with another statement beside the
   difference), and a "Needed by" cell that names versions the two forms of the
   row do not draw differently in.
+- A sentence that names eleven diagram types for one printed form (a one-line
+  `accDescr { a   b style:#x; }` in a pie, gitGraph, C4, use case, architecture,
+  cynefin, info, packet, radar, treemap, and treeView diagram) with fixtures for
+  six of them.
+- A sentence that gives the gaps around a `;` for every diagram type (one space
+  before a directive, and between two directives), tried with one directive
+  only: a title `a   b style:#x  ;  %%{x}%%  %%{y}%%` stayed as written in a use
+  case `accTitle:` and printed `;  %%{x}%% %%{y}%%`, where the document of that
+  type states the gap before the earlier directive as written. A rule stated for
+  every diagram type is run with two directives, and the document of a type that
+  states another form for the same gap names it.
+- A sentence that gives the whitespace before a `;` that the line rule ignores
+  for the text of every diagram type that trims it ("The spaces and tabs before
+  the `;` are not printed"), tried on a title and on the `accDescr:` line and
+  not on the `accTitle:` line of a pie chart and a gitGraph with a comment after
+  the `;`: the oldest version that counts reads that `%%` as a part of the
+  title, with the whitespace before the `;`, and shows another title as a
+  tooltip. A rule stated for the text of every line is run for each kind of line
+  of the type, with a comment after the `;`, in the oldest version that counts.
+- A case table of a printed form that holds a `;` with the input written as the
+  formatter prints it: `accDescr { a   b style:#x; }` for eleven diagram types,
+  where the whitespace before the `;` printed differently in eight of them
+  (`style:#x ;` against `style:#x;`) and no input had whitespace before it. The
+  input of a case that is about a gap has the gap, on each side of the mark.
+- A sentence about the whitespace beside a `;` that the line rule ignores, at
+  the end of an `accTitle:` line of a pie chart and a gitGraph or of a one-line
+  block, backed by the first form of each clause only: the `%%{` that no word
+  character follows with `%%{}%%` alone (not `%%{ }%%`, `%%{-}%%`, nor an empty
+  directive before or after another directive), a `%%` with a line feed after it
+  and one at the end of the text, a directive that is not closed, two
+  directives, a tab in the gitGraph and with directives only, and, in a block, a
+  tab and a directive in the text. Each form that the words of the sentence name
+  has a fixture and a drawing in each version that counts.
+- A sentence that says a one-line block whose text ends with a `;` that the line
+  rule ignores is printed as the same text written with the colon is, for the
+  eleven diagram types that it lists, tried with nothing after the `;` and with
+  a comment: nine of the eleven (every type but a use case and a treeView) kept
+  `accDescr { a   b style:#x  ;  %%{x}%% }` as written, since the tree of those
+  types ends the text before the `;` and has no node for what follows it. The
+  sentence is run in every type that it lists with each thing that can stand
+  between the `;` and the `}`: nothing, spaces, a directive, two directives, a
+  directive that touches the `;`, and a `;` that touches the `}`.
+- A case table of that block run with spaces between the `;` and the `}` and not
+  with a `;` that touches the `}`: a use case kept the space before the `;`
+  (`accDescr {a style:#x ;}`), and a C4 moved it behind the `;` and put a space
+  before the `}` that the source did not have (`accDescr {a style:#x; }`), where
+  the other nine types print `accDescr {a style:#x;}`. A case about a gap is run
+  with the gap empty as well as full, on each side of the mark.
+- The same block run with spaces and tabs between the text, the `;`, and the
+  `}`, and not with a no-break space there: `accDescr { a style:#x  ;` followed
+  by a no-break space and `}` was printed `accDescr { a style:#x ; }` at the
+  first formatting and `accDescr { a style:#x; }` at the second in a pie,
+  gitGraph, cynefin, architecture, info, packet, radar, and treemap diagram. The
+  sentence is run with each whitespace character that it names, on each side of
+  the `;`, and the second formatting is compared.
+- A sentence that says a one-line block whose text ends with a `;` that the line
+  rule ignores is printed as the same text written with the colon is, run with
+  the text and what follows the `;` and not with the other things that can stand
+  around the `;`: a directive before the first word of the text (nine of the
+  eleven types print `accDescr { %%{x}%%a   b style:#x; %%{y}%% }`, where the
+  colon form of eight of them keeps the space), another `;` before the ignored
+  one (ten types keep `accDescr { a   b style:#x  ;  ; }` as written, where a
+  use case prints `accDescr { a b style:#x ;; }`), and a no-break space between
+  the `;` and a directive (the block keeps it, where a line prints one space).
+  The conditions of such a sentence are written into it, and each form outside
+  them is run in every type that the sentence lists.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a
@@ -769,6 +925,28 @@ Contents:
   block, flowchart, swimlane, or treemap diagram, `fill:red` and `fill:blue`
   draw another SVG and the same pixels in every version that counts, so such a
   control differs with no class on the node.
+- A list of the types for which a form holds ("This holds for the texts that the
+  formatter trims at their end: those of a timeline, journey, treeView, …"),
+  where the printer of a listed type printed another form: the title of a user
+  journey left the whitespace before an ignored `;` and what stood after it, and
+  nine of the listed types printed a no-break space between an ignored `;` and a
+  directive as written, where five printed one space. A list of types is run on
+  each type that it names, with each whitespace character and each follower of
+  the `;` that its sentences name.
+- A fix for the title of a user journey that is written from the followers of
+  the `;` that a review listed (a space, a tab, a directive, nothing) and runs
+  neither the comment that a `#` starts nor a directive that holds a `;`, which
+  the same fix runs in the other types. The followers that the sentences of the
+  other types name are all run in each type that the fix touches, and the second
+  formatting of each.
+- A sentence that a user journey title with a directive that is not closed
+  between two `;` "is not changed", backed by one input with nothing after the
+  last `;`, where the printer left the line only in that case: with two spaces,
+  a tab, a comment, or a directive after the last `;`, it printed the runs of
+  the text as one space and left out the blanks at the end. The followers of the
+  last `;` that the sentences of the other types name are run with each form of
+  the sentence: the `;` that ends the directive in place of the U+2028 or
+  U+2029, and each follower.
 
 ## 4. Reviewing a change of these documents
 

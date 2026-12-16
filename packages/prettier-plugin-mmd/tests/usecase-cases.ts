@@ -613,4 +613,18 @@ export const usecaseCases: readonly UsecaseCase[] = [
     output: "usecase-beta\n  accDescr: style:#x;\n  %% c;\n\n  actor B\n",
     options: {},
   },
+  {
+    name: "usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds an ignored semicolon",
+    id: "usecase/line-terminators/acctitle-spaces-u2028-comment-ignored-semicolon",
+    input: "usecase-beta\naccTitle: style:#x;   \u2028 %% c\n\nactor B\n",
+    output: "usecase-beta\n  accTitle: style:#x;\n  %% c\n\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: spaces, U+2029, a comment that touches it, and an empty line after an accDescr line whose text holds another semicolon and an ignored semicolon",
+    id: "usecase/line-terminators/accdescr-spaces-u2029-comment-two-semicolons",
+    input: "usecase-beta\naccDescr: style:#x;  ;   \u2029%% c\n\nactor B\n",
+    output: "usecase-beta\n  accDescr: style:#x;  ;\n  %% c\n\n  actor B\n",
+    options: {},
+  },
 ]

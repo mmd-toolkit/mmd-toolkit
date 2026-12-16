@@ -737,9 +737,9 @@ directive then stays as written. The spacing inside the style stays as written.
 The whitespace that separates the style from the name of the class is not part
 of the style (see [Style gaps](#style-gaps)).
 
-[fixture: treemap/styles/class-def-comment-after-last-style-formatted] [fixture:
-treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
-treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
+[fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
+[fixture: treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace
