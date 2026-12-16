@@ -1102,7 +1102,7 @@ mermaid.js はディレクティブを除くので、その空白は引用符の
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-icon]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-two-spaces]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-indented-comment-line]
-[fixture: treeview/carried-indentation/box-redraw-run-before-comment-decoration-comment-line]
+[fixture: treeview/carried-indentation/box-redraw-run-before-comment-decoration-node-named-comment-mark]
 [fixture: treeview/carried-indentation/box-redraw-run-before-directive-comment-comment-line]
 [fixture: treeview/carried-indentation/box-redraw-run-before-directives-comment-on-branch-line]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-two-comment-lines]

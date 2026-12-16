@@ -1103,7 +1103,7 @@ treeview/carried-indentation/box-redraw-run-before-directive-on-branch-line-kept
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-indented-comment-line]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-comment-decoration-comment-line]
+treeview/carried-indentation/box-redraw-run-before-comment-decoration-node-named-comment-mark]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-directive-comment-comment-line]
 [fixture:

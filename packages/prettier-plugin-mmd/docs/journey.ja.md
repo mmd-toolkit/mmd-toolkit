@@ -437,7 +437,8 @@ mermaid.js はコロンの後に 1 文字を要求します。
 行を書かれたまま印字します。
 
 [fixture: task-data/whitespace-only-data]
-[fixture: task-data/whitespace-only-data-then-comment-mark]
+[fixture: task-data/whitespace-only-data-then-comment]
+[fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
 空白だけのデータに、改行しない空白、U+3000、U+2028、U+2029 など、
 空白とタブ以外の空白文字がある行も、その文字の隣の空白とタブを含めて、

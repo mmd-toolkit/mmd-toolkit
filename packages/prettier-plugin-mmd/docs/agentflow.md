@@ -315,7 +315,7 @@ names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-aft
 [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
 [fixture:
-names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-space-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-space-before-ignored-semicolon-dropped]
 [fixture:
 names-and-headings/heading-with-comment-and-directive-short-ignored-semicolon-after-whitespace-dropped]
 [fixture:
