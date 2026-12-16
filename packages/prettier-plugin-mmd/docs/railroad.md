@@ -3093,16 +3093,21 @@ configured LF, CRLF or CR, even inside values, hidden text and frontmatter.
 Leading BOM follows the host removal/restoration limit. LS/PS/NBSP/BOM are not
 ordinary native gap whitespace; retain them where strings, special sequences or
 native line comments own them. In strings, replacing NBSP with an ordinary space
-changes the SVG, and replacing BOM changes the drawing. Shared common-value
-edges still trim Notation whitespace. This follows native lexical ownership
-rather than converting Unicode separators into structural newlines. For a
-nonempty one-line accessibility value,
+changes the SVG, and replacing BOM changes the drawing. A U+2028 inside a string
+of a rule of a railroad diagram stays as written: leaving it out changes the
+drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Shared common-value edges still trim Notation whitespace. This follows native
+lexical ownership rather than converting Unicode separators into structural
+newlines. For a nonempty one-line accessibility value,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs after the key colon, and removes the spaces and tabs at the end
 of the line, so the value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
-railroad/ir-space-string-values]
+railroad/ir-space-string-values] [test: railroad: a U+2028 inside a string of a
+rule]
 
 [test: railroad/line-terminators-and-unicode/ir-cr]
 

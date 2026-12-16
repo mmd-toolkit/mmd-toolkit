@@ -1098,8 +1098,14 @@ LS と PS は、文字列の内部では内容として残します。
 印の後から、先頭の空白と中の空白の連なりも含めて、
 書かれたまま印字する」と述べる
 [規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
+pie 図の引用符で囲んだラベルの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: pie: comment-interior-nbsp-bom]
+[test: pie: a U+2028 inside a quoted label]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

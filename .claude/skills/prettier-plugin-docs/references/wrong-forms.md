@@ -871,6 +871,17 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- Rows of the table of records among the rows of another table. Four rows of
+  requirement field values with a long text (`text: alpha  beta …`) stood after
+  the last row of the table of the diagram types whose Db holds the whitespace
+  at the end of a line of a description block, a table of five columns, so that
+  their texts stood under the headings of that table, and the section of the
+  fields that they link to had no row of the table of records. A row goes in the
+  table that its cells belong to.
+- A sentence that the versions draw a value "the same with and without quotes"
+  with no row that compares a value in quotes with the value without them. The
+  requirement fields `text`, `id`, `type`, and `docRef` hold a row each, with a
+  run inside the value, and `text` and `type` hold a row for a long text too.
 
 - "... and so is the `title` of a sequence diagram, a state diagram, and a user
   journey", where a state diagram has no `title` line. The parser reads

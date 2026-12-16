@@ -1066,10 +1066,16 @@ mermaid.js が、前後の空白とタブなしで同じタイトルを描くと
 タイトルの末尾の U+2028 と U+2029 は、空白やタブではなくタイトルの文字なので、
 その後の空白は除き、その前の空白は残します。
 U+2028 と U+2029 の前の空白は、除くと図が変わるので残します。
+Venn 図の `title` の末尾の U+2029 は、書かれたまま残します。
+U+2029 を空白に置き換えても、消しても、
+対象にするどの版でも描画が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 最後のタイトル文字の後の空白とタブは、除ける末尾の余白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない行末を与えます。
 
 [test: venn: title-line-separator-spaces]
+[test: Venn: a U+2029 at the end of the title]
 [fixture: venn/title/title-white-space-start-blanks-kept]
 [fixture: venn/title/title-white-space-end-blanks-kept]
 [fixture: venn/title/title-white-space-runs-kept]

@@ -4060,10 +4060,14 @@ content. Earlier values own enclosed percent text; common lines stop at it.
 Removed common regions keep complete source and continuation columns. The first
 column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
-gives.
+gives. A U+2028 at the end of an `accTitle:` line of an architecture diagram,
+before a comment, stays as written: replacing it with a space, or leaving it
+out, makes mermaid.js reject the text in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: architecture/comments/comment-attachments] [fixture:
-architecture/comments/inline-gap-run-before-comment]
+architecture/comments/inline-gap-run-before-comment] [test: architecture: a
+U+2028 at the end of an accTitle line before a comment]
 
 [fixture: architecture/comments/value-ownership]
 
@@ -4583,11 +4587,17 @@ configured endOfLine, including in values and hidden forms. Prettier reads the
 line ending before the printer does: it turns every CR and CRLF into the line
 ending of its `endOfLine` option, inside a template literal and a comment too,
 and `endOfLine: "crlf"` prints CRLF everywhere. Keep LS/PS/NBSP/BOM in content;
-common line-value edges alone trim common whitespace. Non-ASCII structural
-separators remain rejected. A leading BOM follows Prettier host handling rather
-than byte identity. Prettier keeps the BOM at the start of a JavaScript file.
+common line-value edges alone trim common whitespace. A U+2028 inside the label
+of a service of an architecture diagram stays as written: leaving it out changes
+the drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Non-ASCII structural separators remain rejected. A leading BOM follows Prettier
+host handling rather than byte identity. Prettier keeps the BOM at the start of
+a JavaScript file.
 
-[corpus fixture: architecture/hidden-yaml-crlf]
+[corpus fixture: architecture/hidden-yaml-crlf] [test: architecture: a U+2028
+inside the label of a service]
 
 [corpus fixture: architecture/line-cr-title]
 
