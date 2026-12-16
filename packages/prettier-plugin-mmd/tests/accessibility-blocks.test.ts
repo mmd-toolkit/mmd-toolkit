@@ -368,6 +368,160 @@ const cases = [
     output:
       'C4Context\n  accDescr {\n    first block line\n    %% block note\n    second block line\n  }\n  Person(p, "CR closer")\n',
   },
+  {
+    name: "accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: 'pie\naccDescr { a style:#x  ;\u00a0}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped",
+    input: 'pie\naccDescr { a style:#x \u00a0 ;}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: gitgraph no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: "gitGraph\naccDescr { a style:#x  ;\u00a0}\ncommit\n",
+    output: "gitGraph\n  accDescr { a style:#x; }\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: gitgraph no-break-space-before-ignored-semicolon-dropped",
+    input: "gitGraph\naccDescr { a style:#x \u00a0 ;}\ncommit\n",
+    output: "gitGraph\n  accDescr { a style:#x;}\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: c4 no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: 'C4Context\naccDescr { a style:#x  ;\u00a0}\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr { a style:#x; }\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: c4 no-break-space-before-ignored-semicolon-dropped",
+    input: 'C4Context\naccDescr { a style:#x \u00a0 ;}\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr { a style:#x;}\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: cynefin no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: "cynefin-beta\naccDescr { a style:#x  ;\u00a0}\n",
+    output: "cynefin-beta\n  accDescr { a style:#x; }\n",
+  },
+  {
+    name: "accessibility blocks: cynefin no-break-space-before-ignored-semicolon-dropped",
+    input: "cynefin-beta\naccDescr { a style:#x \u00a0 ;}\n",
+    output: "cynefin-beta\n  accDescr { a style:#x;}\n",
+  },
+  {
+    name: "accessibility blocks: usecase no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: "usecase-beta\naccDescr { a style:#x  ;\u00a0}\nA\n",
+    output: "usecase-beta\n  accDescr { a style:#x; }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: usecase no-break-space-before-ignored-semicolon-dropped",
+    input: "usecase-beta\naccDescr { a style:#x \u00a0 ;}\nA\n",
+    output: "usecase-beta\n  accDescr { a style:#x;}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture no-break-space-after-ignored-semicolon-blanks-dropped",
+    input:
+      "architecture-beta\naccDescr { a style:#x  ;\u00a0}\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr { a style:#x; }\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: architecture no-break-space-before-ignored-semicolon-dropped",
+    input:
+      "architecture-beta\naccDescr { a style:#x \u00a0 ;}\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr { a style:#x;}\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: info no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: "info\naccDescr { a style:#x  ;\u00a0}\n",
+    output: "info\n  accDescr { a style:#x; }\n",
+  },
+  {
+    name: "accessibility blocks: info no-break-space-before-ignored-semicolon-dropped",
+    input: "info\naccDescr { a style:#x \u00a0 ;}\n",
+    output: "info\n  accDescr { a style:#x;}\n",
+  },
+  {
+    name: "accessibility blocks: packet no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: 'packet-beta\naccDescr { a style:#x  ;\u00a0}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr { a style:#x; }\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: packet no-break-space-before-ignored-semicolon-dropped",
+    input: 'packet-beta\naccDescr { a style:#x \u00a0 ;}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr { a style:#x;}\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: radar no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: "radar-beta\naccDescr { a style:#x  ;\u00a0}\naxis a\ncurve c{1}\n",
+    output: "radar-beta\n  accDescr { a style:#x; }\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: radar no-break-space-before-ignored-semicolon-dropped",
+    input: "radar-beta\naccDescr { a style:#x \u00a0 ;}\naxis a\ncurve c{1}\n",
+    output: "radar-beta\n  accDescr { a style:#x;}\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: treemap no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: 'treemap-beta\naccDescr { a style:#x  ;\u00a0}\n"A": 1\n',
+    output: 'treemap\naccDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treemap no-break-space-before-ignored-semicolon-dropped",
+    input: 'treemap-beta\naccDescr { a style:#x \u00a0 ;}\n"A": 1\n',
+    output: 'treemap\naccDescr { a style:#x;}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treeview no-break-space-after-ignored-semicolon-blanks-dropped",
+    input: 'treeView-beta\naccDescr { a style:#x  ;\u00a0}\n"a"\n',
+    output: 'treeView-beta\n  accDescr { a style:#x; }\n  "a"\n',
+  },
+  {
+    name: "accessibility blocks: treeview no-break-space-before-ignored-semicolon-dropped",
+    input: 'treeView-beta\naccDescr { a style:#x \u00a0 ;}\n"a"\n',
+    output: 'treeView-beta\n  accDescr { a style:#x;}\n  "a"\n',
+  },
+  {
+    name: "accessibility blocks: pie ideographic-space-after-ignored-semicolon-blanks-dropped",
+    input: 'pie\naccDescr { a style:#x  ;\u3000}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie ideographic-space-before-ignored-semicolon-dropped",
+    input: 'pie\naccDescr { a style:#x \u3000 ;}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie vertical-tab-after-ignored-semicolon-blanks-dropped",
+    input: 'pie\naccDescr { a style:#x  ;\u000b}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie vertical-tab-before-ignored-semicolon-dropped",
+    input: 'pie\naccDescr { a style:#x \u000b ;}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie form-feed-after-ignored-semicolon-blanks-dropped",
+    input: 'pie\naccDescr { a style:#x  ;\f}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie form-feed-before-ignored-semicolon-dropped",
+    input: 'pie\naccDescr { a style:#x \f ;}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped",
+    input: 'pie\naccDescr { a style:#x  ;\ufeff}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped",
+    input: 'pie\naccDescr { a style:#x \ufeff ;}\n"A": 1\n',
+    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+  },
 ]
 
 describe("accessibility blocks", () => {

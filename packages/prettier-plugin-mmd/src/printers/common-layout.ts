@@ -50,6 +50,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type {
   DescriptionBlockOptions,
   DescriptionBlockStatement,
+  TextEdit,
 } from "./layout.ts"
 import {
   collectAtoms,
@@ -447,11 +448,14 @@ export function layoutDescriptionBlockEndingInSemicolon(
   })
   if (value === null || closer === null)
     return layoutDescriptionBlock(source, statement, end, valueTypes, options)
-  // The spaces and tabs before the `}` end no part of the text, as
-  // `findTextEnd` reads them; a line break or another whitespace character
-  // before the `}` stops the text, and no `;` then ends it.
+  // The whitespace before the `}` that is no line break is trimmed from the
+  // text by mermaid.js, so it ends no part of it; a line break stops the text,
+  // and no `;` then ends it.
   let textEnd = closer
-  while (textEnd > value.range[0] && isSpaceOrTab(source.text[textEnd - 1]))
+  while (
+    textEnd > value.range[0] &&
+    isInlineWhitespace(source.text[textEnd - 1])
+  )
     textEnd--
   const { semicolon } = findTextEnd(source, value.range[0], textEnd)
   if (semicolon === null)
@@ -477,16 +481,34 @@ export function layoutDescriptionBlockEndingInSemicolon(
     findDescriptionOpening(source, keyword, options.opening),
     "the description opener",
   )
+  // Whitespace of any kind between the text and the `;` is left out, as it is
+  // in a line, whose text the tree ends before it.
+  let gapStart = semicolon
+  while (
+    gapStart > value.range[0] &&
+    isInlineWhitespace(source.text[gapStart - 1])
+  )
+    gapStart--
+  const gap: TextEdit[] =
+    gapStart > value.range[0] && gapStart < semicolon
+      ? [{ range: [gapStart, semicolon], replacement: "" }]
+      : []
   // A text that holds a directive keeps its runs, also where the directive
   // stands before its first word (docs/compatibility.md, Runs of whitespace in
   // a text that are drawn the same).
   if (findTriviaBetween(source, brace.range[1], atoms[index].start).length > 0)
-    replaceInAtoms(
-      source,
-      atoms,
-      ignoredSemicolonEdits(source, atoms[index].start, atoms[index].end),
-    )
-  else atoms[index] = collapsedRunsAtom(source, atoms[index])
+    replaceInAtoms(source, atoms, [
+      ...gap,
+      ...ignoredSemicolonEdits(
+        source,
+        atoms[index].start,
+        atoms[index].end,
+      ).filter((edit) => edit.range[0] >= semicolon),
+    ])
+  else {
+    replaceInAtoms(source, atoms, gap)
+    atoms[index] = collapsedRunsAtom(source, atoms[index])
+  }
   return { ...layout, atoms }
 }
 

@@ -704,6 +704,13 @@ Contents:
   before the `}` that the source did not have (`accDescr {a style:#x; }`), where
   the other nine types print `accDescr {a style:#x;}`. A case about a gap is run
   with the gap empty as well as full, on each side of the mark.
+- The same block run with spaces and tabs between the text, the `;`, and the
+  `}`, and not with a no-break space there: `accDescr { a style:#x  ;` followed
+  by a no-break space and `}` was printed `accDescr { a style:#x ; }` at the
+  first formatting and `accDescr { a style:#x; }` at the second in a pie,
+  gitGraph, cynefin, architecture, info, packet, radar, and treemap diagram. The
+  sentence is run with each whitespace character that it names, on each side of
+  the `;`, and the second formatting is compared.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a

@@ -716,6 +716,14 @@
   原文にない空白を `}` の前に置いた（`accDescr {a style:#x; }`）。
   ほかの 9 図種は `accDescr {a style:#x;}` と印字する。
   隙間についての場合は、印の両側で、隙間が空の形でも満たされた形でも試す。
+- 同じブロックを、本文と `;` と `}` の間が空白とタブの形で試し、
+  no-break space の形では試さなかった。
+  pie、gitGraph、cynefin、architecture、info、packet、radar、treemap の各図で、
+  `accDescr { a style:#x  ;` と no-break space と `}` を、
+  1 回目の整形では `accDescr { a style:#x ; }`、
+  2 回目の整形では `accDescr { a style:#x; }` と印字した。
+  文は、挙げる空白文字のそれぞれで、`;` の両側に置いて試し、
+  2 回目の整形も比べる。
 
 - 対象にするどの版も受理しない入力を例にし、
   その文が引く fixture の入力とも違った。

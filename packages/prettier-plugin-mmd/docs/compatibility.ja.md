@@ -8689,8 +8689,10 @@ gitGraph 図と C4 図では、
 `accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
 行の規則が無視する `;` で本文が終わるブロックも、波括弧を残し、
 連なりは同じく空白 1 つで印字します。
-本文とその `;` の間の空白とタブも、
+本文とその `;` の間の空白も、
 行と同じく印字しません（詳しくは [`;` を含む行](#-を含む行)を参照）。
+この文と次の文以降の空白は、空白、タブ、no-break space、U+3000、垂直タブ、
+改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
 `accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
@@ -8699,11 +8701,18 @@ Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
 [Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
-ディレクティブは、原文で `;` との間に空白があれば `;` の後ろに空白 1 つで、
+ディレクティブは、
+原文で `;` との間に空白かタブがあれば `;` の後ろに空白 1 つで、
 なければ `;` に接して印字し、2 つ目以降のディレクティブも、
 直前のディレクティブに対して同じに置きます。
 `}` は、最後のディレクティブの後ろに、ディレクティブがなければ `;` の後ろに、
-原文で空白かタブがあれば空白 1 つで、なければ接して印字します。
+原文で空白があれば空白 1 つで、なければ接して印字します。
+`;` と `}` の間の no-break space もここでの空白なので、
+`accDescr { a style:#x  ;` と no-break space と `}` は
+`accDescr { a style:#x; }` と印字し、
+`;` の前の no-break space は印字しないので、
+`accDescr { a style:#x` と no-break space と `;}` は、
+`accDescr { a style:#x;}` と印字します。
 この 11 図種のどれでも、
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` を
 `accDescr { a b style:#x; %%{x}%% %%{y}%% }` と、
@@ -8875,6 +8884,36 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: treeview/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: wardley/semicolons/block-ignored-semicolon-line-kept]
 [fixture: railroad/semicolons/block-ignored-semicolon-line-kept]
+[test: accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: gitgraph no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: gitgraph no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: c4 no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: c4 no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: cynefin no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: cynefin no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: usecase no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: usecase no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: architecture no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: architecture no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: info no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: info no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: packet no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: packet no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: radar no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: radar no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: treemap no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: treemap no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: treeview no-break-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: treeview no-break-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: pie ideographic-space-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: pie ideographic-space-before-ignored-semicolon-dropped]
+[test: accessibility blocks: pie vertical-tab-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: pie vertical-tab-before-ignored-semicolon-dropped]
+[test: accessibility blocks: pie form-feed-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: pie form-feed-before-ignored-semicolon-dropped]
+[test: accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped]
+[test: accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
 
 改行、`direction` との分離、treeView の箱の文字を調べるときは、
 ディレクティブとそれが取り除く空白を除いた後の図のテキストを読みます。
