@@ -855,6 +855,11 @@ U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF）も
 行は書かれたまま残ります。
 `:::c`、`%%{x}%%`、U+3000、空白 2 つは、変えません。
 `:::c`、空白 2 つ、`%%{x}%%`、空白 2 つ、`%% c`、空白 2 つも、変えません。
+U+3000 を残すのは、ノードのテキストがそれを持つからで、空白に替えると、
+対象にするどの版でも、
+別の図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 形のないノードは、ルートも含め、
 行全体を書かれたまま残します（[ノードのテキスト](#ノードのテキスト)を参照）。
 `a`、空白 2 つ、`%%{x}%%`、空白 2 つは変えず、`a`、`%%{x}%%`、U+3000、
@@ -898,6 +903,7 @@ U+2029 があるときも、書かれたまま残ります。
 [test: U+3000 after the directive that follows a shape of a mindmap node]
 [test: U+3000 between two directives of a bare mindmap node]
 [test: text between two directives of a bare mindmap node, with spaces at the end]
+[test: U+3000 after the directive of a mindmap node with a class]
 [test: U+3000 and spaces after the directive of a mindmap node with a class]
 [test: U+3000 between two directives of a mindmap node with a class]
 [test: a whitespace character that is no space or tab after the directive that follows a shape of a mindmap node]

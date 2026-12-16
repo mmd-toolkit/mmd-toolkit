@@ -2311,6 +2311,13 @@ U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であ�
 名前や値の文字でもあります。
 字句解析器が単位の間の空白を読む所には空白 1 つを置き、
 名前や値の中のものはテキストの文字なので残します。
+mermaid.js がその文字を描くので、空白に替えると、
+対象にするどの版でも別の SVG を描き、
+Chromium が計算するアクセシビリティツリーで、図のテキストの名前も変わります。
+画素は、U+00A0 では同じで、
+U+FEFF では変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 本体の開始波括弧の前の空白は、空白かタブが書かれていれば、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 例は文字列で書かれていて、`\u00a0` は U+00A0、`\ufeff` は U+FEFF です。
@@ -2321,6 +2328,7 @@ U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であ�
 [test: U+00A0 around the units of a relationship]
 [test: U+00A0 around the comma of a list of classes]
 [test: U+00A0 inside a name] [test: U+00A0 inside a value]
+[test: U+FEFF inside a name] [test: U+FEFF inside a value]
 [test: U+00A0 between direction and its value]
 [test: U+00A0 after the closing brace of a body]
 [test: U+FEFF before the opening brace] [test: U+FEFF before a statement]
