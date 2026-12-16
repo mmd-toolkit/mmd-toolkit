@@ -544,6 +544,12 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A rule of the skill that states for every diagram type that after an unquoted
+  name, value, or class the `%%` and the text after it are characters of the
+  text. The tree of a state diagram holds the name `A` and the comment `%% c`
+  for `A %% c`. A rule that names a case after the nodes of the tree states the
+  nodes, and leaves what each diagram type holds to its own sentences and
+  fixtures.
 
 ## 3. How a sentence is backed
 
