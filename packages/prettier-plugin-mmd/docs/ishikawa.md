@@ -572,18 +572,20 @@ ishikawa
 Literal-side directive gaps remain exactly written because removing directives
 joins both sides without supplying whitespace. In a literal in which text stands
 before a directive and anything but spaces, tabs, and directives follows that
-directive up to the end of the literal (text, a comment, a `;`, or a character
-such as a no-break space or U+2028), the other runs of spaces and tabs of the
-literal stay as written too, though mermaid.js draws them as one space:
+directive up to the end of the literal (text, a `;`, or a character such as a
+no-break space or U+2028), the other runs of spaces and tabs of the literal stay
+as written too, though mermaid.js draws them as one space:
 `A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
-`A  b %%{init: {}}%%  %% c` stay. Which of the two applies is decided by the
+`A  b %%{init: {}}%%  %% c` stay. In the last one the `%% c` is text of the
+literal (see [Comments](#comments)). Which of the two applies is decided by the
 directives that have text before them: where there is none, or where only
 spaces, tabs, and directives follow each of them, the runs are printed as one
 space, and a directive at the start does not keep them (`D A  b E  %% c`, with
-`D` and `E` for directives, keeps them, since `E` has text before it and a
-comment after it): `%%{init: {}}%% A  b  c` is printed `%%{init: {}}%% A b c`,
-`%%{init: {}}%% A  b  %% c` is printed `%%{init: {}}%% A b %% c`, and
-`A  b %%{init: {}}%%` is printed `A b %%{init: {}}%%`. A diagram that declares
+`D` and `E` for directives, keeps them, since `E` has text before it and the
+text `%% c` after it): `%%{init: {}}%% A  b  c` is printed
+`%%{init: {}}%% A b c`, `%%{init: {}}%% A  b  %% c` is printed
+`%%{init: {}}%% A b %% c`, and `A  b %%{init: {}}%%` is printed
+`A b %%{init: {}}%%`. A diagram that declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives keeps the runs as written, whatever stands
 beside the directives, since every version that counts draws them there (see
