@@ -630,18 +630,49 @@ classDiagram
   A - B --> C
 ```
 
-The whitespace between the name of the function after `call` and the `(` that
-follows it is kept as written: mermaid.js reads the name up to the `(`,
-whitespace included, so `click A call fn  ()` calls the function named `fn` and
-two spaces. A line break there is kept too, and the statement stays on two
-lines. The arguments have no whitespace at their ends or before a `,`, and one
-space after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`,
-since mermaid.js splits the arguments at the `,` outside quotes and trims each
-part, and calls the function with the same arguments (see
+The name of the function after `call` is kept as written, with the whitespace
+inside it and the whitespace between it and the `(` that follows it: mermaid.js
+reads the name up to the `(`, whitespace included, and a click calls the
+function of that name. `click A call fn  ()` calls the function named `fn` and
+two spaces, where `click A call fn()` calls `fn`, and
+`click A call alpha  beta()` calls the function named `alpha`, two spaces, and
+`beta`, where `click A call alpha beta()` calls the function named `alpha beta`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A line break there is kept too, and the statement stays on two lines. The
+arguments have no whitespace at their ends or before a `,`, and one space after
+it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
+mermaid.js splits the arguments at the `,` outside quotes and trims each part,
+and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part.
+The whitespace inside quotes stays, and so do arguments with an empty part. The
+function gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+
+The string of a `callback` statement names the function that a click calls, and
+its whitespace stays as written, at its ends and inside it:
+`callback A "alpha  beta"` calls the function named `alpha`, two spaces, and
+`beta`, where `callback A "alpha beta"` calls the function named `alpha beta`,
+and the same holds for two spaces at the start or at the end of the string (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/callback-string-leading-run-kept] [fixture:
+whitespace-between-tokens/callback-string-middle-run-kept] [fixture:
+whitespace-between-tokens/callback-string-trailing-run-kept] [fixture:
+whitespace-between-tokens/callback-string-tab-and-directive-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -1018,17 +1049,25 @@ class/gram-member-visibility-whitespace-body-0184dca2]
 A gap after the mark that starts with a tab depends on the kind of member. After
 the mark of an attribute it stays one tab: a version that counts reads the tab
 as part of the name, as it reads a space, and the others trim it, so `+\tint x`
-is neither printed `+int x` nor `+ int x` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+is neither printed `+int x` nor `+ int x`, and some of the versions that count
+draw it differently from `+ int x` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()` (see
+printed `+m()`, also in a diagram whose settings set `flowchart.htmlLabels` to
+false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
-as one space whatever follows it: `+ \tint x` is printed `+ int x`. A diagram
-whose settings
+as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
+figure was the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A diagram whose settings
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps the whole gap after the mark of an attribute as written, whether it starts
-with a space or a tab: with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
+with a space or a tab: with `flowchart.htmlLabels: false`, some of the versions
+that count draw its run (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
 member-lines/html-labels-mark-run-attribute-kept] [fixture:

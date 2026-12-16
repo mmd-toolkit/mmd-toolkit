@@ -220,6 +220,8 @@ export function layoutGanttStatement(
     atoms,
     textAfterKeyword(source, statement)?.range ?? null,
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
+    undefined,
+    statement.type === "GanttTitleStatement" ? "both" : undefined,
   )
   if (statement.type === "GanttClickStatement") {
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)

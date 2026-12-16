@@ -3,16 +3,22 @@
  * mermaid.js, as far as they decide how the formatter prints a run of
  * whitespace (docs/compatibility.md, Runs of whitespace in a text that are drawn
  * the same). They are read as mermaid.js reads them: the frontmatter as YAML
- * (`config`), a directive of `init` or `initialize` as JSON, the later directive
- * over the earlier one and over the frontmatter, with their keys and values.
- * The parser keeps both as written (common.md, `embedded-data-opaque`), so the
- * formatter reads them for itself, where the printed form depends on them.
+ * (`config`), a directive of `init` or `initialize` as JSON, the directives
+ * merged as `assignWithDepth` merges them, and over the frontmatter, with their
+ * keys and values. The parser keeps both as written (common.md,
+ * `embedded-data-opaque`), so the formatter reads them for itself, where the
+ * printed form depends on them.
  */
-import type { Directive } from "@mmd-toolkit/ast"
+import type { Directive, Range } from "@mmd-toolkit/ast"
 import yaml from "js-yaml"
-import type { CssStart } from "./css-reading.ts"
-import { findWhiteSpaceDeclarations } from "./css-reading.ts"
+import {
+  type CssStart,
+  findWhiteSpaceDeclarations,
+  hasBalancedBraces,
+  isDirectlyInRuleOfText,
+} from "./css-reading.ts"
 import type { Source } from "./source.ts"
+import { isWordCharacter } from "./source.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
 type Mapping = Readonly<Record<string, unknown>>
@@ -20,16 +26,6 @@ type Mapping = Readonly<Record<string, unknown>>
 /** Whether the value is a mapping: an object that is not a list or `null`. */
 function isMapping(value: unknown): value is Mapping {
   return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-/** Whether the character is a letter, a digit, or `_`, which `\w` matches. */
-function isWordCharacter(character: string): boolean {
-  return (
-    (character >= "0" && character <= "9") ||
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    character === "_"
-  )
 }
 
 /** The text with each line break written as `\n`, as mermaid.js reads it first. */
@@ -93,7 +89,11 @@ function singleQuotedAttributes(tag: string): string {
  * it loses, and with the attributes of its tags in single quotes
  * (`extractFrontMatter`).
  */
-function readFrontmatterBody(source: Source, value: string, from: number) {
+function readFrontmatterBody(
+  source: Source,
+  value: string,
+  from: number,
+): string {
   const indent = source.text.slice(0, from)
   const lines = withLineFeeds(value).split("\n")
   const dedented =
@@ -144,16 +144,56 @@ function readArgument(directive: Directive): string {
   return (argument.startsWith(":") ? argument.slice(1) : argument).trim()
 }
 
+/** Whether the character ends the line that a `.` of a regular expression reads. */
+function isLineTerminator(character: string): boolean {
+  return (
+    character === "\n" ||
+    character === "\r" ||
+    character === "\u2028" ||
+    character === "\u2029"
+  )
+}
+
 /**
- * The arguments of the `init` and `initialize` directives, in source order,
- * each read as mermaid.js reads it: a word is a string, and anything else is
- * JSON, whose `'` mermaid.js writes as `"` first. When one of them is no JSON,
- * mermaid.js reads none of them, and the result is empty.
+ * The ranges of the text that mermaid.js removes before it looks for the
+ * directives of `init` and `initialize` (`detectDirective`): each `%%}%%` and
+ * the rest of its line, with the line feed that ends it, where a line feed
+ * stands before the end of the text without its trailing whitespace and no
+ * U+2028 or U+2029 stands between. A directive that starts there is not read.
+ */
+function findRemovedRanges(text: string): readonly Range[] {
+  const ranges: Range[] = []
+  const textEnd = text.trimEnd().length
+  let index = 0
+  for (;;) {
+    const start = text.indexOf("%%}%%", index)
+    if (start === -1) return ranges
+    let end = start + "%%}%%".length
+    while (end < text.length && !isLineTerminator(text.charAt(end))) end++
+    const character = text.charAt(end)
+    if ((character === "\n" || character === "\r") && end < textEnd) {
+      end += text.startsWith("\r\n", end) ? 2 : 1
+      ranges.push([start, end])
+      index = end
+    } else {
+      index = start + 1
+    }
+  }
+}
+
+/**
+ * The arguments of the `init` and `initialize` directives that mermaid.js
+ * reads, in source order, each read as it reads it: a word is a string, and
+ * anything else is JSON, whose `'` mermaid.js writes as `"` first. When one of
+ * them is no JSON, mermaid.js reads none of them, and the result is empty.
  */
 function readDirectiveArguments(source: Source): readonly unknown[] {
+  const removed = findRemovedRanges(source.text)
   const values: unknown[] = []
   for (const directive of source.root.directives) {
     if (!isInitDirective(directive)) continue
+    const [start] = directive.range
+    if (removed.some(([from, to]) => start >= from && start < to)) continue
     const argument = readArgument(directive)
     if (argument === "" || isWordCharacter(argument.charAt(0))) {
       values.push(argument === "" ? null : argument)
@@ -206,24 +246,101 @@ function mergeInto(target: Record<string, unknown>, source: unknown): void {
   }
 }
 
+/** The value of the own entry of the mapping, or undefined where it has none. */
+function entryOf(mapping: Mapping, key: string): unknown {
+  return Object.hasOwn(mapping, key) ? mapping[key] : undefined
+}
+
 /**
- * The configuration that the diagram writes: the frontmatter, then the init
- * directives over it. With two or more directives, each is filtered first, and
- * a list is merged element by element.
+ * Merges the source into the destination as `assignWithDepth` of mermaid.js
+ * does, which it uses to put the init directives of a diagram together: a
+ * mapping is merged into a mapping, down to the entries of the third level
+ * (`depth` 0), whose mappings are copied over the entries that are there; a value
+ * replaces a value only, and never a mapping, and a mapping never replaces a
+ * value; a list is merged into a list element by element, and into a mapping,
+ * each element on its own, without a list that holds it.
+ */
+function assignWithDepth(
+  destination: unknown,
+  source: unknown,
+  depth: number,
+): unknown {
+  if (Array.isArray(source)) {
+    if (!Array.isArray(destination)) {
+      for (const item of source) assignWithDepth(destination, item, depth)
+      return destination
+    }
+    for (const item of source) {
+      if (!destination.includes(item)) destination.push(item)
+    }
+    return destination
+  }
+  if (destination === undefined || destination === null || depth <= 0) {
+    return isMapping(destination) && isMapping(source)
+      ? Object.assign(destination, source)
+      : source
+  }
+  if (!isMapping(destination) || !isMapping(source)) return destination
+  const target = destination as Record<string, unknown>
+  for (const [key, value] of Object.entries(source)) {
+    if (typeof value === "object") {
+      if (value === null) continue
+      const present = entryOf(target, key)
+      if (present === undefined) {
+        target[key] = Array.isArray(value) ? [] : {}
+      }
+      if (typeof target[key] === "object") {
+        target[key] = assignWithDepth(target[key], value, depth - 1)
+      }
+    } else if (typeof entryOf(target, key) !== "object") {
+      target[key] = value
+    }
+  }
+  return destination
+}
+
+/**
+ * What the init directives of the diagram give together, as `detectInit` of
+ * mermaid.js reads them: with one directive, its argument as it is; with two or
+ * more, each argument filtered (which drops `config`, a key that no setting
+ * has, with the entries whose value is null and the unsafe keys) and put
+ * together with `assignWithDepth`. A `config` that is left moves under the key
+ * of the type of the diagram, `agentflow` for an agentflow diagram.
+ */
+function readDirectiveSettings(source: Source): unknown {
+  const directives = readDirectiveArguments(source)
+  if (directives.length === 0) return undefined
+  let results: unknown = directives[0]
+  if (directives.length > 1) {
+    const arguments_ = directives.map((directive) =>
+      (Array.isArray(directive) ? directive : [directive]).map((item) =>
+        isMapping(item) ? filtered(withoutKey(item, "config")) : item,
+      ),
+    )
+    results = assignWithDepth({}, arguments_.flat(), 2)
+  }
+  if (isMapping(results) && results.config !== undefined) {
+    const { config, ...others } = results
+    return { ...others, [source.root.diagramType]: config }
+  }
+  return results
+}
+
+/** The mapping without the entry with the key. */
+function withoutKey(mapping: Mapping, key: string): Mapping {
+  const { [key]: _removed, ...others } = mapping
+  return others
+}
+
+/**
+ * The configuration that the diagram writes: the frontmatter, then what the init
+ * directives give together over it, a mapping merged key by key and any other
+ * value replacing the one that is there.
  */
 function readConfiguration(source: Source): Mapping {
   const configuration: Record<string, unknown> = {}
   mergeInto(configuration, readFrontmatterConfig(source))
-  const directives = readDirectiveArguments(source)
-  if (directives.length < 2) {
-    mergeInto(configuration, directives[0])
-  } else {
-    for (const directive of directives) {
-      for (const item of Array.isArray(directive) ? directive : [directive]) {
-        mergeInto(configuration, isMapping(item) ? filtered(item) : item)
-      }
-    }
-  }
+  mergeInto(configuration, readDirectiveSettings(source))
   return filtered(configuration)
 }
 
@@ -241,29 +358,22 @@ function findConfiguration(source: Source): Mapping {
 
 /**
  * Whether a style sheet of the configuration reaches the figure: mermaid.js
- * replaces one whose braces are unbalanced (a different number of `{` and `}`,
- * or some beginning of it with more `}` than `{`, counted wherever they stand,
- * a string included), and removes one that holds `<`, `>`, or `url(data:`.
+ * replaces one whose braces are unbalanced (`hasBalancedBraces`), and removes
+ * one that holds `<`, `>`, or `url(data:`.
  */
 function isKeptByMermaid(css: string): boolean {
-  let depth = 0
-  for (const character of css) {
-    if (character === "{") depth++
-    if (character === "}") depth--
-    if (depth < 0) return false
-  }
   return (
-    depth === 0 &&
+    hasBalancedBraces(css) &&
     !css.includes("<") &&
     !css.includes(">") &&
     !css.includes("url(data:")
   )
 }
 
-/** A value of the configuration that mermaid.js writes into the style sheet of the figure. */
+/** A text of CSS that the configuration gives to the diagram. */
 export interface StyleSheet {
   readonly css: string
-  /** Where CSS stands when it reads the value. */
+  /** Where CSS stands when it reads the text. */
   readonly startsIn: CssStart
 }
 
@@ -289,31 +399,44 @@ export function readStyleSheets(source: Source): readonly StyleSheet[] {
   return sheets
 }
 
-const declarationsBySource = new WeakMap<Source, boolean>()
+/**
+ * Where the style sheets of the settings declare `white-space`:
+ *
+ * - `everywhere`: in a rule that is not the rule of the figure itself, whose
+ *   selector the formatter does not read, so that it reaches every text;
+ * - `figure`: directly in the rule of the figure, as the `fontFamily`
+ *   `arial; white-space: pre` writes it, which only the texts that inherit it
+ *   take (see `inheritingDiagrams`);
+ * - `none`: nowhere.
+ */
+export type DeclaredWhiteSpace = "none" | "figure" | "everywhere"
+
+const declarationsBySource = new WeakMap<Source, DeclaredWhiteSpace>()
 
 /**
- * Whether a style sheet of the settings declares `white-space` or
+ * Where a style sheet of the settings declares `white-space` or
  * `white-space-collapse`, with a value that can keep the runs of a text (see
- * `findWhiteSpaceDeclarations`). The declaration reaches every text that the
- * diagram draws; the styles of a statement reach some texts only (see
- * `findStyledTexts`), and no accessibility statement reaches a text that is
- * drawn (see `accessibilityTextSlots`). Where the selector of a rule reaches is
- * not read (docs/compatibility.md, Runs of whitespace in a text that are drawn
- * the same).
+ * `findWhiteSpaceDeclarations`). The styles of a statement reach some texts only
+ * (see `findStyledTexts`), and no accessibility statement reaches a text that
+ * is drawn (see `accessibilityTextSlots`) (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same).
  */
-export function settingsDeclareWhiteSpace(source: Source): boolean {
-  let declares = declarationsBySource.get(source)
-  if (declares === undefined) {
-    declares = readStyleSheets(source).some(
-      ({ css }) =>
-        findWhiteSpaceDeclarations(css, {
-          startsIn: "sheet",
-          joinsComments: true,
-        }).anywhere,
+export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
+  let declared = declarationsBySource.get(source)
+  if (declared === undefined) {
+    const places = readStyleSheets(source).flatMap(({ css, startsIn }) =>
+      findWhiteSpaceDeclarations(css, { startsIn, readsStylisComments: true }),
     )
-    declarationsBySource.set(source, declares)
+    if (places.some((place) => !isDirectlyInRuleOfText(place))) {
+      declared = "everywhere"
+    } else if (places.length > 0) {
+      declared = "figure"
+    } else {
+      declared = "none"
+    }
+    declarationsBySource.set(source, declared)
   }
-  return declares
+  return declared
 }
 
 /**
@@ -348,24 +471,18 @@ export function settingsDisableHtmlLabels(source: Source): boolean {
 const swimlaneBySource = new WeakMap<Source, boolean>()
 
 /**
- * Whether the diagram draws the lanes of a swimlane diagram: it is one, or the
- * settings give the layout `swimlane`, at the top level or under the key of the
- * diagram type (`flowchart` for a flowchart, `agentflow` for an agentflow
- * diagram), in lower case only (docs/compatibility.md, Runs of whitespace in a
- * text that are drawn the same).
+ * Whether the settings give an agentflow diagram the layout `swimlane`, which
+ * draws its flows as lanes: the `layout` under the key `agentflow` where it has
+ * one, and the `layout` at the top level otherwise, in lower case only
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the same).
  */
-export function drawsSwimlanes(source: Source): boolean {
+export function agentflowDrawsSwimlanes(source: Source): boolean {
   let draws = swimlaneBySource.get(source)
   if (draws === undefined) {
-    const configuration = findConfiguration(source)
-    const own =
-      configuration[
-        source.root.diagramType === "agentflow" ? "agentflow" : "flowchart"
-      ]
+    const { agentflow, layout } = findConfiguration(source)
     draws =
-      source.root.diagramType === "swimlane" ||
-      configuration.layout === "swimlane" ||
-      (isMapping(own) && own.layout === "swimlane")
+      (isMapping(agentflow) ? (agentflow.layout ?? layout) : layout) ===
+      "swimlane"
     swimlaneBySource.set(source, draws)
   }
   return draws

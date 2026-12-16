@@ -1019,19 +1019,19 @@ subgraph のタイトルと、タイトルになる名前は、
 語の間の空白とタブの連なりを残します。
 対象にする版の mermaid.js の一部は、長いタイトルを折り返すと連なりを描き、
 フォーマッターは折り返す幅を知らないためです。
-空の subgraph でも同じです。
-タイトルの端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
-空白 1 つにして印字します。
-ただし Markdown 文字列、
+空の subgraph でも、Markdown 文字列でも、
 データブロックがある subgraph（文字列で名前を書く subgraph の id は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`subgraph "S"` と `subgraph " S "` の id は `S`）、
+`subgraph "S"` と `subgraph " S "` の id は `S`）でも、
 レーンを描く図（`swimlane-beta` の図、
 または設定が `layout: swimlane` を与える図）や、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図では、書かれたまま残します。
+を宣言する図でも同じで、どの場合も語の間の連なりを描きます。
+タイトルの端の連なりは、そのどの場合でも、
+対象にするどの版も空白 1 つと同じに描くので、空白 1 つにして印字します。
+Markdown 文字列の端は、バッククォートの内側です。
 flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 どの題にも届きません。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
@@ -1049,15 +1049,18 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/collapsed-generated-id-title-runs-kept]
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
-[fixture: subgraph-header/markdown-title-end-runs-kept]
-[fixture: subgraph-header/data-block-title-end-runs-kept]
-[fixture: subgraph-header/swimlane-title-end-runs-kept]
+[fixture: subgraph-header/markdown-title-end-runs-collapsed]
+[fixture: subgraph-header/markdown-name-end-runs-collapsed]
+[fixture: subgraph-header/data-block-title-end-runs-collapsed]
+[fixture: subgraph-header/data-block-name-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-name-end-runs-collapsed]
 [fixture: subgraph-header/white-space-classdef-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-style-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
-[fixture: subgraph-header/white-space-theme-css-title-end-runs-kept]
-[fixture: subgraph-header/flowchart-key-layout-swimlane-title-end-runs-kept]
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-collapsed]
+[fixture: subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
@@ -1560,11 +1563,23 @@ flowchart LR
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
 ```
 
-`call` の後の関数名と、その後の `(` の間の空白は、書かれたまま残します。
-mermaid.js は、名前を `(` の前まで、空白も含めて読むので、
-`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼びます。
+`call` の後の関数名は、名前の中の空白と、その後の `(` との間の空白も含めて、
+書かれたまま残します。
+mermaid.js は、名前を `(` の前まで、空白も含めて読み、
+クリックはその名前の関数を呼びます。
+`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼び、
+`click A call fn()` は `fn` を呼びます。
+`click A call alpha  beta()` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`click A call alpha beta()` は `alpha beta` を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
@@ -1572,12 +1587,30 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
+関数は、引用符の中の空白を引数の一部として受け取ります。
+`click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
+`,` の前に空白が 1 つある引数を `f` に渡します。
+`click A call f("a, b", c)` は、それらの空白のない引数を渡します。
+`click A call f("Alpha  Beta")` は、`Alpha`、2 つの空白、
+`Beta` の引数を渡します。
+`click A call f("Alpha Beta")` は、その間が空白 1 つの引数を渡します。
+引用符の外の引数の中にある空白の連なりも、同じ理由で残します。
+`click A call f(a  b)` は、`a`、2 つの空白、`b` の引数を渡します。
+`click A call f(a b)` は、
+その間が空白 1 つの引数を渡します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 通常の呼び出しの引数は、mermaid.js が引用符の外の `,` で分け、
 各部分の両端の空白を除くので、その空白を変えても引数は変わりません。
 引数を分ける `,` の前の空白をなくし、後ろを空白 1 つにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-argument-runs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-argument-runs-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
@@ -2691,6 +2724,25 @@ cb
 長すぎる行にある 1 行のブロックを複数行に分けることの 3 つです。
 変わるのは空白、改行、項目間の `,` だけです。
 
+`label` は、両端の空白も中の空白も、書かれたまま残します。
+折り返される label は、持っている空白のとおりに描かれます。
+単語の間に空白が 2 つある label、先頭に空白がある label、
+末尾に空白がある label は、
+単語の間が空白 1 つで両端に空白がない同じ label と違うものが描かれます。
+これは、データブロックを読むどの版でも、
+flowchart でも swimlane 図でも同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: data-blocks/label-leading-run-kept]
+[fixture: data-blocks/label-middle-run-kept]
+[fixture: data-blocks/label-trailing-run-kept]
+[fixture: data-blocks/label-tabs-kept]
+[fixture: data-blocks/label-leading-run-kept-swimlane]
+[fixture: data-blocks/label-middle-run-kept-swimlane]
+[fixture: data-blocks/label-trailing-run-kept-swimlane]
+[fixture: data-blocks/label-tabs-kept-swimlane]
+
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 `A@{shape: circle}` も `A@{   shape: circle   }` も `A@{ shape: circle }`
 になります。
@@ -3199,15 +3251,47 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 
 空白だけの行も同じ量だけ動かし、空白がなくなる場合は空行にします。
 空行は空のままにします。
-本文の各行の末尾空白は、書かれたまま保ちます。
-リテラルブロックスカラー（`|`）の中でも、プレーンスカラーでも同じです。
-`label: |` の次の行の `Alpha` に続く空白 3 つはそのまま残し、
-`h: 60` に続く空白 2 つもそのまま残します。
 本文は、この節が定めるもの以外を、書かれたまま保ちます。
 
 [fixture: data-blocks/scalar-blank-lines]
 [fixture: data-blocks/scalar-blank-lines-outdent]
+
+本文の各行の末尾空白は、書かれたまま保ちます。
+リテラルブロックスカラー（`|`）、折り畳みブロックスカラー（`>`）、
+行をまたいで書いた二重引用符の文字列、プレーンスカラーのどれでも同じです。
+`label: |` の次の行の `Alpha` に続く空白 3 つはそのまま残し、
+`h: 60` に続く空白 2 つもそのまま残します。
+
 [fixture: data-blocks/body-line-trailing-whitespace-kept]
+
+頂点の `label` では、リテラルブロック、折り畳みブロック、
+行をまたいで書いた二重引用符の文字列の行末の空白は label の一部になり、
+label は持っている空白のとおりに描かれます。
+折り返される label で、行の末尾に空白 2 つかタブがあると、その行の最後の単語は、
+空白やタブがない同じ label と別の位置に描かれます。
+固定している mermaid.js は、
+リテラルブロックの 1 行に `Alpha` と空白 3 つがあり、
+次の行が `Beta` の label を `Alpha Beta` の 1 行に描き、
+空白 3 つがない同じ label を 2 行に描きます。
+これらの描画は、データブロックを読む、対象にするどの版でも違い、
+flowchart でも swimlane 図でも同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: data-blocks/label-literal-last-line-end-kept]
+[fixture: data-blocks/label-literal-last-line-tab-end-kept]
+[fixture: data-blocks/label-literal-line-end-kept]
+[fixture: data-blocks/label-folded-line-end-kept]
+[fixture: data-blocks/label-folded-line-tab-end-kept]
+[fixture: data-blocks/label-quoted-lines-line-end-kept]
+[fixture: data-blocks/label-quoted-lines-line-tab-end-kept]
+[fixture: data-blocks/label-literal-last-line-end-kept-swimlane]
+[fixture: data-blocks/label-literal-last-line-tab-end-kept-swimlane]
+[fixture: data-blocks/label-literal-line-end-kept-swimlane]
+[fixture: data-blocks/label-folded-line-end-kept-swimlane]
+[fixture: data-blocks/label-folded-line-tab-end-kept-swimlane]
+[fixture: data-blocks/label-quoted-lines-line-end-kept-swimlane]
+[fixture: data-blocks/label-quoted-lines-line-tab-end-kept-swimlane]
 
 前後のディレクティブ、コメント、空行、空の説明ブロック、
 捨てる文区切りの `;` はそれぞれの規則に従います。
@@ -4393,21 +4477,36 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 名前を囲む 1 対の記号がないので、引用符がないと、
 タブは 2
 つの語の間の隙間に見えるからです（[規則 3](./printed-form.ja.md#3-綴り)）。
-題の連なりを書かれたままのテキストとして丸ごと残す場合（レーンを描く図、
+角括弧の題は、角括弧が題の始まりと終わりを示すので、
+語の間のタブに引用符は要りません。
+文字の間にタブがある `subgraph T["a b"]` は `subgraph T[a b]` と印字します。
+対象にする版は、どちらの形も同じに描きます。
+語の間の連なりを描く場合（レーンを描く図、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図、データブロックがある subgraph）は、空白の連なりのある名前と、
-タブのある角括弧の題は引用符を保ちます。
+を宣言する図、
+データブロックがある subgraph）も同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+題の先頭か末尾にあるタブは、題の端にある空白として数えるので、
+そのタブは空白 1 つで印字し、題は引用符を保ちます。
+フロントマターかディレクティブが `white-space` を宣言する図でも同じです。
+空白の連なりのある名前は、そのような図でも引用符を外します。
+名前の語の間の連なりを、その図が描くからです。
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: quotes/subgraph-names-tabs-quotes-kept]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
-[fixture: quotes/subgraph-names-with-runs-in-swimlane-kept]
+[fixture: quotes/subgraph-names-with-runs-in-swimlane-without-quotes]
+[fixture: quotes/subgraph-names-with-runs-in-white-space-without-quotes]
 [fixture: quotes/subgraph-names-tabs-kept-with-white-space]
-[fixture: quotes/subgraph-names-with-runs-and-data-block-kept]
+[fixture: quotes/subgraph-names-with-runs-and-data-block-without-quotes]
 [fixture: quotes/bracketed-title-tab-quotes-dropped]
-[fixture: quotes/bracketed-title-tab-white-space-quotes-kept]
-[fixture: quotes/bracketed-title-tab-data-block-quotes-kept]
+[fixture: quotes/bracketed-title-tab-white-space-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-white-space-mixed-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-data-block-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-swimlane-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-at-end-white-space-quotes-kept]
 
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、

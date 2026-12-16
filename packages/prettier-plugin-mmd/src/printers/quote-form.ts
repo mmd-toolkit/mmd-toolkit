@@ -1006,6 +1006,18 @@ function labelText(text: string): string | undefined {
 }
 
 /**
+ * The title of a subgraph between brackets: a text of `labelText` in which a
+ * tab counts as a space. The brackets show where the title starts and where it
+ * ends, so a tab between its words needs no quotes, and the versions that count
+ * draw the title the same with them and without them (docs/flowchart.md,
+ * Quotes). The name of a subgraph has no brackets round it, and keeps its
+ * quotes for a tab (`keepsQuotesForTab`).
+ */
+function bracketedTitleText(text: string): string | undefined {
+  return labelText(text.replaceAll("\t", " ")) === undefined ? undefined : text
+}
+
+/**
  * The text of a label between the arrows of a solid link (`-- text -->`), which
  * a `--` in the text ends, or reads as an arrow with the letters around it
  * (`go--on` has the arrow `--o`): a text of `labelText` without a `--`.
@@ -1244,7 +1256,7 @@ const quoteRules: Readonly<
   FlowchartShape: { label: bare(labelText) },
   FlowchartSubgraphStatement: {
     name: bare(headingName, { joins: wordFollows, keepsQuotesForTab: true }),
-    title: bare(labelText),
+    title: bare(bracketedTitleText),
   },
   KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
   MindmapShape: { label: bare(shapeText, { joins: dashFollows }) },

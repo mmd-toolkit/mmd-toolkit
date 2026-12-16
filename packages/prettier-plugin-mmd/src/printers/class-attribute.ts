@@ -84,11 +84,12 @@ function holdsClassSelector(css: string, startsIn: CssStart): boolean {
   return findSelectorBrackets(css, startsIn).some((open) => {
     const nameStart = skipNamespacePrefix(
       css,
-      skipSpaceAndComments(css, open + 1),
+      skipSpaceAndComments(css, open + 1, false),
     )
     const nameEnd = skipClassName(css, nameStart)
     return (
-      nameEnd !== -1 && readsWholeValue(css, skipSpaceAndComments(css, nameEnd))
+      nameEnd !== -1 &&
+      readsWholeValue(css, skipSpaceAndComments(css, nameEnd, false))
     )
   })
 }

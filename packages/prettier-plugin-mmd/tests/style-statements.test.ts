@@ -222,12 +222,12 @@ const noBreakSpaceBeforeColon: readonly (readonly [string, string, string])[] =
     [
       "a no-break space before the colon of an agentflow classDef",
       'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nclassDef k white-space\u00a0:pre\nclass F k\n',
-      'agentflow-beta TB\n  flow F["  left  right  "]\n    A\n  end\n  classDef k white-space\u00a0: pre\n  class F k\n',
+      'agentflow-beta TB\n  flow F[" left  right "]\n    A\n  end\n  classDef k white-space\u00a0: pre\n  class F k\n',
     ],
     [
       "a no-break space before the colon of an agentflow style",
       'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nstyle F white-space\u00a0:pre\n',
-      'agentflow-beta TB\n  flow F["  left  right  "]\n    A\n  end\n  style F white-space\u00a0: pre\n',
+      'agentflow-beta TB\n  flow F[" left  right "]\n    A\n  end\n  style F white-space\u00a0: pre\n',
     ],
     [
       "a no-break space before the colon of an ER classDef",
@@ -320,6 +320,46 @@ const noBreakSpaceBeforeWordInRule: readonly (readonly [
 
 describe("a no-break space before the word in the rule of a classDef", () => {
   it.each(noBreakSpaceBeforeWordInRule)("%s", async (_title, input, output) => {
+    const formatted = await format(input)
+    expect(formatted).toBe(output)
+    expect(await format(formatted)).toBe(output)
+  })
+})
+
+/**
+ * A style that leaves a comment open takes what follows it up to the end of its
+ * statement and no further, and a line terminator ends the statement, whatever
+ * its characters are: the property before the comment stays in the rule, the
+ * one after it is in the comment, and the `class` statement on the next line is
+ * read as written (docs/compatibility.md, Runs of whitespace in a text that
+ * are drawn the same). No fixture file holds a CR literally.
+ */
+const lineEndsAfterOpenComment: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "a block classDef that leaves a comment open before the property, on lines that end with CR LF",
+      'block-beta\r\nA["  left  right  "]\r\nclassDef k fill:/*x,WHITE-SPACE:pre\r\nclass A k\r\n',
+      'block-beta\n  A[" left right "]\n  classDef k fill: /*x, WHITE-SPACE: pre\n  class A k\n',
+    ],
+    [
+      "a block classDef that leaves a comment open before the property, on lines that end with CR",
+      'block-beta\rA["  left  right  "]\rclassDef k fill:/*x,WHITE-SPACE:pre\rclass A k\r',
+      'block-beta\n  A[" left right "]\n  classDef k fill: /*x, WHITE-SPACE: pre\n  class A k\n',
+    ],
+    [
+      "a block classDef that leaves a comment open after the property, on lines that end with CR LF",
+      'block-beta\r\nA["  left  right  "]\r\nclassDef k WHITE-SPACE:pre,fill:/*x\r\nclass A k\r\n',
+      'block-beta\n  A["  left  right  "]\n  classDef k WHITE-SPACE: pre, fill: /*x\n  class A k\n',
+    ],
+    [
+      "a block classDef that leaves a comment open after the property, on lines that end with CR",
+      'block-beta\rA["  left  right  "]\rclassDef k WHITE-SPACE:pre,fill:/*x\rclass A k\r',
+      'block-beta\n  A["  left  right  "]\n  classDef k WHITE-SPACE: pre, fill: /*x\n  class A k\n',
+    ],
+  ]
+
+describe("a style that leaves a comment open, on lines of other line endings", () => {
+  it.each(lineEndsAfterOpenComment)("%s", async (_title, input, output) => {
     const formatted = await format(input)
     expect(formatted).toBe(output)
     expect(await format(formatted)).toBe(output)
