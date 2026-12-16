@@ -1041,27 +1041,36 @@ venn/title/title-two-directives-trailing-blanks-dropped] [fixture:
 venn/title/title-white-space-directive-blanks-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
-the title, a title with a directive or a comment is printed as the Venn and C4
+the title, a title with a directive or a `%%` is printed as the Venn and C4
 column of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
 directive are left out, unless a directive of the line holds a U+2028 or a
 U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-After the text, spaces and tabs before a comment are printed as one space, and
-the spaces and tabs after the comment are left out: `title T  %% c  ` is printed
-`title T %% c`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs before a comment that stands after something on
-its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. For an eligible
-title ending in a comment, the exception for title margins permits dropping the
-final spaces and tabs;
+After the text, spaces and tabs before a `%%` are printed as one space, and the
+spaces and tabs at the end of the title are left out: `title T  %% c  ` is
+printed `title T %% c`. A `%%` after other text on its line starts no comment
+(see [Comment lines](../../spec/docs/common.md#comment-lines)), so the `%% c` is
+text of the title, and the spaces and tabs before the `%%` stand between two
+words of a text that is drawn the same with a run of them as with one space:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives them one space,
+as it gives the runs inside the title (see
+[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)
+and
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+For an eligible title ending in `%% c`, the exception for title margins permits
+dropping the final spaces and tabs;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
-without whitespace. A comment that follows a directive, a no-break space,
-U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
-directive that starts the title, and a title of directives only stay as written
-(`title T %%{x}%% U` and two spaces is not changed). Where the frontmatter or
-directives of the diagram declare `white-space` for the title, the spaces and
-tabs before a directive or a comment stay as written too (see
+without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
+U+2003, or text after the last directive, a comment that follows U+2028 or
+U+2029, spaces after a directive that starts the title, and a title of
+directives only stay as written (`title T %%{x}%% U` and two spaces is not
+changed). A `%%` after U+2028 or U+2029 starts a comment, since these two start
+one although they end no line (see
+[Comment lines](../../spec/docs/common.md#comment-lines)). Where the frontmatter
+or directives of the diagram declare `white-space` for the title, the spaces and
+tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 `title T  %% c  ` is not changed.
 
