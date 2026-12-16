@@ -1821,6 +1821,7 @@ direction/direction-lowercase-text] [fixture:
 direction/direction-lowercase-value] [fixture: direction/direction-title-column]
 [fixture: direction/direction-value-directive] [fixture:
 direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
+[fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a

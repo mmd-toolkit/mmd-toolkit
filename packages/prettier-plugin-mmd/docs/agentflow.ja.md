@@ -1929,6 +1929,7 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 [fixture: direction/direction-title-column]
 [fixture: direction/direction-value-directive]
 [fixture: direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
+[fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 
 非方向行の字下げでdirectionと、その後の空白とTB/BT/RL/LR/TDが、
 方向文として読まれる場合は元の桁位置を保ちます。
