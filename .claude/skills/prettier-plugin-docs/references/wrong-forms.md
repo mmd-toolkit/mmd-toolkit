@@ -758,11 +758,17 @@ Contents:
   `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
   that CSS drops.
 - The rows of the table of records for the `classDef` of a class diagram that
-  put the class on the node with `cssClass "A" k` and hold no control: from
-  11.7.0 on that statement applies no class (`fill:red` and `fill:blue` draw the
-  same), so the rows said that 11.7.0 and later draw both forms the same, and a
-  printed form that loses a rule there (`classDef k a:hover {color:red}` printed
-  `classDef k a: hover {color:red}`) went unseen.
+  put the class on the node after the `classDef` (`cssClass "A" k` or
+  `class A:::k`) and were drawn without a control: in 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 the class is on the node only where that statement stands before
+  the `classDef`, so `fill:red` and `fill:blue` draw the same pixels after it,
+  and so do `classDef k a:hover {color:red}` and
+  `classDef k a: hover {color:red}`, which 11.17.2, 12.0.0, and 12.3.0 draw
+  differently with the class put on the node first.
+- A control read from the SVG: where no node uses a `classDef` of a state,
+  block, flowchart, swimlane, or treemap diagram, `fill:red` and `fill:blue`
+  draw another SVG and the same pixels in every version that counts, so such a
+  control differs with no class on the node.
 
 ## 4. Reviewing a change of these documents
 

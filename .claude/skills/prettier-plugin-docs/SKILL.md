@@ -380,13 +380,23 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
-- A record of a style or of a class applies it to a node, and its row holds a
-  control: the same text with another value (`fill:red` and `fill:blue`) draws
-  differently in every version of the row. A statement that applies the class in
-  some versions only leaves the row drawn the same by the others. Wrong: the
-  rows of the `classDef` of a class diagram that put the class on the node with
-  `cssClass "A" k`, which applies no class in 11.7.0, 11.17.2, 12.0.0, and
-  12.3.0, so that every row of those versions drew the same.
+- A record of a `classDef` is drawn with a control: the same text with the value
+  changed (`fill:red` and `fill:blue`) is drawn in each version of the row. In a
+  state, block, flowchart, swimlane, or treemap diagram in every version that
+  counts, and in a class diagram in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the
+  pixels of the control differ where a node has the class and are the same where
+  no node has it, so a control that draws the same pixels shows that the class
+  is not on the node. The control is a step of drawing the record; the table has
+  no column for it. The SVG is no control: the diagram types other than class
+  write the value of a `classDef` that no node uses into the style sheet of
+  their SVG, so the SVG differs while the pixels are the same. A class diagram
+  puts the class on the node only where the statement that does so
+  (`cssClass "A" k`, `class A:::k`) stands before the `classDef`; after it, the
+  pixels are the same. 10.9.8 reads `classDef k fill:red` as a class with a
+  member, so its pixels differ with no class on the node. Wrong: the rows of the
+  `classDef` of a class diagram that put the class on the node after the
+  `classDef`, whose control draws the same pixels in 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
