@@ -149,6 +149,7 @@ U+2028 の前後に空白があれば、残りは `-team`、空白、U+2028 で�
 [fixture: sequence/db-box-colour-candidate-word-prefix]
 [fixture: sequence/db-box-colour-function-upper-case]
 [fixture: sequence/db-box-no-colour-candidate]
+[fixture: sequence/db-box-colour-css-wide-keyword-hyphenated]
 
 ### SequenceMessageStatement
 

@@ -1114,7 +1114,7 @@ gives.
 comments/comment-line-at-the-end] [fixture:
 comments/comment-line-before-the-header] [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text] [fixture:
-comments/comment-marks-and-empty-lines] [fixture: comments/bare-percent-comment]
+comments/comment-lines-and-empty-lines] [fixture: comments/bare-percent-comment]
 [fixture:
 comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 
