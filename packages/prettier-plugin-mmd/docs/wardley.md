@@ -926,7 +926,13 @@ a comment, nothing but spaces and tabs follow it, and no U+2028 or U+2029 stands
 in the line, and the spaces and tabs after the last `;` are left out:
 `title   T;` and `title A   B;` are not changed, and `title T;` followed by two
 spaces is printed `title T;`. Lines that hold a `;` and no directive, and hold
-`style` or `classDef`, follow the [Semicolons](#semicolons) section.
+`style` or `classDef`, follow the [Semicolons](#semicolons) section. A U+2028
+inside the `title` of a Wardley map stays as written: leaving it out changes the
+drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[test: Wardley: a U+2028 inside the title]
 
 Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
@@ -4415,10 +4421,16 @@ as for every other language (see
 [Line endings](./compatibility.md#line-endings)). LS/PS retain their lexical
 roles; NBSP/BOM retain theirs because converting them to general padding changes
 the drawing. Shared common-value edge trimming and plain description-opener
-whitespace are the exceptions. Prettier removes/restores a file-leading BOM;
-original frontmatter status and byte identity are not guaranteed.
+whitespace are the exceptions. A U+2028 inside the text of a note of a Wardley
+map stays as written: leaving it out changes the drawing, and replacing it with
+a space changes the name of the text in the accessibility tree, in every version
+that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Prettier removes/restores a file-leading BOM; original frontmatter status and
+byte identity are not guaranteed.
 
-[test: wardley/line-terminators-and-unicode/cr-structure]
+[test: wardley/line-terminators-and-unicode/cr-structure] [test: Wardley: a
+U+2028 inside the text of a note]
 
 [test: wardley/line-terminators-and-unicode/crlf-string]
 
