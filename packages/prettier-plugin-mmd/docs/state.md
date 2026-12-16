@@ -2401,7 +2401,11 @@ for a pseudostate mark, a direction line, and a second name before a `{`:
 The character is invisible, so the example is written as strings, in which
 `\u2028` is U+2028 and `\n` is a line break:
 `"stateDiagram-v2\nstate a\u2028b <<fork>>\n"` is printed as
-`"stateDiagram-v2\n  state a\u2028b <<fork>>\n"`, with the character kept.
+`"stateDiagram-v2\n  state a\u2028b <<fork>>\n"`, with the character kept. With
+the edges `b --> C` and `b --> D` after it, a space in its place, and a line
+feed, draw another figure in every version that counts, since the fork `b` is
+drawn only where the character stays (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a pseudostate mark after U+2028] [test: a pseudostate mark after U+2029]
 [test: a direction line after U+2028] [test: a direction line after U+2029]

@@ -2584,6 +2584,12 @@ state 図では、これらの文字が、mermaid.js が擬似状態の印、方
 `\n` を改行とする文字列で書きます。
 `"stateDiagram-v2\nstate a\u2028b <<fork>>\n"` は
 `"stateDiagram-v2\n  state a\u2028b <<fork>>\n"` と印字し、文字は残ります。
+後ろに `b --> C` と `b --> D` の辺があると、文字の代わりに空白を置いた場合と、
+改行を置いた場合は、対象にするどの版でも別の図を描きます。
+フォーク `b` を描くのは、
+文字を残したときだけだからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a pseudostate mark after U+2028] [test: a pseudostate mark after U+2029]
 [test: a direction line after U+2028] [test: a direction line after U+2029]

@@ -328,9 +328,9 @@ The whitespace inside the text of a node without a shape and at its end stays,
 with the whitespace around the directives that end it: `root` followed by three
 spaces is not changed. A node text that reaches its maximum width wraps and
 draws its runs and the whitespace at its ends, and whether it does depends on
-the font and on the width setting, which the formatter does not know, so a short
-text keeps them too. Some of the versions that count draw a long node text with
-a run otherwise than with one space (see
+the font, which the formatter does not know, so a short text keeps them too.
+Some of the versions that count draw a long node text with a run otherwise than
+with one space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 and with spaces or a tab at its end otherwise than without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -411,8 +411,8 @@ The text of a shape stays as written, with the spaces and tabs at its ends:
 `a[ x ]` is not changed, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
 inside brackets. mermaid.js keeps the padding in the Db and draws it once the
-text reaches its maximum width, and whether it does depends on the font and on
-the width setting, which the formatter does not know (see
+text reaches its maximum width, and whether it does depends on the font, which
+the formatter does not know (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A tab at the start of the text is drawn otherwise than without it also where the
 text is short. A string is a string only right after the opener, so `a[ "x" ]`
@@ -798,11 +798,13 @@ A directive on a line of its own stands at the level of the line after it.
 every line inside a block stands at the level of the lines around it, whatever
 it holds. A directive on a line with a shape, an icon, or a class keeps whether
 whitespace is written on each side of it: where it is, one space stands there,
-and where it touches, it keeps touching. The directives that end the text of a
-shape, of an icon, or of a class are printed with one space before each that has
-spaces or tabs before it, and the spaces and tabs after the last one are left
-out, whatever the spaces and tabs at the end of the line, unless a directive of
-the line holds a line break or a `;` (see
+and where it touches, it keeps touching. A directive right after the opener of a
+shape or right before its closer is no unit of the line but takes part in the
+text of the shape, and the paragraph on it below says what stays there. The
+directives that end the text of a shape, of an icon, or of a class are printed
+with one space before each that has spaces or tabs before it, and the spaces and
+tabs after the last one are left out, whatever the spaces and tabs at the end of
+the line, unless a directive of the line holds a line break or a `;` (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -828,11 +830,15 @@ one and a reader cannot see that it is another character. After a class, such a
 character after the last directive, and text after a directive, keep the line as
 written, the spaces after the directive included: `:::c`, `%%{x}%%`, U+3000, and
 two spaces are not changed, and neither is `:::c`, two spaces, `%%{x}%%`, two
-spaces, `%% c`, and two spaces. A node without a shape, the root included, stays
-as written whole (see [Node text](#node-text)): `a`, two spaces, `%%{x}%%`, and
-two spaces are not changed, and neither is `a`, `%%{x}%%`, U+3000, and two
-spaces. After a shape, a run before a directive becomes one space, for the same
-reason. A run before a comment after the last directive becomes one space too.
+spaces, `%% c`, and two spaces. The U+3000 stays because the text of the node
+holds it, and with a space in its place every version that counts draws another
+figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A node without a shape, the root included, stays as written whole (see
+[Node text](#node-text)): `a`, two spaces, `%%{x}%%`, and two spaces are not
+changed, and neither is `a`, `%%{x}%%`, U+3000, and two spaces. After a shape, a
+run before a directive becomes one space, for the same reason. A run before a
+comment after the last directive becomes one space too.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
@@ -865,26 +871,61 @@ node] [test: a comment and spaces after the directive that follows a shape of a
 mindmap node] [test: U+3000 after the directive that follows a shape of a
 mindmap node] [test: U+3000 between two directives of a bare mindmap node]
 [test: text between two directives of a bare mindmap node, with spaces at the
-end] [test: U+3000 and spaces after the directive of a mindmap node with a
-class] [test: U+3000 between two directives of a mindmap node with a class]
-[test: a whitespace character that is no space or tab after the directive that
+end] [test: U+3000 after the directive of a mindmap node with a class] [test:
+U+3000 and spaces after the directive of a mindmap node with a class] [test:
+U+3000 between two directives of a mindmap node with a class] [test: a
+whitespace character that is no space or tab after the directive that follows a
+shape of a mindmap node] [test: a whitespace character that is no space or tab
+after the directive that follows an icon of a mindmap node] [test: a whitespace
+character that is no space or tab after the directive of a bare mindmap node, a
+class, and the root text] [test: a comment that touches the directive that
 follows a shape of a mindmap node] [test: a whitespace character that is no
-space or tab after the directive that follows an icon of a mindmap node] [test:
-a whitespace character that is no space or tab after the directive of a bare
-mindmap node, a class, and the root text] [test: a comment that touches the
-directive that follows a shape of a mindmap node] [test: a whitespace character
-that is no space or tab before the directive that follows a shape or an icon of
-a mindmap node] [test: a whitespace character that is no space or tab before the
-directive of a bare mindmap node and of the root text] [test: a directive that
-holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
-a U+2029 on a class line of a mindmap node] [test: a directive that holds a
-U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
-U+2029 in the text of a shape of a mindmap node]
+space or tab before the directive that follows a shape or an icon of a mindmap
+node] [test: a whitespace character that is no space or tab before the directive
+of a bare mindmap node and of the root text] [test: a directive that holds a
+U+2028 on a class line of a mindmap node] [test: a directive that holds a U+2029
+on a class line of a mindmap node] [test: a directive that holds a U+2028 in the
+text of a shape of a mindmap node] [test: a directive that holds a U+2029 in the
+text of a shape of a mindmap node]
 
 A directive between two units stays where it is, and a directive inside a text
 is part of the text.
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
+
+A directive right after the opener of a shape, or right before its closer, stays
+touching the bare text of the shape, and the spaces and tabs between them stay
+as written, a run of spaces and a tab included. The same holds for two
+directives in a row: the spaces and tabs between them and between the last of
+them and the text stay too. mermaid.js removes a directive before it reads the
+text, so those spaces and tabs are spaces and tabs at the start or at the end of
+the text of the shape.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would give one space
+between the directive and the text, as Prettier prints `x = [/*c*/1];` as
+`x = [/*c*/ 1];` and `x = [1  /*c*/];` as `x = [1 /*c*/];`, but in some of the
+versions that count a text long enough to wrap is drawn otherwise with a run of
+spaces or a tab than with one space, and otherwise where the directive touches
+it than with one space between them. Whether a text reaches the width depends on
+the font, which the formatter does not know, so a short text keeps them too (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: directives/shape-text-directive-touching-kept] [fixture:
+directives/shape-text-directive-run-kept] [fixture:
+directives/shape-text-directive-short-kept] [fixture:
+directives/shape-text-directive-other-shapes-kept] [fixture:
+directives/shape-text-directive-tab-kept] [fixture:
+directives/shape-text-two-directives-kept] [fixture:
+directives/shape-text-directive-multiline-kept] [fixture:
+directives/shape-text-directive-semicolon-kept] [fixture:
+directives/shape-text-directives-touching-each-other-kept] [test: U+00A0 before
+the directive that closes the shape of a mindmap shape text] [test: U+00A0 after
+the directive that opens the shape of a mindmap shape text] [test: U+2028 before
+the directive that closes the shape of a mindmap shape text] [test: U+2028 after
+the directive that opens the shape of a mindmap shape text] [test: U+2029 before
+the directive that closes the shape of a mindmap shape text] [test: U+2029 after
+the directive that opens the shape of a mindmap shape text]
 
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
