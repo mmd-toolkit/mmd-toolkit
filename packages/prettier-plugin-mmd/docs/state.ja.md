@@ -902,12 +902,21 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
 `classDef k :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-`,` の後の空白は、文字列の中でも空白 1 つで印字し、
+`classDef` では、mermaid.js はスタイルごとに両端の空白を取り除きます。
+スタイルを終わらせる `,` を文字列が囲む場合も同じなので、
+その `,` の前後の空白はスタイルシートに入りません。
+そのため、ほかの `,` と同じく、前には置かず、後に空白 1 つを置き、
 文字列の残りは書かれたまま残します。
 `classDef k div:not([x="a,  b  c"]) {background:yellow}` は、
-`classDef k div:not([x="a, b  c"]) {background: yellow}` と印字します。
+`classDef k div:not([x="a, b  c"]) {background: yellow}` と、
+`classDef k content:"a ,  b"` は `classDef k content: "a, b"` と印字します。
+どちらの形も描いて確かめ、
+対象にする版のすべてが同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/class-def-string-comma-spaced]
 
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef k a:hover {color:red};` は、

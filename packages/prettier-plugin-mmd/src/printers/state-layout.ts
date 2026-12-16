@@ -400,9 +400,8 @@ export function layoutStateStatement(
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // of the styles (docs/state.md, Styles), except in the selector of a rule
     // of a `classDef` (see `StyleListUse.readsRules`). A statement with a kept
-    // line break
-    // keeps its styles as written: printing them changes whether joining its
-    // lines is safe, so a second pass would join them.
+    // line break keeps its styles as written: printing them changes whether
+    // joining its lines is safe, so a second pass would join them.
     normalizeStyleList(source, atoms, statement, {
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "StateClassDefStatement",

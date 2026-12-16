@@ -679,13 +679,26 @@ not end the text, so the selector goes on in the style after it:
 `style A :is(div, span):hover {color:red}`, with one space after the `,` and the
 whitespace before the `:` of `:hover` as written, and the `:` of `a:hover` in
 `style A :is(div,a:hover) {color:red}` is left as written, since a parenthesis
-is open at it. The whitespace after the `,` is printed as one space also in a
-string, and the rest of the string stays as written:
+is open at it. The whitespace around a `,` that a comment, `url(`, a
+parenthesis, or a bracket holds is printed as around any other `,`, with none
+before it and one space after it
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs): `style A :is(div ,  span) {color:red}` is printed
+`style A :is(div, span) {color: red}`. A `,` that a string holds is a character
+of the string, and mermaid.js puts the whitespace around it into the style sheet
+as it stands, as part of the value of an attribute selector or of `content`, so
+that whitespace stays as written, before the `,` and after it:
 `style A div:not([x="a,  b  c"]) {background:yellow}` is printed
-`style A div:not([x="a, b  c"]) {background: yellow}`. A directive inside such a
-style leaves the statement as written, as it does inside any other style.
+`style A div:not([x="a,  b  c"]) {background: yellow}`, and
+`style A content:"a ,  b"` is printed `style A content: "a ,  b"`. The other
+form draws another style sheet in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A directive inside such a style leaves the statement as written, as it does
+inside any other style.
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
+whitespace-between-tokens/style-string-comma-kept] [fixture:
+whitespace-between-tokens/style-comma-outside-string-spaced] [fixture:
 whitespace-between-tokens/style-rule-directive-kept]
 
 A `classDef` draws both forms the same wherever a version that counts accepts

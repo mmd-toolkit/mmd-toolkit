@@ -536,9 +536,11 @@ and no spaces or tabs at the end of a line (see
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
 reads a run of whitespace as one. A style has no whitespace before the colon of
-its key and one space after it where the value is not empty, a `,` has none
-before it and one space after it, a run of spaces and tabs between two words of
-a style is one space, and the style has no whitespace at its end.
+its key and one space after it where the value is not empty, a `,` that no
+string holds has none before it and one space after it, a run of spaces and tabs
+between two words of a style is one space, and the style has no whitespace at
+its end. A `,` that a string holds keeps the whitespace around it (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
 for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
 or the end of the line. The Db keeps the whitespace in each style, so it
@@ -637,12 +639,24 @@ not end the text, so the selector goes on in the style after it:
 `classDef kk :is(div, span) : hover {color:red}`, with one space after the `,`
 and the whitespace around the `:` of the second style as written, and the `:` of
 `a:hover` in `classDef kk :is(div,a:hover) {color:red}` is left as written,
-since a parenthesis is open at it. The whitespace after the `,` is printed as
-one space also in a string, and the rest of the string stays as written:
+since a parenthesis is open at it. The whitespace around a `,` that a comment,
+`url(`, a parenthesis, or a bracket holds is printed as around any other `,`,
+with none before it and one space after it
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs): `classDef kk :is(div ,  span) {color:red}` is printed
+`classDef kk :is(div, span) {color: red}`. A `,` that a string holds is a
+character of the string, and mermaid.js puts the whitespace around it into the
+style sheet as it stands, as part of the value of an attribute selector or of
+`content`, so that whitespace stays as written, before the `,` and after it:
 `classDef kk div:not([x="a,  b  c"]) {background:yellow}` is printed
-`classDef kk div:not([x="a, b  c"]) {background: yellow}`.
+`classDef kk div:not([x="a,  b  c"]) {background: yellow}`, and
+`classDef kk content:"a ,  b"` is printed `classDef kk content: "a ,  b"`. The
+other form draws another style sheet in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
+[fixture: treemap/styles/class-def-rule-comma-in-selector-kept] [fixture:
+treemap/styles/class-def-string-comma-kept] [fixture:
+treemap/styles/class-def-comma-outside-string-spaced]
 
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef kk a:hover {color:red};` is printed

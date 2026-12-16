@@ -203,7 +203,8 @@ export function addWordGapEdits(
   reading?: StyleReading,
 ): void {
   // The start of a style that goes on with a string, a comment, or `url(` of
-  // the style before it lies inside it, and the runs there are characters of it.
+  // the style before it lies inside it, and the runs there are characters of
+  // it.
   const start = Math.max(range[0], reading?.continuedUntil ?? range[0])
   const end = range[1]
   const colon = reading?.colon ?? findStyleColon(source, start, end)
@@ -324,6 +325,16 @@ export interface StyleListUse {
    * read as one text (see `readStyles` and `addColonEdit`).
    */
   readonly readsRules?: boolean
+  /**
+   * mermaid.js keeps the whitespace around a `,` that a string holds, in the
+   * text that reaches the figure, so that whitespace is a character of the
+   * string and stays as written: the `style` of a class diagram and the
+   * `classDef` of a treemap diagram. Where it is not set, the whitespace around
+   * such a `,` is printed as around any other, as mermaid.js takes the
+   * whitespace at the ends of each style away: the `classDef` of a block and a
+   * state diagram. Only with `readsRules`.
+   */
+  readonly keepsStringGaps?: boolean
   /**
    * mermaid.js takes the whitespace before the `:` of the first style away
    * before it puts the style in the style sheet: the `style` of a class
@@ -465,6 +476,7 @@ export function normalizeStyleList(
     joinsFormFeeds = false,
     trimsEnd = false,
     readsRules = false,
+    keepsStringGaps = false,
     dropsGapBeforeFirstColon = false,
   }: StyleListUse = {},
 ): void {
@@ -536,7 +548,10 @@ export function normalizeStyleList(
         replacement: beforeDirective ? " " : "",
       })
     }
-    if (previousEnd !== -1) {
+    if (
+      previousEnd !== -1 &&
+      !(keepsStringGaps && readings?.[index]?.startsInString)
+    ) {
       const touchesWord =
         core[0] === start &&
         ((keepsSpaceBeforeFill && source.text.startsWith("fill", core[0])) ||

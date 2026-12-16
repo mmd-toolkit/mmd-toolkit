@@ -762,14 +762,29 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `,` の後は空白 1 つで、`:hover` の `:` の前の空白は書かれたまま残ります。
 `style A :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-`,` の後の空白は、文字列の中でも空白 1 つで印字し、
-文字列の残りは書かれたまま残します。
+コメント、`url(`、丸括弧、角括弧が囲む `,` の前後の空白は、ほかの `,` と同じく、
+前には置かず、後に空白 1 つを置きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A :is(div ,  span) {color:red}` は、
+`style A :is(div, span) {color: red}` と印字します。
+文字列が囲む `,` はその文字列の文字で、
+mermaid.js はその前後の空白をそのままスタイルシートに入れ、
+属性セレクターの値や `content` の一部にします。
+そのため、その空白は `,` の前も後も書かれたまま残します。
 `style A div:not([x="a,  b  c"]) {background:yellow}` は、
-`style A div:not([x="a, b  c"]) {background: yellow}` と印字します。
+`style A div:not([x="a,  b  c"]) {background: yellow}` と印字します。
+`style A content:"a ,  b"` は `style A content: "a ,  b"` と印字します。
+もう一方の形は、
+対象にする版のすべてで別のスタイルシートを描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 そのようなスタイルの中のディレクティブは、
 ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/style-string-comma-kept]
+[fixture: whitespace-between-tokens/style-comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/style-rule-directive-kept]
 
 `classDef` は、対象にする版が受理するところでは両方の形を同じに描くので、

@@ -548,7 +548,11 @@ mermaid.js は、バックスラッシュでエスケープされていないコ
 CSS は空白の連続を 1 つとして読みます。
 スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
-`,` の前には空白を置かず、後に 1 つ置きます。
+文字列が囲まない `,` の前には空白を置かず、後に 1 つ置きます。
+文字列が囲む `,` の前後の空白は、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 スタイルの語と語の間の空白とタブの連続は空白 1 つにし、末尾の空白は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 これらの空白を与え、値の後の `,` と行末の前には、空白とタブを置きません。
@@ -673,12 +677,27 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
 `classDef kk :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-`,` の後の空白は、文字列の中でも空白 1 つで印字し、
-文字列の残りは書かれたまま残します。
+コメント、`url(`、丸括弧、角括弧が囲む `,` の前後の空白は、ほかの `,` と同じく、
+前には置かず、後に空白 1 つを置きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`classDef kk :is(div ,  span) {color:red}` は、
+`classDef kk :is(div, span) {color: red}` と印字します。
+文字列が囲む `,` はその文字列の文字で、
+mermaid.js はその前後の空白をそのままスタイルシートに入れ、
+属性セレクターの値や `content` の一部にします。
+そのため、その空白は `,` の前も後も書かれたまま残します。
 `classDef kk div:not([x="a,  b  c"]) {background:yellow}` は、
-`classDef kk div:not([x="a, b  c"]) {background: yellow}` と印字します。
+`classDef kk div:not([x="a,  b  c"]) {background: yellow}` と印字します。
+`classDef kk content:"a ,  b"` は `classDef kk content: "a ,  b"` と印字します。
+もう一方の形は、
+対象にする版のすべてで別のスタイルシートを描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
+[fixture: treemap/styles/class-def-string-comma-kept]
+[fixture: treemap/styles/class-def-comma-outside-string-spaced]
 
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef kk a:hover {color:red};` は、

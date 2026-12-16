@@ -1,3 +1,4 @@
+import type { Range } from "@mmd-toolkit/ast"
 import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -206,6 +207,15 @@ export interface StyleReading {
    * opens ends, if the style starts inside one; `start` otherwise.
    */
   readonly continuedUntil: number
+  /**
+   * Whether the style starts inside a string that the style before it opens: a
+   * `"…"` or `'…'`, or the one that `url(` holds, as in `url("a,b")`. The
+   * whitespace around the `,` between the two styles is then a character of
+   * the string. A comment, or a `url(` without a string, is no string:
+   * whitespace in it reads the same (docs/compatibility.md, Styles that are
+   * drawn the same).
+   */
+  readonly startsInString: boolean
 }
 
 /**
@@ -242,11 +252,16 @@ export function readStyles(
 
   /**
    * Ends the style at the `,` at `comma`; the next one starts after it, and
-   * goes on with a string, a comment, or `url(` up to `continuedUntil`.
+   * goes on with a string, a comment, or `url(` up to `continuedUntil`, with
+   * `startsInString` set where that `,` is a character of a string.
    */
-  function endStyle(comma: number, continuedUntil: number): void {
+  function endStyle(
+    comma: number,
+    continuedUntil: number,
+    startsInString = false,
+  ): void {
     readings.push(current)
-    current = beginReading(comma + 1, continuedUntil)
+    current = beginReading(comma + 1, continuedUntil, startsInString)
     if (continuedUntil === comma + 1 && nesting === 0) {
       waiting = []
       textStart = comma + 1
@@ -270,8 +285,14 @@ export function readStyles(
     }
     const regionEnd = endOfStyleRegion(source, position, to)
     if (regionEnd !== undefined) {
+      const string = findStringIn(source, position, regionEnd)
       for (let index = position; index < regionEnd; index++)
-        if (text[index] === ",") endStyle(index, regionEnd)
+        if (text[index] === ",")
+          endStyle(
+            index,
+            regionEnd,
+            string !== undefined && string[0] < index && index < string[1],
+          )
       position = regionEnd
       continue
     }
@@ -303,14 +324,44 @@ interface StyleReadingInProgress {
   colon: number
   role: StyleColonRole
   readonly continuedUntil: number
+  readonly startsInString: boolean
 }
 
 /** The reading of a style that starts at `start`, before any `:` is read. */
 function beginReading(
   start: number,
   continuedUntil: number,
+  startsInString = false,
 ): StyleReadingInProgress {
-  return { start, colon: -1, role: "declaration", continuedUntil }
+  return {
+    start,
+    colon: -1,
+    role: "declaration",
+    continuedUntil,
+    startsInString,
+  }
+}
+
+/**
+ * The range of the string in the region `[start, end)` that
+ * `endOfStyleRegion` found at `start`: the region itself where it is a string,
+ * and the string after `url(` and whitespace where the region is a `url(` that
+ * holds one. A comment, a `url(` without a string, and anything else hold none.
+ */
+function findStringIn(
+  source: Source,
+  start: number,
+  end: number,
+): Range | undefined {
+  const { text } = source
+  if (text[start] === '"' || text[start] === "'") return [start, end]
+  const urlStart = endOfStyleMark(source, start, end, "url(")
+  if (urlStart === undefined) return undefined
+  let quoteAt = skipRemoved(source, urlStart)
+  while (quoteAt < end && isCssWhitespace(text[quoteAt]))
+    quoteAt = skipRemoved(source, quoteAt + 1)
+  if (text[quoteAt] !== '"' && text[quoteAt] !== "'") return undefined
+  return [quoteAt, endOfQuoted(source, quoteAt, end)]
 }
 
 /**

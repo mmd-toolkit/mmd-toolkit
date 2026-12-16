@@ -1037,12 +1037,19 @@ not end the text, so the selector goes on in the style after it:
 `classDef k :is(div, span) : hover {color:red}`, with one space after the `,`
 and the whitespace around the `:` of the second style as written, and the `:` of
 `a:hover` in `classDef k :is(div,a:hover) {color:red}` is left as written, since
-a parenthesis is open at it. The whitespace after the `,` is printed as one
-space also in a string, and the rest of the string stays as written:
+a parenthesis is open at it. For a `classDef`, mermaid.js takes the whitespace
+at both ends of each style away, also where a string holds the `,` that ends the
+style, so the whitespace around that `,` is no part of the style sheet: it is
+printed as around any other `,`, with none before it and one space after it, and
+the rest of the string stays as written.
 `classDef k div:not([x="a,  b  c"]) {background:yellow}` is printed
-`classDef k div:not([x="a, b  c"]) {background: yellow}`.
+`classDef k div:not([x="a, b  c"]) {background: yellow}`, and
+`classDef k content:"a ,  b"` is printed `classDef k content: "a, b"`. Both
+forms were drawn, and every version that counts draws them the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: styles/class-def-rule-comma-in-selector-kept]
+[fixture: styles/class-def-rule-comma-in-selector-kept] [fixture:
+styles/class-def-string-comma-spaced]
 
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef k a:hover {color:red};` is printed
