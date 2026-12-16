@@ -972,8 +972,10 @@ timeline について対象にする版は、
 書かれた場所に残します。
 `timeline TD    title T` は `timeline TD title T` と印字します。
 `timeline TD`、U+00A0、`title T` の形は、そのまま残ります。
-`TD` と `title` の間を広げても、
-行のほかの語を区切る空白 1 つ以上の境界は示しません。
+`TD` と `title` の間の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+方向を読まない版は、この 2 つをテキストの 2 つの語として読み、
+間に空白とタブの連なりがあっても、空白 1 つのときと同じに描きます。
 行末のコメントの前の隙間と、行の中の指令のまわりの隙間も、同じように印字します。
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]

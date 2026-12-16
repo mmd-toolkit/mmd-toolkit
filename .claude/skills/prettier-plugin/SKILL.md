@@ -75,12 +75,13 @@ SKILL, fixtures with the tests SKILL).
 The printed form of each item is decided by the rules of
 [How the printed form is decided](../../../packages/prettier-plugin-mmd/docs/printed-form.md),
 in their order: the whitespace beside a mark and at a place that Prettier prints
-alike (the end of a line, the end of the text, blank lines; for a colon, the
-three steps that say which kind it is), then the form that the other diagram
-types print for the same kind of gap, then a spelling. The rules say which form
-reads best, which is what a printed form is for; they are applied in their order
-so that the form does not depend on who judges. Where none of them gives a form,
-the form is decided as section 4 of that document says.
+alike (between two words of a text, the end of a line, the end of the text,
+blank lines; for a colon, the three steps that say which kind it is), then the
+form that the other diagram types print for the same kind of gap, then a
+spelling. The rules say which form reads best, which is what a printed form is
+for; they are applied in their order so that the form does not depend on who
+judges. Where none of them gives a form, the form is decided as section 4 of
+that document says.
 
 1. From the grammar and the tree in the specification, list what formatting
    could change. The kinds of items flowchart has (as examples; a diagram type

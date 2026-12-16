@@ -2320,9 +2320,10 @@ Apart from description-body and eligible data-block indentation under
 [Multi-line values](#multi-line-values), the following text is kept as written
 because changing it would change the diagram or the input would be rejected:
 
-- the text of a value, with the whitespace inside it, and the text of a `box` as
-  a whole, up to the last U+2028 or U+2029 that ends it;
-- the whitespace after the one character that follows `title` or `title:`;
+- the text of a value and the text of a `box` as a whole, up to the last U+2028
+  or U+2029 that ends it, with the whitespace inside them, apart from the runs
+  of spaces and tabs that are printed as one space (see
+  [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 - the contents of the data block of a participant;
 - that an arrow touches a source spelled as a number or `title`;
 - a title with trivia between its keyword and text;
