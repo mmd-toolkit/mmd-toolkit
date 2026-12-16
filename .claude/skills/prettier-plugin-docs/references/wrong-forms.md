@@ -971,6 +971,12 @@ Contents:
   there. `classDef "c; %% c"` styles the node of `c; %% c` and not that of
   `c;  %% c`, so the output with one space draws another figure. A case is named
   after the node types that its input has in the tree.
+- A sentence that keeps a class of a requirement diagram as written, with
+  fixtures for the runs inside the class and none for the whitespace at the ends
+  of a string. The whitespace at the ends of an unquoted class is no part of the
+  class and is dropped, and at the ends of a string it is inside the quotes, so
+  the ends of a string are a case of their own: `classDef " c "` styles the node
+  of `r:::" c "` and not that of `r:::"  c  "`.
 
 ## 4. Reviewing a change of these documents
 

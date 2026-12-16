@@ -605,10 +605,11 @@ node of `r:::c; %% c`, and none to the node of `r:::c;  %% c` (see
 class-lists/shorthand-class-percent-and-semicolon-runs-kept] [fixture:
 class-lists/class-statement-class-percent-and-semicolon-runs-kept]
 
-The whitespace at the ends of a string is inside its quotes, so it is part of
-the class like a run inside it, and stays as written:
-`requirement r:::"  c  " {` takes no style from `classDef " c " fill:red`, and
-printed `requirement r:::" c " {` it takes it (see
+The spaces and tabs at the ends of a string are inside its quotes, so they are
+part of the class like a run inside it, and stay as written:
+`requirement r:::"  c  " {`, and the same with a tab at each end, takes no style
+from `classDef " c " fill:red`, and printed `requirement r:::" c " {` it takes
+it (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A selector of the settings that compares the characters of the `class`
 attribute, such as `[class*="c d"]`, changes none of this.
@@ -618,6 +619,11 @@ class-lists/element-string-class-ends-kept] [fixture:
 class-lists/shorthand-string-class-ends-kept] [fixture:
 class-lists/class-statement-string-class-ends-kept] [fixture:
 class-lists/classdef-name-string-ends-kept] [fixture:
+class-lists/requirement-string-class-end-tabs-kept] [fixture:
+class-lists/element-string-class-end-tabs-kept] [fixture:
+class-lists/shorthand-string-class-end-tabs-kept] [fixture:
+class-lists/class-statement-string-class-end-tabs-kept] [fixture:
+class-lists/classdef-name-string-end-tabs-kept] [fixture:
 class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
 class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
 class-lists/element-classes-with-spaces-kept-where-css-reads-class]

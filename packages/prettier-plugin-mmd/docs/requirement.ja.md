@@ -629,10 +629,10 @@ mermaid.js は、
 [fixture: class-lists/shorthand-class-percent-and-semicolon-runs-kept]
 [fixture: class-lists/class-statement-class-percent-and-semicolon-runs-kept]
 
-文字列の両端の空白は引用符の中にあり、クラスの一部なので、中の連なりと同じく、
-書かれたまま残します。
-`requirement r:::"  c  " {` のノードは `classDef " c " fill:red`
-のスタイルを受けず、
+文字列の両端の空白とタブは引用符の中にあり、クラスの一部なので、
+中の連なりと同じく、書かれたまま残します。
+`requirement r:::"  c  " {` のノードは、両端がタブのものも、
+`classDef " c " fill:red` のスタイルを受けず、
 `requirement r:::" c " {` と印字するとそのスタイルを受けます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
@@ -644,6 +644,11 @@ mermaid.js は、
 [fixture: class-lists/shorthand-string-class-ends-kept]
 [fixture: class-lists/class-statement-string-class-ends-kept]
 [fixture: class-lists/classdef-name-string-ends-kept]
+[fixture: class-lists/requirement-string-class-end-tabs-kept]
+[fixture: class-lists/element-string-class-end-tabs-kept]
+[fixture: class-lists/shorthand-string-class-end-tabs-kept]
+[fixture: class-lists/class-statement-string-class-end-tabs-kept]
+[fixture: class-lists/classdef-name-string-end-tabs-kept]
 [fixture: class-lists/classes-with-spaces-kept-where-css-reads-class]
 [fixture: class-lists/shorthand-classes-kept-where-css-reads-class]
 [fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class]
