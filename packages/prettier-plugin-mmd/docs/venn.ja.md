@@ -1157,7 +1157,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: spaces after a directive that starts a title]
 [test: a directive and spaces only as a title]
 [test: U+2028 and spaces after the last directive of a title]
-[fixture: venn/title/title-white-space-comment-gap-kept]
+[fixture: venn/title/title-white-space-comment-mark-gap-kept]
 
 行の規則が無視する `;` の後の行にテキストがあるタイトルは、
 `;` とその行の字下げを含めて、書かれたまま残します。

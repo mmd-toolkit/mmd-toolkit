@@ -1071,7 +1071,7 @@ after a directive and spaces at the end of a title] [test: a comment and spaces
 after a directive that ends a title] [test: spaces after a directive that starts
 a title] [test: a directive and spaces only as a title] [test: U+2028 and spaces
 after the last directive of a title] [fixture:
-venn/title/title-white-space-comment-gap-kept]
+venn/title/title-white-space-comment-mark-gap-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer
