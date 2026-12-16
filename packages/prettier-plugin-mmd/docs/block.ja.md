@@ -601,7 +601,8 @@ mermaid.js は、
 [fixture: shapes/block-arrow-with-a-width]
 
 ラベルは文字列で、文法の引用符の間にあり、
-中の改行を含めて書かれたまま印字しますが、中の空白とタブの連なりは、
+中の改行を含めて書かれたまま印字しますが、
+ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
 図の設定が
 [`flowchart.htmlLabels` を false にせず](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)、
 フロントマターかディレクティブで
@@ -611,11 +612,13 @@ mermaid.js は、
 が届く図形のラベルでもない限り、空白 1 つにして印字します。
 `classDef k white\-space:pre` と `class A k`、
 または `style A white-space:pre` で届くラベルは、連なりを残します。
+ブロック矢印のラベルの中の連なりは、書かれたまま残します。
 `flowchart.htmlLabels: false` では、
 対象にする版の mermaid.js の一部が連なりを描くので、
 空白 1 つにすると図が変わります。
 
 [fixture: shapes/label-runs-collapsed]
+[fixture: shapes/block-arrow-label-runs-kept]
 [fixture: shapes/html-labels-directive-runs-kept]
 [fixture: shapes/html-labels-frontmatter-runs-kept]
 [fixture: shapes/html-labels-long-label-runs-kept]
@@ -675,7 +678,7 @@ mermaid.js は、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図と、`classDef` か `style` が届くラベルでは、
-ラベルの端の連なりも書かれたまま残します。
+ブロック矢印を除く形のラベルの端の連なりも書かれたまま残します。
 それ以外では、対象にするどの版も端の連なりを描かないので、
 空白 1 つで印字します。
 
@@ -693,6 +696,7 @@ mermaid.js は、
 mermaid.js は引用符のないラベルを拒否します。
 
 [fixture: shapes/label-runs-collapsed]
+[fixture: shapes/block-arrow-label-runs-kept]
 
 入力
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):

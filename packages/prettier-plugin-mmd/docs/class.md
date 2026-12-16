@@ -2146,8 +2146,9 @@ because changing it would change the diagram or the input would be rejected:
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced] [fixture:
   labels/accessibility-text-runs-collapsed]
 
-- attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+- attribute and annotation contents and method-field contents, apart from the
+  whitespace after a visibility mark that [Member lines](#member-lines) names,
+  and a generic type from `~` to `~`;
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;

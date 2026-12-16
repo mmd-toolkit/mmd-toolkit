@@ -558,16 +558,19 @@ shapes/block-arrow-directions-whitespace-kept] [fixture:
 shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
-written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space, except where the settings of the diagram
+written with the line breaks inside it; a run of spaces and tabs inside the
+label of a shape other than a block arrow is printed as one space, except where
+the settings of the diagram
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 or its frontmatter or directives declare `white-space`, and in the label of a
 shape that a `classDef` or a `style` that names the property reaches
 (`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
-With `flowchart.htmlLabels: false`, some of the versions of mermaid.js that
-count draw the runs between the words, so collapsing them changes the drawing.
+Inside the label of a block arrow a run stays as written. With
+`flowchart.htmlLabels: false`, some of the versions of mermaid.js that count
+draw the runs between the words, so collapsing them changes the drawing.
 
 [fixture: shapes/label-runs-collapsed] [fixture:
+shapes/block-arrow-label-runs-kept] [fixture:
 shapes/html-labels-directive-runs-kept] [fixture:
 shapes/html-labels-frontmatter-runs-kept] [fixture:
 shapes/html-labels-long-label-runs-kept] [fixture:
@@ -624,10 +627,10 @@ shapes/white-space-redefined-classdef-runs-kept] [fixture:
 shapes/white-space-class-before-classdef-runs-kept] [fixture:
 shapes/white-space-class-case-runs-collapsed]
 
-A run at an end of the label stays as written in a diagram whose frontmatter or
-directives declare `white-space` and in the label that a `classDef` or a `style`
-reaches. Otherwise it is printed as one space: none of the versions that count
-draws the run there.
+A run at an end of the label of a shape other than a block arrow stays as
+written in a diagram whose frontmatter or directives declare `white-space` and
+in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
+one space: none of the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
