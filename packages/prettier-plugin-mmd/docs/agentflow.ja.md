@@ -337,14 +337,14 @@ Prettier は、
 [fixture: names-and-headings/name-directive-trailing-kept]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-tab-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-space-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-space-dropped]
 [fixture: names-and-headings/heading-with-comment-and-directive-short-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
-[fixture: names-and-headings/heading-with-comment-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/heading-with-comment-mark-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
 
 ディレクティブを含む名前のすぐ後で文を区切る `;` も、同じように落とします。
 その前の空白とタブもいっしょです。
@@ -1697,8 +1697,8 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
-[fixture: blank-lines/blank-comment-content] [fixture: blank-lines/blank-runs]
-[fixture: blank-lines/blank-value]
+[fixture: blank-lines/blank-comment-looking-content]
+[fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\n%% c\n\n\nB"`。
 
@@ -2179,8 +2179,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-close-column-zero]
 [fixture: accessibility/block-close-indented]
-[fixture: accessibility/block-comment-close-column-zero]
-[fixture: accessibility/block-comment-close-indented]
+[fixture: accessibility/block-comment-looking-line-close-column-zero]
+[fixture: accessibility/block-comment-looking-line-close-indented]
 
 `tabWidth: 0`の本文の最小幅でも同じ空ブロックと閉じ括弧の規則を使います。
 
@@ -2204,7 +2204,7 @@ Prettier がブロック内の各行をその深さに置くためです。
 [corpus fixture: agentflow/db-accessibility-block]
 
 [fixture: accessibility/accessibility-block]
-[fixture: accessibility/accessibility-comment-indent-alternative]
+[fixture: accessibility/accessibility-comment-looking-line-indent-alternative]
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
@@ -2282,7 +2282,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 [fixture: accessibility/block-trailing-whitespace]
 [fixture: accessibility/block-trailing-tab]
-[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-comment-looking-line]
 [fixture: accessibility/block-trailing-before-directive-line]
 [fixture: accessibility/block-trailing-before-closed-directive]
 [fixture: accessibility/block-trailing-semicolon]

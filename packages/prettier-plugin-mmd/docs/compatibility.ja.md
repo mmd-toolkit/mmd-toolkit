@@ -501,7 +501,7 @@ railroad、swimlane、agentflow、use case。
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline td`、`timeline TD title T`                                                                                                                   | `timeline TD`、テキストは単独の行                                                  | [2, 3](./printed-form.ja.md#形を決めるもの)           | 10.9.8 と 11.7.0 が、後の語を期間として読む                                                                                       | [fixture: timeline/header-and-direction/lower-case-direction-kept] [fixture: timeline/header-and-direction/title-text-after-direction-stays]                                                                                                                                                                                                    |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline TD accDescr {alpha} Phase : done` と `accDescr {%%{init: {}}%%alpha}`、ヘッダーの行で始まる説明ブロック                                      | `accDescr: alpha`、`Phase : done` は単独の行                                       | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が、その行を period のテキストとして読む                                                                         | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                                                                                                                                                                                  |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline TD accDescr{x}`、ヘッダーの行で `{` に接する説明ブロック                                                                                     | `timeline TD accDescr {x}`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、別の図を描く                                                                                                 | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                                                                                                                                                                                     |
-| [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline TD accDescr {alpha}; %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックと `;` とコメント                                            | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に                     | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が別の図を描く                                                                                    | [fixture: timeline/header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]                                                                                                                                                                                                                                   |
+| [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline TD accDescr {alpha}; %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックと `;` とコメント                                            | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に                     | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が別の図を描く                                                                                    | [fixture: timeline/header-and-direction/description-block-then-semicolon-and-comment-mark-on-the-header-line-kept]                                                                                                                                                                                                                              |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                       | `timeline TD accDescr {alpha} %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックとコメント                                                    | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に                     | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が別の図を描く                                                                                                   | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                                                                                                                                                                            |
 | [timeline](./timeline.ja.md#title-と-section)                                                     | `title`、空白 2 つ、`# c`                                                                                                                              | `title # c`                                                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白だけの title とコメントとして読む                                                                                  | [fixture: timeline/titles-and-sections/title-hash-after-padding-kept]                                                                                                                                                                                                                                                                           |
 | [timeline](./timeline.ja.md#title-と-section)                                                     | `title` の後に空白 2 つ、タブ、空白 1 つ                                                                                                               | `title` の後に何もない形                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が他方の形を違って描く                                                        | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                                                                                                                                                                                        |
@@ -575,10 +575,10 @@ railroad、swimlane、agentflow、use case。
 | [ER](./er.ja.md#関係の空白)                                                                       | 右の実体に接する `u`                                                                                                                                   | `u` と右の実体の間に空白を入れた形                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が、もう一方の形を拒否する                                                                                | [fixture: relationship-spacing/md-parent] [corpus fixture: er/lex-md-parent-right-glued-name]                                                                                                                                                                                                                                                   |
 | [ER](./er.ja.md#関係の空白)                                                                       | 文字、数字、`_` で始まるカーディナリティに接する `1`                                                                                                   | `1` とそのカーディナリティの間に空白を入れた形                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が、もう一方の形を拒否する                                                                                | [fixture: er/relationship-spacing/number-name-before-unit-kept] [corpus fixture: er/lex-one-space-letter]                                                                                                                                                                                                                                       |
 | [ER](./er.ja.md#アクセシビリティの文)                                                             | 1 桁目の `accTitle: direction LR`                                                                                                                      | `accTitle: direction LR` を字下げした形                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、アクセシビリティのテキストを違って描く                                                        | [fixture: accessibility-statements/first-column-for-direction-text] [corpus fixture: er/lex-acc-title-direction]                                                                                                                                                                                                                                |
-| [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                      | 50000 単位のテキストで、第 1 列の最初の本文行の後に、2 つ内側のコメント行がある data 本文                                                              | 最初の本文行を空白 2 つ下げた形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                                  | [fixture: eventmodeling/default-size-branches/size-at-limit-indented-comment]                                                                                                                                                                                                                                                                   |
-| [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                      | 同じ形で、テキストが 49999 単位                                                                                                                        | 最初の本文行を空白 2 つ下げた形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                                  | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment]                                                                                                                                                                                                                                                     |
+| [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                      | 50000 単位のテキストで、第 1 列の最初の本文行の後に、2 つ内側のコメント行がある data 本文                                                              | 最初の本文行を空白 2 つ下げた形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                                  | [fixture: eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]                                                                                                                                                                                                                                                      |
+| [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                      | 同じ形で、テキストが 49999 単位                                                                                                                        | 最初の本文行を空白 2 つ下げた形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                                  | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment-looking-line]                                                                                                                                                                                                                                        |
 | [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                      | データの本文が第 1 列にある 49999 単位のテキスト                                                                                                       | 本文を空白 2 つ下げた、50005 単位になる形                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 が別の SVG を描く                                                                    | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing]                                                                                                                                                                                                                                                                      |
-| [eventmodeling](./eventmodeling.ja.md#comments)                                                   | フレームが読む data ブロックの第 1 列の `%% c`                                                                                                         | 同じ data ブロック内の `  %% c`                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が、別の図を描く                                                                                                           | [fixture: eventmodeling/comments/comment-line-inside-data-block-kept]                                                                                                                                                                                                                                                                           |
+| [eventmodeling](./eventmodeling.ja.md#comments)                                                   | フレームが読む data ブロックの第 1 列の `%% c`                                                                                                         | 同じ data ブロック内の `  %% c`                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 が、別の図を描く                                                                                                           | [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#comments)                                                   | `entity/*anchor*/title`                                                                                                                                | `entity /*anchor*/ title`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                             | [fixture: eventmodeling/comments/slash-comment-before-title-identifier]                                                                                                                                                                                                                                                                         |
 | [eventmodeling](./eventmodeling.ja.md#data-boundaries)                                            | `data` ブロックの後の、先頭に空白 1 つのある ` accTitle: A` か ` accDescr: D`                                                                          | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                             | [fixture: eventmodeling/data-boundaries/lf-consuming-before-acctitle] [fixture: eventmodeling/data-boundaries/lf-consuming-before-accdescr-preserve-one-space]                                                                                                                                                                                  |
 | [eventmodeling](./eventmodeling.ja.md#hidden-forms)                                               | `%%{{x}}%%` の行の後の、先頭に空白 1 つのある ` accDescr: D`                                                                                           | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                             | [fixture: eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]                                                                                                                                                                                                                                                               |
@@ -4461,20 +4461,20 @@ treemap の図は、コメントの後ろでは文を整形し、ディレクテ
 [fixture: flowchart/whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: flowchart/style-trailing-whitespace/removed-after-directive]
 [fixture: agentflow/single-space-gaps/style-comment-and-directive-after-last-style-formatted]
-[fixture: class/whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
-[fixture: state/whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
-[fixture: usecase/classes-and-styles/style-comment-and-directive-after-last-style-formatted]
+[fixture: class/whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: state/whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: usecase/classes-and-styles/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/after-statement-at-end-of-line]
-[fixture: block/styles/style-comment-and-directive-after-last-style-formatted]
-[fixture: flowchart/style-trailing-whitespace/link-style-comment-and-directive-after-last-style-formatted]
+[fixture: block/styles/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: flowchart/style-trailing-whitespace/link-style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: agentflow/single-space-gaps/link-style-comment-and-directive-after-last-style-formatted]
-[fixture: treemap/styles/class-def-comment-after-last-style-formatted]
+[fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: er/styles-and-classes/directive-before-next-line]
 [fixture: er/styles-and-classes/directive-touching-last-style]
-[fixture: flowchart/whitespace-between-tokens/class-def-comment-and-directive-after-last-style-formatted]
+[fixture: flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
 [fixture: treemap/styles/directive-line-kept]
-[fixture: flowchart/colors/colors-next-to-comments-and-directives]
+[fixture: flowchart/colors/colors-next-to-comment-marks-and-directives]
 
 テストは、印字したテキストの Db を、
 書かれたテキストの Db
@@ -6136,7 +6136,7 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: gantt/titles-and-sections/title-keyword-gap-tab-directives-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-keyword-gap-directive-last-gap-printed]
 [fixture: gantt/titles-and-sections/title-directives-gap-two-comment-lines-runs-collapsed]
-[fixture: gantt/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+[fixture: gantt/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-comment-at-end-of-text-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
@@ -6145,27 +6145,27 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: journey/titles-and-sections/title-directives-gap-runs-collapsed]
 [fixture: journey/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
 [fixture: journey/titles-and-sections/title-keyword-gap-comment-line-kept]
-[fixture: journey/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+[fixture: journey/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture: journey/titles-and-sections/title-directives-gap-end-of-text-one-space]
 [fixture: journey/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
 [fixture: journey/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
 [fixture: journey/titles-and-sections/title-directives-gap-without-text-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
-[fixture: timeline/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+[fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-without-text-kept]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-line-break-kept]
-[fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-comment-runs-kept]
-[fixture: gantt/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+[fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-kept]
+[fixture: gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: journey/titles-and-sections/title-directives-gap-line-break-kept]
-[fixture: journey/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+[fixture: journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-empty-line-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-line-break-kept]
-[fixture: timeline/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+[fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-kept]
 [fixture: journey/titles-and-sections/title-directive-lines-end-runs-collapsed]
@@ -7975,7 +7975,7 @@ U+3000、垂直タブ、ER 図と requirement 図以外では、CSS が空白と
 [fixture: flowchart/colors/colors-in-quotes-and-after-a-backslash-as-written]
 [fixture: flowchart/colors/color-before-the-final-semicolon]
 [fixture: flowchart/colors/colors-before-a-semicolon-as-written]
-[fixture: flowchart/colors/colors-next-to-comments-and-directives]
+[fixture: flowchart/colors/colors-next-to-comment-marks-and-directives]
 [fixture: flowchart/colors/colors-touching-a-directive]
 [fixture: treemap/colors/colors-touching-a-directive]
 [fixture: class/colors/words-that-are-not-colors-as-written]
@@ -8035,7 +8035,7 @@ Venn 図には色関数がありません。
 [fixture: sequence/colors/box-close-paren-padding-kept]
 [fixture: sequence/colors/box-comma-padding-kept]
 [fixture: sequence/colors/functions-as-written]
-[fixture: sequence/colors/functions-beside-comments-and-directives]
+[fixture: sequence/colors/functions-beside-comment-marks-and-directives]
 [fixture: venn/colors/functions-spaced]
 [fixture: venn/colors/function-padding-kept]
 [fixture: venn/colors/function-open-paren-padding-kept]
@@ -10037,7 +10037,7 @@ agentflow 図の字句解析器は `end` を名前として読みますが、
 [fixture: flowchart/quotes/subgraph-names-that-look-like-keywords]
 [fixture: flowchart/quotes/subgraph-names-next-to-a-direction-line]
 [fixture: flowchart/quotes/subgraph-names-with-runs-without-quotes]
-[fixture: flowchart/quotes/subgraph-names-before-a-comment]
+[fixture: flowchart/quotes/subgraph-names-before-a-comment-mark]
 [fixture: flowchart/subgraph-header/whitespace-before-block-kept]
 [fixture: agentflow/quotes/names-without-quotes]
 [fixture: agentflow/quotes/names-that-need-quotes]
@@ -11604,13 +11604,13 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [fixture: flowchart/multi-line-values/accdescr-block-opener-directive-tab-collapsed]
 [fixture: usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
-[fixture: flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
-[fixture: pie/description-blocks/opener-comment-trailing-kept]
-[fixture: treeview/description-blocks/opener-comment-trailing-kept]
-[fixture: c4/description-blocks/opener-comment-trailing-kept]
-[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
-[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
-[fixture: agentflow/accessibility/global-description-opener-comment-trailing-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+[fixture: pie/description-blocks/opener-comment-mark-trailing-kept]
+[fixture: treeview/description-blocks/opener-comment-mark-trailing-kept]
+[fixture: c4/description-blocks/opener-comment-mark-trailing-kept]
+[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-kept]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+[fixture: agentflow/accessibility/global-description-opener-comment-mark-trailing-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped]
@@ -16007,7 +16007,7 @@ Eventmodeling の Db は、
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate]
 [fixture: eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
 [fixture: eventmodeling/default-size-branches/size-below-planned-crossing]
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
 モデルの実体、note、GWT、未使用・後続の同名データ、重複参照、型語、
 参照と併記した行内データも、全出現を残します。

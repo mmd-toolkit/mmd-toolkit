@@ -623,7 +623,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 
-[fixture: whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+[fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
@@ -1581,8 +1581,8 @@ printer が別の行に置くので、その行の名前は数えません。
 次の行からの `Word %% c` として印字します。
 本体の中の名前は、コメントのある行ではバッククォートを保ちます。
 
-[fixture: quotes/name-before-a-body-with-a-comment-unquoted]
-[fixture: quotes/name-in-a-body-line-with-a-comment-as-written]
+[fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
+[fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 バッククォートを保ちます。
@@ -2078,7 +2078,7 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [fixture: direction-lines/in-namespace]
 [fixture: direction-lines/values-and-tabs]
 [fixture: direction-lines/directive-around-value]
-[fixture: direction-lines/comment-after-value-kept]
+[fixture: direction-lines/comment-mark-after-value-kept]
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
 

@@ -422,7 +422,7 @@ another character follows on the line, the line is printed as written, since the
 whitespace is read together with it.
 
 [fixture: task-data/whitespace-only-data] [fixture:
-task-data/whitespace-only-data-then-comment]
+task-data/whitespace-only-data-then-comment-mark]
 
 Data of whitespace only that holds a whitespace character that is no space or
 tab, such as a no-break space, U+3000, U+2028, or U+2029, keeps its line as

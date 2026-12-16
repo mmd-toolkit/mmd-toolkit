@@ -688,7 +688,7 @@ colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
 colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
 [fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comments-and-directives]
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one

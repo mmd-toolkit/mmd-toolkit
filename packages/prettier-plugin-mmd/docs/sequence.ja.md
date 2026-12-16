@@ -712,7 +712,7 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 [fixture: colors/box-open-paren-padding-kept]
 [fixture: colors/box-close-paren-padding-kept]
 [fixture: colors/box-comma-padding-kept] [fixture: colors/functions-as-written]
-[fixture: colors/functions-beside-comments-and-directives]
+[fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。
 ディレクティブは書かれたまま残し、コンマの空白には通常の規則を適用します。

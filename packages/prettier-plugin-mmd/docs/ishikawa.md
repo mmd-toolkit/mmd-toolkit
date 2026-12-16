@@ -368,7 +368,7 @@ ishikawa/comments/kept-comment-spaces]
 After node text begins, `%%` is literal text, including inside apparent quotes;
 `#` and a single `%` are also ordinary node text.
 
-[fixture: ishikawa/comments/comment-detach-unsafe] [fixture:
+[fixture: ishikawa/comments/comment-mark-detach-unsafe] [fixture:
 ishikawa/comments/comment-inline-value] [corpus fixture:
 ishikawa/div-c4-inline-percent-eof] [corpus fixture:
 ishikawa/div-c4-inline-percent-ls-eof] [corpus fixture:
@@ -384,7 +384,7 @@ Input (escaped):
 ```
 
 Output
-([comments/comment-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-detach-unsafe-output.mmd)):
+([comments/comment-mark-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-mark-detach-unsafe-output.mmd)):
 
 ```mmd
 ishikawa
@@ -591,20 +591,21 @@ ishikawa/inline-directives/directive-in-value] [fixture:
 ishikawa/inline-directives/literal-side-whitespace] [fixture:
 ishikawa/inline-directives/directive-middle-runs-kept] [fixture:
 ishikawa/inline-directives/directive-leading-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-then-comment-runs-kept] [fixture:
+ishikawa/inline-directives/directive-then-comment-mark-runs-kept] [fixture:
 ishikawa/inline-directives/directive-two-then-text-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-tab-and-comment-runs-kept] [test:
+ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept] [test:
 ishikawa: directive-last-then-u3000-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-touching-comment-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-semicolon-runs-kept] [fixture:
-ishikawa/inline-directives/directive-start-and-end-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-start-and-end-then-comment-runs-kept]
+ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
+[fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
 [fixture:
-ishikawa/inline-directives/directive-start-then-comment-runs-collapsed]
+ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-kept]
+[fixture:
+ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-two-end-then-comment-runs-kept] [fixture:
-ishikawa/inline-directives/directive-middle-tab-runs-kept] [test: ishikawa:
-directive-last-then-nbsp-runs-kept] [test: ishikawa:
+ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept] [test:
+ishikawa: directive-last-then-nbsp-runs-kept] [test: ishikawa:
 directive-last-then-u2028-runs-kept] [test: ishikawa:
 directive-last-then-u2029-runs-kept] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:

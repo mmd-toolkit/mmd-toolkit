@@ -311,21 +311,21 @@ names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dro
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-tab-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-space-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-space-dropped]
 [fixture:
 names-and-headings/heading-with-comment-and-directive-short-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
 
 A `;` that separates statements right after a name that holds a directive goes
 in the same way, with the spaces and tabs before it, which mermaid.js reads with
@@ -1603,8 +1603,8 @@ branches override ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
-[fixture: blank-lines/blank-comment-content] [fixture: blank-lines/blank-runs]
-[fixture: blank-lines/blank-value]
+[fixture: blank-lines/blank-comment-looking-content] [fixture:
+blank-lines/blank-runs] [fixture: blank-lines/blank-value]
 
 Input (escaped): `"agentflow-beta TB\nA\n%% c\n\n\nB"`.
 
@@ -2054,8 +2054,8 @@ the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility/block-close-column-zero] [fixture:
 accessibility/block-close-indented] [fixture:
-accessibility/block-comment-close-column-zero] [fixture:
-accessibility/block-comment-close-indented]
+accessibility/block-comment-looking-line-close-column-zero] [fixture:
+accessibility/block-comment-looking-line-close-indented]
 
 The same empty-block and closer rules apply with the minimum body step at
 `tabWidth: 0`.
@@ -2080,7 +2080,7 @@ where a statement starts is not a statement: it is rejected as
 agentflow/db-accessibility-block]
 
 [fixture: accessibility/accessibility-block] [fixture:
-accessibility/accessibility-comment-indent-alternative] [fixture:
+accessibility/accessibility-comment-looking-line-indent-alternative] [fixture:
 accessibility/accessibility-comment-is-value] [fixture:
 accessibility/accessibility-empty-block] [fixture:
 accessibility/accessibility-lines] [fixture:
@@ -2153,7 +2153,7 @@ and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
-accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-comment-looking-line] [fixture:
 accessibility/block-trailing-before-directive-line] [fixture:
 accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
