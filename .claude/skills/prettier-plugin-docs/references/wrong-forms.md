@@ -863,6 +863,40 @@ Contents:
   `white-space` is declared, with no fixture, and a sentence that keeps the
   title of a flowchart subgraph where the settings set `flowchart.htmlLabels` to
   false, with no record of the drawing.
+- A class of a requirement diagram printed with one space where it holds a run
+  (`requirement r:::c   d` and the statement of a name and its classes,
+  `r:::c   d`), on a drawing of the class against a figure with no `classDef` of
+  that name, where the figure draws the same. mermaid.js compares a class with
+  the names of the `classDef` statements by characters, so a class `c   d` takes
+  the style of `classDef "c   d"` and not that of `classDef "c d"`, and with the
+  run as one space it is the other way round; 11.7.0 and later draw the two
+  texts differently, and 10.9.8 rejects both. The same holds for a class of an
+  element, of a `class` statement, and the name of a `classDef`: a sentence that
+  names where a class is printed is made from every node type that holds
+  `cssClasses` in the tree, and each is drawn with a `classDef` that differs
+  from the class only in the count of spaces. A class and a `classDef` named
+  with the same run, compared with both printed with one space, which is the
+  form that the rules print, draw the same in 11.7.0 and later and show no
+  reason.
+- Two cells of the table of records, the text of a swimlane subgraph with a
+  markdown title (``C["`alpha beta`"]``), written between single backticks: the
+  first backtick of the text ended the code span, Prettier collapsed the runs of
+  the prose after it, and both cells held the same text, so that the row said
+  "draw them differently" for two texts that draw the same. A cell whose text
+  holds a backtick is written between double backticks, and each cell of the
+  table is compared with the text that was drawn.
+- Rows of the table of forms kept for a requirement value that name an unquoted
+  value, and the start and the end of a value in quotes, for a sentence that
+  keeps the runs of every value of `id`, `text`, `type`, and `docRef`: a value
+  in quotes whose first word is a keyword (`text: "risk  high"`) and a value in
+  quotes with a tab between its words were drawn differently by 10.9.8, 11.7.0,
+  and 11.17.2, and by 11.7.0 and 11.17.2, and had no row.
+- Rows of the table of forms kept for the title of a flow or of a subgraph (a
+  markdown string, a data block, the layout `swimlane`, a swimlane diagram) that
+  say that versions draw the other form differently, where only the records of a
+  long title differ and the fixture that the row cites, with a short title,
+  draws the same in every version. A row names the condition that its records
+  show.
 
 ## 4. Reviewing a change of these documents
 

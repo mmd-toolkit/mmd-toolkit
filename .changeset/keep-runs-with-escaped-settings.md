@@ -22,6 +22,6 @@ same with a run, so a run there is printed as one space: the `accDescr` of an
 `architecture`, `cynefin`, `gitGraph`, `info`, `packet`, `pie`, `radar`,
 `railroad`, `treemap`, `treeView`, or `wardley` diagram, the label of an
 `architecture` group and service and of a `venn-beta` set and union, the class
-of a `block` and `requirement` diagram, the text of a `sequenceDiagram` block
-and the color of its `rect`, the description of a C4 relationship, and the gap
-after the mark of a `class` method.
+of a `block` diagram, the text of a `sequenceDiagram` block and the color of its
+`rect`, the description of a C4 relationship, and the gap after the mark of a
+`class` method.
