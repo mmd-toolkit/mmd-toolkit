@@ -38536,6 +38536,21 @@ describe("a comment after the directives that end the title or the value of an a
   )
 })
 
+/**
+ * The text of a segment up to a `;` that the line rule keeps stays as written in
+ * the accDescr line of a railroad diagram, as it does in a Wardley map, also
+ * where the segment starts after a U+2029 inside the text (docs/railroad.md,
+ * Semicolons).
+ */
+describe("the accDescr line of a railroad diagram, after a U+2029", () => {
+  it("keeps released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, as printed", async () => {
+    await expectKept(
+      'railroad-abnf-beta\naccDescr: \u2029  T;\nr = "a";\n',
+      'railroad-abnf-beta\n  accDescr: \u2029  T;\n  r = "a";\n',
+    )
+  })
+})
+
 /** Style terminators retain Unicode line-rule and directive boundaries. */
 describe("style semicolons", () => {
   it.each([

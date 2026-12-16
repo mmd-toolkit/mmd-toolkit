@@ -746,17 +746,22 @@ A `title` is printed with one space after the keyword, as
 tabs between a keyword and what it takes (Prettier prints `return  x` as
 `return x;`), and the value without the spaces and tabs at its start or at its
 end, which the Db keeps and which are drawn without (see
-[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The spaces and tabs at the end of the value stand at the end of the line, where
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
+unless the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them, and the runs inside the title too: all of them
+stay as written there. Where no such declaration stands, the spaces and tabs at
+the end of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line;
 [the title-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 permits the resulting Db changes. `title   History  ` is printed
 `title History`, and a run of spaces and tabs inside it is printed as one space
 (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-The name of a `section` is printed as written, the whitespace at its start and
-at its end included: two sections whose names differ by it are drawn apart, and
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
+where such a declaration stands, `title    Long  History  ` is not changed. The
+name of a `section` is printed as written, the whitespace at its start and at
+its end included: two sections whose names differ by it are drawn apart, and
 would not be once it is left out. A title of spaces and tabs only stays as
 written. For `title` followed by two spaces, a tab and a space, that whitespace
 stays, since every version of mermaid.js that counts draws `title` with nothing
@@ -767,7 +772,11 @@ after it differently (see
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
-titles-and-sections/one-space-after-keyword]
+titles-and-sections/one-space-after-keyword] [fixture:
+titles-and-sections/title-white-space-start-blanks-kept] [fixture:
+titles-and-sections/title-white-space-end-blanks-kept] [fixture:
+titles-and-sections/title-white-space-directive-end-blanks-kept] [fixture:
+titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see

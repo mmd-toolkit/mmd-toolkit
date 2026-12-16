@@ -15,6 +15,13 @@ only mentions the word kept them while it changes no drawing, and a setting that
 spells the word `white\u002dspace` still lost the runs while the CSS applies.
 Now the runs stay where a declared `white-space` reaches the text, also when it
 is spelled with an escape, with the spaces at the start of a title in a
-`sequenceDiagram`, `journey`, `timeline`, and C4 diagram and at both ends in a
-`gantt` and a `venn-beta` diagram, and in the titles of a diagram that draws
-lanes.
+`sequenceDiagram`, `journey`, and C4 diagram and at both ends in a `gantt`,
+`timeline`, and `venn-beta` diagram, and in the titles of a diagram that draws
+lanes. A declared `white-space` does not reach a text that mermaid.js draws the
+same with a run, so a run there is printed as one space: the `accDescr` of an
+`architecture`, `cynefin`, `gitGraph`, `info`, `packet`, `pie`, `radar`,
+`railroad`, `treemap`, `treeView`, or `wardley` diagram, the label of an
+`architecture` group and service and of a `venn-beta` set and union, the class
+of a `block` and `requirement` diagram, the text of a `sequenceDiagram` block,
+the description of a C4 relationship, and the gap after the mark of a `class`
+method.

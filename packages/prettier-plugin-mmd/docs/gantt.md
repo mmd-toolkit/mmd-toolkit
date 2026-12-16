@@ -885,17 +885,21 @@ gantt
 A `title` is printed as the settings are: one space after the keyword, and the
 value without the spaces and tabs at its start or at its end, which the Db keeps
 and which are drawn without (see
-[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-`title   Plan  ` is printed `title Plan`.
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
+unless the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them and the runs inside the title: the title stays
+as written there. `title   Plan  ` is printed `title Plan`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
-a line, as Prettier prints `return  x;` and three spaces as `return x;`. A run
-of spaces and tabs inside the title is printed as one space, so
-`title Plan  of   work` is printed `title Plan of work` (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-The name of a `section` is printed as written, the whitespace at its start and
-at its end included: every version that counts draws two sections whose names
-differ by it apart, and as one section once it is left out (see
+a line, as Prettier prints `return  x;` and three spaces as `return x;`. Where
+no such declaration stands, a run of spaces and tabs inside the title is printed
+as one space, so `title Plan  of   work` is printed `title Plan of work` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
+where one stands, `title    Plan  of   ` is not changed. The name of a `section`
+is printed as written, the whitespace at its start and at its end included:
+every version that counts draws two sections whose names differ by it apart, and
+as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `section  A` after `section A` stays so. A title of spaces and tabs only stays
 as written. Every version that counts rejects `title` with nothing after it (see
@@ -906,7 +910,12 @@ titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
-titles-and-sections/value-on-next-line]
+titles-and-sections/value-on-next-line] [fixture:
+titles-and-sections/title-white-space-start-blanks-kept] [fixture:
+titles-and-sections/title-white-space-end-space-kept] [fixture:
+titles-and-sections/title-white-space-end-spaces-kept] [fixture:
+titles-and-sections/title-white-space-end-tab-kept] [fixture:
+titles-and-sections/title-white-space-runs-kept]
 
 The value holds `:`, `#`, `;`, and `%%` as characters.
 

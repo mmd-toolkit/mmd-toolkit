@@ -770,14 +770,21 @@ Prettier が `return  x` を `return x;` と印字するためです。
 値の先頭と末尾の空白とタブは除きます。
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-値の末尾の空白とタブは行末にあり、
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図では、
+先頭と末尾の空白とタブとタイトルの中の連なりが描かれるので、
+書かれたまま残します。
+その宣言がない図では、値の末尾の空白とタブは行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末の空白とタブを落とすのと同じく、そこに何も置きません。
 [タイトルの両端の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 が、これによる Db の変更を認めます。
 `title   History  ` は `title History` と印字します。
-中の空白とタブの連なりも、空白 1 つで印字します。
+その宣言がない図では、中の空白とタブの連なりも、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+宣言がある図の `title    Long  History  ` は変えません。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
 その空白で名前が異なる 2 つのセクションは別々に描かれ、
 除くとそうならないからです。
@@ -793,6 +800,10 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-start-blanks-kept]
+[fixture: titles-and-sections/title-white-space-end-blanks-kept]
+[fixture: titles-and-sections/title-white-space-directive-end-blanks-kept]
+[fixture: titles-and-sections/title-white-space-runs-kept]
 
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
 間にコメント行があるときは、

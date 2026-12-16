@@ -31,6 +31,7 @@ import {
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
+  c4UnreachedTextFields,
   endTextSlots,
   inheritingDiagrams,
   inheritingTextSlots,
@@ -469,7 +470,9 @@ const textsOfSource = new WeakMap<Source, Texts>()
  * `blankTextSlots`, `endTextSlots`, and `keptTextSlots` list: of two nested
  * texts, the outer one, and none over several lines, whose lines keep their
  * columns. The fields that only `unreachedTextSlots` lists are kept apart, as
- * `unreachedOnly`.
+ * `unreachedOnly`, and so are the ranges of the texts that no declared
+ * `white-space` reaches and that this list leaves out for being over several
+ * lines or in another text.
  */
 function findTexts(source: Source): Texts {
   let texts = textsOfSource.get(source)
@@ -511,6 +514,15 @@ function findTexts(source: Source): Texts {
         if (kept !== undefined) keeps.set(range[0], kept)
         if (markdown === true) markdowns.add(range[0])
         if (isEndsDrawnTheSame === true) endsDrawnTheSame.add(range[0])
+      } else if (
+        isUnreached === true &&
+        (unreachedOnly.length === 0 ||
+          range[0] >= unreachedOnly[unreachedOnly.length - 1][1])
+      ) {
+        // A text that no declared `white-space` reaches stays unreached where
+        // it lies over several lines or in another text: the block of a
+        // treeView description holds the lines between its braces.
+        unreachedOnly.push(range)
       }
     }
     texts = {
@@ -542,17 +554,18 @@ function collectC4Texts(
   node.arguments.forEach((argument, index) => {
     const field = fields[index]
     if (argument === null || field === undefined) return
+    const unreached = c4UnreachedTextFields[node.type]?.includes(field) ?? false
     if (
       (argument.type === "StringLiteral" || argument.type === "C4Literal") &&
       c4TextFields.has(field)
     ) {
-      found.push({ range: argument.range, blank: false })
+      found.push({ range: argument.range, blank: false, unreached })
     } else if (
       argument.type === "C4NamedAttribute" &&
       c4NamedTextFields.has(field) &&
       argument.key?.value === field
     ) {
-      found.push({ range: argument.value.range, blank: false })
+      found.push({ range: argument.value.range, blank: false, unreached })
     }
   })
 }
@@ -741,6 +754,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
           range: item.range,
           blank: false,
           keeps: "between words",
+          endsDrawnTheSame: node.type === "ClassMethod",
         })
       else if (keptFields.includes(key))
         found.push({ range: item.range, blank: false, keeps: "all" })
@@ -811,6 +825,7 @@ export function collapseTextAtoms(
   const texts = findTexts(source)
   if (texts.ranges.length === 0) return atoms
   return atoms.map((atom) => {
+    if (atom.protectedPrefix === true) return atom
     const text = findCoveringRange(texts.ranges, atom.start, atom.end)
     if (text === undefined) return atom
     const kept = findKeptRuns(source, texts, text, atom.start, atom.end)

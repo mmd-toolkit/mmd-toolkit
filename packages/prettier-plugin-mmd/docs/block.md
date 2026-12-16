@@ -1025,10 +1025,15 @@ inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A declaration of
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in the settings reaches no class name, which mermaid.js only writes into the
+`class` attribute of an element, so the run is printed as one space there too.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
-styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+styles/class-name-runs-collapsed] [fixture:
+styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+styles/trailing-whitespace-dropped] [fixture: styles/styles-with-a-directive]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` (rule 1, for spaces and tabs, as above), and the runs between its words as

@@ -553,11 +553,19 @@ A class is a string, or an unquoted text that may hold whitespace between its
 words, which is part of the class. A run of spaces and tabs inside a class,
 quoted or not, is printed as one space after the `:::` of a requirement and in a
 statement of a name and its classes: `requirement r:::a   b {` is printed
-`requirement r:::a b {`, and `s:::"c   d"` is printed `s:::"c d"`. After the
-`:::` of an element it stays as written: `element e:::a   b {` stays.
+`requirement r:::a b {`, and `s:::"c   d"` is printed `s:::"c d"`. It is printed
+as one space there also where the settings declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+which reaches no class list: mermaid.js only writes a class into the `class`
+attribute of an element, and the figure was the same with a run and with one
+space in every version that draws it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+After the `:::` of an element it stays as written: `element e:::a   b {` stays.
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/runs-collapsed] [fixture:
+class-lists/white-space-theme-css-requirement-class-runs-collapsed] [fixture:
+class-lists/white-space-theme-css-shorthand-class-runs-collapsed] [fixture:
 class-lists/element-classes-runs-kept]
 
 A directive between the parts stays where it is.

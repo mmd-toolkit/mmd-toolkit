@@ -1106,9 +1106,15 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言しても、クラス名には届かないので、
+連なりはここでも空白 1 つにして印字します。
+mermaid.js は、クラス名を要素の `class` 属性に書くだけだからです。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
+[fixture: styles/white-space-theme-css-class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive]
 

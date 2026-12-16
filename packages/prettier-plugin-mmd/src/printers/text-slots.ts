@@ -83,23 +83,37 @@ export const textSlots: TextSlots = {
 export const accessibilityTextSlots: TextSlots = {
   AgentflowAccDescrBlockStatement: ["value"],
   AgentflowAccDescrStatement: ["value"],
+  ArchitectureAccDescrBlockStatement: ["value"],
+  ArchitectureAccDescrStatement: ["value"],
   C4AccDescrBlockStatement: ["value"],
   C4AccDescrStatement: ["value"],
   C4AccDescriptionStatement: ["value"],
   ClassAccDescrBlockStatement: ["value"],
   ClassAccDescrStatement: ["value"],
   CynefinAccDescrBlockStatement: ["value"],
+  CynefinAccDescrStatement: ["value"],
   ErAccDescrBlockStatement: ["value"],
   ErAccDescrStatement: ["value"],
   FlowchartAccDescrBlockStatement: ["value"],
   FlowchartAccDescrStatement: ["value"],
   GanttAccDescrBlockStatement: ["value"],
   GanttAccDescrStatement: ["value"],
+  GitgraphAccDescrBlockStatement: ["value"],
+  GitgraphAccDescrStatement: ["value"],
+  InfoAccDescrBlockStatement: ["value"],
+  InfoAccDescrStatement: ["value"],
   JourneyAccDescrBlockStatement: ["value"],
   JourneyAccDescrStatement: ["value"],
+  PacketAccDescrBlockStatement: ["value"],
+  PacketAccDescrStatement: ["value"],
   PieAccDescrBlockStatement: ["value"],
+  PieAccDescrStatement: ["value"],
   QuadrantAccDescrBlockStatement: ["value"],
   QuadrantAccDescrStatement: ["value"],
+  RadarAccDescrBlockStatement: ["value"],
+  RadarAccDescrStatement: ["value"],
+  RailroadAccDescrBlockStatement: ["value"],
+  RailroadAccDescrStatement: ["value"],
   RequirementAccDescrBlockStatement: ["value"],
   RequirementAccDescrStatement: ["value"],
   SequenceAccDescrBlockStatement: ["value"],
@@ -108,9 +122,14 @@ export const accessibilityTextSlots: TextSlots = {
   StateAccDescrStatement: ["value"],
   TimelineAccDescrBlockStatement: ["value"],
   TimelineAccDescrStatement: ["value"],
+  TreemapAccDescrBlockStatement: ["value"],
+  TreemapAccDescrStatement: ["value"],
+  TreeviewAccDescrBlockStatement: ["value"],
+  TreeviewAccDescrStatement: ["value"],
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
   WardleyAccDescrBlockStatement: ["value"],
+  WardleyAccDescrStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
   XychartAccDescrStatement: ["value"],
 }
@@ -125,20 +144,39 @@ export const accessibilityTextSlots: TextSlots = {
  * holds one space. The title of an architecture diagram, a treeView, an info
  * diagram, and a railroad diagram is not in the Db, and nothing draws it. The
  * label of a link and the label of a flow arrow of a Wardley map are drawn the
- * same with a run and with one space. The title of a pie chart is no such text,
- * since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
- * collapse of its runs, and a field that it does not list has no other effect.
+ * same with a run and with one space. So are the label of a group and of a
+ * service of an architecture diagram, which mermaid.js draws word by word, the
+ * label of a `set` and of a `union` of a Venn diagram, and the class name of a
+ * block diagram and the class list of a requirement diagram, which mermaid.js
+ * only writes into the `class` attribute of an element. So are the texts of the
+ * blocks of a sequence diagram (`loop`, `opt`, `break`, `alt` and `else`, `par`
+ * and `and`, `critical` and `option`), while its messages, notes, boxes, and
+ * aliases are not, and the text of its `link` and `links` statements is not
+ * either, since mermaid.js writes it into the `href` of a link. The title of a
+ * pie chart is no such text, since 10.9.8 draws its runs. A field that
+ * `textSlots` lists keeps the collapse of its runs, and a field that it does
+ * not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
+  ArchitectureGroupStatement: ["title"],
+  ArchitectureServiceStatement: ["title"],
   ArchitectureTitleStatement: ["value"],
+  BlockClassStatement: ["cssClass"],
   CynefinTitleStatement: ["value"],
   GitgraphTitleStatement: ["value"],
   InfoTitleStatement: ["value"],
   PacketTitleStatement: ["value"],
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
+  RequirementClassShorthandStatement: ["cssClasses"],
+  RequirementRequirementStatement: ["cssClasses"],
+  SequenceBreakStatement: ["text"],
+  SequenceLoopStatement: ["text"],
+  SequenceOptStatement: ["text"],
+  SequenceSection: ["text"],
   TreemapTitleStatement: ["value"],
   TreeviewTitleStatement: ["value"],
+  VennSubsetStatement: ["label"],
   WardleyArrow: ["label"],
   WardleyLinkStatement: ["label"],
   WardleyTitleStatement: ["value"],
@@ -175,7 +213,9 @@ export const inheritingTextSlots: TextSlots = {
  * mermaid.js draws them once the text wraps, and whose runs at the ends are
  * printed as one space, since none draws them (docs/compatibility.md, Runs of
  * whitespace in a text that are drawn the same). The title of a subgraph of a
- * flowchart is such a text too (see `collectSubgraphTexts`).
+ * flowchart is such a text too (see `collectSubgraphTexts`). The runs at the
+ * ends of the name of a class attribute stay where a declared `white-space`
+ * reaches it, since 10.9.8 draws the gap after the visibility mark then.
  */
 export const endTextSlots: TextSlots = {
   // class
@@ -300,6 +340,18 @@ export const c4TextFields: ReadonlySet<string> = new Set([
   "type",
   "descr",
 ])
+
+/**
+ * The arguments of a C4 statement that are texts that no declared
+ * `white-space` reaches, by the type of the statement: the description of a
+ * relationship, which mermaid.js does not draw (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same).
+ */
+export const c4UnreachedTextFields: Readonly<
+  Record<string, readonly string[]>
+> = {
+  C4RelationshipStatement: ["descr"],
+}
 
 /**
  * The arguments of a C4 statement that are texts also where they are named

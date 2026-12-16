@@ -572,11 +572,22 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 requirement の `:::` の後と、名前とクラスだけの文で、空白 1 つにして印字します。
 `requirement r:::a   b {` は `requirement r:::a b {` と、
 `s:::"c   d"` は `s:::"c d"` と印字します。
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図でも、そこでは空白 1 つにして印字します。
+`white-space` はクラスのリストに届かないからです。
+mermaid.js は、クラスを要素の `class` 属性に書くだけで、
+連なりがあっても空白 1 つでも、
+描く版のどれでも図は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 element の `:::` の後では書かれたまま残します。
 `element e:::a   b {` はそのままです。
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/runs-collapsed]
+[fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
+[fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
 [fixture: class-lists/element-classes-runs-kept]
 
 各部の間のディレクティブは、その場に残します。

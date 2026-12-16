@@ -213,7 +213,7 @@ export function layoutTimelineStatement(
     statement.type === "TimelineTitleStatement" ? statement.value.range : null,
     "collapsed",
     undefined,
-    "start",
+    "both",
   )
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>

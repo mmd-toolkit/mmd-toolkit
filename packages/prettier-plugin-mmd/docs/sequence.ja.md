@@ -464,11 +464,20 @@ sequenceDiagram
 `<` を含むテキストやフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図は、書かれたまま残します。
+ただし、ブロックのテキストは、連なりがあっても空白 1 つでも同じに描くので、
+宣言する図でも空白 1 つで印字します。
+10.9.8 は、連なりを描くときにエラーで止まり、
+空白 1 つなら描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 [fixture: whitespace-between-tokens/html-tag-runs-kept]
 [fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
 `box` のテキストは全体を残します。
 最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
@@ -1150,7 +1159,13 @@ sequenceDiagram
 書かれたまま残します。
 `title   My diagram  ` は `title My diagram` と印字します。
 テキストの中の空白とタブの連なりも、空白 1 つで印字します。
-`accDescr` も同じです。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、
+先頭の空白とタブとタイトルの中の連なりを描くので、それらは書かれたまま残し、
+`title    My   diagram  ` は `title    My   diagram` と印字します。
+`accDescr` は、どの図でも、その宣言がない図と同じです。
 `accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
 対象にするどの版の SVG にも入るので、書かれたまま残します。
 詳しくは
@@ -1162,6 +1177,9 @@ sequenceDiagram
 [fixture: title/text-padding-dropped]
 [fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
 [test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
+[fixture: title/title-white-space-start-blanks-kept]
+[fixture: title/title-white-space-end-blanks-dropped]
+[fixture: title/title-white-space-runs-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、
@@ -1177,13 +1195,21 @@ sequenceDiagram
 `title%%{init: {}}%% U` と `title:%%{init: {}}%% V` は変えません。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、ディレクティブの前後のものも除きます。
-`title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字します。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、それらを描くので除きません。
+`title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字し、
+そのような図では変えません。
 
 [fixture: title/directive-after-keyword-kept]
+[fixture: title/title-white-space-directive-start-blanks-kept]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
-先頭と末尾の空白とタブを除いてタイトルを描きます。
+末尾の空白とタブを除き、
+フロントマターもディレクティブも `white-space`
+をタイトルについて宣言しない図では先頭の空白とタブも除いて、タイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 そのため、`title`、改行、`A->>B: x` は `title A->>B: x` と印字し、
 次の行がタイトルになることが見えます。

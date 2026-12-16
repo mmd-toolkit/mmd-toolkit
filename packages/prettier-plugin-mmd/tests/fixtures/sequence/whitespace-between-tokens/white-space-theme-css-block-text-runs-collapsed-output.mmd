@@ -1,0 +1,25 @@
+%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%
+sequenceDiagram
+  participant A
+  loop a b
+    opt c d
+      break e f
+        A ->> A: x
+      end
+    end
+  end
+  alt g h
+    A ->> A: x
+  else i j
+    A ->> A: y
+  end
+  par k l
+    A ->> A: x
+  and m n
+    A ->> A: y
+  end
+  critical o p
+    A ->> A: x
+  option q r
+    A ->> A: y
+  end
