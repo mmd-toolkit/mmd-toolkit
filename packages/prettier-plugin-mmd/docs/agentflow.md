@@ -177,6 +177,8 @@ declare
 also keeps the runs between the words of every title, and so does a flow that a
 `classDef` or a `style` that names the property reaches, by its class or by its
 id (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A run at an end of a title is printed as one space in each of them, since every
 version that counts draws it as one space, and in a markdown string the ends are

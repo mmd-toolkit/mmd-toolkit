@@ -892,6 +892,18 @@
   requirement のフィールド `text`、`id`、`type`、`docRef` に、
   値の中に連なりのある行を 1 行ずつ、
   `text` と `type` には長いテキストの行も足した。
+- 対象にする版の一部が連なりや行末の空白を描くので書かれたまま残すと述べた文が、
+  その文のある節を第 1 列でリンクする行を、残す形の表に持たなかった。
+  文は、タイトル、C4 の文の引数、class のメンバー、requirement のフィールド、
+  Venn と block のラベル、timeline と journey のタイトル、Gantt の section、
+  agentflow のフローのタイトルにあり、節に文と fixture はあったが、
+  表に行がなかった。
+  対象にする版を名指す文は、残す形の表の第 1 列と照らして確かめ、
+  「同じに描かれる」と述べる文は、記録の表とも照らして確かめる。
+- `white-space` を宣言する図の C4 の `System_Boundary(s, "S  1")`
+  のラベルを残すと述べた文が fixture を持たず、
+  設定が `flowchart.htmlLabels` を false にする flowchart
+  のサブグラフのタイトルを残すと述べた文が、描画の記録を持たなかった。
 
 ## 4. 文書の変更を確かめる
 

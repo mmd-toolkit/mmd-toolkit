@@ -1096,7 +1096,11 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 属性の行と、メソッドの名前・引数は、語の間の空白とタブの連なりを残します。
 対象にする版の mermaid.js の一部は、長いテキストを折り返すと連なりを描き、
-フォーマッターは折り返す幅を知らないためです。
+フォーマッターは折り返す幅を知らないためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: member-lines/long-attribute-runs-kept]
 [fixture: member-lines/long-method-runs-kept]
@@ -1165,7 +1169,8 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図では、属性の記号の後の、空白で始まる隙間を書かれたまま残します。
 対象にする版の 1 つが空白 1 つと違って描くからです（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 メソッドの記号の後の隙間は空白 1 つと印字します。
 対象にするどの版も同じに描くからです（詳しくは
@@ -1178,7 +1183,8 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 全体を書かれたまま残します。
 `flowchart.htmlLabels: false` では、対象にする版の一部が連なりを描くからです。
 詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: member-lines/visibility-tab-kept]

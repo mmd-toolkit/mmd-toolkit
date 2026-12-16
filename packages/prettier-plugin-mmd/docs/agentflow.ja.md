@@ -193,8 +193,11 @@ mermaid.js は `config` の設定を `agentflow` の下へ移します。
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
 `white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
-クラスか id で届く flow のタイトルも同じです。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+クラスか id で届く flow のタイトルも同じです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 どのタイトルでも、端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
 空白 1 つにして印字します。
 Markdown 文字列の端は、バッククォートの内側です。

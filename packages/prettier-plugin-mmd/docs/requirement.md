@@ -245,6 +245,8 @@ spaces and tabs outside an unquoted value. Quoted and unquoted field values keep
 their runs of spaces and tabs, those at the ends of a value in quotes too: some
 of the versions of mermaid.js that count draw them when a long text wraps, and
 the formatter does not know the width at which it wraps (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: fields/long-text-runs-kept] [fixture:
@@ -552,12 +554,8 @@ class-lists/shorthand]
 A class is a string, or an unquoted text that may hold whitespace between its
 words, which is part of the class. A run of spaces and tabs between the words of
 a class is printed as one space in a requirement and in a statement of a name
-and its classes, also where the settings declare
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-which reaches no class list: mermaid.js only writes a class into the `class`
-attribute of an element, and the figure was the same with a run and with one
-space in every version that draws it (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+and its classes, also where the settings declare `white-space` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]

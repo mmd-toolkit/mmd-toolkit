@@ -1026,9 +1026,15 @@ Markdown 文字列ではバッククォートの間の文字です。
 `subgraph "S"` と `subgraph " S "` の id は `S`）でも、
 レーンを描く図（`swimlane-beta` の図、
 または設定が `layout: swimlane` を与える図）や、
+設定が
+[`flowchart.htmlLabels` を false にする](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+図や、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図でも同じで、どの場合も語の間の連なりを描きます。
+を宣言する図でも同じで、
+どの場合も語の間の連なりを描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 タイトルの端の連なりは、そのどの場合でも、
 対象にするどの版も空白 1 つと同じに描くので、空白 1 つにして印字します。
 Markdown 文字列の端は、バッククォートの内側です。
@@ -1049,6 +1055,8 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/collapsed-generated-id-title-runs-kept]
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
+[fixture: subgraph-header/html-labels-title-runs-kept]
+[fixture: subgraph-header/white-space-theme-css-title-runs-kept]
 [fixture: subgraph-header/markdown-title-end-runs-collapsed]
 [fixture: subgraph-header/markdown-name-end-runs-collapsed]
 [fixture: subgraph-header/data-block-title-end-runs-collapsed]

@@ -565,9 +565,12 @@ the settings of the diagram
 or its frontmatter or directives declare `white-space`, and in the label of a
 shape that a `classDef` or a `style` that names the property reaches
 (`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
-Inside the label of a block arrow a run stays as written. With
-`flowchart.htmlLabels: false`, some of the versions of mermaid.js that count
-draw the runs between the words, so collapsing them changes the drawing.
+Inside the label of a block arrow a run stays as written. Where the settings set
+`flowchart.htmlLabels` to false, where `white-space` is declared, and in the
+label of a shape that a `classDef` or a `style` that names the property reaches,
+some of the versions of mermaid.js that count draw the runs between the words,
+so collapsing them changes the drawing (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
 shapes/block-arrow-label-runs-kept] [fixture:
@@ -595,6 +598,7 @@ shapes/escaped-classdef-runs-kept] [fixture:
 shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
 shapes/escaped-unused-classdef-runs-collapsed] [fixture:
 shapes/escaped-composite-classdef-runs-collapsed] [fixture:
+shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
 shapes/white-space-classdef-runs-kept] [fixture:
 shapes/white-space-default-classdef-runs-kept] [fixture:
 shapes/white-space-second-style-classdef-runs-kept] [fixture:
@@ -1025,10 +1029,9 @@ inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A declaration of
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-in the settings reaches no class name, which mermaid.js only writes into the
-`class` attribute of an element, so the run is printed as one space there too.
+The run is printed as one space also where the settings declare `white-space`
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The exception is a diagram whose CSS can read the value of a `class` attribute:
 mermaid.js writes the run into the attribute, a selector such as
 `[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after

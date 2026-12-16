@@ -486,13 +486,10 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 を参照してください。
 `text` 文以外の、引用符つきの空白だけのラベルは引用符を保ち、
 空白は 1 つにして印字します。
-設定が
-[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言しても、`set` のラベルにも `union` のラベルにも届かないので、
-その連なりはここでも空白 1 つにして印字します。
-連なりがあっても空白 1 つでも、
-対象にするどの版でも図は同じでした（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+`set` のラベルと `union` のラベルの連なりは、
+設定が `white-space` を宣言する図でも、
+空白 1 つにして印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
 [fixture: venn/labels/set-label-runs-collapsed]
@@ -1053,7 +1050,9 @@ mermaid.js はそれらを Db に残しますが、それらがなくても同�
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 をタイトルについて宣言する図では、それらが描かれるので、
 キーワードとテキストの間の空白とタブも、両端の空白とタブも、中の連なりも含めて、
-タイトルは書かれたまま残します。
+タイトルは書かれたまま残します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `title` とテキストの間の空白とタブに、
 空白 1 つを与えます（Prettier は `return  x` を `return x;` と印字する）。
@@ -1083,7 +1082,10 @@ U+2029 を空白に置き換えても、消しても、
 次のソース行の字下げは値の一部なので、
 `title` の LF と `  T` は `title T` と印字されます。
 フロントマターかディレクティブが `white-space`
-をタイトルについて宣言する図では、字下げが描かれるので除きません。
+をタイトルについて宣言する図では、
+字下げが描かれるので除きません（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: venn/title/text-padding-dropped]
 [fixture: venn/title/title-white-space-next-line-indent-kept]
@@ -1144,8 +1146,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `title T %%{x}%% U` と空白 2 つは変えません。
 フロントマターかディレクティブが `white-space`
 をタイトルについて宣言する図では、
-ディレクティブやコメントの前の空白とタブも書かれたまま残し、
-`title T  %% c  ` は変えません。
+ディレクティブやコメントの前の空白とタブも書かれたまま残し（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）、`title T  %% c  ` は変えません。
 
 [test: runs and spaces around a comment after the text of a title]
 [test: text after a directive and spaces at the end of a title]

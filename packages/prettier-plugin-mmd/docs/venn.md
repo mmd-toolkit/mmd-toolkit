@@ -441,12 +441,10 @@ printed as one space, also inside quotes. Between two words of such a label,
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A quoted label of whitespace only, other than that of a `text` statement, stays
-quoted, with its whitespace printed as one space. A declaration of
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-in the settings reaches neither the label of a `set` nor that of a `union`, so a
-run in them is printed as one space there too: the figure was the same with a
-run and with one space in every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+quoted, with its whitespace printed as one space. A run in the label of a `set`
+or of a `union` is printed as one space also where the settings declare
+`white-space` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/labels/set-label-runs-collapsed] [fixture:
 venn/labels/union-label-runs-collapsed] [fixture:
@@ -984,7 +982,8 @@ title without them (see
 unless the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them: the title stays as written there, the spaces
-and tabs between the keyword and the text and the runs inside it included.
+and tabs between the keyword and the text and the runs inside it included (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `title` and its text, as Prettier prints `return  x` as
 `return x;`. The title's final spaces and tabs are whitespace at the end of a
@@ -1010,7 +1009,8 @@ venn/title/title-white-space-runs-kept]
 
 Indentation on the next source line belongs to the value, so `title` LF `  T`
 prints as `title T`, unless the frontmatter or directives of the diagram declare
-`white-space` for the title.
+`white-space` for the title (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: venn/title/text-padding-dropped] [fixture:
 venn/title/title-white-space-next-line-indent-kept]
@@ -1061,8 +1061,9 @@ U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
 directive that starts the title, and a title of directives only stay as written
 (`title T %%{x}%% U` and two spaces is not changed). Where the frontmatter or
 directives of the diagram declare `white-space` for the title, the spaces and
-tabs before a directive or a comment stay as written too: `title T  %% c  ` is
-not changed.
+tabs before a directive or a comment stay as written too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`title T  %% c  ` is not changed.
 
 [test: runs and spaces around a comment after the text of a title] [test: text
 after a directive and spaces at the end of a title] [test: a no-break space

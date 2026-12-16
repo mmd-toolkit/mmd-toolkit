@@ -613,9 +613,13 @@ mermaid.js は、
 `classDef k white\-space:pre` と `class A k`、
 または `style A white-space:pre` で届くラベルは、連なりを残します。
 ブロック矢印のラベルの中の連なりは、書かれたまま残します。
-`flowchart.htmlLabels: false` では、
-対象にする版の mermaid.js の一部が連なりを描くので、
-空白 1 つにすると図が変わります。
+設定が `flowchart.htmlLabels` を false にする図、`white-space` を宣言する図、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでは、
+対象にする版の mermaid.js の一部が語の間の連なりを描くので、
+空白 1 つにすると図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: shapes/label-runs-collapsed]
 [fixture: shapes/block-arrow-label-runs-kept]
@@ -643,6 +647,7 @@ mermaid.js は、
 [fixture: shapes/escaped-other-shape-classdef-runs-collapsed]
 [fixture: shapes/escaped-unused-classdef-runs-collapsed]
 [fixture: shapes/escaped-composite-classdef-runs-collapsed]
+[fixture: shapes/white-space-later-directive-theme-css-runs-kept]
 [fixture: shapes/white-space-classdef-runs-kept]
 [fixture: shapes/white-space-default-classdef-runs-kept]
 [fixture: shapes/white-space-second-style-classdef-runs-kept]
@@ -1106,11 +1111,10 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-設定が
-[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言しても、クラス名には届かないので、
-連なりはここでも空白 1 つにして印字します。
-mermaid.js は、クラス名を要素の `class` 属性に書くだけだからです。
+連なりは、設定が `white-space` を宣言する図でも、
+空白 1 つにして印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 例外は、図の CSS が `class` 属性の値を読める図です。
 mermaid.js は連なりを属性に書きます。
 設定の `themeCSS` か `fontFamily`、
