@@ -1289,7 +1289,8 @@ printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 [fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
-[test: a no-break space before a comment after a message of a sequence diagram]
+[fixture: comments/data-block-alias-comment-mark-run-one-space] [test: a
+no-break space before a comment after a message of a sequence diagram]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):

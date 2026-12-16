@@ -1913,6 +1913,11 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 `direction` は値の前のキーワードです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
+無視される文字の後の、行末の空白とタブは取り除きます。
+行末の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除くからです。
+Prettier は `a = 1;   ` を `a = 1;` と印字します。
+`direction LR %% d;  ` は `direction LR %% d;` と印字します。
 
 [fixture: direction/direction-text]
 [corpus fixture: agentflow/lex-direction-value-priority]
@@ -1923,6 +1928,7 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 [fixture: direction/direction-lowercase-value]
 [fixture: direction/direction-title-column]
 [fixture: direction/direction-value-directive]
+[fixture: direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
 
 非方向行の字下げでdirectionと、その後の空白とTB/BT/RL/LR/TDが、
 方向文として読まれる場合は元の桁位置を保ちます。
@@ -2010,6 +2016,7 @@ usecaseと両方のgraphで、`accTitle: value`と`accDescr: value`に揃えま�
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed]
 [fixture: accessibility/inline-percent-hash]
+[fixture: accessibility/inline-comment-mark-semicolon-trailing-whitespace-trimmed]
 [fixture: accessibility/acctitle-runs-kept]
 [test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 

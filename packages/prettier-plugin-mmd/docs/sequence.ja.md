@@ -1359,6 +1359,7 @@ U+2028 または U+2029 の直後に始まるコメント行は、mermaid.js が
 [test: a `%%` comment line after U+2028, which joins the next line]
 [fixture: colons/whitespace-only-text]
 [fixture: comments/percent-at-text-start-spaced]
+[fixture: comments/data-block-alias-comment-mark-run-one-space]
 [test: a no-break space before a comment after a message of a sequence diagram]
 
 入力

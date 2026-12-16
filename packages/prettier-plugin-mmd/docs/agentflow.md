@@ -1807,7 +1807,11 @@ the last matching occurrence within that alternative; formatting does not
 replace that choice with the last direction-looking word. Normalize only
 ordinary gaps. `direction` is a keyword before the value it takes.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
-spaces and tabs between them.
+spaces and tabs between them. The spaces and tabs at the end of the line, after
+the ignored text, are removed, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
+tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
+`direction LR %% d;  ` is printed `direction LR %% d;`.
 
 [fixture: direction/direction-text] [corpus fixture:
 agentflow/lex-direction-value-priority] [fixture:
@@ -1815,7 +1819,8 @@ direction/direction-block-directive] [fixture: direction/direction-gaps]
 [fixture: direction/direction-keyword-directive] [fixture:
 direction/direction-lowercase-text] [fixture:
 direction/direction-lowercase-value] [fixture: direction/direction-title-column]
-[fixture: direction/direction-value-directive]
+[fixture: direction/direction-value-directive] [fixture:
+direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a
@@ -1895,8 +1900,10 @@ draws the run in the title that the browser shows as a tooltip (see
 
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed] [fixture:
-accessibility/inline-percent-hash] [fixture: accessibility/acctitle-runs-kept]
-[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
+accessibility/inline-percent-hash] [fixture:
+accessibility/inline-comment-mark-semicolon-trailing-whitespace-trimmed]
+[fixture: accessibility/acctitle-runs-kept] [test: agentflow accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 Empty and whitespace-only values keep `accTitle:` or `accDescr:` without a
 following space. A space after an empty `accTitle:` or `accDescr:` would stand
