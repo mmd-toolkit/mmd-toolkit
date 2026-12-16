@@ -5590,6 +5590,54 @@ const semicolonThenSeparatorRows: readonly {
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
   },
+  {
+    name: "spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;  \u2028  ",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+  },
+  {
+    name: "U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2029",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+  },
+  {
+    name: "spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;  ",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+  },
+  {
+    name: "a tab after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\t",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+  },
+  {
+    name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028  %%{x}%%  ",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2029  %%{x}%%  ",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  \u2029  %%{x}%%  %%{y}%%  ",
+    accTitle: "a   b style:#x; %%{x}%% %%{y}%%",
+    accDescr: "a b style:#x; %%{x}%% %%{y}%%",
+  },
+  {
+    name: "U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2028  %%{x}%%  ",
+    accTitle: "a   b style:#x  ;  ; %%{x}%%",
+    accDescr: "a   b style:#x  ;  ; %%{x}%%",
+  },
 ]
 
 describe.each([

@@ -10852,10 +10852,22 @@ and a directive after an ignored semicolon at the end of an accessibility line]
 [test: a directive before an ignored semicolon and U+2028 at the end of an
 accessibility line] [test: a directive inside the text, an ignored semicolon,
 and U+2028 at the end of an accessibility line] [test: another semicolon before
-an ignored semicolon and U+2028 at the end of an accessibility line] [fixture:
-timeline/statements-one-per-line/ignored-semicolon-trailing-space] [fixture:
-timeline/statements-one-per-line/ignored-semicolon-trailing-tab] [fixture:
-timeline/statements-one-per-line/ignored-semicolon-trailing-directive] [fixture:
+an ignored semicolon and U+2028 at the end of an accessibility line] [test:
+spaces beside U+2028 after another semicolon and an ignored semicolon at the end
+of an accessibility line] [test: U+2029 after another semicolon and an ignored
+semicolon at the end of an accessibility line] [test: spaces after another
+semicolon and an ignored semicolon at the end of an accessibility line] [test: a
+tab after another semicolon and an ignored semicolon at the end of an
+accessibility line] [test: U+2028, a directive, and spaces after an ignored
+semicolon at the end of an accessibility line] [test: U+2029, a directive, and
+spaces after an ignored semicolon at the end of an accessibility line] [test:
+spaces, U+2029, two directives, and spaces after an ignored semicolon at the end
+of an accessibility line] [test: U+2028, a directive, and spaces after another
+semicolon and an ignored semicolon at the end of an accessibility line]
+[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-space]
+[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-tab]
+[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-directive]
+[fixture:
 timeline/statements-one-per-line/ignored-semicolon-trailing-event-space]
 [fixture:
 timeline/statements-one-per-line/ignored-semicolon-trailing-event-directive]

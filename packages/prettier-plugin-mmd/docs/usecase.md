@@ -1333,7 +1333,18 @@ semicolon at the end of an accessibility line] [test: a directive before an
 ignored semicolon and U+2028 at the end of an accessibility line] [test: a
 directive inside the text, an ignored semicolon, and U+2028 at the end of an
 accessibility line] [test: another semicolon before an ignored semicolon and
-U+2028 at the end of an accessibility line]
+U+2028 at the end of an accessibility line] [test: spaces beside U+2028 after
+another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after another semicolon and an ignored semicolon at the end of an
+accessibility line] [test: spaces after another semicolon and an ignored
+semicolon at the end of an accessibility line] [test: a tab after another
+semicolon and an ignored semicolon at the end of an accessibility line] [test:
+U+2028, a directive, and spaces after an ignored semicolon at the end of an
+accessibility line] [test: U+2029, a directive, and spaces after an ignored
+semicolon at the end of an accessibility line] [test: spaces, U+2029, two
+directives, and spaces after an ignored semicolon at the end of an accessibility
+line] [test: U+2028, a directive, and spaces after another semicolon and an
+ignored semicolon at the end of an accessibility line]
 
 [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
@@ -1734,8 +1745,12 @@ ignored semicolon] [test: usecase: U+2028, a comment, and a directive that is
 not closed after the text of an accTitle line] [test: usecase: U+2028, a
 comment, and an empty line after an accTitle line of whitespace] [test: usecase:
 U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
-line whose text holds an ignored semicolon] [test: usecase: U+2028, two comments
-that touch, and a line of whitespace after the text of an accTitle line]
+line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
+comment, and an empty line after an accTitle line whose text holds an ignored
+semicolon] [test: usecase: spaces, U+2029, a comment that touches it, and an
+empty line after an accDescr line whose text holds another semicolon and an
+ignored semicolon] [test: usecase: U+2028, two comments that touch, and a line
+of whitespace after the text of an accTitle line]
 
 ### Frontmatter YAML
 

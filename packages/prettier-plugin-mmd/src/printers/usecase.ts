@@ -12,7 +12,6 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { semicolonSegmentEnd } from "./kept-lines.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { indentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -20,9 +19,11 @@ import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import {
   classifyUsecaseStatement,
+  findUsecaseLineEnd,
+  findUsecasePrintedEnd,
+  findUsecaseTextEnds,
   layoutUsecaseStatement,
   usecaseBoundaryHeaderEnd,
-  findUsecasePrintedEnd,
 } from "./usecase-layout.ts"
 
 /** Prints the authored usecase tree using ordinary structural indentation. */
@@ -104,6 +105,7 @@ function printStatements(
   depth: number,
   bounds: Omit<BlockBounds<UsecaseStatement>, "statements">,
 ): PrintedBlock {
+  const textEnds = findUsecaseTextEnds(source, statements)
   const rules: BlockRules<UsecaseStatement> = {
     kept: findUsecaseKeptLines(source),
     printedEnd: (statement) => findUsecasePrintedEnd(source, statement),
@@ -116,7 +118,7 @@ function printStatements(
     isDroppedAtTopLevel: usecaseStatements.isDroppedAtTopLevel,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    diagramLineEnd: (offset) => semicolonSegmentEnd(source, offset),
+    diagramLineEnd: (offset) => findUsecaseLineEnd(source, textEnds, offset),
     keepsTrailingWhitespaceInKeptTrivia: true,
   }
   return printBlock(

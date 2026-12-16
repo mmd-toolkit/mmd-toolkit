@@ -12,7 +12,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsJoiningRegion } from "./kept-lines.ts"
+import { holdsJoiningRegion, semicolonSegmentEnd } from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -28,9 +28,11 @@ import type { TextEdit } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveEndingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  findTriviaAt,
   findTriviaBetween,
   findTokensBetween,
   isStructural,
@@ -46,7 +48,11 @@ import {
   trimmedTextEnd,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
-import { editsBesides, semicolonEndedTextEdits } from "./text-runs.ts"
+import {
+  editsBesides,
+  isTextLine,
+  semicolonEndedTextEdits,
+} from "./text-runs.ts"
 
 /** Value leaves; accessibility/stereotype padding has its own layout rules. */
 export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -459,7 +465,10 @@ function layoutUsecaseAccessibility(
     findStructuralToken(source, keyword.range[1]),
     "the accessibility colon",
   )
-  const valueRange = trimmedLiteralRange(source, statement.value)
+  const valueRange = rangeUpToIgnoredSemicolon(
+    source,
+    trimmedLiteralRange(source, statement.value),
+  )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
   const atoms: Atom[] = [
@@ -514,6 +523,75 @@ function layoutUsecaseAccessibility(
     joinedBefore,
     lineBreaks: "kept",
   }
+}
+
+/**
+ * The range of a text up to the `;` that the line rule ignores and that ends
+ * it, where only whitespace, with a U+2028 or U+2029 among it, and directives
+ * stand after that `;`; the range itself where no such `;` ends it. What stands
+ * after the `;` is the gap after the text, which is printed as any gap after
+ * the text of a line is. The tree holds the last directive in the value only
+ * where whitespace follows it, so a line that ends with the `;` and a
+ * directive would otherwise be printed in two forms, with and without that
+ * whitespace (docs/compatibility.md, Lines that hold a `;`).
+ */
+function rangeUpToIgnoredSemicolon(
+  source: Source,
+  range: Range | null,
+): Range | null {
+  if (range === null) return null
+  const [start, end] = range
+  let position = end
+  for (;;) {
+    while (position > start && isWhitespace(source.text[position - 1]))
+      position--
+    if (position > start && source.ignoredSemicolons.has(position - 1))
+      return [start, position]
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] < start) return range
+    position = directive.range[0]
+  }
+}
+
+/**
+ * The offsets where the text of an `accTitle:` or `accDescr:` line of the
+ * statements ends, which is where the printer ends the statement
+ * (`findUsecasePrintedEnd`).
+ */
+export function findUsecaseTextEnds(
+  source: Source,
+  statements: readonly UsecaseStatement[],
+): ReadonlySet<number> {
+  return new Set(
+    statements
+      .filter(isTextLine)
+      .map((statement) => findUsecasePrintedEnd(source, statement)),
+  )
+}
+
+/**
+ * Where the line of the diagram that holds `offset` ends (see
+ * `BlockRules.diagramLineEnd`): where the line rule ends it
+ * (`semicolonSegmentEnd`), and, at the end of the text of an accessibility line
+ * (`textEnds`), before the whitespace that stands outside comments and
+ * directives at its end. The printer leaves that whitespace out, though the
+ * token of the text starts where the text ends and protects it for
+ * `semicolonSegmentEnd`.
+ */
+export function findUsecaseLineEnd(
+  source: Source,
+  textEnds: ReadonlySet<number>,
+  offset: number,
+): number {
+  let end = semicolonSegmentEnd(source, offset)
+  if (textEnds.has(offset))
+    while (
+      end > offset &&
+      isWhitespace(source.text[end - 1]) &&
+      findTriviaAt(source, end - 1) === undefined
+    )
+      end--
+  return end
 }
 
 /** Trims exterior common whitespace while keeping complete embedded trivia. */
