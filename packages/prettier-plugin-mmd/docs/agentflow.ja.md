@@ -2857,6 +2857,52 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 [fixture: click-statements/empty-markdown-then-href-kept]
 [fixture: click-statements/empty-string-then-url-kept]
 
+消された `click` を持つ click 文の次の、指令だけの行は、1 列目に置きます。
+たとえば `click A href click "/u"` の次の行の `%%{init: {}}%%` です。
+消された `click` を持つ文は、`click A href click "/u"`、`click A click "/u"`、
+`click A href "u" click "tip"`、`click A cb click "tip"` です。
+mermaid.js は、行を読む前に指令を取り除きます。
+この文の次の行が空白だけの行、文、コンテナの `end` のときは、拒否します。
+空行、1 列目の `;` だけの行、コメント行、後ろにコメントが続く指令の行、
+テキストの終わりのときは、読みます。
+文と同じ字下げの指令は、取り除かれると空白だけの行になるので、
+対象にするどの版も、どちらのレイアウトでも拒否します。
+1 列目の指令は、取り除かれると空の行になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: click-statements/erased-click-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-at-the-end]
+[fixture: click-statements/erased-click-in-flow-then-directive-line]
+
+空行やコメント行の後では、その空白は読まれません。
+印字はこれらの場所を分けず、次の文までの間にある指令だけの行を、
+すべて 1 列目に置きます。
+規則を場所ごとに分けないためです。
+落とされる `;` は数えないので、`%%{init: {}}%%;` も指令だけの行です。
+コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
+そのまま残します。
+
+[fixture: click-statements/erased-click-then-directive-line-then-empty-line]
+[fixture: click-statements/erased-click-then-empty-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-lines]
+[fixture: click-statements/erased-click-then-comment-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-then-comment-line]
+[fixture: click-statements/erased-click-then-directive-and-semicolon]
+[fixture: click-statements/erased-click-then-directive-line-then-semicolon-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-directive-line]
+[fixture: click-statements/erased-click-then-multiline-directive]
+[fixture: click-statements/erased-click-then-comment-line-kept]
+[fixture: click-statements/erased-click-then-directive-and-comment-kept]
+
+消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
+次の行をこのようには読ませません。
+これらの後ろの指令だけの行は、文の字下げのままでも読まれるので、
+そのまま残します。
+
+[fixture: click-statements/empty-forms-then-directive-line-kept]
+
 呼び出しの引数は、[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 両端と `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。

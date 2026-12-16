@@ -361,8 +361,12 @@ export interface BlockRules<Statement extends Positioned> {
    * In a timeline, a period that is the word `title` or `section` alone is a
    * period because the line after it is empty; with whitespace before the
    * directive, the word is a title or a section of that whitespace
-   * (diagrams/timeline.md, Trivia between units). Every line of only
-   * directives in the gap stands at the first column, which is one rule.
+   * (diagrams/timeline.md, Trivia between units). In an agentflow, a click
+   * statement that holds an erased `click` is followed by a line that is
+   * empty once the directive is removed, and mermaid.js rejects a line of
+   * whitespace there (docs/agentflow.md, Click statements). Every line of
+   * only directives in the gap stands at the first column, which is one
+   * rule.
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
@@ -554,6 +558,29 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * Whether a statement of a `;` of its own is dropped: at the top level, and
+   * where it does not start a stretch (see `BlockRules.isDroppedAtTopLevel`).
+   */
+  function isDropped(statement: Statement): boolean {
+    return (
+      bounds.isTopLevel &&
+      !startsStretchAt(statement) &&
+      rules.isDroppedAtTopLevel(statement)
+    )
+  }
+
+  /**
+   * The statement before the one at `index` that the block prints. A statement
+   * that is dropped leaves no text of its own, so the gap after the statement
+   * before it runs on to the next one that is printed.
+   */
+  function printedBefore(index: number): Statement | undefined {
+    let before = index - 1
+    while (before >= 0 && isDropped(statements[before])) before--
+    return statements[before]
+  }
+
+  /**
    * Whether the whitespace before a directive on a line right after the
    * statement is read as its text (see
    * `BlockRules.readsDirectiveLineWhitespaceAfter`).
@@ -646,12 +673,14 @@ export function printBlock<Statement extends Positioned>(
 
   /**
    * Adds the items of a gap: those on the line before it to that line, and
-   * those on lines of their own as lines.
+   * those on lines of their own as lines. `nextIndex` is the index of the
+   * statement after the gap, or the number of statements for the last gap.
    */
-  function addItemLines(gap: Gap, previous: Statement | undefined): void {
+  function addItemLines(gap: Gap, nextIndex: number): void {
+    const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
-    const readsWhitespace = readsWhitespaceAfter(previous)
+    const readsWhitespace = readsWhitespaceAfter(printedBefore(nextIndex))
     if (lines.length === 0) headerTrailing = gap.trailing
     else appendTrailing(lines, gap.trailing)
     const keepsWhitespaceLines =
@@ -1208,11 +1237,7 @@ export function printBlock<Statement extends Positioned>(
       }
       continue
     }
-    if (
-      !startsStretch &&
-      bounds.isTopLevel &&
-      rules.isDroppedAtTopLevel(statement)
-    ) {
+    if (isDropped(statement)) {
       next++
       continue
     }
@@ -1250,7 +1275,7 @@ export function printBlock<Statement extends Positioned>(
         omitted: rules.omittedRanges,
       },
     )
-    addItemLines(gap, statements[index - 1])
+    addItemLines(gap, index)
     if (!startsStretch) {
       const writtenIndentation = rules.writtenIndentationOf?.(statement)
       pushLine({
@@ -1323,7 +1348,7 @@ export function printBlock<Statement extends Positioned>(
       omitted: rules.omittedRanges,
     },
   )
-  addItemLines(gap, lastStatement)
+  addItemLines(gap, statements.length)
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
   const endsInsideValue = rules.endsInsideValue?.() ?? false
@@ -1372,7 +1397,7 @@ export function printBlock<Statement extends Positioned>(
           : keptIndentation(
               gap.leadingDirectivesOnly &&
                 ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                  readsWhitespaceAfter(lastStatement)),
+                  readsWhitespaceAfter(printedBefore(statements.length))),
               endsAfterTakingComment && gap.leadingDirectivesOnly,
               gap.leadingIndentation,
             ),

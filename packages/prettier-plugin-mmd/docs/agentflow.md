@@ -2692,6 +2692,50 @@ version that counts rejects the form with a space between them (see
 click-statements/empty-markdown-then-href-kept] [fixture:
 click-statements/empty-string-then-url-kept]
 
+A line of only a directive after a click statement that holds an erased `click`
+stands at the first column: `click A href click "/u"` followed by
+`%%{init: {}}%%`. The statements that hold one are `click A href click "/u"`,
+`click A click "/u"`, `click A href "u" click "tip"`, and
+`click A cb click "tip"`. mermaid.js removes a directive before it reads the
+lines, and after such a statement it rejects a line of whitespace, a statement,
+and the `end` of a container, where it reads an empty line, a line of only a `;`
+at the first column, a comment line, a directive followed by a comment on its
+line, and the end of the text. A directive with the indentation of the
+statements leaves a line of whitespace, so every version that counts rejects it,
+with either layout, where the directive at the first column leaves an empty line
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: click-statements/erased-click-then-directive-line] [fixture:
+click-statements/erased-click-then-directive-line-at-the-end] [fixture:
+click-statements/erased-click-in-flow-then-directive-line]
+
+After an empty line or a comment line the whitespace is not read. The printer
+does not tell the places apart: every line of only a directive in the gap before
+the next statement stands at the first column, which is one rule instead of
+several. A `;` that is dropped does not count, so `%%{init: {}}%%;` is a line of
+only a directive. A comment line, and a directive with a comment after it on its
+line, are read at the indentation of the statements and stay there.
+
+[fixture: click-statements/erased-click-then-directive-line-then-empty-line]
+[fixture: click-statements/erased-click-then-empty-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-lines] [fixture:
+click-statements/erased-click-then-comment-line-then-directive-line] [fixture:
+click-statements/erased-click-then-directive-line-then-comment-line] [fixture:
+click-statements/erased-click-then-directive-and-semicolon] [fixture:
+click-statements/erased-click-then-directive-line-then-semicolon-line] [fixture:
+click-statements/erased-click-then-semicolon-line-then-directive-line] [fixture:
+click-statements/erased-click-then-multiline-directive] [fixture:
+click-statements/erased-click-then-comment-line-kept] [fixture:
+click-statements/erased-click-then-directive-and-comment-kept]
+
+The erased empty description block, empty string, empty markdown string, and
+empty call do not make the line after them read this way: a line of only a
+directive after them is read at the indentation of the statements and stays
+there.
+
+[fixture: click-statements/empty-forms-then-directive-line-kept]
+
 The arguments of a call have no whitespace at their ends or before a `,`, and
 one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
 `click A call f(  "x" ,y )` is printed `click A call f("x", y)` (see

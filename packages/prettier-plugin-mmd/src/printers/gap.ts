@@ -101,7 +101,10 @@ export interface ItemLine {
    * the line before it (see `BlockRules`).
    */
   readonly whitespaceLineBefore: boolean
-  /** Whether the line holds nothing but directives. */
+  /**
+   * Whether the line prints nothing but directives: a `;` that is dropped does
+   * not count.
+   */
   readonly directivesOnly: boolean
   /** The spaces and tabs before its first item, as written. */
   readonly indentation: string
@@ -154,7 +157,7 @@ export interface Gap {
   readonly lines: readonly ItemLine[]
   /** Items on the line of the thing after the gap; null when there are none. */
   readonly leading: ItemRun | null
-  /** Whether `leading` holds nothing but directives. */
+  /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
   readonly leadingDirectivesOnly: boolean
   /** Whether the first item of `leading` is a comment line (see `ItemLine.startsWithCommentLine`). */
   readonly leadingStartsWithCommentLine: boolean
@@ -287,9 +290,7 @@ export function readGap(
       run,
       blankBefore: emptyLineSeen,
       whitespaceLineBefore: whitespaceLineSeen,
-      directivesOnly: line.parts.every(
-        (part) => part.item.type === "Directive",
-      ),
+      directivesOnly: printsOnlyDirectives(line.parts),
       indentation: indentationBefore(source, line),
       bareMarker: line.parts.some(
         (part) =>
@@ -324,9 +325,7 @@ export function readGap(
     ),
     lines: ownLines,
     leading: toRun(source, last.parts, last.spaceAfter, false),
-    leadingDirectivesOnly:
-      last.parts.length > 0 &&
-      last.parts.every((part) => part.item.type === "Directive"),
+    leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
     leadingPercentBraceGaps: countGapsBeforePercentBrace(source, last.parts),
@@ -667,6 +666,17 @@ function isFollowedByJoiningRegion(source: Source, offset: number): boolean {
     position++
   }
   return false
+}
+
+/**
+ * Whether a line prints nothing but directives: a `;` that separates
+ * statements is dropped, so it does not count (see `toRun`).
+ */
+function printsOnlyDirectives(parts: readonly Part[]): boolean {
+  return (
+    parts.some((part) => part.item.type === "Directive") &&
+    parts.every((part) => part.separates || part.item.type === "Directive")
+  )
 }
 
 /** Whether the first part is a comment that is a comment line. */
