@@ -440,7 +440,7 @@ export abstract class GraphGrammar<
     this.addItem("Punctuator", [this.take("(")])
     let argumentsUnit = this.takeIf("callback-arguments")
     this.addItem("Punctuator", [this.take(")")])
-    if (argumentsUnit === null && this.nameAt(this.next) === "call") {
+    if (argumentsUnit === null && this.secondCallSuppliesArguments()) {
       this.addItem("Keyword", [this.take("call")])
       this.addItem("Punctuator", [this.take("(")])
       argumentsUnit = this.take("callback-arguments")
@@ -451,6 +451,18 @@ export abstract class GraphGrammar<
       callbackArguments:
         argumentsUnit === null ? null : this.textLiteralOf([argumentsUnit]),
     }
+  }
+
+  /**
+   * Whether the next unit is the second `call` that supplies the arguments:
+   * a `call` that is not an empty call, which is a form of its own (see
+   * `emptyFormOf`) and supplies no arguments.
+   */
+  private secondCallSuppliesArguments(): boolean {
+    const unit = this.peek()
+    return (
+      unit?.name === "call" && this.emptyFormOf(unit)?.kind !== "empty-call"
+    )
   }
 
   /** Whether the unit at the position `position` is one that an id can start with. */
