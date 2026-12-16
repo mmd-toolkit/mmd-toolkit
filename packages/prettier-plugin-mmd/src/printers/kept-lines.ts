@@ -9,6 +9,8 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   diagramBodiesWithSeparatingSemicolons,
+  findDirectiveRangeEndingAt,
+  findDirectiveRangesBetween,
   findTokensBetween,
   findTriviaBetween,
   isAtLineEnd,
@@ -677,12 +679,12 @@ function isAfterUnclosedDirective(source: Source, offset: number): boolean {
  * another `;` before it on its line. The directives are removed before the
  * line rule reads the text, so the two `;` are next to each other for it.
  */
-function isNextToSemicolon(source: Source, offset: number): boolean {
+export function isNextToSemicolon(source: Source, offset: number): boolean {
   let position = offset
   while (position > 0) {
-    const directive = findDirectiveEndingAt(source, position)
+    const directive = findDirectiveRangeEndingAt(source, position)
     if (directive !== undefined) {
-      position = directive.range[0]
+      position = directive[0]
       continue
     }
     const character = source.text[position - 1]
@@ -2666,9 +2668,7 @@ function readSegments(
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
   const removed: Range[] = [
-    ...trivia
-      .filter((item) => item.type === "Directive")
-      .map((item): Range => item.range),
+    ...findDirectiveRangesBetween(source, start, end),
     ...source.joiningRegions
       .filter((region) => region.start < end && start < region.end)
       .map((region): Range => [region.start, region.end]),

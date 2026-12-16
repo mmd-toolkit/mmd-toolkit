@@ -5,7 +5,11 @@ import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import {
+  findLinesWithIgnoredSemicolonNextToSemicolon,
+  lineEndOf,
+  lineStartOf,
+} from "./kept-lines.ts"
 import { findIshikawaKeptLines } from "./ishikawa-kept-lines.ts"
 import type { IshikawaLine } from "./ishikawa-layout.ts"
 import {
@@ -33,15 +37,24 @@ import {
 
 /**
  * The end of the text of a node line that ends at `end`, without the spaces and
- * tabs at its end (docs/ishikawa.md, Trailing whitespace): the line is printed
- * as written where a `;` that the line rule ignores stands next to another `;`,
- * and these spaces and tabs stay out of it as they do out of any line. `end`
- * itself where it is not the end of a physical line, where an unclosed
- * directive ends before the spaces and tabs, which the directive takes, and
- * where a comment holds them.
+ * tabs at its end where the line holds a `;` that the line rule ignores next to
+ * another `;` (`semicolonLines` are the starts of those lines): such a line is
+ * printed as written up to its last `;`, and the spaces and tabs after it stay
+ * out of it as they do out of any line (docs/ishikawa.md, Trailing whitespace).
+ * A line that is printed as written for another reason, as one that a comment
+ * region joins to the lines before it, keeps them (docs/ishikawa.md, Line
+ * separators). `end` itself where it is not the end of a physical line, where
+ * an unclosed directive ends before the spaces and tabs, which the directive
+ * takes, and where a comment holds them.
  */
-function endWithoutBlanks(source: Source, start: number, end: number): number {
+function endWithoutBlanks(
+  source: Source,
+  semicolonLines: ReadonlySet<number>,
+  start: number,
+  end: number,
+): number {
   if (!isAtLineEnd(source, end)) return end
+  if (!semicolonLines.has(lineStartOf(source, end))) return end
   let trimmed = end
   while (trimmed > start && isSpaceOrTab(source.text[trimmed - 1])) trimmed--
   return source.root.directives.some(
@@ -68,6 +81,7 @@ export function printIshikawa(
     "the ishikawa header",
   )
   const lines = ishikawaLines(source, diagram, keyword.range[1])
+  const semicolonLines = findLinesWithIgnoredSemicolonNextToSemicolon(source)
   // Where the written indentation does not show the tree by nesting alone,
   // the nodes keep it (see `indentationShowsTree`).
   const keepsWrittenIndentation = !indentationShowsTree(lines)
@@ -134,7 +148,7 @@ export function printIshikawa(
   const rules: BlockRules<IshikawaLine> = {
     kept: keptLinesOf(),
     printedEnd: (line) =>
-      endWithoutBlanks(source, line.range[0], line.range[1]),
+      endWithoutBlanks(source, semicolonLines, line.range[0], line.range[1]),
     blankBeforeStatement: (line, gap) => {
       if (line !== lines[0]) return gap.blankAfter
       return (
@@ -165,7 +179,7 @@ export function printIshikawa(
     diagramLineEnd: (offset) => {
       const end = findNodeLineEnd(source, offset)
       return end === lineEndOf(source, offset)
-        ? endWithoutBlanks(source, offset, end)
+        ? endWithoutBlanks(source, semicolonLines, offset, end)
         : end
     },
     keptInlineGapEnd: (start) => findNodeLineEnd(source, start),

@@ -14,11 +14,7 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import { keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
-import {
-  collapsedRunsAtom,
-  findSemicolonTail,
-  semicolonTailEdits,
-} from "./text-runs.ts"
+import { findSemicolonTail, semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaBetween,
@@ -177,11 +173,6 @@ export function layoutIshikawaLine(
     if (textEnd.trailingBlanks !== null)
       edits.push({ range: textEnd.trailingBlanks, replacement: "" })
     replaceInAtoms(source, atoms, edits)
-    // A directive of the tail that holds a line break leaves the literal out of
-    // the texts that print their runs as one space (see `findTexts`), so the
-    // text before the `;` is collapsed here, as it is where the tree holds no
-    // tail.
-    if (tail !== null) atoms[0] = collapsedRunsAtom(source, atoms[0])
   }
   if (tail === null) return { ...keptAsWritten(start, line.range[1]), atoms }
   atoms.push({ start: tail.semicolon, end: tail.end })

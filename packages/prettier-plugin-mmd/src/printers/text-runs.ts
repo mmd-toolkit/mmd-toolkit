@@ -11,9 +11,9 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
-import type { Atom } from "./atoms.ts"
+import type { Atom, GapRule } from "./atoms.ts"
 import type { TextEdit } from "./layout.ts"
-import { printWithEdits } from "./layout.ts"
+import { printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -437,6 +437,40 @@ export function semicolonTailEdits(
 }
 
 /**
+ * The nodes of `nodes` with each one that ends after `end` cut there: the node
+ * that holds the text of a statement, where the `;` that ends the text stands
+ * at `end` and what follows it is printed apart (see `appendSemicolonTail`).
+ */
+export function cutNodesAt(nodes: readonly Node[], end: number): Node[] {
+  return nodes.map((node) =>
+    node.range[1] > end ? { ...node, range: [node.range[0], end] } : node,
+  )
+}
+
+/**
+ * Ends the atoms of a statement with the `;` that the line rule ignores and
+ * that ends its text, and what follows it up to `tail.end` (see
+ * `findSemicolonTail`): the `;` stands against the text, and what follows it is
+ * printed as `semicolonTailEdits` says. The layout makes the atoms of the text
+ * before the `;` alone, so that the text is printed as it is where nothing
+ * follows the `;`.
+ */
+export function appendSemicolonTail(
+  source: Source,
+  atoms: Atom[],
+  rules: Map<number, GapRule>,
+  tail: { readonly semicolon: number; readonly end: number },
+): void {
+  atoms.push({ start: tail.semicolon, end: tail.end })
+  replaceInAtoms(
+    source,
+    atoms,
+    semicolonTailEdits(source, tail.semicolon, tail.end),
+  )
+  rules.set(tail.semicolon, "none")
+}
+
+/**
  * Where the part of the text at `[start, end)` ends that the directives at its
  * end do not end: the offset after the last character that is no space or tab
  * before the first of the directives that touch the end of the text with only
@@ -633,7 +667,9 @@ function findTexts(source: Source): Texts {
     for (const { range, blank, label } of found) {
       if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
-        !source.text.slice(range[0], range[1]).includes("\n")
+        !source.text
+          .slice(range[0], findTextEnd(source, range[0], range[1]).end)
+          .includes("\n")
       ) {
         ranges.push(range)
         if (blank) blanks.add(range[0])

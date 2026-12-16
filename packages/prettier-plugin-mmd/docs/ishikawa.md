@@ -923,8 +923,8 @@ and another `;`, keeps the line as written up to the last `;`, with the
 whitespace and the directives before the first one and between them: the
 directives are removed first, so the two `;` are next to each other for the
 rule, which ignores only the last `;` of a line, and printing the line without
-the last one, or with the whitespace and directives moved, makes the other the
-ignored one (see
+the last one makes the one before it the ignored one, so the line is printed as
+written, as it is in every diagram type (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
 `title a   b style:#x  ;  ;`, `title a   b style:#x  ;  %%{x}%%  ;`, and
 `title a   b style:#x  %%{x}%%  ;  ;` stay as they are, and so do the

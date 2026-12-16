@@ -630,22 +630,48 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ほかの図種のタイトルと同じに印字します（詳しくは
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
-テキストの中の連なりは空白 1 つにし、`;` の後ろにあるものは、
-`;` の後ろに空白 1 つで置きます。
+テキストの中の連なりは空白 1 つにします。
+`;` の後ろにあるものは、ほかのタイトルの `;` の後ろと同じに置きます。
+ディレクティブとコメントは、`;` との間に空白かタブがあれば空白 1 つで置き、
+なければ `;` に触れさせます。
+`style:#x` の `#` が行のコメントを始め、
+そのコメントが `;` とその後ろを含むので、`;` の後ろの `%%` はコメントの一部で、
+コメントを始めません。
 `title a   b style:#x  ;` は `title a b style:#x;` と、
-`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%`
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
+`title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
+`title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
 と印字します。
+`;` を含むディレクティブも同じに置きます。
+`title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
+`title a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
 テキストと `;` の間のディレクティブは、テキストの末尾のディレクティブです。
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;`
 と印字します。
 テキストの中のディレクティブは、連なりを残します。
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
+`title` の `#` の前の空白とタブは、後ろに `;` が続くときも空白 1 つです。
+`title a #b style:#x  ;` は `title a #b style:#x;` と印字します。
+行の規則が無視する `;` と別の `;` の間に空白とディレクティブしかないときは、
+行を書かれたままにします。
+詳しくは、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+`title a   b style:#x  ;  ;  ` は変わりません。
 
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
 [fixture: titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
 [fixture: titles-and-sections/title-directive-in-the-text-ignored-semicolon-after-hash]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-touching-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive-and-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive-with-semicolon]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-touching-two-directives]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-multi-line-directive-and-blanks]
+[fixture: titles-and-sections/title-single-space-before-hash-ignored-semicolon]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
 
 キーワードと値の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ)を参照）。

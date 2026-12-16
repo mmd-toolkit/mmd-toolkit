@@ -609,13 +609,29 @@ A `title` whose text ends with a `;` that the line rule ignores is printed as
 the title of the other diagram types is (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the spaces and
 tabs before the `;` and after it at the end of the line are left out, the runs
-of the text are one space, and what follows the `;` is one space after it.
-`title a   b style:#x  ;` is printed `title a b style:#x;`, and
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`. A
-directive between the text and the `;` is a directive at the end of the text:
+of the text are one space, and what follows the `;` is placed as it is after the
+`;` of the other titles: a directive or a comment is one space after it where
+the source has spaces or tabs between them, and touches it where it has none.
+The `#` of `style:#x` starts the comment of the line, which holds the `;` and
+what follows it, so a `%%` after the `;` is part of that comment and starts
+none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
+`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
+`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
+`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`, and
+`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
+`title a b style:#x;%%{x}%%%%{y}%%`. A directive that holds a `;` is placed the
+same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
+`title a b style:#x; %%{init: {"a": "b;c"}}%%`. A directive between the text and
+the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
 directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`.
+printed `title a   b %%{x}%% c style:#x;`. A space or a tab before the `#` of a
+title is one space whether or not a `;` follows: `title a #b style:#x  ;` is
+printed `title a #b style:#x;`. A `;` that stands next to another `;`, with only
+whitespace and directives between them, is the one that the rule ignores, and
+the line stays as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
+`title a   b style:#x  ;  ;  ` is not changed.
 
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
@@ -623,6 +639,20 @@ printed `title a   b %%{x}%% c style:#x;`.
 titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
 [fixture:
 titles-and-sections/title-directive-in-the-text-ignored-semicolon-after-hash]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-comment]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-touching-comment]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-then-directive-and-comment]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-then-directive-with-semicolon]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-touching-two-directives]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-then-multi-line-directive-and-blanks]
+[fixture: titles-and-sections/title-single-space-before-hash-ignored-semicolon]
+[fixture:
+titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
 
 A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).
