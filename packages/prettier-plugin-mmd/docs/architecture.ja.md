@@ -711,6 +711,8 @@ mermaid.js は読みます。
 
 [fixture: architecture/group-modifiers/modifier-junction-end]
 
+[fixture: architecture/group-modifiers/modifier-junction-right-end]
+
 [corpus fixture: architecture/db-group-modifier-junction]
 
 [corpus fixture: architecture/db-group-modifier-one-group]

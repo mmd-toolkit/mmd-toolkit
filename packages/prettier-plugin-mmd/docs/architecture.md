@@ -663,6 +663,8 @@ mermaid.js draws the line of the edge shorter at that end, so removing the
 
 [fixture: architecture/group-modifiers/modifier-junction-end]
 
+[fixture: architecture/group-modifiers/modifier-junction-right-end]
+
 [corpus fixture: architecture/db-group-modifier-junction]
 
 [corpus fixture: architecture/db-group-modifier-one-group]
