@@ -19,11 +19,14 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
+  isIgnoredByLineRule,
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import { accessibilityRules, trimTextAfterKeyword } from "./statement-rules.ts"
+import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findTriviaBetween,
   isAtLineEnd,
   isSpaceOrTab,
@@ -68,7 +71,83 @@ export function findJourneyPrintedEnd(
   statement: JourneyStatement,
 ): number {
   const remainder = findBlankRemainder(source, statement)
-  return remainder === null ? statement.range[1] : remainder.end
+  if (remainder !== null) return remainder.end
+  return findTitleTail(source, statement)?.end ?? statement.range[1]
+}
+
+/**
+ * The part of the line of a `title` that follows its value where the value
+ * ends at a `#`, which starts a diagram comment, and a `;` that the line rule
+ * ignores ends the line, with only spaces, tabs, and directives after it
+ * (`title a style:#x  ;`): the `;` and where the line ends. The tree has the
+ * `;` as a token after the comment where nothing follows it, and inside the
+ * comment where anything does, so the line is read the same in both. Null where
+ * the title has no such `;`. It ends the text of the line, so what stands around
+ * it is printed as it is around the `;` of any other text (see
+ * `titleTailEdits`; docs/compatibility.md, Lines that hold a `;`).
+ */
+function findTitleTail(
+  source: Source,
+  statement: JourneyStatement,
+): { readonly semicolon: number; readonly end: number } | null {
+  if (statement.type !== "JourneyTitleStatement") return null
+  const from = statement.range[1]
+  const comment = findTriviaBetween(source, from, from + 1).find(
+    (item) => item.type === "Comment" && item.range[0] === from,
+  )
+  if (comment === undefined) return null
+  if (source.ignoredSemicolons.has(comment.range[1])) {
+    let end = comment.range[1] + 1
+    while (isSpaceOrTab(source.text[end])) end++
+    return isAtLineEnd(source, end)
+      ? { semicolon: comment.range[1], end }
+      : null
+  }
+  // Back from the end of the comment over the spaces, tabs, and directives that
+  // the tree holds in it.
+  let position = comment.range[1]
+  for (;;) {
+    while (position > from && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive === undefined || directive[0] <= from) break
+    position = directive[0]
+  }
+  return source.text[position - 1] === ";" &&
+    isIgnoredByLineRule(source, position - 1)
+    ? { semicolon: position - 1, end: comment.range[1] }
+    : null
+}
+
+/**
+ * The edits that print what stands around the `;` that ends a title (see
+ * `findTitleTail`) as it is printed around the `;` of any other text: the
+ * spaces and tabs before it are left out, and the run before each directive
+ * that ends the text is one space, as the same directives are at the end of a
+ * line; what follows the `;` is printed as `semicolonTailEdits` says. The
+ * comment that the `#` starts holds the directives, so the tree has no trivia
+ * for them.
+ */
+function titleTailEdits(
+  source: Source,
+  from: number,
+  { semicolon, end }: { readonly semicolon: number; readonly end: number },
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let position = semicolon
+  for (;;) {
+    let blanks = position
+    while (blanks > from && isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < position)
+      edits.push({
+        range: [blanks, position],
+        replacement: position === semicolon ? "" : " ",
+      })
+    const directive = findClosedDirectiveRangeEndingAt(source, blanks)
+    if (directive === undefined || directive[0] <= from) break
+    position = directive[0]
+  }
+  return [...edits, ...semicolonTailEdits(source, semicolon, end)]
 }
 
 /**
@@ -153,6 +232,18 @@ export function layoutJourneyStatement(
     statement.type === "JourneyTitleStatement" ? statement.value.range : null,
     "collapsed",
   )
+  // The `;` that ends the line stands against what is before it, and what
+  // follows it is printed as it is after the `;` of any other text (see
+  // `findTitleTail`).
+  const titleTail = findTitleTail(source, statement)
+  if (titleTail !== null) {
+    const from = statement.range[1]
+    atoms.push(
+      { start: from, end: titleTail.semicolon },
+      { start: titleTail.semicolon, end: titleTail.end },
+    )
+    replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
+  }
   if (statement.type === "JourneyTaskStatement") {
     dropDescriptionBlanks(source, statement, atoms)
   }
@@ -278,8 +369,20 @@ function statementRules(
   switch (statement.type) {
     case "JourneyTaskStatement":
       return taskRules(statement, atoms, remainder)
-    case "JourneyTitleStatement":
-      return new Map<number, GapRule>([[statement.value.range[0], "space"]])
+    case "JourneyTitleStatement": {
+      const rules = new Map<number, GapRule>([
+        [statement.value.range[0], "space"],
+      ])
+      const tail = findTitleTail(source, statement)
+      if (tail !== null) {
+        // The whitespace before the `#` is part of the value, which leaves it
+        // out, so one space stands before the `#` where the source has any.
+        const from = statement.range[1]
+        rules.set(from, isSpaceOrTab(source.text[from - 1]) ? "space" : "none")
+        rules.set(tail.semicolon, "none")
+      }
+      return rules
+    }
     case "JourneySectionStatement":
       return new Map<number, GapRule>([[statement.name.range[0], "space"]])
     case "JourneyAccTitleStatement":

@@ -1304,8 +1304,15 @@ in the text, and stay where one does: `accDescr: A;  b  %%{z}%%  ` is printed
 `accDescr: A; b %%{z}%%`. A directive that a space or a tab separates from the
 last of them stays as written, and only the gap before the last is printed as
 one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: A;b  %%{x}%% %%{z}%%`. After a `;` that the line rule ignores and
-that ends the text, the gaps before and between the directives are printed as
+`accTitle: A;b  %%{x}%% %%{z}%%`. The gap before the last directive is one space
+whatever whitespace it holds: mermaid.js removes the directive from the text and
+trims the value of every whitespace character, so a U+2028, a U+2029, or a
+U+00A0 between the text and the last directive is part of the gap, and the line
+is printed the same with and without the whitespace after the directive.
+`accTitle: A;`, U+2028, `%%{z}%%`, and a space is printed
+`accTitle: A; %%{z}%%`. A U+200B or a U+0085 is no whitespace to it and stays in
+the text. After a `;` that the line rule ignores and that ends the text, the
+gaps before and between the directives are printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
 written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
 `accTitle: a style:#x; %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
@@ -1313,6 +1320,16 @@ left out of an `accTitle:` and an `accDescr:` line, as it is at the end of any
 such line of a C4 diagram (see
 [Accessibility lines](./c4.md#accessibility-lines)), and the `;` ends the text:
 `accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x;`.
+A U+200B between the `;` and the character is a character of the text, so the
+`;` does not end it, and the line keeps the runs and the whitespace before the
+`;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
+`accTitle: a   b style:#x  ;` and the U+200B, and a directive after the U+2028
+is one space after the U+200B. A no-break space between the `;` and a directive
+is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
+`%%{y}%%` is printed `accTitle: a   b style:#x; %%{y}%%`. A directive after that
+`;` that holds a line break is printed as one that does not, with the whitespace
+after it left out: `accDescr: a   b style:#x  ;  %%{x`, a line break, `}%%`, and
+a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`.
 Directives that precede the text change one thing only: the runs of an
 `accDescr:` text, which are printed as one space, stay.
 `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
@@ -1367,7 +1384,33 @@ statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
 [fixture:
 direction-and-accessibility/acctitle-directive-before-text-directive-lines-end-blanks-dropped]
 [test: usecase accTitle: U+2028 in the text before the last directive] [test:
-usecase accDescr: U+2029 in the text before the last directive]
+usecase accDescr: U+2029 in the text before the last directive] [test: usecase
+accTitle: U+2028 between a `;` that ends the text and a directive] [test:
+usecase accTitle: U+2029 between a `;` that ends the text and a directive]
+[test: usecase accDescr: U+2028 between a text that holds a `;` and a directive]
+[test: usecase accTitle: spaces, U+2028, and spaces between a `;` and a
+directive] [test: usecase accTitle: U+00A0 between a `;` and a directive] [test:
+usecase accTitle: U+2028 between a `;` and two directives that touch each other]
+[test: usecase accTitle: a directive before the text, and U+2028 between a `;`
+and a directive] [test: usecase accTitle: U+2028 between a `;` that the line
+rule ignores and a directive] [test: usecase accTitle: U+200B and U+2028 between
+a `;` and a directive] [test: usecase accTitle: U+0085 between a `;` and a
+directive is no blank] [test: usecase accTitle: U+2028 between a `;` and a
+directive at the end of the text] [test: usecase accDescr: a run of spaces in
+the text, and U+2028 between a `;` and a directive] [test: usecase accTitle:
+U+2028 after the last of two `;` and before a directive] [test: usecase
+accTitle: a `;` that the line rule ignores and a directive over a line break]
+[test: usecase accDescr: a `;` that the line rule ignores and a directive over a
+line break] [test: U+200B and U+2028 after an ignored semicolon, then a
+directive and a space at the end of an accessibility line] [test: a directive
+before an ignored semicolon, U+200B and U+2028, then a directive and a space at
+the end of an accessibility line] [test: U+200B and U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: a no-break space between
+an ignored semicolon and a directive] [test: a directive before an ignored
+semicolon, and a no-break space between it and a directive] [test: spaces and a
+no-break space between an ignored semicolon and a directive] [test: a no-break
+space after an ignored semicolon at the end of a line] [test: a directive before
+an ignored semicolon and a no-break space after it at the end of a line]
 
 [fixture:
 direction-and-accessibility/acctitle-trailing-directive-blanks-dropped]

@@ -324,6 +324,22 @@ export function ignoredSemicolonAtCommentEnd(
 }
 
 /**
+ * Whether the line rule ignores the `;` at `offset` on its line as written
+ * (common.md, The `style` and `classDef` lines), whether or not the tree has it
+ * as a token: a `;` inside a comment that the line rule ignores is read through,
+ * as one after it is.
+ */
+export function isIgnoredByLineRule(source: Source, offset: number): boolean {
+  return ignoredSemicolonsIn(
+    readSegments(
+      source,
+      lineStartOf(source, offset),
+      lineEndOf(source, offset),
+    ),
+  ).includes(offset)
+}
+
+/**
  * Whether the comment at `range` holds a `;` that the line rule ignores and
  * that must stay with the text that makes the rule ignore it. A directive or
  * U+2028 after the entity does not prevent it from being read on a line of
@@ -528,7 +544,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
         trimmedLines.has(line) &&
-        holdsOnlyWhitespaceAndDirectives(source, offset + 1, end)
+        holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
       lines.add(line)
@@ -538,37 +554,36 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
 }
 
 /**
- * Whether only whitespace and directives lie from `start` to `end`, with no
- * U+2028 or U+2029 inside a directive.
+ * Whether the U+2028 and U+2029 in `[start, end)` all stand in the whitespace
+ * and the directives at its end, none of them inside a directive, with no
+ * comment in the range. Text before that run, which holds no U+2028 or U+2029
+ * and no comment (`;` followed by a U+200B and a U+2028), does not keep the
+ * line: the printer that leaves out the whitespace at the end of the line
+ * leaves out the character, and the line rule reads the same line without it.
  */
-function holdsOnlyWhitespaceAndDirectives(
+function holdsSeparatorsOnlyAtItsEnd(
   source: Source,
   start: number,
   end: number,
 ): boolean {
-  let position = start
-  while (position < end) {
-    if (isWhitespace(source.text[position])) {
-      position++
-      continue
-    }
-    const directiveStart = position
-    const directive = source.trivia.find(
-      (trivia) =>
-        trivia.type === "Directive" && trivia.range[0] === directiveStart,
-    )
-    if (directive === undefined) return false
+  let blanksStart = end
+  for (;;) {
+    while (blanksStart > start && isWhitespace(source.text[blanksStart - 1]))
+      blanksStart--
+    const directive = findDirectiveEndingAt(source, blanksStart)
+    if (directive === undefined || directive.range[0] < start) break
     const text = source.text.slice(directive.range[0], directive.range[1])
-    if (
-      directive.range[1] > end ||
-      text.includes("\u2028") ||
-      text.includes("\u2029")
-    ) {
-      return false
-    }
-    position = directive.range[1]
+    if (text.includes("\u2028") || text.includes("\u2029")) return false
+    blanksStart = directive.range[0]
   }
-  return true
+  const head = source.text.slice(start, blanksStart)
+  return (
+    !head.includes("\u2028") &&
+    !head.includes("\u2029") &&
+    findTriviaBetween(source, start, end).every(
+      (item) => item.type !== "Comment",
+    )
+  )
 }
 
 /**
@@ -595,10 +610,10 @@ function holdsOnlyWhitespaceAndDirectives(
  *
  * `trimmedLines` are the lines whose printer leaves out the whitespace at the
  * end of the line, a U+2028 or U+2029 included, as the printer of a C4 and of a
- * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that only
- * whitespace and directives surround after the `;` on such a line is no
- * character that keeps the line, since the `;` ends its text
- * (docs/compatibility.md, Lines that hold a `;`).
+ * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that stands, with
+ * whitespace and directives, at the end of the line after the `;` is no
+ * character that keeps the line, since the line without it is read as the line
+ * up to it (docs/compatibility.md, Lines that hold a `;`).
  */
 export function findLinesEndedBySemicolon(
   source: Source,
@@ -610,14 +625,27 @@ export function findLinesEndedBySemicolon(
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]
-    if (
-      isAfterUnclosedDirective(source, offset) ||
-      (source.ignoredSemicolons.has(offset) &&
-        isNextToSemicolon(source, offset))
-    ) {
+    if (isAfterUnclosedDirective(source, offset))
       lines.add(lineStartOf(source, offset))
-    }
   }
+  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
+    lines.add(line)
+  return lines
+}
+
+/**
+ * The lines that hold a `;` that the line rule ignores with only whitespace and
+ * directives between it and another `;` before it: without the last `;`, the
+ * one before it is the one that the rule ignores, so the line is printed as
+ * written (see `findLinesEndedBySemicolon`).
+ */
+export function findLinesWithIgnoredSemicolonNextToSemicolon(
+  source: Source,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  for (const offset of source.ignoredSemicolons)
+    if (isNextToSemicolon(source, offset))
+      lines.add(lineStartOf(source, offset))
   return lines
 }
 

@@ -757,6 +757,7 @@ export function collectLineEndEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
+      isBlank,
     )
   return null
 }
@@ -775,12 +776,14 @@ function holdsOnlyBlanksToLineEnd(
  * The place at the end of `[from, to)`: the directives that touch each other
  * after the spaces and tabs at its end. `afterPlace` is where the place ends,
  * `placeStart` where it starts, the same offset where there is none, and
- * `headEnd` where the text before it ends, without the spaces and tabs that
- * stand before the place.
+ * `headEnd` where the text before it ends, without the blanks that stand before
+ * the place (`isBlank` says which characters are blanks, as in
+ * `collectLineEndEdits`).
  */
 function findPlace(
   source: Source,
   [from, to]: Range,
+  isBlank: (character: string) => boolean,
 ): {
   readonly placeStart: number
   readonly afterPlace: number
@@ -796,7 +799,7 @@ function findPlace(
     placeStart = directive.range[0]
   }
   let headEnd = placeStart
-  while (headEnd > from && isSpaceOrTab(source.text[headEnd - 1])) headEnd--
+  while (headEnd > from && isBlank(source.text[headEnd - 1])) headEnd--
   return { placeStart, afterPlace, headEnd }
 }
 
@@ -819,7 +822,7 @@ function endsWithBreakingDirectives(
   isBlank: (character: string) => boolean,
 ): boolean {
   if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace } = findPlace(source, [from, to])
+  const { placeStart, afterPlace } = findPlace(source, [from, to], isBlank)
   const place = [...source.text.slice(placeStart, afterPlace)]
   if (
     !place.some(
@@ -852,7 +855,11 @@ function endsWithPlaceAfterText(
   gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
   if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace, headEnd } = findPlace(source, [from, to])
+  const { placeStart, afterPlace, headEnd } = findPlace(
+    source,
+    [from, to],
+    isBlank,
+  )
   if (placeStart === afterPlace) return false
   if (headEnd <= from) return false
   return gapBeforePlace === "oneSpace" || !staysAsWritten(source, from, headEnd)
@@ -860,8 +867,9 @@ function endsWithPlaceAfterText(
 
 /**
  * The edits that print the end of a line that `endsWithPlaceAfterText` accepts:
- * the spaces and tabs after the place are left out, and those before it are
- * printed as one space, as the gap before a directive that ends a line is.
+ * the blanks after the place are left out, and those before it are printed as
+ * one space, as the gap before a directive that ends a line is (`isBlank` says
+ * which characters are blanks, as in `collectLineEndEdits`).
  * `collapsesRuns` tells that the runs of spaces and tabs in the text before the
  * place are printed as one space too, which the collapse of the runs in the
  * texts prints for the same text when the place stands after it, and which it
@@ -871,9 +879,10 @@ function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
+  isBlank: (character: string) => boolean,
 ): TextEdit[] {
   const [from, to] = range
-  const { placeStart, afterPlace, headEnd } = findPlace(source, range)
+  const { placeStart, afterPlace, headEnd } = findPlace(source, range, isBlank)
   const edits: TextEdit[] = []
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)

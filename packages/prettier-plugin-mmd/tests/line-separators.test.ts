@@ -40978,6 +40978,81 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
       "usecase-beta\naccTitle: T %%{x}%%\u00a0%%{y}%%%%{z}%%{B}\nactor A\n",
       "usecase-beta\n  accTitle: T %%{x}%% %%{y}%%%%{z}%%\n  actor A\n",
     ],
+    [
+      "usecase accTitle: U+2028 between a `;` that ends the text and a directive",
+      "usecase-beta\naccTitle: a;\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+2029 between a `;` that ends the text and a directive",
+      "usecase-beta\naccTitle: a;\u2029%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accDescr: U+2028 between a text that holds a `;` and a directive",
+      "usecase-beta\naccDescr: a;b\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accDescr: a;b %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: spaces, U+2028, and spaces between a `;` and a directive",
+      "usecase-beta\naccTitle: a;  \u2028  %%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+00A0 between a `;` and a directive",
+      "usecase-beta\naccTitle: a;\u00a0%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+2028 between a `;` and two directives that touch each other",
+      "usecase-beta\naccTitle: a;\u2028%%{x}%%%%{y}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%%%{y}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a directive before the text, and U+2028 between a `;` and a directive",
+      "usecase-beta\naccTitle: %%{w}%% a;\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: %%{w}%% a; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+2028 between a `;` that the line rule ignores and a directive",
+      "usecase-beta\naccTitle: a style:#x;\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a style:#x; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+200B and U+2028 between a `;` and a directive",
+      "usecase-beta\naccTitle: a;\u200b\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a;\u200b %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+0085 between a `;` and a directive is no blank",
+      "usecase-beta\naccTitle: a;\u0085%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a;\u0085%%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+2028 between a `;` and a directive at the end of the text",
+      "usecase-beta\naccTitle: a;\u2028%%{x}%%{B}\n",
+      "usecase-beta\n  accTitle: a; %%{x}%%\n",
+    ],
+    [
+      "usecase accDescr: a run of spaces in the text, and U+2028 between a `;` and a directive",
+      "usecase-beta\naccDescr: a;  b\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accDescr: a; b %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: U+2028 after the last of two `;` and before a directive",
+      "usecase-beta\naccTitle: a;b;\u2028%%{x}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a;b; %%{x}%%\n  actor A\n",
+    ],
+    [
+      "usecase accTitle: a `;` that the line rule ignores and a directive over a line break",
+      "usecase-beta\naccTitle: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
+      "usecase-beta\n  accTitle: a   b style:#x; %%{x\n}%%\n  actor A\n",
+    ],
+    [
+      "usecase accDescr: a `;` that the line rule ignores and a directive over a line break",
+      "usecase-beta\naccDescr: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
+      "usecase-beta\n  accDescr: a b style:#x; %%{x\n}%%\n  actor A\n",
+    ],
   ]
 
 describe("a text that ends with a directive after whitespace that no fixture file holds", () => {

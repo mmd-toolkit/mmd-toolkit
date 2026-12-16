@@ -795,7 +795,12 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
 `A style:#x;  %%{x}%%  %%{z}%%  ` は `A style:#x; %%{x}%% %%{z}%%`
 と印字します。
+その `;` の後ろで行をまたぐディレクティブも同じに印字し、
+後ろの空白とタブは除きます。
+`title a   b style:#x  ;  %%{x`、改行、`}%%`、
+スペース 2 つは `title a b style:#x; %%{x`、改行、`}%%` と印字します。
 
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-multi-line-directive-and-blanks]
 [fixture: ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
@@ -942,6 +947,32 @@ ishikawa
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger]
 [test: ishikawa: crossing-region-semicolon]
 [test: ishikawa: unicode-comment-kept]
+
+行の規則が無視する `;` と別の `;` の間に、空白とディレクティブしかないときは、
+最後の `;` までの行を、
+最初の `;` の前と `;` の間にある空白とディレクティブも含めて、
+書かれたままにします。
+規則はディレクティブを先に取り除くので、2 つの `;` は規則から見て隣り合い、
+規則が無視するのは行の最後の `;` だけです。
+最後の `;` を除いたり、空白とディレクティブを動かしたりして印字すると、
+もう一方の `;` が無視される側に変わります。
+詳しくは、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+`title a   b style:#x  ;  ;`、`title a   b style:#x  ;  %%{x}%%  ;`、
+`title a   b style:#x  %%{x}%%  ;  ;` は、そのまま残ります。
+同じ形の `accTitle:` と `accDescr:` の行も同じです。
+ishikawa 図はこれらの行を、ノードとして読みます。
+どのリテラルの末尾とも同じく、
+最後の `;`
+の後ろのスペースとタブは除きます（[末尾の空白](#trailing-whitespace)を参照）。
+
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
 
 コロンとハッシュ記号の隙間、不一致、実体参照、Unicode の区間境界、
 閉じていないディレクティブを止めるセミコロンの違いも保ちます。

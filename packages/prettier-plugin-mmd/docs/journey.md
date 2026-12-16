@@ -605,6 +605,25 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
 
+A `title` whose text ends with a `;` that the line rule ignores is printed as
+the title of the other diagram types is (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the spaces and
+tabs before the `;` and after it at the end of the line are left out, the runs
+of the text are one space, and what follows the `;` is one space after it.
+`title a   b style:#x  ;` is printed `title a b style:#x;`, and
+`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`. A
+directive between the text and the `;` is a directive at the end of the text:
+`title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
+directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
+printed `title a   b %%{x}%% c style:#x;`.
+
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
+[fixture:
+titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
+[fixture:
+titles-and-sections/title-directive-in-the-text-ignored-semicolon-after-hash]
+
 A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).
 

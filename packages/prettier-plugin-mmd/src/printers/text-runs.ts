@@ -17,6 +17,7 @@ import { printWithEdits } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findTriviaBetween,
@@ -263,12 +264,16 @@ function collapsedTextOfAtom(
  * `semicolon` is the offset of that `;` and `blanks` the spaces and tabs before
  * it that are left out, none where the `;` touches the text or where nothing
  * but spaces and tabs stands before it. Where no such `;` ends the text, the
- * text ends at `end`, and `semicolon` and `blanks` are null.
+ * text ends at `end`, and `semicolon` and `blanks` are null. `isBlank` says
+ * which characters stand as blanks after the `;`: spaces and tabs, and the
+ * whitespace of a line that the diagram type leaves out at the end of a text
+ * (a no-break space) where its printer does.
  */
 export function findTextEnd(
   source: Source,
   start: number,
   end: number,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
 ): {
   readonly end: number
   readonly semicolon: number | null
@@ -276,8 +281,7 @@ export function findTextEnd(
 } {
   let position = end
   for (;;) {
-    while (position > start && isSpaceOrTab(source.text[position - 1]))
-      position--
+    while (position > start && isBlank(source.text[position - 1])) position--
     if (position > start && source.ignoredSemicolons.has(position - 1)) {
       const semicolon = position - 1
       let textEnd = semicolon
@@ -292,6 +296,25 @@ export function findTextEnd(
       return { end, semicolon: null, blanks: null }
     position = directive.range[0]
   }
+}
+
+/**
+ * The `;` that the line rule ignores and that ends the text of a value at
+ * `range`, and where the value ends, which is where what follows the `;` ends:
+ * blanks and directives (see `findTextEnd`). The tree holds that tail in the
+ * value where whitespace follows the last directive, and leaves it out where
+ * nothing does, so a layout that decides how the text is printed on the text
+ * alone, `[range[0], semicolon)`, prints the line the same with and without
+ * the whitespace at its end (docs/compatibility.md, Lines that hold a `;`).
+ * Null where no such `;` ends the text.
+ */
+export function findSemicolonTail(
+  source: Source,
+  [from, to]: Range,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
+): { readonly semicolon: number; readonly end: number } | null {
+  const { semicolon } = findTextEnd(source, from, to, isBlank)
+  return semicolon === null ? null : { semicolon, end: to }
 }
 
 /**
@@ -372,22 +395,23 @@ export function ignoredSemicolonEdits(
 /**
  * The edits that print what stands from the `;` at `semicolon` that ends a
  * text (see `findTextEnd`) to `end` as it is printed where nothing but that
- * `;` follows the text: a run of spaces and tabs before a directive is one
- * space, and the run at the end of the range is left out where the line ends
- * there and is one space where a directive or a comment starts there. A
- * character of another kind that follows the range, such as a U+2028 or a
- * U+2029 that is part of the text, leaves the run as written.
+ * `;` follows the text: a run of blanks before a directive is one space, and
+ * the run at the end of the range is left out where the line ends there and is
+ * one space where a directive or a comment starts there (`isBlank` is the one
+ * of `findTextEnd`). A character of another kind that follows the range, such as
+ * a U+2028 or a U+2029 that is part of the text, leaves the run as written.
  */
-function semicolonTailEdits(
+export function semicolonTailEdits(
   source: Source,
   semicolon: number,
   end: number,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
 ): TextEdit[] {
   const edits: TextEdit[] = []
   let position = semicolon + 1
   while (position < end) {
     let blanksEnd = position
-    while (blanksEnd < end && isSpaceOrTab(source.text[blanksEnd])) blanksEnd++
+    while (blanksEnd < end && isBlank(source.text[blanksEnd])) blanksEnd++
     if (blanksEnd === end) {
       const next = source.text[end]
       const replacement =
@@ -402,11 +426,12 @@ function semicolonTailEdits(
     }
     if (blanksEnd > position)
       edits.push({ range: [position, blanksEnd], replacement: " " })
-    const directive = findTriviaBetween(source, blanksEnd, blanksEnd + 1).find(
-      (item) => item.type === "Directive" && item.range[0] === blanksEnd,
-    )
+    const directive =
+      findTriviaBetween(source, blanksEnd, blanksEnd + 1).find(
+        (item) => item.type === "Directive" && item.range[0] === blanksEnd,
+      )?.range ?? findClosedDirectiveRangeStartingAt(source, blanksEnd)
     if (directive === undefined) break
-    position = directive.range[1]
+    position = directive[1]
   }
   return edits
 }

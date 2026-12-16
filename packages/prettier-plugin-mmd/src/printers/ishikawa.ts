@@ -5,7 +5,7 @@ import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { findIshikawaKeptLines } from "./ishikawa-kept-lines.ts"
 import type { IshikawaLine } from "./ishikawa-layout.ts"
 import {
@@ -24,10 +24,32 @@ import type { Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findTokenStartingAt,
+  isAtLineEnd,
   isCommentLine,
+  isSpaceOrTab,
   skipIgnoredSemicolons,
   textRead,
 } from "./source.ts"
+
+/**
+ * The end of the text of a node line that ends at `end`, without the spaces and
+ * tabs at its end (docs/ishikawa.md, Trailing whitespace): the line is printed
+ * as written where a `;` that the line rule ignores stands next to another `;`,
+ * and these spaces and tabs stay out of it as they do out of any line. `end`
+ * itself where it is not the end of a physical line, where an unclosed
+ * directive ends before the spaces and tabs, which the directive takes, and
+ * where a comment holds them.
+ */
+function endWithoutBlanks(source: Source, start: number, end: number): number {
+  if (!isAtLineEnd(source, end)) return end
+  let trimmed = end
+  while (trimmed > start && isSpaceOrTab(source.text[trimmed - 1])) trimmed--
+  return source.root.directives.some(
+    (directive) => !directive.closed && directive.range[1] === trimmed,
+  ) || source.root.comments.some((comment) => comment.range[1] === end)
+    ? end
+    : trimmed
+}
 
 /** Prints Ishikawa's nested tree with one configured step per depth. */
 export function printIshikawa(
@@ -111,7 +133,8 @@ export function printIshikawa(
 
   const rules: BlockRules<IshikawaLine> = {
     kept: keptLinesOf(),
-    printedEnd: (line) => line.range[1],
+    printedEnd: (line) =>
+      endWithoutBlanks(source, line.range[0], line.range[1]),
     blankBeforeStatement: (line, gap) => {
       if (line !== lines[0]) return gap.blankAfter
       return (
@@ -139,7 +162,12 @@ export function printIshikawa(
     keptIndentationOf: (line) => placement(line).indentation,
     // Only actual diagram-comment endings cut kept stretches, never value
     // LS/PS.
-    diagramLineEnd: (offset) => findNodeLineEnd(source, offset),
+    diagramLineEnd: (offset) => {
+      const end = findNodeLineEnd(source, offset)
+      return end === lineEndOf(source, offset)
+        ? endWithoutBlanks(source, offset, end)
+        : end
+    },
     keptInlineGapEnd: (start) => findNodeLineEnd(source, start),
     triviaLineBreak: (start, end, terminal) => {
       const separatorStart = skipIgnoredSemicolons(source, start)

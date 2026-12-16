@@ -2,7 +2,11 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print the text of a `title`, an `accTitle:` or `accDescr:` line, a one-line
-`accDescr { }` block, and an ishikawa item the same whatever follows a `;` that
-mermaid.js ignores, a directive or a comment included: in a pie chart
-`title a   b style:#x  ;  %%{x}%%` is now printed `title a b style:#x; %%{x}%%`.
+Print the text of a `title`, an `accTitle:` or `accDescr:` line, and a one-line
+`accDescr { }` block the same at the first formatting and at the second,
+whatever follows a `;` that mermaid.js ignores, a directive, a comment, or a
+no-break space included: `title a   b style:#x  ;  %%{x}%%` in a pie chart is
+now printed `title a b style:#x; %%{x}%%`, and `accDescr { a   b style:#x  ; }`
+in an architecture diagram is now printed `accDescr { a b style:#x; }`. An
+ishikawa line that holds another `;` after that one is no longer rewritten into
+a line that mermaid.js draws differently.

@@ -438,6 +438,9 @@ Contents:
   of them. A block and a line of the same text are decided in one place, and the
   sentence states the forms that the decision leaves as written in a list of
   their own, each with an example.
+- A Japanese sentence that defines a set of whitespace characters and uses the
+  same word for U+0020 too (「この文と次の文以降の空白は、空白、タブ、…」).
+  U+0020 is written スペース, and 空白 names the defined set.
 - A list of the reasons of one form written with commas only, where a clause
   that starts with a preposition reads as the end of the clause before it ("`--`
   looks like the line itself, before a `{` a name that holds `--` looks cut
@@ -778,6 +781,14 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A list of the types for which a form holds ("This holds for the texts that the
+  formatter trims at their end: those of a timeline, journey, treeView, …"),
+  where the printer of a listed type printed another form: the title of a user
+  journey left the whitespace before an ignored `;` and what stood after it, and
+  nine of the listed types printed a no-break space between an ignored `;` and a
+  directive as written, where five printed one space. A list of types is run on
+  each type that it names, with each whitespace character and each follower of
+  the `;` that its sentences name.
 
 ## 4. Reviewing a change of these documents
 

@@ -49,6 +49,7 @@ import {
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
 import {
+  collapsedRunsAtom,
   editsBesides,
   isTextLine,
   semicolonEndedTextEdits,
@@ -515,6 +516,14 @@ function layoutUsecaseAccessibility(
         ),
       ])
     else if (lineEnd !== null) replaceInAtoms(source, atoms, lineEnd)
+    // A directive after the `;` that holds a line break leaves the value out of
+    // the texts that print their runs as one space (see `findTexts`), where the
+    // tree holds that directive in the value, and not where the whitespace
+    // after it is missing. The runs are printed as one space here, so that the
+    // line is printed the same with and without that whitespace (docs/compatibility.md,
+    // Lines that hold a `;`).
+    if (statement.type === "UsecaseAccDescrStatement")
+      atoms[2] = collapsedRunsAtom(source, atoms[2])
   }
   return {
     atoms: protectSemicolonPrefixes(source, start, end, atoms),

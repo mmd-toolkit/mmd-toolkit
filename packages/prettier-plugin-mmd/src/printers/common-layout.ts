@@ -69,8 +69,10 @@ import {
 import {
   collapsedRunsAtom,
   editsBesides,
+  findSemicolonTail,
   findTextEnd,
   semicolonEndedTextEdits,
+  semicolonTailEdits,
 } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -290,22 +292,44 @@ export function layoutCommonLine(
       : diagramTypesWithJisonAccessibilityLines.has(diagramType)) &&
     holdsOtherWhitespaceBeforeComment(source, value.range[0], commentStart)
   const valueReachesComment = accTitleReachesComment || gapReachesComment
+  // The `;` that the line rule ignores and that ends the text, with the
+  // directives and blanks after it, is what follows the text. The tree holds it
+  // in the value where whitespace follows the last directive and leaves it out
+  // where nothing does, and the text is printed as it is in the second case, so
+  // that the line is printed the same with and without the whitespace at its end
+  // (docs/compatibility.md, Lines that hold a `;`).
+  const tail =
+    value === null ||
+    valueReachesComment ||
+    (statement.textAfter?.length ?? 0) > 0
+      ? null
+      : findSemicolonTail(source, value.range, isInlineWhitespace)
+  const textHasTrivia =
+    tail === null
+      ? hasTrivia
+      : findTriviaBetween(source, value!.range[0], tail.semicolon).length > 0
   const endsInDirectives =
-    hasTrivia &&
+    textHasTrivia &&
     !valueReachesComment &&
     (statement.textAfter?.length ?? 0) === 0 &&
-    endsWithDirectives(source, value.range, isSpaceOrTab, "ends", true)
+    endsWithDirectives(
+      source,
+      [value!.range[0], tail?.semicolon ?? value!.range[1]],
+      isSpaceOrTab,
+      "ends",
+      true,
+    )
   let valueStart = value?.range[0] ?? delimiter.range[1]
-  let valueEnd = value?.range[1] ?? valueStart
+  let valueEnd = tail?.semicolon ?? value?.range[1] ?? valueStart
   const valueTextEnd = trimmedTextEnd(
     source,
     valueStart,
     valueEnd,
     isWhitespace,
   )
-  const trimsEnd = !valueReachesComment && (!hasTrivia || endsInDirectives)
+  const trimsEnd = !valueReachesComment && (!textHasTrivia || endsInDirectives)
   if (trimsEnd) valueEnd = valueTextEnd.end
-  if (!hasTrivia) {
+  if (!textHasTrivia) {
     // The text of a value that follows a second whitespace character starts
     // at that character, so a `;` that the line rule ignores can come before
     // the first character that is read. It is a gap item, as it is when one
@@ -327,7 +351,7 @@ export function layoutCommonLine(
     while (valueStart < valueEnd && source.text[valueStart].trim() === "")
       valueStart++
   }
-  const holdsTrivia = hasTrivia && !endsInDirectives
+  const holdsTrivia = textHasTrivia && !endsInDirectives
   if (holdsTrivia) valueStart = delimiter.range[1]
   // A text that holds a directive stays as written, but the blanks before a
   // `;` that the line rule ignores and that ends it are left out whatever
@@ -352,16 +376,24 @@ export function layoutCommonLine(
       })
   if (printedValue !== null)
     lineRules.set(valueStart, holdsTrivia ? "none" : "space")
+  if (tail !== null) lineRules.set(tail.semicolon, "none")
   // Collect only the keyword/delimiter and the trimmed value. The original
   // RawText token includes padding and must not be collected a second time.
   const atoms: Atom[] = [
     ...collectAtoms(source, start, delimiter.range[1], [], []),
     ...(printedValue === null ? [] : [{ start: valueStart, end: valueEnd }]),
+    ...(tail === null ? [] : [{ start: tail.semicolon, end: tail.end }]),
     ...(statement.textAfter ?? []).map((item) => ({
       start: item.range[0],
       end: item.range[1],
     })),
   ]
+  if (tail !== null)
+    replaceInAtoms(
+      source,
+      atoms,
+      semicolonTailEdits(source, tail.semicolon, tail.end, isInlineWhitespace),
+    )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
   // keyword that are drawn the same). The runs inside an `accTitle` stay. The

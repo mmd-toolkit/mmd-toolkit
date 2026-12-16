@@ -1162,6 +1162,34 @@ export function findCommentEndingAt(
   return found?.offset === offset ? found.comment : undefined
 }
 
+/**
+ * The range of the closed directive that starts at `offset`, if there is one,
+ * also one that a comment of the diagram holds (`title a style:#x;%%{y}%%` in a
+ * user journey), which the trivia leave out.
+ */
+export function findClosedDirectiveRangeStartingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.closed && directive.range[0] === offset,
+  )?.range
+}
+
+/**
+ * The range of the closed directive that ends at `offset`, if there is one,
+ * also one that a comment of the diagram holds (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findClosedDirectiveRangeEndingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.closed && directive.range[1] === offset,
+  )?.range
+}
+
 /** The directive that ends at `offset`, if there is one. */
 export function findDirectiveEndingAt(
   source: Source,

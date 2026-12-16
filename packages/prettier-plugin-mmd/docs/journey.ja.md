@@ -627,6 +627,27 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
 
+テキストが、行の規則が無視する `;` で終わる `title` は、
+ほかの図種のタイトルと同じに印字します（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+`;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
+テキストの中の連なりは空白 1 つにし、`;` の後ろにあるものは、
+`;` の後ろに空白 1 つで置きます。
+`title a   b style:#x  ;` は `title a b style:#x;` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%`
+と印字します。
+テキストと `;` の間のディレクティブは、テキストの末尾のディレクティブです。
+`title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;`
+と印字します。
+テキストの中のディレクティブは、連なりを残します。
+`title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
+と印字します。
+
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
+[fixture: titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
+[fixture: titles-and-sections/title-directive-in-the-text-ignored-semicolon-after-hash]
+
 キーワードと値の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ)を参照）。
 
