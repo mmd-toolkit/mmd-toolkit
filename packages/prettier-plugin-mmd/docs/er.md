@@ -2049,8 +2049,8 @@ style does.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:
-styles-and-classes/style-colon-after-comma-empty-value-and-double-colon] [fixture:
-styles-and-classes/style-colon-after-comma-directive-kept]
+styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 A `classDef` or `style` statement written over lines, with whitespace after a
 keyword or a name that takes the line break, is printed on one line, as

@@ -1370,10 +1370,10 @@ directive inside any other style does.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
-whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon] [fixture:
-whitespace-between-tokens/style-colon-after-comma-directive-kept] [fixture:
-whitespace-between-tokens/swimlane-style-colon-after-comma-touching] [fixture:
-whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
+whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
 
 A comment that is not closed runs to the end of the style, and the runs in it
 stay.
