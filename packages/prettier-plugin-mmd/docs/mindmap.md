@@ -1072,14 +1072,19 @@ A diagram comment of a mindmap ends at a U+2028 or a U+2029, and the text after
 it is a new line whose indentation starts with that character. The printer
 writes a line break there, and the line after it is indented with the separator
 counted as one character. In a node text, a shape text, and an icon, they are
-characters of the text and stay. The examples are written as strings, in which
-`\u2028` is U+2028 and `\n` is a line break.
+characters of the text and stay. A U+2028 inside the text of a node of a mindmap
+stays as written: leaving it out changes the drawing, and replacing it with a
+space changes the name of the text in the accessibility tree, in every version
+that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The examples are written as strings, in which `\u2028` is U+2028 and `\n` is a
+line break.
 
 [test: U+2028 after a comment on the header line] [test: U+2028 after a comment
 after a shape] [test: U+2028 after a comment after an icon] [test: U+2028 after
 a bare comment between nodes] [test: U+2028 inside a node text] [test: U+2029
 inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
-header]
+header] [test: mindmap: a U+2028 inside the text of a node]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
 ignores stays at the end of the comment, and a `;` in the text of the node after
@@ -1149,10 +1154,16 @@ U+00A0, U+3000, and U+FEFF are whitespace to the lexer. Before a node each is
 one character of the indentation, and the printer writes the character of the
 options in its place, keeping the number; after a shape they are dropped, and
 before a comment a space stands for them; in a node text and a shape text they
-are characters of the text and stay. The examples are written as strings, in
-which `\u00a0` is U+00A0, `\u3000` is U+3000, and `\ufeff` is U+FEFF.
+are characters of the text and stay. A no-break space (U+00A0) inside the text
+of a node of a mindmap stays as written: leaving it out changes the drawing, and
+replacing it with a space changes the name of the text in the accessibility
+tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The examples are written as strings, in which `\u00a0` is U+00A0, `\u3000` is
+U+3000, and `\ufeff` is U+FEFF.
 
 [test: U+00A0 in the indentation] [test: U+3000 in the indentation] [test:
 U+FEFF in the indentation] [test: U+00A0 after the header] [test: U+00A0 inside
 a node text] [test: U+00A0 inside a shape text] [test: U+00A0 and U+3000 after a
-shape] [test: U+00A0 before a comment after a shape]
+shape] [test: U+00A0 before a comment after a shape] [test: mindmap: a no-break
+space inside the text of a node]

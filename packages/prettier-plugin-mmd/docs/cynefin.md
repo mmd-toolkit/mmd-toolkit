@@ -1348,10 +1348,16 @@ Use the shared host policy: read CR/CRLF as LF and print the configured LF, CRLF
 or CR, including within values and hidden forms. LS/PS/NBSP/BOM retain their
 lexical roles except shared common-value edge trimming and plain
 description-opener whitespace. Generalizing them to padding can change values or
-repair rejected input. Prettier removes/restores a leading BOM; original
-frontmatter status and byte identity are not guaranteed.
+repair rejected input. A U+2028 inside a quoted name of a cynefin diagram stays
+as written: leaving it out changes the drawing, and replacing it with a space
+changes the name of the text in the accessibility tree, in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Prettier removes/restores a leading BOM; original frontmatter status and byte
+identity are not guaranteed.
 
-[test: cynefin/line-terminators-and-unicode/eol-bare-cr]
+[test: cynefin/line-terminators-and-unicode/eol-bare-cr] [test: cynefin: a
+U+2028 inside a quoted name]
 
 [test: cynefin/line-terminators-and-unicode/eol-crlf-string]
 
