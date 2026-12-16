@@ -1257,10 +1257,18 @@ ID、形、:::、データの接触、プロパティのIdentifier、
 詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
-IDの分割、並べ替え、末尾コンマの補完はしません。
-スタイルの対象、classの接尾辞、2つ目のclassのID、
-コンマを含む頂点IDは1つのIdentifierで、
-コンマで分かれるのは文法上のIDリストだけです。
+スタイルの対象、classの接尾辞、`class` の文の2つ目のID、コンマを含む頂点IDは、
+それぞれ1つのIdentifierで、コンマで分かれるのは文法上のIDリストだけです。
+これらのコンマの後には空白を置きません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コンマの後に空白を1つ置く形を与えます（Prettier は `f(a,b)` を `f(a, b);`
+と印字します）。
+しかし、対象にする版のすべてが、頂点ID `A, B`、classの接尾辞 `A:::c, d`、
+`class A c, d` を拒否し、`style A, B fill: red` は、
+頂点 `A,B` ではなく頂点 `A,` として描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+リストの並べ替えと末尾コンマの補完はしません。
 `class A c` にコンマは足しません。
 `class A, c` は、2 つのノードのリストで class がないように見えるためです。
 mermaid.js は `class A, c` を `class A c` と同じに読み、
@@ -1273,6 +1281,10 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 [fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
+[fixture: vertices-and-lists/comma-vertex-id]
+[fixture: vertices-and-lists/comma-style-target]
+[fixture: vertices-and-lists/comma-class-suffix]
+[fixture: vertices-and-lists/comma-second-class-id]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA&B"`。
 
