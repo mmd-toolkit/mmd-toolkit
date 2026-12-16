@@ -11353,14 +11353,16 @@ packet/semicolons/title-ignored-semicolon-then-comment] [fixture:
 radar/semicolons/title-ignored-semicolon-then-comment] [fixture:
 treeview/semicolons/title-ignored-semicolon-then-comment] [fixture:
 treemap/semicolons/title-ignored-semicolon-then-comment] [fixture:
-gantt/titles-and-sections/title-ignored-semicolon-then-comment] [fixture:
-ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
+gantt/titles-and-sections/title-ignored-semicolon-then-comment-mark] [fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-comment-mark]
 [fixture:
-usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-comment]
-[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
-[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-comment]
+usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-comment-mark]
 [fixture:
-timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-comment]
+venn/line-rule-and-kept-lines/title-ignored-semicolon-then-comment-mark]
+[fixture:
+timeline/titles-and-sections/title-ignored-semicolon-then-comment-mark]
+[fixture:
+timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-comment-mark]
 [fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-directive]
 [fixture:
 pie/directives-and-semicolons/title-ignored-semicolon-then-directive-and-blanks]
@@ -11445,7 +11447,7 @@ venn/line-rule-and-kept-lines/title-blanks-before-ignored-semicolon-then-directi
 [fixture:
 pie/directives-and-semicolons/title-blanks-before-ignored-semicolon-then-comment]
 [fixture:
-timeline/titles-and-sections/title-blanks-before-ignored-semicolon-then-comment]
+timeline/titles-and-sections/title-blanks-before-ignored-semicolon-then-comment-mark]
 [fixture:
 pie/directives-and-semicolons/title-blanks-around-ignored-semicolon-then-directive-and-blanks]
 [fixture:
