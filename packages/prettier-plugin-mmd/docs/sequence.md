@@ -1284,13 +1284,18 @@ In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
 a character of the text, not a comment, and is kept with it: `A->>B: x %% c` is
-the message `x %% c`. Two kinds of `%%` are no characters of the text: a closed
-directive `%%{…}%%`, which mermaid.js removes before it reads the text
-(`A->>B: x%%{init: {}}%%y` is the message `xy`; see [Directives](#directives)),
-and a comment line that starts right after a U+2028 or U+2029, which mermaid.js
-removes, joining the text before it to the line after it (see
-[Line separators](#line-separators)). The whitespace between a character of the
-text and the `%%` is a run inside the text, printed as
+the message `x %% c`. A no-break space (U+00A0) before a comment, in the text of
+a message of a sequence diagram stays as written: leaving it out changes the
+drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Two kinds of `%%` are no characters of the text: a closed directive `%%{…}%%`,
+which mermaid.js removes before it reads the text (`A->>B: x%%{init: {}}%%y` is
+the message `xy`; see [Directives](#directives)), and a comment line that starts
+right after a U+2028 or U+2029, which mermaid.js removes, joining the text
+before it to the line after it (see [Line separators](#line-separators)). The
+whitespace between a character of the text and the `%%` is a run inside the
+text, printed as
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 gives: `A->>B: x   %% c` is printed `A ->> B: x %% c`, and the run in an
 `accTitle:` line stays. Where the text starts with `%%`, the whitespace before
@@ -1305,6 +1310,7 @@ printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 [fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
+[test: a no-break space before a comment after a message of a sequence diagram]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):
@@ -1756,7 +1762,12 @@ characters as escapes too (see
     the value.
   - A `title`, and a `box` that has a text: the text holds the character. The
     character at the end of a title stays as written; in the color text of a box
-    it stays as written because replacing it with a space changes the drawing.
+    it stays as written because replacing it with a space changes the drawing. A
+    U+2028 at the end of the `title` of a sequence diagram, before a `#`
+    comment, stays as written: replacing it with a space, or leaving it out,
+    changes the width of the text and its name in the accessibility tree in
+    every version that counts (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
@@ -1797,7 +1808,8 @@ characters as escapes too (see
   autonumber] [test: a `#` comment after U+2029 after a box without a text]
   [test: a `#` comment after U+2028 and U+2029 after a data block that is read
   as a name] [test: autonumber 5, U+2028, and a `#` comment] [test: autonumber
-  5, U+2029, and a `#` comment]
+  5, U+2029, and a `#` comment] [test: sequence: a U+2028 at the end of the
+  title before a # comment]
 
 - Right after a directive that is not closed. The free text of such a directive,
   as in `%%{init: {}`, stops before the character: with the character printed as

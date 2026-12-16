@@ -1150,9 +1150,14 @@ stays, since every version of mermaid.js that counts draws different
 accessibility text when the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
-into a description block. LS/PS inside line values remain content.
+into a description block. LS/PS inside line values remain content. A U+2028
+inside an `accDescr:` line of an eventmodeling diagram stays as written:
+replacing it with a space, or leaving it out, changes the accessible description
+of the figure in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
+[fixture: eventmodeling/accessibility-lines/accessibility-lines-exact] [test:
+eventmodeling: a U+2028 inside an accDescr line]
 
 [fixture: eventmodeling/accessibility-lines/acctitle-runs-kept] [test:
 eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
@@ -2000,11 +2005,16 @@ line breaks as it reads `\n`, so the Db does not change (see
 [Line endings](./compatibility.md#line-endings)). Normalize ordinary native
 Unicode gaps through their component rules. Preserve LS/PS in common values and
 line comments, and preserve their block-closing lookahead role; they are not
-interchangeable with consumed LF. Unicode value edges are not trimmed.
+interchangeable with consumed LF. Unicode value edges are not trimmed. A
+no-break space (U+00A0) at the end of the `accTitle:` line of an eventmodeling
+diagram stays as written: replacing it with a space, or leaving it out, changes
+the accessible name of the figure in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Prettier's leading-BOM handling keeps its existing limitation.
 
 [test:
 eventmodeling/line-terminators-and-unicode/cr-block-and-description-to-lf]
+[test: eventmodeling: a no-break space at the end of an accTitle line]
 
 [test: eventmodeling/line-terminators-and-unicode/crlf-block-and-common-to-lf]
 

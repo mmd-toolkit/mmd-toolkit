@@ -1370,9 +1370,17 @@ At the end of a title, U+2028 and U+2029 are characters of the text and no
 spaces or tabs: the spaces after one are left out with the other whitespace at
 the end of the title, and the spaces before it stay.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the separator at the end of the line.
+tabs after the separator at the end of the line. A U+2028 at the end of the
+`title` of a user journey, after a space, stays as written: replacing it with a
+space, or leaving it out, changes the width of the text and its name in the
+accessibility tree in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The space before it stays too: leaving it out changes the width of the text and
+its name in the accessibility tree in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[test: U+2028 and spaces at the end of a journey title]
+[test: U+2028 and spaces at the end of a journey title] [test: user journey: a
+U+2028 at the end of the title after a space]
 
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
@@ -1397,11 +1405,16 @@ text. Where the lexer reads one whitespace character, such as the separator
 after a keyword, a space stands for it; around the score and the people of a
 task they are dropped like spaces; and before the colon of a task, the
 description keeps them. U+00A0 before the first colon of a task stays because
-removing it changes the drawing; U+FEFF there also stays as written. The
-examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
+removing it changes the drawing; U+FEFF there also stays as written. A U+FEFF at
+the end of the name of a task of a user journey stays as written: replacing it
+with a space, or leaving it out, changes the name of the text in the
+accessibility tree in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
 U+FEFF.
 
-[corpus fixture: journey/lex-task-text-nbsp]
+[corpus fixture: journey/lex-task-text-nbsp] [test: user journey: a U+FEFF at
+the end of the name of a task]
 
 [test: U+00A0 after a title keyword] [test: U+00A0 around the score of a task]
 [test: U+00A0 around the people of a task] [test: U+00A0 before the second colon

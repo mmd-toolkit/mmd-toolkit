@@ -1476,10 +1476,27 @@ U+2029 は、どれも 1 文字で、
 またはラベルの Unicode の空白を ASCII の空白に変えると、図が変わります。
 データブロックの値は、書かれたまま残します。
 クラスのその空白を置き換えると、SVG が変わります。
+kanban のカードのデータブロックの値の中の NBSP（U+00A0）は、
+書かれたまま残します。
+NBSP（U+00A0）を空白に置き換えても、消しても、
+対象にするどの版でも描画が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+kanban のカードのデータブロックの、引用符で囲んだ値の中の U+2028 は、
+書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 値のテキストのタブは、書かれたまま残します。
 NBSP（U+00A0）を ASCII の空白に変えると、SVG が変わります。
 BOM（U+FEFF）、垂直タブ、改ページを置き換えると、図が変わります。
 値のテキストの U+2028 と U+2029 は、書かれたまま残します。
+kanban のカードのテキストの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 U+0085 は空白でなくテキストで、そのまま残ります。
 U+2028 と U+2029 は改行ではありません。
 `S[x\u2028y]` は 1 つのノードです。
@@ -1488,6 +1505,9 @@ Prettier がプラグインより前に扱うからです。
 
 [corpus fixture: kanban/db-grid-ideographic-item-icon]
 [corpus fixture: kanban/lex-nbsp-bare-value]
+[test: kanban: a no-break space inside the value of a data block]
+[test: kanban: a U+2028 inside the quoted value of a data block]
+[test: kanban: a U+2028 inside the text of a card]
 
 [test: kanban: whitespace-values] [test: kanban: nel-is-text]
 [test: kanban: ls-is-value] [test: kanban: ps-is-value]

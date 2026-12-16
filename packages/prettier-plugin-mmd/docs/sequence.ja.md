@@ -1358,6 +1358,12 @@ ID と `accTitle` の値に属する空白は書かれたまま残します。
 `option`、`break`）、`box` のテキスト、`as` の後の説明の中の `%%` は、
 コメントではなくテキストの文字で、テキストと一緒に残します。
 `A->>B: x %% c` は、メッセージ `x %% c` です。
+sequence 図のメッセージのテキストの、コメントの前の NBSP（U+00A0）は、
+書かれたまま残します。
+対象にするどの版でも、NBSP（U+00A0）を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 テキストの文字ではない `%%` は 2 種類あります。
 閉じたディレクティブ `%%{…}%%` は、mermaid.js がテキストを読む前に取り除きます。
 `A->>B: x%%{init: {}}%%y` は、
@@ -1383,6 +1389,7 @@ U+2028 または U+2029 の直後に始まるコメント行は、mermaid.js が
 [test: a `%%` comment line after U+2028, which joins the next line]
 [fixture: colons/whitespace-only-text]
 [fixture: comments/percent-at-text-start-spaced]
+[test: a no-break space before a comment after a message of a sequence diagram]
 
 入力
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):
@@ -1784,6 +1791,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
     タイトルの末尾のこの文字は、書かれたまま残します。
     box の色のテキスト内では、空白に置き換えると、描画が変わるため、
     書かれたまま残します。
+    sequence 図の `title` の末尾の、`#` のコメントの前の U+2028 は、
+    書かれたまま残します。
+    U+2028 を空白に置き換えても、消しても、対象にするどの版でも、
+    テキストの幅と、
+    アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
 
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
@@ -1833,6 +1847,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a `#` comment after U+2028 and U+2029 after a data block
   that is read as a name] [test: autonumber 5, U+2028, and a `#` comment]
   [test: autonumber 5, U+2029, and a `#` comment]
+  [test: sequence: a U+2028 at the end of the title before a # comment]
 
 - 閉じていないディレクティブの直後。
   `%%{init: {}` のようなディレクティブの自由なテキストは、

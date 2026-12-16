@@ -1352,15 +1352,30 @@ and a class they are characters of the text and stay
 (`A\u00a0B[x\ufeff\t\u3000y]`). Replacing Unicode whitespace with ASCII spaces
 in a bare node's id or label, or in a label, changes the drawing; a data block's
 value stays as written; replacing that whitespace in a class changes the SVG. A
-tab in value text stays as written; replacing NBSP (U+00A0) with an ASCII space
-changes the SVG, and replacing BOM (U+FEFF), a vertical tab or a form feed
-changes the drawing; U+2028 and U+2029 in value text stay as written. A U+0085
-is text, not whitespace, and stays. A U+2028 and a U+2029 are not line breaks:
-`S[x\u2028y]` is one node. A file that starts with a U+FEFF keeps it, as
+no-break space (U+00A0) inside the value of a data block of a kanban card stays
+as written: replacing it with a space, or leaving it out, changes the drawing in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 inside the quoted value of a data block of a kanban card stays as
+written: leaving it out changes the drawing, and replacing it with a space
+changes the name of the text in the accessibility tree, in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A tab in value text stays as written; replacing NBSP (U+00A0) with an ASCII
+space changes the SVG, and replacing BOM (U+FEFF), a vertical tab or a form feed
+changes the drawing; U+2028 and U+2029 in value text stay as written. A U+2028
+inside the text of a kanban card stays as written: leaving it out changes the
+drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+0085 is text, not whitespace, and stays. A U+2028 and a U+2029 are not line
+breaks: `S[x\u2028y]` is one node. A file that starts with a U+FEFF keeps it, as
 Prettier handles it before the plugin.
 
 [corpus fixture: kanban/db-grid-ideographic-item-icon] [corpus fixture:
-kanban/lex-nbsp-bare-value]
+kanban/lex-nbsp-bare-value] [test: kanban: a no-break space inside the value of
+a data block] [test: kanban: a U+2028 inside the quoted value of a data block]
+[test: kanban: a U+2028 inside the text of a card]
 
 [test: kanban: whitespace-values] [test: kanban: nel-is-text] [test: kanban:
 ls-is-value] [test: kanban: ps-is-value] [test: kanban: ls-bare-value] [test:

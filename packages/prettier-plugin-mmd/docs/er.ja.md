@@ -3763,6 +3763,15 @@ erDiagram
 U+2028 や U+2029 を含む空白は、トークンの間で書かれたまま残し、
 それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
+ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
+U+2028 を消すと、
+対象にするどの版でも描画が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+U+2028 を空白に置き換えると、
+対象にする版の一部で描画が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 文字が見えないので、例は文字列で書き、`\u2028` を U+2028、`\n` を改行とします。
 
 [test: U+2028 inside an entity name] [test: U+2029 inside a role name]
@@ -3770,6 +3779,7 @@ ER 図では、空白そのものを読む規則を除き、これらは名前�
 [test: U+2028 between direction and its value]
 [test: U+2028 in the text after a direction]
 [test: U+2028 inside an attribute name]
+[test: ER: a U+2028 inside the name of an entity]
 
 実体のヘッダー、subgraph のヘッダー、クラス定義で、
 U+2028 や U+2029 の後にコメント行がある範囲は、

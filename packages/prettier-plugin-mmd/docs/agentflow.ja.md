@@ -2383,9 +2383,15 @@ mermaid.js は、その後の空行と、その次の行の先頭の空白を、
 その後の行頭の空白は、書かれたまま残します。
 引用符付きのラベル内の U+2028 は、書かれたままにします。
 改行に置き換えると、、どちらの配置でも図が変わるためです。
+agentflow のノードの引用符で囲んだラベルの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 [corpus fixture: agentflow/lex-quoted-u2028]
+[test: agentflow: a U+2028 inside a quoted label of a node]
 
 [fixture: multiline-statements-and-values/brace-blank-kept]
 [fixture: multiline-statements-and-values/multiline-chain]

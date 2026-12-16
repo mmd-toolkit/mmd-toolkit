@@ -3323,10 +3323,16 @@ radar-beta
 ラベル、共通値、隠れた形、フロントマターの内側も同じです。
 LS・PS・NBSP・BOM は字句上の役割を保ち、一般的な間隙にはしません。
 共通値の外端の空白と、説明の開始記号前の普通の空白だけが正規化対象です。
+radar 図の軸の、引用符で囲んだラベルの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 埋め込み先は先頭 BOM を除去・復元します。
 元のバイトやフロントマターの状態は保証しません。
 
 [corpus fixture: radar/line-ls-between]
+[test: radar: a U+2028 inside a quoted label of an axis]
 
 [corpus fixture: radar/line-ps-between]
 
