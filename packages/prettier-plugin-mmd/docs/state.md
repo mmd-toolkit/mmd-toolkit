@@ -1731,13 +1731,7 @@ A hexadecimal color immediately followed by a `;` that the line rule does not
 ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
 keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
 rule ignores, whether nothing, a space, or a form feed follows that later `;`:
-`classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`. The `;` makes the color the
-placeholder of an entity (see
-[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
-and some of the versions that count draw `classDef k fill: #F9F;` and
-`classDef k fill: #f9f;` differently, and `classDef k fill:#F9F;%%{init: {}}%%;`
-and `classDef k fill:#f9f;%%{init: {}}%%;` too (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+`classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
 colors/kept-entity-classdef-multiple] [fixture: colors/kept-entity-style]

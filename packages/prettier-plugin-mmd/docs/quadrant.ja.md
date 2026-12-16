@@ -542,11 +542,6 @@ Db を変えず、点とクラスのスタイルを、
 Prettier がキーに続くコロンに印字する形にそろえます。
 整数部の先頭にゼロがある数（`radius :  0010`）は、書かれたまま印字します。
 単純な数でない値（`stroke-width:002px` の `002px`）は、書かれたまま残します。
-SVG にそのテキストが入り、`stroke-width: 002px` と `stroke-width: 2px` は、
-両方を受け入れる版のすべてが違って描くからです。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 

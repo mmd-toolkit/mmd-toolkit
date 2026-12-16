@@ -562,12 +562,7 @@ comma starts the line after the comment line and where the text ends after it.
 Where more text of the style follows the color, the U+2028 or U+2029 that the
 text of the style keeps after the color makes it a word that the character
 touches (see
-[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
-`classDef c fill:#ABC;`, a U+2028, `%% c`, a line break, and `stroke:#DEF` is
-drawn differently from the same text with `#abc`, and so is the text with a
-no-break space before the `;`, by each version that counts that accepts both
-(see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 Where the text of the style ends after the color (a U+2028 or a U+2029, `%% c`,
 a line break, and a `;`), the formatter keeps that color as written. A color
 that a `;` that the line rule ignores touches, or that a wide space other than
@@ -2937,12 +2932,7 @@ colors/words-that-are-not-colors-as-written]
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
-that the line rule ignores) stays as written. An ER diagram reads the text of a
-style without its spaces, tabs, and line feeds, so the text is `fill:#F9Fab`,
-whose `#F9Fab` is no color, and `style A fill:#F9F ab` and
-`style A fill:#f9f ab` are drawn differently by each version that counts that
-accepts both (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+that the line rule ignores) stays as written.
 
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]

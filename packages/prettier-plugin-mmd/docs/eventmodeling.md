@@ -493,10 +493,11 @@ zero before the digit (`tf 1`) is printed as written. A frame number stays as
 written also where another frame number or a source (`->> 02`) of the text
 writes the same number with another number of zeros, since mermaid.js reads two
 spellings as two names: `tf 01` and `tf 1` would become two frames of one name,
-which 12.3.0 rejects and the other versions that count draw differently, and
-`tf 2` with `->> 02`, or `tf 02` with `->> 2`, would become a source that finds
-its frame, which every version that counts draws differently where a time frame
-holds the source and 12.3.0 draws differently where a reset frame holds it (see
+which every version that counts rejects or draws differently, and `tf 2` with
+`->> 02`, or `tf 02` with `->> 2`, would become a source that finds its frame,
+which every version that counts draws differently where a time frame holds the
+source and the pinned mermaid.js draws differently where a reset frame holds it
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/authored-spellings/alias-retained]

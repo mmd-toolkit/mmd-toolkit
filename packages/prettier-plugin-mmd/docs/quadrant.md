@@ -512,10 +512,7 @@ and print a color as under [Colors](#colors). This gives point and class styles
 the form that Prettier prints after a key, without changing their Db. A number
 with a zero at the start of its integer part (`radius :  0010`) is printed as
 written. A value that is no plain number (`002px` in `stroke-width:002px`) stays
-as written, since the SVG holds its text and `stroke-width: 002px` and
-`stroke-width: 2px` are drawn differently by each version that counts that
-accepts both (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+as written.
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 

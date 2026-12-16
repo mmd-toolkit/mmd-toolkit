@@ -2043,21 +2043,13 @@ and `classDef` statements of a requirement diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A word such as `#ABCDE`, which is no color, keeps its case:
-`style r fill:#ABCDE,stroke:#ABCDEF1` and the same text in lower case are drawn
-differently by each version that counts that accepts both (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A word such as `#ABCDE`, which is no color, keeps its case.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
 A color that characters follow after a space stays as written:
-`style r fill:#F9F ab` is printed `style r fill: #F9F ab`. A requirement diagram
-reads the text of a style without its spaces, so the text is `fill:#F9Fab`,
-whose `#F9Fab` is no color, and `style r fill:#F9F ab` and
-`style r fill:#f9f ab` are drawn differently by each version that counts that
-accepts both (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+`style r fill:#F9F ab` is printed `style r fill: #F9F ab`.
 
 [fixture: colors/color-words-as-read]
 

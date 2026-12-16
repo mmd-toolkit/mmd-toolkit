@@ -490,10 +490,9 @@ numeric spellings, comma groups and every repeated assignment in source order:
 the numbers are under [Numbers](#numbers), the commas under
 [Groups and commas](#groups-and-commas), and the order and the repeated
 assignments under [Source order](#source-order). Do not substitute effective
-defaults. A `ticks` above 32 stays as written: 11.7.0 draws `ticks 40` with 40
-rings and `ticks 32` with 32, and the other versions that count draw them the
-same. A `min` above the `max` stays as written too: exchanging the two draws the
-curve at other places in every version that counts (see
+defaults. A `ticks` above 32 stays as written. A `min` above the `max` stays as
+written too: exchanging the two draws the curve at other places in every version
+that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Radar drawing configuration does not supply these statement values.
 

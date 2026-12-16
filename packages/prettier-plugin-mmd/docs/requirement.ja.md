@@ -2091,24 +2091,12 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
-`style r fill:#ABCDE,stroke:#ABCDEF1` と、小文字にした同じテキストは、
-両方を受け入れる版のすべてが違って描きます。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
-requirement 図は、スタイルのテキストを空白なしで読みます。
-そのため、テキストは `fill:#F9Fab` で、その `#F9Fab` は色ではありません。
-`style r fill:#F9F ab` と `style r fill:#f9f ab` は、
-両方を受け入れる版のすべてが違って描きます。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
 
 [fixture: colors/color-words-as-read]
 
