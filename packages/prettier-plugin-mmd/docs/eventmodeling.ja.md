@@ -87,11 +87,13 @@ eventmodeling tf 01 evt A %%{{x}}%%
 mermaid.js はブロックを閉じる行を第 1 列に要するため、そのブロックを開く行と、
 その行と同じ階層の文も第 1 列に置きます。
 Prettier が `if (a) {\n  f();\n}` の `}` を `if` にそろえるのと同じです。
-改行の後の `title` とブロックの `}` も、第 1 列に置きます。
+改行の後の `title` も、第 1 列に置きます。
 対象にする版の mermaid.js のすべてが、字下げした形を拒否するからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ブロックの `}` も第 1 列に置きます（詳しくは [Data blocks](#data-blocks)
+を参照）。
 
 mermaid.js は、`data` と `note` の閉じ波括弧の前の空白を受理しないため、
 見出しを閉じ波括弧にそろえ、同じ階層の文も字下げせず、
@@ -483,10 +485,8 @@ JavaScript のメンバーアクセスを `a.b` と印字します。
 そこにある空白とタブの連なりは空白 1 つに印字し、
 隠れた形の後ろの空白は書かれたままです。
 隠れた形が消費する LF の後の `title` 区間に空白を足しません。
-空白を足した形を、対象にするどの版も拒否するからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+空白を足した形は拒否されるからです。
+詳しくは [Indentation](./eventmodeling.ja.md#indentation) を参照してください。
 
 [test: eventmodeling/qualified-names/qualified-padded]
 [test: eventmodeling/qualified-names/qualified-form-feed]
@@ -927,7 +927,7 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 そのため、2 行目以降の行頭の連続する半角空白は、
 長さによらず空白 1 つとして描かれ、空白がなければ何も描かれません。
 最初の行の先頭の半角空白は、何も描かれません。
-各場合の両方のテキストを mermaid.js 12.3.0 で Chromium に描きました。
+各場合の両方のテキストを固定した mermaid.js で Chromium に描きました。
 各行の余白を別の長さにした場合と、最初の行に余白を足した場合は、
 生成された id を除いた SVG と画素が同じでした。
 余白がなかった後続行に余白を足すと図が変わったので、
@@ -1581,15 +1581,15 @@ note 内の列は書かれたまま残します。
 
 [test: eventmodeling/comments/comment-after-ls-gap-ends-at-lf]
 
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-accdescr-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
 [fixture: eventmodeling/comments/comment-line-inside-slash-block-comment-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-hidden-yaml-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-hidden-yaml-kept]
 
 [corpus fixture: eventmodeling/comment-line-directive-in-data]
 
@@ -1641,14 +1641,14 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 50000 以上のときは、図のテキスト全体とその終わりを保ちます。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
-[fixture: default-size-branches/size-at-limit-indented-comment]
+[fixture: default-size-branches/size-at-limit-indented-comment-looking-line]
 
 それ未満のときは、印字する計画の長さも 50000 未満に収まる場合だけ、
 通常の整形を行い、そうでなければ図のテキスト全体とその終わりを保ちます。
 
 [fixture: default-size-branches/size-below-planned-crossing]
-[fixture: default-size-branches/size-below-planned-crossing-indented-comment]
-[fixture: default-size-branches/size-below-planned-fits-indented-comment]
+[fixture: default-size-branches/size-below-planned-crossing-indented-comment-looking-line]
+[fixture: default-size-branches/size-below-planned-fits-indented-comment-looking-line]
 
 字下げや末尾の改行で上限を越えることを防ぎます。
 フレームが読む data の本文にコメント行があるときは、
@@ -1906,13 +1906,10 @@ entity Shop.Buy
 文の後続の行と、その間のコメントやディレクティブの行は、
 文より 1 段深く置きます。
 `{` が後の行にあるブロックを閉じる `}` は、文の段に置きます。
-対象にする版の mermaid.js はどれも、
-字下げした `data` と `note` の閉じ波括弧を拒否するため、
+字下げした `data` と `note` の閉じ波括弧は拒否されるため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の eventmodeling の形では、
-この `}` を文と同じ第 1 列に置きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+この `}` を文と同じ第 1
+列に置きます（[Data blocks](./eventmodeling.ja.md#data-blocks)を参照）。
 ほかの規則が書かれたまま残す後続の行は、動かしません。
 次の行がそれです。
 
@@ -2039,12 +2036,7 @@ data D {
 壊れた YAML、字下げ・空白付き囲み、HTML 引用符の危険、
 囲みを作る本文は既存保護条件により原文を保ちます。
 YAML の入れ子は幅 0 でも正の最小字下げを使います。
-`tabWidth` が 0 のとき、対象にする版の mermaid.js のすべてが、
-字下げのないブロックスカラーを拒否し、
-入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター) と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+理由は[フロントマター](./compatibility.ja.md#フロントマター)にあります。
 `textBeforeHeader` があれば見出しまでの前置部分全体を保ちます。
 図固有の YAML や `DIRECTIVE` を本物のフロントマター・設定へ昇格させると、
 受理が変わる場合があるためです。

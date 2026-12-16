@@ -16,9 +16,8 @@
 見出しを第 1 列に置き、普通の最初の文を次行に移します。
 見出しを見つけやすくするためです。
 キーワードは `treemap-beta` と書かれていても `treemap` と印字します。
-この図を持つ対象の版は、どれも両方の名前を読み、同じに描くからです。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前) と
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+mermaid.js は両方の名前を読み、同じに描くからです。
+詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
 を参照してください。
 コロンは足しません。
 [規則 3](./printed-form.ja.md#3-綴り)が、コロンのない見出しを与えます。
@@ -585,9 +584,9 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode fil\6c   :red` は、
 `classDef treemapNode fil\6c : red` と印字します。
 CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
-それは `:` の前の隙間ではなく、これを除いた `classDef` は、
-対象にする版の一部が違って描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+それは `:` の前の隙間ではなく、
+これを除いた `classDef` は違って描かれることがあります（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照）。
 
 [fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
@@ -636,7 +635,7 @@ CSS が空白として読まない文字があるときは別です。
 スタイルとクラス名を隔てる空白は、
 スタイルの一部ではありません（[スタイルの隙間](#style-gaps)を参照）。
 
-[fixture: treemap/styles/class-def-comment-after-last-style-formatted]
+[fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
 [fixture: treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace]
@@ -1192,16 +1191,16 @@ Prettier はコメント行を周りの文と同じ段に印字し、
 [ER 図](./er.ja.md#1-行に-1-文)と
 [Gantt チャート](./gantt.ja.md#1-行に-1-文)も、
 ヘッダーと同じ行に書かれた文を自分の行に印字します。
-treemap を持つ最初の版は、字下げされた title、`accTitle`、
+treemap で対象にする最も古い版は、字下げされた title、`accTitle`、
 `accDescr` を拒否します。
-それ以降の版は、行頭の同じ文も 1 段深い同じ文も受け付け、同じに描きます。
-そのため、1 段深く印字すると最初の版が拒否するテキストになります。
+対象にするほかの版は、行頭の同じ文も 1 段深い同じ文も受け付け、同じに描きます。
+そのため、1 段深く印字すると最も古い版が拒否するテキストになります。
 詳しくは
 [treemap の親子と作者の値](./compatibility.ja.md#treemap-の親子と作者の値) と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 その title の前のコメント行は title にそろえます。
-書かれた時点で字下げされた title は、最初の版が書かれたままでも拒否するので、
+書かれた時点で字下げされた title は、最も古い版が書かれたままでも拒否するので、
 ほかの文と同じく 1 段深く印字します。
 
 [fixture: treemap/header/common]
@@ -1854,10 +1853,9 @@ Prettier の YAML 整形を使います。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 YAML の入れ子と複数行のスカラー値は、`tabWidth` 0 でも空白 1 つ以上にします。
-字下げが 0 だと、対象にする版の mermaid.js はどれも複数行のスカラー値を拒否し、
+字下げが 0 だと、mermaid.js は複数行のスカラー値を拒否し、
 入れ子の `config` の値が入れ子でなくなると別の図を描きます。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター) と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
 を参照してください。
 前処理と値を守りながら、安全な YAML の空白をそろえるためです。
 

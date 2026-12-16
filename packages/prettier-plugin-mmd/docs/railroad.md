@@ -2067,7 +2067,10 @@ railroad-peg-beta
 When textBeforeHeader is present, retain the complete prefix through the header
 keyword: leading LF, passed bare trivia, retained YAML, second-scan forms and
 real/hidden ordering. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing embedded title/configuration.
+becoming effective frontmatter and changing the embedded configuration, since
+every version that counts draws the text differently without the leading LF
+before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting.
 
 [fixture: railroad/retained-prefix/abnf-leading]

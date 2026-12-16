@@ -10,13 +10,6 @@ tree supplies the forest column plan, and the source supplies the mode. Inputs
 the parser rejects are reported as syntax errors in standalone files and left to
 the Markdown host in fences. See [compatibility](./compatibility.md).
 
-11.14.0, the first version with the treeView diagram, reads a name in quotes
-only. It rejects both forms of a text with a bare name, so it shows no
-difference for such a text: a sentence that keeps a form of a bare name says in
-its own words that only some of the versions that count need it, and its row of
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
-names the versions that need the form.
-
 ## Rules
 
 ### Header
@@ -59,8 +52,8 @@ treeView-beta
 ### Keyword case
 
 The annotation `icon(` is read in lower case only: `ICON(logos:react)` stays as
-written, since some of the versions that count reject the form with `icon` (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+written, since the form with `icon` is rejected (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
 [fixture: keyword-case/icon-kept]
 
@@ -674,10 +667,14 @@ branch would show a child that the tree does not have. This replaces stale
 verticals, heavy lines and dash-only shapes with the tree's continuation. Keep a
 decoration needed to select box mode, including its complete gap before an
 `accDescr` opener when it is the only selector there; format the rest of the
-block and body normally. Keeping that gap preserves mode without freezing
-unrelated title spacing or blank lines. Keep value-owned decoration spans
-unchanged. Shared trivia on a decoration line invokes body retention rather than
-deletion.
+block and body normally, so that only that gap stays as written. mermaid.js
+draws a line of nothing but `│` and whitespace in a quoted name or in the block
+of an `accDescr` in indentation mode and leaves it out in box mode, so that some
+of the versions that count draw another name or description where the only
+selector of a text that holds such a line is deleted (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep value-owned decoration spans unchanged. Shared trivia on a decoration line
+invokes body retention rather than deletion.
 
 [fixture: treeview/decorations/explicit-empty-description-trivia] [fixture:
 treeview/decorations/pending-name-before-first-root] [fixture:
@@ -700,6 +697,17 @@ treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
 [test: treeview/decorations/review159-sole-opener-selector-ps]
 
 [fixture: treeview/decorations/review159-sole-opener-selector-value-prefix]
+
+[fixture: treeview/decorations/value-owner]
+
+[fixture: treeview/decorations/value-owner-bar-whitespace]
+
+[fixture: treeview/decorations/box-redraw-sole-selector-after-empty-block]
+
+[fixture: treeview/decorations/acc-descr-bar-line-sole-selector-opener-gap]
+
+[fixture:
+treeview/decorations/acc-descr-bar-whitespace-sole-selector-after-block]
 
 [test: treeview/decorations/box-redraw-decoration-comment-region-ps]
 
@@ -1110,7 +1118,7 @@ treeview/carried-indentation/box-redraw-run-before-directive-on-branch-line-kept
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-indented-comment-line]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-comment-decoration-comment-line]
+treeview/carried-indentation/box-redraw-run-before-comment-decoration-node-named-comment-mark]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-directive-comment-comment-line]
 [fixture:
@@ -1124,9 +1132,9 @@ treeview/carried-indentation/box-redraw-run-before-comment-node-named-end]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-node-named-brace]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-kept]
+treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-mark-kept]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-kept]
+treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-mark-kept]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-directive-comment-line-at-end-kept]
 [test: treeview: a quote in box mode, U+2028, and a comment before the next line
@@ -3320,10 +3328,10 @@ whole, and the line is printed as with an ordinary directive (see
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
-trailing-whitespace/directive-lines-end-comment-at-end-of-text-kept] [fixture:
-trailing-whitespace/directive-lines-end-comment-line-at-end-of-text] [fixture:
-trailing-whitespace/node-named-end-directive-lines-end-blanks-dropped] [fixture:
-trailing-whitespace/directive-lines-end-blanks-dropped] [fixture:
+trailing-whitespace/directive-lines-end-comment-mark-at-end-of-text-kept]
+[fixture: trailing-whitespace/directive-lines-end-comment-line-at-end-of-text]
+[fixture: trailing-whitespace/node-named-end-directive-lines-end-blanks-dropped]
+[fixture: trailing-whitespace/directive-lines-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-lines-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-lines-nested-end-blanks-dropped] [fixture:
 trailing-whitespace/description-directive-semicolon-end-blanks-dropped]
@@ -3474,13 +3482,11 @@ anywhere, with `key: value` for the colon of a key
 [flowchart](./flowchart.md#frontmatter-yaml). Retain indented fences, closer
 padding, malformed YAML, HTML quote hazards and fence-producing bodies. Nested
 values and scalars use at least one space at tabWidth zero. The reason is the
-one of [Frontmatter](./compatibility.md#frontmatter): every version that counts
-rejects a block scalar whose text line is not indented (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-as in `---`, `title: |`, `First`, `Second`, `---`, and `treeView-beta`. Ordinary
-pre-header trivia uses root placement; a second-scan Comment and its inner Root
-directive print once. Body `---` stays a name, and rejected retained YAML is
-never promoted or repaired.
+one of [Frontmatter](./compatibility.md#frontmatter): a block scalar whose text
+line is not indented is rejected, as in `---`, `title: |`, `First`, `Second`,
+`---`, and `treeView-beta`. Ordinary pre-header trivia uses root placement; a
+second-scan Comment and its inner Root directive print once. Body `---` stays a
+name, and rejected retained YAML is never promoted or repaired.
 
 [fixture: treeview/frontmatter-yaml/frontmatter-safe] [fixture:
 treeview/frontmatter-yaml/frontmatter-colon-spacing]

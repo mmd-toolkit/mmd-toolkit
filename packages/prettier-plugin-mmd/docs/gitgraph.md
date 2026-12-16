@@ -635,7 +635,9 @@ interleaved assignment, including frontmatter fallback. The pinned grammar reads
 no line form on the next physical line, even across blanks/comments/directives,
 and the oldest version that counts reads the statement after an empty
 `accTitle:` or `accDescr:` as its value, so that statement and the whitespace
-before a `%%` or a `%%{}%%` after an `accTitle` value stay as written (see
+before a `%%` or a `%%{}%%` after an `accTitle` value, and on both sides of a
+`;` that the line rule ignores at its end where such a `%%` follows, stay as
+written (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
@@ -659,7 +661,40 @@ gitgraph/lex-description-block-only-directive] [fixture:
 gitgraph/title-and-common-values/title-next-trivia] [fixture:
 gitgraph/title-and-common-values/block-opener-trivia] [corpus fixture:
 gitgraph/common-title-only-whitespace] [test:
-gitgraph/title-and-common-values/block-opener-join-fixed]
+gitgraph/title-and-common-values/block-opener-join-fixed] [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the

@@ -226,10 +226,10 @@ stands after something on its line from
 changed, `title T`, two spaces, and `%% c` print `title T %% c`, and a directive
 that touches the comment does not change that (`title T`, a no-break space,
 `%%{x}%%`, and `%% c` is not changed). A `%%{` that no word character follows
-after its whitespace, such as `%%{}%%`, is read as text by that version, as a
-`%%` is, so the same holds before it: `title T`, a no-break space, and `%%{}%%`
-is not changed, and `title T`, two spaces, and `%%{}%%` print `title T %%{}%%`
-(see
+after its whitespace, such as `%%{}%%`, is read as text by the oldest version
+that counts, as a `%%` is, so the same holds before it: `title T`, a no-break
+space, and `%%{}%%` is not changed, and `title T`, two spaces, and `%%{}%%`
+print `title T %%{}%%` (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where whitespace follows a directive that follows the text, one space stands
 before the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -341,12 +341,16 @@ printed `"A": 1`), as does the whitespace before a `%%` that follows an
 `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
-(`accTitle: Value   %%{}%%`), and so does a whitespace character that is no
-space or tab, one of those named in [Title](#title), before a `%%` or such a
-`%%{` that follows an `accDescr` value, which that version draws as a part of
-the description (`accDescr: Value`, a no-break space, and `%% note`), while the
-spaces and tabs beside it are printed as one space each, and a value with a
-directive in it is printed as
+(`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
+line rule ignores at the end of the value where such a `%%` follows, which that
+version reads as one run of the title once mermaid.js removes the `;`
+(`accTitle: a style:#x  ;  %% note`; see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and so does a
+whitespace character that is no space or tab, one of those named in
+[Title](#title), before a `%%` or such a `%%{` that follows an `accDescr` value,
+which that version draws as a part of the description (`accDescr: Value`, a
+no-break space, and `%% note`), while the spaces and tabs beside it are printed
+as one space each, and a value with a directive in it is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives; a comment after the `}` of a description block keeps the block, since the
 text of the form with the colon would take the comment (see
@@ -389,13 +393,47 @@ pie/accessibility-lines/acc-title-directive-then-empty-directive-gap-kept]
 [fixture:
 pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept]
 [fixture: pie/accessibility-lines/acc-title-spaced-word-directive-gap-printed]
-[fixture: pie/accessibility-lines/acc-descr-empty-directive-gap-printed] [test:
-a whitespace character that is no space or tab before an empty directive after
-the accTitle line of a pie chart] [test: a whitespace character that is no space
-or tab before an empty directive after the accDescr line of a pie chart] [test:
-a no-break space before a comment after the accDescr line of a pie chart] [test:
-U+3000 before a comment after the accDescr line of a pie chart] [test: two
-spaces before a comment after the accDescr line of a pie chart] [test: a
+[fixture: pie/accessibility-lines/acc-descr-empty-directive-gap-printed]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+[test: a whitespace character that is no space or tab before an empty directive
+after the accTitle line of a pie chart] [test: a whitespace character that is no
+space or tab before an empty directive after the accDescr line of a pie chart]
+[test: a no-break space before a comment after the accDescr line of a pie chart]
+[test: U+3000 before a comment after the accDescr line of a pie chart] [test:
+two spaces before a comment after the accDescr line of a pie chart] [test: a
 no-break space before a comment after the accDescr line of a gitGraph] [test:
 U+3000 before a comment after the accDescr line of a gitGraph] [test: U+2003
 before a comment after the accDescr line of a pie chart] [test: a whitespace
@@ -537,8 +575,8 @@ pie/description-blocks/block-mixed-trivia] [fixture:
 pie/description-blocks/block-trailing-comment] [fixture:
 pie/description-blocks/block-opener-directive] [fixture:
 pie/description-blocks/block-quotes-backslashes] [fixture:
-pie/description-blocks/opener-comment-only-kept] [fixture:
-pie/description-blocks/opener-comment-with-text-kept] [fixture:
+pie/description-blocks/opener-comment-mark-only-kept] [fixture:
+pie/description-blocks/opener-comment-mark-with-text-kept] [fixture:
 pie/description-blocks/opener-comment-break-kept] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
@@ -728,19 +766,16 @@ Prettier prints the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
-or a `%%{}%%` that follows an `accTitle` value is the exception: the oldest
-version that counts reads it as part of the title (see
-[Accessibility lines](#accessibility-lines) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep bare/triple-percent marks and trailing comment spaces. The whitespace at
-the end of the line of a comment stays too. Pie native comments end at LF,
-retaining LS/PS inside them, because ending a comment at U+2028 or U+2029 would
-expose the rest of the line as a statement and change the drawing; strings and
-block interiors keep percent content, while line common values stop at it.
-Common removed regions keep their complete swallowed source and joined
-continuation columns, because re-indenting a continuation adds spaces to the
-joined label. The whitespace at the start of the text of a comment and the runs
-of whitespace inside it stay as written:
+or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
+that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
+marks and trailing comment spaces. The whitespace at the end of the line of a
+comment stays too. Pie native comments end at LF, retaining LS/PS inside them,
+because ending a comment at U+2028 or U+2029 would expose the rest of the line
+as a statement and change the drawing; strings and block interiors keep percent
+content, while line common values stop at it. Common removed regions keep their
+complete swallowed source and joined continuation columns, because re-indenting
+a continuation adds spaces to the joined label. The whitespace at the start of
+the text of a comment and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. A protected
 preheader prefix overrides ordinary alignment. The first column reads better

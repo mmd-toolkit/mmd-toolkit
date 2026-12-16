@@ -52,9 +52,8 @@ spaces; `useTabs` gives one tab even at width zero, because info columns have no
 grammatical meaning. Value continuation columns, hidden interiors/closers and
 retained prefixes follow their preservation rules. YAML uses the shared positive
 minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
-every version that counts rejects a block scalar whose text line is not
-indented, as in `---`, `title: |`, `T`, `---`, and `info` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+a block scalar whose text line is not indented is rejected, as in `---`,
+`title: |`, `T`, `---`, and `info`.
 
 [fixture: info/indentation/indent-default]
 

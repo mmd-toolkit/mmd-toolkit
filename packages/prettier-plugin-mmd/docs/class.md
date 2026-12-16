@@ -567,7 +567,7 @@ A line that holds a kept `;` stays as written, since
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
 [fixture:
-whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
@@ -1460,8 +1460,8 @@ the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
 keeps its backquotes on a line with a comment.
 
-[fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-as-written]
+[fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
+quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
@@ -1945,7 +1945,7 @@ direction-lines/text-before-touching-kept] [fixture:
 direction-lines/text-before-collapsed] [fixture: direction-lines/in-namespace]
 [fixture: direction-lines/values-and-tabs] [fixture:
 direction-lines/directive-around-value] [fixture:
-direction-lines/comment-after-value-kept] [corpus fixture:
+direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 

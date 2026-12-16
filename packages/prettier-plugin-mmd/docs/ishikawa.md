@@ -105,9 +105,9 @@ Where it does not, the nodes keep the whitespace written before them, and a root
 on the line of the header stays there: a cause that is clamped to the root, a
 cause at the column of the root, or of the whitespace after the header, a cause
 not deeper than the nearest node before it that it follows, and a root deeper
-than its causes. The specification reads them as children of the root, while the
-first version that has the diagram draws the text printed by depth differently
-from the written text, and the later ones draw both the same (see
+than its causes. The specification reads them as children of the root, while
+some of the versions that count draw the text printed by depth differently from
+the written text, and the others draw both the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every
@@ -368,7 +368,7 @@ ishikawa/comments/kept-comment-spaces]
 After node text begins, `%%` is literal text, including inside apparent quotes;
 `#` and a single `%` are also ordinary node text.
 
-[fixture: ishikawa/comments/comment-detach-unsafe] [fixture:
+[fixture: ishikawa/comments/comment-mark-detach-unsafe] [fixture:
 ishikawa/comments/comment-inline-value] [corpus fixture:
 ishikawa/div-c4-inline-percent-eof] [corpus fixture:
 ishikawa/div-c4-inline-percent-ls-eof] [corpus fixture:
@@ -384,7 +384,7 @@ Input (escaped):
 ```
 
 Output
-([comments/comment-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-detach-unsafe-output.mmd)):
+([comments/comment-mark-detach-unsafe-output.mmd](../tests/fixtures/ishikawa/comments/comment-mark-detach-unsafe-output.mmd)):
 
 ```mmd
 ishikawa
@@ -591,20 +591,21 @@ ishikawa/inline-directives/directive-in-value] [fixture:
 ishikawa/inline-directives/literal-side-whitespace] [fixture:
 ishikawa/inline-directives/directive-middle-runs-kept] [fixture:
 ishikawa/inline-directives/directive-leading-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-then-comment-runs-kept] [fixture:
+ishikawa/inline-directives/directive-then-comment-mark-runs-kept] [fixture:
 ishikawa/inline-directives/directive-two-then-text-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-tab-and-comment-runs-kept] [test:
+ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept] [test:
 ishikawa: directive-last-then-u3000-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-touching-comment-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-semicolon-runs-kept] [fixture:
-ishikawa/inline-directives/directive-start-and-end-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-start-and-end-then-comment-runs-kept]
+ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
+[fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
 [fixture:
-ishikawa/inline-directives/directive-start-then-comment-runs-collapsed]
+ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-kept]
+[fixture:
+ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-two-end-then-comment-runs-kept] [fixture:
-ishikawa/inline-directives/directive-middle-tab-runs-kept] [test: ishikawa:
-directive-last-then-nbsp-runs-kept] [test: ishikawa:
+ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept] [test:
+ishikawa: directive-last-then-nbsp-runs-kept] [test: ishikawa:
 directive-last-then-u2028-runs-kept] [test: ishikawa:
 directive-last-then-u2029-runs-kept] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
@@ -757,8 +758,19 @@ an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
-`A;  <b  %%{z}%%`.
+`A;  <b  %%{z}%%`. After a `;` that the line rule ignores and that ends the
+literal, the gaps before and between the directives are printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
+written: `A style:#x;  %%{x}%%  %%{z}%%  ` is printed
+`A style:#x; %%{x}%% %%{z}%%`. A directive after that `;` that holds a line
+break is printed the same, with the spaces and tabs after it left out:
+`title a   b style:#x  ;  %%{x`, a line break, `}%%`, and two spaces is printed
+`title a b style:#x; %%{x`, a line break, and `}%%`.
 
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-multi-line-directive-and-blanks]
+[fixture:
+ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture:
@@ -906,6 +918,40 @@ literal (see [Trailing whitespace](#trailing-whitespace)).
 ishikawa/line-rule-and-kept-lines/line-rule-double-pass] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
+
+A `;` that the line rule ignores, with only whitespace and directives between it
+and another `;`, keeps the line as written up to the last `;`, with the
+whitespace and the directives before the first one and between them: the
+directives are removed first, so the two `;` are next to each other for the
+rule, which ignores only the last `;` of a line, and printing the line without
+the last one makes the one before it the ignored one, so the line is printed as
+written, as it is in every diagram type (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+`title a   b style:#x  ;  ;`, `title a   b style:#x  ;  %%{x}%%  ;`, and
+`title a   b style:#x  %%{x}%%  ;  ;` stay as they are, and so do the
+`accTitle:` and `accDescr:` lines of the same forms, which an ishikawa diagram
+reads as nodes. A directive that is not closed is one of these directives where
+its argument stops before a U+2028 or U+2029, which it takes as whitespace, and
+a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is. The
+spaces and tabs after the last `;` are left out, as they are at the end of any
+literal (see [Trailing whitespace](#trailing-whitespace)).
+
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
+[test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept] [test:
+ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
 Colon/hash gaps, nonmatches, entities, Unicode segment boundaries and
 open-directive semicolon stops keep their distinctions, since removing the

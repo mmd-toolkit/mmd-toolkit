@@ -542,7 +542,7 @@ mermaid.js がその位置でブロック形式のマッピングの行を拒否
 この空白に版の理由があるのは `participant` です。
 `%%` の前を空白 1 つにすると、対象にする版のうち古い版は別の名前を描きます。
 `actor` と、`create` が作る参加者も同じです。
-`%%` の前を空白 1 つにすると、それらの版の SVG は、
+`%%` の前を空白 1 つにすると、対象にする版のうち古い版の SVG は、
 `name` 属性とラベルに別の名前を持ちます。
 画素は同じですが、`%%` の前の空白は書かれたまま残します。
 ブロックの前の隙間は、
@@ -712,7 +712,7 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 [fixture: colors/box-open-paren-padding-kept]
 [fixture: colors/box-close-paren-padding-kept]
 [fixture: colors/box-comma-padding-kept] [fixture: colors/functions-as-written]
-[fixture: colors/functions-beside-comments-and-directives]
+[fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。
 ディレクティブは書かれたまま残し、コンマの空白には通常の規則を適用します。
@@ -1081,7 +1081,7 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 `A->>B:` は一部の版が拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-`:` の直後が空白かタブなら、それが、そうした版が要る 1 文字なので、
+`:` の直後が空白かタブなら、それが、対象にする版の一部が要る 1 文字なので、
 行は通常どおりに印字し、残りは除きます。
 `A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
 `A ->> B: %%{init: {}}%%` と印字します（詳しくは
@@ -1307,7 +1307,7 @@ mermaid.js は `autonumber 5%% c` を数値 5 なしで読みます。
 詳しくは [文字の直後のコメント](./compatibility.ja.md#文字の直後のコメント)
 を参照してください。
 ID と `accTitle` の値に属する空白は書かれたまま残します。
-ある版が名前の一部として読む参加者のデータブロックの後の、
+参加者のデータブロックの後の、名前の一部になる、
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
 
@@ -1359,6 +1359,7 @@ U+2028 または U+2029 の直後に始まるコメント行は、mermaid.js が
 [test: a `%%` comment line after U+2028, which joins the next line]
 [fixture: colons/whitespace-only-text]
 [fixture: comments/percent-at-text-start-spaced]
+[fixture: comments/data-block-alias-comment-mark-run-one-space]
 [test: a no-break space before a comment after a message of a sequence diagram]
 
 入力

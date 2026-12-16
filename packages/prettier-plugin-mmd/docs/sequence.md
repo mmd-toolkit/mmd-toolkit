@@ -521,10 +521,10 @@ is not padded: `participant A   @{ x }` and `actor B@{x}` stay, and so does the
 whitespace before the `%%` in `participant C@{ y }   %% c`. This reason holds
 for a `participant`: with one space before the `%%`, the older versions that
 count draw another name. The same holds for an `actor` and for a participant
-that `create` makes: with one space before the `%%`, the SVG of those versions
-holds another name, in the `name` attribute and in the label, though the pixels
-are the same, so the whitespace before their `%%` stays as written too. The gap
-before the block is one that
+that `create` makes: with one space before the `%%`, the SVG of the older
+versions that count holds another name, in the `name` attribute and in the
+label, though the pixels are the same, so the whitespace before their `%%` stays
+as written too. The gap before the block is one that
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) would
 close: [flowchart](./flowchart.md#whitespace-between-tokens) diagrams write the
 `@{` of `A@{ shape: rect }` touching the id, since mermaid.js rejects whitespace
@@ -688,7 +688,7 @@ colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
 colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
 [fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comments-and-directives]
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -1029,8 +1029,8 @@ the character that it needs after the `:`: `A->>B:` followed by a no-break space
 is accepted by every version that counts, and `A->>B:` is rejected by some of
 them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A space or a tab right after the `:` is the character that such a version needs,
-so the line is printed as usual and the rest is left out:
+A space or a tab right after the `:` is the character that some of the versions
+that count need, so the line is printed as usual and the rest is left out:
 `A->>B: %%{init: {}}%%` followed by two spaces is printed
 `A ->> B: %%{init: {}}%%` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1244,8 +1244,8 @@ a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
 the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id or an `accTitle` value stays as written, as
-does whitespace before a `%%` comment after the data block of a participant that
-a version reads as part of its name (see
+does whitespace before a `%%` comment after the data block of a participant,
+where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: comments/mark-run-one-space] [fixture:
@@ -1289,7 +1289,8 @@ printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 [fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
-[test: a no-break space before a comment after a message of a sequence diagram]
+[fixture: comments/data-block-alias-comment-mark-run-one-space] [test: a
+no-break space before a comment after a message of a sequence diagram]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):

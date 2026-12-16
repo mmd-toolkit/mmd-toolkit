@@ -477,8 +477,8 @@ The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs), and keep the case in which they are written, because changing it changes
-the drawing in every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+the drawing (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
@@ -1328,10 +1328,9 @@ count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
-attribute keep their written case because changing it changes the drawing in
-every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The words of a relationship are printed as symbols (see
+attribute keep their written case because changing it changes the drawing (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)). The words of a
+relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
@@ -1667,8 +1666,8 @@ one; `--` looks like the line itself; before a `{` a name that holds `--` looks
 cut off; before `:::` the dashes of the name and the `:::` make one string of
 marks in which the end of the name is hard to see; and on the left of a
 relationship the name runs into the line. mermaid.js reads both forms as the
-same name and draws them the same, except that 10.9.8 rejects both forms where
-`:::` follows the name (see
+same name and draws them the same, except that some of the versions that count
+reject both forms where `:::` follows the name (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A name with such dashes that is written without quotes stays without them.
 
