@@ -407,12 +407,12 @@ a statement of the top level that starts with a `%` word, with a statement after
 it on its line that starts with no `%` word, and a `click` statement that holds
 a `:`, with another statement after it on its line. `% not a comment` is the
 states `%`, `not`, `a`, and `comment` to the pinned version, and `%a b` the
-states `%a` and `b`; those versions read a `%` where a token starts, and the
-rest of the line, as a comment. A statement after it that starts with a `%` word
-is a comment on a line of its own as well, so `%a %b` is split and `%a b %c`
-stays. A `%` inside a word (`a%b c`), inside the braces of a composite state,
-and with nothing after it (`%a --> b`) is read the same by every version that
-counts, and its statements go to lines of their own (see
+states `%a` and `b`; the oldest versions that count read a `%` where a token
+starts, and the rest of the line, as a comment. A statement after it that starts
+with a `%` word is a comment on a line of its own as well, so `%a %b` is split
+and `%a b %c` stays. A `%` inside a word (`a%b c`), inside the braces of a
+composite state, and with nothing after it (`%a --> b`) is read the same by
+every version that counts, and its statements go to lines of their own (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `click A href "a:b" accDescr {}` is a click and an empty description block to
 the pinned version, and the oldest version that counts has no click statement
@@ -1480,9 +1480,8 @@ as a mark that stands between two things (step 3 of
 description, the text after the `:`, is kept as written, except for the spaces
 and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A no-break space at its end stays, since removing it changes the drawing in
-every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A no-break space at its end stays, since removing it changes the drawing (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: aliases/second-description-kept] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
@@ -2433,11 +2432,12 @@ keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
 `click`, and `href` stay because changing their case changes the drawing in some
 of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`left of` and `default` stay because changing their case changes the drawing in
-every version that counts (see
+`default` stays because changing its case changes the drawing in every version
+that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`right of` stays as written; `stateDiagram` and `stateDiagram-v2` stay because
-mermaid.js rejects the changed case.
+`left of` stays because changing its case changes the drawing (see
+[Keyword case](#keyword-case)); `right of` stays as written; `stateDiagram` and
+`stateDiagram-v2` stay because mermaid.js rejects the changed case.
 
 [fixture: keyword-case/keywords-kept]
 

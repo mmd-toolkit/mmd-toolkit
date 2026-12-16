@@ -4,11 +4,14 @@
  * in the rules documents and the READMEs is a copy of the fixture file it
  * links to. It keeps the table of the forms kept for versions of mermaid.js
  * that count in step with the table of those versions, and that table in step
- * with the pinned version of mermaid.js, in `docs/compatibility.md`.
+ * with the pinned version of mermaid.js, in `docs/compatibility.md`. It checks
+ * that a sentence about the versions that count is in a section that a row of
+ * the table of the forms kept, or of the records of drawings, links to.
  */
 import { readdir, readFile, stat } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { mermaidVersion } from "@mmd-toolkit/tests/mermaid"
+import { marked, type Token, type Tokens } from "marked"
 import { describe, expect, it } from "vitest"
 import { readRuleNames } from "./fixtures.ts"
 
@@ -1084,6 +1087,268 @@ describe("the records of drawings by the versions that count", () => {
             .toContain(version)
         }
       }
+    },
+  )
+})
+
+/** A sentence of prose, or of a cell of a table, on one line. */
+interface Sentence {
+  /** What it says as it is written: its code spans, and its links with their targets. */
+  text: string
+  /** The same without the code spans and the links: what is read. */
+  prose: string
+}
+
+/** The characters that the anchor of a heading leaves out. */
+const ANCHOR_LEAVES_OUT = new Set([
+  ..."\"'`.,:;!?()[]{}<>/\\@#$%^&*+=|~",
+  ..."—–、。「」『』（）［］【】〈〉《》・：；！？…“”‘’",
+])
+
+/**
+ * The text of the inline tokens of a heading as a reader sees it: no code
+ * marks, no escapes, no link targets. A token with inner tokens (a link, an
+ * emphasis) is read through them, and any other token holds that text as its
+ * `text`.
+ */
+function plainText(tokens: readonly Token[]): string {
+  return tokens
+    .map((token) =>
+      "tokens" in token && token.tokens !== undefined
+        ? plainText(token.tokens)
+        : (token as Tokens.Text).text,
+    )
+    .join("")
+}
+
+/** The anchor of a heading as GitHub makes it, before a number is added. */
+function anchorOf(title: string): string {
+  let anchor = ""
+  for (const character of title.toLowerCase()) {
+    if (character === " ") anchor += "-"
+    else if (!ANCHOR_LEAVES_OUT.has(character)) anchor += character
+  }
+  return anchor
+}
+
+/** The lines of a text joined as they read: Japanese without spaces. */
+function joinLines(text: string, japanese: boolean): string {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .join(japanese ? "" : " ")
+}
+
+/**
+ * The sentences of a run of inline tokens. A sentence ends at a `。`, or at a
+ * `.` that no letter or digit follows, outside parentheses, code spans, and
+ * links.
+ */
+function sentencesIn(tokens: readonly Token[], japanese: boolean): Sentence[] {
+  const sentences: Sentence[] = [{ text: "", prose: "" }]
+  let depth = 0
+
+  /** Adds tokens to the last sentence, starting one after each end. */
+  function read(inline: readonly Token[]): void {
+    for (const token of inline) {
+      const sentence = sentences[sentences.length - 1]
+      if (token.type === "link" || token.type === "codespan") {
+        sentence.text += token.raw
+      } else if ("tokens" in token && token.tokens !== undefined) {
+        read(token.tokens)
+      } else {
+        for (let index = 0; index < token.raw.length; index++) {
+          const character = token.raw[index]
+          sentences[sentences.length - 1].text += character
+          sentences[sentences.length - 1].prose += character
+          if (character === "(" || character === "（") depth++
+          if (character === ")" || character === "）") depth--
+          const ends =
+            character === "。" ||
+            (character === "." && !isLetterOrDigit(token.raw[index + 1]))
+          if (ends && depth === 0) sentences.push({ text: "", prose: "" })
+        }
+      }
+    }
+  }
+
+  read(tokens)
+  return sentences
+    .map(({ text, prose }) => ({
+      text: joinLines(text, japanese),
+      prose: joinLines(prose, japanese),
+    }))
+    .filter((sentence) => sentence.text !== "")
+}
+
+/** Whether a character is an ASCII letter or digit. */
+function isLetterOrDigit(character: string | undefined): boolean {
+  if (character === undefined) return false
+  const lower = character.toLowerCase()
+  return (lower >= "a" && lower <= "z") || isDigit(character)
+}
+
+/**
+ * The sentences of a block of Markdown: those of paragraphs, of list items,
+ * and of quotes, and those of the cells of a table. Headings and code blocks
+ * hold none.
+ */
+function sentencesOf(block: Token, japanese: boolean): Sentence[] {
+  switch (block.type) {
+    case "paragraph":
+    case "text":
+      return sentencesIn(block.tokens ?? [], japanese)
+    case "list":
+      return (block as Tokens.List).items.flatMap((item) =>
+        item.tokens.flatMap((inner) => sentencesOf(inner, japanese)),
+      )
+    case "blockquote":
+      return (block as Tokens.Blockquote).tokens.flatMap((inner) =>
+        sentencesOf(inner, japanese),
+      )
+    case "table": {
+      const table = block as Tokens.Table
+      return [table.header, ...table.rows]
+        .flat()
+        .flatMap((cell) => sentencesIn(cell.tokens, japanese))
+    }
+    default:
+      return []
+  }
+}
+
+/** The ways to say "the versions that count", in lower case. */
+const VERSION_PHRASES = [
+  "version that count",
+  "versions that count",
+  "version of mermaid.js that count",
+  "versions of mermaid.js that count",
+]
+
+/**
+ * Whether a sentence says something about the versions that count: it names a
+ * version (`11.7.0`), or it has one of the phrases for the versions that count
+ * (`VERSION_PHRASES`, which also match "that counts") in English, and 「版」 with
+ * 「対象にする」, 「対象の」, or 「数える」 in Japanese.
+ */
+function aboutVersions(sentence: Sentence, japanese: boolean): boolean {
+  if (versionsIn(sentence.prose).length > 0) return true
+  if (japanese) {
+    return (
+      sentence.prose.includes("版") &&
+      ["対象にする", "対象の", "数える"].some((word) =>
+        sentence.prose.includes(word),
+      )
+    )
+  }
+  const prose = sentence.prose.toLowerCase()
+  return VERSION_PHRASES.some((phrase) => prose.includes(phrase))
+}
+
+/**
+ * The sections that the rows of the table of forms kept and of the records of
+ * drawings link to, as `file#anchor`, for the documents of one language.
+ */
+async function readRowTargets(japanese: boolean): Promise<Set<string>> {
+  const targets = new Set<string>()
+  const tables = [
+    ...versionTables.map(({ document, kept }) => ({ document, heading: kept })),
+    ...recordTables,
+  ].filter(({ document }) => document.endsWith(".ja.md") === japanese)
+  for (const { document, heading } of tables) {
+    const text = await readFile(new URL(document, packageRoot), "utf8")
+    for (const cells of tableRowsOf(text.split("\n"), heading)) {
+      const link = cells[0] ?? ""
+      const target = link.slice(link.indexOf("](") + 2, link.lastIndexOf(")"))
+      targets.add(target.startsWith("./") ? target.slice(2) : target)
+    }
+  }
+  return targets
+}
+
+// A change of the versions that count is seen in the rows of the two tables.
+// A sentence about the versions in a section that no row links to would stay
+// unchecked.
+describe("the sentences about the versions that count", async () => {
+  // printed-form.md is left out: it defines the versions that count and how a
+  // sentence about them is written, so no row of the two tables links to it.
+  const documents = (await readDocumentNames())
+    .filter((document) => document !== "docs/printed-form.md")
+    .flatMap((document) => [document, `${document.slice(0, -3)}.ja.md`])
+  const excludedHeadings = new Set([
+    ...versionTables.flatMap(({ counted, kept }) => [counted, kept]),
+    ...recordTables.map(({ heading }) => heading),
+  ])
+  const targets = {
+    english: await readRowTargets(false),
+    japanese: await readRowTargets(true),
+  }
+
+  /** The sentences about the versions, each with its section and whether a row links to it. */
+  async function readSentences(document: string): Promise<
+    {
+      section: string
+      anchor: string
+      sentence: string
+      linked: boolean
+    }[]
+  > {
+    const japanese = document.endsWith(".ja.md")
+    const file = document.slice("docs/".length)
+    const linkedTo = japanese ? targets.japanese : targets.english
+    const text = await readFile(new URL(document, packageRoot), "utf8")
+    const seen = new Map<string, number>()
+    let section = ""
+    let anchor = ""
+    let excluded = false
+    const found = []
+    for (const block of marked.lexer(text)) {
+      if (block.type === "heading") {
+        const heading = block as Tokens.Heading
+        section = plainText(heading.tokens)
+        const slug = anchorOf(section)
+        const before = seen.get(slug) ?? 0
+        seen.set(slug, before + 1)
+        anchor = before === 0 ? slug : `${slug}-${before}`
+        // The sections of the two tables are the sections that the rows are in.
+        if (heading.depth <= 2) {
+          excluded = excludedHeadings.has(block.raw.trim())
+        }
+      } else if (!excluded) {
+        for (const sentence of sentencesOf(block, japanese)) {
+          if (!aboutVersions(sentence, japanese)) continue
+          found.push({
+            section,
+            anchor,
+            sentence: sentence.text,
+            linked: linkedTo.has(`${file}#${anchor}`),
+          })
+        }
+      }
+    }
+    return found
+  }
+
+  it.each(documents)(
+    "are in a section that a row of a table links to, in %s",
+    async (document) => {
+      const unlinked = (await readSentences(document))
+        .filter(({ linked }) => !linked)
+        .map(
+          ({ section, anchor, sentence }) =>
+            `${section} (#${anchor}): ${sentence}`,
+        )
+      expect(
+        unlinked,
+        `${document}: a sentence about the versions that count is in a section that no row of the table of forms kept for them or of the records of drawings links to: give the sentence a row or a record whose first column links to its section, or write it about the pinned version alone (How the printed form is decided, The versions of mermaid.js that count):\n${unlinked.join("\n")}`,
+      ).toEqual([])
+    },
+  )
+
+  it.each(["docs/compatibility.md", "docs/compatibility.ja.md"])(
+    "are read in %s",
+    async (document) => {
+      expect((await readSentences(document)).length).toBeGreaterThan(0)
     },
   )
 })

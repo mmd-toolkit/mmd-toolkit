@@ -114,14 +114,11 @@ connector には本文がありません。
 agentflowは共有の意味を持つ字下げ幅を使い、
 `tabWidth: 0`でも本文の1段を最低1つの空白にします。
 字下げのある `accTitle: direction LR` は方向文で、1 桁目へ移すと、
-対象にするどの版でも、どちらの配置でも、
-アクセシビリティのテキストが変わるためです。
+どちらの配置でも、アクセシビリティのテキストが変わります。
+詳しくは [Accessibility](./agentflow.ja.md#accessibility) を参照してください。
 style で始まる方向行は字下げを保ちます。
-`style A fill:red direction LR` を 1 桁目へ移すと、対象にするどの版も、
-どちらの配置でも拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`style A fill:red direction LR` を 1 桁目へ移すと、
+どちらの配置でも拒否されます（[Direction](./agentflow.ja.md#direction)を参照）。
 桁位置で読みが変わる非方向行は方向の節に従って元の字下げを保ちます。
 
 [fixture: indentation/indent-direction-unsafe]
@@ -1853,10 +1850,8 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 50000以上なら図の全文と末尾をそのまま保ちます。
 通常の本文の字下げは、fixture の引用符付きラベル内にある、
 コメントらしい文字に対する mermaid.js の扱いを変えます。
-対象にするどの版でも、描かれる文字と形が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+描かれる文字と形が変わります。
+詳しくは [Trailing whitespace](#trailing-whitespace) を参照してください。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -2082,12 +2077,8 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 両方の設定で保持の例外も保ちます。
 字下げを 0 にすると、mermaid.js の読みが変わります。
 `accTitle: direction LR` や `accDescr: direction LR` のように、
-字下げされていれば方向文になる行は、対象にするどの版でも、
-先頭の桁にあると図のタイトルか説明になり、
+字下げされていれば方向文になる行は、先頭の桁にあると図のタイトルか説明になり、
 `style A fill:red direction LR` はそこで拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 そのため、
 `tabWidth` の指定にかかわらず最小幅を保ちます（[Direction](#direction)を参照）。
 
