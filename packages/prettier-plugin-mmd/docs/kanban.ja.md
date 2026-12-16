@@ -355,10 +355,17 @@ kanban
 平易な文字列 `B["x y"]` は引用符を外します（[引用符](#quotes)を参照）。
 ラベルの中と両端の空白は、書かれたまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-角括弧の内側に余白を置かない形を与えますが、`S[ x ]` は変えません。
-mermaid.js はその余白を Db に残し、ラベルが最大の幅に達すると描きます。
-達するかどうかはフォントと幅の設定で決まり、整形器はそれを知りません（詳しくは、
+角括弧の内側に余白を置かない形と、語の間に空白 1 つを置く形を与えますが、
+`S[ x ]` は変えません。
+mermaid.js はその余白と空白の連なりを Db に残し、
+ラベルが最大の幅に達すると描きます。
+達するかどうかはフォントで決まり、整形器はそれを知りません（詳しくは、
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
+長いラベルの 2 つの語の間に空白が 3 つあると、対象にするどの版でも、
+空白 1 つのときと違って描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 空白とタブだけのラベルは空白 1 つで印字します（`S[   ]` は `S[ ]`）。
 空白を除くと対象にするどの版も拒否し、いくつあっても同じに描くからです。
 詳しくは
@@ -383,6 +390,7 @@ id とラベルの引用符とバッククォートを除くと対象にする�
 [corpus fixture: kanban/db-empty-markdown-node]
 
 [fixture: labels/forms] [fixture: labels/padding-kept]
+[fixture: labels/long-label-run-kept]
 [fixture: labels/whitespace-only-run-one-space]
 [fixture: labels/leading-space-quote] [fixture: labels/whitespace-only-forms]
 [fixture: labels/bare-empty-spellings]
@@ -1112,8 +1120,38 @@ SVG の中のカードの node の `id` が `card` から `card ` に変わり�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ラベルの形の開きの直後と閉じの直前のディレクティブは、
+ラベルに接したまま残します。
+mermaid.js はディレクティブをラベルより先に取り除くので、
+開きの側のディレクティブの後ろの空白はラベルの先頭の空白に、
+閉じの側のディレクティブの前の空白はラベルの末尾の空白になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ディレクティブとラベルの間に空白 1 つを与えます（Prettier は `x = [/*c*/1];` を
+`x = [/*c*/ 1];` と、`x = [1/*c*/];` を `x = [1 /*c*/];` と印字します）。
+しかし、ディレクティブが接する長いラベルは、間に空白 1 つがあるときと、
+対象にするどの版でも違って描きます。
+ラベルが幅に達するかどうかはフォントで決まり、整形器はそれを知らないので、
+短いラベルでも残します。
+詳しくは [ラベル](#ラベル) と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: directives/card-directive-touching-kept]
+[fixture: directives/label-leading-directive-touching-kept]
+[fixture: directives/label-trailing-directive-touching-kept]
+[fixture: directives/label-directive-touching-short-kept]
+[fixture: directives/label-directive-run-kept]
+[fixture: directives/label-directive-tab-kept]
+[fixture: directives/label-two-directives-kept]
+[fixture: directives/label-directive-multiline-kept]
+[fixture: directives/label-directive-semicolon-kept]
+[fixture: directives/label-directives-touching-each-other-kept]
+[test: U+00A0 before the directive that closes the shape of a kanban label]
+[test: U+00A0 after the directive that opens the shape of a kanban label]
+[test: U+2028 before the directive that closes the shape of a kanban label]
+[test: U+2028 after the directive that opens the shape of a kanban label]
+[test: U+2029 before the directive that closes the shape of a kanban label]
+[test: U+2029 after the directive that opens the shape of a kanban label]
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: directives/leading-directive-kept]
 [fixture: directives/leading-directive-with-semicolon]

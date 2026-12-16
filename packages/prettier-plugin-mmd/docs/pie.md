@@ -495,6 +495,12 @@ without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
+With a space in place of a no-break space at the end of a line that is not the
+last, some of the versions that count give the figure another description of the
+diagram, so the character stays (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
 the line breaks between the lines of text. The formatter keeps a run of empty
