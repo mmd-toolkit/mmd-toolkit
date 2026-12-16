@@ -3195,6 +3195,11 @@ LS、PS、NBSP、BOM は通常の図固有の隙間の空白にはしません�
 文字列、special sequence、図固有の行コメントが所有するものは保ちます。
 文字列の NBSP を通常の空白に置き換えると、SVG が変わり、BOM を置き換えると、
 図が変わります。
+railroad 図の規則の文字列の中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 共有の共通値は、記法で定義された空白を両端から除きます。
 Unicode の区切り文字を構造上の改行へ変えず、図固有の所有関係に従うためです。
 非空の 1 行の accessibility 値では、
@@ -3204,6 +3209,7 @@ Unicode の区切り文字を構造上の改行へ変えず、図固有の所有
 
 [corpus fixture: railroad/ebnf-line-string-values]
 [corpus fixture: railroad/ir-space-string-values]
+[test: railroad: a U+2028 inside a string of a rule]
 
 [test: railroad/line-terminators-and-unicode/ir-cr]
 

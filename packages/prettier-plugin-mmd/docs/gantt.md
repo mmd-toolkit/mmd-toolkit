@@ -2238,13 +2238,17 @@ stay. Removing spaces and tabs after a final U+2028 or U+2029 leaves the drawing
 unchanged under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
-and tabs at the line end. A single space before U+2028 or U+2029 at the end of a
-title stays because removing it changes the drawing; in a date format, that
-space stays as written; in an axis format, it stays because removing it changes
-the drawing.
+and tabs at the line end. A U+2028 at the end of the `title` or the axis format
+of a Gantt chart stays as written: replacing it with a space, or leaving it out,
+changes the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A single space before U+2028 or U+2029 at the end of a title stays because
+removing it changes the drawing; in a date format, that space stays as written;
+in an axis format, it stays because removing it changes the drawing.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
-end of a date format]
+end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
+Gantt: a U+2028 at the end of the axis format]
 
 A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line

@@ -3106,7 +3106,16 @@ Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
 U+2029 inside a value of a data block stays as written. Replacing U+2028 or
-U+2029 next to a space inside a value with a space changes the drawing.
+U+2029 next to a space inside a value with a space changes the drawing. A U+2028
+inside the value of a data block of a flowchart node stays as written: leaving
+it out changes the drawing, and replacing it with a space changes the name of
+the text in the accessibility tree, in some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or a U+2029 inside the value of a data block of a swimlane node stay as
+written: leaving them out changes the drawing, and replacing them with a space
+changes the name of the text in the accessibility tree, in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:

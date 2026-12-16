@@ -945,14 +945,19 @@ JSON, embedded directives, kept lines, leading tabs and `tabWidth: 0` as
 written, and, with `useTabs`, the statement that holds the JSON as a whole.
 Comments, directives, blank lines and empty description blocks outside the JSON
 keep their own rules; CR/LF follows `endOfLine` and Unicode separators inside
-strings remain characters.
+strings remain characters. A U+2028 inside a string of the JSON table of a use
+case diagram stays as written: leaving it out changes the drawing, and replacing
+it with a space changes the accessible name of the node, in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: json-tables/inline-opening-kept] [fixture:
 json-tables/directive-inside-kept] [fixture: json-tables/kept-body-line]
 [fixture: json-tables/zero-width-kept] [fixture:
 json-tables/tab-statement-space-body] [fixture: json-tables/surrounding-trivia]
 [test: data blocks: JSON leading tab kept] [test: data blocks: usecase U+2029]
-[test: data blocks: usecase CRLF]
+[test: data blocks: usecase CRLF] [test: use case: a U+2028 inside a string of a
+JSON table]
 
 A JSON table on one line stays as written, apart from the whitespace between the
 `@` and the `{`: its `{` and `}` are the braces of the JSON itself, not the ends
@@ -1626,26 +1631,40 @@ whitespace follows their normalization rules. Interior U+2028 and U+2029 in
 stereotype text stay as written, and mermaid.js rejects replacing them with LF,
 with either layout. In accessibility text, replacing them with a space changes
 the accessible text; note labels and quoted native metadata and CSS values keep
-them as written. Native comments continue through these characters; replacing
-one with LF can expose text that mermaid.js reads as part of the comment.
+them as written. A U+2028 inside the stereotype of a use case diagram stays as
+written: leaving it out changes the drawing, and replacing it with a space
+changes the accessible name of the node, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 inside the text of a note of a use case diagram stays as written:
+leaving it out changes the drawing, and replacing it with a space changes the
+accessible name of the note, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Native comments continue through these characters; replacing one with LF can
+expose text that mermaid.js reads as part of the comment.
 
 [corpus fixture: usecase/gram-stereotype-u2028] [corpus fixture:
 usecase/lex-native-label-separators] [corpus fixture:
 usecase/lex-native-single-quote-comment-region-ls] [corpus fixture:
 usecase/lex-css-quoted-component-line-separator-then-comment-line] [corpus
 fixture: usecase/lex-accessibility-line-separators] [corpus fixture:
-usecase/comment-u2028]
+usecase/comment-u2028] [test: use case: a U+2028 inside a stereotype] [test: use
+case: a U+2028 inside the text of a note]
 
 [test: usecase: a11y-unicode-exterior] [test: usecase:
 stereotype-unicode-exterior-padding]
 
 In JSON they remain opaque string or structural content. Native comments
 continue through them to LF, and textual semicolon segments retain their Unicode
-boundaries. Rejected default id/gap/property/CSS placements are not repaired.
-Leading common trivia alone uses the broader whitespace set. The shared
-file-leading BOM and frontmatter limitation remains. Escaped tests keep these
-characters out of package files. For example, `"usecase-beta\rA\rA-->B\r"`
-prints `"usecase-beta\n  A\n  A --> B\n"`.
+boundaries. A U+2028 inside a string of the JSON table of a use case diagram,
+where the text ends after the table, stays as written: leaving it out changes
+the drawing, and replacing it with a space changes the accessible name of the
+node, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Rejected default id/gap/property/CSS placements are not repaired. Leading common
+trivia alone uses the broader whitespace set. The shared file-leading BOM and
+frontmatter limitation remains. Escaped tests keep these characters out of
+package files. For example, `"usecase-beta\rA\rA-->B\r"` prints
+`"usecase-beta\n  A\n  A --> B\n"`.
 
 [test: usecase: eol-cr] [test: usecase: eol-crlf] [test: usecase: eol-output-cr]
 [test: usecase: eol-output-crlf] [test: usecase: unicode-labels] [test: usecase:
@@ -1657,7 +1676,8 @@ unicode-note] [test: usecase: eol-cr-all-modes] [test: usecase:
 unicode-css-string] [test: usecase: unicode-joined-native-metadata] [test:
 usecase: unicode-semicolon-segments] [test: usecase: crlf-metadata-blank-lines]
 [test: usecase: nbsp-css-string] [test: usecase: unicode-boundary-title] [test:
-usecase: crlf-output-values]
+usecase: crlf-output-values] [test: use case: a U+2028 inside a string of a JSON
+table at the end of the text]
 
 A one-line `accTitle:` or `accDescr:` statement whose text ends at a U+2028 or
 U+2029 that a comment line follows is printed as such a statement is printed

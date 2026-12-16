@@ -965,12 +965,16 @@ written; statement-looking words stay because moving them to their own line
 changes the drawing. At the end of the title, U+2028 and U+2029 are characters
 of the title and no spaces or tabs: the spaces after one are left out, and the
 spaces before it stay. Spaces before U+2028 and U+2029 stay because removing
-them changes the drawing. Spaces and tabs after the last title character form
-the removable margin, and
+them changes the drawing. A U+2029 at the end of the `title` of a Venn diagram
+stays as written: replacing it with a space, or leaving it out, changes the
+drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Spaces and tabs after the last title character form the removable margin, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
 without them.
 
-[test: venn: title-line-separator-spaces]
+[test: venn: title-line-separator-spaces] [test: Venn: a U+2029 at the end of
+the title]
 
 Indentation on the next source line belongs to the value, so `title` LF `  T`
 prints as `title T`.
