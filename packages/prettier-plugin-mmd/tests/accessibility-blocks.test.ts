@@ -522,6 +522,73 @@ const cases = [
     input: 'pie\naccDescr { a style:#x \ufeff ;}\n"A": 1\n',
     output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
   },
+  {
+    name: "accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: 'pie\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"A": 1\n',
+    output: 'pie\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: "gitGraph\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\ncommit\n",
+    output:
+      "gitGraph\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-kept",
+    input:
+      'C4Context\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nPerson(a,"A")\n',
+    output:
+      'C4Context\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: "cynefin-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+    output: "cynefin-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+  },
+  {
+    name: "accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: "usecase-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nA\n",
+    output:
+      "usecase-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-kept",
+    input:
+      "architecture-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: "info\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+    output: "info\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+  },
+  {
+    name: "accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-kept",
+    input:
+      'packet-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n0-7: "a"\n',
+    output:
+      'packet-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-kept",
+    input:
+      "radar-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\naxis a\ncurve c{1}\n",
+    output:
+      "radar-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept",
+    input:
+      'treemap-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"A": 1\n',
+    output: 'treemap\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-kept",
+    input: 'treeView-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"a"\n',
+    output:
+      'treeView-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "a"\n',
+  },
 ]
 
 describe("accessibility blocks", () => {

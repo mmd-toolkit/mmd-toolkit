@@ -711,6 +711,17 @@ Contents:
   gitGraph, cynefin, architecture, info, packet, radar, and treemap diagram. The
   sentence is run with each whitespace character that it names, on each side of
   the `;`, and the second formatting is compared.
+- A sentence that says a one-line block whose text ends with a `;` that the line
+  rule ignores is printed as the same text written with the colon is, run with
+  the text and what follows the `;` and not with the other things that can stand
+  around the `;`: a directive before the first word of the text (nine of the
+  eleven types print `accDescr { %%{x}%%a   b style:#x; %%{y}%% }`, where the
+  colon form of eight of them keeps the space), another `;` before the ignored
+  one (ten types keep `accDescr { a   b style:#x  ;  ; }` as written, where a
+  use case prints `accDescr { a b style:#x ;; }`), and a no-break space between
+  the `;` and a directive (the block keeps it, where a line prints one space).
+  The conditions of such a sentence are written into it, and each form outside
+  them is run in every type that the sentence lists.
 
 - An example in a sentence that no version that counts accepts, and that is not
   the input of the fixture that the sentence cites: a sequence `Note over A,`, a

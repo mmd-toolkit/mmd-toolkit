@@ -8687,7 +8687,10 @@ U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連�
 コメントが続くので波括弧を残すブロックでも、連なりは空白 1 つで印字します。
 gitGraph 図と C4 図では、
 `accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
-行の規則が無視する `;` で本文が終わるブロックも、波括弧を残し、
+行の規則が無視する `;` で本文が終わるブロックは、
+本文の最初の語の前にディレクティブがなく、その `;` の前に、
+空白とディレクティブだけを挟んで別の `;` がなく、
+`;` とその後ろのディレクティブの間が空白かタブだけならば、波括弧を残し、
 連なりは同じく空白 1 つで印字します。
 本文とその `;` の間の空白も、
 行と同じく印字しません（詳しくは [`;` を含む行](#-を含む行)を参照）。
@@ -8728,10 +8731,74 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 12.3.0 で `a b`、
 10.9.8 で `a` と `b` の間に空白が 2 つになります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+行の規則が無視する `;` で本文が終わるブロックには、
+上の文が扱わない形が 3 つあり、整形器は次のように印字します。
+本文の最初の語の前にディレクティブがある形は、本文の連なりを残し、
+`;` の後ろは上と同じに印字します。
+最初のディレクティブの後ろは、use case 図と treeView 図では空白 1 つ、
+ほかの 9 図種では空白なしです。
+`accDescr { %%{x}%% a   b style:#x  ;  %%{y}%% }` を、
+その 2 図種では `accDescr { %%{x}%% a   b style:#x; %%{y}%% }` と、
+ほかの 9 図種では `accDescr { %%{x}%%a   b style:#x; %%{y}%% }` と印字します。
+無視される `;` の前に、空白かディレクティブだけを挟んで別の `;` がある形は、
+`accDescr { a   b style:#x  ;  ; }` と
+`accDescr { a   b style:#x  ;  %%{x}%%  ; }` を、
+use case 図以外の 10 図種では書かれたままにし、
+use case 図では `accDescr { a b style:#x ;; }` と
+`accDescr { a   b style:#x  ;  %%{x}%%; }` と印字します。
+`;` とディレクティブの間に no-break space がある形は、
+11 図種のどれでもブロックを書かれたままにします。
+`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` がその例です。
+
+[fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: gitgraph/title-and-common-values/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: c4/description-blocks/acc-block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: cynefin/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: usecase/direction-and-accessibility/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: info/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: packet/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: radar/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: treemap/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: treeview/semicolons/block-directive-before-text-ignored-semicolon-then-directive]
+[fixture: pie/description-blocks/block-two-semicolons-blanks-between]
+[fixture: gitgraph/title-and-common-values/block-two-semicolons-blanks-between]
+[fixture: c4/description-blocks/acc-block-two-semicolons-blanks-between]
+[fixture: cynefin/description-blocks/block-two-semicolons-blanks-between]
+[fixture: usecase/direction-and-accessibility/block-two-semicolons-blanks-between]
+[fixture: architecture/semicolons/block-two-semicolons-blanks-between]
+[fixture: info/semicolons/block-two-semicolons-blanks-between]
+[fixture: packet/semicolons/block-two-semicolons-blanks-between]
+[fixture: radar/semicolons/block-two-semicolons-blanks-between]
+[fixture: treemap/semicolons/block-two-semicolons-blanks-between]
+[fixture: treeview/semicolons/block-two-semicolons-blanks-between]
+[fixture: pie/description-blocks/block-two-semicolons-directive-between]
+[fixture: gitgraph/title-and-common-values/block-two-semicolons-directive-between]
+[fixture: c4/description-blocks/acc-block-two-semicolons-directive-between]
+[fixture: cynefin/description-blocks/block-two-semicolons-directive-between]
+[fixture: usecase/direction-and-accessibility/block-two-semicolons-directive-between]
+[fixture: architecture/semicolons/block-two-semicolons-directive-between]
+[fixture: info/semicolons/block-two-semicolons-directive-between]
+[fixture: packet/semicolons/block-two-semicolons-directive-between]
+[fixture: radar/semicolons/block-two-semicolons-directive-between]
+[fixture: treemap/semicolons/block-two-semicolons-directive-between]
+[fixture: treeview/semicolons/block-two-semicolons-directive-between]
+[test: accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-kept]
+
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
 その前に空白を 1 つ置きます。
-`{` の前か `{` と本文の間のディレクティブには、
+コロンの形で印字するブロックの、`{` の前か `{` と本文の間のディレクティブには、
 その図種のコロンの形がディレクティブの隣に印字する空白を置きます。
 この空白は図種によって異なります。
 `accDescr { %%{init: {}}%% a }` は、agentflow、C4、class、ER、flowchart、Gantt、
