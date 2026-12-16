@@ -7,6 +7,7 @@ import {
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   lineBreakBetween,
@@ -32,6 +33,12 @@ export interface Atom {
   readonly end: number
   /** A planned layout, including an explicitly permitted data-margin change. */
   readonly doc?: Doc
+  /**
+   * The edits that `doc` prints in place of ranges of the source, in source
+   * order, where the layout is the written text with them (see
+   * `replaceInAtoms`).
+   */
+  readonly edits?: readonly TextEdit[]
   /** Indentation before a later-line atom; empty when its range owns it. */
   readonly writtenIndentation?: string
   /** Alignment of a later-line atom and its preceding own-line trivia. */

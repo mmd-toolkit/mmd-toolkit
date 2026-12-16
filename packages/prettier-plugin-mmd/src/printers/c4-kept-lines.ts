@@ -32,10 +32,17 @@ export function findC4KeptLines(source: Source): KeptLines {
     throw new Error("prettier-plugin-mmd: kept lines of a non-C4 diagram")
   }
   const joined = new Set(findLinesWithOwnSemicolons(source))
+  /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
+  const textLines = new Set<number>()
 
   /** Keeps a null block attached to the closing brace on its written line. */
   function visit(statements: readonly C4Statement[]): void {
     for (const statement of statements) {
+      if (
+        statement.type === "C4AccTitleStatement" ||
+        statement.type === "C4AccDescrStatement"
+      )
+        textLines.add(lineStartOf(source, statement.range[0]))
       if (statement.type === "C4BoundaryStatement") {
         visit(statement.body)
         const last = statement.body.at(-1)
@@ -51,7 +58,7 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
 
   visit(diagram.body)
-  const verbatim = new Set(findLinesEndedBySemicolon(source))
+  const verbatim = new Set(findLinesEndedBySemicolon(source, textLines))
   const nonDirectiveTokens = source.root.tokens.filter(
     (token) => token.type !== "Directive",
   )

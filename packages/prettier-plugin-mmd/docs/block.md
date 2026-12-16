@@ -918,7 +918,7 @@ The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
 
 [fixture: styles/class-definition-spaces] [fixture:
-styles/style-comment-and-directive-after-last-style-formatted] [fixture:
+styles/style-comment-mark-and-directive-after-last-style-formatted] [fixture:
 styles/style-percent-text-spaced] [fixture: styles/style-spaces] [fixture:
 styles/class-spaces] [fixture: styles/style-commas-spaced] [fixture:
 styles/class-definition-commas-spaced] [fixture:

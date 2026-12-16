@@ -1013,7 +1013,7 @@ header-and-direction/description-block-then-block-on-the-header-line-kept]
 [fixture:
 header-and-direction/description-block-then-semicolon-on-the-header-line-kept]
 [fixture:
-header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]
+header-and-direction/description-block-then-semicolon-and-comment-mark-on-the-header-line-kept]
 [fixture:
 header-and-direction/description-block-then-comment-on-the-header-line-formatted]
 [fixture:

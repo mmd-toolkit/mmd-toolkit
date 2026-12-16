@@ -998,7 +998,7 @@ block arrow がそれを書かれたまま使うからです。
 flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの行末の空白)
 と同じに落とします。
 
-[fixture: styles/style-comment-and-directive-after-last-style-formatted]
+[fixture: styles/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: styles/style-percent-text-spaced]
 [fixture: styles/class-definition-spaces] [fixture: styles/style-spaces]
 [fixture: styles/class-spaces] [fixture: styles/style-commas-spaced]
