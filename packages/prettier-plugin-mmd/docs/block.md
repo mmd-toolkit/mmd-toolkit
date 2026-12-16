@@ -795,14 +795,15 @@ styles/class-def-colon-after-comment-spaced] [fixture:
 styles/class-def-colon-in-open-comment-kept] [fixture:
 styles/style-colon-in-comment-kept]
 
-A run of spaces, tabs, and form feeds between the last style and a `%%` comment
-on the same line is printed as one space, unless the line stays as written for
-another reason (see
+A run of spaces, tabs, and form feeds after the last word of a style and before
+a `%%` that starts no directive on the same line is printed as one space, unless
+the line stays as written for another reason (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them.
 
 [test: prints a form feed before a comment as one space]
 
@@ -891,12 +892,12 @@ no-break space and a character follow in a class definition that a line break
 joins stays as written]
 
 A statement keeps its whitespace as written, and its colors are printed as under
-[Colors](#colors), where a comment or a directive stands inside it, before the
-end of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`, except that, in a statement that holds
-a line break, a color that a `;` that the line rule ignores touches stays as
-written (see [Multi-line statements](#multi-line-statements)); a statement of
-one line prints it in lower case, unless a second `;` follows it
+[Colors](#colors), where a directive stands inside it, before the end of its
+last style, where a style is all whitespace, or where a style holds a line break
+or its line holds a kept `;`, except that, in a statement that holds a line
+break, a color that a `;` that the line rule ignores touches stays as written
+(see [Multi-line statements](#multi-line-statements)); a statement of one line
+prints it in lower case, unless a second `;` follows it
 (`style a fill:#F00,  stroke:#ABC;  %%{x}%%` is printed
 `fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). Where
 the line rule keeps the `;`, because whitespace stands between the `:` and the
@@ -905,18 +906,23 @@ in a statement of one line as well (`classDef c fill: #F00;`, and
 `style a fill: #F00,stroke: #ABC;` is printed
 `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a form feed
 separates from it is in lower case (`#f00 ;`), and one that any other character
-separates from it stays; the first character after the color decides. A comment
-or a directive after the last style is no part of the statement, which is
-formatted as usual (see
+separates from it stays; the first character after the color decides. A
+directive after the last style is no part of the statement, which is formatted
+as usual. A `%%` that starts no directive is part of the style that holds it,
+and the whitespace inside that style is printed as in any other style:
+`style B fill:green   %%   note` is printed `style B fill: green %% note`, and
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
 
 [fixture: styles/class-definition-spaces] [fixture:
 styles/style-comment-and-directive-after-last-style-formatted] [fixture:
-styles/style-spaces] [fixture: styles/class-spaces] [fixture:
-styles/style-commas-spaced] [fixture: styles/class-definition-commas-spaced]
-[fixture: styles/class-definition-comma-spaced] [fixture:
+styles/style-percent-text-spaced] [fixture: styles/style-spaces] [fixture:
+styles/class-spaces] [fixture: styles/style-commas-spaced] [fixture:
+styles/class-definition-commas-spaced] [fixture:
+styles/class-definition-comma-spaced] [fixture:
 styles/class-definition-comma-beside-directive-kept] [fixture:
 styles/style-statement-commas-spaced] [test: U+2029 before the comma of a block
 classDef statement] [test: block:
@@ -1747,19 +1753,19 @@ This holds for every statement of a block diagram, not only for `style` and
 `classDef`: `b`, `b["x"]`, `b-->c`, and `columns 2` lose the U+2028 or U+2029
 before a comment line at the end of the text, and `b;`, `b["x;y"]`, `b-->c;`,
 and `columns 2;` keep it. A `;` counts wherever it stands in the line, also
-inside a label, a directive, or a comment (`style a fill:#F00 %%{x;y}%%`, and
-`style a fill:#F00 %% x;`, U+2028, and `%% c` keep the U+2028 and print `#f00`).
-A `style`, a `classDef`, and a `class` statement lose the U+2028 or U+2029
-whatever stands between the statement and it: nothing, a comment, a directive,
-or both (`style a fill:#F00 %% x`, `classDef k fill:#F00%% x`,
-`class a k %%{x}%% %% x`), unless a `;` stands in the line. Every other
-statement loses it where nothing, or only a directive, stands between (`b`,
-`b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a comment follows after
-whitespace, a space, a run of spaces, or one of the
+inside a label or a directive, and after the `%%` text of a style
+(`style a fill:#F00 %%{x;y}%%`, and `style a fill:#F00 %% x;`, U+2028, and
+`%% c` keep the U+2028 and print `#f00`). A `style`, a `classDef`, and a `class`
+statement lose the U+2028 or U+2029 whatever stands between the statement and
+it: nothing, `%%` text, a directive, or both (`style a fill:#F00 %% x`,
+`classDef k fill:#F00%% x`, `class a k %%{x}%% %% x`), unless a `;` stands in
+the line. Every other statement loses it where nothing, or only a directive,
+stands between (`b`, `b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a `%%`
+follows after whitespace, a space, a run of spaces, or one of the
 [whitespace characters](#whitespace-characters) (`b %% x`, `columns 2 %% x`,
-`b:2 %% x`, and `b`, a tab, and `%% x`), also after a directive, which the
-comment may touch (`b %%{x}%% %% x`, `b %%{x}%%%% x`). Where the comment touches
-the statement, the last unit of the statement decides: a node id that nothing
+`b:2 %% x`, and `b`, a tab, and `%% x`), also after a directive, which the `%%`
+may touch (`b %%{x}%% %% x`, `b %%{x}%%%% x`). Where the `%%` touches the
+statement, the last unit of the statement decides: a node id that nothing
 follows loses it (`b%% x`, `b-->c%% x`, `b:2-->c%% x`, `b["x"]-->c%% x`,
 `b -- "x" --> c%% x`, `b e%% x`, `columns%% x`), and a label or a shape, a
 width, a `columns` statement, a `space` statement, a block arrow, and `end` keep
@@ -1772,15 +1778,15 @@ after the comment line), the whole composite stays as written, its head and its
 body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and where it
 loses it (`end`, `end %%{x}%%`) the composite is formatted as usual. The head of
 a composite block always has a statement after it (`end` at least), so it keeps
-the U+2028 or U+2029 also with a comment before it, whether the comment touches
-the head or follows it after whitespace, and is formatted as usual
-(`block:G%% x`, U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and
-`block:G %% x` prints `block: G %% x`). A second U+2028 or U+2029 on the comment
-line (`b`, U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which
-runs to the next line feed, so it stays as written, whatever follows it on the
-line: nothing, a comment, or the text of a statement. The first one is dropped
-or stays as the rules above say, and where it is dropped the comment line stands
-on a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
+the U+2028 or U+2029 also with a `%%` before it, whether the `%%` touches the
+head or follows it after whitespace, and is formatted as usual (`block:G%% x`,
+U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and `block:G %% x`
+prints `block: G %% x`). A second U+2028 or U+2029 on the comment line (`b`,
+U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which runs to the
+next line feed, so it stays as written, whatever follows it on the line:
+nothing, a comment, or the text of a statement. The first one is dropped or
+stays as the rules above say, and where it is dropped the comment line stands on
+a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
 U+2028, `%% d`, U+2028, and `%% d` are not changed). Two of them in a row before
 the comment (`b`, U+2028, U+2028, and `%% c`) follow the rules above, as one
 does, and so do two U+2029: they are both dropped where the first would be

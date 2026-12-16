@@ -866,14 +866,17 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: styles/class-def-colon-in-open-comment-kept]
 [fixture: styles/style-colon-in-comment-kept]
 
-最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、改ページの連続は、
+同じ行で、スタイルの最後の語の後ろ、
+ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
 別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` とその後ろのテキストは、それを含むスタイルの語です。
 
 [test: prints a form feed before a comment as one space]
 
@@ -963,7 +966,7 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a space and a character follow in a class definition that a line break joins]
 [test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
 
-最後のスタイルの終わりより前にコメントやディレクティブがある文、
+最後のスタイルの終わりより前にディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 空白を書かれたままにし、色は[色](#色)と同じに印字します。
 ただし、改行のある文では、
@@ -982,8 +985,13 @@ block arrow がそれを書かれたまま使うからです。
 空白、タブ、フォームフィードがその `;` から離す色は小文字になり（`#f00 ;`）、
 ほかの文字が離す色は書かれたままです。
 色の後の最初の文字が決めます。
-最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
+最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+ディレクティブを始めない `%%` は、それを含むスタイルの一部で、
+そのスタイルの中の空白は、
+ほかのスタイルと同じに印字します（`style B fill:green   %%   note` は
+`style B fill: green %% note` に、
+`style B fill:red %%   note,   stroke:blue` は
+`style B fill: red %% note, stroke: blue` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 文の最後の空白は、
@@ -991,6 +999,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 と同じに落とします。
 
 [fixture: styles/style-comment-and-directive-after-last-style-formatted]
+[fixture: styles/style-percent-text-spaced]
 [fixture: styles/class-definition-spaces] [fixture: styles/style-spaces]
 [fixture: styles/class-spaces] [fixture: styles/style-commas-spaced]
 [fixture: styles/class-definition-commas-spaced]
@@ -1787,22 +1796,22 @@ U+2028 や U+2029 は、文が続かず、
 `b`、`b["x"]`、`b-->c`、`columns 2` は、
 テキストの末尾のコメント行の前の U+2028 や U+2029 を落とし、`b;`、`b["x;y"]`、
 `b-->c;`、`columns 2;` は残します。
-`;` は、行のどこにあっても数え、ラベル、ディレクティブ、
-コメントの中でも同じです（`style a fill:#F00 %%{x;y}%%` と
+`;` は、行のどこにあっても数え、ラベルやディレクティブの中でも、
+スタイルの `%%` のテキストの後ろでも同じです（`style a fill:#F00 %%{x;y}%%` と
 `style a fill:#F00 %% x;`、U+2028、`%% c` は、
 U+2028 を残して `#f00` と印字します）。
 `style`、`classDef`、`class` の文は、文と U+2028 の間に何があっても（何もない、
-コメント、ディレクティブ、その両方。`style a fill:#F00 %% x`、
+`%%` のテキスト、ディレクティブ、その両方。`style a fill:#F00 %% x`、
 `classDef k fill:#F00%% x`、`class a k %%{x}%% %% x`）、
 行に `;` がなければ U+2028 や U+2029 を落とします。
 それ以外の文は、間に何もないか、ディレクティブだけがあるとき（`b`、
 `b-->c %%{x}%%`、`b-->c%%{x}%%`）は落とし、空白、空白の連なり、
-[空白文字](#空白文字)のどれかを挟んでコメントが続くとき（`b %% x`、
+[空白文字](#空白文字)のどれかを挟んで `%%` が続くとき（`b %% x`、
 `columns 2 %% x`、`b:2 %% x`、`b`、タブ、`%% x`）は残します。
 ディレクティブの後でも、
-そのディレクティブにコメントが接するときも同じです（`b %%{x}%% %% x`、
+そのディレクティブに `%%` が接するときも同じです（`b %%{x}%% %% x`、
 `b %%{x}%%%% x`）。
-コメントが文に接するときは、文の最後の単位が決めます。
+`%%` が文に接するときは、文の最後の単位が決めます。
 後ろに何も続かないノードの id が最後なら落とし（`b%% x`、`b-->c%% x`、
 `b:2-->c%% x`、`b["x"]-->c%% x`、`b -- "x" --> c%% x`、`b e%% x`、
 `columns%% x`）、ラベルか形、幅、`columns` の文、`space` の文、ブロックの矢印、
@@ -1816,7 +1825,7 @@ U+2028 を残して `#f00` と印字します）。
 頭も本体も字下げしません（`block:G`、`  b`、`end;`、U+2028、`%% c`）。
 落とすとき（`end`、`end %%{x}%%`）は、複合ブロックを通常どおり整形します。
 複合ブロックの頭は、後ろに必ず文（少なくとも `end`）が続くので、
-前にコメントがあるときも、コメントが頭に接するときも空白を挟んで続くときも、
+前に `%%` があるときも、`%%` が頭に接するときも空白を挟んで続くときも、
 U+2028 や U+2029 を残し、通常どおり整形します（`block:G%% x`、U+2028、
 `%% c` は `block: G%% x`、U+2028、`%% c` になり、
 `block:G %% x` は `block: G %% x` になります）。

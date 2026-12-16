@@ -555,14 +555,15 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 [fixture: task-data/colon-touching-keyword-name-with-directive-kept]
 
 行にあるそれ以外のものは、タスクをそろえる妨げになりません。
-名前の中やほかの場所にある `;`、コメント、名前の中やデータの後のディレクティブ、
-行の規則が読む行があっても、タスクはそろえます。
+名前の中やほかの場所にある `;`、名前の中やデータの後の `%%` のテキスト、
+名前の中やデータの後のディレクティブ、行の規則が読む行があっても、
+タスクはそろえます。
 行頭から始まるタスクの桁そろえの空白は、その行の最初の `:` より前にあり、
 規則が読むのは、その後ろの空白だけだからです。
 名前と、同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅は、
 書かれたままの幅です。
 コロンをテキスト上でそろえるので、名前の中のディレクティブも幅に数え、
-データの後のコメントやディレクティブも `printWidth` に数えます。
+データの後の `%%` のテキストやディレクティブも `printWidth` に数えます。
 プラグインが数えるのは、図の行だけです。
 リストや引用の中の Markdown のコードブロックでは、
 Prettier は行の前にあるものの幅を引かずに `printWidth` をそのまま渡すので、
@@ -579,6 +580,7 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 [fixture: task-data/colon-column-style-rule-line]
 [fixture: task-data/colon-column-directive-inside-name]
 [fixture: task-data/colon-column-comment-after-data]
+[fixture: task-data/colon-column-percent-text-in-name]
 
 コロンの後ろは空白 1 つを置いて始め、`,` は前の項目に接して、
 後ろに項目があれば空白 1 つを置きます。

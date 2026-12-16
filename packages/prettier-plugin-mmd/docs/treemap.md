@@ -600,8 +600,9 @@ comment, and the parentheses of `url(` stay.
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
 or after the last one, stays. A style that holds a `;`, or that has a directive
-on its line, stays too (a comment after the last style does not keep it: it is
-formatted as usual, see
+on its line, stays too (a `%%` that starts no directive, after the last style,
+does not keep it: it is part of that style, and the statement is formatted as
+usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the
@@ -614,7 +615,8 @@ The whitespace that separates the style from the name of the class is not part
 of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-after-last-style-formatted] [fixture:
-treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
+treemap/styles/class-def-percent-text-spaced] [fixture: treemap/styles/written]
+[fixture: treemap/styles/empty-entry-kept] [fixture:
 treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a

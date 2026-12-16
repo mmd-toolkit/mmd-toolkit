@@ -1248,14 +1248,20 @@ that space goes, as before any `:`: `style A fill\   :#f00` is printed
 `style A fill\ : #f00`. The whitespace after the space that follows the
 backslash is a gap before a key colon, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. A statement stays as written where a comment or a directive stands
-inside it, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A comment or a
-directive after the last style is no part of the statement, which is formatted
-as usual (see
+and tabs. A statement stays as written where a directive stands inside it,
+before the end of its last style, where a style is all whitespace, or where a
+style holds a line break or its line holds a kept `;`. A directive after the
+last style is no part of the statement, which is formatted as usual. In
+flowchart and swimlane, a `%%` that starts no directive is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
+whitespace-between-tokens/style-percent-text-spaced] [fixture:
+whitespace-between-tokens/swimlane-style-percent-text-spaced] [fixture:
 style-trailing-whitespace/removed-after-directive] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped] [fixture:
@@ -4486,18 +4492,19 @@ no-break space, stays, and the line is printed as written (see
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
 
-In flowchart and swimlane, a run of spaces, tabs, and form feeds between the
-last style and a `%%` comment on the same line is printed as one space, unless
-the line stays as written for another reason (see
+In flowchart and swimlane, a run of spaces, tabs, and form feeds after the last
+word of a style and before a `%%` that starts no directive on the same line is
+printed as one space, unless the line stays as written for another reason (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them.
 
 [test: prints a form feed before a comment as one space]
 
-A no-break space before the comment is no part of such a run, and it stays as
+A no-break space before the `%%` is no part of such a run, and it stays as
 written.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]

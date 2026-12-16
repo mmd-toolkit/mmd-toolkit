@@ -433,11 +433,15 @@ mermaid.js はコロンの後に 1 文字を要求します。
 `A: ` はタスクで、`A:` は拒否されます。
 そのため、データが空白とタブだけのときは、
 コロンの後にその 1 文字（書かれた最初の 1 文字）を残し、残りは落とします。
-行の続きにコメントなどの文字があるときは、空白がそれらと一緒に読まれるので、
-行を書かれたまま印字します。
+行の続きにコメントかディレクティブがあるときは、
+空白がそれらと一緒に読まれるので、行を書かれたまま印字します。
+ディレクティブを始めない `%%` はデータなので、
+`A:   %% e` は `A: %% e` と印字します。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
+[fixture: task-data/whitespace-only-data-then-directive]
+[fixture: task-data/whitespace-only-data-then-percent-text]
 
 空白だけのデータに、改行しない空白、U+3000、U+2028、U+2029 など、
 空白とタブ以外の空白文字がある行も、その文字の隣の空白とタブを含めて、
