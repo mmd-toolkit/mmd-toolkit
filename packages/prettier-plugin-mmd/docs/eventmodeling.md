@@ -1499,15 +1499,16 @@ eventmodeling/comments/comment-line-before-header-after-frontmatter]
 
 [test: eventmodeling/comments/comment-after-ls-gap-ends-at-lf]
 
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-accdescr-block-kept]
+[fixture:
+eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
 [fixture: eventmodeling/comments/comment-line-inside-slash-block-comment-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-hidden-yaml-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-hidden-yaml-kept]
 
 [corpus fixture: eventmodeling/comment-line-directive-in-data]
 
@@ -1557,15 +1558,16 @@ default-size-branches/size-utf16-surrogate]
 At or above 50000 retain the complete diagram text and its ending.
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe] [fixture:
-default-size-branches/size-at-limit-indented-comment]
+default-size-branches/size-at-limit-indented-comment-looking-line]
 
 Below it apply ordinary layout only when the planned printed measurement also
 stays strictly below 50000; otherwise retain the complete diagram and its
 ending.
 
 [fixture: default-size-branches/size-below-planned-crossing] [fixture:
-default-size-branches/size-below-planned-crossing-indented-comment] [fixture:
-default-size-branches/size-below-planned-fits-indented-comment]
+default-size-branches/size-below-planned-crossing-indented-comment-looking-line]
+[fixture:
+default-size-branches/size-below-planned-fits-indented-comment-looking-line]
 
 This keeps indentation or the final line break from moving the text across the
 limit; where a data body that a frame reads has a comment line, moving the text
