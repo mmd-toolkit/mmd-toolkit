@@ -637,6 +637,8 @@ mermaid.js が読まない `""` も同じです。
 書かれたまま残します。
 エスケープは、16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
+コメントと `url(` の括弧の中にある `,` の前後の空白も、
+書かれたまま残します（下を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与えます。
 キーのコロンは、CSS の `color: red` のように、前に空白を置かず、
 後ろに空白を 1 つ置きます。
@@ -703,9 +705,16 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 その版が拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
+文字列が囲む `,` も例外ではありません。
+`style A content:"a , b"` は `style A content: "a , b"` と印字します。
+対象にするほかの版は、
+これを `style A content: "a, b"` と同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/style-color-function-commas-kept]
 [fixture: whitespace-between-tokens/style-description-commas-kept]
+[fixture: whitespace-between-tokens/style-string-comma-kept]
 
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
@@ -936,6 +945,41 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill: red, a: hover {color:red}` と印字します。
 
 [fixture: whitespace-between-tokens/style-rule-colon-spaced]
+
+コメントと `url(` の括弧が囲む `,` は、`style` でも `classDef` でも、
+前後の空白とともに書かれたまま残します。
+`style A fill:url(a ,  b)` は、`style A fill: url(a ,  b)` と、
+`classDef k fill:url(a,b)` は、`classDef k fill: url(a,b)` と、
+`style A fill:red /* a ,  b */` は、
+`style A fill: red /* a ,  b */` と印字します。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
+`style A fill:url( a,b )` は括弧の両端の空白を残します。
+スタイルの後ろの `%%` コメントと括弧の中のディレクティブは、
+ほかのスタイルと同じに読みます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
+書かれたまま印字します（`url(a ,  b)` と `url(a,b)` はそのままです）。
+`rgb(` の中の `,` は、前には空白を置かず、後に空白 1 つを置いて印字します。
+`style` では、`,` の後に空白 1 つを置く形は、
+`url(a,b)` を別の書き方にしたものではありません。
+10.9.8 は、その行を状態とその説明として読み、書かれたまま描くので、
+そこでは `style A fill:url(a,b)` と `style A fill:url(a, b)` を違って描きます。
+対象にするほかの版は、両方の形を同じに描き、
+`classDef` は対象にする版のすべてで両方の形を同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a state style statement]
+[test: U+2029 after the comma in the parentheses of url( of a state style statement]
+[test: U+2028 before the comma in a comment of a state style statement]
+[test: U+2029 after the comma in a comment of a state style statement]
+[test: U+2028 before the comma in the parentheses of url( of a state classDef statement]
+[test: U+2029 after the comma in the parentheses of url( of a state classDef statement]
+[test: U+2028 before the comma in a comment of a state classDef statement]
+[test: U+2029 after the comma in a comment of a state classDef statement]
 
 閉じられていない文字列や `url(` はスタイルの末尾まで続き、
 その中の連続は残します。

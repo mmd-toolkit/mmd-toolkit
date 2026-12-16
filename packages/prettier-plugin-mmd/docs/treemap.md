@@ -637,9 +637,9 @@ not end the text, so the selector goes on in the style after it:
 `classDef kk :is(div, span) : hover {color:red}`, with one space after the `,`
 and the whitespace around the `:` of the second style as written, and the `:` of
 `a:hover` in `classDef kk :is(div,a:hover) {color:red}` is left as written,
-since a parenthesis is open at it. The whitespace around a `,` that no string
-holds, but a comment, `url(`, a parenthesis, or a bracket does, is printed as
-around any other `,`, with none before it and one space after it
+since a parenthesis is open at it. The whitespace around a `,` that no string,
+comment, or `url(` holds, also where a parenthesis or a bracket does, is printed
+as around any other `,`, with none before it and one space after it
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `classDef kk :is(div ,  span) {color:red}` is printed
 `classDef kk :is(div, span) {color: red}`. A `,` that a string holds is a
@@ -656,6 +656,29 @@ other form draws another style sheet in every version that counts (see
 treemap/styles/class-def-string-comma-kept] [fixture:
 treemap/styles/class-def-comma-outside-string-spaced]
 
+A `,` that a comment or the parentheses of `url(` holds stays as written, with
+the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
+`classDef kk fill: url(a ,  b)`, `classDef kk fill:url(a,b)` is printed
+`classDef kk fill: url(a,b)`, and `classDef kk fill:red /* a ,  b */` is printed
+`classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
+closing parenthesis is printed as around any other `,`,
+`classDef kk fill:url( a,b )` keeps the whitespace at the ends of its
+parentheses, and a `%%` comment after the style or a directive inside the
+parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
+inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
+`rgb(` with none before it and one space after it. Both forms of `url(a,b)` were
+drawn, and every version that counts draws them the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: treemap/styles/class-def-comma-in-url-or-comment-kept] [test: U+2028
+before the comma in the parentheses of url( of a treemap classDef statement]
+[test: U+2029 after the comma in the parentheses of url( of a treemap classDef
+statement] [test: U+2028 before the comma in a comment of a treemap classDef
+statement] [test: U+2029 after the comma in a comment of a treemap classDef
+statement]
+
 A string ends at the next quote of its kind that no backslash escapes, and one
 that is not closed runs to the end of the style. A `,` that stands before the
 end of the string is a character of it: `classDef kk content:"a\",  b"` and
@@ -665,9 +688,10 @@ end of the string is a character of it: `classDef kk content:"a\",  b"` and
 after the end of the string is printed as around any other `,`: in
 `classDef kk content:"a\\",  b:c` two backslashes and a quote end the string,
 and the style is printed `classDef kk content: "a\\", b: c`; a quote inside a
-comment starts no string, so `classDef kk fill:red /* "a ,  b" */,stroke:blue`
-is printed `classDef kk fill: red /* "a, b" */, stroke: blue`. A `,` that a
-backslash escapes splits no style, so the whitespace around the one in
+comment starts no string, and a `,` after the comment is printed as around any
+other `,`, so `classDef kk fill:red /* "a ,  b" */,stroke:blue` is printed
+`classDef kk fill: red /* "a ,  b" */, stroke: blue`. A `,` that a backslash
+escapes splits no style, so the whitespace around the one in
 `classDef kk content:"x\,  y"` stays as written, as it does around a `,` of a
 string that no backslash escapes. A run of spaces and tabs after the end of the
 string stands between two words of the style, so it is printed as one space, as
@@ -721,7 +745,8 @@ before a comment as one space]
 
 A `,` that a backslash escapes is part of its style, the quotes of a string and
 percent text are part of the value as written, and the runs inside a string, a
-comment, and the parentheses of `url(` stay.
+comment, and the parentheses of `url(` stay, and so does the whitespace around a
+`,` in a comment or in the parentheses of `url(` (see above).
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]

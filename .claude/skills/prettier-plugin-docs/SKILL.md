@@ -380,13 +380,13 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
-- A text drawn for a record or a fixture holds one statement of a kind for each
-  node, class, or link that it styles. mermaid.js keeps one of two equal styles
-  of a node or a class, and formatting makes two styles equal that differ only
-  in a run, so the printed text loses a piece that the written text has, and the
-  SVG differs in a declaration that CSS drops, beyond what item 4 of AGENTS.md
-  leaves out. Wrong: `classDef k content:'a ,  b'   x   y` and
-  `classDef k content:'a ,  b'` with a tab run, as two lines of one text.
+- A result cell of a record that says where the SVG differs holds in each
+  version of its row. A version that reads the text as another statement draws
+  the difference elsewhere. Wrong: the rows of `classDef k content:"a ,  b"`
+  followed by a run of spaces or a tab, which say that the SVG differs only in
+  whitespace inside a CSS value in all five versions, where 10.9.8 reads the
+  line as a class and a member and the difference stands in the HTML characters
+  of the label.
 - A record of a style or of a class applies it to a node, and its row holds a
   control: the same text with another value (`fill:red` and `fill:blue`) draws
   differently in every version of the row. A statement that applies the class in

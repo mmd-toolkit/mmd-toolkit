@@ -829,6 +829,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 書かれたまま残します。
 エスケープは、16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
+コメントと `url(` の括弧の中にある `,` の前後の空白も同じです（下を参照）。
 Db は変わりますが、mermaid.js が描く図は同じです。
 スタイルの語と語の間の空白 1 つは、上と同じく、
 続けて並ぶ値の間の空白とタブに規則 1 が与える空白です。
@@ -1164,6 +1165,42 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 
 [fixture: styles/style-rule-colon-spaced]
 
+コメントと `url(` の括弧が囲む `,` は、`style` でも `classDef` でも、
+前後の空白とともに書かれたまま残します。
+`style A fill:url(a ,  b)` は、`style A fill: url(a ,  b)` と、
+`classDef k fill:url(a,b)` は、`classDef k fill: url(a,b)` と、
+`style A fill:red /* a ,  b */` は、
+`style A fill: red /* a ,  b */` と印字します。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
+`style A fill:url( a,b )` は括弧の両端の空白を残します。
+スタイルの後ろの `%%` コメントと括弧の中のディレクティブは、
+ほかのスタイルと同じに読みます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
+書かれたまま印字します（`url(a ,  b)` と `url(a,b)` はそのままです）。
+`rgb(` の中の `,` は、前には空白を置かず、後に空白 1 つを置いて印字します。
+`style` では、`,` の後に空白 1 つを置く形は、
+`url(a,b)` を別の書き方にしたものではありません。
+10.9.8 と 11.7.0 は `url(` のテキストを `style` 属性に書かれたまま入れるので、
+そこでは `style A fill:url(a,b)` と `style A fill:url(a, b)` を違って描きます。
+対象にするほかの版は、両方の形を同じに描き、
+`classDef` は対象にする版のすべてで両方の形を同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: styles/style-comma-outside-string-spaced]
+[fixture: styles/style-comma-in-url-or-comment-kept]
+[fixture: styles/class-def-comma-in-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a block style statement]
+[test: U+2029 after the comma in the parentheses of url( of a block style statement]
+[test: U+2028 before the comma in a comment of a block style statement]
+[test: U+2029 after the comma in a comment of a block style statement]
+[test: U+2028 before the comma in the parentheses of url( of a block classDef statement]
+[test: U+2029 after the comma in the parentheses of url( of a block classDef statement]
+[test: U+2028 before the comma in a comment of a block classDef statement]
+[test: U+2029 after the comma in a comment of a block classDef statement]
+
 文字列が囲む `,` はその文字列の文字なので、
 `style` では前後の空白は書かれたまま残します。
 `style A content:"a ,  b"` は、`style A content: "a ,  b"` と印字します。
@@ -1185,6 +1222,25 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 [fixture: styles/style-string-comma-kept]
 [fixture: styles/class-def-string-comma-spaced]
 
+`:` の後ろに空白がなく、閉じていない文字列が続くときは、ほかの値と同じく、
+`:` の後ろに空白を 1 つ置きます。
+`classDef k content:'a` は `classDef k content: 'a` と、
+`style A content:'a` は `style A content: 'a` と印字します。
+11.7.0 は、`classDef` をスタイルシートに 2 回、
+図形の分とラベルの文字の分として書きます。
+1 回目の閉じていない文字列は 2 回目の引用符まで続くので、
+2 回目の `:` の後ろの空白は、その文字列の文字です。
+CSS はどちらの形でも宣言を捨てるので、画素は同じです。
+10.9.8 と 11.7.0 は、
+`style` のテキストを空白が書かれたまま `style` 属性に入れますが、
+その違いは比べません。
+対象にするほかの版は、
+両方の形を同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: styles/string-unclosed-after-colon-spaced]
+
 文字列は、同じ種類の次の引用符で終わります。
 その引用符は、バックスラッシュが打ち消していないものです。
 閉じていない文字列は、スタイルの末尾まで続きます。
@@ -1197,9 +1253,10 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A content:"a\\",  b:c` では、
 バックスラッシュ 2 つと引用符が文字列を終わらせるので、
 `style A content: "a\\", b: c` と印字します。
-コメントの中の引用符は文字列を始めないので、
+コメントの中の引用符は文字列を始めません。
+コメントの後ろにある `,` は、ほかの `,` と同じ形で印字するので、
 `style A fill:red /* "a ,  b" */,stroke:blue` は、
-`style A fill: red /* "a, b" */, stroke: blue` と印字します。
+`style A fill: red /* "a ,  b" */, stroke: blue` と印字します。
 `style A opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` は、
 `style A opacity: 1, content: "a ,  b", stroke-width: 1` と印字します。
 文字列の終わりの後ろにある空白とタブの連なりは、

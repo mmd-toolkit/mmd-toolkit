@@ -748,11 +748,6 @@ Contents:
   and none of a swimlane diagram, and with the sentence worded for every
   `style`, where the `style` of a swimlane and an agentflow diagram, which
   mermaid.js cuts at the `,` of the string, keeps that run.
-- A fixture and a record text of the run after a string with two statements for
-  one class (`classDef k content:'a ,  b'   x   y` and, a line below,
-  `classDef k content:'a ,  b'` with a tab run): once printed, the two are
-  equal, mermaid.js keeps one of them, and the drawing differs in a declaration
-  that CSS drops.
 - A fixture of the semicolon and the comment after a string with an unclosed
   string in `classDef k`, followed by `classDef k` statements: the Db lists the
   styles of all statements of a class together, and the comparison of the Db
@@ -776,6 +771,23 @@ Contents:
   into the style sheet for `content:"a: b"`; they draw other pixels for
   `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
   that CSS drops.
+- Two rows of the table of records for a `classDef` of a class diagram with a
+  run after a string, whose result cell says that the SVG differs only in
+  whitespace inside a CSS value in 10.9.8 too, where 10.9.8 reads the line as a
+  class and a member and the SVG differs in the HTML characters of the label.
+- A sentence of the compatibility and the block document that lists `url(` among
+  the holders of a `,` that is printed as around any other `,` and drawn the
+  same by every version that counts, with a fixture and a record for the other
+  holders and none for the `url(` of a `style` of a block diagram, where 10.9.8
+  and 11.7.0 put the text of the `url(` into the `style` attribute as written.
+- A sentence of the class and the block document about the whitespace after a
+  `:` and about a string that is not closed, with fixtures that all have a space
+  after the `:`, and none where the `:` touches the string (`content:'a`):
+  11.7.0 writes the style into its style sheet twice and the string that is not
+  closed takes in the whitespace of the second rule.
+- A sentence of the state document that keeps the whitespace around the commas
+  of a `style` that has no second `:`, with fixtures of a color function and of
+  a description, and none of a `,` that a string holds.
 - The rows of the table of records for the `classDef` of a class diagram that
   put the class on the node with `cssClass "A" k` and hold no control: from
   11.7.0 on that statement applies no class (`fill:red` and `fill:blue` draw the

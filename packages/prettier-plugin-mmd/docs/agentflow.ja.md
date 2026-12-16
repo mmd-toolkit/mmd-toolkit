@@ -791,7 +791,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: single-space-gaps/style-string-runs-kept]
 [fixture: single-space-gaps/style-hex-escape-run-spaced]
 
-文字列が囲む `,` はその文字列の文字なので、前後の空白は書かれたまま残します。
+一重引用符の文字列が囲む `,` は、その文字列の文字なので、
+前後の空白は書かれたまま残します。
 `classDef k content:'a ,  b'` は、`classDef k content: 'a ,  b'` と印字します。
 これは、`classDef` と `linkStyle` に当てはまります。
 mermaid.js は、そのような `,` を、リンクの `style` 属性では `;` として、

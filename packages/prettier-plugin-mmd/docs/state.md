@@ -605,7 +605,8 @@ words of a style is printed as one space, and whether whitespace stands between
 two words stays as written; a run inside a string, a comment, or the parentheses
 of `url(`, and the escape after a backslash, stay as written, since CSS reads
 them as part of the value: the hexadecimal digits and the one space or tab that
-follows them, or else the next character.
+follows them, or else the next character. The whitespace around a `,` in a
+comment or in the parentheses of `url(` stays as written as well (see below).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: the colon of a key has no whitespace before it and one space
 after it (`color: red` in CSS), a comma has none before it and one space after
@@ -659,9 +660,14 @@ such a line as states and the description of one (`a,b,c` is the description of
 the state `fill`), which it draws as it is, so a space after a comma changes the
 text; it rejects a line with a second `:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `,` that a string holds is no exception: `style A content:"a , b"` is printed
+`style A content: "a , b"`, and the other versions that count draw it the same
+as `style A content: "a, b"` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/style-color-function-commas-kept] [fixture:
-whitespace-between-tokens/style-description-commas-kept]
+whitespace-between-tokens/style-description-commas-kept] [fixture:
+whitespace-between-tokens/style-string-comma-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
@@ -854,6 +860,38 @@ it the same, so its styles are printed as any other (see
 `style A fill: red, a: hover {color:red}`.
 
 [fixture: whitespace-between-tokens/style-rule-colon-spaced]
+
+A `,` that a comment or the parentheses of `url(` holds stays as written, with
+the whitespace around it, in a `style` and in a `classDef`:
+`style A fill:url(a ,  b)` is printed `style A fill: url(a ,  b)`,
+`classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
+`style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
+`,` after the comment or after the closing parenthesis is printed as around any
+other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
+parentheses, and a `%%` comment after the style or a directive inside the
+parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
+inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
+`rgb(` with none before it and one space after it. The form with one space after
+the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8 reads the
+line as states and the description of one, which it draws as it is, so
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` there;
+the other versions that count draw both forms the same, and so does every
+version that counts for a `classDef` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a state style
+statement] [test: U+2029 after the comma in the parentheses of url( of a state
+style statement] [test: U+2028 before the comma in a comment of a state style
+statement] [test: U+2029 after the comma in a comment of a state style
+statement] [test: U+2028 before the comma in the parentheses of url( of a state
+classDef statement] [test: U+2029 after the comma in the parentheses of url( of
+a state classDef statement] [test: U+2028 before the comma in a comment of a
+state classDef statement] [test: U+2029 after the comma in a comment of a state
+classDef statement]
 
 A string or `url(` that is not closed runs to the end of the style, and the runs
 in it stay.

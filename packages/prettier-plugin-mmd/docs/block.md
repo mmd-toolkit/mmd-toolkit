@@ -763,7 +763,9 @@ whether whitespace stands between two words stays as written; a run inside a
 string, a comment, or the parentheses of `url(`, and the escape after a
 backslash, stay as written, since CSS reads them as part of the value: the
 hexadecimal digits and the one space or tab that follows them, or else the next
-character. The Db changes, but mermaid.js draws the same figure (see
+character, and so does the whitespace around a `,` in a comment or in the
+parentheses of `url(` (see below). The Db changes, but mermaid.js draws the same
+figure (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The one space between the words of a style is the space that rule 1 gives for
 spaces and tabs between values that follow one another, as above.
@@ -1067,6 +1069,38 @@ its styles are printed as any other (see
 
 [fixture: styles/style-rule-colon-spaced]
 
+A `,` that a comment or the parentheses of `url(` holds stays as written, with
+the whitespace around it, in a `style` and in a `classDef`:
+`style A fill:url(a ,  b)` is printed `style A fill: url(a ,  b)`,
+`classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
+`style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
+`,` after the comment or after the closing parenthesis is printed as around any
+other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
+parentheses, and a `%%` comment after the style or a directive inside the
+parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
+inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
+`rgb(` with none before it and one space after it. The form with one space after
+the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8 and 11.7.0
+put the text of the `url(` into the `style` attribute as written, so
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` there;
+the other versions that count draw both forms the same, and so does every
+version that counts for a `classDef` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/style-comma-outside-string-spaced] [fixture:
+styles/style-comma-in-url-or-comment-kept] [fixture:
+styles/class-def-comma-in-url-or-comment-kept] [test: U+2028 before the comma in
+the parentheses of url( of a block style statement] [test: U+2029 after the
+comma in the parentheses of url( of a block style statement] [test: U+2028
+before the comma in a comment of a block style statement] [test: U+2029 after
+the comma in a comment of a block style statement] [test: U+2028 before the
+comma in the parentheses of url( of a block classDef statement] [test: U+2029
+after the comma in the parentheses of url( of a block classDef statement] [test:
+U+2028 before the comma in a comment of a block classDef statement] [test:
+U+2029 after the comma in a comment of a block classDef statement]
+
 A `,` that a string holds is a character of the string, and the whitespace
 around it stays as written, before the `,` and after it, in a `style`:
 `style A content:"a ,  b"` is printed `style A content: "a ,  b"`. 10.9.8 and
@@ -1083,6 +1117,20 @@ printed as around any other `,`: `classDef k content:"a ,  b"` is printed
 [fixture: styles/style-string-comma-kept] [fixture:
 styles/class-def-string-comma-spaced]
 
+A `:` with no whitespace before a string that is not closed has one space after
+it, as before any other value: `classDef k content:'a` is printed
+`classDef k content: 'a`, and `style A content:'a` is printed
+`style A content: 'a`. 11.7.0 writes a `classDef` into its style sheet twice,
+for the shape and for the text of its label, and the string that is not closed
+in the first runs on to the quote of the second, so the whitespace after the `:`
+of the second is a character of that string; CSS drops the declaration in both
+forms, so the pixels are the same. 10.9.8 and 11.7.0 put the text of a `style`
+into the `style` attribute with the whitespace as written, which the comparison
+leaves out. The other versions that count draw both forms the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/string-unclosed-after-colon-spaced]
+
 A string ends at the next quote of its kind that no backslash escapes, and one
 that is not closed runs to the end of the style. A `,` that stands before the
 end of the string is a character of it: `style A content:"a\",  b"` and
@@ -1092,8 +1140,9 @@ are `style A content: "a ,  b`, which is not closed, and
 after the end of the string is printed as around any other `,`: in
 `style A content:"a\\",  b:c` two backslashes and a quote end the string, and
 the style is printed `style A content: "a\\", b: c`; a quote inside a comment
-starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
-`style A fill: red /* "a, b" */, stroke: blue`; and
+starts no string, and a `,` after the comment is printed as around any other
+`,`, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
+`style A fill: red /* "a ,  b" */, stroke: blue`; and
 `style A opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` is printed
 `style A opacity: 1, content: "a ,  b", stroke-width: 1`. A run of spaces and
 tabs after the end of the string stands between two words of the style, so it is

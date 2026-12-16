@@ -1055,7 +1055,8 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
-文字列が囲む `,` はその文字列の文字なので、前後の空白は書かれたまま残します。
+一重引用符の文字列が囲む `,` は、その文字列の文字なので、
+前後の空白は書かれたまま残します。
 `classDef k content:'a ,  b'` は、`classDef k content: 'a ,  b'` と印字します。
 これは、flowchart の `style` と、
 flowchart と swimlane の `classDef` と `linkStyle` に当てはまります。

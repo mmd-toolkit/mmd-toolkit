@@ -413,6 +413,11 @@ export function layoutStateStatement(
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
     rules: statementRules(source, statement),
+    writtenGapsBefore: new Set(
+      findCommasInKeptRegions(source, statement).flatMap(
+        ({ comma, styleStart }) => [comma.range[0], styleStart],
+      ),
+    ),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
   }
@@ -1184,7 +1189,13 @@ function addStyleCommaRules(
   ) {
     return
   }
+  const kept = new Set(
+    findCommasInKeptRegions(source, statement).map(
+      ({ styleStart }) => styleStart,
+    ),
+  )
   for (let index = 1; index < styles.length; index++) {
+    if (kept.has(styles[index].range[0])) continue
     const comma = expectToken(
       findStructuralToken(source, styles[index - 1].range[1]),
       "the comma between styles",
@@ -1193,6 +1204,55 @@ function addStyleCommaRules(
     rules.set(comma.range[0], "none")
     rules.set(styles[index].range[0], "space")
   }
+}
+
+/**
+ * The `,` of a `classDef` or `style` statement that a comment or the
+ * parentheses of `url(` hold, with the offset where the style after it starts:
+ * mermaid.js splits the styles at it, but it is a character of the comment or
+ * of the URL, so the whitespace on both sides of it stays as written
+ * (docs/state.md, Styles). A gap that holds a line break is no gap of the line,
+ * and stays with the rules of the statement.
+ */
+function findCommasInKeptRegions(
+  source: Source,
+  statement: StateStatement,
+): readonly { readonly comma: Token; readonly styleStart: number }[] {
+  if (
+    statement.type !== "StateClassDefStatement" &&
+    statement.type !== "StateStyleStatement"
+  ) {
+    return []
+  }
+  const styles = statement.styles.filter((style) => style !== null)
+  if (styles.length !== statement.styles.length || styles.length < 2) return []
+  const readings = readStyles(
+    source,
+    styles[0].range[0],
+    styles[styles.length - 1].range[1],
+  )
+  if (readings.length !== styles.length) return []
+  const found: { comma: Token; styleStart: number }[] = []
+  for (let index = 1; index < styles.length; index++) {
+    if (!readings[index].startsInKeptRegion) continue
+    const comma = expectToken(
+      findStructuralToken(source, styles[index - 1].range[1]),
+      "the comma between styles",
+    )
+    expectValue(comma, ",")
+    const gaps = [
+      source.text.slice(styles[index - 1].range[1], comma.range[0]),
+      source.text.slice(comma.range[1], styles[index].range[0]),
+    ]
+    if (
+      gaps.every(
+        (gap) =>
+          ![...gap].some((character) => "\n\r\u2028\u2029".includes(character)),
+      )
+    )
+      found.push({ comma, styleStart: styles[index].range[0] })
+  }
+  return found
 }
 
 /**

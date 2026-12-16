@@ -220,6 +220,14 @@ export interface StyleReading {
    * drawn the same).
    */
   readonly startsInString: boolean
+  /**
+   * Whether the style starts inside a comment or inside the parentheses of
+   * `url(` that the style before it opens, so that the `,` between the two
+   * styles is a character of that comment or of that `url(`. The whitespace
+   * around that `,` stays as written, in every statement (docs/class.md,
+   * Whitespace between tokens).
+   */
+  readonly startsInKeptRegion: boolean
 }
 
 /**
@@ -263,9 +271,15 @@ export function readStyles(
     comma: number,
     continuedUntil: number,
     startsInString = false,
+    startsInKeptRegion = false,
   ): void {
     readings.push(current)
-    current = beginReading(comma + 1, continuedUntil, startsInString)
+    current = beginReading(
+      comma + 1,
+      continuedUntil,
+      startsInString,
+      startsInKeptRegion,
+    )
     if (continuedUntil === comma + 1 && nesting === 0) {
       waiting = []
       textStart = comma + 1
@@ -290,12 +304,14 @@ export function readStyles(
     const regionEnd = endOfStyleRegion(source, position, to)
     if (regionEnd !== undefined) {
       const string = findStringIn(source, position, regionEnd)
+      const keptRegion = isCommentOrUrl(source, position, regionEnd)
       for (let index = position; index < regionEnd; index++)
         if (text[index] === ",")
           endStyle(
             index,
             regionEnd,
             string !== undefined && string[0] < index && index < string[1],
+            keptRegion,
           )
       position = regionEnd
       continue
@@ -329,6 +345,7 @@ interface StyleReadingInProgress {
   role: StyleColonRole
   readonly continuedUntil: number
   readonly startsInString: boolean
+  readonly startsInKeptRegion: boolean
 }
 
 /** The reading of a style that starts at `start`, before any `:` is read. */
@@ -336,6 +353,7 @@ function beginReading(
   start: number,
   continuedUntil: number,
   startsInString = false,
+  startsInKeptRegion = false,
 ): StyleReadingInProgress {
   return {
     start,
@@ -343,7 +361,19 @@ function beginReading(
     role: "declaration",
     continuedUntil,
     startsInString,
+    startsInKeptRegion,
   }
+}
+
+/**
+ * Whether the region `[start, end)` that `endOfStyleRegion` found at `start` is
+ * a comment, or the parentheses of `url(` with whatever stands in them.
+ */
+function isCommentOrUrl(source: Source, start: number, end: number): boolean {
+  return (
+    endOfStyleMark(source, start, end, "/*") !== undefined ||
+    endOfStyleMark(source, start, end, "url(") !== undefined
+  )
 }
 
 /**
