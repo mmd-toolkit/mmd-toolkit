@@ -13948,6 +13948,12 @@ agentflow/click-statements/erased-click-with-tab-before-directive-or-comment-the
 agentflow/click-statements/erased-click-with-comment-then-directive-line-at-the-end]
 [fixture:
 agentflow/click-statements/erased-click-in-flow-with-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-touching-directive-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-then-comment-line-kept]
 
 Normal-size Agentflow comments continue through LS/PS to LF/EOF; apparent

@@ -2778,6 +2778,12 @@ click-statements/erased-click-with-tab-before-directive-or-comment-then-directiv
 click-statements/erased-click-with-comment-then-directive-line-at-the-end]
 [fixture:
 click-statements/erased-click-in-flow-with-directive-then-directive-line]
+[fixture:
+click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
+[fixture:
+click-statements/erased-click-in-flow-touching-directive-then-directive-line]
 
 A U+2028 or U+2029 does not end a line, so a directive after one is on the line
 of the statement and is printed there after one space. A U+2028 or U+2029 at the

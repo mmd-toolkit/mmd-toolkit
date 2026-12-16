@@ -2939,6 +2939,9 @@ mermaid.js は、行を読む前に指令を取り除きます。
 [fixture: click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
 [fixture: click-statements/erased-click-with-comment-then-directive-line-at-the-end]
 [fixture: click-statements/erased-click-in-flow-with-directive-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-touching-directive-then-directive-line]
 
 U+2028 と U+2029 は行を終わらせないので、その後の指令は文と同じ行にあり、
 空白 1 つを置いて、その行に印字します。

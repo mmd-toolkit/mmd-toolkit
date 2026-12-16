@@ -727,6 +727,16 @@ Contents:
   fix, and the fix missed a `;` that is dropped after a directive that touches
   the statement, printing the next line indented, which 12.0.0 and 12.3.0
   reject.
+- A sentence that extends the conditions of a rule to a place ("the same holds
+  where the statement is the last of the text, and where it is the last of a
+  flow before its `end`") with fixtures at the place of a flow for two of the
+  conditions (nothing after the statement, a directive after a space) and
+  fixtures of the end of the text for the others (a `;` that is dropped,
+  whitespace at the end of the line), on the ground that both places go through
+  the same code. In a flow a `;` meets the rules of a flow: a second `;` stays
+  as an element of the flow and is printed on a line of its own, where at the
+  end of the text both are dropped. Each condition that the sentence extends to
+  a place has a fixture at that place.
 
 ## 4. Reviewing a change of these documents
 
