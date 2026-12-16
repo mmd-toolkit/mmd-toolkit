@@ -663,8 +663,8 @@ the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
 `classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
 closing parenthesis is printed as around any other `,`,
 `classDef kk fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` comment after the style or a directive inside the
-parentheses is read as in any other style.
+parentheses, and a `%%` after the style, which is part of the last style, or a
+directive inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
 inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in

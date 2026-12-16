@@ -1073,12 +1073,13 @@ printed as one space, as any other run between words:
 `style A content:'a ,  b'   x   y` is printed `style A content: 'a ,  b' x y`
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A `;` that ends the statement, a comment after the last style, and the
-statements after a `;` on its line are no part of the string, and the `;` that
-follows a string that is not closed ends the statement as well:
-`style A content:'a ,  b';` is printed `style A content: 'a ,  b'`,
-`style A content:'a ,  b' %% c` is printed `style A content: 'a ,  b' %% c`, and
-`classDef k content: 'a ,  b;` is printed `classDef k content: 'a ,  b`.
+A `;` that ends the statement and the statements after a `;` on its line are no
+part of the string, and neither is a `%% c` after the last style, which is part
+of that style. The `;` that follows a string that is not closed ends the
+statement as well: `style A content:'a ,  b';` is printed
+`style A content: 'a ,  b'`, `style A content:'a ,  b' %% c` is printed
+`style A content: 'a ,  b' %% c`, and `classDef k content: 'a ,  b;` is printed
+`classDef k content: 'a ,  b`.
 
 [fixture: whitespace-between-tokens/string-end-kept] [fixture:
 whitespace-between-tokens/string-unclosed-kept] [fixture:

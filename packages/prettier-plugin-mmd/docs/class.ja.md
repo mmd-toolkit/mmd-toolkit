@@ -593,12 +593,14 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 
 `classDef` も、最後のスタイルがバックスラッシュで終わる場合は、
 その後の空白の有無を保ちます。
-適用先のクラスより後に書かれていると、
-mermaid.js はスタイルをクラスのスタイルへ書かれたまま足します。
-前に書かれていると空白を取り除き、画素は同じです。
-後に書かれているとき、例の `fill: abc\ , stroke: green` から、
-バックスラッシュの後の空白を取り除くと、対象にする版の一部で図が変わるため、
-プリンターはどちらの順序でも書かれたまま保ちます。
+クラスをノードに付ける文より後に書かれていると、
+mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し、
+例の `fill: abc\ , stroke: green` から、バックスラッシュの後の空白を取り除くと、
+11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります（10.9.8 はこのテキストを拒否します）。
+その文より前に書かれていると、11.7.0、11.17.2、12.0.0、
+12.3.0 はクラスにスタイルを足しません。
+プリンターは、どちらの順序でも空白を書かれたまま保ちます。
 `classDef c fill:abc\  ,stroke:green` は、
 `classDef c fill: abc\ , stroke: green` と印字します。
 詳しくは
@@ -607,6 +609,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
+[fixture: whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 最後のスタイルの終わりより前にコメントやディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
@@ -805,7 +808,7 @@ mermaid.js はその前後の空白を、
 `style A fill: url(a ,  b:  c), stroke: blue` と印字します。
 `url(` の括弧の両端の空白も、書かれたまま残します。
 `style A fill:url( a,b )` は、`style A fill: url( a,b )` と印字します。
-スタイルの後ろの `%%` コメントは、スタイルの一部ではありません。
+スタイルの後ろの `%%` は、括弧の外にある最後のスタイルの一部です。
 `style A fill:url(a ,  b) %% c` は、
 `style A fill: url(a ,  b) %% c` と印字します。
 括弧の中のディレクティブは、ほかのスタイルの中のディレクティブと同じく、
@@ -891,6 +894,90 @@ CSS はどちらの形でも宣言を捨てるので画素は同じで、
 [fixture: whitespace-between-tokens/class-def-colon-tab-spaced]
 [fixture: whitespace-between-tokens/class-def-member-comma-two-colons-spaced]
 
+`classDef` のスタイルは、対象にする版の一部で、図のスタイルシートに入ります。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
+`classDef k a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`classDef k :is(span) {color:red}` は、ルール `:is(span)` になります。
+その `:` の前後の空白は、最初のスタイルでもほかのスタイルでも書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`classDef k a   :   hover {color:red}` は、
+`classDef k a : hover {color:red}` と印字します。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+10.9.8 は、`:` を 2 つ持つこのような `classDef` を、どちらの形も拒否します。
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-touching-kept]
+[fixture: whitespace-between-tokens/class-def-rule-colon-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`classDef k fill:red,a {color  :  red}` は、
+`classDef k fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`classDef k fill:red,--x : {a:b}` は、
+`classDef k fill: red, --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`classDef k content   :   "{"` は、`classDef k content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`classDef k a:hover,b:hover {color:red}` は、
+`classDef k a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`classDef k fill:red,div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}`
+は、文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-block-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-block-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-before-brace-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`classDef k :is(div,span):hover {color:red}` は、
+`classDef k :is(div, span):hover {color:red}` と印字します。
+`,` の後は空白 1 つで、`:hover` の `:` の前の空白は書かれたまま残ります。
+`classDef k :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+属性セレクターの値の中で文字列が囲む `,` は、`style` と同じく、
+前後の空白とともに書かれたまま残します。
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` は、
+`classDef k div:not([x="a,  b  c"]) {background: yellow}` と印字します。
+もう一方の形は、属性セレクターを 11.7.0、11.17.2、12.0.0、
+12.3.0 で違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+10.9.8 は、どちらの形も拒否します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/class-def-rule-directive-kept]
+
 文字列が囲む `,` は、`classDef` でも `style` と同じく、
 前後の空白を書かれたまま残します。
 `classDef k content:"a ,  b"` は、`classDef k content: "a ,  b"` と印字します。
@@ -916,7 +1003,7 @@ CSS はどちらの形でも宣言を捨てるので画素は同じで、
 `classDef k content: "a ,  b" x y` と印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-最後のスタイルの後ろのコメントは文の一部ではないので、
+最後のスタイルの後ろの `%% c` は、文字列の後ろにあるそのスタイルの一部なので、
 `classDef k content:"a ,  b" %% c` は、
 `classDef k content: "a ,  b" %% c` と印字します。
 文字列の中やスタイルの間にあるディレクティブは、
@@ -939,7 +1026,7 @@ CSS はどちらの形でも宣言を捨てるので画素は同じで、
 `classDef k fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
 `classDef k fill:url( a,b )` は括弧の両端の空白を残します。
-スタイルの後ろの `%%` コメントと括弧の中のディレクティブは、
+スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 `style` と同じに読みます。
 空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が `style` と同じく与える形です。
@@ -976,7 +1063,7 @@ CSS はどちらの形でも宣言を捨てるので画素は同じで、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-最後のスタイルの後ろのコメントは文の一部ではないので、
+最後のスタイルの後ろの `%% c` は、そのスタイルの一部なので、
 `classDef k fill:rgb(1 ,  2,3) %% c` は、
 `classDef k fill: rgb(1 , 2,3) %% c` と印字します。
 スタイルの中のディレクティブは、ほかのスタイルの中のディレクティブと同じく、

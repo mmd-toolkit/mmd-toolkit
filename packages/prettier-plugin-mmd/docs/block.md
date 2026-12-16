@@ -1076,8 +1076,8 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
 other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` comment after the style or a directive inside the
-parentheses is read as in any other style.
+parentheses, and a `%%` after the style, which is part of the last style, or a
+directive inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
 inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
@@ -1152,7 +1152,7 @@ printed as one space, as any other run between words:
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `style` that ends with a `;` stays as written, with its string, as under
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement),
-and a comment after the last style is no part of the statement:
+and a `%% c` after the last style is part of that style, after the string:
 `style A content:"a ,  b" %% c` is printed `style A content: "a ,  b" %% c`. A
 directive inside the string or between the styles leaves the statement as
 written, as it does inside any other style.

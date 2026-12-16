@@ -537,17 +537,19 @@ are, and the backslash would escape the `;` (see
 [fixture: whitespace-between-tokens/style-backslash-space-kept] [fixture:
 whitespace-between-tokens/style-backslash-at-end-kept]
 
-A `classDef` keeps it too: where it stands after the class it is put on,
-mermaid.js adds its styles to those of the class as they are, and where it
-stands before, it takes the whitespace away, with the same pixels; removing the
-space after the backslash in `fill: abc\ , stroke: green` in the former order
-changes the drawing in some of the versions that count, so the printer keeps it
-as written either way: `classDef c fill:abc\  ,stroke:green` is printed
+A `classDef` keeps it too: where it stands after the statement that puts the
+class on the node, mermaid.js adds its styles to those of the class as they are,
+and removing the space after the backslash in `fill: abc\ , stroke: green`
+changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (10.9.8 rejects the
+text). Where it stands before that statement, 11.7.0, 11.17.2, 12.0.0, and
+12.3.0 add no style to the class. The printer keeps the whitespace as written in
+both orders: `classDef c fill:abc\  ,stroke:green` is printed
 `classDef c fill: abc\ , stroke: green` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
-whitespace-between-tokens/class-def-backslash-at-end-kept]
+whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
+whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 A statement stays as written where a comment or a directive stands inside it,
 before the end of its last style, where a style is all whitespace, or where a
@@ -715,10 +717,10 @@ parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
 `style A fill: url(a ,  b:  c), stroke: blue`. The whitespace at the ends of the
 parentheses of `url(` stays too: `style A fill:url( a,b )` is printed
-`style A fill: url( a,b )`. A `%%` comment after the style is no part of it:
-`style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
-a directive inside the parentheses leaves the statement as written, as it does
-inside any other style.
+`style A fill: url( a,b )`. A `%%` after the style is part of the last style,
+outside the parentheses: `style A fill:url(a ,  b) %% c` is printed
+`style A fill: url(a ,  b) %% c`, and a directive inside the parentheses leaves
+the statement as written, as it does inside any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
 inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
@@ -787,6 +789,76 @@ whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
 whitespace-between-tokens/class-def-colon-tab-spaced] [fixture:
 whitespace-between-tokens/class-def-member-comma-two-colons-spaced]
 
+The styles of a `classDef` reach the style sheet of the figure in some of the
+versions that count, where mermaid.js puts them one after the other, so that CSS
+reads them as one text. A style whose first `:` ends the selector of a rule is a
+rule, not a name with a value: `classDef k a:hover {color:red}` gives the rule
+`a:hover` with the declaration `color:red`, and
+`classDef k :is(span) {color:red}` the rule `:is(span)`. The whitespace before
+and after that `:` stays as written, in the first style as in any other, and a
+run of spaces and tabs there is printed as one space:
+`classDef k a   :   hover {color:red}` is printed
+`classDef k a : hover {color:red}`. A space before the `:` belongs to the
+selector, and some of the versions that count draw no rule where whitespace
+follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+10.9.8 rejects such a `classDef`, which holds two `:`, in both forms.
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-touching-kept]
+[fixture: whitespace-between-tokens/class-def-rule-colon-spaced] [fixture:
+whitespace-between-tokens/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef k fill:red,a {color  :  red}`
+is printed `classDef k fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector;
+`classDef k fill:red,--x : {a:b}` is printed `classDef k fill: red, --x: {a:b}`,
+since CSS reads the value of a custom property as it is;
+`classDef k content   :   "{"` is printed `classDef k content: "{"`, since a
+string holds the `{`; and `classDef k a:hover,b:hover {color:red}` is printed
+`classDef k a: hover, b:hover {color:red}`, since a `,` ends the text between
+the `:` and the `{`. A string holds a `:` too:
+`classDef k fill:red,div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}`
+is printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-block-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-block-spaced]
+[fixture:
+whitespace-between-tokens/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture:
+whitespace-between-tokens/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture:
+whitespace-between-tokens/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-before-brace-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef k :is(div,span):hover {color:red}` is printed
+`classDef k :is(div, span):hover {color:red}`, with one space after the `,` and
+the whitespace before the `:` of `:hover` as written, and the `:` of `a:hover`
+in `classDef k :is(div,a:hover) {color:red}` is left as written, since a
+parenthesis is open at it. A `,` that a string holds in the value of an
+attribute selector stays as written, with the whitespace around it, as in a
+`style`: `classDef k div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef k div:not([x="a,  b  c"]) {background: yellow}`. The other form draws
+the attribute selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+10.9.8 rejects both forms. A directive inside such a style leaves the statement
+as written, as it does inside any other style.
+
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/class-def-rule-directive-kept]
+
 A `,` that a string holds stays as written in a `classDef` too, with the
 whitespace around it, as in a `style`: `classDef k content:"a ,  b"` is printed
 `classDef k content: "a ,  b"`. From 11.7.0, mermaid.js draws such a `,` as `;`
@@ -806,7 +878,7 @@ which is not closed; `classDef k content:"a\\",  b:c` is printed
 `classDef k content:"a ,  b"   x   y` is printed
 `classDef k content: "a ,  b" x y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A comment after the last style is no part of the statement:
+A `%% c` after the last style is part of that style, after the string:
 `classDef k content:"a ,  b" %% c` is printed
 `classDef k content: "a ,  b" %% c`. A directive inside the string or between
 the styles leaves the statement as written, as it does inside any other style.
@@ -828,8 +900,8 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
 closing parenthesis is printed as around any other `,`,
 `classDef k fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` comment after the style or a directive inside the
-parentheses is read as in a `style`.
+parentheses, and a `%%` after the style, which is part of the last style, or a
+directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs, as for a `style`. The form with one space after the `,` is no
 other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws differently
@@ -863,7 +935,7 @@ versions that count draw both forms the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A comment after the last style is no part of the statement:
+A `%% c` after the last style is part of that style:
 `classDef k fill:rgb(1 ,  2,3) %% c` is printed
 `classDef k fill: rgb(1 , 2,3) %% c`. A directive inside the styles leaves the
 statement as written, as it does inside any other style, and so does a U+2028 or

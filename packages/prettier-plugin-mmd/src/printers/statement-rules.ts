@@ -327,7 +327,8 @@ export interface StyleListUse {
    * mermaid.js puts the styles of the statement in the style sheet of the
    * figure, where a style whose first `:` ends the selector of a rule is a
    * rule, and the text before the `{` is its selector: the `classDef` of a
-   * block, a state, and a treemap diagram, and the `style` of a class diagram.
+   * block, a state, a treemap, and a class diagram, and the `style` of a class
+   * diagram.
    * The whitespace around the `:` of such a style stays, and the styles are
    * read as one text (see `readStyles` and `addColonEdit`).
    */
