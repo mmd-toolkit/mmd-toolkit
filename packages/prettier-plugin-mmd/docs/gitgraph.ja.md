@@ -1124,6 +1124,11 @@ gitGraph
 物理 CR/CRLF を LF にして `endOfLine` で出力します。
 値・ブロック・隠れた形の内部も同じです。
 内容の LS/PS/NBSP/BOM は保持し、共通の行値の外端からだけ共通空白を除きます。
+gitGraph のコミットの id の末尾の U+FEFF は、書かれたまま残します。
+U+FEFF を空白に置き換えても、消しても、対象にするどの版でも、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 通常のブロック開始記号の空白は結合できます。
 構造上の非 ASCII 区切りは拒否を保ちます。
 先頭 BOM は埋め込み先の Prettierの扱いに従い、バイト同一は保証しません。
@@ -1140,6 +1145,7 @@ gitGraph
 [test: gitgraph/line-terminators-and-unicode/unicode-leading-bom]
 [corpus fixture: gitgraph/div-detect-bare-before-header-ls]
 [test: gitgraph/line-terminators-and-unicode/unicode-to-lf-change]
+[test: gitGraph: a U+FEFF at the end of the id of a commit]
 
 入力（エスケープ表記）: `"gitGraph\rcommit id:\"A\"\r"`
 

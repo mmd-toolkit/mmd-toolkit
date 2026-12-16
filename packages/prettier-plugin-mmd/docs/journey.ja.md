@@ -1429,8 +1429,19 @@ U+2028 と U+2029 は、journey の単位の間の空白であり、
 その後の空白はタイトル末尾のほかの空白と一緒に除き、前の空白は残します。
 区切り文字の後で行末にある空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+user journey の `title` の末尾の、空白に続く U+2028 は、書かれたまま残します。
+U+2028 を空白に置き換えても、消しても、対象にするどの版でも、テキストの幅と、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+その前の空白も残します。
+その空白を消すと、対象にするどの版でも、テキストの幅と、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: U+2028 and spaces at the end of a journey title]
+[test: user journey: a U+2028 at the end of the title after a space]
 
 `#` か `%` で始まるコメント行は U+2028 か U+2029 で終わり、
 その文字の後ろの文字列は独立した行になります。
@@ -1457,9 +1468,15 @@ U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であ�
 タスクのコロンの前では説明が保ちます。
 タスクの最初のコロンの前にある U+00A0 は、除くと図が変わるので残し、
 U+FEFF も書かれたまま残します。
+user journey のタスク名の末尾の U+FEFF は、書かれたまま残します。
+U+FEFF を空白に置き換えても、消しても、対象にするどの版でも、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 例は文字列で書かれていて、`\u00a0` は U+00A0、`\ufeff` は U+FEFF です。
 
 [corpus fixture: journey/lex-task-text-nbsp]
+[test: user journey: a U+FEFF at the end of the name of a task]
 
 [test: U+00A0 after a title keyword] [test: U+00A0 around the score of a task]
 [test: U+00A0 around the people of a task]

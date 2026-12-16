@@ -1056,9 +1056,14 @@ in structural places; unprotected common value edges trim
 [common whitespace as defined in the specification](../../spec/docs/common.md#notation)
 at either end; for NBSP and BOM in a comment's interior whitespace,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form by
-saying "The text of a comment, after its mark, is printed as written".
+saying "The text of a comment, after its mark, is printed as written". A U+2028
+inside a quoted label of a pie chart stays as written: leaving it out changes
+the drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[test: pie: comment-interior-nbsp-bom]
+[test: pie: comment-interior-nbsp-bom] [test: pie: a U+2028 inside a quoted
+label]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

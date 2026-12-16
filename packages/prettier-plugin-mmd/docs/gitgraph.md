@@ -1077,9 +1077,13 @@ gitGraph
 Reuse the shared host line-ending policy: normalize physical CR/CRLF to LF and
 emit configured endOfLine, including within values, blocks and hidden forms.
 Preserve LS/PS/NBSP/BOM in content; only common line-value edges trim common
-whitespace. Plain block-opener whitespace can join. Structural non-ASCII
-separators stay rejected. A leading BOM follows Prettier host handling, not a
-byte-identity guarantee.
+whitespace. A U+FEFF at the end of the id of a commit of a gitGraph stays as
+written: replacing it with a space, or leaving it out, changes the name of the
+text in the accessibility tree in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Plain block-opener whitespace can join. Structural non-ASCII separators stay
+rejected. A leading BOM follows Prettier host handling, not a byte-identity
+guarantee.
 
 [test: gitgraph/line-terminators-and-unicode/eol-cr] [test:
 gitgraph/line-terminators-and-unicode/eol-crlf] [test:
@@ -1092,7 +1096,8 @@ gitgraph/line-terminators-and-unicode/unicode-values] [test:
 gitgraph/line-terminators-and-unicode/unicode-line-trim] [test:
 gitgraph/line-terminators-and-unicode/unicode-leading-bom] [corpus fixture:
 gitgraph/div-detect-bare-before-header-ls] [test:
-gitgraph/line-terminators-and-unicode/unicode-to-lf-change]
+gitgraph/line-terminators-and-unicode/unicode-to-lf-change] [test: gitGraph: a
+U+FEFF at the end of the id of a commit]
 
 Input (escaped): `"gitGraph\rcommit id:\"A\"\r"`.
 

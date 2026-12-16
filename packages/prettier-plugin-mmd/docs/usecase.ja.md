@@ -1038,6 +1038,11 @@ Mermaid が `Bad control character in string literal` として拒否するた�
 空の説明ブロックはそれぞれの規則に従います。
 CR と LF は `endOfLine` に従い、
 文字列の Unicode の区切り文字は文字として保ちます。
+use case 図の JSON の表の文字列の中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、
+空白に置き換えるとノードのアクセシブルな名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: json-tables/inline-opening-kept]
 [fixture: json-tables/directive-inside-kept]
@@ -1046,6 +1051,7 @@ CR と LF は `endOfLine` に従い、
 [fixture: json-tables/surrounding-trivia]
 [test: data blocks: JSON leading tab kept] [test: data blocks: usecase U+2029]
 [test: data blocks: usecase CRLF]
+[test: use case: a U+2028 inside a string of a JSON table]
 
 1 行の JSON の表は、`@` と `{` の間の空白を除いて、書かれたままにします。
 `{` と `}` は JSON 自身の括弧であり、
@@ -1829,6 +1835,16 @@ mermaid.js は、どちらのレイアウトでも LF への置き換えを拒�
 アクセシビリティのテキストが変わります。
 note のラベルと、引用符で囲んだ固有のメタデータと CSS の値は、
 書かれたまま保ちます。
+use case 図のステレオタイプの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、
+空白に置き換えるとノードのアクセシブルな名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+use case 図のノートのテキストの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、
+空白に置き換えるとノートのアクセシブルな名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 固有コメントはこれらの文字を越えて続くので、LF への置き換えは、
 mermaid.js がコメントの一部として読む文字を露出させることがあります。
 
@@ -1838,6 +1854,8 @@ mermaid.js がコメントの一部として読む文字を露出させること
 [corpus fixture: usecase/lex-css-quoted-component-line-separator-then-comment-line]
 [corpus fixture: usecase/lex-accessibility-line-separators]
 [corpus fixture: usecase/comment-u2028]
+[test: use case: a U+2028 inside a stereotype]
+[test: use case: a U+2028 inside the text of a note]
 
 [test: usecase: a11y-unicode-exterior]
 [test: usecase: stereotype-unicode-exterior-padding]
@@ -1845,6 +1863,12 @@ mermaid.js がコメントの一部として読む文字を露出させること
 JSON では文字列内または構造内の不透明な内容のままです。
 固有コメントはそれらを越えて LF まで続き、
 文字列のセミコロン区間は Unicode の境界を保ちます。
+use case 図の JSON の表の文字列の中の（表の後でテキストが終わる）U+2028 は、
+書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、
+空白に置き換えるとノードのアクセシブルな名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 id、隙間、プロパティ、CSS の拒否位置を修復しません。
 ヘッダー前の共通注釈だけが広い空白集合を使います。
 ファイル先頭の BOM とフロントマターの共有の制限も同じです。
@@ -1864,6 +1888,7 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 [test: usecase: unicode-semicolon-segments]
 [test: usecase: crlf-metadata-blank-lines] [test: usecase: nbsp-css-string]
 [test: usecase: unicode-boundary-title] [test: usecase: crlf-output-values]
+[test: use case: a U+2028 inside a string of a JSON table at the end of the text]
 
 コメント行が続く U+2028 か U+2029 でテキストが終わる、
 1 行の `accTitle:` と `accDescr:` の文は、コメント行の次の行が空か、

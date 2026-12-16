@@ -4137,10 +4137,16 @@ Use shared Prettier host line endings: read physical CR/CRLF as LF and print the
 configured LF/CRLF/CR, including inside labels, common values, hidden forms and
 frontmatter. LS/PS/NBSP/BOM keep their lexical roles instead of becoming general
 gaps; only common-value edge trimming and plain description-opener whitespace
-normalize them. The host removes/restores a leading BOM and does not guarantee
-original bytes or frontmatter status.
+normalize them. A U+2028 inside a quoted label of an axis of a radar chart stays
+as written: leaving it out changes the drawing, and replacing it with a space
+changes the name of the text in the accessibility tree, in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The host removes/restores a leading BOM and does not guarantee original bytes or
+frontmatter status.
 
-[corpus fixture: radar/line-ls-between]
+[corpus fixture: radar/line-ls-between] [test: radar: a U+2028 inside a quoted
+label of an axis]
 
 [corpus fixture: radar/line-ps-between]
 
