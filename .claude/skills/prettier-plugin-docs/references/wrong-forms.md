@@ -460,6 +460,19 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A row of the table of kept forms whose cell "The rules would print" holds the
+  form that the formatter prints: for the `;` that starts the line after an
+  agentflow click statement, the row gave as the form that both versions reject
+  a `;` on a line of its own at column one with the statement on the next line,
+  which is the printed form. The cell was not compared with a run of the case.
+- A sentence whose condition is wider than what the printer does: "where an
+  empty line, a comment line, a line of directives, or the end of the text
+  follows, no whitespace is printed" held for the empty line before the `end` of
+  a flow too, where the printer drops that empty line and keeps the whitespace,
+  and "a `;` line followed by an empty line is dropped" held where the closing
+  of the block follows, where the printer kept the `;` line and dropped the
+  empty line. Each condition of such a sentence is run with each kind of line
+  that it names, also with the closing of a block after it.
 
 ## 3. How a sentence is backed
 

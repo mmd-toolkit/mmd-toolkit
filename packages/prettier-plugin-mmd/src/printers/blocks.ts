@@ -791,6 +791,7 @@ export function printBlock<Statement extends Positioned>(
     ) {
       const whitespace = writtenWhitespaceAfter(gap.trailing)
       if (whitespace !== "") appendWhitespace(lines, whitespace)
+      else if (gap.blankAfter) keepsBlankBeforeClosing = true
       else if (gap.semicolonLineRightAfter) {
         pushLine({
           doc: ";",
@@ -798,7 +799,7 @@ export function printBlock<Statement extends Positioned>(
           endsWithWhitespace: false,
           writtenIndentation: "",
         })
-      } else if (gap.blankAfter) keepsBlankBeforeClosing = true
+      }
     }
     const keepsWhitespaceLines =
       rules.keepsWhitespaceLineAfterComment &&
@@ -1599,7 +1600,8 @@ export function printDiagramBlock(
  * Prints a block that something closes, such as `end`: its opening line,
  * its statements one level deeper than the line, and `closing` on a line of
  * its own at the level of the opening line, after the items that stand
- * before it on its line. Empty lines before `closing` are dropped.
+ * before it on its line. Empty lines before `closing` are dropped, except the
+ * one that `PrintedBlock.keepsBlankBeforeClosing` keeps.
  */
 export function printClosedBlock(
   header: Line,

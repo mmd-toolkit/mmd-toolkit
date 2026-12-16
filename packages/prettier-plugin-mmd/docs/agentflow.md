@@ -2831,9 +2831,10 @@ whitespace before it stays: `click A href click "/u" ;B` is printed
 `click A href click "/u"` with the space at its end, and `B` on the next line.
 This is the form of the whitespace that ends a click id before a `;` that
 becomes a line break (see [Names and headings](#names-and-headings)). Where an
-empty line, a comment line, a line of only a directive, or the end of the text
-follows, nothing needs the whitespace and none is printed: rule 1 removes spaces
-and tabs there.
+empty line before a statement, a comment line, a line of only a directive, or
+the end of the text follows, nothing needs the whitespace and none is printed:
+rule 1 removes spaces and tabs there. An empty line before the `end` of a
+container is dropped, so the whitespace stays.
 
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
 [fixture:
@@ -2881,15 +2882,17 @@ the `;` and rejects the same statement right after the click statement, which is
 the form without the line that [Semicolons](#semicolons) gives, and it rejects
 the `;` line when it is indented. The line stands at the first column for that
 reason, as a line of only a directive after the statement does. Several lines of
-only a `;` are printed as one. A directive on the line of the `;` is printed
-with the statement, on the line after the `;` line: `;%%{init: {}}%%B` is
-printed `;` and, on the next line, `%%{init: {}}%%B`. Where the statement ends
-with whitespace, the whitespace ends it and the `;` line is dropped; where an
-empty line, a comment line, a line of directives, or the end of the text follows
-the `;` line, it is dropped too.
+only a `;` are printed as one; in a flow, each `;` after the first is a member
+of the flow and stays on a line of its own, as in [Semicolons](#semicolons). A
+directive on the line of the `;` is printed with the statement, on the line
+after the `;` line: `;%%{init: {}}%%B` is printed `;` and, on the next line,
+`%%{init: {}}%%B`. Where the statement ends with whitespace, the whitespace ends
+it and the `;` line is dropped; where an empty line, a comment line, a line of
+directives, or the end of the text follows the `;` line, it is dropped too.
 
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-lines-then-end]
 [fixture:
 click-statements/erased-click-then-semicolon-and-statement-on-one-line]
 [fixture:
@@ -2912,13 +2915,16 @@ erased click statement, then a statement] [test: agentflow: a CRLF line of a `;`
 and the end of a flow after an erased click statement]
 
 Where the statement has no whitespace at the end of its line, and an empty line
-stands between it and the `end` of a container, the empty line stays, although
-the empty lines at the end of a block are not printed otherwise (see
+stands before the `end` of a container, after the statement or after its line of
+only a `;`, the empty line stays and the `;` line is dropped, although the empty
+lines at the end of a block are not printed otherwise (see
 [Blank lines](#blank-lines)): mermaid.js rejects the `end` right after the click
 statement and accepts it after an empty line. Where the statement ends with
 whitespace, the whitespace ends it and the empty line is dropped.
 
 [fixture: click-statements/erased-click-in-flow-then-empty-line-then-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-empty-line-then-end]
 [fixture:
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-end]
 [test: agentflow: a CRLF empty line after an erased click statement, before the
