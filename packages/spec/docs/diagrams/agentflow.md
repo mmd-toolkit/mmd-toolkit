@@ -1046,7 +1046,24 @@ agentflow/lex-erased-click-before-directive-empty-string-before-url-tooltip]
 agentflow/gram-erased-click-before-url-then-tooltip-one-space] [fixture:
 agentflow/db-erased-click-before-tooltip-then-target-two-spaces] [fixture:
 agentflow/gram-erased-click-before-url-then-semicolon] [fixture:
-agentflow/gram-erased-click-before-tooltip-then-line-feed-statement]
+agentflow/gram-erased-click-before-tooltip-then-line-feed-statement] [fixture:
+agentflow/db-erased-click-before-empty-markdown-before-url-tooltip] [fixture:
+agentflow/gram-empty-call-in-click-context-before-url-tooltip] [fixture:
+agentflow/db-erased-click-before-empty-string-before-callback-tooltip] [fixture:
+agentflow/db-erased-click-before-url-then-tooltip-two-spaces] [fixture:
+agentflow/gram-erased-click-before-tooltip-then-target-one-space] [fixture:
+agentflow/gram-erased-click-before-tooltip-then-semicolon] [fixture:
+agentflow/gram-erased-click-before-url-then-line-feed-statement] [fixture:
+agentflow/db-erased-click-before-empty-string-tab-before-url-tooltip] [fixture:
+agentflow/db-erased-click-before-empty-string-u2028-before-url-tooltip]
+[fixture:
+agentflow/db-erased-click-before-empty-string-u2029-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-tooltip-at-end-without-line-feed]
+[fixture: agentflow/db-erased-click-before-tooltip-then-empty-line] [fixture:
+agentflow/lex-erased-click-before-tooltip-then-comment-line] [fixture:
+agentflow/db-erased-click-before-tooltip-then-space-line-feed] [fixture:
+agentflow/db-erased-click-before-tooltip-then-space-semicolon] [fixture:
+agentflow/gram-click-erased-before-url-tooltip]
 
 These lists are not a rule to skip arbitrary words, nor to merge two click-id
 groups; a callback name has no textBeforeCallback field.
@@ -1103,6 +1120,7 @@ agentflow/db-erased-click-glued-to-callback-before-empty-strings-tooltip]
 [fixture: agentflow/db-empty-string-before-erased-click-before-url-tooltip]
 [fixture:
 agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
+[fixture: agentflow/db-erased-click-glued-to-url-before-empty-strings-tooltip]
 [fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
 [fixture:
 agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
