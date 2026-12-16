@@ -48464,3 +48464,86 @@ describe("an accTitle with a character that no fixture file holds", () => {
     await expectKept(input, output)
   })
 })
+
+/**
+ * A character that is no space or tab, beside a directive that touches the
+ * opener or the closer of the shape of a kanban label or of a mindmap shape
+ * text, stays as written: mermaid.js removes the directive before it reads the
+ * text, and the character is a character of the text (docs/kanban.md and
+ * docs/mindmap.md, Directives). No fixture file holds these characters.
+ */
+const directiveBesideShapeTextExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+00A0 before the directive that closes the shape of a kanban label",
+    "kanban\n  S\n    B[x\u00a0%%{wrap}%%]\n",
+    "kanban\n  S\n    B[x\u00a0%%{wrap}%%]\n",
+  ],
+  [
+    "U+00A0 after the directive that opens the shape of a kanban label",
+    "kanban\n  S\n    B[%%{wrap}%%\u00a0x]\n",
+    "kanban\n  S\n    B[%%{wrap}%%\u00a0x]\n",
+  ],
+  [
+    "U+2028 before the directive that closes the shape of a kanban label",
+    "kanban\n  S\n    B[x\u2028%%{wrap}%%]\n",
+    "kanban\n  S\n    B[x\u2028%%{wrap}%%]\n",
+  ],
+  [
+    "U+2028 after the directive that opens the shape of a kanban label",
+    "kanban\n  S\n    B[%%{wrap}%%\u2028x]\n",
+    "kanban\n  S\n    B[%%{wrap}%%\u2028x]\n",
+  ],
+  [
+    "U+2029 before the directive that closes the shape of a kanban label",
+    "kanban\n  S\n    B[x\u2029%%{wrap}%%]\n",
+    "kanban\n  S\n    B[x\u2029%%{wrap}%%]\n",
+  ],
+  [
+    "U+2029 after the directive that opens the shape of a kanban label",
+    "kanban\n  S\n    B[%%{wrap}%%\u2029x]\n",
+    "kanban\n  S\n    B[%%{wrap}%%\u2029x]\n",
+  ],
+  [
+    "U+00A0 before the directive that closes the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[x\u00a0%%{wrap}%%]\n",
+    "mindmap\n  root\n    B[x\u00a0%%{wrap}%%]\n",
+  ],
+  [
+    "U+00A0 after the directive that opens the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[%%{wrap}%%\u00a0x]\n",
+    "mindmap\n  root\n    B[%%{wrap}%%\u00a0x]\n",
+  ],
+  [
+    "U+2028 before the directive that closes the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[x\u2028%%{wrap}%%]\n",
+    "mindmap\n  root\n    B[x\u2028%%{wrap}%%]\n",
+  ],
+  [
+    "U+2028 after the directive that opens the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[%%{wrap}%%\u2028x]\n",
+    "mindmap\n  root\n    B[%%{wrap}%%\u2028x]\n",
+  ],
+  [
+    "U+2029 before the directive that closes the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[x\u2029%%{wrap}%%]\n",
+    "mindmap\n  root\n    B[x\u2029%%{wrap}%%]\n",
+  ],
+  [
+    "U+2029 after the directive that opens the shape of a mindmap shape text",
+    "mindmap\n  root\n    B[%%{wrap}%%\u2029x]\n",
+    "mindmap\n  root\n    B[%%{wrap}%%\u2029x]\n",
+  ],
+]
+
+describe("a directive that touches the shape of a text, with a character beside it that no fixture file holds", () => {
+  it.each(directiveBesideShapeTextExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})

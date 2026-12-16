@@ -328,10 +328,13 @@ A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
 label and at its ends stays as written: `S[ x ]` is not changed, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
-inside brackets. mermaid.js keeps the padding in the Db and draws it once the
-label reaches its maximum width, and whether it does depends on the font and on
-the width setting, which the formatter does not know (see
+inside brackets and one space between words. mermaid.js keeps the padding and
+the runs in the Db and draws them once the label reaches its maximum width, and
+whether it does depends on the font, which the formatter does not know (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
+A long label with three spaces between two of its words is drawn otherwise than
+with one space in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A label of nothing but spaces and tabs is printed as one space (`S[   ]` is
 printed `S[ ]`), since removing its space is rejected in every version that
 counts (see
@@ -351,9 +354,10 @@ in every version that counts (see
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
 
 [fixture: labels/forms] [fixture: labels/padding-kept] [fixture:
-labels/whitespace-only-run-one-space] [fixture: labels/leading-space-quote]
-[fixture: labels/whitespace-only-forms] [fixture: labels/bare-empty-spellings]
-[fixture: labels/lex-style-entity-two-semicolons] [fixture:
+labels/long-label-run-kept] [fixture: labels/whitespace-only-run-one-space]
+[fixture: labels/leading-space-quote] [fixture: labels/whitespace-only-forms]
+[fixture: labels/bare-empty-spellings] [fixture:
+labels/lex-style-entity-two-semicolons] [fixture:
 labels/db-grid-html-attribute-item-label-quoted] [fixture:
 labels/db-grid-entity-item-label-quoted]
 
@@ -1018,8 +1022,35 @@ the directive changes the `id` of the node of the card in the SVG, from `card`
 to `card `, and so does a space after the directive, in every version that
 counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A directive right after the opener of the shape of a label, or right before its
+closer, stays touching the label. mermaid.js removes the directive before it
+reads the label, so a space after the first is a space at the start of the
+label, and a space before the second is a space at its end.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would give one space
+between the directive and the label, as Prettier prints `x = [/*c*/1];` as
+`x = [/*c*/ 1];` and `x = [1/*c*/];` as `x = [1 /*c*/];`, but in every version
+that counts a long label that the directive touches is drawn otherwise than with
+one space between them. Whether a label reaches the width depends on the font,
+which the formatter does not know, so a short label keeps it too (see
+[Labels](#labels) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: directives/card-directive-touching-kept] [fixture:
+directives/label-leading-directive-touching-kept] [fixture:
+directives/label-trailing-directive-touching-kept] [fixture:
+directives/label-directive-touching-short-kept] [fixture:
+directives/label-directive-run-kept] [fixture:
+directives/label-directive-tab-kept] [fixture:
+directives/label-two-directives-kept] [fixture:
+directives/label-directive-multiline-kept] [fixture:
+directives/label-directive-semicolon-kept] [fixture:
+directives/label-directives-touching-each-other-kept] [test: U+00A0 before the
+directive that closes the shape of a kanban label] [test: U+00A0 after the
+directive that opens the shape of a kanban label] [test: U+2028 before the
+directive that closes the shape of a kanban label] [test: U+2028 after the
+directive that opens the shape of a kanban label] [test: U+2029 before the
+directive that closes the shape of a kanban label] [test: U+2029 after the
+directive that opens the shape of a kanban label] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 directives/leading-directive-kept] [fixture:
 directives/leading-directive-with-semicolon] [fixture:
