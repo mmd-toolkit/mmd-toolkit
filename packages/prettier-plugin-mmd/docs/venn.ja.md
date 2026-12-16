@@ -439,6 +439,8 @@ text A, "B" item
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 内部の全ての文字を保ちますが、mermaid.js が除く、括弧に接する空白、タブ、
 改行しない空白は除き、[引用符](#quotes)のとおりに引用符つきで印字します。
+`text` 文以外のラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
+空白 1 つにして印字します。
 `set A[ L ]` は `set A["L"]` になります。
 ディレクティブを含むラベルは、書かれたまま残します。
 保つ `;` のある行でも空白は落とします。
@@ -475,9 +477,29 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [test: U+2029 inside the brackets of a venn label with a semicolon]
 [fixture: labels/bare-label-padding-dropped]
 
-ラベルの中の空白とタブの連なりは、引用符の中でも、空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-引用符つきの空白だけのラベルは引用符を保ち、空白は 1 つにして印字します。
+`text` 文以外のラベルでは、引用符の中でも、
+空白とタブの連なりを空白 1 つにして印字します。
+そのラベルの語と語の間の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`text` 文以外の、引用符つきの空白だけのラベルは引用符を保ち、
+空白は 1 つにして印字します。
+
+[fixture: venn/labels/set-label-runs-collapsed]
+[fixture: venn/labels/union-label-runs-collapsed]
+[fixture: venn/labels/labels-empty-kept]
+[fixture: venn/labels/blank-label-run-collapsed]
+
+`text` 文のラベルでは、字下げで選ぶ暗黙の形でも、
+空白とタブの連なりを書かれたまま残します。
+
+[fixture: venn/labels/text-label-runs-kept]
+[fixture: venn/labels/text-label-tabs-kept]
+[fixture: venn/labels/implicit-text-label-runs-kept]
+[fixture: venn/labels/implicit-text-label-tabs-kept]
+
 内部の項目はラベル内に保ち、隙間の項目は接触関係を優先します。
 
 [fixture: venn/labels/specified-c4-label-title]
@@ -1273,8 +1295,8 @@ Prettier はこの行末の空白とタブを除くので、
 名前の中の空白は、除くと SVG が変わるので残します（`set " A "` は、
 `A` の前後に空白のある集合）。
 style の文字列の中の空白は書かれたまま残します。
-ラベルや title の値の中の空白とタブの連なりは空白 1 つにして印字し、
-タイトルの末尾の空白は除きます（[Title](#title)、
+`text` 文以外のラベルや title の値の中の空白とタブの連なりは、
+空白 1 つにして印字し、タイトルの末尾の空白は除きます（[Title](#title)、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: venn/trailing-whitespace/continuation-spaces]

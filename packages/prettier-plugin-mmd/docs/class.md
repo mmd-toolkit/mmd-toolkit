@@ -993,13 +993,15 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-A run of spaces and tabs inside a field is printed as one space, and the one
-space after a visibility mark stays, since it is part of the name. Methods with
-trivia, ignored text, physical or Unicode line separators, or a protected
-semicolon line retain their complete source.
+A run of spaces and tabs inside the name or the parameters is printed as one
+space, and a run inside the return type stays as written. The one space after a
+visibility mark stays, since it is part of the name. Methods with trivia,
+ignored text, physical or Unicode line separators, or a protected semicolon line
+retain their complete source.
 
 [fixture: member-lines/method-padding] [fixture:
 member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
+member-lines/return-type-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
 The classifier of an attribute touches its text, as in the documentation of
@@ -1008,19 +1010,21 @@ mermaid.js: `+attr string *` is printed `+attr string*`.
 [fixture: member-lines/attribute-classifier-touches]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
-their contents as written, apart from the runs of spaces and tabs inside. An
-annotation line in a body keeps its runs of spaces and tabs, unlike an attribute
-line: `<< y  z >>` stays, since every version that counts draws different text
+their contents as written, apart from the runs of spaces and tabs inside an
+attribute, which are printed as one space. An annotation line keeps its runs of
+spaces and tabs, unlike an attribute line: `A : <<alpha  beta>>` stays. In a
+body, `<< y  z >>` stays, since every version that counts draws different text
 and geometry for `<<y z>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Methods preserve their name, parameter and return-type contents, including
-generic spelling and classifier-related tails, apart from the runs. The space
-before the comma in the parameters `a ,  b` stays, since every version of
-mermaid.js that counts draws different parameter text and geometry for `a, b`
-(see
+generic spelling and classifier-related tails, apart from the runs inside the
+name and the parameters. The space before the comma in the parameters `a ,  b`
+stays, since every version of mermaid.js that counts draws different parameter
+text and geometry for `a, b` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-lines/runs-collapsed] [fixture:
+member-lines/colon-annotation-runs-kept] [fixture:
 member-lines/percent-text-runs-collapsed] [fixture:
 member-lines/trailing-whitespace-dropped] [fixture:
 member-lines/directive-inside-kept] [corpus fixture: class/lex-member-percent]
@@ -2108,8 +2112,9 @@ because changing it would change the diagram or the input would be rejected:
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced] [fixture:
   labels/accessibility-text-runs-collapsed]
 
-- attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+- attribute and annotation contents and method-field contents, apart from the
+  runs of spaces and tabs that [Member lines](#member-lines) names, and a
+  generic type from `~` to `~`;
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;
