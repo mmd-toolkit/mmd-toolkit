@@ -584,6 +584,20 @@ class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
 class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
 class-lists/white-space-theme-css-shorthand-class-runs-kept]
 
+A `%%` or a `;` after the first character of an unquoted class is a character of
+the class, as in an unquoted name: the text after a `%%` is no comment, and the
+whitespace around them is part of the class and stays as written. This holds
+after the `:::` of a requirement, of an element, and of a name and its classes,
+and for a class on a line of its own in a `class` statement. `r:::c;  %% c` has
+the one class `c;  %% c`: `classDef "c; %% c" fill:red` gives its style to the
+node of `r:::c; %% c`, and none to the node of `r:::c;  %% c` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: class-lists/requirement-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/element-class-percent-and-semicolon-runs-kept] [fixture:
+class-lists/shorthand-class-percent-and-semicolon-runs-kept] [fixture:
+class-lists/class-statement-class-percent-and-semicolon-runs-kept]
+
 A directive between the parts stays where it is.
 
 [fixture: class-lists/directive-between-parts]
@@ -1038,7 +1052,7 @@ requirement/statements-one-per-line/continued-semicolon-class-region-then-commen
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-empty-line-and-statement-ls]
 [test:
-requirement/statements-one-per-line/continued-semicolon-class-comment-then-whitespace-line]
+requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-whitespace-line]
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 

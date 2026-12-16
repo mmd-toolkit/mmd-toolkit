@@ -897,6 +897,13 @@ Contents:
   long title differ and the fixture that the row cites, with a short title,
   draws the same in every version. A row names the condition that its records
   show.
+- A test named for a comment after a class
+  (`continued-semicolon-class-comment-…`) whose input is `:::c;  %% c` in a
+  requirement diagram, with the expected output `:::c; %% c`: the name and the
+  output read the `%% c` as a comment, and the tree has the one class `c;  %% c`
+  there. `classDef "c; %% c"` styles the node of `c; %% c` and not that of
+  `c;  %% c`, so the output with one space draws another figure. A case is named
+  after the node types that its input has in the tree.
 
 ## 4. Reviewing a change of these documents
 
