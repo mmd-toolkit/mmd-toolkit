@@ -763,8 +763,8 @@ Contents:
   and 12.3.0 the class is on the node only where that statement stands before
   the `classDef`, so `fill:red` and `fill:blue` draw the same pixels after it,
   and so do `classDef k a:hover {color:red}` and
-  `classDef k a: hover {color:red}`, which 11.17.2, 12.0.0, and 12.3.0 draw
-  differently with the class put on the node first.
+  `classDef k a: hover {color:red}`, whose SVG differs in 11.17.2, 12.0.0, and
+  12.3.0 with the class put on the node first.
 - A control read from the SVG: where no node uses a `classDef` of a state,
   block, flowchart, swimlane, or treemap diagram, `fill:red` and `fill:blue`
   draw another SVG and the same pixels in every version that counts, so such a

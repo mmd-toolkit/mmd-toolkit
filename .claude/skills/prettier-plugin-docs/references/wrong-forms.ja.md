@@ -771,8 +771,8 @@
   その文が `classDef` より前にあるときだけ、クラスがノードに付くので、
   後ろでは `fill:red` と `fill:blue` の画素が同じに描かれ、
   `classDef k a:hover {color:red}` と `classDef k a: hover {color:red}` も、
-  クラスを先にノードに付けると 11.17.2、12.0.0、12.3.0 が違って描くのに、
-  同じに描かれた。
+  画素が同じに描かれた。
+  この 2 つは、クラスを先に付けると、11.17.2、12.0.0、12.3.0 で SVG が違う。
 - 対照を SVG で読んだ。
   state、block、flowchart、swimlane、treemap の図で、
   `classDef` をどのノードも使わないとき、`fill:red` と `fill:blue` は、
