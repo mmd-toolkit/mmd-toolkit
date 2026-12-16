@@ -1126,6 +1126,31 @@ flow 名で click コンテキスト内の空文字列または空 markdown 文�
 [fixture: agentflow/gram-name-click-empty-string-adjacent-text]
 [fixture: agentflow/gram-flow-name-click-empty-markdown-adjacent-rejected]
 
+URL または callback の tooltip の前では、
+保持する形式とちょうど 1 つの space の単位を、tooltip の文字列と一緒に読むか、
+まったく読まないかのどちらかになる。
+間に space の単位がない、2 つある、
+または消された click の click id が tooltip
+の文字列の前にあるために読まないときは、
+文法は URL または `)` の直後の最初の単位で止まり、
+その単位を `Unexpected token` で報告する。
+その単位が space の単位なら、その始まりの空の範囲になる。
+`click A href "/u" click accDescr {} "tip"` と
+`click A href "/u" click ""click "tip"` では、
+消された click の後ろの単位が click id になるので、
+URL の後ろの space の単位を報告する。
+その単位、またはその次の space の単位でない最初の単位が空形式なら、
+代わりに共通の空形式エラーがその形式を報告する。
+`click A href "/u" "" click "tip"` は `""` を、
+`click A call f()accDescr {}"tip"` は `accDescr {}` を報告する。
+
+[fixture: agentflow/gram-empty-description-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-click-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
+[fixture: agentflow/gram-click-glued-to-url-before-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
+
 原子的な項目内の directive と選択された無視セミコロンは、
 以下の共通境界エラーになる。
 保持できない空形式は、共通の空形式エラーでその全範囲を報告する。
