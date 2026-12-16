@@ -975,6 +975,15 @@
   違うのは長いタイトルの記録だけで、行が引く短いタイトルの fixture は、
   どの版でも同じに描く。
   行は、記録が示す条件を書く。
+- クラスの後ろのコメントと `;` を名前にした fixture と、それを述べた文があった。
+  block 図の `class A c   d %% x` の `class-name-runs-kept-comment-after` と、
+  mindmap の `:::cls   %% x` の `class-comment-after-kept-where-css-reads-class`
+  で、文は `%% x` をクラスの後ろのコメントと呼んでいた。
+  木では `%% x` も `;` もクラスのテキストの中にあり（`BlockLiteral` の
+  `c   d %% x`、`MindmapLiteral` の `cls   %% x`）、
+  `%% x` や `d;` を持つセレクターは、
+  対象にする版のすべてでそのノードにスタイルを付ける。
+  だから、これらはクラスの文字で、コメントでも文の終わりでもない。
 - 名前に「クラスの後ろのコメント」を持つ試験があった。
   名前は `continued-semicolon-class-comment-…` である。
   入力は requirement 図の `:::c;  %% c` で、期待する出力は `:::c; %% c` だった。

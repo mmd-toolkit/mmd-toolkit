@@ -964,6 +964,15 @@ Contents:
   long title differ and the fixture that the row cites, with a short title,
   draws the same in every version. A row names the condition that its records
   show.
+- Fixtures named for a comment and a `;` after a class
+  (`class-name-runs-kept-comment-after` for `class A c   d %% x` of a block
+  diagram, `class-comment-after-kept-where-css-reads-class` for `:::cls   %% x`
+  of a mindmap node), and the sentence that called the `%% x` a comment after
+  the class. The tree has the `%% x` and the `;` inside the class text
+  (`BlockLiteral` `c   d %% x`, `MindmapLiteral` `cls   %% x`), and a selector
+  that holds `%% x` or `d;` styles the node in every version that counts, so
+  they are characters of the class, not a comment and not the end of a
+  statement.
 - A test named for a comment after a class
   (`continued-semicolon-class-comment-…`) whose input is `:::c;  %% c` in a
   requirement diagram, with the expected output `:::c; %% c`: the name and the

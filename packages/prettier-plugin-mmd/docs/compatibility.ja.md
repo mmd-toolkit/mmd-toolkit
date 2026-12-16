@@ -10439,11 +10439,15 @@ block 図のクラスと、その後ろのディレクティブの間の空白�
 クラスの中の連なりは残します。
 `class A c   d  %%{init: {}}%%  ` は `class A c   d %%{init: {}}%%`
 と印字します。
-クラスの中のディレクティブ（`c  %%{init: {}}%%  d`）、
-その後ろのコメント（`%% x`）、その後ろの `;` は、クラスを書かれたまま残します。
+クラスの中のディレクティブ（`c  %%{init: {}}%%  d`）は、
+クラスを書かれたまま残します。
+クラスのテキストの後ろの `%%` と `;` はクラスの文字で、
+`%%` の後ろはコメントではないので、クラスは書かれたまま残ります（`c   d %% x`、
+`c   d;`）。
 mindmap のクラスのテキストは行の終わりまで続くので、
 行を終えるディレクティブの前後の空白とタブも属性に入り、
-その後ろのコメントと `;` も、残りと一緒に属性に入ります（`cls   %% x`）。
+テキストの後ろの `%%` と `;` もクラスの文字なので、
+残りと一緒に属性に入ります（`cls   %% x`）。
 `:::cls   %%{init: {}}%%  ` は、ディレクティブが 2 つあっても、
 クラスが空白だけでも、テキストの前にディレクティブがあっても、
 中にディレクティブがあっても、書かれたまま残ります。
@@ -10459,15 +10463,15 @@ mindmap のクラスのテキストは行の終わりまで続くので、
 
 [fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
 [fixture: block/styles/class-name-runs-kept-directive-inside-name]
-[fixture: block/styles/class-name-runs-kept-comment-after]
-[fixture: block/styles/class-name-runs-kept-semicolon-after]
+[fixture: block/styles/class-name-runs-kept-percent-in-name]
+[fixture: block/styles/class-name-runs-kept-semicolon-in-name]
 [fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-percent-in-text-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-semicolon-in-text-kept-where-css-reads-class]
 [fixture: mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
 [fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
 [test: U+2028 after the class of a block diagram]

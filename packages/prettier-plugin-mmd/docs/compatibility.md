@@ -10556,32 +10556,35 @@ A directive, a comment, a `;`, or a line separator that meets a class text meets
 the rules above as follows. The spaces and tabs between the class of a block
 diagram and a directive after it are one space, and the runs in the class stay:
 `class A c   d  %%{init: {}}%%  ` is printed `class A c   d %%{init: {}}%%`. A
-directive inside the class (`c  %%{init: {}}%%  d`), a comment (`%% x`) after
-it, and a `;` after it leave the class as written. The text of a mindmap class
-runs to the end of the line, so the spaces and tabs around a directive that ends
-the line belong to the attribute, and so do a comment and a `;` after it, which
-the attribute holds with the rest (`cls   %% x`): `:::cls   %%{init: {}}%%  `
-stays, also with two directives, with a class of blanks only, with a directive
-before the text, and with a directive inside it. The text of an icon is the text
-inside its parentheses, so the spaces and tabs between the closing parenthesis
-and a directive after it are one space (`::icon(c   d)   %%{init: {}}%%  ` is
-printed `::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses
-leaves the text as written. A U+2028 or a U+2029 after a class or an icon is
-whitespace to mermaid.js, which no attribute holds: it is dropped with the
-whitespace at the end of the line, and the runs of the class stay (in a mindmap
-class the spaces before it belong to the class and stay).
+directive inside the class (`c  %%{init: {}}%%  d`) leaves the class as written.
+A `%%` or a `;` after the text of the class is a character of the class, and the
+text after the `%%` is no comment, so the class stays as written (`c   d %% x`,
+`c   d;`). The text of a mindmap class runs to the end of the line, so the
+spaces and tabs around a directive that ends the line belong to the attribute,
+and so do a `%%` and a `;` after the text, which are characters of the class
+(`cls   %% x`): `:::cls   %%{init: {}}%%  ` stays, also with two directives,
+with a class of blanks only, with a directive before the text, and with a
+directive inside it. The text of an icon is the text inside its parentheses, so
+the spaces and tabs between the closing parenthesis and a directive after it are
+one space (`::icon(c   d)   %%{init: {}}%%  ` is printed
+`::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses leaves
+the text as written. A U+2028 or a U+2029 after a class or an icon is whitespace
+to mermaid.js, which no attribute holds: it is dropped with the whitespace at
+the end of the line, and the runs of the class stay (in a mindmap class the
+spaces before it belong to the class and stay).
 
 [fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
 [fixture: block/styles/class-name-runs-kept-directive-inside-name] [fixture:
-block/styles/class-name-runs-kept-comment-after] [fixture:
-block/styles/class-name-runs-kept-semicolon-after] [fixture:
+block/styles/class-name-runs-kept-percent-in-name] [fixture:
+block/styles/class-name-runs-kept-semicolon-in-name] [fixture:
 mindmap/decorations/class-directive-after-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
-[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-percent-in-text-kept-where-css-reads-class]
+[fixture:
+mindmap/decorations/class-semicolon-in-text-kept-where-css-reads-class]
 [fixture:
 mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
 [fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
