@@ -51,8 +51,20 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
+  /**
+   * `doc` with no space before a `;` that the line rule ignores: the `;` stands
+   * against the item before it, as it stands against the text of a title or
+   * accessibility line (see `printInlineGap`).
+   */
+  readonly docWithSemicolonsAgainstItems: Doc
   /** Whether the source had whitespace or a `;` before the first item. */
   readonly spaceBefore: boolean
+  /**
+   * Whether the first printed item is a `;` that the line rule ignores (see
+   * `printInlineGap`, which prints no space before it where the statement
+   * before it owns the whitespace that stands there).
+   */
+  readonly startsWithIgnoredSemicolon: boolean
   /** Whether the source had whitespace or a `;` after the last item. */
   readonly spaceAfter: boolean
   /** Whether the source had whitespace between two of the printed items. */
@@ -713,6 +725,7 @@ function toRun(
     if (!part.separates) lastItem = index
   }
   const doc: Doc[] = []
+  const docWithSemicolonsAgainstItems: Doc[] = []
   const separators: number[] = []
   let spaceBefore = false
   let spaceWithin = false
@@ -736,21 +749,30 @@ function toRun(
     if (printed === undefined) spaceBefore = space
     else if (space) {
       doc.push(" ")
+      if (part.item.type !== "IgnoredSemicolon")
+        docWithSemicolonsAgainstItems.push(" ")
       spaceWithin = true
     }
     if (part.separates) separators.push(part.item.range[0])
     firstPrinted ??= part
     doc.push(printItem(source, part.item))
+    docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
     spacePending = false
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
-  if (tail !== "") doc.push(tail)
+  if (tail !== "") {
+    doc.push(tail)
+    docWithSemicolonsAgainstItems.push(tail)
+  }
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
+    docWithSemicolonsAgainstItems,
     spaceBefore,
+    startsWithIgnoredSemicolon:
+      (firstPrinted as Part).item.type === "IgnoredSemicolon",
     spaceAfter: spaceAfter || spacePending,
     spaceWithin,
     separators,

@@ -341,12 +341,16 @@ printed `"A": 1`), as does the whitespace before a `%%` that follows an
 `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
-(`accTitle: Value   %%{}%%`), and so does a whitespace character that is no
-space or tab, one of those named in [Title](#title), before a `%%` or such a
-`%%{` that follows an `accDescr` value, which that version draws as a part of
-the description (`accDescr: Value`, a no-break space, and `%% note`), while the
-spaces and tabs beside it are printed as one space each, and a value with a
-directive in it is printed as
+(`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
+line rule ignores at the end of the value where such a `%%` follows, which that
+version reads as one run of the title once mermaid.js removes the `;`
+(`accTitle: a style:#x  ;  %% note`; see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and so does a
+whitespace character that is no space or tab, one of those named in
+[Title](#title), before a `%%` or such a `%%{` that follows an `accDescr` value,
+which that version draws as a part of the description (`accDescr: Value`, a
+no-break space, and `%% note`), while the spaces and tabs beside it are printed
+as one space each, and a value with a directive in it is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives; a comment after the `}` of a description block keeps the block, since the
 text of the form with the colon would take the comment (see
@@ -389,13 +393,47 @@ pie/accessibility-lines/acc-title-directive-then-empty-directive-gap-kept]
 [fixture:
 pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept]
 [fixture: pie/accessibility-lines/acc-title-spaced-word-directive-gap-printed]
-[fixture: pie/accessibility-lines/acc-descr-empty-directive-gap-printed] [test:
-a whitespace character that is no space or tab before an empty directive after
-the accTitle line of a pie chart] [test: a whitespace character that is no space
-or tab before an empty directive after the accDescr line of a pie chart] [test:
-a no-break space before a comment after the accDescr line of a pie chart] [test:
-U+3000 before a comment after the accDescr line of a pie chart] [test: two
-spaces before a comment after the accDescr line of a pie chart] [test: a
+[fixture: pie/accessibility-lines/acc-descr-empty-directive-gap-printed]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
+[fixture:
+pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+[test: a whitespace character that is no space or tab before an empty directive
+after the accTitle line of a pie chart] [test: a whitespace character that is no
+space or tab before an empty directive after the accDescr line of a pie chart]
+[test: a no-break space before a comment after the accDescr line of a pie chart]
+[test: U+3000 before a comment after the accDescr line of a pie chart] [test:
+two spaces before a comment after the accDescr line of a pie chart] [test: a
 no-break space before a comment after the accDescr line of a gitGraph] [test:
 U+3000 before a comment after the accDescr line of a gitGraph] [test: U+2003
 before a comment after the accDescr line of a pie chart] [test: a whitespace

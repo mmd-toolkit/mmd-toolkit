@@ -1308,9 +1308,35 @@ in the text, and stay where one does: `accDescr: A;  b  %%{z}%%  ` is printed
 `accDescr: A; b %%{z}%%`. A directive that a space or a tab separates from the
 last of them stays as written, and only the gap before the last is printed as
 one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: A;b  %%{x}%% %%{z}%%`. Directives that precede the text change one
-thing only: the runs of an `accDescr:` text, which are printed as one space,
-stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+`accTitle: A;b  %%{x}%% %%{z}%%`. The gap before the last directive is one space
+whatever whitespace it holds: mermaid.js removes the directive from the text and
+trims the value of every whitespace character, so a U+2028, a U+2029, or a
+no-break space between the text and the last directive is part of the gap, and
+the line is printed the same with and without the whitespace after the
+directive. `accTitle: A;`, U+2028, `%%{z}%%`, and a space is printed
+`accTitle: A; %%{z}%%`. A U+200B or a U+0085 is no whitespace to it and stays in
+the text. After a `;` that the line rule ignores and that ends the text, the
+gaps before and between the directives are printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
+written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
+`accTitle: a style:#x; %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
+left out of an `accTitle:` and an `accDescr:` line, as it is at the end of any
+such line of a C4 diagram (see
+[Accessibility lines](./c4.md#accessibility-lines)), and the `;` ends the text:
+`accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x;`.
+A U+200B between the `;` and the character is a character of the text, so the
+`;` does not end it, and the line keeps the runs and the whitespace before the
+`;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
+`accTitle: a   b style:#x  ;` and the U+200B, and a directive after the U+2028
+is one space after the U+200B. A no-break space between the `;` and a directive
+is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
+`%%{y}%%` is printed `accTitle: a   b style:#x; %%{y}%%`. A directive after that
+`;` that holds a line break is printed as one that does not, with the whitespace
+after it left out: `accDescr: a   b style:#x  ;  %%{x`, a line break, `}%%`, and
+a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`.
+Directives that precede the text change one thing only: the runs of an
+`accDescr:` text, which are printed as one space, stay.
+`accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
@@ -1318,6 +1344,28 @@ printed `accTitle: %%{x}%% T %%{init: {`, a line break, and `}}%%`. The gap
 before a directive that a space or a tab separates from the last stays as
 written: `accTitle: %%{x}%% T  %%{y}%%  %%{z}%%  ` is printed
 `accTitle: %%{x}%% T  %%{y}%% %%{z}%%`.
+
+[test: U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after an ignored semicolon at the end of an accessibility line]
+[test: spaces beside U+2028 after an ignored semicolon at the end of an
+accessibility line] [test: a directive and U+2028 after an ignored semicolon at
+the end of an accessibility line] [test: U+2028 and a directive after an ignored
+semicolon at the end of an accessibility line] [test: a directive before an
+ignored semicolon and U+2028 at the end of an accessibility line] [test: a
+directive inside the text, an ignored semicolon, and U+2028 at the end of an
+accessibility line] [test: another semicolon before an ignored semicolon and
+U+2028 at the end of an accessibility line] [test: spaces beside U+2028 after
+another semicolon and an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after another semicolon and an ignored semicolon at the end of an
+accessibility line] [test: spaces after another semicolon and an ignored
+semicolon at the end of an accessibility line] [test: a tab after another
+semicolon and an ignored semicolon at the end of an accessibility line] [test:
+U+2028, a directive, and spaces after an ignored semicolon at the end of an
+accessibility line] [test: U+2029, a directive, and spaces after an ignored
+semicolon at the end of an accessibility line] [test: spaces, U+2029, two
+directives, and spaces after an ignored semicolon at the end of an accessibility
+line] [test: U+2028, a directive, and spaces after another semicolon and an
+ignored semicolon at the end of an accessibility line]
 
 [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
@@ -1336,9 +1384,37 @@ direction-and-accessibility/acctitle-directive-after-inner-directive-text-end-bl
 [fixture:
 direction-and-accessibility/acctitle-directives-after-semicolon-text-last-gap-printed]
 [fixture:
+statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
+[fixture:
 direction-and-accessibility/acctitle-directive-before-text-directive-lines-end-blanks-dropped]
 [test: usecase accTitle: U+2028 in the text before the last directive] [test:
-usecase accDescr: U+2029 in the text before the last directive]
+usecase accDescr: U+2029 in the text before the last directive] [test: usecase
+accTitle: U+2028 between a `;` that ends the text and a directive] [test:
+usecase accTitle: U+2029 between a `;` that ends the text and a directive]
+[test: usecase accDescr: U+2028 between a text that holds a `;` and a directive]
+[test: usecase accTitle: spaces, U+2028, and spaces between a `;` and a
+directive] [test: usecase accTitle: U+00A0 between a `;` and a directive] [test:
+usecase accTitle: U+2028 between a `;` and two directives that touch each other]
+[test: usecase accTitle: a directive before the text, and U+2028 between a `;`
+and a directive] [test: usecase accTitle: U+2028 between a `;` that the line
+rule ignores and a directive] [test: usecase accTitle: U+200B and U+2028 between
+a `;` and a directive] [test: usecase accTitle: U+0085 between a `;` and a
+directive is no blank] [test: usecase accTitle: U+2028 between a `;` and a
+directive at the end of the text] [test: usecase accDescr: a run of spaces in
+the text, and U+2028 between a `;` and a directive] [test: usecase accTitle:
+U+2028 after the last of two `;` and before a directive] [test: usecase
+accTitle: a `;` that the line rule ignores and a directive over a line break]
+[test: usecase accDescr: a `;` that the line rule ignores and a directive over a
+line break] [test: U+200B and U+2028 after an ignored semicolon, then a
+directive and a space at the end of an accessibility line] [test: a directive
+before an ignored semicolon, U+200B and U+2028, then a directive and a space at
+the end of an accessibility line] [test: U+200B and U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: a no-break space between
+an ignored semicolon and a directive] [test: a directive before an ignored
+semicolon, and a no-break space between it and a directive] [test: spaces and a
+no-break space between an ignored semicolon and a directive] [test: a no-break
+space after an ignored semicolon at the end of a line] [test: a directive before
+an ignored semicolon and a no-break space after it at the end of a line]
 
 [fixture:
 direction-and-accessibility/acctitle-trailing-directive-blanks-dropped]
@@ -1731,8 +1807,12 @@ ignored semicolon] [test: usecase: U+2028, a comment, and a directive that is
 not closed after the text of an accTitle line] [test: usecase: U+2028, a
 comment, and an empty line after an accTitle line of whitespace] [test: usecase:
 U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
-line whose text holds an ignored semicolon] [test: usecase: U+2028, two comments
-that touch, and a line of whitespace after the text of an accTitle line]
+line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
+comment, and an empty line after an accTitle line whose text holds an ignored
+semicolon] [test: usecase: spaces, U+2029, a comment that touches it, and an
+empty line after an accDescr line whose text holds another semicolon and an
+ignored semicolon] [test: usecase: U+2028, two comments that touch, and a line
+of whitespace after the text of an accTitle line]
 
 ### Frontmatter YAML
 

@@ -757,8 +757,19 @@ an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
-`A;  <b  %%{z}%%`.
+`A;  <b  %%{z}%%`. After a `;` that the line rule ignores and that ends the
+literal, the gaps before and between the directives are printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
+written: `A style:#x;  %%{x}%%  %%{z}%%  ` is printed
+`A style:#x; %%{x}%% %%{z}%%`. A directive after that `;` that holds a line
+break is printed the same, with the spaces and tabs after it left out:
+`title a   b style:#x  ;  %%{x`, a line break, `}%%`, and two spaces is printed
+`title a b style:#x; %%{x`, a line break, and `}%%`.
 
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-multi-line-directive-and-blanks]
+[fixture:
+ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture:
@@ -906,6 +917,40 @@ literal (see [Trailing whitespace](#trailing-whitespace)).
 ishikawa/line-rule-and-kept-lines/line-rule-double-pass] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
+
+A `;` that the line rule ignores, with only whitespace and directives between it
+and another `;`, keeps the line as written up to the last `;`, with the
+whitespace and the directives before the first one and between them: the
+directives are removed first, so the two `;` are next to each other for the
+rule, which ignores only the last `;` of a line, and printing the line without
+the last one makes the one before it the ignored one, so the line is printed as
+written, as it is in every diagram type (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+`title a   b style:#x  ;  ;`, `title a   b style:#x  ;  %%{x}%%  ;`, and
+`title a   b style:#x  %%{x}%%  ;  ;` stay as they are, and so do the
+`accTitle:` and `accDescr:` lines of the same forms, which an ishikawa diagram
+reads as nodes. A directive that is not closed is one of these directives where
+its argument stops before a U+2028 or U+2029, which it takes as whitespace, and
+a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is. The
+spaces and tabs after the last `;` are left out, as they are at the end of any
+literal (see [Trailing whitespace](#trailing-whitespace)).
+
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
+[test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept] [test:
+ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
 Colon/hash gaps, nonmatches, entities, Unicode segment boundaries and
 open-directive semicolon stops keep their distinctions, since removing the
