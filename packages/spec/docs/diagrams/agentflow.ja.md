@@ -1068,11 +1068,13 @@ URL と tooltip は空でない文字列の構文とし、空白だけの文字�
 [fixture: agentflow/gram-callback-arguments-after-second-call]
 [fixture: agentflow/gram-url-tooltip-whitespace-only]
 
-URL の前、href の両側も含む位置、または tooltip の前では、
+href の後、href のない URL の前、または tooltip の前では、
 既存の字句の文脈は click-id の群を加えずに click を消し得る。
+href の前では消せないので、`click A click href "u"` は、
+mermaid.js と同じく拒否される。
 通常の click の生成規則でそのキーワードを読み通し、
 textBeforeUrl または textBeforeTooltip に保つ。
-その位置の閉じた空の説明ブロックや、認識した消される空の文字列、
+その位置と href の前の閉じた空の説明ブロックや、認識した消される空の文字列、
 空の markdown 文字列、空の call も同じように保つ。
 
 [fixture: agentflow/lex-empty-call-before-href]
@@ -1082,6 +1084,9 @@ textBeforeUrl または textBeforeTooltip に保つ。
 [fixture: agentflow/lex-empty-call-before-url-tooltip]
 [fixture: agentflow/lex-empty-markdown-before-callback-tooltip]
 [fixture: agentflow/lex-mixed-empty-forms-before-url-tooltip]
+[fixture: agentflow/gram-click-erased-before-url]
+[fixture: agentflow/gram-click-erased-after-href]
+[fixture: agentflow/gram-click-erased-before-href]
 
 これらの列は任意の語を飛ばしたり、
 2 つの click-id の群を結合したりする規則ではない。

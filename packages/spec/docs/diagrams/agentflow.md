@@ -1001,12 +1001,13 @@ agentflow/gram-click-bare-link-tip-target] [fixture:
 agentflow/gram-callback-arguments-after-second-call] [fixture:
 agentflow/gram-url-tooltip-whitespace-only]
 
-Before a URL, including on either side of href, or before a tooltip, the
-existing lexical context can erase click without adding a click-id group. Read
-that erased keyword through the ordinary click production, retaining it in
-textBeforeUrl or textBeforeTooltip. Retain a closed empty description block or
-recognized erased empty string, empty markdown string, or empty call there in
-the same way.
+After href, before a URL without href, or before a tooltip, the existing lexical
+context can erase click without adding a click-id group; before href it cannot,
+so `click A click href "u"` is rejected, as in mermaid.js. Read that erased
+keyword through the ordinary click production, retaining it in textBeforeUrl or
+textBeforeTooltip. Retain a closed empty description block or recognized erased
+empty string, empty markdown string, or empty call there in the same way, and
+also before href.
 
 [fixture: agentflow/lex-empty-call-before-href] [fixture:
 agentflow/lex-empty-string-before-url] [fixture:
@@ -1014,7 +1015,10 @@ agentflow/lex-empty-markdown-before-href] [fixture:
 agentflow/lex-empty-string-before-url-tooltip] [fixture:
 agentflow/lex-empty-call-before-url-tooltip] [fixture:
 agentflow/lex-empty-markdown-before-callback-tooltip] [fixture:
-agentflow/lex-mixed-empty-forms-before-url-tooltip]
+agentflow/lex-mixed-empty-forms-before-url-tooltip] [fixture:
+agentflow/gram-click-erased-before-url] [fixture:
+agentflow/gram-click-erased-after-href] [fixture:
+agentflow/gram-click-erased-before-href]
 
 These lists are not a rule to skip arbitrary words, nor to merge two click-id
 groups; a callback name has no textBeforeCallback field.
