@@ -253,7 +253,10 @@ and
 fields/string-value-end-runs-kept] [fixture: fields/string-value-end-tabs-kept]
 [fixture: fields/long-element-type-runs-kept] [fixture:
 fields/value-outer-whitespace-dropped] [fixture: fields/value-inner-runs-kept]
-[fixture: fields/string-values-runs-kept]
+[fixture: fields/string-values-runs-kept] [fixture:
+fields/string-values-keyword-runs-kept] [fixture:
+fields/long-string-values-keyword-runs-kept] [fixture:
+fields/long-string-values-tabs-kept]
 
 The value of an `id`, a `text`, a `type`, and a `docRef` in quotes is printed
 without them where it is words of letters, digits, and `_` with spaces between
@@ -552,22 +555,34 @@ the classes of an ER diagram does: `requirement r ::: a , b {` is printed
 class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
-words, which is part of the class. A run of spaces and tabs between the words of
-a class is printed as one space in a requirement, in an element, and in a
-statement of a name and its classes, also where the settings declare
-`white-space` (see
+words, which is part of the class. The whitespace at the start and at the end of
+an unquoted class is no part of it, and is dropped. A run of spaces and tabs
+inside a class stays as written, in a requirement, in an element, in a statement
+of a name and its classes, and in a `class` statement, and so does one inside
+the name of a `classDef`, whatever the settings and the styles declare.
+mermaid.js gives a node the style of the `classDef` that has the same characters
+as one of its classes for a name, so `c   d` and `c d` are two classes: the node
+of `element e:::c   d {` takes no style from `classDef "c d" fill:red`, and
+printed `element e:::c d {` it takes it; `classDef "c   d" fill:red` gives no
+style to the node of the class `c d`, and printed `classDef "c d" fill:red` it
+does (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
-[fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
-[fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
-[fixture: class-lists/element-classes-with-spaces] [fixture:
-class-lists/element-classes-with-tabs] [fixture:
-class-lists/element-string-classes-with-spaces] [fixture:
-class-lists/white-space-theme-css-element-class-runs-collapsed] [fixture:
-class-lists/white-space-classdef-element-class-runs-collapsed] [fixture:
-class-lists/white-space-style-element-class-runs-collapsed] [fixture:
-class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
+[fixture: class-lists/requirement-class-runs-kept] [fixture:
+class-lists/requirement-class-tabs-kept] [fixture:
+class-lists/shorthand-class-runs-kept] [fixture:
+class-lists/shorthand-class-tabs-kept] [fixture:
+class-lists/element-class-runs-kept] [fixture:
+class-lists/element-class-tabs-kept] [fixture:
+class-lists/class-statement-class-runs-kept] [fixture:
+class-lists/class-statement-class-tabs-kept] [fixture:
+class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
+[fixture: class-lists/classes-with-spaces] [fixture:
+class-lists/white-space-classdef-runs-kept] [fixture:
+class-lists/white-space-style-runs-kept] [fixture:
+class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
+class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
+class-lists/white-space-theme-css-shorthand-class-runs-kept]
 
 A run of spaces and tabs inside the class of a requirement, of an element, and
 of a statement of names and classes, is printed as one space where mermaid.js
@@ -581,6 +596,13 @@ case, since mermaid.js does not write it into the attribute. The whitespace at
 the ends of a string is inside its quotes and is a run like any other: it stays
 as written where such CSS stands, since the attribute holds it.
 
+[fixture: class-lists/element-classes-with-spaces] [fixture:
+class-lists/element-classes-with-tabs] [fixture:
+class-lists/element-string-classes-with-spaces] [fixture:
+class-lists/white-space-theme-css-element-class-runs-collapsed] [fixture:
+class-lists/white-space-classdef-element-class-runs-collapsed] [fixture:
+class-lists/white-space-style-element-class-runs-collapsed] [fixture:
+class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
 [fixture: class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
 class-lists/string-classes-kept-where-css-reads-class] [fixture:
 class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
@@ -645,6 +667,38 @@ requirementDiagram
   requirement r:::"a b", c {
   }
   r:::"d"
+```
+
+Input
+([class-lists/requirement-class-runs-kept-input.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-input.mmd)):
+
+```mmd
+requirementDiagram
+requirement r:::  c   d  {
+id: 1
+}
+requirement q:::"e   f" , g    h {
+id: 2
+}
+classDef "c d" fill:red
+classDef "e f" fill:blue
+classDef "g h" fill:green
+```
+
+Output
+([class-lists/requirement-class-runs-kept-output.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-output.mmd)):
+
+```mmd
+requirementDiagram
+  requirement r:::c   d {
+    id: 1
+  }
+  requirement q:::"e   f", g    h {
+    id: 2
+  }
+  classDef "c d" fill: red
+  classDef "e f" fill: blue
+  classDef "g h" fill: green
 ```
 
 ### Styles and classes
@@ -2012,8 +2066,8 @@ An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
 [rule 3](./printed-form.md#3-a-spelling) (`text: "x%%y"`, `id: "1%%2"`,
 `requirement "r%%x" {`, `type: "a%%b"`, `docRef: "d%%e"`): without them, the
 `%%` looks like the start of a comment, and the quotes show that it belongs to
-the text. mermaid.js reads both forms as the same text, except that 10.9.8
-rejects both forms of a name with such a `%%` (see
+the text. mermaid.js reads both forms as the same text, except that some of the
+versions that count reject both forms of a name with such a `%%` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A value or a name with such a `%%` that is written without quotes stays without
 them.

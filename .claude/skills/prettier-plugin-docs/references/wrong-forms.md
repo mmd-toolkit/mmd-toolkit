@@ -68,6 +68,30 @@ Contents:
   version that rejects the written form, or both forms, does not need the kept
   form: the sentence claims only some of the versions that count and points to a
   row.
+- A sentence that gives a version difference as the reason for a form without
+  saying which versions: "those versions", "the first version with the diagram",
+  "the later versions", "the versions that read it so", "depends on the version
+  of mermaid.js", and a cell that counts versions ("17 versions for a
+  flowchart"). Where the formatter would print another form, the sentence says
+  "every version that counts" or "some of the versions that count" and points to
+  the section that a row links to; where it would print no other form, it states
+  what the pinned version does and names no other version.
+- The same version claim written in a second section that no row of the two
+  tables links to (a rules document of a diagram type that repeats a claim of
+  compatibility.md, or the reverse), such as "changing it changes the drawing in
+  every version that counts (see Forms kept for versions of mermaid.js that
+  count)". The section that a row links to holds the claim, and the other
+  section points to it with no version noun.
+- A sentence that names the versions in its own text where a row or a record
+  holds them: "except that 10.9.8 rejects both forms where `:::` follows the
+  name" (ER), "12.0.0 and 12.3.0 read the block as frontmatter" (architecture),
+  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), and the pinned version
+  written as "12.3.0". The sentence says "every version that counts" or "some of
+  the versions that count" and points to the row or the record that names them,
+  and the pinned version is written as "the pinned mermaid.js".
+  `tests/docs.test.ts` finds a sentence only in a section that no row links to;
+  in a section that a row links to, the numbers outside its table cells are
+  searched for.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of
@@ -494,6 +518,11 @@ Contents:
   and versions (a treeView `A   B` against `A B`, once with the result "the
   others draw them differently" and once with the three versions named), which
   record one run twice.
+- Two rows of the table of kept forms with the same diagram, kept form, printed
+  form, rule, versions, and fixture that differ only in the section they link to
+  (an agentflow `classDef c fill: white\ , stroke: red`, once linked to
+  compatibility.md and once to agentflow.md). The row links to the one section
+  that states the claim for that diagram type with its reason.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.
@@ -901,6 +930,40 @@ Contents:
   `white-space` is declared, with no fixture, and a sentence that keeps the
   title of a flowchart subgraph where the settings set `flowchart.htmlLabels` to
   false, with no record of the drawing.
+- A class of a requirement diagram printed with one space where it holds a run
+  (`requirement r:::c   d` and the statement of a name and its classes,
+  `r:::c   d`), on a drawing of the class against a figure with no `classDef` of
+  that name, where the figure draws the same. mermaid.js compares a class with
+  the names of the `classDef` statements by characters, so a class `c   d` takes
+  the style of `classDef "c   d"` and not that of `classDef "c d"`, and with the
+  run as one space it is the other way round; 11.7.0 and later draw the two
+  texts differently, and 10.9.8 rejects both. The same holds for a class of an
+  element, of a `class` statement, and the name of a `classDef`: a sentence that
+  names where a class is printed is made from every node type that holds
+  `cssClasses` in the tree, and each is drawn with a `classDef` that differs
+  from the class only in the count of spaces. A class and a `classDef` named
+  with the same run, compared with both printed with one space, which is the
+  form that the rules print, draw the same in 11.7.0 and later and show no
+  reason.
+- Two cells of the table of records, the text of a swimlane subgraph with a
+  markdown title (``C["`alpha beta`"]``), written between single backticks: the
+  first backtick of the text ended the code span, Prettier collapsed the runs of
+  the prose after it, and both cells held the same text, so that the row said
+  "draw them differently" for two texts that draw the same. A cell whose text
+  holds a backtick is written between double backticks, and each cell of the
+  table is compared with the text that was drawn.
+- Rows of the table of forms kept for a requirement value that name an unquoted
+  value, and the start and the end of a value in quotes, for a sentence that
+  keeps the runs of every value of `id`, `text`, `type`, and `docRef`: a value
+  in quotes whose first word is a keyword (`text: "risk  high"`) and a value in
+  quotes with a tab between its words were drawn differently by 10.9.8, 11.7.0,
+  and 11.17.2, and by 11.7.0 and 11.17.2, and had no row.
+- Rows of the table of forms kept for the title of a flow or of a subgraph (a
+  markdown string, a data block, the layout `swimlane`, a swimlane diagram) that
+  say that versions draw the other form differently, where only the records of a
+  long title differ and the fixture that the row cites, with a short title,
+  draws the same in every version. A row names the condition that its records
+  show.
 
 ## 4. Reviewing a change of these documents
 

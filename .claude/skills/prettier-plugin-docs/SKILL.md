@@ -403,6 +403,12 @@ The wrong forms of this section are listed in
   in 11.7.0).
 - The printed side of a drawing pair comes from running the formatter on the
   written input, never from typing it by analogy.
+- A cell of the table of records holds the text that was drawn, byte for byte. A
+  text that holds a backtick is written between double backticks, since the
+  first backtick inside single ones ends the code span and Prettier collapses
+  the runs of the prose after it; after formatting, each cell is compared with
+  the text that was drawn. Wrong: ``C["`alpha beta`"]`` written between single
+  backticks, which made both cells of a row the same text.
 - A claim that a whitespace character draws like a space covers only what was
   drawn: short and long words on each side, and one and two events after it. A
   style is drawn on a node that uses it.
@@ -422,7 +428,12 @@ The wrong forms of this section are listed in
   widened by each input found is a sign that it was not decided.
 - A name that the renderer compares (a section name, a journey actor, a kanban
   group id, a class name) is drawn with a colliding pair (`section A` and
-  `section  A`); such a name keeps its whitespace.
+  `section  A`); such a name keeps its whitespace. The pair is two names that
+  differ only in the count of spaces, one on each side of the comparison, as a
+  class `c   d` against `classDef "c d"` and a `classDef "c   d"` against a
+  class `c d`; the same name written with its run in every place, against the
+  same name with one space in every place, is no pair, since the rules print
+  every place alike.
 - For a value that formatting changes, list the Db fields that hold it, follow
   each into every renderer that reads it (each shape, each statement order), and
   open the renderer function before naming its drawing.

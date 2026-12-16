@@ -87,10 +87,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       new Set(["accDescr", ...railroadStringPaths, "title"]),
     ],
   ),
-  [
-    "requirement",
-    new Set(["accDescr", "elements.classes", "requirements.classes"]),
-  ],
+  ["requirement", new Set(["accDescr", "elements.classes"])],
   [
     "sequence",
     new Set([

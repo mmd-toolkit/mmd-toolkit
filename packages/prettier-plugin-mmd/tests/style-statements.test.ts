@@ -108,10 +108,8 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   // drawing ignores, and the values of the fields stay as written (see
   // `keptTextSlots`), so no style changes what formatting collapses there.
   Requirement: [
-    "RequirementClassShorthandStatement",
     "RequirementElementField",
     "RequirementElementStatement",
-    "RequirementRequirementStatement",
     "RequirementValueField",
   ],
 }
