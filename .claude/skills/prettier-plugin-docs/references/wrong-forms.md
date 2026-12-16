@@ -757,6 +757,16 @@ Contents:
   string in `classDef k`, followed by `classDef k` statements: the Db lists the
   styles of all statements of a class together, and the comparison of the Db
   reads the quotes of the later statements as closing the unclosed one.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` and around a `,` that no string
+  holds the same wherever a version that counts accepts them, with records of
+  texts that 10.9.8 rejects only. 10.9.8 reads the line as a class and a member
+  and accepts a text that holds one `:`, so in `classDef k fill:rgb(1 ,  2,3)`,
+  `classDef k fill:url(a ,  b)`, `classDef k fill:red /* a ,  b */`, and
+  `classDef k fill:red [a ,  b]` the whitespace around the `,` is drawn text,
+  and the printed form draws other text. The sentence covers the `,` that no
+  string, comment, `url(`, parenthesis, or bracket holds, in a `classDef` that
+  holds a second `:`, which 10.9.8 rejects.
 
 ## 4. Reviewing a change of these documents
 
