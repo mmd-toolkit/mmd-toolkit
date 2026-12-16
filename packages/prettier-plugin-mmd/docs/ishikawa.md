@@ -105,9 +105,9 @@ Where it does not, the nodes keep the whitespace written before them, and a root
 on the line of the header stays there: a cause that is clamped to the root, a
 cause at the column of the root, or of the whitespace after the header, a cause
 not deeper than the nearest node before it that it follows, and a root deeper
-than its causes. The specification reads them as children of the root, while the
-first version that has the diagram draws the text printed by depth differently
-from the written text, and the later ones draw both the same (see
+than its causes. The specification reads them as children of the root, while
+some of the versions that count draw the text printed by depth differently from
+the written text, and the others draw both the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every

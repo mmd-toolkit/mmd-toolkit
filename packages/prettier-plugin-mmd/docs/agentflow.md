@@ -104,13 +104,12 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one changes the accessible text in every
-version that counts, with either layout. Style-prefixed direction lines keep
-their indentation: every version that counts rejects
-`style A fill:red direction LR` at column one, with either layout (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Non-direction lines whose reading depends on their columns keep their written
-indentation under Direction.
+statements; moving them to column one changes the accessible text, with either
+layout (see [Accessibility](#accessibility)). Style-prefixed direction lines
+keep their indentation: `style A fill:red direction LR` at column one is
+rejected, with either layout (see [Direction](#direction)). Non-direction lines
+whose reading depends on their columns keep their written indentation under
+Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
 indentation/indent-nested] [fixture: indentation/indent-tabs] [fixture:
@@ -1750,9 +1749,8 @@ removal, counting CRLF as one; a surrogate pair counts as two units.
 
 At or above 50000 retain the complete diagram text and ending. Ordinary body
 indentation would change how mermaid.js handles the apparent comment inside the
-quoted label of the fixture, which is drawn with other text and geometry in
-every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+quoted label of the fixture, which is drawn with other text and geometry (see
+[Trailing whitespace](#trailing-whitespace)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1961,10 +1959,8 @@ same `useTabs` step; both options keep the exceptions. Zero indentation would
 change what mermaid.js reads. A line that is a direction statement when it is
 indented, such as `accTitle: direction LR` or `accDescr: direction LR`, is the
 title or the description of the figure at the first column, and
-`style A fill:red direction LR` is rejected there, in every version that counts
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-So the minimum stays whatever `tabWidth` says (see [Direction](#direction)).
+`style A fill:red direction LR` is rejected there. So the minimum stays whatever
+`tabWidth` says (see [Direction](#direction)).
 
 [fixture: accessibility/zero-width] [fixture: accessibility/tabs] [fixture:
 direction/zero-title-indented] [fixture: direction/zero-description-indented]

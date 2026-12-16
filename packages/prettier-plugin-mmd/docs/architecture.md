@@ -4395,15 +4395,14 @@ architecture-beta
 Format only safe real frontmatter with the shared guarded YAML formatter. Keep
 malformed YAML, indented fences, delimiter padding, HTML hazards and bodies
 whose formatting would produce a fence. YAML uses the shared positive minimum
-indentation at tabWidth zero. At `tabWidth: 0` every version of mermaid.js that
-counts rejects a block scalar without indentation, and draws the diagram
-differently when a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix, including leading LF, comments, passed bare trivia,
-second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML,
-12.0.0 and 12.3.0 read the block as frontmatter and reject the text, which they
-accept with it (see
+indentation at tabWidth zero. At `tabWidth: 0` mermaid.js rejects a block scalar
+without indentation, and draws the diagram differently when a nested `config`
+value is no longer nested (see [Frontmatter](./compatibility.md#frontmatter)).
+If textBeforeHeader is present, retain the complete prefix, including leading
+LF, comments, passed bare trivia, second-scan forms and real/hidden order:
+cleanup could promote ignored YAML into effective data. Without the line feed
+before a `---` block of invalid YAML, some of the versions that count read the
+block as frontmatter and reject the text, which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
