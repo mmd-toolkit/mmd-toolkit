@@ -399,6 +399,18 @@ Contents:
   padding inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
+- A list of the reasons of one form written with commas only, where a clause
+  that starts with a preposition reads as the end of the clause before it ("`--`
+  looks like the line itself, before a `{` a name that holds `--` looks cut
+  off"). Clauses that are sentences of their own are separated by semicolons.
+- The same point stated by two clauses of one sentence: a `-` at the end of a
+  name "looks like part of the `:::` that follows", and "before `:::` the dashes
+  of the name and the `:::` make one string of marks", both for `a-:::c`.
+- The same English words in two documents with different Japanese: in "the name
+  runs into the line", the Japanese of the ER document says 「連なって」 and the
+  Japanese of the printed-form document says 「つながって」. A reason that two
+  documents state is compared between their Japanese texts, not only with the
+  English of each.
 
 ## 3. How a sentence is backed
 

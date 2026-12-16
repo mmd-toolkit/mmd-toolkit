@@ -1653,13 +1653,25 @@ entities/names-that-need-quotes] [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line] [fixture:
 entities/names-kept]
 
-A name that ends with a `-` on the left of a relationship keeps its quotes by
-the correction of [rule 3](./printed-form.md#3-a-spelling): without them, the
-name runs into the line of the relationship.
+A name that ends with a `-`, or holds two `-` together, keeps its quotes by the
+correction of [rule 3](./printed-form.md#3-a-spelling) wherever the name of an
+entity takes quotes: on the left of a relationship, on its right, alone on a
+line, before the `[` of an alias, before the `{` of an attribute block, and
+before `:::` (`"a-" ||--o{ B : x`, `A ||--o{ "a-" : x`, `"a-"`, `"a-"["Al"]`,
+`"a-" {`, `"a-":::c`, `"a--b" ||--o{ B : x`): without them, a `-` at the end of
+the name looks like the start of the line of a relationship or like a mistyped
+one; `--` looks like the line itself; before a `{` a name that holds `--` looks
+cut off; before `:::` the dashes of the name and the `:::` make one string of
+marks in which the end of the name is hard to see; and on the left of a
+relationship the name runs into the line. mermaid.js reads both forms as the
+same name and draws them the same, except that 10.9.8 rejects both forms where
+`:::` follows the name (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A name with such dashes that is written without quotes stays without them.
 
-[fixture: entities/left-name-with-a-trailing-dash]
-
-The quotes of `"a--b"` are kept.
+[fixture: entities/left-name-with-a-trailing-dash] [fixture:
+entities/names-with-dashes-in-quotes-kept] [fixture:
+entities/names-with-dashes-in-quotes-kept-elsewhere]
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).
