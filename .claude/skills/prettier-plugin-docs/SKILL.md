@@ -361,6 +361,17 @@ The wrong forms of this section are listed in
   the title of a subgraph of a flowchart, a member of a class diagram, and a
   field of a requirement diagram, whose records say that some of the versions
   that count draw a long text differently.
+- A sentence that says both forms are drawn the same "wherever a version that
+  counts accepts them" is written after a run of the accepted forms: each
+  version is run over every context of the mark that the sentence names (a
+  string, a comment, `url(`, a parenthesis, a bracket, a brace, after a string,
+  between declarations), and each accepted form is drawn. A version that has no
+  such statement reads the line as another statement and accepts texts that the
+  others reject: 10.9.8 reads the `classDef` of a class diagram as a class and a
+  member, and accepts a text with one `:` such as `fill:rgb(1 ,  2,3)`, where it
+  rejects every text with a second `:`. Wrong: a `classDef` of a class diagram
+  said to draw both forms of the whitespace around a `,` that no string holds
+  the same, with records of the texts that 10.9.8 rejects only.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal

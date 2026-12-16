@@ -813,10 +813,13 @@ mermaid.js はその前後の空白を、
 [fixture: whitespace-between-tokens/style-string-unclosed-kept]
 [fixture: whitespace-between-tokens/style-string-end-spaced]
 
-`classDef` は、`:` のまわりの空白と、
-文字列が囲まない `,` のまわりの空白について、
-対象にする版が受理するところでは両方の形を同じに描くので、
-それらはほかのスタイルと同じ形で印字します（詳しくは
+`classDef` は、`:` のまわりの空白について、
+対象にする版が受理するところでは両方の形を同じに描きます。
+2 つ目の `:` を持つ `classDef` は、文字列、コメント、`url(`、括弧、
+角括弧のどれにも囲まれない `,` のまわりの空白についても同じです。
+対象にする版の一部は、そのような `classDef` をどちらの形も拒否し、
+ほかの版は両方の形を同じに描きます。
+これらはほかのスタイルと同じ形で印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `classDef k fill:red,a:hover {color:red}` は、

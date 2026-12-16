@@ -721,9 +721,12 @@ starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
 whitespace-between-tokens/style-string-unclosed-kept] [fixture:
 whitespace-between-tokens/style-string-end-spaced]
 
-A `classDef` draws both forms of the whitespace around a `:` and around a `,`
-that no string holds the same wherever a version that counts accepts them, so
-those are printed as in any other style (see
+A `classDef` draws both forms of the whitespace around a `:` the same wherever a
+version that counts accepts them. So does a `classDef` that holds a second `:`
+for the whitespace around a `,` that no string, comment, `url(`, parenthesis, or
+bracket holds: some of the versions that count reject such a `classDef` in both
+forms, and the others draw both forms the same. Those are printed as in any
+other style (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 `classDef k fill:red,a:hover {color:red}` is printed
 `classDef k fill: red, a: hover {color:red}`.
