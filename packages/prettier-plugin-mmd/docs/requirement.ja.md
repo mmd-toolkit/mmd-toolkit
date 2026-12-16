@@ -604,6 +604,7 @@ mermaid.js が連なりを属性に書くので、書かれたまま残します
 [fixture: class-lists/class-padding-dropped-where-css-reads-class]
 [fixture: class-lists/class-tabs-kept-where-css-reads-class]
 [fixture: class-lists/string-class-ends-kept-where-css-reads-class]
+[fixture: class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 各部の間のディレクティブは、その場に残します。
 

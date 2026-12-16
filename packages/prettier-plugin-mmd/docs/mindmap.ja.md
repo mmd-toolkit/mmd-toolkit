@@ -257,6 +257,7 @@ CSS が区別できるからです。
 [fixture: decorations/blank-class-kept-where-css-reads-class]
 [fixture: decorations/shape-text-padding-kept-where-css-reads-class]
 [fixture: decorations/node-and-shape-padding-where-css-reads-class]
+[fixture: decorations/class-padding-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 アイコンの閉じ括弧の後ろの空白は落とします。
 

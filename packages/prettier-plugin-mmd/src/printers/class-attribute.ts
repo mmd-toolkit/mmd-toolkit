@@ -1,7 +1,7 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import type { CssStart } from "./css-reading.ts"
+import type { CssReading } from "./css-reading.ts"
 import {
   findSelectorBrackets,
   readCssEscape,
@@ -20,7 +20,8 @@ const readsClassBySource = new WeakMap<Source, boolean>()
  * any whitespace between them; an attribute selector that compares the whole
  * value (`[class*="a b"]`, `[class^=" a"]`, `[class="a"]`) is not. CSS reaches
  * the drawing in two ways that were drawn: the style sheets of the settings,
- * which are read as for `white-space` (`readStyleSheets`), and the styles of a
+ * which are read as for `white-space` (`readStyleSheets`, with the comments
+ * read both as CSS reads them and as 11.7.0 does), and the styles of a
  * `classDef` of a block diagram in 11.7.0. The unit is the diagram: the CSS
  * applies to the whole figure, and formatting never writes a selector, so the
  * answer is the same for the written text and for the printed text
@@ -32,7 +33,7 @@ export function canReadClassAttribute(source: Source): boolean {
   if (can === undefined) {
     can =
       readStyleSheets(source).some(({ css, startsIn }) =>
-        holdsClassSelector(css, startsIn),
+        holdsClassSelector(css, { startsIn, readsStylisComments: true }),
       ) || holdsClassSelectorInClassDefs(source)
     readsClassBySource.set(source, can)
   }
@@ -56,13 +57,19 @@ export function holdsReadableClassText(source: Source, node: Node): boolean {
  * holds such a selector. 11.7.0 puts the styles of a class into the style sheet
  * as they are written, so what follows the `}` is a rule of its own; the other
  * versions that count reject the value or do not read the selector
- * (docs/compatibility.md, Class texts that CSS can read).
+ * (docs/compatibility.md, Class texts that CSS can read). The comments are read
+ * as CSS reads them and not also as stylis does: a `classDef` is one line, so a
+ * `//` that stylis reads as a comment hides the rest of it, and `#10;` writes a
+ * line feed only after stylis has read the text.
  */
 function holdsClassSelectorInClassDefs(source: Source): boolean {
   let found = false
   walk(source.root, (node) => {
     if (found || node.type !== "BlockClassDefStatement") return
-    found = holdsClassSelector(readBlockClassDef(source, node), "rule")
+    found = holdsClassSelector(readBlockClassDef(source, node), {
+      startsIn: "rule",
+      readsStylisComments: false,
+    })
   })
   return found
 }
@@ -80,8 +87,8 @@ function holdsClassSelectorInClassDefs(source: Source): boolean {
  * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
  * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
  */
-function holdsClassSelector(css: string, startsIn: CssStart): boolean {
-  return findSelectorBrackets(css, startsIn).some((open) => {
+function holdsClassSelector(css: string, reading: CssReading): boolean {
+  return findSelectorBrackets(css, reading).some((open) => {
     const nameStart = skipNamespacePrefix(
       css,
       skipSpaceAndComments(css, open + 1, false),

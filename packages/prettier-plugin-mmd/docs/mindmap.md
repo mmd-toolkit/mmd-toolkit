@@ -255,7 +255,8 @@ decorations/class-tabs-kept-where-css-reads-class] [fixture:
 decorations/blank-icon-kept-where-css-reads-class] [fixture:
 decorations/blank-class-kept-where-css-reads-class] [fixture:
 decorations/shape-text-padding-kept-where-css-reads-class] [fixture:
-decorations/node-and-shape-padding-where-css-reads-class]
+decorations/node-and-shape-padding-where-css-reads-class] [fixture:
+decorations/class-padding-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 The whitespace after the closing parenthesis of an icon is dropped.
 

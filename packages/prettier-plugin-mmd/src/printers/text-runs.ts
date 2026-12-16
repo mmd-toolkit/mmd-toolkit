@@ -398,9 +398,11 @@ interface FoundText {
    */
   readonly unreached?: boolean
   /**
-   * Whether the field is one of `unreachedTextSlots` only, and no text of
-   * `textSlots`: the text is no text whose runs this module prints as one space,
-   * and it is found to tell that no declared `white-space` reaches it.
+   * Whether the text is no text whose runs this module prints as one space, and
+   * it is found to tell that no declared `white-space` reaches it: the field is
+   * one of `unreachedTextSlots` only, and no text of `textSlots`, or the text is
+   * a class text that the CSS of the diagram can read (`classAttributeSlots`),
+   * which stays as written.
    */
   readonly unreachedOnly?: boolean
   /**
@@ -471,10 +473,10 @@ const textsOfSource = new WeakMap<Source, Texts>()
  * The texts of the tree that `textSlots`, `accessibilityTextSlots`,
  * `blankTextSlots`, `endTextSlots`, and `keptTextSlots` list: of two nested
  * texts, the outer one, and none over several lines, whose lines keep their
- * columns. The fields that only `unreachedTextSlots` lists are kept apart, as
- * `unreachedOnly`, and so are the ranges of the texts that no declared
- * `white-space` reaches and that this list leaves out for being over several
- * lines or in another text.
+ * columns. The fields that only `unreachedTextSlots` lists, and the class texts
+ * that the CSS of the diagram can read, are kept apart, as `unreachedOnly`, and
+ * so are the ranges of the texts that no declared `white-space` reaches and
+ * that this list leaves out for being over several lines or in another text.
  */
 function findTexts(source: Source): Texts {
   let texts = textsOfSource.get(source)
@@ -735,9 +737,16 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
       if (child === null || child === undefined) continue
       const item = child as Node
       // A class text that the CSS of the diagram can read is no text of the
-      // slots: it stays as written.
-      const read = classFields.includes(key) && canReadClassAttribute(source)
-      if (!read && all.includes(key))
+      // slots: it stays as written, and no declared `white-space` reaches it,
+      // since it is the value of an attribute and no text that is drawn.
+      if (classFields.includes(key) && canReadClassAttribute(source))
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          unreachedOnly: true,
+        })
+      else if (all.includes(key))
         found.push({
           range: item.range,
           blank: false,
@@ -764,7 +773,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
         })
       else if (keptFields.includes(key))
         found.push({ range: item.range, blank: false, keeps: "all" })
-      else if (!read && blankFields.includes(key))
+      else if (blankFields.includes(key))
         found.push({ range: item.range, blank: true })
       collectTexts(source, item, found)
     }

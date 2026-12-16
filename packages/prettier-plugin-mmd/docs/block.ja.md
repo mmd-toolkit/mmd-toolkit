@@ -1131,6 +1131,7 @@ mermaid.js は連なりを属性に書きます。
 [fixture: styles/class-name-runs-kept-selector-contains]
 [fixture: styles/class-name-runs-kept-selector-on-the-header-line]
 [fixture: styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: styles/class-name-runs-kept-selector-after-comment-start-in-line-comment]
 [fixture: styles/class-name-runs-kept-escape-in-directive]
 [fixture: styles/class-name-runs-kept-escape-in-selector-name]
 [fixture: styles/class-name-runs-kept-with-tabs]

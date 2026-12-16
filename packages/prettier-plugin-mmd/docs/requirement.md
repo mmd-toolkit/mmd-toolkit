@@ -580,7 +580,8 @@ class-lists/string-classes-kept-where-css-reads-class] [fixture:
 class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
 class-lists/class-padding-dropped-where-css-reads-class] [fixture:
 class-lists/class-tabs-kept-where-css-reads-class] [fixture:
-class-lists/string-class-ends-kept-where-css-reads-class]
+class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
+class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 A directive between the parts stays where it is.
 

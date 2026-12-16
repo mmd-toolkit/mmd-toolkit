@@ -136,14 +136,30 @@ function findDeclarations(
  * a rule (`rule`), only the selectors after that rule has closed count: a rule
  * nested in the rule of a class selects among the elements inside the element
  * that has the class, where mermaid.js writes no class of the diagram. The
- * comments are read as CSS reads them.
+ * comments are read as `reading` says (`CssReading.readsStylisComments`), and a
+ * `[` that both readings find is listed twice.
  */
 export function findSelectorBrackets(
   css: string,
+  reading: CssReading,
+): readonly number[] {
+  return (reading.readsStylisComments ? [false, true] : [false]).flatMap(
+    (stylis) => findBracketsOfSelectors(css, reading.startsIn, stylis),
+  )
+}
+
+/**
+ * Where each `[` stands in the selector of a rule, with the comments read as the
+ * stylis of 11.7.0 to 11.14.0 reads them or as CSS does (`stylis`, see
+ * `CssReading.readsStylisComments`).
+ */
+function findBracketsOfSelectors(
+  css: string,
   startsIn: CssStart,
+  stylis: boolean,
 ): readonly number[] {
   const found: number[] = []
-  scanCss(css, startsIn, false, {
+  scanCss(css, startsIn, stylis, {
     selector(brackets, place) {
       if (startsIn !== "rule" || !place.includes(ruleOfText)) {
         appendItems(found, brackets)
