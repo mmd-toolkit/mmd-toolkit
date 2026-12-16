@@ -13908,15 +13908,15 @@ agentflow/lex-flow-name-click-state] [corpus fixture:
 agentflow/gram-click-erased-before-url-tooltip]
 
 The line right after a click statement that holds an erased `click` stands at
-the first column when it holds only a directive: whitespace before the directive
-would leave a line of whitespace once mermaid.js removes the directive, and
-mermaid.js rejects a line of whitespace after such a statement (the row of
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
-names the versions). Only that line is read this way, and only where the
-statement ends its line: after an empty line, a comment line, or a line of only
-a directive, and after a comment or a directive that follows a space on the line
-of the statement, mermaid.js accepts the whitespace that a directive leaves, so
-a line of only a directive there stands at the indentation of the statements, as
+the first column when it holds only a directive, for the reason that
+[Click statements](./agentflow.md#click-statements) gives: whitespace before the
+directive would leave a line of whitespace once mermaid.js removes the
+directive. Only that line is read this way, and only where the statement ends
+its line, a `;` that is dropped and whitespace at the end of the line not
+counting: after an empty line, a comment line, or a line of only a directive,
+and after a comment or a directive that follows a space or a tab on the line of
+the statement, mermaid.js accepts the whitespace that a directive leaves, so a
+line of only a directive there stands at the indentation of the statements, as
 everywhere in a block.
 
 [fixture: agentflow/click-statements/erased-click-then-directive-line] [fixture:
@@ -13932,6 +13932,22 @@ agentflow/click-statements/erased-click-with-comment-then-directive-line]
 agentflow/click-statements/erased-click-with-directive-then-directive-line]
 [fixture:
 agentflow/click-statements/erased-click-touching-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-semicolon-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-semicolon-before-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-two-touching-directives-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-touching-and-spaced-directives-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-comment-then-directive-line-at-the-end]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-directive-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-then-comment-line-kept]
 
 Normal-size Agentflow comments continue through LS/PS to LF/EOF; apparent

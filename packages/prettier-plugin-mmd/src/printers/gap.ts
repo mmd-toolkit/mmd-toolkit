@@ -70,6 +70,12 @@ export interface ItemRun {
    */
   readonly absentItems: readonly AbsentItem[] | null
   /**
+   * Whether the run prints only directives and `;` that the line rule ignores:
+   * the `;` that separates statements and is dropped leaves no text of its
+   * own, so it does not count here, where it makes `absentItems` null.
+   */
+  readonly printsOnlyAbsentItems: boolean
+  /**
    * Whether the run ends with whitespace that must be kept: a comment that
    * ends with spaces or tabs, or a `tail`. `%% ` is a comment; `%%` is not.
    */
@@ -701,6 +707,17 @@ function newLine(): ScannedLine {
 }
 
 /**
+ * Whether a part is a directive or a `;` that the line rule ignores, which
+ * mermaid.js reads as not there, and no `;` that separates statements.
+ */
+function isAbsentItem(part: Part): boolean {
+  return (
+    !part.separates &&
+    (part.item.type === "Directive" || part.item.type === "IgnoredSemicolon")
+  )
+}
+
+/**
  * Prints the parts of one line as written, collapsing whitespace, or returns
  * null when no item is printed.
  *
@@ -728,6 +745,7 @@ function toRun(
   let spaceWithin = false
   let spacePending = false
   let firstPrinted: Part | undefined, printed: Part | undefined
+  const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
     const space = spacePending || part.spaceBefore
     const beforeComment =
@@ -752,6 +770,7 @@ function toRun(
     firstPrinted ??= part
     doc.push(printItem(source, part.item))
     printed = part
+    printedParts.push(part)
     spacePending = false
   }
   if (printed === undefined) return null
@@ -764,17 +783,13 @@ function toRun(
     spaceAfter: spaceAfter || spacePending,
     spaceWithin,
     separators,
-    absentItems: parts.every(
-      (part) =>
-        !part.separates &&
-        (part.item.type === "Directive" ||
-          part.item.type === "IgnoredSemicolon"),
-    )
+    absentItems: parts.every(isAbsentItem)
       ? parts.map((part) => ({
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
         }))
       : null,
+    printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
     // The same comment-end decision that allows statements to split also
     // lets hardline remove the whitespace after the comment of a statement; a

@@ -2742,17 +2742,42 @@ click-statements/erased-click-in-flow-then-empty-line-then-directive-line]
 
 The line after the statement stands at the first column only where the statement
 ends its line: nothing stands after it on its line but directives that touch it
-and each other. After a comment, or after a directive that follows a space, on
-the line of the statement, mermaid.js accepts the whitespace that a directive
-leaves, so a line of only a directive after it stands at the indentation of the
-statements: `click A href click "/u" %% c` followed by `%%{init: {}}%%` stays
-so, as does `click A href click "/u" %%{init: {}}%%` followed by it.
-`click A href click "/u"%%{init: {}}%%` followed by it stands at the first
-column.
+and each other. A `;` that is dropped and whitespace at the end of the line do
+not count: `click A href click "/u" ;`, `click A href click "/u"` followed by a
+tab, and `click A href click "/u"%%{init: {}}%% ;` end their line, and so does
+`click A href click "/u"%%{init: {}}%%%%{init: {}}%%`, where the directives
+touch the statement and each other. After a comment, or after a directive that
+follows a space or a tab, on the line of the statement, mermaid.js accepts the
+whitespace that a directive leaves, so a line of only a directive after it
+stands at the indentation of the statements: `click A href click "/u" %% c`
+followed by `%%{init: {}}%%` stays so, as does
+`click A href click "/u" %%{init: {}}%%` followed by it, and
+`click A href click "/u"%%{init: {}}%% %%{init: {}}%%` too, whose second
+directive follows a space. A `;` that a directive follows is printed, so
+`click A href click "/u" ;%%{init: {}}%%` followed by it stands at that
+indentation as well. A tab before the comment or the directive is printed as one
+space. `click A href click "/u"%%{init: {}}%%` followed by it stands at the
+first column. The same holds where the statement is the last of the text, and
+where it is the last of a flow before its `end`.
 
 [fixture: click-statements/erased-click-with-comment-then-directive-line]
 [fixture: click-statements/erased-click-with-directive-then-directive-line]
 [fixture: click-statements/erased-click-touching-directive-then-directive-line]
+[fixture: click-statements/erased-click-with-semicolon-then-directive-line]
+[fixture:
+click-statements/erased-click-with-semicolon-before-directive-then-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture:
+click-statements/erased-click-with-two-touching-directives-then-directive-line]
+[fixture:
+click-statements/erased-click-with-touching-and-spaced-directives-then-directive-line]
+[fixture:
+click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
+[fixture:
+click-statements/erased-click-with-comment-then-directive-line-at-the-end]
+[fixture:
+click-statements/erased-click-in-flow-with-directive-then-directive-line]
 
 A U+2028 or U+2029 does not end a line, so a directive after one is on the line
 of the statement and is printed there after one space. A U+2028 or U+2029 at the
@@ -2769,6 +2794,16 @@ agentflow: U+2029 after an erased click statement, then a line of only a
 directive] [test: agentflow: a CRLF line of only a directive after an erased
 click statement] [test: agentflow: a CRLF empty line, then a line of only a
 directive, after an erased click statement]
+
+A no-break space is whitespace here too. One at the end of the line of the
+statement leaves the statement ending its line, and the line of a directive
+after it stands at the first column. One before a directive is printed as one
+space, and the line of a directive after it stands at the indentation of the
+statements.
+
+[test: agentflow: a no-break space at the end of an erased click statement, then
+a line of only a directive] [test: agentflow: a no-break space between an erased
+click statement and a directive, then a line of only a directive]
 
 The erased empty description block, empty string, empty markdown string, and
 empty call do not make the line after them read this way: a line of only a

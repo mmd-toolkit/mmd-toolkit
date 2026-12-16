@@ -370,12 +370,14 @@ export interface BlockRules<Statement extends Positioned> {
    * right after the statement, and on no other line: the line is empty once it
    * removes the directive, and it rejects a line of whitespace there where the
    * statement ends its line, with nothing after it but directives that touch
-   * it and each other. The whitespace is read after an empty line, a comment
+   * it and each other (a `;` that is dropped and whitespace at the end of the
+   * line do not count). The whitespace is read after an empty line, a comment
    * line, or a line of directives, and after a comment or a directive after a
-   * space on the line of the statement, so those lines keep the indentation of
-   * the gap. In an agentflow, a click statement that holds an erased `click`
-   * is such a statement (docs/agentflow.md, Click statements). A line of only
-   * directives that is the line right after it stands at the first column.
+   * space or a tab on the line of the statement, so those lines keep the
+   * indentation of the gap. In an agentflow, a click statement that holds an
+   * erased `click` is such a statement (docs/agentflow.md, Click statements). A
+   * line of only directives that is the line right after it stands at the first
+   * column.
    */
   readonly readsDirectiveLineWhitespaceRightAfter?: (
     statement: Statement,
@@ -620,13 +622,14 @@ export function printBlock<Statement extends Positioned>(
   /**
    * Whether the line of the statement before a gap ends with the statement
    * once mermaid.js removes the directives: nothing stands after it on its
-   * line but directives that touch it and each other (see
+   * line but directives that touch it and each other, and a `;` that is
+   * dropped and whitespace at the end of the line do not count (see
    * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
    */
   function endsLineWithStatement(trailing: ItemRun | null): boolean {
     return (
       trailing === null ||
-      (trailing.absentItems !== null &&
+      (trailing.printsOnlyAbsentItems &&
         !trailing.spaceBefore &&
         !trailing.spaceWithin)
     )

@@ -14180,14 +14180,13 @@ click予約語の例外は使いません。
 
 消された `click` を持つ click 文の直後の行は、指令だけの行のとき、
 1 列目に置きます。
-指令の前に空白があると、mermaid.js が指令を取り除いた後に空白だけの行が残り、
-mermaid.js は、この文の次の空白だけの行を拒否するからです。
-どの版かは、
-[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-の行にあります。
+指令の前に空白があると、
+mermaid.js が指令を取り除いた後に空白だけの行が残るからです（詳しくは
+[Click statements](./agentflow.ja.md#click-statements) を参照）。
 1 列目に置くのは、文がその行の最後に来るときの、その行だけです。
+落とされる `;` と、行の終わりの空白は数えません。
 空行、コメント行、指令だけの行の後と、文と同じ行にあるコメントの後や、
-空白の後の指令の後では、指令が残す空白を mermaid.js が受け付けるので、
+空白かタブの後の指令の後では、指令が残す空白を mermaid.js が受け付けるので、
 指令だけの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。
 
 [fixture: agentflow/click-statements/erased-click-then-directive-line]
@@ -14198,6 +14197,14 @@ mermaid.js は、この文の次の空白だけの行を拒否するからです
 [fixture: agentflow/click-statements/erased-click-with-comment-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-with-directive-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-touching-directive-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-semicolon-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-semicolon-before-directive-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-two-touching-directives-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-touching-and-spaced-directives-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-comment-then-directive-line-at-the-end]
+[fixture: agentflow/click-statements/erased-click-in-flow-with-directive-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-then-comment-line-kept]
 
 通常サイズのコメントはLS/PSを通りLFかEOFまで続きます。
