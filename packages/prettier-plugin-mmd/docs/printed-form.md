@@ -624,8 +624,10 @@ text the same without them:
   `A ||--o{ "a-" : x`, `"a-"`, `"a-"["Al"]`, `"a-" {`, `"a-":::c`,
   `"a--b" ||--o{ B : x`). Without the quotes, a `-` at the end of the name looks
   like the start of the line of a relationship, like a mistyped one, or like
-  part of the `:::` that follows, `--` looks like the line itself, and on the
-  left of a relationship the name runs into the line.
+  part of the `:::` that follows, `--` looks like the line itself, before a `{`
+  a name that holds `--` looks cut off, before `:::` the dashes of the name and
+  the `:::` make one string of marks in which the end of the name is hard to
+  see, and on the left of a relationship the name runs into the line.
 - its text starts with a `-` where the name of a subgraph stands in a flowchart
   or a swimlane diagram (`subgraph "-S"`). Without the quotes, the name starts
   like a link.
