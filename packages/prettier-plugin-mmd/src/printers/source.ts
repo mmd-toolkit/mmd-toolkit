@@ -1227,6 +1227,20 @@ export function findClosedDirectiveRangeStartingAt(
 }
 
 /**
+ * The range of the directive that starts at `offset`, closed or not, if there
+ * is one, also one that a comment of the diagram holds (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findDirectiveRangeStartingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.range[0] === offset,
+  )?.range
+}
+
+/**
  * The range of the closed directive that ends at `offset`, if there is one,
  * also one that a comment of the diagram holds (see
  * `findClosedDirectiveRangeStartingAt`).

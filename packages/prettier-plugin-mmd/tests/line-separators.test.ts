@@ -5227,6 +5227,46 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "journey\ntitle a   b style:#x ; %%{x A\u2029;\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029;\n  section S\n",
   ],
+  [
+    "a directive that is not closed and U+2028 between two semicolons of a journey title, with two spaces after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2028;  \nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2028;  \n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2028 between two semicolons of a journey title, with a tab after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2028;\t\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2028;\t\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2028 between two semicolons of a journey title, with a comment after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2028; %% c\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2028; %% c\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2028 between two semicolons of a journey title, with a directive after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2028; %%{y}%%\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2028; %%{y}%%\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2029 between two semicolons of a journey title, with two spaces after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2029;  \nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2029;  \n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2029 between two semicolons of a journey title, with a tab after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2029;\t\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2029;\t\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2029 between two semicolons of a journey title, with a comment after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2029; %% c\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2029; %% c\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
+    "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
+  ],
 ]
 
 /**
@@ -5315,6 +5355,21 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+00A0 after a title keyword",
     "journey\ntitle\u00a0T\n",
     "journey\n  title T\n",
+  ],
+  [
+    "U+00A0 before the hash of a journey title",
+    "journey\ntitle a\u00a0#b c\nsection S\n",
+    "journey\n  title a\u00a0#b c\n  section S\n",
+  ],
+  [
+    "a space and U+00A0 before the hash of a journey title",
+    "journey\ntitle a \u00a0#b c\nsection S\n",
+    "journey\n  title a \u00a0#b c\n  section S\n",
+  ],
+  [
+    "U+00A0 and a space before the hash of a journey title",
+    "journey\ntitle a\u00a0 #b c\nsection S\n",
+    "journey\n  title a\u00a0 #b c\n  section S\n",
   ],
   [
     "U+00A0 around the score of a task",

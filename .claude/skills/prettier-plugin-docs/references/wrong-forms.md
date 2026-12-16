@@ -521,8 +521,9 @@ Contents:
   (it also takes a directive that a comment or a token holds) and not why it
   takes the directives that are not closed, which the other leaves out: a
   directive that is not closed stops before a U+2028 or U+2029 that it takes as
-  whitespace, so a `;` can follow it, and a journey title or an ishikawa line
-  with it between two `;` stays as written.
+  whitespace, so a `;` can follow it, and a journey title with it between two
+  `;` stays as written whatever follows the last `;`, as does an ishikawa line,
+  the spaces and tabs at its end aside.
 
 ## 3. How a sentence is backed
 
@@ -870,6 +871,14 @@ Contents:
   the same fix runs in the other types. The followers that the sentences of the
   other types name are all run in each type that the fix touches, and the second
   formatting of each.
+- A sentence that a user journey title with a directive that is not closed
+  between two `;` "is not changed", backed by one input with nothing after the
+  last `;`, where the printer left the line only in that case: with two spaces,
+  a tab, a comment, or a directive after the last `;`, it printed the runs of
+  the text as one space and left out the blanks at the end. The followers of the
+  last `;` that the sentences of the other types name are run with each form of
+  the sentence: the `;` that ends the directive in place of the U+2028 or
+  U+2029, and each follower.
 
 ## 4. Reviewing a change of these documents
 

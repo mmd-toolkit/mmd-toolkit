@@ -11709,7 +11709,10 @@ one of those two things. That is the case on a line that holds
   a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
   `title a   b style:#x ; %%{x A`, U+2028, and `;` in a user journey, and the
   same text as a node of an ishikawa diagram, are printed as written, the spaces
-  and tabs at the end of the ishikawa line aside.
+  and tabs at the end of the ishikawa line aside. In the journey title, spaces,
+  a tab, a comment, or a directive after the last `;` do not change that, and
+  neither does a `;` that ends the directive where no U+2028 or U+2029 stands
+  before it.
 
   [fixture:
   sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
@@ -11723,9 +11726,24 @@ one of those two things. That is the case on a line that holds
   ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
   [fixture:
   journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
+  [fixture:
+  journey/titles-and-sections/title-unclosed-directive-semicolon-tails-kept]
   [test: a directive that is not closed and U+2028 between two semicolons of a
   journey title] [test: a directive that is not closed and U+2029 between two
-  semicolons of a journey title] [test: ishikawa:
+  semicolons of a journey title] [test: a directive that is not closed and
+  U+2028 between two semicolons of a journey title, with two spaces after the
+  last] [test: a directive that is not closed and U+2028 between two semicolons
+  of a journey title, with a tab after the last] [test: a directive that is not
+  closed and U+2028 between two semicolons of a journey title, with a comment
+  after the last] [test: a directive that is not closed and U+2028 between two
+  semicolons of a journey title, with a directive after the last] [test: a
+  directive that is not closed and U+2029 between two semicolons of a journey
+  title, with two spaces after the last] [test: a directive that is not closed
+  and U+2029 between two semicolons of a journey title, with a tab after the
+  last] [test: a directive that is not closed and U+2029 between two semicolons
+  of a journey title, with a comment after the last] [test: a directive that is
+  not closed and U+2029 between two semicolons of a journey title, with a
+  directive after the last] [test: ishikawa:
   unclosed-directive-before-u2028-between-semicolons-kept] [test: ishikawa:
   unclosed-directive-before-u2029-between-semicolons-kept]
 

@@ -27,7 +27,7 @@ import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
-  findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
   findTriviaBetween,
   isAtLineEnd,
   isSpaceOrTab,
@@ -113,11 +113,13 @@ export function findTitleTail(
   }
   // The last `;` of the comment that only spaces, tabs, and directives follow,
   // up to the end of the comment or to a `%%` that starts a comment of the line.
+  // A directive that is not closed is one of them: it ends before the `;`, or
+  // before the U+2028 or U+2029 that stands before the `;`.
   let semicolon = -1
   let tailEnd = comment.range[1]
   for (let position = from; position < comment.range[1];) {
     const directive = source.text.startsWith("%%{", position)
-      ? findClosedDirectiveRangeStartingAt(source, position)
+      ? findDirectiveRangeStartingAt(source, position)
       : undefined
     if (directive !== undefined) {
       position = directive[1]

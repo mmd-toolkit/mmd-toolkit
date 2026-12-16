@@ -601,13 +601,20 @@ titles-and-sections/value-ends-at-hash]
 The whitespace before that `#` is part of the value. For a `title` with text
 before the `#`, it is left out like the other spaces and tabs at the end of a
 title, and one space stands before the `#`; for a `title` of spaces and tabs
-only (see above) and for a `section`, it stays.
+only (see above) and for a `section`, it stays. A no-break space before the `#`
+stays too, with the spaces beside it, as at the end of a title without a `#`
+(see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
+`title a`, U+00A0, `#b c` is not changed.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
 titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
+[test: U+00A0 before the hash of a journey title] [test: a space and U+00A0
+before the hash of a journey title] [test: U+00A0 and a space before the hash of
+a journey title]
 
 A `title` whose text ends with a `;` that the line rule ignores is printed as
 the title of the other diagram types is (see
@@ -641,7 +648,11 @@ the line stays as written (see
 `title a   b style:#x  ;  ;  ` is not changed. A directive that is not closed is
 one of those directives where its argument stops before a U+2028 or U+2029,
 which it takes as whitespace, and a `;` follows it:
-`title a   b style:#x ; %%{x A`, U+2028, and `;` is not changed either.
+`title a   b style:#x ; %%{x A`, U+2028, and `;` is not changed either. What
+stands after the last `;` does not change that: the line with two spaces, a tab,
+` %% c`, or ` %%{y}%%` after the last `;` is not changed, and neither is
+`title a   b style:#x ; %%{x A;` with any of them after it, where the last `;`
+ends the directive and no U+2028 or U+2029 stands before it.
 
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
@@ -665,10 +676,23 @@ titles-and-sections/title-ignored-semicolon-after-hash-then-multi-line-directive
 titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
 [fixture:
 titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
+[fixture: titles-and-sections/title-unclosed-directive-semicolon-tails-kept]
 [fixture: titles-and-sections/title-blank-before-hash-kept] [test: a directive
 that is not closed and U+2028 between two semicolons of a journey title] [test:
 a directive that is not closed and U+2029 between two semicolons of a journey
-title]
+title] [test: a directive that is not closed and U+2028 between two semicolons
+of a journey title, with two spaces after the last] [test: a directive that is
+not closed and U+2028 between two semicolons of a journey title, with a tab
+after the last] [test: a directive that is not closed and U+2028 between two
+semicolons of a journey title, with a comment after the last] [test: a directive
+that is not closed and U+2028 between two semicolons of a journey title, with a
+directive after the last] [test: a directive that is not closed and U+2029
+between two semicolons of a journey title, with two spaces after the last]
+[test: a directive that is not closed and U+2029 between two semicolons of a
+journey title, with a tab after the last] [test: a directive that is not closed
+and U+2029 between two semicolons of a journey title, with a comment after the
+last] [test: a directive that is not closed and U+2029 between two semicolons of
+a journey title, with a directive after the last]
 
 A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).

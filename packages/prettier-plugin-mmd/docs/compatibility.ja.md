@@ -11662,6 +11662,9 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
   user journey の `title a   b style:#x ; %%{x A`、U+2028、`;` と、
   同じテキストの ishikawa の節点は、書かれたまま印字します。
   ishikawa の行末の空白とタブは除きます。
+  journey の `title` では、最後の `;` の後ろに半角空白、タブ、コメント、
+  ディレクティブがあっても、同じです。
+  U+2028 も U+2029 もなく、`;` がディレクティブを終わらせる形も同じです。
 
   [fixture: sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
@@ -11669,8 +11672,17 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
   [fixture: journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
+  [fixture: journey/titles-and-sections/title-unclosed-directive-semicolon-tails-kept]
   [test: a directive that is not closed and U+2028 between two semicolons of a journey title]
   [test: a directive that is not closed and U+2029 between two semicolons of a journey title]
+  [test: a directive that is not closed and U+2028 between two semicolons of a journey title, with two spaces after the last]
+  [test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a tab after the last]
+  [test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a comment after the last]
+  [test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a directive after the last]
+  [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with two spaces after the last]
+  [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a tab after the last]
+  [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a comment after the last]
+  [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last]
   [test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]
   [test: ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
