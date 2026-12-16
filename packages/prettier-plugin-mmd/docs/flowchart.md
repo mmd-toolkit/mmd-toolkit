@@ -4248,7 +4248,12 @@ by the part before the first `-`, since a `-` ends a keyword (`end-x` is `end`
 and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`, `"x _self"`,
 `"direction"`, a name with a `-` at its start or its end or two together
 (`"-a"`, `"a-"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a
-markdown string stay as written.
+markdown string stay as written. A word that starts another statement (`class`,
+`classDef`, `style`, `linkStyle`, `subgraph`, `graph`, `flowchart`, `accTitle`,
+and `accDescr`) is not one of those words: `subgraph "class"` is printed
+`subgraph class`, as [rule 3](./printed-form.md#3-a-spelling) gives, and the
+versions that count draw the name the same in both forms (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 A longer run of spaces between the words of a name, or of spaces and tabs
 between the words of a title in brackets, counts as one space here and stays as
@@ -4328,6 +4333,8 @@ quotes/subgraph-names-with-hyphens] [fixture:
 quotes/swimlane-lane-names-without-quotes] [fixture:
 quotes/subgraph-names-that-need-quotes] [fixture:
 quotes/subgraph-names-that-look-like-keywords] [fixture:
+quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
+quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
 quotes/subgraph-names-before-a-comment] [fixture:
 quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]

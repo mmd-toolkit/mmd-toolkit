@@ -224,6 +224,13 @@
   タイトルやイベントの終わりのフォームフィードを、
   同じに描かれると述べた文もそうである。
   109 文字のタイトルや、`W` 20 文字の語では、描画が違う。
+- 「テキストが幅に達するかどうかはフォントと幅の設定で決まり、
+  整形器はそれを知らない」（mindmap、kanban、compatibility の文書と、
+  その日本語の対）。
+  テキストの外から足す設定でだけ出る違いは理由にならない。
+  テキストの中に書かれた幅は、整形器が読める。
+  結論はフォントだけで成り立つ。
+  フォントはブラウザーが選び、整形器はそれを知らないからである。
 
 ## 2. 文が述べること
 
@@ -505,6 +512,19 @@
 - requirement 図の値の中の空白についての「is printed as it is on one
   line」は「書かれたまま印字する」と読める。
   ほかの図の文は「follows the rules of its text, here as on one line」と述べる。
+- 1 つの形の理由を、コンマだけで並べた節で書き、
+  前置詞で始まる節が前の節の終わりのように読めるもの（「`--` looks like the line
+  itself, before a `{` a name that holds `--` looks cut off」）。
+  それぞれが 1 つの文になる節は、セミコロンで区切る。
+- 同じ点を 1 つの文の 2 つの節で述べるもの。
+  名前の末尾の `-` が「looks like part of the `:::` that follows」に見える点と、
+  「before `:::` the dashes of the name and the `:::` make one string of
+  marks」の点は、どちらも `a-:::c` の同じ点である。
+- 同じ英語が、2 つの文書で違う日本語になっているもの。
+  「the name runs into the line」が、ER の文書では「線に連なって見える」、
+  printed-form の文書では「線につながって見える」。
+  2 つの文書が同じ理由を述べるときは、それぞれの英語に照らすだけでなく、
+  2 つの日本語どうしも照らす。
 
 ## 3. 文の裏づけ
 
@@ -859,6 +879,11 @@
   sequence 図の `Note over A,`、改行、`%%{init: {}}%%`、改行、`B: n   m` で、
   fixture の入力は `Note over A, %%{init: {}}%%`、改行、`B: n   m` である。
   例は、fixture の入力か、整形器がそれに印字する形にする。
+- 連なりなしで描かれるテキストの並びが、
+  対象にする版の一部が長いテキストを違って描くと記録にあるテキストを挙げた。
+  flowchart の subgraph の題、class 図のメンバー、
+  requirement 図のフィールドである。
+  また、記録も fixture もない Venn 図の `union` のラベルを挙げた。
 
 - 「…、sequence 図、state 図、journey の `title` も同じ」。
   state 図に `title` の行はない。
@@ -891,6 +916,8 @@
   フォルダの外のファイルに、`prettier --check` が「All matched files」と答えた。
 - 引用が、その節のノードを持たない入力を指していた。
 - ER の `1end` を副作用として書いたが、state の文書がすでに定めていた。
+- 文が 1 つの理由でまとめて挙げるテキストの並びを、
+  その 1 つずつの記録と照らさなかった確かめ。
 
 ## 5. 理由を書かずに印字する形の一覧
 

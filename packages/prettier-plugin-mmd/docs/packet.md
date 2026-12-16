@@ -256,9 +256,11 @@ packet
 
 ### Quotes
 
-Keep complete StringLiteral source spans with empty labels and escapes; a string
-between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+Keep complete StringLiteral source spans with empty labels and escapes, apart
+from the runs of spaces and tabs that are printed as one space (see
+[Label content](#label-content)); a string between `'` is printed between `"`,
+unless its text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a
+backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Other re-encoding would require new
 escape/preprocessing choices. Quote-looking common values remain literals, not

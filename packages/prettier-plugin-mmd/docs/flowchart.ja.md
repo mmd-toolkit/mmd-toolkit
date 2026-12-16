@@ -4467,6 +4467,14 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
 先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
+ほかの文を始める語（`class`、`classDef`、`style`、`linkStyle`、`subgraph`、
+`graph`、`flowchart`、`accTitle`、`accDescr`）は、これらの語ではありません。
+`subgraph "class"` は、
+[規則 3](./printed-form.ja.md#3-綴り) のとおり `subgraph class` と印字します。
+対象にする版は、
+どちらの形でも名前を同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 名前の語の間の、より長い空白の連なり、または角括弧の題の語の間の、
 より長い空白とタブの連なりは、ここでは空白 1 つとして数え、
@@ -4560,6 +4568,8 @@ mermaid.js は引用符がなくても同じ名前を読むので、
 [fixture: quotes/swimlane-lane-names-without-quotes]
 [fixture: quotes/subgraph-names-that-need-quotes]
 [fixture: quotes/subgraph-names-that-look-like-keywords]
+[fixture: quotes/subgraph-names-that-are-keywords-elsewhere]
+[fixture: quotes/swimlane-names-that-are-keywords-elsewhere]
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
 [fixture: quotes/subgraph-names-before-a-comment]
 [fixture: quotes/subgraph-names-with-dots]
