@@ -598,6 +598,24 @@ node of `r:::c; %% c`, and none to the node of `r:::c;  %% c` (see
 class-lists/shorthand-class-percent-and-semicolon-runs-kept] [fixture:
 class-lists/class-statement-class-percent-and-semicolon-runs-kept]
 
+The spaces and tabs at the ends of a string are inside its quotes, so they are
+part of the class like a run inside it, and stay as written:
+`requirement r:::"  c  " {`, and the same with a tab at each end, takes no style
+from `classDef " c " fill:red`, and printed `requirement r:::" c " {` it takes
+it (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: class-lists/requirement-string-class-ends-kept] [fixture:
+class-lists/element-string-class-ends-kept] [fixture:
+class-lists/shorthand-string-class-ends-kept] [fixture:
+class-lists/class-statement-string-class-ends-kept] [fixture:
+class-lists/classdef-name-string-ends-kept] [fixture:
+class-lists/requirement-string-class-end-tabs-kept] [fixture:
+class-lists/element-string-class-end-tabs-kept] [fixture:
+class-lists/shorthand-string-class-end-tabs-kept] [fixture:
+class-lists/class-statement-string-class-end-tabs-kept] [fixture:
+class-lists/classdef-name-string-end-tabs-kept]
+
 A directive between the parts stays where it is.
 
 [fixture: class-lists/directive-between-parts]
