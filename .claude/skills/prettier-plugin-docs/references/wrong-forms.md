@@ -200,6 +200,13 @@ Contents:
   the whole place. So does a form feed at the end of a title or an event
   described as drawn the same, where a title of 109 characters or a word of
   twenty `W` draws differently.
+- "Whether a text reaches the width depends on the font and on the width
+  setting, which the formatter does not know" (mindmap, kanban, and the
+  compatibility document, with their Japanese pairs). A difference that shows
+  only under a setting that is added from outside the text is no reason, and a
+  width that the text itself writes is read by the formatter. The conclusion
+  stands on the font alone: the browser chooses the font, and the formatter does
+  not know it.
 
 ## 2. What a sentence states
 

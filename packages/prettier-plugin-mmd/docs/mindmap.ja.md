@@ -333,7 +333,7 @@ mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（�
 `root` の後ろに空白 3 つがあっても変えません。
 最大の幅に達したノードのテキストは折り返され、
 空白の連なりと両端の空白をそのまま描きます。
-折り返すかどうかはフォントと幅の設定で決まり、整形器はそれを知らないので、
+折り返すかどうかはフォントで決まり、整形器はそれを知らないので、
 短いテキストでも残します。
 対象にする版の一部は、連なりのある長いノードのテキストを空白 1 つのときと、
 末尾に空白かタブのある長いノードのテキストをそれがないときと、
@@ -417,7 +417,7 @@ mindmap
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 角括弧の内側に余白を置かない形を与えますが、`a[ x ]` は変えません。
 mermaid.js はその余白を Db に残し、テキストが最大の幅に達すると描きます。
-達するかどうかは、フォントと幅の設定で決まり、
+達するかどうかは、フォントで決まり、
 整形器はそれを知りません（詳しくは
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
 を参照）。
@@ -820,6 +820,9 @@ mindmap
 形、アイコン、クラスのある行のディレクティブは、
 両側に空白が書かれているかを残します。
 あれば空白 1 つを置き、接していれば接したままにします。
+形の開きの直後か閉じの直前のディレクティブは、行の単位ではなく、
+形のテキストの一部として働きます。
+そこで何が残るかは、後ろの段落に書きます。
 形、アイコン、クラスのテキストを終えるディレクティブは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブは除きます。
@@ -915,6 +918,42 @@ U+2029 があるときも、書かれたまま残ります。
 テキストの中のディレクティブは、テキストの一部です。
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
+
+形の開きの直後か閉じの直前のディレクティブは、形の裸のテキストに接したまま残し、
+ディレクティブとテキストの間の空白とタブも、空白の連なりやタブを含め、
+書かれたまま残します。
+ディレクティブが 2 つ続くときも同じで、その間と、
+最後のディレクティブとテキストの間の空白とタブも残します。
+mermaid.js はディレクティブをテキストより先に取り除くので、
+それらの空白とタブは、形のテキストの先頭か末尾の空白とタブになります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ディレクティブとテキストの間に空白 1 つを与えます（Prettier は `x = [/*c*/1];`
+を `x = [/*c*/ 1];` と、`x = [1  /*c*/];` を `x = [1 /*c*/];` と印字します）。
+しかし、折り返す長さのテキストは、対象にする版の一部で、
+空白の連なりやタブがあるときは空白 1 つのときと、
+ディレクティブが接するときは間に空白 1 つがあるときと、違って描かれます。
+テキストが幅に達するかどうかはフォントで決まり、整形器はそれを知らないので、
+短いテキストでも残します。
+詳しくは
+[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[fixture: directives/shape-text-directive-touching-kept]
+[fixture: directives/shape-text-directive-run-kept]
+[fixture: directives/shape-text-directive-short-kept]
+[fixture: directives/shape-text-directive-other-shapes-kept]
+[fixture: directives/shape-text-directive-tab-kept]
+[fixture: directives/shape-text-two-directives-kept]
+[fixture: directives/shape-text-directive-multiline-kept]
+[fixture: directives/shape-text-directive-semicolon-kept]
+[fixture: directives/shape-text-directives-touching-each-other-kept]
+[test: U+00A0 before the directive that closes the shape of a mindmap shape text]
+[test: U+00A0 after the directive that opens the shape of a mindmap shape text]
+[test: U+2028 before the directive that closes the shape of a mindmap shape text]
+[test: U+2028 after the directive that opens the shape of a mindmap shape text]
+[test: U+2029 before the directive that closes the shape of a mindmap shape text]
+[test: U+2029 after the directive that opens the shape of a mindmap shape text]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
