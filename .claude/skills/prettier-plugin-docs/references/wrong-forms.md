@@ -231,6 +231,14 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- A row of the table of forms kept for versions that count that says "every
+  version that counts" for the other form of an attribute selector in a style of
+  a class diagram, where 10.9.8 draws both forms the same: it puts the styles
+  into the `style` attribute of the shape, where a style that makes a rule is no
+  declaration, and a browser drops it in both forms. The row names the four
+  versions that draw it differently, and the sentences of the diagram document
+  and of the compatibility document that said "another style sheet in every
+  version that counts" name `content` and the attribute selector apart.
 
 ## 2. What a sentence states
 
@@ -442,6 +450,18 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A sentence of the class diagram document that says "A `classDef` draws both
+  forms the same wherever a version that counts accepts them, so its styles are
+  printed as any other", set right after the paragraph about a `,` that a string
+  holds. "Both forms" are the forms of the whitespace around a `:`, and the
+  sentence reads as covering the whitespace around a `,` that a string holds,
+  which a `classDef` draws differently where the class is attached before it.
+- Two lists that stand side by side and share a member: "a `,` that a comment,
+  `url(`, a parenthesis, or a bracket holds" is printed as any other `,`, and "a
+  `,` that a string holds" stays as written, where the `,` of `url("a ,  b")`
+  and of `[x="a ,  b"]` is held by a string and by `url(` or a bracket. The
+  first list names the `,` that no string holds, but a comment, `url(`, a
+  parenthesis, or a bracket does.
 
 ## 3. How a sentence is backed
 
@@ -709,6 +729,15 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A sentence of the block and the state diagram document that says that both
+  forms of `classDef k content:"a ,  b"` were drawn and every version that
+  counts draws them the same, with a row of the table of records for the
+  attribute selector example of the same sentence and none for the `content`
+  example.
+- A sentence of the class and the treemap diagram document that says where a
+  string ends (an escaped quote, a closing quote after two backslashes, a string
+  that is not closed, a `/*` inside a string, a quote inside a comment), with
+  fixtures only for the strings that close and hold nothing else.
 
 ## 4. Reviewing a change of these documents
 

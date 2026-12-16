@@ -676,8 +676,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
 `classDef kk :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-コメント、`url(`、丸括弧、角括弧が囲む `,` の前後の空白は、ほかの `,` と同じく、
-前には置かず、後に空白 1 つを置きます。
+文字列が囲まない `,` のうち、コメント、`url(`、丸括弧、
+角括弧が囲むものの前後の空白は、ほかの `,` と同じく、前には置かず、
+後に空白 1 つを置きます。
 空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 `classDef kk :is(div ,  span) {color:red}` は、
@@ -698,13 +699,40 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 [fixture: treemap/styles/class-def-string-comma-kept]
 [fixture: treemap/styles/class-def-comma-outside-string-spaced]
 
+文字列は、同じ種類の次の引用符で終わります。
+その引用符は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`classDef kk content:"a\",  b"` と `classDef kk content:"a ,  b ,  c"` が、
+その例です。
+閉じていない `classDef kk content:"a ,  b` と、
+文字列の中の `/*` がコメントを始めない `classDef kk content:"a /* ,  */ b"` も、
+書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`classDef kk content:"a\\",  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`classDef kk content: "a\\", b: c` と印字します。
+コメントの中の引用符は文字列を始めないので、
+`classDef kk fill:red /* "a ,  b" */,stroke:blue` は、
+`classDef kk fill: red /* "a, b" */, stroke: blue` と印字します。
+バックスラッシュが打ち消す `,` はスタイルを分けないので、
+`classDef kk content:"x\,  y"` の `,` の前後の空白も、
+バックスラッシュが打ち消さない文字列の `,` と同じく、書かれたまま残します。
+
+[fixture: treemap/styles/class-def-string-end-kept]
+[fixture: treemap/styles/class-def-string-unclosed-kept]
+[fixture: treemap/styles/class-def-string-end-spaced]
+[fixture: treemap/styles/class-def-string-escaped-comma-kept]
+
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
-`classDef kk a:hover {color:red};` は、
-`classDef kk a:hover {color:red}` と印字します。
+`classDef kk a:hover {color:red};` は、`classDef kk a:hover {color:red}` と、
+`classDef kk content:"x ,  y";` は、
+`classDef kk content: "x ,  y"` と印字します。
 そのようなスタイルの中のディレクティブは、
 ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
 
 [fixture: treemap/styles/class-def-rule-semicolon-kept]
+[fixture: treemap/styles/class-def-string-comma-semicolon-kept]
 [fixture: treemap/styles/class-def-rule-directive-kept]
 
 バックスラッシュの後ろで `:` の前にある空白と同じく、

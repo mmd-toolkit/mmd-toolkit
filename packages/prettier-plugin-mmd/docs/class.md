@@ -679,30 +679,51 @@ not end the text, so the selector goes on in the style after it:
 `style A :is(div, span):hover {color:red}`, with one space after the `,` and the
 whitespace before the `:` of `:hover` as written, and the `:` of `a:hover` in
 `style A :is(div,a:hover) {color:red}` is left as written, since a parenthesis
-is open at it. The whitespace around a `,` that a comment, `url(`, a
-parenthesis, or a bracket holds is printed as around any other `,`, with none
-before it and one space after it
+is open at it. The whitespace around a `,` that no string holds, but a comment,
+`url(`, a parenthesis, or a bracket does, is printed as around any other `,`,
+with none before it and one space after it
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `style A :is(div ,  span) {color:red}` is printed
 `style A :is(div, span) {color: red}`. A `,` that a string holds is a character
 of the string, and mermaid.js puts the whitespace around it into the style sheet
-as it stands, as part of the value of an attribute selector or of `content`, so
-that whitespace stays as written, before the `,` and after it:
+as it stands (into the `style` attribute of the shape in 10.9.8), as part of the
+value of an attribute selector or of `content`, so that whitespace stays as
+written, before the `,` and after it:
 `style A div:not([x="a,  b  c"]) {background:yellow}` is printed
 `style A div:not([x="a,  b  c"]) {background: yellow}`, and
 `style A content:"a ,  b"` is printed `style A content: "a ,  b"`. The other
-form draws another style sheet in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A directive inside such a style leaves the statement as written, as it does
-inside any other style.
+form draws `content` differently in every version that counts, and the attribute
+selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+10.9.8 draws both forms of the attribute selector the same, since the `style`
+attribute holds no rule, and a browser drops the style in both. A directive
+inside such a style leaves the statement as written, as it does inside any other
+style.
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
 whitespace-between-tokens/style-string-comma-kept] [fixture:
 whitespace-between-tokens/style-comma-outside-string-spaced] [fixture:
 whitespace-between-tokens/style-rule-directive-kept]
 
-A `classDef` draws both forms the same wherever a version that counts accepts
-them, so its styles are printed as any other (see
+A string ends at the next quote of its kind that no backslash escapes, and one
+that is not closed runs to the end of the style. A `,` that stands before the
+end of the string is a character of it: `style A content:"a\",  b"` and
+`style A content:"a ,  b ,  c"` are printed as written, and so is
+`style A content:"a ,  b`, which is not closed, and
+`style A content:"a /* ,  */ b"`, in which the `/*` starts no comment. A `,`
+after the end of the string is printed as around any other `,`: in
+`style A content:"a\\",  b:c` two backslashes and a quote end the string, and
+the style is printed `style A content: "a\\", b: c`; a quote inside a comment
+starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
+`style A fill: red /* "a, b" */, stroke: blue`.
+
+[fixture: whitespace-between-tokens/style-string-end-kept] [fixture:
+whitespace-between-tokens/style-string-unclosed-kept] [fixture:
+whitespace-between-tokens/style-string-end-spaced]
+
+A `classDef` draws both forms of the whitespace around a `:` and around a `,`
+that no string holds the same wherever a version that counts accepts them, so
+those are printed as in any other style (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 `classDef k fill:red,a:hover {color:red}` is printed
 `classDef k fill: red, a: hover {color:red}`.

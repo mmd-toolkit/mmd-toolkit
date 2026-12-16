@@ -762,23 +762,29 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `,` の後は空白 1 つで、`:hover` の `:` の前の空白は書かれたまま残ります。
 `style A :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-コメント、`url(`、丸括弧、角括弧が囲む `,` の前後の空白は、ほかの `,` と同じく、
-前には置かず、後に空白 1 つを置きます。
+文字列が囲まない `,` のうち、コメント、`url(`、丸括弧、
+角括弧が囲むものの前後の空白は、ほかの `,` と同じく、前には置かず、
+後に空白 1 つを置きます。
 空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 `style A :is(div ,  span) {color:red}` は、
 `style A :is(div, span) {color: red}` と印字します。
-文字列が囲む `,` はその文字列の文字で、
-mermaid.js はその前後の空白をそのままスタイルシートに入れ、
+文字列が囲む `,` はその文字列の文字です。
+mermaid.js はその前後の空白を、
+そのままスタイルシートに入れ（10.9.8 では図形の `style` 属性に入れ）、
 属性セレクターの値や `content` の一部にします。
 そのため、その空白は `,` の前も後も書かれたまま残します。
 `style A div:not([x="a,  b  c"]) {background:yellow}` は、
 `style A div:not([x="a,  b  c"]) {background: yellow}` と印字します。
 `style A content:"a ,  b"` は `style A content: "a ,  b"` と印字します。
-もう一方の形は、
-対象にする版のすべてで別のスタイルシートを描きます（詳しくは
+もう一方の形は、`content` を対象にする版のすべてで違って描き、
+属性セレクターを 11.7.0、11.17.2、12.0.0、
+12.3.0 で違って描きます（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+10.9.8 は、`style` 属性がルールを持たず、
+ブラウザーがどちらの形のスタイルも捨てるので、
+属性セレクターの両方の形を同じに描きます。
 そのようなスタイルの中のディレクティブは、
 ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
 
@@ -787,8 +793,30 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 [fixture: whitespace-between-tokens/style-comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/style-rule-directive-kept]
 
-`classDef` は、対象にする版が受理するところでは両方の形を同じに描くので、
-そのスタイルはほかのスタイルと同じ形で印字します（詳しくは
+文字列は、同じ種類の次の引用符で終わります。
+その引用符は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`style A content:"a\",  b"` と `style A content:"a ,  b ,  c"` が、その例です。
+閉じていない `style A content:"a ,  b` と、
+文字列の中の `/*` がコメントを始めない `style A content:"a /* ,  */ b"` も、
+書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`style A content:"a\\",  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`style A content: "a\\", b: c` と印字します。
+コメントの中の引用符は文字列を始めないので、
+`style A fill:red /* "a ,  b" */,stroke:blue` は、
+`style A fill: red /* "a, b" */, stroke: blue` と印字します。
+
+[fixture: whitespace-between-tokens/style-string-end-kept]
+[fixture: whitespace-between-tokens/style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/style-string-end-spaced]
+
+`classDef` は、`:` のまわりの空白と、
+文字列が囲まない `,` のまわりの空白について、
+対象にする版が受理するところでは両方の形を同じに描くので、
+それらはほかのスタイルと同じ形で印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `classDef k fill:red,a:hover {color:red}` は、

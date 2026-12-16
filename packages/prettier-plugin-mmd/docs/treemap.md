@@ -637,9 +637,9 @@ not end the text, so the selector goes on in the style after it:
 `classDef kk :is(div, span) : hover {color:red}`, with one space after the `,`
 and the whitespace around the `:` of the second style as written, and the `:` of
 `a:hover` in `classDef kk :is(div,a:hover) {color:red}` is left as written,
-since a parenthesis is open at it. The whitespace around a `,` that a comment,
-`url(`, a parenthesis, or a bracket holds is printed as around any other `,`,
-with none before it and one space after it
+since a parenthesis is open at it. The whitespace around a `,` that no string
+holds, but a comment, `url(`, a parenthesis, or a bracket does, is printed as
+around any other `,`, with none before it and one space after it
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `classDef kk :is(div ,  span) {color:red}` is printed
 `classDef kk :is(div, span) {color: red}`. A `,` that a string holds is a
@@ -656,12 +656,34 @@ other form draws another style sheet in every version that counts (see
 treemap/styles/class-def-string-comma-kept] [fixture:
 treemap/styles/class-def-comma-outside-string-spaced]
 
+A string ends at the next quote of its kind that no backslash escapes, and one
+that is not closed runs to the end of the style. A `,` that stands before the
+end of the string is a character of it: `classDef kk content:"a\",  b"` and
+`classDef kk content:"a ,  b ,  c"` are printed as written, and so is
+`classDef kk content:"a ,  b`, which is not closed, and
+`classDef kk content:"a /* ,  */ b"`, in which the `/*` starts no comment. A `,`
+after the end of the string is printed as around any other `,`: in
+`classDef kk content:"a\\",  b:c` two backslashes and a quote end the string,
+and the style is printed `classDef kk content: "a\\", b: c`; a quote inside a
+comment starts no string, so `classDef kk fill:red /* "a ,  b" */,stroke:blue`
+is printed `classDef kk fill: red /* "a, b" */, stroke: blue`. A `,` that a
+backslash escapes splits no style, so the whitespace around the one in
+`classDef kk content:"x\,  y"` stays as written, as it does around a `,` of a
+string that no backslash escapes.
+
+[fixture: treemap/styles/class-def-string-end-kept] [fixture:
+treemap/styles/class-def-string-unclosed-kept] [fixture:
+treemap/styles/class-def-string-end-spaced] [fixture:
+treemap/styles/class-def-string-escaped-comma-kept]
+
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef kk a:hover {color:red};` is printed
-`classDef kk a:hover {color:red}`. A directive inside such a style leaves the
-statement as written, as it does inside any other style.
+`classDef kk a:hover {color:red}`, and `classDef kk content:"x ,  y";` is
+printed `classDef kk content: "x ,  y"`. A directive inside such a style leaves
+the statement as written, as it does inside any other style.
 
 [fixture: treemap/styles/class-def-rule-semicolon-kept] [fixture:
+treemap/styles/class-def-string-comma-semicolon-kept] [fixture:
 treemap/styles/class-def-rule-directive-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
