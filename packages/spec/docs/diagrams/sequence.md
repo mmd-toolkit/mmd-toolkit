@@ -870,7 +870,8 @@ sequence/db-box-colour-without-space] [fixture:
 sequence/db-box-colour-function-last-parenthesis] [fixture:
 sequence/db-box-colour-function-unclosed] [fixture:
 sequence/db-box-no-colour-candidate] [fixture:
-sequence/db-box-wrap-without-colour]
+sequence/db-box-wrap-without-colour] [fixture:
+sequence/db-box-colour-css-wide-keyword-hyphenated]
 
 ## Grammar
 

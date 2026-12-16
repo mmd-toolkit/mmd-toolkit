@@ -726,7 +726,7 @@ flow のラベルは[flow](#flow)に従い、component の名前はそのまま�
 
 [fixture: wardley/semicolon-labels/label-apparent-syntax]
 
-[fixture: wardley/semicolon-labels/label-comment-native]
+[fixture: wardley/semicolon-labels/label-comment-mark-native]
 
 入力（エスケープ表記）: `"wardley-beta\nAlpha->Beta;; extra"`
 

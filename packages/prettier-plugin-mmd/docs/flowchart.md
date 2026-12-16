@@ -4354,7 +4354,7 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
 quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
-quotes/subgraph-names-before-a-comment] [fixture:
+quotes/subgraph-names-before-a-comment-mark] [fixture:
 quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
 

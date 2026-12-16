@@ -376,6 +376,12 @@ mermaid.js が先に取り除く空行・コメント・ディレクティブの
 `%%{` の後ろに、空白を除いて語の文字が続かないもの（`%%{}%%` など）も、
 その版はテキストとして読むので、
 その前の空白は同じに残します（`accTitle: Value   %%{}%%`）。
+値の終わりの、行の規則が無視する `;` の後ろにそうした `%%` が続くときは、
+mermaid.js がその `;` を取り除くので、その両側の空白は、
+その版が読むタイトルの 1 つの連なりになります。
+そのため、
+両側の空白も書かれたまま残します（`accTitle: a style:#x  ;  %% note`）。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 `accDescr` の値の後の `%%` か、そうした `%%{` の前の、
 空白でもタブでもない空白文字（[Title](./pie.ja.md#title)
 が挙げる文字）も同じです。
@@ -415,6 +421,23 @@ U+2029 があるときを除きます。
 [fixture: pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept]
 [fixture: pie/accessibility-lines/acc-title-spaced-word-directive-gap-printed]
 [fixture: pie/accessibility-lines/acc-descr-empty-directive-gap-printed]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: pie/accessibility-lines/acc-title-ignored-semicolon-then-bare-opening-directive-kept]
+[fixture: pie/accessibility-lines/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 [test: a whitespace character that is no space or tab before an empty directive after the accTitle line of a pie chart]
 [test: a whitespace character that is no space or tab before an empty directive after the accDescr line of a pie chart]
 [fixture: pie/accessibility-lines/a11y-lines]
@@ -579,8 +602,8 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/block-trailing-comment]
 [fixture: pie/description-blocks/block-opener-directive]
 [fixture: pie/description-blocks/block-quotes-backslashes]
-[fixture: pie/description-blocks/opener-comment-only-kept]
-[fixture: pie/description-blocks/opener-comment-with-text-kept]
+[fixture: pie/description-blocks/opener-comment-mark-only-kept]
+[fixture: pie/description-blocks/opener-comment-mark-with-text-kept]
 [fixture: pie/description-blocks/opener-comment-break-kept]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]

@@ -141,7 +141,8 @@ In `box Purple Alice & John`, the candidate is `Purple` and the remainder
 sequence/spec-sequence-diagram-97d37793] [fixture:
 sequence/db-box-colour-candidate-word-prefix] [fixture:
 sequence/db-box-colour-function-upper-case] [fixture:
-sequence/db-box-no-colour-candidate]
+sequence/db-box-no-colour-candidate] [fixture:
+sequence/db-box-colour-css-wide-keyword-hyphenated]
 
 ### SequenceMessageStatement
 

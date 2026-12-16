@@ -718,7 +718,7 @@ colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
 colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
 [fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comments-and-directives]
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -1335,7 +1335,8 @@ printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 [fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
-[test: a no-break space before a comment after a message of a sequence diagram]
+[fixture: comments/data-block-alias-comment-mark-run-one-space] [test: a
+no-break space before a comment after a message of a sequence diagram]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):

@@ -34,6 +34,12 @@ import {
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
+  appendSemicolonTail,
+  cutNodesAt,
+  findSemicolonTail,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
+import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
@@ -189,8 +195,17 @@ export function layoutGanttStatement(
   if (statement.type === "GanttAccDescrBlockStatement") {
     return layoutDescriptionBlock(source, statement, end, ganttValueNodeTypes)
   }
+  // The `;` that the line rule ignores and that ends a title, with the
+  // directives and blanks after it, is what follows the text (see
+  // `layoutTimelineStatement`).
+  const tail =
+    statement.type === "GanttTitleStatement" &&
+    !isReachedByWhiteSpace(source, ...statement.value.range)
+      ? findSemicolonTail(source, statement.value.range)
+      : null
+  const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
@@ -211,14 +226,15 @@ export function layoutGanttStatement(
   const atoms = collectAtoms(
     source,
     start,
-    end,
-    collectValueNodes(statement, ganttValueNodeTypes),
+    textEnd,
+    cutNodesAt(collectValueNodes(statement, ganttValueNodeTypes), textEnd),
     findCallArgumentsStretches(source, statement),
   )
+  const text = textAfterKeyword(source, statement)
   trimTextAfterKeyword(
     source,
     atoms,
-    textAfterKeyword(source, statement)?.range ?? null,
+    text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
     statement.type === "GanttTitleStatement" ? "both" : undefined,
@@ -231,11 +247,13 @@ export function layoutGanttStatement(
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
+  const rules = statementRules(source, statement, atoms, remainder)
+  if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
-    rules: statementRules(source, statement, atoms, remainder),
+    rules,
     outdented: new Set(),
     lineBreaks: "joined",
   }

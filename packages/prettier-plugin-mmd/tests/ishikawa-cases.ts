@@ -559,4 +559,20 @@ export const ishikawaCases: readonly IshikawaCase[] = [
     options: {},
     rejected: false,
   },
+  {
+    rule: "line-rule-and-kept-lines",
+    name: "ishikawa: unclosed-directive-before-u2028-between-semicolons-kept",
+    input: "ishikawa\n  a   b style:#x ; %%{x A\u2028;  \n",
+    output: "ishikawa\n  a   b style:#x ; %%{x A\u2028;\n",
+    options: {},
+    rejected: false,
+  },
+  {
+    rule: "line-rule-and-kept-lines",
+    name: "ishikawa: unclosed-directive-before-u2029-between-semicolons-kept",
+    input: "ishikawa\n  a   b style:#x ; %%{x A\u2029;  \n",
+    output: "ishikawa\n  a   b style:#x ; %%{x A\u2029;\n",
+    options: {},
+    rejected: false,
+  },
 ]
