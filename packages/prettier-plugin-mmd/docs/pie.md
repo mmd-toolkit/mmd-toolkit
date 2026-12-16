@@ -575,8 +575,8 @@ pie/description-blocks/block-mixed-trivia] [fixture:
 pie/description-blocks/block-trailing-comment] [fixture:
 pie/description-blocks/block-opener-directive] [fixture:
 pie/description-blocks/block-quotes-backslashes] [fixture:
-pie/description-blocks/opener-comment-only-kept] [fixture:
-pie/description-blocks/opener-comment-with-text-kept] [fixture:
+pie/description-blocks/opener-comment-mark-only-kept] [fixture:
+pie/description-blocks/opener-comment-mark-with-text-kept] [fixture:
 pie/description-blocks/opener-comment-break-kept] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:

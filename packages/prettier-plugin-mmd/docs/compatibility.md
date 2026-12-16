@@ -481,7 +481,7 @@ drawing shows that no version that counts needs the form.
 | [timeline](./timeline.md#header-and-direction)                                                        | `timeline td`; `timeline TD title T`                                                                                                                                      | `timeline TD`; the text on a line of its own                                                                            | [2, 3](./printed-form.md#what-decides-a-form)                        | 10.9.8 and 11.7.0 read the words as a period                                                                                                                        | [fixture: timeline/header-and-direction/lower-case-direction-kept] [fixture: timeline/header-and-direction/title-text-after-direction-stays]                                                                                                                                                                                                    |
 | [timeline](./timeline.md#header-and-direction)                                                        | `timeline TD accDescr {alpha} Phase : done`, and `accDescr {%%{init: {}}%%alpha}`, a description block that starts on the line of the header                              | `accDescr: alpha`; `Phase : done` on a line of its own                                                                  | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 read the line as the text of a period                                                                                                             | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                                                                                                                                                                                  |
 | [timeline](./timeline.md#header-and-direction)                                                        | `timeline TD accDescr{x}`, a description block that touches its `{` on the line of the header                                                                             | `timeline TD accDescr {x}`                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 draw another figure                                                                                                                               | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                                                                                                                                                                                     |
-| [timeline](./timeline.md#header-and-direction)                                                        | `timeline TD accDescr {alpha}; %% c` and `Phase : done` on the next line, a description block, a `;`, and a comment on the line of the header                             | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure                                                                                                              | [fixture: timeline/header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]                                                                                                                                                                                                                                   |
+| [timeline](./timeline.md#header-and-direction)                                                        | `timeline TD accDescr {alpha}; %% c` and `Phase : done` on the next line, a description block, a `;`, and a comment on the line of the header                             | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure                                                                                                              | [fixture: timeline/header-and-direction/description-block-then-semicolon-and-comment-mark-on-the-header-line-kept]                                                                                                                                                                                                                              |
 | [timeline](./timeline.md#header-and-direction)                                                        | `timeline TD accDescr {alpha} %% c` and `Phase : done` on the next line, a description block and a comment on the line of the header                                      | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own                                         | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 draw another figure                                                                                                                               | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                                                                                                                                                                            |
 | [timeline](./timeline.md#titles-and-sections)                                                         | `title`, two spaces, `# c`                                                                                                                                                | `title # c`                                                                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads them as a title of whitespace and a comment                                                                                                            | [fixture: timeline/titles-and-sections/title-hash-after-padding-kept]                                                                                                                                                                                                                                                                           |
 | [timeline](./timeline.md#titles-and-sections)                                                         | `title` followed by two spaces, a tab and a space                                                                                                                         | `title` with nothing after it                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                                                                                                                                                                                        |
@@ -555,10 +555,10 @@ drawing shows that no version that counts needs the form.
 | [ER](./er.md#relationship-spacing)                                                                    | `u` touching the right entity                                                                                                                                             | `u` and a space before the right entity                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                    | [fixture: relationship-spacing/md-parent] [corpus fixture: er/lex-md-parent-right-glued-name]                                                                                                                                                                                                                                                   |
 | [ER](./er.md#relationship-spacing)                                                                    | `1` touching a cardinality starting with a letter, digit, or `_`                                                                                                          | `1` and a space before that cardinality                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                    | [fixture: er/relationship-spacing/number-name-before-unit-kept] [corpus fixture: er/lex-one-space-letter]                                                                                                                                                                                                                                       |
 | [ER](./er.md#accessibility-statements)                                                                | `accTitle: direction LR` at the first column                                                                                                                              | `accTitle: direction LR` indented                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                                                   | [fixture: accessibility-statements/first-column-for-direction-text] [corpus fixture: er/lex-acc-title-direction]                                                                                                                                                                                                                                |
-| [eventmodeling](./eventmodeling.md#default-size-branches)                                             | a text of 50000 units, a data body with its first line at column one and a comment line two spaces in                                                                     | the first body line two spaces in                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws different text, structure and geometry; the Db `data` value differs                                                                                    | [fixture: eventmodeling/default-size-branches/size-at-limit-indented-comment]                                                                                                                                                                                                                                                                   |
-| [eventmodeling](./eventmodeling.md#default-size-branches)                                             | the same with a text of 49999 units                                                                                                                                       | the first body line two spaces in                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws different text, structure and geometry; the Db `data` value differs                                                                                    | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment]                                                                                                                                                                                                                                                     |
+| [eventmodeling](./eventmodeling.md#default-size-branches)                                             | a text of 50000 units, a data body with its first line at column one and a comment line two spaces in                                                                     | the first body line two spaces in                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws different text, structure and geometry; the Db `data` value differs                                                                                    | [fixture: eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]                                                                                                                                                                                                                                                      |
+| [eventmodeling](./eventmodeling.md#default-size-branches)                                             | the same with a text of 49999 units                                                                                                                                       | the first body line two spaces in                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws different text, structure and geometry; the Db `data` value differs                                                                                    | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment-looking-line]                                                                                                                                                                                                                                        |
 | [eventmodeling](./eventmodeling.md#default-size-branches)                                             | a text of 49999 units with a data body at column one                                                                                                                      | the body two spaces in, which makes 50005 units                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 draw different SVG                                                                                   | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing]                                                                                                                                                                                                                                                                      |
-| [eventmodeling](./eventmodeling.md#comments)                                                          | `%% c` at column one in a data block that a frame reads                                                                                                                   | `  %% c` in the same data block                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws a different diagram                                                                                                                                    | [fixture: eventmodeling/comments/comment-line-inside-data-block-kept]                                                                                                                                                                                                                                                                           |
+| [eventmodeling](./eventmodeling.md#comments)                                                          | `%% c` at column one in a data block that a frame reads                                                                                                                   | `  %% c` in the same data block                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 draws a different diagram                                                                                                                                    | [fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.md#comments)                                                          | `entity/*anchor*/title`                                                                                                                                                   | `entity /*anchor*/ title`                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: eventmodeling/comments/slash-comment-before-title-identifier]                                                                                                                                                                                                                                                                         |
 | [eventmodeling](./eventmodeling.md#data-boundaries)                                                   | ` accTitle: A` or ` accDescr: D` with one leading space, after a `data` block                                                                                             | the line at column one                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: eventmodeling/data-boundaries/lf-consuming-before-acctitle] [fixture: eventmodeling/data-boundaries/lf-consuming-before-accdescr-preserve-one-space]                                                                                                                                                                                  |
 | [eventmodeling](./eventmodeling.md#hidden-forms)                                                      | ` accDescr: D` with one leading space, after a line of `%%{{x}}%%`                                                                                                        | the line at column one                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 11.15.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]                                                                                                                                                                                                                                                               |
@@ -4433,23 +4433,24 @@ flowchart/whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: flowchart/style-trailing-whitespace/removed-after-directive] [fixture:
 agentflow/single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture:
-class/whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+class/whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture:
-state/whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
+state/whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture:
-usecase/classes-and-styles/style-comment-and-directive-after-last-style-formatted]
+usecase/classes-and-styles/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/after-statement-at-end-of-line] [fixture:
-block/styles/style-comment-and-directive-after-last-style-formatted] [fixture:
-flowchart/style-trailing-whitespace/link-style-comment-and-directive-after-last-style-formatted]
+block/styles/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture:
+flowchart/style-trailing-whitespace/link-style-comment-mark-and-directive-after-last-style-formatted]
 [fixture:
 agentflow/single-space-gaps/link-style-comment-and-directive-after-last-style-formatted]
-[fixture: treemap/styles/class-def-comment-after-last-style-formatted] [fixture:
-er/styles-and-classes/directive-before-next-line] [fixture:
+[fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
+[fixture: er/styles-and-classes/directive-before-next-line] [fixture:
 er/styles-and-classes/directive-touching-last-style] [fixture:
-flowchart/whitespace-between-tokens/class-def-comment-and-directive-after-last-style-formatted]
+flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
 [fixture: treemap/styles/directive-line-kept] [fixture:
-flowchart/colors/colors-next-to-comments-and-directives]
+flowchart/colors/colors-next-to-comment-marks-and-directives]
 
 The tests compare the Db of the printed text with the margins of its styles
 restored from the Db of the written text (`styleDbForFormattingComparison` in
@@ -6071,7 +6072,8 @@ gantt/titles-and-sections/title-keyword-gap-tab-directives-runs-collapsed]
 gantt/titles-and-sections/title-keyword-gap-directive-last-gap-printed]
 [fixture:
 gantt/titles-and-sections/title-directives-gap-two-comment-lines-runs-collapsed]
-[fixture: gantt/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+[fixture:
+gantt/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture:
 gantt/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture:
@@ -6086,7 +6088,7 @@ gantt/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
 journey/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
 [fixture: journey/titles-and-sections/title-keyword-gap-comment-line-kept]
 [fixture:
-journey/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+journey/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture:
 journey/titles-and-sections/title-directives-gap-end-of-text-one-space]
 [fixture:
@@ -6098,7 +6100,7 @@ journey/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
 [fixture:
 timeline/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
 [fixture:
-timeline/titles-and-sections/title-directives-gap-comment-runs-collapsed]
+timeline/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture:
 timeline/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture:
@@ -6109,16 +6111,16 @@ timeline/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-line-break-kept]
 [fixture:
-gantt/titles-and-sections/title-directives-gap-end-of-text-comment-runs-kept]
+gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-kept]
 [fixture:
-gantt/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: journey/titles-and-sections/title-directives-gap-line-break-kept]
 [fixture:
-journey/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-empty-line-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-line-break-kept]
 [fixture:
-timeline/titles-and-sections/title-directives-gap-comment-after-directive-runs-kept]
+timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-kept]
 [fixture: journey/titles-and-sections/title-directive-lines-end-runs-collapsed]
@@ -8052,7 +8054,7 @@ padding] [fixture: flowchart/colors/words-that-are-not-colors-as-written]
 [fixture: flowchart/colors/colors-in-quotes-and-after-a-backslash-as-written]
 [fixture: flowchart/colors/color-before-the-final-semicolon] [fixture:
 flowchart/colors/colors-before-a-semicolon-as-written] [fixture:
-flowchart/colors/colors-next-to-comments-and-directives] [fixture:
+flowchart/colors/colors-next-to-comment-marks-and-directives] [fixture:
 flowchart/colors/colors-touching-a-directive] [fixture:
 treemap/colors/colors-touching-a-directive] [fixture:
 class/colors/words-that-are-not-colors-as-written] [fixture:
@@ -8108,7 +8110,7 @@ sequence/colors/box-open-paren-padding-kept] [fixture:
 sequence/colors/box-close-paren-padding-kept] [fixture:
 sequence/colors/box-comma-padding-kept] [fixture:
 sequence/colors/functions-as-written] [fixture:
-sequence/colors/functions-beside-comments-and-directives] [fixture:
+sequence/colors/functions-beside-comment-marks-and-directives] [fixture:
 venn/colors/functions-spaced] [fixture: venn/colors/function-padding-kept]
 [fixture: venn/colors/function-open-paren-padding-kept] [fixture:
 venn/colors/function-close-paren-padding-kept] [fixture:
@@ -10523,7 +10525,7 @@ flowchart/quotes/subgraph-names-that-need-quotes] [fixture:
 flowchart/quotes/subgraph-names-that-look-like-keywords] [fixture:
 flowchart/quotes/subgraph-names-next-to-a-direction-line] [fixture:
 flowchart/quotes/subgraph-names-with-runs-without-quotes] [fixture:
-flowchart/quotes/subgraph-names-before-a-comment] [fixture:
+flowchart/quotes/subgraph-names-before-a-comment-mark] [fixture:
 flowchart/subgraph-header/whitespace-before-block-kept] [fixture:
 agentflow/quotes/names-without-quotes] [fixture:
 agentflow/quotes/names-that-need-quotes] [fixture:
@@ -12475,17 +12477,18 @@ flowchart/multi-line-values/accdescr-block-opener-directive-tab-collapsed]
 usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture:
-flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
-pie/description-blocks/opener-comment-trailing-kept] [fixture:
-treeview/description-blocks/opener-comment-trailing-kept] [fixture:
-c4/description-blocks/opener-comment-trailing-kept] [fixture:
-usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
-[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+pie/description-blocks/opener-comment-mark-trailing-kept] [fixture:
+treeview/description-blocks/opener-comment-mark-trailing-kept] [fixture:
+c4/description-blocks/opener-comment-mark-trailing-kept] [fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-kept]
 [fixture:
-agentflow/accessibility/global-description-opener-comment-trailing-kept]
+class/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+[fixture:
+agentflow/accessibility/global-description-opener-comment-mark-trailing-kept]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
 c4/description-blocks/opener-directive-trailing-dropped] [fixture:
@@ -16665,7 +16668,7 @@ and the final line break stays within the same limit.
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:
 eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
 [fixture: eventmodeling/default-size-branches/size-below-planned-crossing]
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
 Every source occurrence remains, including model entities, notes, GWT, unused or
 later same-name data, repeated references, type words and inline data alongside

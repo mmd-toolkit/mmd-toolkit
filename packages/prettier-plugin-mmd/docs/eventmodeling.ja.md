@@ -1552,15 +1552,15 @@ note 内の列は書かれたまま残します。
 
 [test: eventmodeling/comments/comment-after-ls-gap-ends-at-lf]
 
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-accdescr-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
 [fixture: eventmodeling/comments/comment-line-inside-slash-block-comment-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-hidden-yaml-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-hidden-yaml-kept]
 
 [corpus fixture: eventmodeling/comment-line-directive-in-data]
 
@@ -1612,14 +1612,14 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 50000 以上のときは、図のテキスト全体とその終わりを保ちます。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
-[fixture: default-size-branches/size-at-limit-indented-comment]
+[fixture: default-size-branches/size-at-limit-indented-comment-looking-line]
 
 それ未満のときは、印字する計画の長さも 50000 未満に収まる場合だけ、
 通常の整形を行い、そうでなければ図のテキスト全体とその終わりを保ちます。
 
 [fixture: default-size-branches/size-below-planned-crossing]
-[fixture: default-size-branches/size-below-planned-crossing-indented-comment]
-[fixture: default-size-branches/size-below-planned-fits-indented-comment]
+[fixture: default-size-branches/size-below-planned-crossing-indented-comment-looking-line]
+[fixture: default-size-branches/size-below-planned-fits-indented-comment-looking-line]
 
 字下げや末尾の改行で上限を越えることを防ぎます。
 フレームが読む data の本文にコメント行があるときは、

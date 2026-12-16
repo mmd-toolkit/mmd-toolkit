@@ -1532,8 +1532,8 @@ columns because joining a swallowed comment line to its continuation inside a
 markdown label is rejected. No Agentflow size branch applies.
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare] [fixture:
-comments/comments-inline-label] [test: usecase: comment-region-join] [corpus
-fixture: usecase/div-comment-preheader-bare] [fixture:
+comments/comment-marks-inline-label] [test: usecase: comment-region-join]
+[corpus fixture: usecase/div-comment-preheader-bare] [fixture:
 comments/div-preheader-braces] [fixture: comments/inline-note-css-accessibility]
 [fixture: comments/common-region-inside-values]
 

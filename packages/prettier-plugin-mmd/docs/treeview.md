@@ -1118,7 +1118,7 @@ treeview/carried-indentation/box-redraw-run-before-directive-on-branch-line-kept
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-indented-comment-line]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-comment-decoration-comment-line]
+treeview/carried-indentation/box-redraw-run-before-comment-decoration-node-named-comment-mark]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-directive-comment-comment-line]
 [fixture:
@@ -1132,9 +1132,9 @@ treeview/carried-indentation/box-redraw-run-before-comment-node-named-end]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-node-named-brace]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-kept]
+treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-mark-kept]
 [fixture:
-treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-kept]
+treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-mark-kept]
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-directive-comment-line-at-end-kept]
 [test: treeview: a quote in box mode, U+2028, and a comment before the next line
@@ -3328,10 +3328,10 @@ whole, and the line is printed as with an ordinary directive (see
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
-trailing-whitespace/directive-lines-end-comment-at-end-of-text-kept] [fixture:
-trailing-whitespace/directive-lines-end-comment-line-at-end-of-text] [fixture:
-trailing-whitespace/node-named-end-directive-lines-end-blanks-dropped] [fixture:
-trailing-whitespace/directive-lines-end-blanks-dropped] [fixture:
+trailing-whitespace/directive-lines-end-comment-mark-at-end-of-text-kept]
+[fixture: trailing-whitespace/directive-lines-end-comment-line-at-end-of-text]
+[fixture: trailing-whitespace/node-named-end-directive-lines-end-blanks-dropped]
+[fixture: trailing-whitespace/directive-lines-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-lines-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-lines-nested-end-blanks-dropped] [fixture:
 trailing-whitespace/description-directive-semicolon-end-blanks-dropped]

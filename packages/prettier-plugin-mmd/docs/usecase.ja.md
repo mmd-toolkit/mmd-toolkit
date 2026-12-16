@@ -1647,7 +1647,8 @@ mermaid.js は拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
-[fixture: comments/comments-inline-label] [test: usecase: comment-region-join]
+[fixture: comments/comment-marks-inline-label]
+[test: usecase: comment-region-join]
 [corpus fixture: usecase/div-comment-preheader-bare]
 [fixture: comments/div-preheader-braces]
 [fixture: comments/inline-note-css-accessibility]
