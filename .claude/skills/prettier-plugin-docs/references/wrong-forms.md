@@ -76,6 +76,14 @@ Contents:
   "every version that counts" or "some of the versions that count" and points to
   the section that a row links to; where it would print no other form, it states
   what the pinned version does and names no other version.
+- A sentence that says a kept form changes the drawing, with no word for the
+  versions: "which changes the drawing" (railroad, a hidden YAML after a leading
+  line feed) and "changes the name or the description that is drawn" (treeview,
+  the only selector of a text that holds a line of nothing but `│` and
+  whitespace). The sentence says "every version that counts" where each counted
+  version draws the other form differently (railroad), and "some of the versions
+  that count" where a counted version rejects the written form (11.14.0 for
+  treeview), and points to the row that names them.
 - The same version claim written in a second section that no row of the two
   tables links to (a rules document of a diagram type that repeats a claim of
   compatibility.md, or the reverse), such as "changing it changes the drawing in
