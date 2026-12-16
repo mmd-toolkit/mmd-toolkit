@@ -82,8 +82,8 @@ Contents:
   the only selector of a text that holds a line of nothing but `│` and
   whitespace). The sentence says "every version that counts" where each counted
   version draws the other form differently (railroad), and "some of the versions
-  that count" where a counted version rejects the written form (11.14.0 for
-  treeview), and points to the row that names them.
+  that count" where a counted version rejects the written form or both forms
+  (11.14.0 for treeview), and points to the row that names them.
 - The same version claim written in a second section that no row of the two
   tables links to (a rules document of a diagram type that repeats a claim of
   compatibility.md, or the reverse), such as "changing it changes the drawing in
