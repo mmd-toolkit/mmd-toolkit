@@ -46,7 +46,7 @@ import {
   trimmedTextEnd,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
-import { editsBesides, ignoredSemicolonEdits } from "./text-runs.ts"
+import { editsBesides, semicolonEndedTextEdits } from "./text-runs.ts"
 
 /** Value leaves; accessibility/stereotype padding has its own layout rules. */
 export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -502,7 +502,7 @@ function layoutUsecaseAccessibility(
         ...(lineEnd ?? []),
         ...editsBesides(
           lineEnd ?? [],
-          ignoredSemicolonEdits(source, valueRange[0], valueRange[1]),
+          semicolonEndedTextEdits(source, valueRange[0], valueRange[1], false),
         ),
       ])
     else if (lineEnd !== null) replaceInAtoms(source, atoms, lineEnd)

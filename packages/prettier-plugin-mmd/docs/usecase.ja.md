@@ -1422,6 +1422,12 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 [`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
 `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` は
 `accTitle: a style:#x; %%{x}%% %%{z}%%` と印字します。
+その `;` の後ろの U+2028 や U+2029 は、`accTitle:` と `accDescr:` の行から、
+C4 図のこの行と同じく除き（詳しくは
+[C4 図のアクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
+`;` がテキストを終わらせます。
+`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;`
+と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
 `accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
 ディレクティブが前にあると書かれたままにします。
@@ -1436,6 +1442,14 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  %%{z}%%  ` は
 `accTitle: %%{x}%% T  %%{y}%% %%{z}%%` と印字します。
 
+[test: U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after an ignored semicolon at the end of an accessibility line]
+[test: spaces beside U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: a directive and U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2028 and a directive after an ignored semicolon at the end of an accessibility line]
+[test: a directive before an ignored semicolon and U+2028 at the end of an accessibility line]
+[test: a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line]
+[test: another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line]
 [fixture: direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture: direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-before-text-end-directives-gap-kept]

@@ -8631,13 +8631,13 @@ U+2029), and a run of spaces and tabs in it is printed by the rule of
 whatever follows the `}` on its line: a block that keeps its braces because a
 comment follows it is printed with the run as one space,
 `accDescr { a   b } %% c` as `accDescr { a b } %% c` in a gitGraph and a C4
-diagram. A block whose text ends with a `;` that the line rule ignores, with no
-directive before the first word of the text, with no other `;` before that `;`
-after only whitespace and directives, and with only spaces and tabs between that
-`;` and a directive after it, keeps its braces and is printed with the run as
-one space the same way, and the whitespace between the text and that `;` is not
-printed, as it is not in a line (see
-[Lines that hold a `;`](#lines-that-hold-a-)). The whitespace of this sentence
+diagram. A block whose text ends with a `;` that the line rule ignores keeps its
+braces and is printed as the text of a line is (see
+[Lines that hold a `;`](#lines-that-hold-a-)): the whitespace between the text
+and that `;` is not printed, as it is not in a line, and a run of spaces and
+tabs in the text is one space, as it is in a line where nothing follows the `;`.
+The forms in which that `;` does not end the text, and the block stays as
+written, are listed after the examples below. The whitespace of this sentence
 and of the next ones is a space, a tab, a no-break space, U+3000, a vertical
 tab, a form feed, or U+FEFF; a line feed, a carriage return, U+2028, and U+2029
 are none of it. `accDescr { a   b style:#x  ; }` is printed
@@ -8655,8 +8655,13 @@ it has none: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr { a b style:#x; %%{x}%% %%{y}%% }`, `accDescr { a style:#x ;%%{x}%% }`
 is printed `accDescr { a style:#x;%%{x}%% }`, and `accDescr {a style:#x  ;}` is
 printed `accDescr {a style:#x;}`, in each of those eleven diagram types. A
-no-break space between the `;` and the `}` is whitespace there, so
-`accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
+directive after the `;` that holds a line break or a `;` is placed the same way:
+`accDescr { a   b style:#x  ; %%{x`, a line break, and `}%% }` is printed
+`accDescr { a b style:#x; %%{x`, a line break, and `}%% }`, and
+`accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is printed
+`accDescr { a b style:#x; %%{init: {"a": "b;c"}}%% }`, in the same eleven
+diagram types. A no-break space between the `;` and the `}` is whitespace there,
+so `accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
 `accDescr { a style:#x; }`, and a no-break space before the `;` is not printed:
 `accDescr { a style:#x`, a no-break space, and `;}` are printed
 `accDescr { a style:#x;}`, in the same eleven diagram types. A directive stays
@@ -8668,22 +8673,46 @@ every version that counts, and the same block with a space on each side of the
 directive has `a b` in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and `a` and `b` with
 two spaces between them in 10.9.8 (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A block with a `;` that the line rule ignores at the end of its text has three
-forms that the sentences above leave out, and the formatter prints them as
-follows. With a directive before the first word of the text, the runs of the
-text stay, what follows the `;` is printed as above, and the directive is
-followed by one space in a use case and a treeView diagram and by none in the
-other nine: `accDescr { %%{x}%% a   b style:#x  ;  %%{y}%% }` is printed
-`accDescr { %%{x}%% a   b style:#x; %%{y}%% }` in the two, and
-`accDescr { %%{x}%%a   b style:#x; %%{y}%% }` in the nine. With another `;`
-before the ignored one and only whitespace or directives between them,
-`accDescr { a   b style:#x  ;  ; }` and
-`accDescr { a   b style:#x  ;  %%{x}%%  ; }` stay as written in every one of the
-eleven diagram types but a use case, which prints them
-`accDescr { a b style:#x ;; }` and `accDescr { a   b style:#x  ;  %%{x}%%; }`.
-With a no-break space between the `;` and a directive, the block stays as
-written in all eleven: `accDescr { a   b style:#x  ;`, a no-break space, and
-`%%{x}%% }`.
+A block with a `;` that the line rule ignores at the end of its text has forms
+that the sentences above leave out, and the formatter prints them as follows, in
+each of the eleven diagram types. A directive inside the text keeps the runs of
+the text as they are, as it does in a line, and the whitespace before the `;` is
+not printed: `accDescr { a   b %%{x}%% c style:#x  ; }` is printed
+`accDescr { a   b %%{x}%% c style:#x; }`. A directive that stands between the
+text and the `;`, with only spaces and tabs around it, is a directive at the end
+of the text, as it is in a line: the runs of the text are one space, the
+directive is one space after the text where the source has whitespace there, and
+the `;` touches it. `accDescr { a   b style:#x  %%{x}%%  ; }` is printed
+`accDescr { a b style:#x %%{x}%%; }`, and
+`accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` is printed
+`accDescr { a b style:#x %%{x}%%; %%{y}%% }`. With a directive before the first
+word of the text, the runs of the text stay, and what follows the `;` is printed
+as above. The whitespace beside that directive differs by diagram type: in a use
+case and a treeView diagram, whose tree holds the whitespace after the `{` in
+the text, it stays as written, and in the other nine the directive is one space
+after the `{` and touches the first word, whatever whitespace the source has
+there. `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
+`accDescr {  %%{x}%%  a   b style:#x; %%{y}%% }` in the two, and
+`accDescr { %%{x}%%a   b style:#x; %%{y}%% }` in the nine; with a tab on each
+side of the directive instead of two spaces, the two print the tabs as written
+and the nine print the same as for spaces.
+
+The `;` does not end the text, and the block stays as written with the runs of
+the text and the whitespace before the `;`, in three forms, in each of the
+eleven diagram types. Another `;` stands before the ignored one, with only
+whitespace and directives between them: `accDescr { a   b style:#x  ;  ; }` and
+`accDescr { a   b style:#x  ;  %%{x}%%  ; }`. A U+2028 or U+2029 stands between
+the `;` and the `}`, whatever else stands there, and the line rule reads the
+text up to it as the line, which ends with that `;`, so that the character
+printed as a space would end the line elsewhere (see
+[A line that a `;` ends](#a-line-that-a--ends)): `accDescr { a   b style:#x  ;`
+followed by U+2028 and `}`, and the same with U+2029. The same holds where a
+directive stands between the `;` and the character, or after it, and where
+spaces stand beside it: `accDescr { a   b style:#x  ;`, U+2028, ` %%{x}%% }`,
+`accDescr { a   b style:#x  ;  %%{x}%%`, U+2028, and `}`, and
+`accDescr {   a   b style:#x  ;`, U+2028, and `  }`. A no-break space stands
+between the `;` and a directive: `accDescr { a   b style:#x  ;`, a no-break
+space, and `%%{x}%% }`.
 
 [fixture:
 pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -8750,7 +8779,25 @@ no-break-space-between-ignored-semicolon-and-directive-kept] [test:
 accessibility blocks: treemap
 no-break-space-between-ignored-semicolon-and-directive-kept] [test:
 accessibility blocks: treeview
-no-break-space-between-ignored-semicolon-and-directive-kept]
+no-break-space-between-ignored-semicolon-and-directive-kept] [test:
+accessibility blocks: U+2028 between an ignored semicolon and the closing brace]
+[test: accessibility blocks: U+2029 between an ignored semicolon and the closing
+brace] [test: accessibility blocks: U+2028 between an ignored semicolon and a
+directive] [test: accessibility blocks: U+2029 between an ignored semicolon and
+a directive] [test: accessibility blocks: U+2028 after a directive after an
+ignored semicolon] [test: accessibility blocks: U+2029 after a directive after
+an ignored semicolon] [test: accessibility blocks: spaces beside U+2028 after an
+ignored semicolon] [test: accessibility blocks: spaces beside U+2029 after an
+ignored semicolon] [test: accessibility blocks: U+3000 between an ignored
+semicolon and the closing brace] [test: accessibility blocks: U+3000 between the
+text and an ignored semicolon] [test: accessibility blocks: a vertical tab
+between an ignored semicolon and the closing brace] [test: accessibility blocks:
+a vertical tab between the text and an ignored semicolon] [test: accessibility
+blocks: a form feed between an ignored semicolon and the closing brace] [test:
+accessibility blocks: a form feed between the text and an ignored semicolon]
+[test: accessibility blocks: U+FEFF between an ignored semicolon and the closing
+brace] [test: accessibility blocks: U+FEFF between the text and an ignored
+semicolon]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
@@ -8866,6 +8913,223 @@ usecase/direction-and-accessibility/block-blanks-before-ignored-semicolon-droppe
 [fixture:
 pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
 [fixture:
+pie/description-blocks/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+gitgraph/title-and-common-values/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+c4/description-blocks/acc-block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+cynefin/description-blocks/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+usecase/direction-and-accessibility/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+architecture/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+info/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+packet/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+radar/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+treemap/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture:
+treeview/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: pie/description-blocks/block-directive-inside-text-ignored-semicolon]
+[fixture:
+gitgraph/title-and-common-values/block-directive-inside-text-ignored-semicolon]
+[fixture:
+c4/description-blocks/acc-block-directive-inside-text-ignored-semicolon]
+[fixture:
+cynefin/description-blocks/block-directive-inside-text-ignored-semicolon]
+[fixture:
+usecase/direction-and-accessibility/block-directive-inside-text-ignored-semicolon]
+[fixture: architecture/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: info/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: packet/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: radar/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: treemap/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: treeview/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture:
+pie/description-blocks/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+gitgraph/title-and-common-values/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+c4/description-blocks/acc-block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+cynefin/description-blocks/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+usecase/direction-and-accessibility/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+architecture/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+info/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+packet/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+radar/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+treemap/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+treeview/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture:
+pie/description-blocks/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+gitgraph/title-and-common-values/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+c4/description-blocks/acc-block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+cynefin/description-blocks/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+usecase/direction-and-accessibility/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+architecture/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+info/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+packet/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+radar/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+treemap/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+treeview/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture:
+pie/description-blocks/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+gitgraph/title-and-common-values/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+c4/description-blocks/acc-block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+cynefin/description-blocks/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+usecase/direction-and-accessibility/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+architecture/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+info/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+packet/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+radar/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+treemap/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+treeview/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture:
+pie/description-blocks/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+gitgraph/title-and-common-values/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+c4/description-blocks/acc-block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+cynefin/description-blocks/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+usecase/direction-and-accessibility/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+architecture/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+info/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+packet/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+radar/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+treemap/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+treeview/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: info/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+packet/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+radar/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+treemap/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+treeview/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-then-multiline-directive]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-then-multiline-directive]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-then-multiline-directive]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-then-multiline-directive]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-then-multiline-directive]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: info/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: packet/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: radar/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture:
+pie/description-blocks/block-ignored-semicolon-then-touching-directives]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-then-touching-directives]
+[fixture:
+c4/description-blocks/acc-block-ignored-semicolon-then-touching-directives]
+[fixture:
+cynefin/description-blocks/block-ignored-semicolon-then-touching-directives]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-then-touching-directives]
+[fixture:
+architecture/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: info/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: packet/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: radar/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: pie/description-blocks/block-ignored-semicolon-tab-before-brace]
+[fixture:
+gitgraph/title-and-common-values/block-ignored-semicolon-tab-before-brace]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-tab-before-brace]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-tab-before-brace]
+[fixture:
+usecase/direction-and-accessibility/block-ignored-semicolon-tab-before-brace]
+[fixture: architecture/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: info/semicolons/block-ignored-semicolon-tab-before-brace] [fixture:
+packet/semicolons/block-ignored-semicolon-tab-before-brace] [fixture:
+radar/semicolons/block-ignored-semicolon-tab-before-brace] [fixture:
+treemap/semicolons/block-ignored-semicolon-tab-before-brace] [fixture:
+treeview/semicolons/block-ignored-semicolon-tab-before-brace] [fixture:
+gitgraph/title-and-common-values/block-directive-before-ignored-semicolon-dropped]
+[fixture:
+c4/description-blocks/acc-block-directive-before-ignored-semicolon-dropped]
+[fixture:
+cynefin/description-blocks/block-directive-before-ignored-semicolon-dropped]
+[fixture:
+usecase/direction-and-accessibility/block-directive-before-ignored-semicolon-dropped]
+[fixture:
+architecture/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: info/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: packet/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: radar/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: treemap/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: treeview/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture:
+gitgraph/title-and-common-values/block-tab-before-ignored-semicolon-dropped]
+[fixture: c4/description-blocks/acc-block-tab-before-ignored-semicolon-dropped]
+[fixture: cynefin/description-blocks/block-tab-before-ignored-semicolon-dropped]
+[fixture:
+usecase/direction-and-accessibility/block-tab-before-ignored-semicolon-dropped]
+[fixture: architecture/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: info/semicolons/block-tab-before-ignored-semicolon-dropped] [fixture:
+packet/semicolons/block-tab-before-ignored-semicolon-dropped] [fixture:
+radar/semicolons/block-tab-before-ignored-semicolon-dropped] [fixture:
+treemap/semicolons/block-tab-before-ignored-semicolon-dropped] [fixture:
 pie/description-blocks/block-ignored-semicolon-then-directive-runs-collapsed]
 [fixture:
 gitgraph/title-and-common-values/block-ignored-semicolon-then-directive-runs-collapsed]
@@ -10554,13 +10818,44 @@ that the line rule does not ignore is part of the text and stays with the
 whitespace before it. What follows it on its line does not decide the runs
 inside the text either: a pie title `a   b;  c` followed by `%%{x}%%` and two
 spaces is printed `a b; c%%{x}%%`, as it is with nothing after the text. A
-U+2028 or U+2029 after the whitespace is a character of the text, which the
-formatter does not trim at its end, so nothing changes there.
+directive inside the text before the `;` keeps the runs of the text, as it does
+in a line where nothing follows the `;`, and a directive that stands between the
+text and the `;` is a directive at the end of the text, whatever follows the
+`;`: a pie title `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
+`a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
+is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
+last directive. A U+2028 or U+2029 after the `;` is a character of the text, and
+the line rule reads the text up to it as the line (see
+[A line that a `;` ends](#a-line-that-a--ends)), so the `;` does not end the
+text and the line stays as written, with the whitespace on both sides of the
+`;`: a pie title `a   b style:#x  ;` followed by U+2028 stays as it is. The
+`accTitle:` and `accDescr:` lines of a C4 and a use case diagram are the
+exception, as they leave out a U+2028 or U+2029 at their end, with a `;` before
+it or not (see [Accessibility lines](./c4.md#accessibility-lines)): the `;` ends
+their text, and the line is printed as it is without the character,
+`accTitle: a   b style:#x  ;` followed by U+2028 as `accTitle: a   b style:#x;`
+and `accDescr: a   b style:#x  ;` followed by U+2028 as
+`accDescr: a b style:#x;`.
 
-[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-space]
-[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-tab]
-[fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-directive]
-[fixture:
+[test: a directive inside the text and an ignored semicolon at the end of a
+line] [test: a directive inside the text, an ignored semicolon, and a directive
+at the end of a line] [test: a directive before an ignored semicolon at the end
+of a line] [test: a directive before an ignored semicolon and a directive after
+it at the end of a line] [test: U+2028 after an ignored semicolon at the end of
+a line, in a type that keeps it] [test: U+2029 after an ignored semicolon at the
+end of a line, in a type that keeps it] [test: U+2028 after an ignored semicolon
+at the end of an accessibility line] [test: U+2029 after an ignored semicolon at
+the end of an accessibility line] [test: spaces beside U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: a directive and U+2028
+after an ignored semicolon at the end of an accessibility line] [test: U+2028
+and a directive after an ignored semicolon at the end of an accessibility line]
+[test: a directive before an ignored semicolon and U+2028 at the end of an
+accessibility line] [test: a directive inside the text, an ignored semicolon,
+and U+2028 at the end of an accessibility line] [test: another semicolon before
+an ignored semicolon and U+2028 at the end of an accessibility line] [fixture:
+timeline/statements-one-per-line/ignored-semicolon-trailing-space] [fixture:
+timeline/statements-one-per-line/ignored-semicolon-trailing-tab] [fixture:
+timeline/statements-one-per-line/ignored-semicolon-trailing-directive] [fixture:
 timeline/statements-one-per-line/ignored-semicolon-trailing-event-space]
 [fixture:
 timeline/statements-one-per-line/ignored-semicolon-trailing-event-directive]

@@ -5527,3 +5527,306 @@ function withoutSpacesAndTabsAtTheEnd(text: string): string {
   while (end > 0 && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   return text.slice(0, end)
 }
+
+/**
+ * An `accTitle:` or `accDescr:` line of a C4 and of a use case diagram that
+ * ends with a `;` that the line rule ignores and a U+2028 or U+2029, with
+ * whitespace and directives around them. These two types leave out a
+ * U+2028 or U+2029 at the end of such a line, so the `;` ends the text and
+ * the line is printed as it is without the character, in the first pass
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonThenSeparatorRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly accTitle: string
+  readonly accDescr: string
+}[] = [
+  {
+    name: "U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "U+2029 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2029",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "spaces beside U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  \u2028  ",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "a directive and U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  %%{x}%%\u2028",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "U+2028 and a directive after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028 %%{x}%%",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon and U+2028 at the end of an accessibility line",
+    written: "a   b style:#x  %%{x}%%  ;\u2028",
+    accTitle: "a   b style:#x %%{x}%%;",
+    accDescr: "a b style:#x %%{x}%%;",
+  },
+  {
+    name: "a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line",
+    written: "a   b %%{x}%% c style:#x  ;\u2028",
+    accTitle: "a   b %%{x}%% c style:#x;",
+    accDescr: "a   b %%{x}%% c style:#x;",
+  },
+  {
+    name: "another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2028",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+  },
+]
+
+describe.each([
+  { type: "a C4 diagram", header: "C4Context", body: 'Person(a, "A")' },
+  { type: "a use case diagram", header: "usecase-beta", body: "actor A" },
+])(
+  "the accessibility line of $type with a semicolon and a U+2028",
+  (diagram) => {
+    describe.each(accessibilityLines)("%s", (line) => {
+      it.each(semicolonThenSeparatorRows)("prints $name", async (row) => {
+        await expectKept(
+          `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" ? row.accTitle : row.accDescr}\n  ${diagram.body}\n`,
+        )
+      })
+    })
+  },
+)
+
+const semicolonLineKeywords = ["title", "accTitle:", "accDescr:"] as const
+
+/**
+ * The title and the accessibility lines of the diagram types whose text the
+ * formatter trims at its end, each with the header of its diagram, the
+ * indentation of its lines as printed, a body that it accepts, and the
+ * keywords it has (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonLineTypes: readonly {
+  readonly type: string
+  readonly header: string
+  readonly indent: string
+  readonly body: readonly string[]
+  readonly keywords: readonly (typeof semicolonLineKeywords)[number][]
+}[] = [
+  {
+    type: "a pie chart",
+    header: "pie",
+    indent: "  ",
+    body: ['"a": 1'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a gitGraph",
+    header: "gitGraph",
+    indent: "  ",
+    body: ["commit"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a cynefin diagram",
+    header: "cynefin-beta",
+    indent: "  ",
+    body: [],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "an architecture diagram",
+    header: "architecture-beta",
+    indent: "  ",
+    body: ["service a(server)[A]"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "an info diagram",
+    header: "info",
+    indent: "  ",
+    body: [],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a packet diagram",
+    header: "packet-beta",
+    indent: "  ",
+    body: ['0-7: "x"'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a radar chart",
+    header: "radar-beta",
+    indent: "  ",
+    body: ["axis a, b", "curve c{1, 2}"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a treemap",
+    header: "treemap",
+    indent: "",
+    body: ['"a": 1'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a treeView diagram",
+    header: "treeView-beta",
+    indent: "  ",
+    body: ['"a"'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a timeline",
+    header: "timeline",
+    indent: "  ",
+    body: ["2020 : e"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a Gantt chart",
+    header: "gantt",
+    indent: "  ",
+    body: ["Task : a1, 2024-01-01, 1d"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a user journey",
+    header: "journey",
+    indent: "  ",
+    body: ["section S"],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+  {
+    type: "a C4 diagram",
+    header: "C4Context",
+    indent: "  ",
+    body: ['Person(a, "A")'],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+  {
+    type: "a use case diagram",
+    header: "usecase-beta",
+    indent: "  ",
+    body: ["actor A"],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+]
+
+/**
+ * What a text that ends with a `;` that the line rule ignores is printed as: a
+ * directive inside the text keeps the runs of the text, a directive between
+ * the text and the `;` is a directive at the end of the text, whatever
+ * follows the `;`, and the spaces and tabs before the `;` are not printed. A
+ * `title` and an `accDescr:` line print a run of spaces as one space, and an
+ * `accTitle:` line keeps it.
+ */
+const semicolonLineRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly title: string
+  readonly accTitle: string
+  readonly accDescr: string
+}[] = [
+  {
+    name: "a directive inside the text and an ignored semicolon at the end of a line",
+    written: "a   b %%{x}%% c style:#x  ;",
+    title: "a   b %%{x}%% c style:#x;",
+    accTitle: "a   b %%{x}%% c style:#x;",
+    accDescr: "a   b %%{x}%% c style:#x;",
+  },
+  {
+    name: "a directive inside the text, an ignored semicolon, and a directive at the end of a line",
+    written: "a   b %%{x}%% c style:#x  ;  %%{y}%%",
+    title: "a   b %%{x}%% c style:#x; %%{y}%%",
+    accTitle: "a   b %%{x}%% c style:#x; %%{y}%%",
+    accDescr: "a   b %%{x}%% c style:#x; %%{y}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon at the end of a line",
+    written: "a   b style:#x  %%{x}%%  ;",
+    title: "a b style:#x %%{x}%%;",
+    accTitle: "a   b style:#x %%{x}%%;",
+    accDescr: "a b style:#x %%{x}%%;",
+  },
+  {
+    name: "a directive before an ignored semicolon and a directive after it at the end of a line",
+    written: "a   b style:#x  %%{x}%%  ;  %%{y}%%",
+    title: "a b style:#x %%{x}%%; %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%%; %%{y}%%",
+    accDescr: "a b style:#x %%{x}%%; %%{y}%%",
+  },
+]
+
+describe.each(semicolonLineTypes)(
+  "the text lines of $type with an ignored semicolon and a directive",
+  ({ header, indent, body, keywords }) => {
+    describe.each(keywords)("%s", (keyword) => {
+      it.each(semicolonLineRows)("prints $name", async (row) => {
+        const printed =
+          keyword === "title"
+            ? row.title
+            : keyword === "accTitle:"
+              ? row.accTitle
+              : row.accDescr
+        await expectKept(
+          `${[header, `${keyword} ${row.written}`, ...body].join("\n")}\n`,
+          `${[
+            header,
+            `${indent}${keyword} ${printed}`,
+            ...body.map((line) => `  ${line}`),
+          ].join("\n")}\n`,
+        )
+      })
+    })
+  },
+)
+
+/**
+ * A U+2028 or U+2029 after a `;` that the line rule ignores is a character of
+ * the text, which the formatter does not trim at its end, so the line stays as
+ * written in every type that has the lines but a C4 and a use case diagram,
+ * which leave the character out (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonLineSeparatorRows = [
+  {
+    name: "U+2028 after an ignored semicolon at the end of a line, in a type that keeps it",
+    separator: "\u2028",
+  },
+  {
+    name: "U+2029 after an ignored semicolon at the end of a line, in a type that keeps it",
+    separator: "\u2029",
+  },
+]
+
+describe.each(
+  semicolonLineTypes.filter(
+    ({ type }) => type !== "a C4 diagram" && type !== "a use case diagram",
+  ),
+)(
+  "the text lines of $type with an ignored semicolon and a line separator",
+  ({ header, indent, body, keywords }) => {
+    describe.each(keywords)("%s", (keyword) => {
+      it.each(semicolonLineSeparatorRows)("keeps $name", async (row) => {
+        const line = `${keyword} a   b style:#x  ;${row.separator}`
+        await expectKept(
+          `${[header, line, ...body].join("\n")}\n`,
+          `${[header, `${indent}${line}`, ...body.map((l) => `  ${l}`)].join(
+            "\n",
+          )}\n`,
+        )
+      })
+    })
+  },
+)

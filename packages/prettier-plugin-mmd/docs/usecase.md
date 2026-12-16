@@ -1308,9 +1308,14 @@ one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
 that ends the text, the gaps before and between the directives are printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
 written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: a style:#x; %%{x}%% %%{z}%%`. Directives that precede the text change
-one thing only: the runs of an `accDescr:` text, which are printed as one space,
-stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+`accTitle: a style:#x; %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
+left out of an `accTitle:` and an `accDescr:` line, as it is at the end of any
+such line of a C4 diagram (see
+[Accessibility lines](./c4.md#accessibility-lines)), and the `;` ends the text:
+`accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x;`.
+Directives that precede the text change one thing only: the runs of an
+`accDescr:` text, which are printed as one space, stay.
+`accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
@@ -1318,6 +1323,17 @@ printed `accTitle: %%{x}%% T %%{init: {`, a line break, and `}}%%`. The gap
 before a directive that a space or a tab separates from the last stays as
 written: `accTitle: %%{x}%% T  %%{y}%%  %%{z}%%  ` is printed
 `accTitle: %%{x}%% T  %%{y}%% %%{z}%%`.
+
+[test: U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after an ignored semicolon at the end of an accessibility line]
+[test: spaces beside U+2028 after an ignored semicolon at the end of an
+accessibility line] [test: a directive and U+2028 after an ignored semicolon at
+the end of an accessibility line] [test: U+2028 and a directive after an ignored
+semicolon at the end of an accessibility line] [test: a directive before an
+ignored semicolon and U+2028 at the end of an accessibility line] [test: a
+directive inside the text, an ignored semicolon, and U+2028 at the end of an
+accessibility line] [test: another semicolon before an ignored semicolon and
+U+2028 at the end of an accessibility line]
 
 [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]

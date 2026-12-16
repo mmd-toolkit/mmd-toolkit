@@ -414,6 +414,23 @@ Contents:
   oldest version that counts reads a `%%` after the `;` as a part of the title.
   mermaid.js removes that `;` from the text; what stays in the title is the
   whitespace on both sides of it, as one run, and the sentence says that.
+- A sentence that lists the diagram types that print a form differently, for a
+  form that the formatter prints from one shared decision:
+  `accDescr { a   b style:#x  ;  ; }` "stays as written in every one of the
+  eleven diagram types but a use case, which prints it
+  `accDescr { a b style:#x ;; }`". The difference came from how the printer of
+  that type keeps a line, not from how mermaid.js reads the text or what the
+  tree holds. The formatter prints the one form in every type, and a sentence
+  names a difference only where the tree or mermaid.js differs (the whitespace
+  beside a directive before the first word, which the tree of a use case and of
+  a treeView diagram holds in the text).
+- A sentence for a block that states three conditions of a form ("with no
+  directive before the first word of the text, with no other `;` before that `;`
+  after only whitespace and directives, and with only spaces and tabs between
+  that `;` and a directive after it") where the line of the same text has none
+  of them. A block and a line of the same text are decided in one place, and the
+  sentence states the forms that the decision leaves as written in a list of
+  their own, each with an example.
 
 ## 3. How a sentence is backed
 

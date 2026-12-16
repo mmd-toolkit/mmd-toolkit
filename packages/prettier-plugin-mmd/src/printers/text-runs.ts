@@ -236,10 +236,10 @@ function collapsedTextOfAtom(
   )
     return atom
   const edits = atom.edits ?? []
-  const collapses = editsBesides(edits, [
-    ...ignoredSemicolonEdits(source, atom.start, atom.end),
-    ...collapseRunEdits(source, atom.start, atom.end),
-  ])
+  const collapses = editsBesides(
+    edits,
+    semicolonEndedTextEdits(source, atom.start, atom.end, true),
+  )
   if (collapses.length === 0) return atom
   const all = [...edits, ...collapses].sort((a, b) => a.range[0] - b.range[0])
   return {
@@ -324,19 +324,29 @@ export function editsBesides(
 }
 
 /**
- * The edit that leaves out the spaces and tabs between the text at
- * `[start, end)` and the `;` that the line rule ignores and that ends it (see
- * `findTextEnd`): none where no such `;` ends the text or no blanks stand
- * before it. A layout whose text keeps its runs, as the `accTitle` of the
- * diagram types does, uses it for these blanks alone.
+ * The edits that print a text at `[start, end)` that a `;` that the line rule
+ * ignores may end (see `findTextEnd`): the blanks before the `;` and what
+ * stands after it as `ignoredSemicolonEdits` says, and the runs of spaces and
+ * tabs inside the text as `collapseRunEdits` says. `collapsesRuns` is false
+ * for a text whose runs stay as written, which still has the runs before the
+ * directives that end it printed as one space. This is the one place that
+ * decides what a text that the `;` ends prints, in a line and in a block.
  */
-export function blanksBeforeIgnoredSemicolonEdits(
+export function semicolonEndedTextEdits(
   source: Source,
   start: number,
   end: number,
+  collapsesRuns: boolean,
 ): TextEdit[] {
-  const { blanks } = findTextEnd(source, start, end)
-  return blanks === null ? [] : [{ range: blanks, replacement: "" }]
+  return [
+    ...ignoredSemicolonEdits(source, start, end),
+    ...collapseRunEdits(
+      source,
+      start,
+      end,
+      collapsesRuns ? "all" : "beforeEnd",
+    ),
+  ]
 }
 
 /**
@@ -402,50 +412,116 @@ function semicolonTailEdits(
 }
 
 /**
- * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
- * U+2029, which are characters of the text and mark where a rule of
- * mermaid.js reads the line, or a `<`, which may start an HTML tag that keeps
- * the whitespace (`<pre>`), or the diagram holds `white-space`. What stands
- * after the end of the text (see `findTextEnd`) is no mark of it.
+ * Where the part of the text at `[start, end)` ends that the directives at its
+ * end do not end: the offset after the last character that is no space or tab
+ * before the first of the directives that touch the end of the text with only
+ * spaces and tabs between them, or `end` where none does. A directive at the
+ * start of the text is no such directive.
  */
-export function staysAsWritten(
+function findHeadEnd(source: Source, start: number, end: number): number {
+  let headEnd = end
+  let position = end
+  for (;;) {
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] <= start) break
+    position = directive.range[0]
+    headEnd = position
+  }
+  while (headEnd > start && isSpaceOrTab(source.text[headEnd - 1])) headEnd--
+  return headEnd
+}
+
+/**
+ * What decides the runs of the text at `[start, end)`, which a `;` that the
+ * line rule ignores may end (see `findTextEnd`): where the text ends, where its
+ * head ends, and whether the text keeps its runs as written. The head is the
+ * text without the directives that end it where a `;` ends it: mermaid.js
+ * removes a directive before it reads the line, so the text is printed as the
+ * line without the `;` and what follows it is, which ends with those
+ * directives, and they are no mark of the text (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). `keeps` is true where the text
+ * holds a character that keeps its runs or a mark in its head, `keepsHead`
+ * where it holds a mark in its head only.
+ */
+function readRunsOfText(
   source: Source,
   start: number,
   end: number,
-): boolean {
-  const textEnd = findTextEnd(source, start, end).end
+): {
+  readonly textEnd: number
+  readonly headEnd: number
+  readonly keeps: boolean
+  readonly keepsHead: boolean
+} {
+  const { end: textEnd, semicolon } = findTextEnd(source, start, end)
+  const headEnd =
+    semicolon === null ? textEnd : findHeadEnd(source, start, textEnd)
   const text = source.text.slice(start, textEnd)
-  return (
+  const keepsHead =
+    holdsRemoved(source, start, headEnd) ||
+    findTriviaBetween(source, start, headEnd).length > 0
+  const keepsCharacters =
     text.includes("<") ||
     holdsWhiteSpaceProperty(source) ||
-    holdsRemoved(source, start, textEnd) ||
     [...text].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
         character === "\u2028" ||
         character === "\u2029",
-    ) ||
-    findTriviaBetween(source, start, textEnd).length > 0
-  )
+    )
+  return {
+    textEnd,
+    headEnd,
+    keeps: keepsCharacters || keepsHead,
+    keepsHead: !keepsCharacters && keepsHead,
+  }
+}
+
+/**
+ * Whether the text at `[start, end)` stays as written: it holds a comment, a
+ * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
+ * U+2029, which are characters of the text and mark where a rule of
+ * mermaid.js reads the line, or a `<`, which may start an HTML tag that keeps
+ * the whitespace (`<pre>`), or the diagram holds `white-space`. What stands
+ * after the end of the text (see `findTextEnd`) is no mark of it, and nor is a
+ * directive that ends it where a `;` ends it (see `readRunsOfText`).
+ */
+export function staysAsWritten(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return readRunsOfText(source, start, end).keeps
 }
 
 /**
  * The edits that print each run of spaces and tabs at `[start, end)` as one
  * space, or none where the text stays as written (see `collapsedRunsAtom`). A
  * layout that makes its own edits to a text uses them for the part of the text
- * that the atom-wide collapse cannot reach: a text that a directive ends.
+ * that the atom-wide collapse cannot reach: a text that a directive ends. Where
+ * a `;` that the line rule ignores ends the text, the runs before the
+ * directives that end it are one space also where the text stays as written
+ * for a mark in its head (see `readRunsOfText`), and `runs` `"beforeEnd"` tells
+ * that these are the only runs that are printed as one space, for a text whose
+ * runs stay as written.
  */
 export function collapseRunEdits(
   source: Source,
   start: number,
   end: number,
+  runs: "all" | "beforeEnd" = "all",
 ): TextEdit[] {
-  if (staysAsWritten(source, start, end)) return []
-  const textEnd = findTextEnd(source, start, end).end
+  const { textEnd, headEnd, keeps, keepsHead } = readRunsOfText(
+    source,
+    start,
+    end,
+  )
+  if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
-  let position = start
+  let position = keeps || runs === "beforeEnd" ? headEnd : start
   while (position < textEnd) {
     if (!isSpaceOrTab(source.text[position])) {
       position++

@@ -1597,11 +1597,14 @@ export function printInlineGap(
   // a `;` that the line rule ignores are not printed: the `;` stands against
   // the text, as it does where nothing follows it (docs/compatibility.md,
   // Lines that hold a `;`).
+  // The same holds for a `;` that follows a directive that follows the text.
   const standsAgainstText =
     place.followsTextLine === true && run.startsWithIgnoredSemicolon
   return [
     run.spaceBefore && !place.atLineStart && !standsAgainstText ? " " : "",
-    run.doc,
+    place.followsTextLine === true
+      ? run.docWithSemicolonsAgainstItems
+      : run.doc,
     run.spaceAfter && !place.atLineEnd ? " " : "",
   ]
 }

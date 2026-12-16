@@ -67,10 +67,10 @@ import {
   trimmedTextEnd,
 } from "./statement-rules.ts"
 import {
-  blanksBeforeIgnoredSemicolonEdits,
   collapsedRunsAtom,
+  editsBesides,
   findTextEnd,
-  ignoredSemicolonEdits,
+  semicolonEndedTextEdits,
 } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -329,6 +329,17 @@ export function layoutCommonLine(
   }
   const holdsTrivia = hasTrivia && !endsInDirectives
   if (holdsTrivia) valueStart = delimiter.range[1]
+  // A text that holds a directive stays as written, but the blanks before a
+  // `;` that the line rule ignores and that ends it are left out whatever
+  // stands after the `;` (see `findTextEnd`): the value of the tree ends before
+  // that `;` where nothing but blanks follows it.
+  if (
+    holdsTrivia &&
+    !valueReachesComment &&
+    value !== null &&
+    source.ignoredSemicolons.has(valueEnd)
+  )
+    valueEnd = commonValueTextEnd(source, value.range[0], valueEnd)
   const printedValue =
     valueStart < valueEnd
       ? { ...value!, range: [valueStart, valueEnd] as [number, number] }
@@ -383,7 +394,7 @@ export function layoutCommonLine(
       replaceInAtoms(
         source,
         atoms,
-        blanksBeforeIgnoredSemicolonEdits(source, valueStart, valueEnd),
+        semicolonEndedTextEdits(source, valueStart, valueEnd, false),
       )
   }
   // An ignored `;` at the trimmed end stays against the text, as when its
@@ -427,11 +438,12 @@ export function layoutCommonLine(
  * The layout of a block whose text may end with a `;` that the line rule
  * ignores, with directives after it (docs/compatibility.md, A description block
  * on one line). The text of such a block runs to the `}`, as the text of a line
- * runs to its end, and it is printed as the text of a line is: the runs inside
- * it are one space, except where a directive stands in it, the `;` stands
- * against the text, and a run before a directive that follows the `;` is one
- * space. A diagram type whose tree stops the range of the text before the `;`
- * has no node for what follows it, so the range is extended here.
+ * runs to its end, and it is printed as the text of a line is, by the same edits
+ * (`semicolonEndedTextEdits`): the runs inside it are one space, except where a
+ * directive stands in it, the `;` stands against the text, and a run before a
+ * directive that follows the `;` is one space. A diagram type whose tree stops
+ * the range of the text before the `;` has no node for what follows it, so the
+ * range is extended here.
  */
 export function layoutDescriptionBlockEndingInSemicolon(
   source: Source,
@@ -465,14 +477,6 @@ export function layoutDescriptionBlockEndingInSemicolon(
     textEnd,
   })
   const atoms = [...layout.atoms]
-  const index = atoms.findIndex(
-    (atom) =>
-      atom.doc === undefined &&
-      atom.start <= semicolon &&
-      semicolon < atom.end &&
-      atom.end <= closer,
-  )
-  if (index === -1) return layout
   const keyword = expectToken(
     findTokenStartingAt(source, statement.range[0]),
     "the description keyword",
@@ -493,22 +497,16 @@ export function layoutDescriptionBlockEndingInSemicolon(
     gapStart > value.range[0] && gapStart < semicolon
       ? [{ range: [gapStart, semicolon], replacement: "" }]
       : []
-  // A text that holds a directive keeps its runs, also where the directive
-  // stands before its first word (docs/compatibility.md, Runs of whitespace in
-  // a text that are drawn the same).
-  if (findTriviaBetween(source, brace.range[1], atoms[index].start).length > 0)
-    replaceInAtoms(source, atoms, [
-      ...gap,
-      ...ignoredSemicolonEdits(
-        source,
-        atoms[index].start,
-        atoms[index].end,
-      ).filter((edit) => edit.range[0] >= semicolon),
-    ])
-  else {
-    replaceInAtoms(source, atoms, gap)
-    atoms[index] = collapsedRunsAtom(source, atoms[index])
-  }
+  // The text starts after the `{`, so that a directive before its first word is
+  // among its marks, as it is in a line (docs/compatibility.md, Runs of
+  // whitespace in a text that are drawn the same).
+  replaceInAtoms(source, atoms, [
+    ...gap,
+    ...editsBesides(
+      gap,
+      semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
+    ),
+  ])
   return { ...layout, atoms }
 }
 

@@ -41,6 +41,7 @@ import {
   isLineSeparator,
   isStructural,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 import { accessibilityRules, trimTextAfterKeyword } from "./statement-rules.ts"
 
@@ -420,11 +421,11 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     // c4/description-blocks/multiline-semicolon-text); one on a line is
     // formatted like the block of any other diagram type, with its `;` where
     // the line rule reads it (docs/compatibility.md, A description block on one
-    // line).
-    const block = source.text.slice(start, end)
+    // line). A line break inside a directive is none of the lines of the block,
+    // since mermaid.js removes the directive before it reads the lines.
     if (
-      block.includes(";") &&
-      [...block].some(
+      source.text.slice(start, end).includes(";") &&
+      [...textRead(source, start, end)].some(
         (character) =>
           character === "\n" ||
           character === "\r" ||

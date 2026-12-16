@@ -591,19 +591,194 @@ const cases = [
   },
 ]
 
+/** Formats the input to the output, again to the same, with the Db kept. */
+async function expectFormatted(input: string, output: string): Promise<void> {
+  expect(await formatMermaid(input)).toBe(output)
+  expect(await formatMermaid(output)).toBe(output)
+  const dbBefore = dbOfText(input, defaultEmbedded())
+  expect(
+    dbForFormattingComparison(
+      dbBefore,
+      dbOfText(output, defaultEmbedded()),
+      input,
+      output,
+    ),
+  ).toEqual(dbBefore)
+  expect(writtenEmbeddedTexts(output)).toEqual(writtenEmbeddedTexts(input))
+}
+
 describe("accessibility blocks", () => {
   it.each(cases)("$name", async ({ input, output }) => {
-    expect(await formatMermaid(input)).toBe(output)
-    expect(await formatMermaid(output)).toBe(output)
-    const dbBefore = dbOfText(input, defaultEmbedded())
-    expect(
-      dbForFormattingComparison(
-        dbBefore,
-        dbOfText(output, defaultEmbedded()),
-        input,
-        output,
-      ),
-    ).toEqual(dbBefore)
-    expect(writtenEmbeddedTexts(output)).toEqual(writtenEmbeddedTexts(input))
+    await expectFormatted(input, output)
   })
 })
+
+/**
+ * The eleven diagram types whose `accDescr { }` block that ends with a `;`
+ * that the line rule ignores is printed by the shared layout (docs/
+ * compatibility.md, A description block on one line), each with the header
+ * of its diagram, the indentation of the block as printed, and a body that
+ * it accepts.
+ */
+const semicolonBlockTypes: readonly {
+  readonly type: string
+  readonly header: string
+  readonly blockIndent: string
+  readonly body: readonly string[]
+}[] = [
+  { type: "a pie chart", header: "pie", blockIndent: "  ", body: ['"a": 1'] },
+  {
+    type: "a gitGraph",
+    header: "gitGraph",
+    blockIndent: "  ",
+    body: ["commit"],
+  },
+  {
+    type: "a C4 diagram",
+    header: "C4Context",
+    blockIndent: "  ",
+    body: ['Person(a, "A")'],
+  },
+  {
+    type: "a cynefin diagram",
+    header: "cynefin-beta",
+    blockIndent: "  ",
+    body: [],
+  },
+  {
+    type: "a use case diagram",
+    header: "usecase-beta",
+    blockIndent: "  ",
+    body: ["actor A"],
+  },
+  {
+    type: "an architecture diagram",
+    header: "architecture-beta",
+    blockIndent: "  ",
+    body: ["service a(server)[A]"],
+  },
+  { type: "an info diagram", header: "info", blockIndent: "  ", body: [] },
+  {
+    type: "a packet diagram",
+    header: "packet-beta",
+    blockIndent: "  ",
+    body: ['0-7: "x"'],
+  },
+  {
+    type: "a radar chart",
+    header: "radar-beta",
+    blockIndent: "  ",
+    body: ["axis a, b", "curve c{1, 2}"],
+  },
+  { type: "a treemap", header: "treemap", blockIndent: "", body: ['"a": 1'] },
+  {
+    type: "a treeView diagram",
+    header: "treeView-beta",
+    blockIndent: "  ",
+    body: ['"a"'],
+  },
+]
+
+/**
+ * A block whose text ends with a `;` that the line rule ignores, as written and
+ * as printed (as written where `printed` is missing), in every one of those
+ * types: a U+2028 or U+2029 between the `;` and the `}` makes the `;` not end
+ * the text, so the block stays as written; the whitespace characters that are
+ * no space or tab are dropped beside the `;` as a space is.
+ */
+const semicolonBlockCases: readonly {
+  readonly name: string
+  readonly written: string
+  readonly printed?: string
+}[] = [
+  {
+    name: "accessibility blocks: U+2028 between an ignored semicolon and the closing brace",
+    written: "accDescr { a   b style:#x  ;\u2028}",
+  },
+  {
+    name: "accessibility blocks: U+2029 between an ignored semicolon and the closing brace",
+    written: "accDescr { a   b style:#x  ;\u2029}",
+  },
+  {
+    name: "accessibility blocks: U+2028 between an ignored semicolon and a directive",
+    written: "accDescr { a   b style:#x  ;\u2028 %%{x}%% }",
+  },
+  {
+    name: "accessibility blocks: U+2029 between an ignored semicolon and a directive",
+    written: "accDescr { a   b style:#x  ;\u2029 %%{x}%% }",
+  },
+  {
+    name: "accessibility blocks: U+2028 after a directive after an ignored semicolon",
+    written: "accDescr { a   b style:#x  ;  %%{x}%%\u2028}",
+  },
+  {
+    name: "accessibility blocks: U+2029 after a directive after an ignored semicolon",
+    written: "accDescr { a   b style:#x  ;  %%{x}%%\u2029}",
+  },
+  {
+    name: "accessibility blocks: spaces beside U+2028 after an ignored semicolon",
+    written: "accDescr {   a   b style:#x  ;\u2028  }",
+  },
+  {
+    name: "accessibility blocks: spaces beside U+2029 after an ignored semicolon",
+    written: "accDescr {   a   b style:#x  ;\u2029  }",
+  },
+  {
+    name: "accessibility blocks: U+3000 between an ignored semicolon and the closing brace",
+    written: "accDescr { a style:#x  ;\u3000}",
+    printed: "accDescr { a style:#x; }",
+  },
+  {
+    name: "accessibility blocks: U+3000 between the text and an ignored semicolon",
+    written: "accDescr { a style:#x \u3000 ;}",
+    printed: "accDescr { a style:#x;}",
+  },
+  {
+    name: "accessibility blocks: a vertical tab between an ignored semicolon and the closing brace",
+    written: "accDescr { a style:#x  ;\u000b}",
+    printed: "accDescr { a style:#x; }",
+  },
+  {
+    name: "accessibility blocks: a vertical tab between the text and an ignored semicolon",
+    written: "accDescr { a style:#x \u000b ;}",
+    printed: "accDescr { a style:#x;}",
+  },
+  {
+    name: "accessibility blocks: a form feed between an ignored semicolon and the closing brace",
+    written: "accDescr { a style:#x  ;\f}",
+    printed: "accDescr { a style:#x; }",
+  },
+  {
+    name: "accessibility blocks: a form feed between the text and an ignored semicolon",
+    written: "accDescr { a style:#x \f ;}",
+    printed: "accDescr { a style:#x;}",
+  },
+  {
+    name: "accessibility blocks: U+FEFF between an ignored semicolon and the closing brace",
+    written: "accDescr { a style:#x  ;\ufeff}",
+    printed: "accDescr { a style:#x; }",
+  },
+  {
+    name: "accessibility blocks: U+FEFF between the text and an ignored semicolon",
+    written: "accDescr { a style:#x \ufeff ;}",
+    printed: "accDescr { a style:#x;}",
+  },
+]
+
+describe.each(semicolonBlockCases)(
+  "$name",
+  ({ written, printed = written }) => {
+    it.each(semicolonBlockTypes)(
+      "in $type",
+      async ({ header, blockIndent, body }) => {
+        const input = `${[header, written, ...body].join("\n")}\n`
+        const output = `${[
+          header,
+          blockIndent + printed,
+          ...body.map((line) => `  ${line}`),
+        ].join("\n")}\n`
+        await expectFormatted(input, output)
+      },
+    )
+  },
+)

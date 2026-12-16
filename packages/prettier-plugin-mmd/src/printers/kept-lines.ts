@@ -517,15 +517,58 @@ export function findSemicolonLines(
  */
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
+  trimmedLines: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
-    const rest = source.text.slice(offset + 1, lineEndOf(source, offset))
-    if (rest.includes("\u2028") || rest.includes("\u2029")) {
-      lines.add(lineStartOf(source, offset))
+    const end = lineEndOf(source, offset)
+    const rest = source.text.slice(offset + 1, end)
+    const line = lineStartOf(source, offset)
+    if (
+      (rest.includes("\u2028") || rest.includes("\u2029")) &&
+      !(
+        trimmedLines.has(line) &&
+        holdsOnlyWhitespaceAndDirectives(source, offset + 1, end)
+      )
+    ) {
+      lines.add(line)
     }
   }
   return lines
+}
+
+/**
+ * Whether only whitespace and directives lie from `start` to `end`, with no
+ * U+2028 or U+2029 inside a directive.
+ */
+function holdsOnlyWhitespaceAndDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let position = start
+  while (position < end) {
+    if (isWhitespace(source.text[position])) {
+      position++
+      continue
+    }
+    const directiveStart = position
+    const directive = source.trivia.find(
+      (trivia) =>
+        trivia.type === "Directive" && trivia.range[0] === directiveStart,
+    )
+    if (directive === undefined) return false
+    const text = source.text.slice(directive.range[0], directive.range[1])
+    if (
+      directive.range[1] > end ||
+      text.includes("\u2028") ||
+      text.includes("\u2029")
+    ) {
+      return false
+    }
+    position = directive.range[1]
+  }
+  return true
 }
 
 /**
@@ -549,9 +592,21 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
  *
  * Whether the rule applies to a line also depends on the statements on it, so
  * the line keeps them together.
+ *
+ * `trimmedLines` are the lines whose printer leaves out the whitespace at the
+ * end of the line, a U+2028 or U+2029 included, as the printer of a C4 and of a
+ * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that only
+ * whitespace and directives surround after the `;` on such a line is no
+ * character that keeps the line, since the `;` ends its text
+ * (docs/compatibility.md, Lines that hold a `;`).
  */
-export function findLinesEndedBySemicolon(source: Source): ReadonlySet<number> {
-  const lines = new Set(findLinesWithSeparatorAfterIgnoredSemicolon(source))
+export function findLinesEndedBySemicolon(
+  source: Source,
+  trimmedLines: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  const lines = new Set(
+    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines),
+  )
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]

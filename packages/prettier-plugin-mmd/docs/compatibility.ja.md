@@ -8687,14 +8687,14 @@ U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連�
 コメントが続くので波括弧を残すブロックでも、連なりは空白 1 つで印字します。
 gitGraph 図と C4 図では、
 `accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
-行の規則が無視する `;` で本文が終わるブロックは、
-本文の最初の語の前にディレクティブがなく、その `;` の前に、
-空白とディレクティブだけを挟んで別の `;` がなく、
-`;` とその後ろのディレクティブの間が空白かタブだけならば、波括弧を残し、
-連なりは同じく空白 1 つで印字します。
-本文とその `;` の間の空白も、
-行と同じく印字しません（詳しくは [`;` を含む行](#-を含む行)を参照）。
-この文と次の文以降の空白は、空白、タブ、no-break space、U+3000、垂直タブ、
+行の規則が無視する `;` で本文が終わるブロックは、波括弧を残し、
+行の本文と同じに印字します（詳しくは [`;` を含む行](#-を含む行)を参照）。
+本文とその `;` の間の空白は、行と同じく印字しません。
+本文の中のスペースとタブの連なりは、`;` の後ろに何もない行と同じく、
+スペース 1 つで印字します。
+その `;` が本文を終わらせず、ブロックを書かれたままにする形は、
+下の例の後に挙げます。
+この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
 改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
@@ -8705,11 +8705,11 @@ Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
 ディレクティブは、
-原文で `;` との間に空白かタブがあれば `;` の後ろに空白 1 つで、
+原文で `;` との間にスペースかタブがあれば `;` の後ろにスペース 1 つで、
 なければ `;` に接して印字し、2 つ目以降のディレクティブも、
 直前のディレクティブに対して同じに置きます。
 `}` は、最後のディレクティブの後ろに、ディレクティブがなければ `;` の後ろに、
-原文で空白があれば空白 1 つで、なければ接して印字します。
+原文で空白があればスペース 1 つで、なければ接して印字します。
 `;` と `}` の間の no-break space もここでの空白なので、
 `accDescr { a style:#x  ;` と no-break space と `}` は
 `accDescr { a style:#x; }` と印字し、
@@ -8721,6 +8721,12 @@ Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
 `accDescr { a b style:#x; %%{x}%% %%{y}%% }` と、
 `accDescr { a style:#x ;%%{x}%% }` を `accDescr { a style:#x;%%{x}%% }` と、
 `accDescr {a style:#x  ;}` を `accDescr {a style:#x;}` と印字します。
+`;` の後ろのディレクティブが改行や `;` を含むときも、同じに置きます。
+`accDescr { a   b style:#x  ; %%{x`、改行、
+`}%% }` は `accDescr { a b style:#x; %%{x`、改行、`}%% }` と、
+`accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` は
+`accDescr { a b style:#x; %%{init: {"a": "b;c"}}%% }` と、
+この 11 図種のどれでも印字します。
 ディレクティブはその位置に残し、ブロックは、
 同じ本文をコロンの形で書いた場合と同じに印字します。
 本文の中のディレクティブの隣の空白は説明の一部なので、
@@ -8731,24 +8737,56 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 12.3.0 で `a b`、
 10.9.8 で `a` と `b` の間に空白が 2 つになります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-行の規則が無視する `;` で本文が終わるブロックには、
-上の文が扱わない形が 3 つあり、整形器は次のように印字します。
+行の規則が無視する `;` で本文が終わるブロックには、上の文が扱わない形があり、
+整形ツールは 11 図種のどれでも、次のように印字します。
+本文の中のディレクティブは、行と同じく本文の連なりを残し、
+`;` の前の空白は印字しません。
+`accDescr { a   b %%{x}%% c style:#x  ; }` は
+`accDescr { a   b %%{x}%% c style:#x; }` と印字します。
+本文と `;` の間にあり、両側がスペースとタブだけのディレクティブは、行と同じく、
+本文の末尾のディレクティブです。
+本文の連なりはスペース 1 つになります。
+ディレクティブは、
+原文で本文との間に空白があれば本文の後ろにスペース 1 つで置き、
+`;` はそれに接します。
+`accDescr { a   b style:#x  %%{x}%%  ; }` は
+`accDescr { a b style:#x %%{x}%%; }` と、
+`accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` は
+`accDescr { a b style:#x %%{x}%%; %%{y}%% }` と印字します。
 本文の最初の語の前にディレクティブがある形は、本文の連なりを残し、
 `;` の後ろは上と同じに印字します。
-最初のディレクティブの後ろは、use case 図と treeView 図では空白 1 つ、
-ほかの 9 図種では空白なしです。
-`accDescr { %%{x}%% a   b style:#x  ;  %%{y}%% }` を、
-その 2 図種では `accDescr { %%{x}%% a   b style:#x; %%{y}%% }` と、
+そのディレクティブの隣の空白は、図種で違います。
+use case 図と treeView 図は、木が `{` の後ろの空白を本文に含めるので、
+書かれたままにします。
+ほかの 9 図種は、ディレクティブを `{` の後ろにスペース 1 つで置き、
+最初の語に接して印字します。
+原文の空白が何であっても同じです。
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` を、
+その 2 図種では `accDescr {  %%{x}%%  a   b style:#x; %%{y}%% }` と、
 ほかの 9 図種では `accDescr { %%{x}%%a   b style:#x; %%{y}%% }` と印字します。
+ディレクティブの両側がスペース 2 つでなくタブのときは、
+その 2 図種はタブを書かれたままにし、9 図種はスペースのときと同じに印字します。
+
+その `;` が本文を終わらせず、
+ブロックを本文の連なりと `;` の前の空白も含めて書かれたままにする形が、
+11 図種のどれにも 3 つあります。
 無視される `;` の前に、空白かディレクティブだけを挟んで別の `;` がある形は、
 `accDescr { a   b style:#x  ;  ; }` と
-`accDescr { a   b style:#x  ;  %%{x}%%  ; }` を、
-use case 図以外の 10 図種では書かれたままにし、
-use case 図では `accDescr { a b style:#x ;; }` と
-`accDescr { a   b style:#x  ;  %%{x}%%; }` と印字します。
+`accDescr { a   b style:#x  ;  %%{x}%%  ; }` です。
+`;` と `}` の間に U+2028 か U+2029 がある形は、そのほかに何があっても、
+行の規則がその文字までを行として読み、行がその `;` で終わります。
+文字をスペースにして印字すると、
+ほかの場所では行が終わってしまいます（詳しくは
+[`;` が終わらせる行](#-が終わらせる行)を参照）。
+`accDescr { a   b style:#x  ;` と U+2028 と `}` がその例で、
+U+2029 でも同じです。
+`;` と文字の間にディレクティブがあるときも、文字の後ろにあるときも、
+スペースがその隣にあるときも同じです。
+`accDescr { a   b style:#x  ;`、U+2028、` %%{x}%% }`、
+`accDescr { a   b style:#x  ;  %%{x}%%`、U+2028、`}`、
+`accDescr {   a   b style:#x  ;`、U+2028、`  }` がその例です。
 `;` とディレクティブの間に no-break space がある形は、
-11 図種のどれでもブロックを書かれたままにします。
-`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` がその例です。
+`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` です。
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
 [fixture: gitgraph/title-and-common-values/block-directive-before-text-ignored-semicolon-then-directive]
@@ -8794,6 +8832,22 @@ use case 図では `accDescr { a b style:#x ;; }` と
 [test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-kept]
 [test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept]
 [test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-kept]
+[test: accessibility blocks: U+2028 between an ignored semicolon and the closing brace]
+[test: accessibility blocks: U+2029 between an ignored semicolon and the closing brace]
+[test: accessibility blocks: U+2028 between an ignored semicolon and a directive]
+[test: accessibility blocks: U+2029 between an ignored semicolon and a directive]
+[test: accessibility blocks: U+2028 after a directive after an ignored semicolon]
+[test: accessibility blocks: U+2029 after a directive after an ignored semicolon]
+[test: accessibility blocks: spaces beside U+2028 after an ignored semicolon]
+[test: accessibility blocks: spaces beside U+2029 after an ignored semicolon]
+[test: accessibility blocks: U+3000 between an ignored semicolon and the closing brace]
+[test: accessibility blocks: U+3000 between the text and an ignored semicolon]
+[test: accessibility blocks: a vertical tab between an ignored semicolon and the closing brace]
+[test: accessibility blocks: a vertical tab between the text and an ignored semicolon]
+[test: accessibility blocks: a form feed between an ignored semicolon and the closing brace]
+[test: accessibility blocks: a form feed between the text and an ignored semicolon]
+[test: accessibility blocks: U+FEFF between an ignored semicolon and the closing brace]
+[test: accessibility blocks: U+FEFF between the text and an ignored semicolon]
 
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
@@ -8905,6 +8959,135 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: pie/description-blocks/block-tab-before-ignored-semicolon-dropped]
 [fixture: treeview/semicolons/block-tab-before-ignored-semicolon-dropped]
 [fixture: pie/description-blocks/block-directive-before-ignored-semicolon-dropped]
+[fixture: pie/description-blocks/block-directive-before-ignored-semicolon-then-directive]
+[fixture: gitgraph/title-and-common-values/block-directive-before-ignored-semicolon-then-directive]
+[fixture: c4/description-blocks/acc-block-directive-before-ignored-semicolon-then-directive]
+[fixture: cynefin/description-blocks/block-directive-before-ignored-semicolon-then-directive]
+[fixture: usecase/direction-and-accessibility/block-directive-before-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: info/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: packet/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: radar/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: treemap/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: treeview/semicolons/block-directive-before-ignored-semicolon-then-directive]
+[fixture: pie/description-blocks/block-directive-inside-text-ignored-semicolon]
+[fixture: gitgraph/title-and-common-values/block-directive-inside-text-ignored-semicolon]
+[fixture: c4/description-blocks/acc-block-directive-inside-text-ignored-semicolon]
+[fixture: cynefin/description-blocks/block-directive-inside-text-ignored-semicolon]
+[fixture: usecase/direction-and-accessibility/block-directive-inside-text-ignored-semicolon]
+[fixture: architecture/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: info/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: packet/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: radar/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: treemap/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: treeview/semicolons/block-directive-inside-text-ignored-semicolon]
+[fixture: pie/description-blocks/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: gitgraph/title-and-common-values/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: c4/description-blocks/acc-block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: cynefin/description-blocks/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: usecase/direction-and-accessibility/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: info/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: packet/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: radar/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: treemap/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: treeview/semicolons/block-directive-inside-text-ignored-semicolon-then-directive]
+[fixture: pie/description-blocks/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: gitgraph/title-and-common-values/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: c4/description-blocks/acc-block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: cynefin/description-blocks/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: usecase/direction-and-accessibility/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: architecture/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: info/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: packet/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: radar/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: treemap/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: treeview/semicolons/block-multiline-directive-inside-text-ignored-semicolon]
+[fixture: pie/description-blocks/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: gitgraph/title-and-common-values/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: c4/description-blocks/acc-block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: cynefin/description-blocks/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: usecase/direction-and-accessibility/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: architecture/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: info/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: packet/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: radar/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: treemap/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: treeview/semicolons/block-directive-before-first-word-spaces-ignored-semicolon]
+[fixture: pie/description-blocks/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: gitgraph/title-and-common-values/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: c4/description-blocks/acc-block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: cynefin/description-blocks/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: usecase/direction-and-accessibility/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: architecture/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: info/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: packet/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: radar/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: treemap/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: treeview/semicolons/block-directive-before-first-word-tab-ignored-semicolon]
+[fixture: pie/description-blocks/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: architecture/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: info/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: packet/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: radar/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-directive-with-semicolon]
+[fixture: pie/description-blocks/block-ignored-semicolon-then-multiline-directive]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-then-multiline-directive]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-then-multiline-directive]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-then-multiline-directive]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-then-multiline-directive]
+[fixture: architecture/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: info/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: packet/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: radar/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-multiline-directive]
+[fixture: pie/description-blocks/block-ignored-semicolon-then-touching-directives]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-then-touching-directives]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-then-touching-directives]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-then-touching-directives]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-then-touching-directives]
+[fixture: architecture/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: info/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: packet/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: radar/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-touching-directives]
+[fixture: pie/description-blocks/block-ignored-semicolon-tab-before-brace]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-tab-before-brace]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-tab-before-brace]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-tab-before-brace]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-tab-before-brace]
+[fixture: architecture/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: info/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: packet/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: radar/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: treemap/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: treeview/semicolons/block-ignored-semicolon-tab-before-brace]
+[fixture: gitgraph/title-and-common-values/block-directive-before-ignored-semicolon-dropped]
+[fixture: c4/description-blocks/acc-block-directive-before-ignored-semicolon-dropped]
+[fixture: cynefin/description-blocks/block-directive-before-ignored-semicolon-dropped]
+[fixture: usecase/direction-and-accessibility/block-directive-before-ignored-semicolon-dropped]
+[fixture: architecture/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: info/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: packet/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: radar/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: treemap/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: treeview/semicolons/block-directive-before-ignored-semicolon-dropped]
+[fixture: gitgraph/title-and-common-values/block-tab-before-ignored-semicolon-dropped]
+[fixture: c4/description-blocks/acc-block-tab-before-ignored-semicolon-dropped]
+[fixture: cynefin/description-blocks/block-tab-before-ignored-semicolon-dropped]
+[fixture: usecase/direction-and-accessibility/block-tab-before-ignored-semicolon-dropped]
+[fixture: architecture/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: info/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: packet/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: radar/semicolons/block-tab-before-ignored-semicolon-dropped]
+[fixture: treemap/semicolons/block-tab-before-ignored-semicolon-dropped]
 [fixture: pie/description-blocks/block-ignored-semicolon-then-directive-runs-collapsed]
 [fixture: gitgraph/title-and-common-values/block-ignored-semicolon-then-directive-runs-collapsed]
 [fixture: c4/description-blocks/acc-block-ignored-semicolon-then-directive-runs-collapsed]
@@ -10673,9 +10856,43 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
 テキストの後ろに何もないときと同じく、`a b; c%%{x}%%` と印字します。
-空白の後ろの U+2028 や U+2029 はテキストの文字で、末尾を削る対象ではないので、
-変わりません。
+テキストの中のディレクティブは、`;` の後ろに何もない行と同じく、
+テキストの連なりを残します。
+テキストと `;` の間にあるディレクティブは、`;` の後ろに何があっても、
+テキストの末尾のディレクティブです。
+pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
+`a   b %%{x}%% c style:#x; %%{y}%%` と、
+`a   b style:#x  %%{x}%%  ;  %%{y}%%` は `a b style:#x %%{x}%%; %%{y}%%`
+と印字します。
+最後のディレクティブの後ろに何もないときと同じです。
+`;` の後ろの U+2028 や U+2029 はテキストの文字で、
+行の規則はその文字までを行として読みます（詳しくは
+[`;` が終わらせる行](#-が終わらせる行)を参照）。
+そのため `;` はテキストを終わらせず、
+行は `;` の両側の空白も含めて書かれたままです。
+pie 図のタイトル `a   b style:#x  ;` と U+2028 は、そのままです。
+C4 図と use case 図の `accTitle:` と `accDescr:` の行は例外で、
+行末の U+2028 や U+2029 を印字しないので（詳しくは
+[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
+`;` がテキストを終わらせ、行はその文字がないときと同じに印字します。
+`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;` と、
+`accDescr: a   b style:#x  ;` と U+2028 は `accDescr: a b style:#x;`
+と印字します。
 
+[test: a directive inside the text and an ignored semicolon at the end of a line]
+[test: a directive inside the text, an ignored semicolon, and a directive at the end of a line]
+[test: a directive before an ignored semicolon at the end of a line]
+[test: a directive before an ignored semicolon and a directive after it at the end of a line]
+[test: U+2028 after an ignored semicolon at the end of a line, in a type that keeps it]
+[test: U+2029 after an ignored semicolon at the end of a line, in a type that keeps it]
+[test: U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2029 after an ignored semicolon at the end of an accessibility line]
+[test: spaces beside U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: a directive and U+2028 after an ignored semicolon at the end of an accessibility line]
+[test: U+2028 and a directive after an ignored semicolon at the end of an accessibility line]
+[test: a directive before an ignored semicolon and U+2028 at the end of an accessibility line]
+[test: a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line]
+[test: another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line]
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-space]
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-tab]
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-directive]
