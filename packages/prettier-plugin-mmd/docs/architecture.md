@@ -650,9 +650,20 @@ architecture-beta
 
 Attach the authored `{group}` to its endpoint, as `a{group}:R`. This makes the
 modifier read with its ID. Keep its fixed interior and both authored presence
-flags, even on ungrouped nodes; do not substitute resolved group IDs.
+flags, even on ungrouped nodes; do not substitute resolved group IDs. A
+`{group}` on a service or a junction that belongs to no group is read as well:
+mermaid.js draws the line of the edge shorter at that end, so removing the
+`{group}` of one end changes the drawing.
 
 [fixture: architecture/group-modifiers/modifier-touch]
+
+[fixture: architecture/group-modifiers/modifier-left-end]
+
+[fixture: architecture/group-modifiers/modifier-right-end]
+
+[fixture: architecture/group-modifiers/modifier-junction-end]
+
+[fixture: architecture/group-modifiers/modifier-junction-right-end]
 
 [corpus fixture: architecture/db-group-modifier-junction]
 
