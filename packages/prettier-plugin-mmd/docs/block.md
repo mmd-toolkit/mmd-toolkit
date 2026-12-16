@@ -657,7 +657,7 @@ gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
 The lines `-----`, `-..->`, `====>`, and `<--->` are printed in their shortest
 form, since a longer line looks as if its length meant something, although
 mermaid.js reads the same arrow from a line of any length. The line `-..-` is
-printed in its shortest form too, and so is a line that starts with `<`,
+printed in its shortest form too, and so is any other line that starts with `<`,
 whatever it ends in: `<---x` is `<--x`, and `<====` is `<===`. In the recorded
 pairs, which end in `>`, `x`, `o`, or nothing, in a dashed, a thick, and a
 dotted line, the versions that count draw the shortened line the same (see
