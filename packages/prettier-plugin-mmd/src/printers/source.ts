@@ -1068,6 +1068,56 @@ export function findTriviaBetween(
 }
 
 /**
+ * The ranges of the directives that start in `[start, end)`, also those that a
+ * comment or a token holds, which `findTriviaBetween` leaves out (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findDirectiveRangesBetween(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const { directives } = source.root
+  const ranges: Range[] = []
+  for (
+    let index = findFirstIndex(
+      directives,
+      (directive) => directive.range[0] >= start,
+    );
+    index < directives.length && directives[index].range[0] < end;
+    index++
+  ) {
+    ranges.push(directives[index].range)
+  }
+  return ranges
+}
+
+/**
+ * The range of the directive that ends at `offset`, also one that a comment or
+ * a token holds, which `findDirectiveEndingAt` leaves out (see
+ * `findDirectiveRangesBetween`), and one that is not closed, which
+ * `findClosedDirectiveRangeEndingAt` leaves out. A directive that is not closed
+ * ends before a U+2028 or U+2029 that it takes as whitespace, so a `;` can
+ * follow it, and it is removed before the line rule reads the text like a
+ * closed one: in `title a   b style:#x ; %%{x A`, U+2028, and `;` the two `;`
+ * are next to each other for the rule (see `isNextToSemicolon` and
+ * docs/compatibility.md, A line that a `;` ends).
+ */
+export function findDirectiveRangeEndingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  const { directives } = source.root
+  const directive =
+    directives[
+      findFirstIndex(directives, (candidate) => candidate.range[1] >= offset)
+    ]
+  return directive !== undefined && directive.range[1] === offset
+    ? directive.range
+    : undefined
+}
+
+/**
  * Whether `[start, end)` holds a comment, or a directive that is not part of
  * the directives at its end: directives that follow each other with spaces and
  * tabs only between them, the last of them followed by spaces and tabs only up
@@ -1160,6 +1210,48 @@ export function findCommentEndingAt(
   const ends = findCommentLineEnds(source)
   const found = ends[findFirstIndex(ends, (end) => end.offset >= offset)]
   return found?.offset === offset ? found.comment : undefined
+}
+
+/**
+ * The range of the closed directive that starts at `offset`, if there is one,
+ * also one that a comment of the diagram holds (`title a style:#x;%%{y}%%` in a
+ * user journey), which the trivia leave out.
+ */
+export function findClosedDirectiveRangeStartingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.closed && directive.range[0] === offset,
+  )?.range
+}
+
+/**
+ * The range of the directive that starts at `offset`, closed or not, if there
+ * is one, also one that a comment of the diagram holds (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findDirectiveRangeStartingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.range[0] === offset,
+  )?.range
+}
+
+/**
+ * The range of the closed directive that ends at `offset`, if there is one,
+ * also one that a comment of the diagram holds (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findClosedDirectiveRangeEndingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  return source.root.directives.find(
+    (directive) => directive.closed && directive.range[1] === offset,
+  )?.range
 }
 
 /** The directive that ends at `offset`, if there is one. */

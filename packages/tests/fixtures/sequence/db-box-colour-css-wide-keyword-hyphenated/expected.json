@@ -1,0 +1,37 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "ast/sequence.md SequenceBoxText: the colour candidate is the run of word characters `revert`, a CSS-wide keyword and so a colour, and the remainder `-rule G` is the name; the keyword `revert-rule` is not asked whole."
+  },
+  "accepted": true,
+  "diagramType": "sequence",
+  "db": {
+    "title": "",
+    "accTitle": "",
+    "accDescr": "",
+    "actors": [
+      {
+        "name": "a",
+        "description": "a",
+        "wrap": false,
+        "links": {},
+        "properties": {},
+        "type": "participant",
+        "box": 0
+      }
+    ],
+    "boxes": [
+      {
+        "name": "-rule G",
+        "wrap": false,
+        "fill": "revert",
+        "actorKeys": [
+          "a"
+        ]
+      }
+    ],
+    "createdActors": [],
+    "destroyedActors": [],
+    "messages": []
+  }
+}

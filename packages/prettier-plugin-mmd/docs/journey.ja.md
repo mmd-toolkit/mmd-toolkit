@@ -438,6 +438,7 @@ mermaid.js はコロンの後に 1 文字を要求します。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
+[fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
 空白だけのデータに、改行しない空白、U+3000、U+2028、U+2029 など、
 空白とタブ以外の空白文字がある行も、その文字の隣の空白とタブを含めて、
@@ -599,15 +600,17 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-半角空白とタブだけのタイトルは、書かれたままにします。
+半角空白とタブだけのタイトルは、後ろに `#` が続くときも、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
-それらを取り除いた `title` だけの形を拒否します（詳しくは
+それらを取り除いた `title` だけの形を拒否し、
+`title   #b c` では `title #b c` を拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
 
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
+[fixture: titles-and-sections/title-blank-before-hash-kept]
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
@@ -628,14 +631,96 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/value-ends-at-hash]
 
 その `#` の前の空白は値の一部です。
-`title` では、タイトルのほかの末尾の空白とタブと同じく除き、
-`#` の前に空白 1 つを置きます。
-`section` では残します。
+テキストが `#` の前にある `title` では、
+タイトルのほかの末尾の空白とタブと同じく除き、`#` の前に空白 1 つを置きます。
+空白とタブだけの `title`（前の段落を参照）と `section` では残します。
+`#` の前の no-break space は、`#` のないタイトルの末尾と同じく、
+隣の空白とともに残します（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください）。
+`title a`、U+00A0、`#b c` は変わりません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
+[fixture: titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
+[test: U+00A0 before the hash of a journey title]
+[test: a space and U+00A0 before the hash of a journey title]
+[test: U+00A0 and a space before the hash of a journey title]
+
+テキストが、行の規則が無視する `;` で終わる `title` は、
+ほかの図種のタイトルと同じに印字します（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+`;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
+テキストの中の連なりは空白 1 つにします。
+`;` の後ろにあるものは、ほかのタイトルの `;` の後ろと同じに置きます。
+ディレクティブとコメントは、`;` との間に空白かタブがあれば空白 1 つで置き、
+なければ `;` に触れさせます。
+`style:#x` の `#` が行のコメントを始め、
+そのコメントが `;` とその後ろを含むので、`;` の後ろの `%%` はコメントの一部で、
+コメントを始めません。
+`title a   b style:#x  ;` は `title a b style:#x;` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
+`title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
+`title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
+と印字します。
+`;` を含むディレクティブも同じに置きます。
+`title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
+`title a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
+テキストと `;` の間のディレクティブは、テキストの末尾のディレクティブです。
+`title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;`
+と印字します。
+テキストの中のディレクティブは、連なりを残します。
+`title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
+と印字します。
+タイトルのテキストとその `#` の間の空白とタブは、
+後ろに `;` が続くときも空白 1 つです。
+`title a #b style:#x  ;` と `title a  #b style:#x  ;` は、
+`title a #b style:#x;` と印字します。
+`title` と `#` の間が空白とタブだけのときは、`;` がないときと同じく残ります。
+`title   #b style:#x ;` は `title   #b style:#x;` と印字します。
+行の規則が無視する `;` と別の `;` の間に空白とディレクティブしかないときは、
+行を書かれたままにします。
+詳しくは、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+`title a   b style:#x  ;  ;  ` は変わりません。
+閉じていないディレクティブも、これらのディレクティブの 1 つになります。
+引数が U+2028 か U+2029 の手前で止まり、その後に `;` が続くときです。
+ディレクティブはその文字を空白として取ります。
+`title a   b style:#x ; %%{x A`、U+2028、`;` も変わりません。
+最後の `;` の後ろに何があっても、行は変わりません。
+後ろに半角空白 2 つ、タブ、` %% c`、` %%{y}%%` がある行がそうです。
+`title a   b style:#x ; %%{x A;` は、U+2028 も U+2029 もなく、
+`;` がディレクティブを終わらせる形です。
+この形でも、同じ後ろがあって変わりません。
+
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
+[fixture: titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
+[fixture: titles-and-sections/title-directive-in-the-text-ignored-semicolon-after-hash]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-touching-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive-and-comment]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive-with-semicolon]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-touching-two-directives]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-multi-line-directive-and-blanks]
+[fixture: titles-and-sections/title-single-space-before-hash-ignored-semicolon]
+[fixture: titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
+[fixture: titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
+[fixture: titles-and-sections/title-unclosed-directive-semicolon-tails-kept]
+[fixture: titles-and-sections/title-blank-before-hash-kept]
+[test: a directive that is not closed and U+2028 between two semicolons of a journey title]
+[test: a directive that is not closed and U+2029 between two semicolons of a journey title]
+[test: a directive that is not closed and U+2028 between two semicolons of a journey title, with two spaces after the last]
+[test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a tab after the last]
+[test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a comment after the last]
+[test: a directive that is not closed and U+2028 between two semicolons of a journey title, with a directive after the last]
+[test: a directive that is not closed and U+2029 between two semicolons of a journey title, with two spaces after the last]
+[test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a tab after the last]
+[test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a comment after the last]
+[test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last]
 
 キーワードと値の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ)を参照）。
