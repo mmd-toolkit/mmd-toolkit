@@ -1191,8 +1191,6 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 チルダは文字です。
 形、実体参照とHTMLの綴りも保ちます。
 たとえば、`&amp;` を `&` とは印字しません。
-詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
-を参照してください。
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
 [fixture: labels/labels-leading-at-sign] [fixture: labels/labels-padding]

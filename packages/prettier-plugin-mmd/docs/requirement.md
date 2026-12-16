@@ -812,10 +812,9 @@ requirementDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
-One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value, as
+does not read before and after them. The text is kept as written. One space
+stands between it and `direction`, where they were written apart, and between
+`direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes; the value `lr` is printed `LR`; the other values keep
