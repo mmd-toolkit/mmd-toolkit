@@ -630,18 +630,49 @@ classDiagram
   A - B --> C
 ```
 
-The whitespace between the name of the function after `call` and the `(` that
-follows it is kept as written: mermaid.js reads the name up to the `(`,
-whitespace included, so `click A call fn  ()` calls the function named `fn` and
-two spaces. A line break there is kept too, and the statement stays on two
-lines. The arguments have no whitespace at their ends or before a `,`, and one
-space after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`,
-since mermaid.js splits the arguments at the `,` outside quotes and trims each
-part, and calls the function with the same arguments (see
+The name of the function after `call` is kept as written, with the whitespace
+inside it and the whitespace between it and the `(` that follows it: mermaid.js
+reads the name up to the `(`, whitespace included, and a click calls the
+function of that name. `click A call fn  ()` calls the function named `fn` and
+two spaces, where `click A call fn()` calls `fn`, and
+`click A call alpha  beta()` calls the function named `alpha`, two spaces, and
+`beta`, where `click A call alpha beta()` calls the function named `alpha beta`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A line break there is kept too, and the statement stays on two lines. The
+arguments have no whitespace at their ends or before a `,`, and one space after
+it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
+mermaid.js splits the arguments at the `,` outside quotes and trims each part,
+and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part.
+The whitespace inside quotes stays, and so do arguments with an empty part. The
+function gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+
+The string of a `callback` statement names the function that a click calls, and
+its whitespace stays as written, at its ends and inside it:
+`callback A "alpha  beta"` calls the function named `alpha`, two spaces, and
+`beta`, where `callback A "alpha beta"` calls the function named `alpha beta`,
+and the same holds for two spaces at the start or at the end of the string (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/callback-string-leading-run-kept] [fixture:
+whitespace-between-tokens/callback-string-middle-run-kept] [fixture:
+whitespace-between-tokens/callback-string-trailing-run-kept] [fixture:
+whitespace-between-tokens/callback-string-tab-and-directive-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -962,13 +993,15 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-A run of spaces and tabs inside a field is printed as one space, and the one
-space after a visibility mark stays, since it is part of the name. Methods with
-trivia, ignored text, physical or Unicode line separators, or a protected
-semicolon line retain their complete source.
+A run of spaces and tabs inside the name or the parameters is printed as one
+space, and a run inside the return type stays as written. The one space after a
+visibility mark stays, since it is part of the name. Methods with trivia,
+ignored text, physical or Unicode line separators, or a protected semicolon line
+retain their complete source.
 
 [fixture: member-lines/method-padding] [fixture:
 member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
+member-lines/return-type-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
 The classifier of an attribute touches its text, as in the documentation of
@@ -977,19 +1010,21 @@ mermaid.js: `+attr string *` is printed `+attr string*`.
 [fixture: member-lines/attribute-classifier-touches]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
-their contents as written, apart from the runs of spaces and tabs inside. An
-annotation line in a body keeps its runs of spaces and tabs, unlike an attribute
-line: `<< y  z >>` stays, since every version that counts draws different text
+their contents as written, apart from the runs of spaces and tabs inside an
+attribute, which are printed as one space. An annotation line keeps its runs of
+spaces and tabs, unlike an attribute line: `A : <<alpha  beta>>` stays. In a
+body, `<< y  z >>` stays, since every version that counts draws different text
 and geometry for `<<y z>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Methods preserve their name, parameter and return-type contents, including
-generic spelling and classifier-related tails, apart from the runs. The space
-before the comma in the parameters `a ,  b` stays, since every version of
-mermaid.js that counts draws different parameter text and geometry for `a, b`
-(see
+generic spelling and classifier-related tails, apart from the runs inside the
+name and the parameters. The space before the comma in the parameters `a ,  b`
+stays, since every version of mermaid.js that counts draws different parameter
+text and geometry for `a, b` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-lines/runs-collapsed] [fixture:
+member-lines/colon-annotation-runs-kept] [fixture:
 member-lines/percent-text-runs-collapsed] [fixture:
 member-lines/trailing-whitespace-dropped] [fixture:
 member-lines/directive-inside-kept] [corpus fixture: class/lex-member-percent]
@@ -2077,8 +2112,9 @@ because changing it would change the diagram or the input would be rejected:
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced] [fixture:
   labels/accessibility-text-runs-collapsed]
 
-- attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+- attribute and annotation contents and method-field contents, apart from the
+  runs of spaces and tabs that [Member lines](#member-lines) names, and a
+  generic type from `~` to `~`;
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;

@@ -200,6 +200,13 @@ Contents:
   the whole place. So does a form feed at the end of a title or an event
   described as drawn the same, where a title of 109 characters or a word of
   twenty `W` draws differently.
+- "Whether a text reaches the width depends on the font and on the width
+  setting, which the formatter does not know" (mindmap, kanban, and the
+  compatibility document, with their Japanese pairs). A difference that shows
+  only under a setting that is added from outside the text is no reason, and a
+  width that the text itself writes is read by the formatter. The conclusion
+  stands on the font alone: the browser chooses the font, and the formatter does
+  not know it.
 
 ## 2. What a sentence states
 
@@ -431,6 +438,18 @@ Contents:
   of them. A block and a line of the same text are decided in one place, and the
   sentence states the forms that the decision leaves as written in a list of
   their own, each with an example.
+- A list of the reasons of one form written with commas only, where a clause
+  that starts with a preposition reads as the end of the clause before it ("`--`
+  looks like the line itself, before a `{` a name that holds `--` looks cut
+  off"). Clauses that are sentences of their own are separated by semicolons.
+- The same point stated by two clauses of one sentence: a `-` at the end of a
+  name "looks like part of the `:::` that follows", and "before `:::` the dashes
+  of the name and the `:::` make one string of marks", both for `a-:::c`.
+- The same English words in two documents with different Japanese: in "the name
+  runs into the line", the Japanese of the ER document says 「連なって」 and the
+  Japanese of the printed-form document says 「つながって」. A reason that two
+  documents state is compared between their Japanese texts, not only with the
+  English of each.
 
 ## 3. How a sentence is backed
 
@@ -648,6 +667,15 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A class `callback A "alpha  beta"` filed with the forms that draw the same
+  after the SVG and the pixels of both spellings were compared: the nodes were
+  not clicked, and a click calls `window["alpha  beta"]` or
+  `window["alpha beta"]`, two functions.
+- A data block written as `A@{shape:rect,label:"alpha  beta"}`, with no space
+  after the colons: YAML reads `shape:rect` as one key, the label is never set,
+  and every spelling of it draws the node `A`. A label that wraps in no version,
+  such as `alpha  beta` alone, draws the same with either spelling; the runs
+  show in a label long enough to wrap.
 - A row of the space form of a class `style` with four versions where all five
   draw different SVG, and a flowchart row without 10.9.8 where its SVG differs
   too.
@@ -745,6 +773,11 @@ Contents:
   line break, `%%{init: {}}%%`, a line break, and `B: n   m`, where the fixture
   has `Note over A, %%{init: {}}%%`, a line break, and `B: n   m`. An example is
   the input of its fixture, or the form that the formatter prints for it.
+- A list of the texts that are drawn without their runs that named three texts
+  whose records say that some of the versions that count draw a long text
+  differently (the title of a subgraph of a flowchart, a member of a class
+  diagram, a field of a requirement diagram), and that named the label of a
+  `union` of a Venn diagram, which had no record and no fixture.
 
 ## 4. Reviewing a change of these documents
 
@@ -771,6 +804,8 @@ Contents:
 - Citations whose input lacks the node of the section they stand in.
 - An ER `1end` documented as a side effect, where the state document already
   defined it.
+- A review of a list of texts that a sentence gives one reason for that did not
+  compare each member of the list with its records.
 
 ## 5. The list of forms printed without a reason
 

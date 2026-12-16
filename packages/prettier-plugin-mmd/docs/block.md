@@ -558,16 +558,18 @@ shapes/block-arrow-directions-whitespace-kept] [fixture:
 shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
-written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A line break inside the quotes is a character of the label, not whitespace
-between words: a label with a line break between `a` and `b` is another label in
-the Db than `a b`, and the pinned version draws the first on two lines and the
-second on one, so the line break stays. The quotes are part of the syntax:
-mermaid.js rejects a label without them.
+written with the line breaks inside it; a run of spaces and tabs inside the
+label of a shape other than a block arrow is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and inside the label of a block arrow it stays as written. A line break inside
+the quotes is a character of the label, not whitespace between words: a label
+with a line break between `a` and `b` is another label in the Db than `a b`, and
+the pinned version draws the first on two lines and the second on one, so the
+line break stays. The quotes are part of the syntax: mermaid.js rejects a label
+without them.
 
-[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/label-runs-collapsed] [fixture:
+shapes/block-arrow-label-runs-kept]
 
 Input
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
@@ -654,11 +656,13 @@ The documentation of mermaid.js writes the arrow `-->` nine times and `--` once
 that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
-The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
-shortest form. A line that starts with `<` is shortened whatever it ends in:
-`<---x` is `<--x`, and `<====` is `<===`. In the recorded pairs, which end in
-`>`, `x`, `o`, or nothing, in a dashed, a thick, and a dotted line, the versions
-that count draw the shortened line the same (see
+The lines `-----`, `-..->`, `====>`, and `<--->` are printed in their shortest
+form, since a longer line looks as if its length meant something, although
+mermaid.js reads the same arrow from a line of any length. The line `-..-` is
+printed in its shortest form too, and so is any other line that starts with `<`,
+whatever it ends in: `<---x` is `<--x`, and `<====` is `<===`. In the recorded
+pairs, which end in `>`, `x`, `o`, or nothing, in a dashed, a thick, and a
+dotted line, the versions that count draw the shortened line the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line without the `<` that ends in `x` or `o` stays as written, since some of
 the versions that count draw `---x` and `--x`, and `---o` and `--o`,

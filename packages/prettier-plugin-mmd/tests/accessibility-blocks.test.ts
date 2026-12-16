@@ -16,9 +16,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: gitgraph whitespace-before-line-separators-kept",
-    input: "gitGraph\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\ncommit\n",
+    input:
+      "gitGraph\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\ncommit\n",
     output:
-      "gitGraph\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  commit\n",
+      "gitGraph\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  commit\n",
   },
   {
     name: "accessibility blocks: pie no-break-space-at-line-ends",
@@ -27,9 +28,9 @@ const cases = [
   },
   {
     name: "accessibility blocks: pie whitespace-before-line-separators-kept",
-    input: 'pie\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n"A": 1\n',
+    input: 'pie\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n"A": 1\n',
     output:
-      'pie\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  "A": 1\n',
+      'pie\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: requirement no-break-space-at-line-ends",
@@ -38,9 +39,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: requirement whitespace-before-line-separators-kept",
-    input: "requirementDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
+    input:
+      "requirementDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
     output:
-      "requirementDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+      "requirementDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: timeline no-break-space-at-line-ends",
@@ -49,9 +51,9 @@ const cases = [
   },
   {
     name: "accessibility blocks: timeline whitespace-before-line-separators-kept",
-    input: "timeline\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
+    input: "timeline\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
     output:
-      "timeline\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+      "timeline\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: architecture no-break-space-at-line-ends",
@@ -63,9 +65,9 @@ const cases = [
   {
     name: "accessibility blocks: architecture whitespace-before-line-separators-kept",
     input:
-      "architecture-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nservice a(server)[A]\n",
+      "architecture-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: cynefin no-break-space-at-line-ends",
@@ -74,9 +76,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: cynefin whitespace-before-line-separators-kept",
-    input: "cynefin-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
+    input:
+      "cynefin-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
     output:
-      "cynefin-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+      "cynefin-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: info no-break-space-at-line-ends",
@@ -85,8 +88,9 @@ const cases = [
   },
   {
     name: "accessibility blocks: info whitespace-before-line-separators-kept",
-    input: "info\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
-    output: "info\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+    input: "info\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
+    output:
+      "info\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: packet no-break-space-at-line-ends",
@@ -95,9 +99,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: packet whitespace-before-line-separators-kept",
-    input: 'packet-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n0-7: "a"\n',
+    input:
+      'packet-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n0-7: "a"\n',
     output:
-      'packet-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: radar no-break-space-at-line-ends",
@@ -108,9 +113,9 @@ const cases = [
   {
     name: "accessibility blocks: radar whitespace-before-line-separators-kept",
     input:
-      "radar-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\naxis a\ncurve c{1}\n",
+      "radar-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  axis a\n  curve c{1}\n",
   },
   {
     name: "accessibility blocks: railroad no-break-space-at-line-ends",
@@ -121,9 +126,9 @@ const cases = [
   {
     name: "accessibility blocks: railroad whitespace-before-line-separators-kept",
     input:
-      'railroad-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nr=terminal("x");\n',
+      'railroad-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nr=terminal("x");\n',
     output:
-      'railroad-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: wardley no-break-space-at-line-ends",
@@ -135,9 +140,9 @@ const cases = [
   {
     name: "accessibility blocks: wardley whitespace-before-line-separators-kept",
     input:
-      "wardley-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\ncomponent A [0.5, 0.5]\n",
+      "wardley-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\ncomponent A [0.5, 0.5]\n",
     output:
-      "wardley-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: agentflow no-break-space-at-line-ends",
@@ -146,9 +151,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: agentflow whitespace-before-line-separators-kept",
-    input: "agentflow-beta TB\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA\n",
+    input:
+      "agentflow-beta TB\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA\n",
     output:
-      "agentflow-beta TB\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: c4 no-break-space-at-line-ends",
@@ -159,9 +165,9 @@ const cases = [
   {
     name: "accessibility blocks: c4 whitespace-before-line-separators-kept",
     input:
-      'C4Context\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nPerson(a,"A")\n',
+      'C4Context\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nPerson(a,"A")\n',
     output:
-      'C4Context\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  Person(a, "A")\n',
+      'C4Context\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: class no-break-space-at-line-ends",
@@ -170,9 +176,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: class whitespace-before-line-separators-kept",
-    input: "classDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nclass A\n",
+    input:
+      "classDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nclass A\n",
     output:
-      "classDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  class A\n",
+      "classDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  class A\n",
   },
   {
     name: "accessibility blocks: er no-break-space-at-line-ends",
@@ -181,9 +188,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: er whitespace-before-line-separators-kept",
-    input: "erDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA\n",
+    input:
+      "erDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA\n",
     output:
-      "erDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A\n",
+      "erDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: flowchart no-break-space-at-line-ends",
@@ -192,9 +200,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart whitespace-before-line-separators-kept",
-    input: "flowchart TD\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA\n",
+    input:
+      "flowchart TD\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA\n",
     output:
-      "flowchart TD\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A\n",
+      "flowchart TD\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: gantt no-break-space-at-line-ends",
@@ -203,8 +212,9 @@ const cases = [
   },
   {
     name: "accessibility blocks: gantt whitespace-before-line-separators-kept",
-    input: "gantt\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
-    output: "gantt\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+    input: "gantt\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
+    output:
+      "gantt\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: journey no-break-space-at-line-ends",
@@ -213,9 +223,9 @@ const cases = [
   },
   {
     name: "accessibility blocks: journey whitespace-before-line-separators-kept",
-    input: "journey\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n",
+    input: "journey\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
     output:
-      "journey\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n",
+      "journey\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
   },
   {
     name: "accessibility blocks: quadrant no-break-space-at-line-ends",
@@ -226,9 +236,9 @@ const cases = [
   {
     name: "accessibility blocks: quadrant whitespace-before-line-separators-kept",
     input:
-      "quadrantChart\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nquadrant-1 A\n",
+      "quadrantChart\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nquadrant-1 A\n",
     output:
-      "quadrantChart\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  quadrant-1 A\n",
+      "quadrantChart\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  quadrant-1 A\n",
   },
   {
     name: "accessibility blocks: sequence no-break-space-at-line-ends",
@@ -239,9 +249,9 @@ const cases = [
   {
     name: "accessibility blocks: sequence whitespace-before-line-separators-kept",
     input:
-      "sequenceDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA->>B: x\n",
+      "sequenceDiagram\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA->>B: x\n",
     output:
-      "sequenceDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A ->> B: x\n",
   },
   {
     name: "accessibility blocks: state no-break-space-at-line-ends",
@@ -250,9 +260,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: state whitespace-before-line-separators-kept",
-    input: "stateDiagram-v2\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA\n",
+    input:
+      "stateDiagram-v2\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA\n",
     output:
-      "stateDiagram-v2\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A\n",
+      "stateDiagram-v2\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: swimlane no-break-space-at-line-ends",
@@ -262,9 +273,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: swimlane whitespace-before-line-separators-kept",
-    input: "swimlane-beta TB\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA-->B\n",
+    input:
+      "swimlane-beta TB\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA-->B\n",
     output:
-      "swimlane-beta TB\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A --> B\n",
+      "swimlane-beta TB\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A --> B\n",
   },
   {
     name: "accessibility blocks: usecase no-break-space-at-line-ends",
@@ -273,9 +285,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: usecase whitespace-before-line-separators-kept",
-    input: "usecase-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nA\n",
+    input:
+      "usecase-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nA\n",
     output:
-      "usecase-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  A\n",
+      "usecase-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: xychart no-break-space-at-line-ends",
@@ -284,9 +297,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: xychart whitespace-before-line-separators-kept",
-    input: "xychart\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\nline [1]\n",
+    input:
+      "xychart\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\nline [1]\n",
     output:
-      "xychart\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  line [1]\n",
+      "xychart\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  line [1]\n",
   },
   {
     name: "accessibility blocks: treemap no-break-space-at-line-ends",
@@ -295,9 +309,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: treemap whitespace-before-line-separators-kept",
-    input: 'treemap-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n"A": 1\n',
+    input:
+      'treemap-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n"A": 1\n',
     output:
-      'treemap\naccDescr {\n  a  \u2028b\n  c  \u2029\n  d\n}\n  "A": 1\n',
+      'treemap\naccDescr {\n  a  \u2028b\n  c  \u2029\n  d\n  e  \u2029f\n}\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treeview no-break-space-at-line-ends",
@@ -306,9 +321,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: treeview whitespace-before-line-separators-kept",
-    input: 'treeView-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\n}\n"a"\n',
+    input:
+      'treeView-beta\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n"a"\n',
     output:
-      'treeView-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n  }\n  "a"\n',
+      'treeView-beta\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: flowchart empty-block-unicode",
