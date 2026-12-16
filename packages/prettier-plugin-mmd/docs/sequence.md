@@ -447,19 +447,22 @@ A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
 a description after `as` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the whitespace in the JSON of `links` and `properties` is part of the
-value, and is kept. A text with a `<` or a diagram whose frontmatter or
-directives declare
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-stays as written there too, but for the text of a block: mermaid.js draws it the
-same with a run and with one space, and one of the versions that count, which
-stops with an error when it draws a run there, draws the one space (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+value, and is kept. A text with a `<` stays as written there too, also the text
+of a block. So does a text in a diagram whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+but for the text of a block and the color of a `rect`, which are printed with
+one space there too (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
 whitespace-between-tokens/html-tag-runs-kept] [fixture:
 whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
 whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
@@ -1104,11 +1107,13 @@ tabs inside the text is printed as one space too, unless the frontmatter or
 directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws the spaces and tabs at its start and the runs inside
-it: they stay as written then, and `title    My   diagram  ` is printed
-`title    My   diagram`. The `accDescr` follows the form that a diagram with no
-such declaration gets, in every diagram, and the `accTitle` stays as written:
-the browser shows it as a tooltip, and a run of spaces in it is part of the
-`accTitle` in the Db and, in every version that counts, in the SVG (see
+it: they stay as written then (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
+follows the form that a diagram with no such declaration gets, in every diagram,
+and the `accTitle` stays as written: the browser shows it as a tooltip, and a
+run of spaces in it is part of the `accTitle` in the Db and, in every version
+that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1133,8 +1138,10 @@ not changed. A directive after that character is part of the text, and the
 spaces and tabs at the start of the text, around the directive too, are left
 out, but not where the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-for the title, which draws them: `title %%{init: {}}%% T` is printed
-`title %%{init: {}}%%T`, and is not changed there.
+for the title, which draws them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`, and is not changed
+there.
 
 [fixture: title/directive-after-keyword-kept] [fixture:
 title/title-white-space-directive-start-blanks-kept]

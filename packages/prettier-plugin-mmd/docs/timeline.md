@@ -750,8 +750,10 @@ end, which the Db keeps and which are drawn without (see
 unless the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them, and the runs inside the title too: all of them
-stay as written there. Where no such declaration stands, the spaces and tabs at
-the end of the value stand at the end of the line, where
+stay as written there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where no such declaration stands, the spaces and tabs at the end of the value
+stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line;
 [the title-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)

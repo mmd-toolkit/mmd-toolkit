@@ -821,6 +821,19 @@ Contents:
   with no row that compares a value in quotes with the value without them. The
   requirement fields `text`, `id`, `type`, and `docRef` hold a row each, with a
   run inside the value, and `text` and `type` hold a row for a long text too.
+- Sentences that keep a text as written because some of the versions that count
+  draw its runs or its end blanks (a title, an argument of a C4 statement, a
+  class member, a requirement field, a Venn label, a block label, a timeline or
+  journey title, a Gantt section, an agentflow flow title) with no row of the
+  table of forms kept whose first column links to the section that holds the
+  sentence: the section held the sentence and a fixture, and the table held no
+  row. A sentence that names the versions that count is checked against the
+  first columns of that table, and against the table of records where it says
+  "drawn the same".
+- A sentence that keeps the label of a C4 `System_Boundary(s, "S  1")` where
+  `white-space` is declared, with no fixture, and a sentence that keeps the
+  title of a flowchart subgraph where the settings set `flowchart.htmlLabels` to
+  false, with no record of the drawing.
 
 ## 4. Reviewing a change of these documents
 

@@ -1010,6 +1010,8 @@ An attribute line, and the name and the parameters of a method, keep the runs of
 spaces and tabs between their words: some of the versions of mermaid.js that
 count draw the runs when a long text wraps, and the formatter does not know the
 width at which it wraps (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: member-lines/long-attribute-runs-kept] [fixture:
@@ -1066,6 +1068,8 @@ Where the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 a gap that starts with a space stays as written after the mark of an attribute,
 since one of the versions that count draws it differently from one space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 and is printed as one space after the mark of a method, which every version that
 counts draws the same (see
@@ -1076,6 +1080,8 @@ settings
 keeps the whole gap after the mark of an attribute as written, whether it starts
 with a space or a tab: with `flowchart.htmlLabels: false`, some of the versions
 that count draw its run (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
