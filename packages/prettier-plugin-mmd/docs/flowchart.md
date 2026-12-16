@@ -1705,12 +1705,14 @@ same, and draws the same figure from them. Some of the versions that count have
 no rule for a space after a data block before an edge id, so they reject the
 form with the space (another has no data block, and rejects both; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The touching form is the one that every version that reads a data block reads. A
-directive or an ignored `;` between the block and the edge id is removed before
-the text is read, so the block, the directive or the `;`, and the edge id touch
-one another: `A@{ shape: circle }%%{init: {}}%%e1@--> B`. After the closing
-bracket of a shape the edge id has one space (`A[x] e1@--> B`), since the same
-versions reject `A[x]e1@--> B`. A swimlane diagram follows the same rule.
+The touching form is the one that every version that counts and reads a data
+block reads. A directive or an ignored `;` between the block and the edge id is
+removed before the text is read, so the block, the directive or the `;`, and the
+edge id touch one another: `A@{ shape: circle }%%{init: {}}%%e1@--> B`. After
+the closing bracket of a shape the edge id has one space (`A[x] e1@--> B`),
+since some of the versions that count reject `A[x]e1@--> B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A swimlane diagram follows the same rule.
 
 [fixture: arrow-spacing/edge-id-after-data-block-touches] [fixture:
 arrow-spacing/edge-id-after-data-block-directive] [fixture:
@@ -1916,7 +1918,7 @@ text between `|`.
 [fixture: label-inner-whitespace/leading-whitespace-every-shape-kept] [fixture:
 label-inner-whitespace/leading-whitespace-pipe-label-kept]
 
-The `@` in the first word depends on the version of mermaid.js. The pinned
+The versions that count read the `@` in the first word differently. The pinned
 version stops the run of an edge id at a bracket and at `|`, so it reads
 `A[user@example.com]` and `A-->|x@|B` with the same labels as it reads them with
 the whitespace (see
@@ -1926,13 +1928,15 @@ characters that are no whitespace and no `"`, then an `@` that no `{` or `"`
 follows, as an edge id, so they reject the two without the whitespace and accept
 them with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A text printed without the space would be rejected by versions that read the
-text as it is written, so the space stays after every opening, in the title of a
-subgraph, and in a flowchart, a swimlane diagram, and an agentflow diagram
-alike, with one space at the end of the label too, except before the closing
-`?]` or `=]` of a slanted shape, as above (`A[/ x@/?]` stays as it is). An `@`
-that a `{` or a `"` follows is no edge id to those lexers, so a label with only
-such an `@` loses its space (`A[/ a@"b" /]` is printed `A[/a@"b"/]`).
+A text printed without the space would be rejected by the versions that read the
+text as it is written: some of the versions that count for a flowchart or a
+swimlane diagram, and every version that counts for an agentflow diagram. So the
+space stays after every opening, in the title of a subgraph, and in a flowchart,
+a swimlane diagram, and an agentflow diagram alike, with one space at the end of
+the label too, except before the closing `?]` or `=]` of a slanted shape, as
+above (`A[/ x@/?]` stays as it is). An `@` that a `{` or a `"` follows is no
+edge id to those lexers, so a label with only such an `@` loses its space
+(`A[/ a@"b" /]` is printed `A[/a@"b"/]`).
 
 [fixture: label-inner-whitespace/leading-whitespace-at-sign-kept] [fixture:
 label-inner-whitespace/leading-whitespace-at-sign-every-shape-kept] [fixture:
@@ -3750,7 +3754,7 @@ The `TB` in the header of a flowchart is printed `TD`, as the examples of the
 documentation write `TD` 58 times and `TB` 4 times: `flowchart TB` becomes
 `flowchart TD`, `graph TB` becomes `graph TD`, and `flowchart-elk TB` becomes
 `flowchart-elk TD`. It stays `TB` where some version that counts draws the
-figure differently with `TB` and with `TD`. The dagre layout of those versions
+figure differently with `TB` and with `TD`. The dagre layout of such a version
 takes a subgraph out of the figure and lays it out alone, in `LR` where the
 direction of the figure is `TB` and in `TB` where it is not, and it does so for
 a subgraph that has no `direction` statement of its own, has a member, and has
@@ -3824,8 +3828,8 @@ A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
 `direction` statement in a subgraph as written, so changing it there would
 change the diagram. The header of a swimlane diagram is printed with `TB` for
 `TD`, as the header of an agentflow diagram is (see
-[Header](./agentflow.md#header)); both diagram types are later than the version
-that made `TD` behave as `TB` (see
+[Header](./agentflow.md#header)); every version that counts for either draws the
+two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
 too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
@@ -4012,16 +4016,16 @@ names it. After `click S href "u"`, the cluster of the form without the
 whitespace before the first block, between two blocks, or between the last block
 and a `;` is the target of the link, its class holding `clickable`, and the
 cluster of the form with the whitespace is not. This holds in every version that
-counts, with the layout that each version uses by default, and in 12.0.0 and
-12.3.0 with `dagre` too (see
+counts, with the layout that each version uses by default, and with `dagre` too
+in the versions whose default layout is ELK (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
 and
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)).
-With the header `flowchart-elk` of 10.9.8 the two forms differ only in the id of
-the subgraph. Where no statement names the id, the two forms differ only in that
-id. That the whitespace is there is kept, and a run of it before the first
-block, between two blocks, or before a `;` becomes one space, the least that
-keeps it.
+With the header `flowchart-elk`, which chooses the ELK layout in some of the
+versions that count, the two forms differ only in the id of the subgraph. Where
+no statement names the id, the two forms differ only in that id. That the
+whitespace is there is kept, and a run of it before the first block, between two
+blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
