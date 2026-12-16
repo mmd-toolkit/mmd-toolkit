@@ -3024,6 +3024,14 @@ clicked.
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box initial nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box initial nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Canvas nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Canvas nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Window nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Window nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: veri\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: veri abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAu\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAu abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAuthenticationCred\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAuthenticationCred abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
@@ -7456,9 +7464,9 @@ These stay as written:
   The first word is what mermaid.js asks the browser about: a color function up
   to the last `)`, or a run of letters, digits, and `_`, so that a word with a
   hyphen, such as `revert-layer`, is cut before it. It is a color in every
-  browser that counts where it is a color function in the form that
-  [Colors that are drawn the same](#colors-that-are-drawn-the-same) defines
-  (`rgb(1, 2, 3)`, `hsl(10, 40%, 90%)`), or one of these words, in any case: a
+  browser that counts where it is a color function of CSS Color Module Level 3
+  (`rgb(1, 2, 3)`, `hsl(10, 40%, 90%)`, `rgba(1, 2, 3, 0.5)`), or one of these
+  words, in any case: a
   [named color](https://www.w3.org/TR/css-color-4/#named-colors) other than
   `rebeccapurple`, a
   [system color](https://www.w3.org/TR/css-color-4/#css-system-colors) or a
@@ -7469,10 +7477,16 @@ These stay as written:
   above
   ([`css/types/color.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/color.json),
   [`css/types/global_keywords.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/global_keywords.json)).
-  The runs of tabs alone are printed as one space where the text does not wrap
-  with such a word as a color, as in `box Purple nowrap: x` where the settings
-  make the diagram wrap. Every version that counts draws that text with them and
-  with one space the same (see
+  A color function of that level is `rgb`, `rgba`, `hsl`, or `hsla` in lower
+  case, whose arguments are separated by commas: three, and for `rgba` and
+  `hsla` a fourth, which is a number. Each argument is a number or a percentage
+  without a sign and without an exponent. The first three arguments of an `rgb`
+  are all numbers or all percentages, and none of them has a fraction. The first
+  argument of an `hsl` is a number, and the second and the third are
+  percentages. The runs of tabs alone are printed as one space where the text
+  does not wrap with such a word as a color, as in `box Purple nowrap: x` where
+  the settings make the diagram wrap. Every version that counts draws that text
+  with them and with one space the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture:
@@ -7510,16 +7524,19 @@ These stay as written:
   33, Safari 9), `AccentColor` and `AccentColorText` (Chrome 149, Firefox 103,
   Safari 16.5), `ButtonBorder` (Chrome 101, Firefox 109), `Mark` and `MarkText`
   (Chrome 102, Firefox 109), `unset` (Chrome 41, Firefox 27, Safari 9.1), and
-  `revert` (Chrome 84, Firefox 67, Safari 9.1). A color function in a form other
-  than the one above may be a color in some browsers and none in others, since
-  the browsers read some forms of its arguments from different versions on
-  (`rgb(1 2 3)`: Chrome 65, Firefox 52, Safari 12.1; `rgb(10% 20 30)`: Chrome
-  122, Firefox 113, Safari 18). A text that starts with such a word or function
-  keeps its runs of tabs alone where it wraps in either reading:
+  `revert` (Chrome 84, Firefox 67, Safari 9.1). A text that starts with such a
+  word keeps its runs of tabs alone where it wraps in either reading:
   `box AccentColor nowrap: x`, where the settings make the diagram wrap, wraps
   in a browser that lacks the word, as `box Group nowrap: x` does, and
   `box AccentColor wrap: x` wraps in a browser that has it, as
-  `box Purple wrap: x` does.
+  `box Purple wrap: x` does. Where it wraps in neither reading, its runs of tabs
+  are printed as one space: `box AccentColor x` does not wrap in either reading
+  where the settings do not make the diagram wrap, and
+  `box revert-layer wrap: x` is the word `revert` and the text `-layer wrap: x`,
+  which does not start with `wrap:`, so that it wraps in either reading only
+  where the settings make the diagram wrap. Every version that counts draws
+  these texts with the runs and with one space the same (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture:
   sequence/whitespace-between-tokens/box-rebeccapurple-nowrap-prefix-setting-tab-runs-kept]
@@ -7530,7 +7547,72 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/box-css-wide-keyword-added-later-nowrap-prefix-setting-tab-runs-kept]
   [fixture:
+  sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/box-hyphenated-css-wide-keyword-wrap-prefix-tab-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/box-hyphenated-css-wide-keyword-wrap-prefix-setting-tab-runs-kept]
+
+  A color function in a form other than the one above is of one of two kinds,
+  but the printer cannot tell the kind of one that has another function or a
+  comment inside, or that starts with `from` and whitespace (a relative color),
+  and takes it for the second, as said below. No browser reads the first kind,
+  so that, like the word `Group`, it is none in every browser: a function whose
+  arguments are no numbers, percentages, angles, or `none` (`rgb(foo)`), that
+  has too few or too many of them (`rgb()`, `rgb(1, 2)`, `rgb(1, 2, 3, 4, 5)`),
+  that mixes the commas with a `/` (`rgb(1, 2, 3 / 0.5)`), that has commas and
+  an argument of a kind that its place does not take (`rgb(10%, 20, 30)`,
+  `hsl(120, 100, 50)`, `rgb(none, 2, 3)`), that has whitespace between its name
+  and the `(` (`rgb (1, 2, 3)`), or whose parentheses do not match
+  (`rgb(1, 2, 3) a)`, since the pattern of mermaid.js reads up to the last `)`).
+  `CSS.supports` answers `false` for each of these in Chromium 153, Firefox 155,
+  and the WebKit 26.6 of Playwright 1.63.0. The prefix is then read from the
+  whole text, so that `box rgb(foo) wrap: x` does not wrap where the settings do
+  not make the diagram wrap, and its runs of tabs are printed as one space (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+  [fixture:
+  sequence/whitespace-between-tokens/box-color-function-no-browser-wrap-prefix-tab-runs-collapsed]
+
+  A browser reads the second kind from some version on, and an older one does
+  not, so that it is a color in some browsers and none in others.
+  browser-compat-data records a first version for these forms: whitespace in
+  place of the commas and an alpha value in an `rgb` or an `hsl` (`rgb(1 2 3)`,
+  `rgb(1, 2, 3, 0.5)`: Chrome 65, Firefox 52, Safari 12.1), a fraction in a
+  channel of an `rgb` (Chrome 66, Firefox 52, Safari 12.1), an exponent (Chrome
+  43, Firefox 29, Safari 10.1), numbers and percentages mixed (`rgb(10% 20 30)`:
+  Chrome 122, Firefox 113, Safari 18; `hsl(120 50 50)`: Chrome 121, Firefox 122,
+  Safari 18), a `calc()` as an argument (Firefox 59, which a note of
+  browser-compat-data gives), and a relative color (`rgb(from red r g b)`,
+  `hsl(from red h s l)`: Chrome 119, Firefox 128, Safari 16.4, where Chrome
+  before 122 (`hsl`: 125) and Safari before 18 compute the channels wrongly)
+  ([`css/types/color.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/color.json),
+  [`css/types/number.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/number.json),
+  [`css/types/calc.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/calc.json)).
+  The current browsers read some other forms too, for which browser-compat-data
+  records no first version: an argument with a sign, an angle for the hue,
+  `none`, a percentage as the alpha value, `rgba` and `hsla` without an alpha
+  value, and a `var()` or a comment inside. The printer does not evaluate what
+  stands inside a function, so it answers for each of these functions as it does
+  for the forms with a first version: the browser decides. It answers so for
+  every function that has another function or a comment inside, or that starts
+  with `from` and whitespace, also for `rgb(foo(1), 2, 3)` and
+  `rgb(from foo r g b)`, which no browser reads. A `from` that no whitespace
+  follows (`rgb(from)`) starts no relative color, and the printer takes that
+  function for none. A text that starts with such a function keeps its runs of
+  tabs alone where it wraps in either reading, as one that starts with
+  `AccentColor` does, and prints them as one space where it wraps in neither
+  (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  `box rgb(10% 20 30) nowrap: x` wraps where the settings make the diagram wrap
+  in a browser that lacks the form, and does not in a browser that has it.
+
+  [fixture:
   sequence/whitespace-between-tokens/box-color-function-other-form-nowrap-prefix-setting-tab-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/box-color-function-mixed-arguments-nowrap-prefix-setting-tab-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
 
   A text is what mermaid.js reads of the line: a closed directive at its end and
   a `;` after it are no part of it, and the whitespace before the directive is
@@ -11266,18 +11348,26 @@ inside the parentheses stays as written, in a `rect`, in a `box`, and in a Venn
 `hsla(` in lower case, with three arguments for `rgb` and `hsl` and four for
 `rgba` and `hsla`, each of digits and at most one dot, with a `%` after it for a
 percentage, and a `)`; the first three arguments of an `rgb` are all numbers or
-all percentages, and the second and the third of an `hsl` are percentages. That
-is a color in every browser. For a function in any other form the printer cannot
-know that it is one, since the browsers read some forms of the arguments from
-different versions on: mermaid.js asks the browser, and takes the whole text of
-a `box` for its title when it is not
-([`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)),
-so the spaces would change the title. So `box rgb(33,66,99) Team (x,y)` (the
-pattern of mermaid.js reads up to the last `)`), `box RGB(33,66,99) Team`,
-`box rgb (33,66,99) Team`, `box hsl(120,100,50) Team`,
-`box rgb(10%,20,30) Team`, and `box rgb(1,2) Team` stay as written; each version
-that counts for sequence diagrams drew the two texts of each of them differently
+all percentages, and the first of an `hsl` is a number and the second and the
+third are percentages. That is a color in every browser, except for three forms
+that the printer prints with the spaces as well: a number that ends in a dot
+(`rgb(5.,2,3)`), which no browser reads; a fraction in a channel of an `rgb`
+(`rgb(1.5,2,3)`), which some browsers read from a version on; and a percentage
+as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the
+current browsers read and for which browser-compat-data records no first version
 (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A function in any other form stays as written: mermaid.js asks the browser, and
+takes the whole text of a `box` for its title when it is not a color
+([`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)),
+so the spaces would change the title where no browser reads the function, and
+where some browsers read it and others do not (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+So `box rgb(33,66,99) Team (x,y)` (the pattern of mermaid.js reads up to the
+last `)`), `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`,
+`box hsl(120,100,50) Team`, `box rgb(10%,20,30) Team`, and `box rgb(1,2) Team`
+stay as written; each version that counts for sequence diagrams drew the two
+texts of each of them differently (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The documentation of mermaid.js writes the colors of a `rect` with a space after
 the commas 4 times and without it never, those of a `box` 2 times with it and 2
