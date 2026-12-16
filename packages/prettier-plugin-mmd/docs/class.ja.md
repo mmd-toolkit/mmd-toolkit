@@ -1161,6 +1161,17 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 対象にするどの版でも同じでした（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図では、属性の記号の後の、空白で始まる隙間を書かれたまま残します。
+10.9.8 が空白 1 つと違って描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+メソッドの記号の後の隙間は空白 1 つと印字します。
+対象にするどの版も同じに描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`+ \tint x` は変えず、`+  m()` は `+ m()` と印字します。
 設定が
 [`flowchart.htmlLabels` を false にする](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 図では、属性の記号の後の隙間は、空白で始まってもタブで始まっても、
@@ -1178,6 +1189,8 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 [fixture: member-lines/escaped-html-labels-mark-gap-kept]
 [fixture: member-lines/html-labels-string-false-mark-gap-kept]
 [fixture: member-lines/html-labels-top-level-mark-gap-collapsed]
+[fixture: member-lines/white-space-theme-css-attribute-mark-gap-kept]
+[fixture: member-lines/white-space-theme-css-method-mark-gap-collapsed]
 
 注釈の行 `<< y z >>` は、テキストの周りの空白も Db に残ります。
 

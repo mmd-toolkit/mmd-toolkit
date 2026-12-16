@@ -568,8 +568,20 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。
 その空白はクラスの一部です。
+requirement と、名前とクラスの文では、クラスの語の間の空白とタブの連なりを、
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図でも、空白 1 つにして印字します。
+`white-space` はクラスのリストに届かないからです。
+mermaid.js は、クラスを要素の `class` 属性に書くだけで、
+連なりがあっても空白 1 つでも、
+描く版のどれでも図は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
+[fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
 
 各部の間のディレクティブは、その場に残します。
 

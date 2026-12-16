@@ -606,6 +606,15 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 `%%{init: {}}%% A b c` と、
 `%%{init: {}}%% A  b  %% c` は `%%{init: {}}%% A b %% c` と、
 `A  b %%{init: {}}%%` は `A b %%{init: {}}%%` と印字します。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図では、
+ディレクティブの周りがどうであっても連なりを書かれたまま残します。
+対象にするどの版も、
+そこでは連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`%%{init: {}}%% A  b  c` と `A  b %%{init: {}}%%` は変えません。
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe]
 [fixture: ishikawa/inline-directives/directive-single-space-gaps]
@@ -631,6 +640,8 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 [test: ishikawa: directive-then-nbsp-and-text-runs-kept]
 [test: ishikawa: directive-start-then-nbsp-runs-collapsed]
 [fixture: ishikawa/inline-directives/joined-line-spaces]
+[fixture: ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
+[fixture: ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 先頭のディレクティブの隙間は、節点の深さによる字下げに数えます。
 ディレクティブの文字自体と、取り除かれる共通コメント領域は数えません。

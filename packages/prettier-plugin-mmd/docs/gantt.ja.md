@@ -916,14 +916,20 @@ gantt
 キーワードの後の区切りは空白 1 つで、値の先頭と末尾の空白とタブは除きます。
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、それらとタイトルの中の連なりを描くので、
+タイトルは書かれたまま残します。
 `title   Plan  ` は `title Plan` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
-中の空白とタブの連なりも空白 1 つで印字するので、
+その宣言がない図では、中の空白とタブの連なりも空白 1 つで印字するので、
 `title Plan  of   work` は `title Plan of work` と印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+宣言がある図では、`title    Plan  of   ` を変えません。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
 対象にするどの版も、その空白で名前が異なる 2 つのセクションを別々に描き、
 除くと 1 つのセクションとして描くからです。
@@ -943,6 +949,11 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
+[fixture: titles-and-sections/title-white-space-start-blanks-kept]
+[fixture: titles-and-sections/title-white-space-end-space-kept]
+[fixture: titles-and-sections/title-white-space-end-spaces-kept]
+[fixture: titles-and-sections/title-white-space-end-tab-kept]
+[fixture: titles-and-sections/title-white-space-runs-kept]
 
 値は `:`、`#`、`;`、`%%` を文字として含みます。
 

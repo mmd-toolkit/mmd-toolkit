@@ -550,9 +550,18 @@ the classes of an ER diagram does: `requirement r ::: a , b {` is printed
 class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
-words, which is part of the class.
+words, which is part of the class. A run of spaces and tabs between the words of
+a class is printed as one space in a requirement and in a statement of a name
+and its classes, also where the settings declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+which reaches no class list: mermaid.js only writes a class into the `class`
+attribute of an element, and the figure was the same with a run and with one
+space in every version that draws it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
+[fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
 
 A directive between the parts stays where it is.
 
