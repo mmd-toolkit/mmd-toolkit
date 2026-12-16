@@ -444,7 +444,8 @@ A quoted label of whitespace only, other than that of a `text` statement, stays
 quoted, with its whitespace printed as one space.
 
 [fixture: venn/labels/set-label-runs-collapsed] [fixture:
-venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
+venn/labels/union-label-runs-collapsed] [fixture: venn/labels/labels-empty-kept]
+[fixture: venn/labels/blank-label-run-collapsed]
 
 Runs of spaces and tabs inside the label of a `text` statement are kept as
 written, also in the implicit form that an indentation selects.

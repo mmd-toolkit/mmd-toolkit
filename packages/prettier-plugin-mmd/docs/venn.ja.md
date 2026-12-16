@@ -488,6 +488,7 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 空白は 1 つにして印字します。
 
 [fixture: venn/labels/set-label-runs-collapsed]
+[fixture: venn/labels/union-label-runs-collapsed]
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
 

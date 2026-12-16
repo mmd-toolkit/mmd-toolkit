@@ -647,6 +647,11 @@ Contents:
   line break, `%%{init: {}}%%`, a line break, and `B: n   m`, where the fixture
   has `Note over A, %%{init: {}}%%`, a line break, and `B: n   m`. An example is
   the input of its fixture, or the form that the formatter prints for it.
+- A list of the texts that are drawn without their runs that named three texts
+  whose records say that some of the versions that count draw a long text
+  differently (the title of a subgraph of a flowchart, a member of a class
+  diagram, a field of a requirement diagram), and that named the label of a
+  `union` of a Venn diagram, which had no record and no fixture.
 
 ## 4. Reviewing a change of these documents
 
@@ -673,6 +678,8 @@ Contents:
 - Citations whose input lacks the node of the section they stand in.
 - An ER `1end` documented as a side effect, where the state document already
   defined it.
+- A review of a list of texts that a sentence gives one reason for that did not
+  compare each member of the list with its records.
 
 ## 5. The list of forms printed without a reason
 
