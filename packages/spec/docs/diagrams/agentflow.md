@@ -1057,8 +1057,9 @@ takes the whitespace after it, so a click touching the URL leaves no space unit:
 agentflow/lex-empty-string-after-directive-glued-to-url-before-tooltip-space]
 [fixture:
 agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
-[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
-[fixture:
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-tab]
+[fixture: agentflow/db-empty-string-glued-to-url-before-tooltip-u2029] [fixture:
+agentflow/gram-empty-string-between-spaces-before-url-tooltip] [fixture:
 agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
 [fixture: agentflow/gram-click-glued-to-url-before-tooltip]
 
