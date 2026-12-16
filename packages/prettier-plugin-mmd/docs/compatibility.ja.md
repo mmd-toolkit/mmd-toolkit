@@ -3693,7 +3693,7 @@ mermaid.js はこの空白を Db に残すので、印字したテキストの D
 class の図形と flowchart のリンクは、スタイルを CSS の `style` 属性に入れ、
 スタイルの末尾のバックスラッシュの後を除き、
 `:` や `;` の前後の空白は読まれません（後述）。
-それぞれの文について、両方のテキストを 固定した mermaid.js で Chromium に描き、
+それぞれの文について、両方のテキストを固定した mermaid.js で Chromium に描き、
 画素が同じで、
 生成された id とその空白を除いた SVG も同じであることを確かめました。
 対象は、5 つの図種の `style` と `classDef`、
@@ -5893,9 +5893,8 @@ mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db �
 日付書式は、日付を読む前に両端の空白を取り除きます。
 （[`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)）。
 軸の書式は、軸のラベルの書式だけです。
-それぞれの種類について、
-両方のテキストを 固定した mermaid.js で Chromium に描き、画素が同じで、
-生成された id とテキストの両端の空白を除いた SVG も、
+それぞれの種類について、両方のテキストを固定した mermaid.js で Chromium に描き、
+画素が同じで、生成された id とテキストの両端の空白を除いた SVG も、
 同じであることを確かめました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 timeline の event、state の 2 つ目の説明、C4 図のタイトルと説明も、
