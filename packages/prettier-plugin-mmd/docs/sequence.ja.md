@@ -458,7 +458,11 @@ sequenceDiagram
 
 メッセージ、ノート、ブロック、`box` のテキストと `as` の後の説明の、
 空白とタブの連なりは空白 1 つで印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+ただし、mermaid.js が折り返すテキストの、2 つの文字の間にある、
+タブだけの連なりは、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
 ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
@@ -479,12 +483,23 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/block-text-tab-runs-kept]
+[fixture: whitespace-between-tokens/message-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/note-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
 `box` のテキストは全体を残します。
 最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
+タブだけの連なりは、最初の語を色と読むか名前の一部と読むかの、
+少なくとも一方で折り返されるテキストで残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
+[fixture: whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set]
+[fixture: whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
 
 参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
 BOM が書かれていても同じです。

@@ -1,0 +1,32 @@
+sequenceDiagram
+  participant A
+  participant B
+  loop verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  end
+  opt verifyAuthenticationCredentials		againstDirectory
+    A ->> B: x
+  end
+  break verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  end
+  alt verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  else verifyAuthenticationCredentials		againstDirectory
+    A ->> B: y
+  end
+  par verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  and verifyAuthenticationCredentials		againstDirectory
+    A ->> B: y
+  end
+  par_over verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  and verifyAuthenticationCredentials		againstDirectory
+    A ->> B: y
+  end
+  critical verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  option verifyAuthenticationCredentials		againstDirectory
+    A ->> B: y
+  end

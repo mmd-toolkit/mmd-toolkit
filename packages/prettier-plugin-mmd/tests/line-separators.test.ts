@@ -1066,6 +1066,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nalt a\nA->>B:\u00a0\nend\n",
     "sequenceDiagram\n  alt a\n    A->>B:\u00a0\n  end\n",
   ],
+  [
+    "a run of tabs in a wrapped text before a `#` comment after U+2028 or U+2029",
+    "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028# c\nNote over A: wrap: alpha\tbeta\u2029# c\nloop alpha\tbeta\u2028# c\nA->>B: x\nend\nparticipant C as wrap: alpha\tbeta\u2028# c\n",
+    "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta # c\n  Note over A: wrap: alpha\tbeta # c\n  loop alpha\tbeta # c\n    A ->> B: x\n  end\n  participant C as wrap: alpha\tbeta # c\n",
+  ],
+  [
+    "a run of tabs and a run with a space in a wrapped text that holds U+2028",
+    "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\nloop alpha\t\u2028beta\nA->>B: x\nend\n",
+    "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\n  loop alpha\t\u2028beta\n    A ->> B: x\n  end\n",
+  ],
 ]
 
 /**

@@ -444,7 +444,9 @@ sequenceDiagram
 ```
 
 A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
-a description after `as` is printed as one space (see
+a description after `as` is printed as one space, but for a run of tabs alone
+between two characters of a text that mermaid.js wraps, which stays as written
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the whitespace in the JSON of `links` and `properties` is part of the
 value, and is kept. A text with a `<` stays as written there too, also the text
@@ -465,12 +467,22 @@ whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
 whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/block-text-tab-runs-kept] [fixture:
+whitespace-between-tokens/message-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
 The text of a `box` is kept as a whole: when its first word is no colour,
-mermaid.js takes the whole text as the name of the box.
+mermaid.js takes the whole text as the name of the box. A run of tabs alone in
+it stays where the text can wrap with the first word as a colour or as a part of
+the name, as defined under
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
-whitespace-between-tokens/box-text-runs-collapsed]
+whitespace-between-tokens/box-text-runs-collapsed] [fixture:
+whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set] [fixture:
+whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
 no-break space, an ideographic space or a byte order mark stood between them:

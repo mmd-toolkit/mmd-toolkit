@@ -182,18 +182,27 @@ function findRemovedRanges(text: string): readonly Range[] {
 }
 
 /**
+ * The directives that mermaid.js reads, in source order: those that start
+ * outside the ranges that it removes first (see `findRemovedRanges`).
+ */
+function findDirectivesRead(source: Source): readonly Directive[] {
+  const removed = findRemovedRanges(source.text)
+  return source.root.directives.filter(
+    ({ range: [start] }) =>
+      !removed.some(([from, to]) => start >= from && start < to),
+  )
+}
+
+/**
  * The arguments of the `init` and `initialize` directives that mermaid.js
  * reads, in source order, each read as it reads it: a word is a string, and
  * anything else is JSON, whose `'` mermaid.js writes as `"` first. When one of
  * them is no JSON, mermaid.js reads none of them, and the result is empty.
  */
 function readDirectiveArguments(source: Source): readonly unknown[] {
-  const removed = findRemovedRanges(source.text)
   const values: unknown[] = []
-  for (const directive of source.root.directives) {
+  for (const directive of findDirectivesRead(source)) {
     if (!isInitDirective(directive)) continue
-    const [start] = directive.range
-    if (removed.some(([from, to]) => start >= from && start < to)) continue
     const argument = readArgument(directive)
     if (argument === "" || isWordCharacter(argument.charAt(0))) {
       values.push(argument === "" ? null : argument)
@@ -486,4 +495,40 @@ export function agentflowDrawsSwimlanes(source: Source): boolean {
     swimlaneBySource.set(source, draws)
   }
   return draws
+}
+
+/**
+ * Whether a directive makes mermaid.js wrap the texts of a sequence diagram: one
+ * whose name is `wrap`, whatever follows it (`%%{wrap}%%`, `%%{wrap: false}%%`).
+ * A name that holds `wrap` (`wrapper`) and a name in other case (`Wrap`) do not.
+ * Of two directives named `wrap`, 10.9.8 wraps for neither (docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same).
+ */
+function declaresWrapDirective(source: Source): boolean {
+  return findDirectivesRead(source).some(({ name }) => name === "wrap")
+}
+
+const wrapBySource = new WeakMap<Source, boolean>()
+
+/**
+ * Whether the settings can make mermaid.js wrap the text of a message, a note,
+ * a box, and a description after `as` of a sequence diagram, where the text has
+ * no `wrap:` or `nowrap:` of its own: a `wrap` at the top level or a
+ * `sequence.wrap` that JavaScript reads as true (`"false"` is true, `0` is not),
+ * or a directive that makes mermaid.js wrap (see `declaresWrapDirective`). One
+ * of the two keys can be true where the other is false, and a version that
+ * counts wraps then, so each of them is enough (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same).
+ */
+export function settingsEnableWrap(source: Source): boolean {
+  let enabled = wrapBySource.get(source)
+  if (enabled === undefined) {
+    const { wrap, sequence } = findConfiguration(source)
+    enabled =
+      Boolean(wrap) ||
+      (isMapping(sequence) && Boolean(sequence.wrap)) ||
+      declaresWrapDirective(source)
+    wrapBySource.set(source, enabled)
+  }
+  return enabled
 }
