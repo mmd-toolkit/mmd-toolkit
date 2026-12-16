@@ -583,7 +583,12 @@ space, and a directive at the start does not keep them (`D A  b E  %% c`, with
 `D` and `E` for directives, keeps them, since `E` has text before it and a
 comment after it): `%%{init: {}}%% A  b  c` is printed `%%{init: {}}%% A b c`,
 `%%{init: {}}%% A  b  %% c` is printed `%%{init: {}}%% A b %% c`, and
-`A  b %%{init: {}}%%` is printed `A b %%{init: {}}%%`.
+`A  b %%{init: {}}%%` is printed `A b %%{init: {}}%%`. A diagram that declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives keeps the runs as written, whatever stands
+beside the directives, since every version that counts draws them there (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed.
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
@@ -609,7 +614,10 @@ directive-last-then-u2028-runs-kept] [test: ishikawa:
 directive-last-then-u2029-runs-kept] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
 directive-start-then-nbsp-runs-collapsed] [fixture:
-ishikawa/inline-directives/joined-line-spaces]
+ishikawa/inline-directives/joined-line-spaces] [fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
+[fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 Leading directive gaps instead count toward the node's chosen depth indentation,
 excluding directive characters and removed common comment regions: retain the

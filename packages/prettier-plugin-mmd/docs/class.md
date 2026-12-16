@@ -1062,7 +1062,16 @@ A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
 figure was the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A diagram whose settings
+Where the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+a gap that starts with a space stays as written after the mark of an attribute,
+since 10.9.8 draws it differently from one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and is printed as one space after the mark of a method, which every version that
+counts draws the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`+ \tint x` is not changed, and `+  m()` is printed `+ m()`. A diagram whose
+settings
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps the whole gap after the mark of an attribute as written, whether it starts
 with a space or a tab: with `flowchart.htmlLabels: false`, some of the versions
@@ -1076,7 +1085,9 @@ member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
 member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
 member-lines/escaped-html-labels-mark-gap-kept] [fixture:
 member-lines/html-labels-string-false-mark-gap-kept] [fixture:
-member-lines/html-labels-top-level-mark-gap-collapsed]
+member-lines/html-labels-top-level-mark-gap-collapsed] [fixture:
+member-lines/white-space-theme-css-attribute-mark-gap-kept] [fixture:
+member-lines/white-space-theme-css-method-mark-gap-collapsed]
 
 An annotation line, `<< y z >>`, keeps the whitespace around its text in the Db.
 
@@ -2146,8 +2157,9 @@ because changing it would change the diagram or the input would be rejected:
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced] [fixture:
   labels/accessibility-text-runs-collapsed]
 
-- attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+- attribute and annotation contents and method-field contents, apart from the
+  whitespace after a visibility mark that [Member lines](#member-lines) names,
+  and a generic type from `~` to `~`;
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;

@@ -690,7 +690,7 @@ railroad-ebnf-beta
 
 Keep StringLiteral source spans unchanged: escapes, empty strings, HTML,
 entities and hidden/comment-looking text, with a run of spaces and tabs inside a
-string printed as one space, so a string of spaces and tabs only becomes one
+string printed as one space, and a string of spaces and tabs only printed as one
 space. The name of a rule holds no whitespace, so a nonterminal whose string
 holds a run refers to no rule, and the string is printed like any other. An
 empty quoted IR argument is a value and mermaid.js rejects an empty call, so the

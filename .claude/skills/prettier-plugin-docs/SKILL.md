@@ -368,6 +368,13 @@ The wrong forms of this section are listed in
   that names each of them: a row of the table of kept forms, or a record of the
   drawing in `docs/compatibility.md`. A drawing result that no document names is
   no record.
+- A list of texts or places that a sentence gives one reason for has, for each
+  member, a record and a fixture, and no record of a member says otherwise: a
+  member that some version that counts draws differently is taken out of the
+  list. Wrong: a list of the texts that are drawn without their runs that named
+  the title of a subgraph of a flowchart, a member of a class diagram, and a
+  field of a requirement diagram, whose records say that some of the versions
+  that count draw a long text differently.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal
@@ -469,6 +476,9 @@ wrong forms of this section are listed in
   (mindmap and kanban, flowchart and block).
 - The added lines are scanned for an opening `[` that nothing closes; Prettier
   and the Markdown lint pass it.
+- Each member of a list of texts or places that a sentence gives one reason for
+  is compared with its records and its fixtures; a member whose record says
+  otherwise, or that has no record or no fixture, is a finding.
 
 ## 6. The list of forms printed without a reason
 

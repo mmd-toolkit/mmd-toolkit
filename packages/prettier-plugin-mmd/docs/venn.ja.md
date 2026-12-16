@@ -439,6 +439,8 @@ text A, "B" item
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 内部の全ての文字を保ちますが、mermaid.js が除く、括弧に接する空白、タブ、
 改行しない空白は除き、[引用符](#quotes)のとおりに引用符つきで印字します。
+`text` 文以外のラベルの中の空白とタブの連なりも、下の段落が述べるとおり、
+空白 1 つにして印字します。
 `set A[ L ]` は `set A["L"]` になります。
 ディレクティブを含むラベルは、書かれたまま残します。
 保つ `;` のある行でも空白は落とします。
@@ -475,9 +477,39 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [test: U+2029 inside the brackets of a venn label with a semicolon]
 [fixture: labels/bare-label-padding-dropped]
 
-ラベルの中の空白とタブの連なりは、引用符の中でも、空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-引用符つきの空白だけのラベルは引用符を保ち、空白は 1 つにして印字します。
+`text` 文以外のラベルでは、引用符の中でも、
+空白とタブの連なりを空白 1 つにして印字します。
+そのラベルの語と語の間の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`text` 文以外の、引用符つきの空白だけのラベルは引用符を保ち、
+空白は 1 つにして印字します。
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言しても、`set` のラベルにも `union` のラベルにも届かないので、
+その連なりはここでも空白 1 つにして印字します。
+連なりがあっても空白 1 つでも、
+対象にするどの版でも図は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: venn/labels/set-label-runs-collapsed]
+[fixture: venn/labels/union-label-runs-collapsed]
+[fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
+[fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]
+[fixture: venn/labels/labels-empty-kept]
+[fixture: venn/labels/blank-label-run-collapsed]
+
+`text` 文のラベルでは、字下げで選ぶ暗黙の形でも、
+空白とタブの連なりを書かれたまま残します。
+
+[fixture: venn/labels/text-label-runs-kept]
+[fixture: venn/labels/text-label-tabs-kept]
+[fixture: venn/labels/implicit-text-label-runs-kept]
+[fixture: venn/labels/implicit-text-label-tabs-kept]
+
 内部の項目はラベル内に保ち、隙間の項目は接触関係を優先します。
 
 [fixture: venn/labels/specified-c4-label-title]
@@ -1016,12 +1048,18 @@ title の最初の区切りを ASCII 空白1つにします。
 タイトルの末尾の空白とタブは、次の場合を除いて除きます。
 mermaid.js はそれらを Db に残しますが、それらがなくても同じタイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図では、それらが描かれるので、
+キーワードとテキストの間の空白とタブも、両端の空白とタブも、中の連なりも含めて、
+タイトルは書かれたまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `title` とテキストの間の空白とタブに、
 空白 1 つを与えます（Prettier は `return  x` を `return x;` と印字する）。
 タイトル末尾の空白とタブは行末の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、それらを除く形を与えます。
-mermaid.js は、前後の空白とタブなしで同じタイトルを描くので、
+mermaid.js が、前後の空白とタブなしで同じタイトルを描くときに、
 タイトルの余白の例外が Db の変更を認めます。
 それより後の値の全ての文字は書かれたまま保ちます。
 文に見える単語は、独立した行に移すと図が変わるので保ちます。
@@ -1032,11 +1070,17 @@ U+2028 と U+2029 の前の空白は、除くと図が変わるので残しま�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない行末を与えます。
 
 [test: venn: title-line-separator-spaces]
+[fixture: venn/title/title-white-space-start-blanks-kept]
+[fixture: venn/title/title-white-space-end-blanks-kept]
+[fixture: venn/title/title-white-space-runs-kept]
 
 次のソース行の字下げは値の一部なので、
 `title` の LF と `  T` は `title T` と印字されます。
+フロントマターかディレクティブが `white-space`
+をタイトルについて宣言する図では、字下げが描かれるので除きません。
 
 [fixture: venn/title/text-padding-dropped]
+[fixture: venn/title/title-white-space-next-line-indent-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後に空白 2 個、タブ、空白 1 個が続くタイトルは、
@@ -1048,11 +1092,14 @@ U+2028 と U+2029 の前の空白は、除くと図が変わるので残しま�
 
 [fixture: venn/title/title-blank-kept]
 
+フロントマターもディレクティブも `white-space`
+をタイトルについて宣言しない図では、
 タイトルが 1 つ以上のディレクティブとその後の空白とタブで終わる場合は、
 ディレクティブを最後にして印字します。
 `title T  %%{x}%%  ` は `title T %%{x}%%` と印字し、
 `title T  %%{x}%%  %%{y}%%  ` は `title T %%{x}%% %%{y}%%` と印字します。
-対象になるタイトルでは、mermaid.js が末尾のディレクティブを除き、
+その宣言が及ばない対象になるタイトルでは、
+mermaid.js が末尾のディレクティブを除き、
 残る末尾の空白とタブなしで同じタイトルを描きます。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -1065,7 +1112,10 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 
 [fixture: venn/title/title-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-two-directives-trailing-blanks-dropped]
+[fixture: venn/title/title-white-space-directive-blanks-kept]
 
+フロントマターもディレクティブも `white-space`
+をタイトルについて宣言しない図では、
 Venn 図のディレクティブかコメントのあるタイトルは、
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 の最初の表の Venn、C4 の列のとおりに印字します。
@@ -1086,6 +1136,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 最後のディレクティブの後のテキスト、先頭のディレクティブの後の空白、
 ディレクティブだけのタイトルがあるときは、タイトルは書かれたまま残ります。
 `title T %%{x}%% U` と空白 2 つは変えません。
+フロントマターかディレクティブが `white-space`
+をタイトルについて宣言する図では、
+ディレクティブやコメントの前の空白とタブも書かれたまま残し、
+`title T  %% c  ` は変えません。
 
 [test: runs and spaces around a comment after the text of a title]
 [test: text after a directive and spaces at the end of a title]
@@ -1094,6 +1148,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: spaces after a directive that starts a title]
 [test: a directive and spaces only as a title]
 [test: U+2028 and spaces after the last directive of a title]
+[fixture: venn/title/title-white-space-comment-gap-kept]
 
 行の規則が無視する `;` の後の行にテキストがあるタイトルは、
 `;` とその行の字下げを含めて、書かれたまま残します。
@@ -1267,8 +1322,8 @@ Prettier はこの行末の空白とタブを除くので、
 名前の中の空白は、除くと SVG が変わるので残します（`set " A "` は、
 `A` の前後に空白のある集合）。
 style の文字列の中の空白は書かれたまま残します。
-ラベルや title の値の中の空白とタブの連なりは空白 1 つにして印字し、
-タイトルの末尾の空白は除きます（[Title](#title)、
+`text` 文以外のラベルや title の値の中の空白とタブの連なりは、
+空白 1 つにして印字し、タイトルの末尾の空白は除きます（[Title](#title)、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: venn/trailing-whitespace/continuation-spaces]

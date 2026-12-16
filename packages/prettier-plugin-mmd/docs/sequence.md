@@ -450,12 +450,18 @@ while the whitespace in the JSON of `links` and `properties` is part of the
 value, and is kept. A text with a `<` or a diagram whose frontmatter or
 directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-stays as written there too.
+stays as written there too, but for the text of a block: mermaid.js draws it the
+same with a run and with one space, and 10.9.8, which stops with an error when
+it draws a run there, draws the one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
 whitespace-between-tokens/html-tag-runs-kept] [fixture:
-whitespace-between-tokens/escaped-theme-css-runs-kept]
+whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
 The text of a `box` is kept as a whole: when its first word is no colour,
 mermaid.js takes the whole text as the name of the box.
@@ -1094,10 +1100,15 @@ as written, except for the spaces and tabs at its start, which join that one
 space, and at its end, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
-tabs inside the text is printed as one space too. The `accDescr` follows, and
-the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
-spaces in it is part of the `accTitle` in the Db and, in every version that
-counts, in the SVG (see
+tabs inside the text is printed as one space too, unless the frontmatter or
+directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws the spaces and tabs at its start and the runs inside
+it: they stay as written then, and `title    My   diagram  ` is printed
+`title    My   diagram`. The `accDescr` follows the form that a diagram with no
+such declaration gets, in every diagram, and the `accTitle` stays as written:
+the browser shows it as a tooltip, and a run of spaces in it is part of the
+`accTitle` in the Db and, in every version that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1105,7 +1116,9 @@ and
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 [fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
-U+2029, and U+00A0]
+U+2029, and U+00A0] [fixture: title/title-white-space-start-blanks-kept]
+[fixture: title/title-white-space-end-blanks-dropped] [fixture:
+title/title-white-space-runs-kept]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
@@ -1118,14 +1131,19 @@ A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the
 spaces and tabs at the start of the text, around the directive too, are left
-out: `title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`.
+out, but not where the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them: `title %%{init: {}}%% T` is printed
+`title %%{init: {}}%%T`, and is not changed there.
 
-[fixture: title/directive-after-keyword-kept]
+[fixture: title/directive-after-keyword-kept] [fixture:
+title/title-white-space-directive-start-blanks-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
 and at its end included, and draws the title without the spaces and tabs at its
-start and at its end (see
+end, and at its start unless the frontmatter or directives of the diagram
+declare `white-space` for the title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 So `title`, a line break, and `A->>B: x` is printed as `title A->>B: x`, which
 shows that the next line is the title: mermaid.js reads it so.
@@ -2323,9 +2341,10 @@ Apart from description-body and eligible data-block indentation under
 [Multi-line values](#multi-line-values), the following text is kept as written
 because changing it would change the diagram or the input would be rejected:
 
-- the text of a value, with the whitespace inside it, and the text of a `box` as
-  a whole, up to the last U+2028 or U+2029 that ends it;
-- the whitespace after the one character that follows `title` or `title:`;
+- the text of a value and the text of a `box` as a whole, up to the last U+2028
+  or U+2029 that ends it, with the whitespace inside them, apart from the runs
+  of spaces and tabs that are printed as one space (see
+  [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 - the contents of the data block of a participant;
 - that an arrow touches a source spelled as a number or `title`;
 - a title with trivia between its keyword and text;

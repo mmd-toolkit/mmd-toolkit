@@ -297,8 +297,10 @@ architecture-beta
 
 ### Label forms
 
-`ArchitectureLabel` の全範囲と引用符の綴りを保ちますが、
-引用符つきの平易なラベルは引用符なしで印字します（[引用符](#quotes)を参照）。
+`ArchitectureLabel` の全範囲と引用符の綴りを保ちます。
+ただし、引用符つきの平易なラベルは引用符なしで印字し、
+group と service の題の中の空白とタブの連なりは空白 1 つにして印字します。
+どちらも[引用符](#quotes)を参照してください。
 固定した mermaid.js は、引用符なしのラベル内の `[`（`[a[b]`）を拒否するため、
 `['a[b']` と `["a[b"]` の引用符は残します。
 
@@ -393,7 +395,7 @@ mermaid.js は、読むタイトルの外側の `"` か `'` の引用符 1 組�
 `"a\"b"` を `a\"b` と、`"'x'"` を `'x'` と印字すると、
 別のタイトルとして読まれます。
 引用符なしのラベルを引用符で囲むことはありません。
-ラベルの中の空白とタブの連続は空白 1 つにしますが、
+グループやサービスの題の中の空白とタブの連続は空白 1 つにしますが、
 それだけで 1 語になる場合は残します。
 mermaid.js はラベルを、1 つの空白で区切った語ごとに描くので、タブだけの連続と、
 空白にはさまれたタブは、別の語になります。
@@ -404,7 +406,16 @@ mermaid.js はラベルを、1 つの空白で区切った語ごとに描くの�
 語の中や、語の中の角括弧の隣にある引用符も、ほかと同じく語の文字なので、
 その隣のタブも残します。
 `["A'<タブ>B"]` と `["A[<タブ>B"]` は書かれたまま印字します。
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言しても、グループとサービスのラベルには届かないので、
+それだけで 1 語になるのではない連なりは、ここでも空白 1 つにして印字します。
+連なりがあっても空白 1 つでも、
+対象にするどの版でも図は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
+[fixture: quotes/white-space-theme-css-label-runs-collapsed]
 [fixture: quotes/labels-without-quotes]
 [fixture: quotes/labels-with-punctuation-without-quotes]
 [fixture: quotes/labels-that-need-quotes]
@@ -500,11 +511,16 @@ Prettier は、括弧の内側に空白を置かないからです。
 [test: architecture/label-content/title-with-semicolon-u2028]
 [test: architecture/label-content/title-with-semicolon-u2029]
 
-テキストの中の空白とタブの連なりは、図が同じなので、空白 1 つにして印字します。
+グループやサービスの題の中の空白とタブの連なりは、図が同じなので、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `group labels[A  B]` は `group labels[A B]` と印字します。
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図でも同じです。
 
 [fixture: label-content/bare-padding]
+[fixture: label-content/white-space-theme-css-bare-padding-runs-collapsed]
 
 引用符付きの空値、エスケープ、HTML、entity、隠れた形に見える文字は保ちます。
 mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
@@ -514,7 +530,10 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 `[<b>Service</b>]` のタイトルは `<b>Service</b>`、
 `[%%{}%%]` のタイトルは `%%{}%%` です。
 ほかの綴りにすると、その値が変わります。
-空白だけのラベルは空白 1 つで印字し、引用符付きの空のラベルは引用符を残します。
+グループやサービスの空白だけのラベルは、
+設定が
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言していても空白 1 つで印字し、引用符付きの空のラベルは引用符を残します。
 どちらも空にはしません。
 数える版の mermaid.js が、引用符のない空のラベルを拒否するからです。
 詳しくは
@@ -536,6 +555,10 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 [fixture: architecture/label-content/quoted-padding]
 
 [fixture: architecture/label-content/whitespace-only]
+
+[fixture: architecture/label-content/white-space-theme-css-whitespace-only-collapsed]
+
+[fixture: architecture/label-content/white-space-theme-css-quoted-whitespace-only-collapsed]
 
 [corpus fixture: architecture/lex-title-conversion]
 
@@ -650,7 +673,7 @@ group や service のタイトルと同じく除きます。
 [ラベルの内容](#label-content) を参照してください。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
-引用符付きの空値も含め、ラベルの残りの範囲を保ちます。
+引用符付きの空値と、空白とタブの連なりも含め、ラベルの残りの範囲を保ちます。
 コメントやディレクティブがあるラベルと、U+2028 や U+2029 を含む空白は、
 書かれたまま残します。
 
@@ -663,6 +686,10 @@ group や service のタイトルと同じく除きます。
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
+
+[fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
 [test: architecture/arrow-labels/edge-label-padding-u2028]
 

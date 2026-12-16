@@ -558,16 +558,19 @@ shapes/block-arrow-directions-whitespace-kept] [fixture:
 shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
-written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space, except where the settings of the diagram
+written with the line breaks inside it; a run of spaces and tabs inside the
+label of a shape other than a block arrow is printed as one space, except where
+the settings of the diagram
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 or its frontmatter or directives declare `white-space`, and in the label of a
 shape that a `classDef` or a `style` that names the property reaches
 (`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
-With `flowchart.htmlLabels: false`, some of the versions of mermaid.js that
-count draw the runs between the words, so collapsing them changes the drawing.
+Inside the label of a block arrow a run stays as written. With
+`flowchart.htmlLabels: false`, some of the versions of mermaid.js that count
+draw the runs between the words, so collapsing them changes the drawing.
 
 [fixture: shapes/label-runs-collapsed] [fixture:
+shapes/block-arrow-label-runs-kept] [fixture:
 shapes/html-labels-directive-runs-kept] [fixture:
 shapes/html-labels-frontmatter-runs-kept] [fixture:
 shapes/html-labels-long-label-runs-kept] [fixture:
@@ -624,10 +627,10 @@ shapes/white-space-redefined-classdef-runs-kept] [fixture:
 shapes/white-space-class-before-classdef-runs-kept] [fixture:
 shapes/white-space-class-case-runs-collapsed]
 
-A run at an end of the label stays as written in a diagram whose frontmatter or
-directives declare `white-space` and in the label that a `classDef` or a `style`
-reaches. Otherwise it is printed as one space: none of the versions that count
-draws the run there.
+A run at an end of the label of a shape other than a block arrow stays as
+written in a diagram whose frontmatter or directives declare `white-space` and
+in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
+one space: none of the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
@@ -727,11 +730,13 @@ The documentation of mermaid.js writes the arrow `-->` nine times and `--` once
 that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
-The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
-shortest form. A line that starts with `<` is shortened whatever it ends in:
-`<---x` is `<--x`, and `<====` is `<===`. In the recorded pairs, which end in
-`>`, `x`, `o`, or nothing, in a dashed, a thick, and a dotted line, the versions
-that count draw the shortened line the same (see
+The lines `-----`, `-..->`, `====>`, and `<--->` are printed in their shortest
+form, since a longer line looks as if its length meant something, although
+mermaid.js reads the same arrow from a line of any length. The line `-..-` is
+printed in its shortest form too, and so is any other line that starts with `<`,
+whatever it ends in: `<---x` is `<--x`, and `<====` is `<===`. In the recorded
+pairs, which end in `>`, `x`, `o`, or nothing, in a dashed, a thick, and a
+dotted line, the versions that count draw the shortened line the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line without the `<` that ends in `x` or `o` stays as written, since some of
 the versions that count draw `---x` and `--x`, and `---o` and `--o`,
@@ -1020,6 +1025,10 @@ inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A declaration of
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in the settings reaches no class name, which mermaid.js only writes into the
+`class` attribute of an element, so the run is printed as one space there too.
 The exception is a diagram whose CSS can read the value of a `class` attribute:
 mermaid.js writes the run into the attribute, a selector such as
 `[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
@@ -1030,8 +1039,10 @@ The spaces and tabs at the ends of the class name are dropped in every case,
 since mermaid.js does not write them into the attribute.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
-styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/class-name-runs-kept-selector-contains] [fixture:
+styles/class-name-runs-collapsed] [fixture:
+styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+styles/trailing-whitespace-dropped] [fixture:
+styles/class-name-runs-kept-selector-contains] [fixture:
 styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
 styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
 styles/class-name-runs-kept-escape-in-directive] [fixture:

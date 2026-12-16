@@ -401,8 +401,10 @@ A bracket label touches its name or text id, as
 tabs: a bracket that opens the label of a name touches the name, as Prettier
 prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
 the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
-trims, and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]`
-is printed `set A["L"]`. A label that holds a directive stays as written. The
+trims, and the runs of spaces and tabs inside a label other than that of a
+`text` statement, which are printed as one space as the paragraphs below say,
+and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]` is
+printed `set A["L"]`. A label that holds a directive stays as written. The
 padding is dropped on a line with a kept `;` too, apart from the stretch read by
 the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
 dropping it outside that stretch moves no `;`, so the line rule selects the same
@@ -433,11 +435,35 @@ U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped]
 
-A run of spaces and tabs inside a label is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-also inside quotes. A quoted label of whitespace only stays quoted, with its
-whitespace printed as one space. Embedded trivia stays inside the label, and gap
-items retain attachment instead of applying tight spacing.
+For a label other than that of a `text` statement, a run of spaces and tabs is
+printed as one space, also inside quotes. Between two words of such a label,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A quoted label of whitespace only, other than that of a `text` statement, stays
+quoted, with its whitespace printed as one space. A declaration of
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in the settings reaches neither the label of a `set` nor that of a `union`, so a
+run in them is printed as one space there too: the figure was the same with a
+run and with one space in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: venn/labels/set-label-runs-collapsed] [fixture:
+venn/labels/union-label-runs-collapsed] [fixture:
+venn/labels/white-space-theme-css-set-label-runs-collapsed] [fixture:
+venn/labels/white-space-theme-css-union-label-runs-collapsed] [fixture:
+venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
+
+Runs of spaces and tabs inside the label of a `text` statement are kept as
+written, also in the implicit form that an indentation selects.
+
+[fixture: venn/labels/text-label-runs-kept] [fixture:
+venn/labels/text-label-tabs-kept] [fixture:
+venn/labels/implicit-text-label-runs-kept] [fixture:
+venn/labels/implicit-text-label-tabs-kept]
+
+Embedded trivia stays inside the label, and gap items retain attachment instead
+of applying tight spacing.
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -954,28 +980,36 @@ The consumed first title separator becomes one ASCII space, and so do the spaces
 and tabs after it, and the spaces and tabs at the end of the title are left out,
 except in the case below: mermaid.js keeps them in the Db, but draws the same
 title without them (see
-[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
+unless the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them: the title stays as written there, the spaces
+and tabs between the keyword and the text and the runs inside it included.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `title` and its text, as Prettier prints `return  x` as
 `return x;`. The title's final spaces and tabs are whitespace at the end of a
 line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes.
-The exception for title margins permits these Db changes because mermaid.js
-draws the title without those margins. Every later value character stays as
-written; statement-looking words stay because moving them to their own line
-changes the drawing. At the end of the title, U+2028 and U+2029 are characters
-of the title and no spaces or tabs: the spaces after one are left out, and the
-spaces before it stay. Spaces before U+2028 and U+2029 stay because removing
-them changes the drawing. Spaces and tabs after the last title character form
-the removable margin, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
-without them.
+The exception for title margins permits these Db changes where mermaid.js draws
+the title without those margins. Every later value character stays as written;
+statement-looking words stay because moving them to their own line changes the
+drawing. At the end of the title, U+2028 and U+2029 are characters of the title
+and no spaces or tabs: the spaces after one are left out, and the spaces before
+it stay. Spaces before U+2028 and U+2029 stay because removing them changes the
+drawing. Spaces and tabs after the last title character form the removable
+margin, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+that line end without them.
 
-[test: venn: title-line-separator-spaces]
+[test: venn: title-line-separator-spaces] [fixture:
+venn/title/title-white-space-start-blanks-kept] [fixture:
+venn/title/title-white-space-end-blanks-kept] [fixture:
+venn/title/title-white-space-runs-kept]
 
 Indentation on the next source line belongs to the value, so `title` LF `  T`
-prints as `title T`.
+prints as `title T`, unless the frontmatter or directives of the diagram declare
+`white-space` for the title.
 
-[fixture: venn/title/text-padding-dropped]
+[fixture: venn/title/text-padding-dropped] [fixture:
+venn/title/title-white-space-next-line-indent-kept]
 
 A title of spaces and tabs only stays as written. The title with two spaces, a
 tab and a space after `title` stays, since every version of mermaid.js that
@@ -984,24 +1018,27 @@ counts rejects `title` alone on its line (see
 
 [fixture: venn/title/title-blank-kept]
 
-A title that ends with directives and then spaces and tabs is printed as the
-same title with the directives last: `title T  %%{x}%%  ` is printed
+Unless the frontmatter or directives of the diagram declare `white-space` for
+the title, a title that ends with directives and then spaces and tabs is printed
+as the same title with the directives last: `title T  %%{x}%%  ` is printed
 `title T %%{x}%%`, and `title T  %%{x}%%  %%{y}%%  ` is printed
-`title T %%{x}%% %%{y}%%`. For an eligible title, mermaid.js removes trailing
-directives and draws the same title without the resulting margin of spaces and
-tabs. A directive is a mark of the kind of a block comment, and Prettier prints
-a block comment that follows something on its line with one space before it and
-with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
-printed `x = 1; /* c */`), so
+`title T %%{x}%% %%{y}%%`. For an eligible title that no such declaration
+reaches, mermaid.js removes trailing directives and draws the same title without
+the resulting margin of spaces and tabs. A directive is a mark of the kind of a
+block comment, and Prettier prints a block comment that follows something on its
+line with one space before it and with nothing after the last one at the end of
+the line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before each directive that has spaces or tabs before it, and removes the final
 spaces and tabs, which stand at the end of a line.
 
 [fixture: venn/title/title-trailing-directive-blanks-dropped] [fixture:
-venn/title/title-two-directives-trailing-blanks-dropped]
+venn/title/title-two-directives-trailing-blanks-dropped] [fixture:
+venn/title/title-white-space-directive-blanks-kept]
 
-A title with a directive or a comment is printed as the Venn and C4 column of
-the first table of
+Unless the frontmatter or directives of the diagram declare `white-space` for
+the title, a title with a directive or a comment is printed as the Venn and C4
+column of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
 directive are left out, unless a directive of the line holds a U+2028 or a
@@ -1018,14 +1055,18 @@ final spaces and tabs;
 without whitespace. A comment that follows a directive, a no-break space,
 U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
 directive that starts the title, and a title of directives only stay as written
-(`title T %%{x}%% U` and two spaces is not changed).
+(`title T %%{x}%% U` and two spaces is not changed). Where the frontmatter or
+directives of the diagram declare `white-space` for the title, the spaces and
+tabs before a directive or a comment stay as written too: `title T  %% c  ` is
+not changed.
 
 [test: runs and spaces around a comment after the text of a title] [test: text
 after a directive and spaces at the end of a title] [test: a no-break space
 after a directive and spaces at the end of a title] [test: a comment and spaces
 after a directive that ends a title] [test: spaces after a directive that starts
 a title] [test: a directive and spaces only as a title] [test: U+2028 and spaces
-after the last directive of a title]
+after the last directive of a title] [fixture:
+venn/title/title-white-space-comment-gap-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer
@@ -1185,8 +1226,9 @@ form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The spaces inside a name stay because trimming them changes the
 SVG (`set " A "` is the set whose name has a space before and after `A`); the
 spaces inside a style string stay as written. A run of spaces and tabs inside a
-label or a title value is printed as one space, and the spaces at the end of a
-title are left out (see [Title](#title) and
+label other than that of a `text` statement, or inside a title value, is printed
+as one space, and the spaces at the end of a title are left out (see
+[Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/trailing-whitespace/continuation-spaces] [corpus fixture:
