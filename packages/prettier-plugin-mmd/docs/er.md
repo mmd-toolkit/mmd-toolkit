@@ -1659,13 +1659,13 @@ entity takes quotes: on the left of a relationship, on its right, alone on a
 line, before the `[` of an alias, before the `{` of an attribute block, and
 before `:::` (`"a-" ||--o{ B : x`, `A ||--o{ "a-" : x`, `"a-"`, `"a-"["Al"]`,
 `"a-" {`, `"a-":::c`, `"a--b" ||--o{ B : x`): without them, a `-` at the end of
-the name looks like the start of the line of a relationship, like a mistyped
-one, or like part of the `:::` that follows, `--` looks like the line itself,
-before a `{` a name that holds `--` looks cut off, before `:::` the dashes of
-the name and the `:::` make one string of marks in which the end of the name is
-hard to see, and on the left of a relationship the name runs into the line.
-mermaid.js reads both forms as the same name and draws them the same, except
-that 10.9.8 rejects both forms where `:::` follows the name (see
+the name looks like the start of the line of a relationship or like a mistyped
+one; `--` looks like the line itself; before a `{` a name that holds `--` looks
+cut off; before `:::` the dashes of the name and the `:::` make one string of
+marks in which the end of the name is hard to see; and on the left of a
+relationship the name runs into the line. mermaid.js reads both forms as the
+same name and draws them the same, except that 10.9.8 rejects both forms where
+`:::` follows the name (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A name with such dashes that is written without quotes stays without them.
 
