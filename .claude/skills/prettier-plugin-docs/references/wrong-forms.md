@@ -237,6 +237,12 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "No rule gives the form" of a space and a `;` after an agentflow click
+  statement that holds an erased `click` (`click A href click "/u" ;B`),
+  proposed as a choice between keeping the `;` and keeping the space. The
+  sentences on names and headings of the same document already keep the
+  whitespace that ends a click id before a `;` that becomes a line break, and
+  drop the `;`.
 
 ## 2. What a sentence states
 

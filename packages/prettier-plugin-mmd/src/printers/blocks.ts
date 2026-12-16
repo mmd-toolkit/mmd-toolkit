@@ -366,22 +366,28 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
-   * Whether mermaid.js rejects the whitespace before a directive on the line
-   * right after the statement, and on no other line: the line is empty once it
-   * removes the directive, and it rejects a line of whitespace there where the
-   * statement ends its line, with nothing after it but directives that touch
-   * it and each other (a `;` that is dropped and whitespace at the end of the
-   * line do not count). The whitespace is read after an empty line, a comment
-   * line, or a line of directives, and after a comment or a directive after a
-   * space or a tab on the line of the statement, so those lines keep the
-   * indentation of the gap. In an agentflow, a click statement that holds an
-   * erased `click` is such a statement (docs/agentflow.md, Click statements). A
-   * line of only directives that is the line right after it stands at the first
-   * column.
+   * Whether mermaid.js rejects the line right after the statement where that
+   * line holds a statement, the closing of a block, or whitespace only, unless
+   * whitespace or a `;` after the statement ends it on its line. In an
+   * agentflow, a click statement that holds an erased `click` is such a
+   * statement (docs/agentflow.md, Click statements). Two things follow where
+   * the statement ends its line, with nothing after it but directives that
+   * touch it and each other (a `;` that is dropped and whitespace at the end of
+   * the line do not count):
+   *
+   * - A line of only directives that is the line right after it stands at the
+   *   first column: mermaid.js removes the directive and rejects the whitespace
+   *   of the indentation that is left. The whitespace is read after an empty
+   *   line, a comment line, or a line of directives, and after a comment or a
+   *   directive after a space or a tab on the line of the statement, so those
+   *   lines keep the indentation of the gap.
+   * - Where the line right after it would hold a statement or the closing of
+   *   the block, the whitespace that the source has after the statement stays
+   *   as written, and so does a line of only a `;` that the source has right
+   *   after it, since the printer drops the `;` that separates statements and
+   *   puts the next statement on a line of its own.
    */
-  readonly readsDirectiveLineWhitespaceRightAfter?: (
-    statement: Statement,
-  ) => boolean
+  readonly rejectsLineRightAfter?: (statement: Statement) => boolean
   /**
    * Whether only a line that starts with a comment line stands at the
    * indentation of the gap (`extraIndentationOf` of the statement after it),
@@ -606,17 +612,50 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether the whitespace before a directive on the line right after the
-   * statement is read as its text (see
-   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   * Whether mermaid.js rejects the line right after the statement where it
+   * holds a statement, the closing of a block, or whitespace only (see
+   * `BlockRules.rejectsLineRightAfter`).
    */
-  function readsWhitespaceRightAfter(
-    statement: Statement | undefined,
-  ): boolean {
+  function rejectsLineRightAfter(statement: Statement | undefined): boolean {
     return (
       statement !== undefined &&
-      rules.readsDirectiveLineWhitespaceRightAfter?.(statement) === true
+      rules.rejectsLineRightAfter?.(statement) === true
     )
+  }
+
+  /**
+   * Whether the line right after the statement before the gap is a line of
+   * something other than a statement or the closing of the block that follows
+   * the gap: an empty line, a comment line, a line of directives, or the end of
+   * the text, which mermaid.js reads after a statement that it reads to the end
+   * of its line (see `BlockRules.rejectsLineRightAfter`).
+   */
+  function hasLineOfItsOwn(gap: Gap, nextIndex: number): boolean {
+    return (
+      gap.lines.length > 0 ||
+      gap.blankAfter ||
+      (bounds.isTopLevel && nextIndex >= statements.length)
+    )
+  }
+
+  /**
+   * The whitespace that the source has after the printed end of the statement
+   * before a gap, and after the directives that touch it, up to the first
+   * character that is no whitespace or is a line terminator: the one that
+   * ends the statement for mermaid.js (see `BlockRules.rejectsLineRightAfter`).
+   */
+  function writtenWhitespaceAfter(trailing: ItemRun | null): string {
+    const from = trailing?.range[1] ?? offset
+    let end = from
+    while (
+      end < source.text.length &&
+      isWhitespace(source.text[end]) &&
+      source.text[end] !== "\n" &&
+      source.text[end] !== "\r"
+    ) {
+      end++
+    }
+    return source.text.slice(from, end)
   }
 
   /**
@@ -624,7 +663,7 @@ export function printBlock<Statement extends Positioned>(
    * once mermaid.js removes the directives: nothing stands after it on its
    * line but directives that touch it and each other, and a `;` that is
    * dropped and whitespace at the end of the line do not count (see
-   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   * `BlockRules.rejectsLineRightAfter`).
    */
   function endsLineWithStatement(trailing: ItemRun | null): boolean {
     return (
@@ -725,11 +764,27 @@ export function printBlock<Statement extends Positioned>(
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
     const printedPrevious = printedBefore(nextIndex)
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
-    const readsWhitespaceRightAfterIt =
-      readsWhitespaceRightAfter(printedPrevious) &&
+    const rejectsLineRightAfterIt =
+      rejectsLineRightAfter(printedPrevious) &&
       endsLineWithStatement(gap.trailing)
     if (lines.length === 0) headerTrailing = gap.trailing
     else appendTrailing(lines, gap.trailing)
+    if (
+      rejectsLineRightAfterIt &&
+      lines.length > 0 &&
+      !hasLineOfItsOwn(gap, nextIndex)
+    ) {
+      const whitespace = writtenWhitespaceAfter(gap.trailing)
+      if (whitespace !== "") appendWhitespace(lines, whitespace)
+      else if (gap.semicolonLineRightAfter) {
+        pushLine({
+          doc: ";",
+          blankBefore: false,
+          endsWithWhitespace: false,
+          writtenIndentation: "",
+        })
+      }
+    }
     const keepsWhitespaceLines =
       rules.keepsWhitespaceLineAfterComment &&
       (gap.trailingEndsWithComment || stretchEndsWithComment)
@@ -748,9 +803,7 @@ export function printBlock<Statement extends Positioned>(
         keptIndentation(
           unindented ||
             ((readsWhitespace ||
-              (readsWhitespaceRightAfterIt &&
-                index === 0 &&
-                !line.blankBefore)) &&
+              (rejectsLineRightAfterIt && index === 0 && !line.blankBefore)) &&
               line.directivesOnly),
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
@@ -1450,9 +1503,7 @@ export function printBlock<Statement extends Positioned>(
               gap.leadingDirectivesOnly &&
                 ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
                   readsWhitespaceAfter(printedBefore(statements.length)) ||
-                  (readsWhitespaceRightAfter(
-                    printedBefore(statements.length),
-                  ) &&
+                  (rejectsLineRightAfter(printedBefore(statements.length)) &&
                     endsLineWithStatement(gap.trailing) &&
                     gap.lines.length === 0 &&
                     !gap.blankAfter)),
@@ -1733,6 +1784,16 @@ function findContentStart(source: Source, offset: number): number {
   let start = lineStartOf(source, offset)
   while (start < offset && isWhitespace(source.text[start])) start++
   return start
+}
+
+/** Adds whitespace that stays as written to the end of the last line. */
+function appendWhitespace(lines: Line[], whitespace: string): void {
+  const last = lines.pop() as Line
+  lines.push({
+    ...last,
+    doc: [last.doc, whitespace],
+    endsWithWhitespace: true,
+  })
 }
 
 /** Adds items to the end of the last line. */

@@ -2968,6 +2968,78 @@ U+2028 と U+2029 は行を終わらせないので、その後の指令は文�
 [test: agentflow: a no-break space at the end of an erased click statement, then a line of only a directive]
 [test: agentflow: a no-break space between an erased click statement and a directive, then a line of only a directive]
 
+消された `click` を持つ click 文の直後の行が、文かコンテナの `end` のとき、
+mermaid.js は、その行を拒否します。
+文の行の終わりに、空白 1 文字か、空白 1 文字と `;` があれば、
+その空白が文を終わらせるので、読みます。
+空白は、空白、タブ、フォームフィード、ノーブレークスペース、U+2028、
+U+2029 のどれでもかまいません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の終わりの空白を印字しません。
+Prettier は、JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
+しかし、対象にするどの版も、どちらのレイアウトでも、空白のない行を拒否するので、
+空白は書かれたままに残します。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
+対象にする版の行は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+にあります。
+文に接する指令の後ろの空白と、flow の `end` の前の空白も、同じです。
+空白の後の `;` は、[Semicolons](#semicolons) のとおり落とし、
+`;` の前の空白を残します。
+`click A href click "/u" ;B` は、
+行の終わりに空白を置いた `click A href click "/u"` と、
+次の行の `B` に印字します。
+これは、`;` が改行になる所で、click id の読みを終える空白を残す形と同じです。
+詳しくは [Names and headings](#names-and-headings) を参照してください。
+空行、コメント行、指令だけの行、テキストの終わりが続くときは、
+空白を必要とするものがないので、規則 1 が取り除きます。
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-directive-then-statement]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-end]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-comment-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-at-the-end]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-statement]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-directive-and-semicolon-then-statement]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-and-semicolon-then-end]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-empty-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-comment-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-at-the-end]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-semicolon-line]
+[test: agentflow: a no-break space at the end of an erased click statement, then a statement]
+[test: agentflow: a form feed at the end of an erased click statement, then a statement]
+[test: agentflow: U+2028 at the end of an erased click statement, then a statement]
+[test: agentflow: U+2029 at the end of an erased click statement, then a statement]
+[test: agentflow: a no-break space at the end of an erased click statement before the end of a flow]
+[test: agentflow: a CRLF after the space at the end of an erased click statement, then a statement]
+[test: agentflow: a CRLF after a space and a `;` at the end of an erased click statement, then a statement]
+[test: agentflow: U+2028 after a space and a `;` of an erased click statement, then a statement]
+[test: agentflow: a no-break space before a `;` after an erased click statement, then a statement]
+
+文の行の終わりに空白がなく、その直後に `;` だけの行があるとき、
+文かコンテナの `end` がその行の次に来るなら、その行を 1 列目に残します。
+mermaid.js は、`;` の行の次の文を読み、click 文の直後の同じ文を拒否します。
+拒否される形は、[Semicolons](#semicolons) が与える、`;` の行のない形です。
+字下げした `;` の行も拒否するので、指令だけの行と同じく、1 列目に置きます。
+`;` だけの行が続いても、1 つにして印字します。
+文が空白で終わるときは、空白が文を終わらせるので、`;` の行は落とします。
+`;` の行の次が空行、コメント行、指令だけの行、テキストの終わりのときも、
+落とします。
+
+[fixture: click-statements/erased-click-then-semicolon-line-then-statement]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-end]
+[fixture: click-statements/erased-click-then-semicolon-line-then-empty-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-comment-line]
+[fixture: click-statements/erased-click-then-semicolon-line-at-the-end]
+[fixture: click-statements/erased-click-then-semicolon-line-then-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line]
+[test: agentflow: a CRLF line of only a `;` after an erased click statement, then a statement]
+[test: agentflow: a no-break space at the end of an erased click statement, then a line of only a `;`, then a statement]
+
 消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
 次の行をこのようには読ませません。
 これらの後ろの指令だけの行は、文の字下げのままでも読まれるので、

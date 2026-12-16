@@ -183,6 +183,14 @@ export interface Gap {
    * `BlockRules`).
    */
   readonly whitespaceLineAfter: boolean
+  /**
+   * Whether the line right after the line of the thing before the gap holds
+   * nothing but `;` that separate statements, and whitespace, and a line
+   * terminator ends it. The printer drops such `;`, so the line is gone from
+   * its output, while a block that needs the line (`BlockRules.rejectsLineRightAfter`)
+   * prints it again.
+   */
+  readonly semicolonLineRightAfter: boolean
 }
 
 /**
@@ -339,6 +347,10 @@ export function readGap(
     breaksLine: true,
     trailingEndsWithComment: first.parts.at(-1)?.item.type === "Comment",
     whitespaceLineAfter: whitespaceLineSeen,
+    semicolonLineRightAfter:
+      rest.length > 0 &&
+      rest[0].parts.length > 0 &&
+      rest[0].parts.every((part) => part.separates),
   }
 }
 
@@ -438,6 +450,7 @@ function readSingleLine(
     breaksLine: false,
     trailingEndsWithComment: false,
     whitespaceLineAfter: false,
+    semicolonLineRightAfter: false,
   }
 }
 

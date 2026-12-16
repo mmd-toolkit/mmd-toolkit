@@ -246,16 +246,18 @@ function agentflowBlockRules(
       return open
     },
     keepsDirectiveLinesUnindented: false,
-    readsDirectiveLineWhitespaceRightAfter: holdsErasedClick,
+    rejectsLineRightAfter: holdsErasedClick,
   }
 }
 
 /**
  * Whether a click statement holds an erased `click`: mermaid.js rejects the
- * text if the line right after it holds a statement or whitespace only, and it
- * removes a directive before it reads the lines, so a line of only a
- * directive that stands indented right after it would be a line of whitespace
- * only (docs/agentflow.md, Click statements).
+ * text if the line right after it holds a statement, the `end` of a container,
+ * or whitespace only, unless one whitespace character, or one whitespace
+ * character and a `;`, ends the statement on its line. It removes a directive
+ * before it reads the lines, so a line of only a directive that stands
+ * indented right after it would be a line of whitespace only
+ * (docs/agentflow.md, Click statements).
  */
 function holdsErasedClick(statement: AgentflowStatement): boolean {
   switch (statement.type) {

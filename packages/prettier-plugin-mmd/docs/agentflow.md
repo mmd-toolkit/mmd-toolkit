@@ -2811,6 +2811,90 @@ statements.
 a line of only a directive] [test: agentflow: a no-break space between an erased
 click statement and a directive, then a line of only a directive]
 
+Where the line right after such a statement holds a statement or the `end` of a
+container, mermaid.js rejects it unless one whitespace character ends the click
+statement at the end of its line, or one whitespace character and a `;`: it
+rejects `click A href click "/u"` followed by `B` on the next line, and accepts
+the same with a space, a tab, a form feed, a no-break space, U+2028, or U+2029
+at the end of the line of the statement. Rule 1 prints no whitespace at the end
+of a line, as Prettier prints JavaScript `a = 1; \t\n` as `a = 1;\n`, but every
+version that counts rejects the line without it, with either layout, so the
+whitespace stays as written (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+It stays after the directives that touch the statement too, and in a flow before
+its `end`. A `;` after the whitespace is dropped, as in
+[Semicolons](#semicolons), and the whitespace before it stays:
+`click A href click "/u" ;B` is printed `click A href click "/u"` with the space
+at its end, and `B` on the next line. This is the form of the whitespace that
+ends a click id before a `;` that becomes a line break (see
+[Names and headings](#names-and-headings)). Where an empty line, a comment line,
+a line of only a directive, or the end of the text follows, nothing needs the
+whitespace, and rule 1 removes it.
+
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-directive-then-statement]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-empty-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-comment-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-at-the-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-statement]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-directive-and-semicolon-then-statement]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-and-semicolon-then-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-empty-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-comment-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-semicolon-at-the-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-semicolon-line]
+[test: agentflow: a no-break space at the end of an erased click statement, then
+a statement] [test: agentflow: a form feed at the end of an erased click
+statement, then a statement] [test: agentflow: U+2028 at the end of an erased
+click statement, then a statement] [test: agentflow: U+2029 at the end of an
+erased click statement, then a statement] [test: agentflow: a no-break space at
+the end of an erased click statement before the end of a flow] [test: agentflow:
+a CRLF after the space at the end of an erased click statement, then a
+statement] [test: agentflow: a CRLF after a space and a `;` at the end of an
+erased click statement, then a statement] [test: agentflow: U+2028 after a space
+and a `;` of an erased click statement, then a statement] [test: agentflow: a
+no-break space before a `;` after an erased click statement, then a statement]
+
+Where the statement has no whitespace at the end of its line, and the source has
+a line of only a `;` right after it, that line stays, at the first column, where
+a statement or the `end` of a container follows it. mermaid.js accepts the
+statement after the `;` line and rejects the same statement right after the
+click statement, which is the form without the line that
+[Semicolons](#semicolons) gives, and it rejects the `;` line when it is
+indented. The line stands at the first column for that reason, as a line of only
+a directive after the statement does. Several lines of only a `;` are printed as
+one. Where the statement ends with whitespace, the whitespace ends it and the
+`;` line is dropped; where an empty line, a comment line, a line of directives,
+or the end of the text follows the `;` line, it is dropped too.
+
+[fixture: click-statements/erased-click-then-semicolon-line-then-statement]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-end]
+[fixture: click-statements/erased-click-then-semicolon-line-then-empty-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-comment-line]
+[fixture: click-statements/erased-click-then-semicolon-line-at-the-end]
+[fixture: click-statements/erased-click-then-semicolon-line-then-directive-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-line]
+[test: agentflow: a CRLF line of only a `;` after an erased click statement,
+then a statement] [test: agentflow: a no-break space at the end of an erased
+click statement, then a line of only a `;`, then a statement]
+
 The erased empty description block, empty string, empty markdown string, and
 empty call do not make the line after them read this way: a line of only a
 directive after them is read at the indentation of the statements and stays

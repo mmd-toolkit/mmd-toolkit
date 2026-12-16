@@ -105,6 +105,68 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  %%{init: {}}%%\n  B\n',
   },
   {
+    name: "agentflow: a no-break space at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u00a0\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\f\nB\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\f\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u2028\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u2029\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement before the end of a flow",
+    input: 'agentflow-beta TB\nflow F\nA\nclick A href click "/u"\u00a0\nend\n',
+    output:
+      'agentflow-beta TB\n  flow F\n    A\n    click A href click "/u"\u00a0\n  end\n',
+  },
+  {
+    name: "agentflow: a CRLF after the space at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\r\nA\r\nB\r\nclick A href click "/u" \r\nB\r\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  B\n',
+  },
+  {
+    name: "agentflow: a CRLF line of only a `;` after an erased click statement, then a statement",
+    input:
+      'agentflow-beta TB\r\nA\r\nB\r\nclick A href click "/u"\r\n;\r\nB\r\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then a line of only a `;`, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\n;\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u00a0\n  B\n',
+  },
+  {
+    name: "agentflow: a CRLF after a space and a `;` at the end of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\r\nA\r\nB\r\nclick A href click "/u" ;\r\nB\r\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 after a space and a `;` of an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u" ;\u2028B\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space before a `;` after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0;B\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u00a0\n  B\n',
+  },
+  {
     name: "agentflow: eol-crlf",
     input: 'agentflow-beta TB\r\nA["a\r\n b"]\r\n',
     output: 'agentflow-beta TB\n  A["a\n b"]\n',
