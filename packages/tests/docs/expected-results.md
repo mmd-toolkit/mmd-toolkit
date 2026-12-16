@@ -261,14 +261,16 @@ no input meets an unpatched Db. In mermaid@12.3.0:
   sequence/db-box-colour-system-colour] [fixture:
   sequence/db-box-colour-deprecated-system-colour]
 
-  The keywords include `revert-rule`, which only the editor's draft of
-  css-cascade-5 defines (the section Rolling Back Rules: the `revert-rule`
-  keyword), and which `CSS.supports("color", "revert-rule")` of Chromium
-  156.0.8078.129 answers `true` for, in any case. No `box` line asks it, nor
-  `revert-layer`: the candidate is the run of word characters before a hyphen,
-  so in `box revert-rule G` mermaid.js asks about `revert`, and the fill is
-  `revert` and the name `-rule G`. The function answers `revert-rule` for an
-  implementation that calls it with a whole value.
+  The keywords include `revert-rule`, which the editor's draft of css-cascade-5
+  defines (the section Rolling Back Rules: the `revert-rule` keyword) and its
+  Candidate Recommendation Snapshot of 13 January 2022 does not, and for which
+  `CSS.supports("color", "revert-rule")` of Chromium 156.0.8078.129 answers
+  `true`, in any case. The function answers `true` for it as for every other
+  CSS-wide keyword, since it answers whether a value is a valid value of the
+  `color` property. No `box` line asks it, nor `revert-layer`: the candidate is
+  the run of word characters before a hyphen, so in `box revert-rule G`
+  mermaid.js asks about `revert`, and the fill is `revert` and the name
+  `-rule G`.
 
   [fixture: sequence/db-box-colour-css-wide-keyword-hyphenated] [fixture:
   sequence/db-box-colour-candidate-word-prefix]
