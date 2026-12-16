@@ -36,6 +36,7 @@ export const textSlots: TextSlots = {
   XychartTitleStatement: ["value"],
   // requirement
   RequirementClassShorthandStatement: ["cssClasses"],
+  RequirementElementStatement: ["cssClasses"],
   RequirementRequirementStatement: ["cssClasses"],
   // venn
   VennSubsetStatement: ["label"],
@@ -170,6 +171,7 @@ export const unreachedTextSlots: TextSlots = {
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
   RequirementClassShorthandStatement: ["cssClasses"],
+  RequirementElementStatement: ["cssClasses"],
   RequirementRequirementStatement: ["cssClasses"],
   SequenceBreakStatement: ["text"],
   SequenceLoopStatement: ["text"],
@@ -264,6 +266,7 @@ export const classAttributeSlots: TextSlots = {
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
   RequirementClassShorthandStatement: ["cssClasses"],
+  RequirementElementStatement: ["cssClasses"],
   RequirementRequirementStatement: ["cssClasses"],
 }
 

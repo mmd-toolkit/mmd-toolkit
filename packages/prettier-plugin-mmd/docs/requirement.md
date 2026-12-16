@@ -553,17 +553,25 @@ class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
 words, which is part of the class. A run of spaces and tabs between the words of
-a class is printed as one space in a requirement and in a statement of a name
-and its classes, also where the settings declare `white-space` (see
+a class is printed as one space in a requirement, in an element, and in a
+statement of a name and its classes, also where the settings declare
+`white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
 [fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
+[fixture: class-lists/element-classes-with-spaces] [fixture:
+class-lists/element-classes-with-tabs] [fixture:
+class-lists/element-string-classes-with-spaces] [fixture:
+class-lists/white-space-theme-css-element-class-runs-collapsed] [fixture:
+class-lists/white-space-classdef-element-class-runs-collapsed] [fixture:
+class-lists/white-space-style-element-class-runs-collapsed] [fixture:
+class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
 
-A run of spaces and tabs inside the class of a requirement, and of a statement
-of names and classes, is printed as one space where mermaid.js draws it the same
-(see
+A run of spaces and tabs inside the class of a requirement, of an element, and
+of a statement of names and classes, is printed as one space where mermaid.js
+draws it the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and stays as written where the CSS of the diagram can read the value of a
 `class` attribute, since mermaid.js writes the run into the attribute (see
@@ -580,6 +588,12 @@ class-lists/class-padding-dropped-where-css-reads-class] [fixture:
 class-lists/class-tabs-kept-where-css-reads-class] [fixture:
 class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
 class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
+[fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+[fixture: class-lists/element-string-classes-kept-where-css-reads-class]
+[fixture: class-lists/element-class-padding-dropped-where-css-reads-class]
+[fixture: class-lists/element-class-tabs-kept-where-css-reads-class] [fixture:
+class-lists/element-string-class-ends-kept-where-css-reads-class] [fixture:
+class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 A directive between the parts stays where it is.
 

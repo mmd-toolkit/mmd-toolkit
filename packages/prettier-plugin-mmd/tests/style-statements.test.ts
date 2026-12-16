@@ -110,6 +110,7 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Requirement: [
     "RequirementClassShorthandStatement",
     "RequirementElementField",
+    "RequirementElementStatement",
     "RequirementRequirementStatement",
     "RequirementValueField",
   ],

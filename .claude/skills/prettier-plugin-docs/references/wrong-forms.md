@@ -685,6 +685,13 @@ Contents:
   directive, which collapsed the runs the new sentence keeps. For each statement
   kind that a sentence names, run the line with a directive after it, with a
   comment, with a `;`, with a U+2028 and a U+2029, and with a directive inside.
+- A sentence that names the statements that hold a text, with a printer that
+  follows the sentence, and leaves out a statement that holds the same field in
+  the tree. The class list of a requirement diagram was named for a requirement
+  and for a statement of names and classes, and an element has the same
+  `cssClasses`: `element e:::c   d {` kept its runs where the other two printed
+  one space. The statements are listed from the node types that have the field
+  in the tree, not from the sentence, and each is run.
 - A claim that a text reaches the style sheet, drawn against a control that
   differs from the case by more than the claim: a rule carried by
   `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against

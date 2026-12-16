@@ -572,8 +572,8 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。
 その空白はクラスの一部です。
-requirement と、名前とクラスの文では、クラスの語の間の空白とタブの連なりを、
-設定が `white-space` を宣言する図でも、
+requirement、element、名前とクラスの文では、
+クラスの語の間の空白とタブの連なりを、設定が `white-space` を宣言する図でも、
 空白 1 つにして印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
@@ -581,8 +581,15 @@ requirement と、名前とクラスの文では、クラスの語の間の空�
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
 [fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
+[fixture: class-lists/element-classes-with-spaces]
+[fixture: class-lists/element-classes-with-tabs]
+[fixture: class-lists/element-string-classes-with-spaces]
+[fixture: class-lists/white-space-theme-css-element-class-runs-collapsed]
+[fixture: class-lists/white-space-classdef-element-class-runs-collapsed]
+[fixture: class-lists/white-space-style-element-class-runs-collapsed]
+[fixture: class-lists/white-space-font-family-direct-element-class-list-runs-collapsed]
 
-requirement と、名前とクラスだけの文のクラスの中の空白とタブの連なりは、
+requirement、element、名前とクラスだけの文のクラスの中の空白とタブの連なりは、
 mermaid.js が連なりなしで描く場合は、空白 1 つにして印字します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -604,6 +611,12 @@ mermaid.js が連なりを属性に書くので、書かれたまま残します
 [fixture: class-lists/class-tabs-kept-where-css-reads-class]
 [fixture: class-lists/string-class-ends-kept-where-css-reads-class]
 [fixture: class-lists/classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
+[fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+[fixture: class-lists/element-string-classes-kept-where-css-reads-class]
+[fixture: class-lists/element-class-padding-dropped-where-css-reads-class]
+[fixture: class-lists/element-class-tabs-kept-where-css-reads-class]
+[fixture: class-lists/element-string-class-ends-kept-where-css-reads-class]
+[fixture: class-lists/element-classes-with-spaces-kept-where-css-reads-class-after-comment-start-in-line-comment]
 
 各部の間のディレクティブは、その場に残します。
 
