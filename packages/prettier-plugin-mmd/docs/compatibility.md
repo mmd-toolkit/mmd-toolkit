@@ -7081,7 +7081,6 @@ architecture/label-content/quoted-padding] [fixture:
 architecture/text-icons/padding] [fixture:
 block/styles/class-name-runs-collapsed] [fixture:
 agentflow/containers/flow-title-runs-collapsed] [fixture:
-requirement/class-lists/classes-with-spaces] [fixture:
 cynefin/strings/strings-padding] [fixture:
 ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
@@ -9105,9 +9104,7 @@ These stay as written:
   requirement/class-lists/shorthand-class-percent-and-semicolon-runs-kept]
   [fixture:
   requirement/class-lists/class-statement-class-percent-and-semicolon-runs-kept]
-  [fixture: requirement/class-lists/element-classes-runs-kept] [fixture:
-  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
-  requirement/styles-and-classes/class-names-strings-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 The table gives how runs inside a text are printed and, where `%%` starts a
 comment, how the gap before it is printed (`A  b  %% c` then means the text
@@ -14644,8 +14641,6 @@ them as they are written. See [Names](./requirement.md#names),
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces] [fixture:
-  requirement/class-lists/element-classes-runs-kept] [fixture:
-  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
   requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a

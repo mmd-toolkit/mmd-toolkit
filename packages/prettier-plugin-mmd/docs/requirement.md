@@ -582,8 +582,7 @@ class-lists/white-space-classdef-runs-kept] [fixture:
 class-lists/white-space-style-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
 class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
-class-lists/white-space-theme-css-shorthand-class-runs-kept] [fixture:
-class-lists/element-classes-runs-kept]
+class-lists/white-space-theme-css-shorthand-class-runs-kept]
 
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
@@ -774,7 +773,8 @@ between the two lists, which are values that follow one another.
 
 [fixture: styles-and-classes/class-over-lines-joined] [fixture:
 styles-and-classes/class-uppercase-digit-next-line] [fixture:
-styles-and-classes/class-over-lines-quoted-joined]
+styles-and-classes/class-over-lines-quoted-joined] [fixture:
+styles-and-classes/class-names-strings-runs-kept]
 
 Otherwise the line break stays, since some of the versions that count reject
 such a name on the line of the node names (see
@@ -782,13 +782,6 @@ such a name on the line of the node names (see
 and the later lines stand one level deeper.
 
 [fixture: styles-and-classes/class-over-lines-kept]
-
-The class names of a `class` statement stay as written, with the runs of spaces
-and tabs inside them: a string, and an unquoted name on a line after a line
-break.
-
-[fixture: styles-and-classes/class-names-over-lines-runs-kept] [fixture:
-styles-and-classes/class-names-strings-runs-kept]
 
 A name that holds a directive is no `style-word`, since the style context
 rejects a directive inside a unit.

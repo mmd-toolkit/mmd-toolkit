@@ -604,7 +604,6 @@ mermaid.js は、
 [fixture: class-lists/white-space-font-family-direct-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-kept]
 [fixture: class-lists/white-space-theme-css-shorthand-class-runs-kept]
-[fixture: class-lists/element-classes-runs-kept]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -812,6 +811,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/class-over-lines-joined]
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
 [fixture: styles-and-classes/class-over-lines-quoted-joined]
+[fixture: styles-and-classes/class-names-strings-runs-kept]
 
 それ以外のときは改行を残します。
 対象にする版の一部が、
@@ -822,12 +822,6 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 続きの行は 1 段深く置きます。
 
 [fixture: styles-and-classes/class-over-lines-kept]
-
-`class` 文のクラス名は、中の空白とタブの連なりも含めて、書かれたまま残します。
-文字列と、改行の後の行の引用符のない名前が対象です。
-
-[fixture: styles-and-classes/class-names-over-lines-runs-kept]
-[fixture: styles-and-classes/class-names-strings-runs-kept]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。

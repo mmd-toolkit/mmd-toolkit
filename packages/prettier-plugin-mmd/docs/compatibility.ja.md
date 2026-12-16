@@ -7178,7 +7178,6 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: architecture/text-icons/padding]
 [fixture: block/styles/class-name-runs-collapsed]
 [fixture: agentflow/containers/flow-title-runs-collapsed]
-[fixture: requirement/class-lists/classes-with-spaces]
 [fixture: cynefin/strings/strings-padding]
 [fixture: ishikawa/node-text/values-spacing-unsafe]
 [fixture: venn/labels/set-label-runs-collapsed]
@@ -9104,8 +9103,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: requirement/class-lists/element-class-percent-and-semicolon-runs-kept]
   [fixture: requirement/class-lists/shorthand-class-percent-and-semicolon-runs-kept]
   [fixture: requirement/class-lists/class-statement-class-percent-and-semicolon-runs-kept]
-  [fixture: requirement/class-lists/element-classes-runs-kept]
-  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
   [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 表は、テキスト内の連なりの印字と、
@@ -14805,8 +14802,6 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
-  [fixture: requirement/class-lists/element-classes-runs-kept]
-  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
   [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
