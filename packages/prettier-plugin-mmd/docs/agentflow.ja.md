@@ -178,19 +178,26 @@ LFを名前へ取り込まず、endの後のセミコロンは親の本文の独
 [fixture: containers/same-property-classdef-statements-in-flow]
 
 flow のタイトルの中の空白とタブの連なりは、空白 1 つにして印字します。
-ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
+ただし、mermaid.js がタイトルを折り返すものでは、
+語の間の連なりを書かれたまま残します。
+Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
 文字列で名前を書く flow の id は、引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
 `flow "F"` と `flow " F "` の id は `F`）、
-レーンを描く図（設定が小文字の `layout: swimlane` を、
-設定の最上位か `agentflow` の下に与える図）では、
-mermaid.js がタイトルを折り返すので、書かれたまま残します。
+レーンを描く図のすべてのタイトルがそれです。
+レーンを描く図は、設定が小文字の `layout: swimlane` を、
+設定の最上位か `agentflow` の下に与える図と、
+1 つだけのディレクティブのキー `config` に与える図で、
+mermaid.js は `config` の設定を `agentflow` の下へ移します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図も、すべてのタイトルを書かれたまま残します。
+を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
 `white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
-クラスか id で届く flow のタイトルも、書かれたまま残します。
+クラスか id で届く flow のタイトルも同じです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+どのタイトルでも、端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
+空白 1 つにして印字します。
+Markdown 文字列の端は、バッククォートの内側です。
 2 語で名前を書く flow（`flow "F" G[…]`）の id は `F G` で、
 `F` や `G` に書いたデータブロックはどの flow にも届かないので、
 タイトルは空白 1 つで印字します。
@@ -204,6 +211,14 @@ mermaid.js がタイトルを折り返すので、書かれたまま残します
 [fixture: containers/escaped-swimlane-title-runs-kept]
 [fixture: containers/agentflow-key-layout-swimlane-title-runs-kept]
 [fixture: containers/flowchart-key-layout-swimlane-title-runs-collapsed]
+[fixture: containers/config-key-layout-swimlane-title-runs-kept]
+[fixture: containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
+[fixture: containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
+[fixture: containers/config-key-agentflow-layout-swimlane-title-runs-collapsed]
+[fixture: containers/data-block-flow-title-end-runs-collapsed]
+[fixture: containers/markdown-flow-title-end-runs-collapsed]
+[fixture: containers/swimlane-flow-title-end-runs-collapsed]
+[fixture: containers/white-space-theme-css-flow-title-end-runs-collapsed]
 [fixture: containers/white-space-classdef-flow-title-runs-kept]
 [fixture: containers/white-space-class-list-flow-title-runs-kept]
 [fixture: containers/white-space-class-before-classdef-flow-title-runs-kept]
@@ -1345,6 +1360,41 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/metadata-adjacent]
 [fixture: metadata-blocks/metadata-alias-rewrite-unsafe]
 [fixture: metadata-blocks/metadata-multiline]
+
+`label` は、[データブロック](./flowchart.ja.md#データブロック)と同じく、
+両端の空白も中の空白も、書かれたまま残します。
+折り返される label は、持っている空白のとおりに描かれます。
+単語の間に空白が 2 つある label、先頭に空白がある label、
+末尾に空白がある label は、
+単語の間が空白 1 つで両端に空白がない同じ label と違うものが描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: metadata-blocks/label-leading-run-kept]
+[fixture: metadata-blocks/label-middle-run-kept]
+[fixture: metadata-blocks/label-trailing-run-kept]
+[fixture: metadata-blocks/label-tabs-kept]
+
+リテラルブロック、折り畳みブロック、
+行をまたいで書いた二重引用符の文字列の `label` の行末の空白も、
+[データブロック](./flowchart.ja.md#データブロック)と同じく、
+書かれたまま残します。
+label はその空白を持ち、持っている空白のとおりに描かれます。
+折り返される label で、行の末尾に空白 2 つかタブがあると、その行の最後の単語は、
+空白やタブがない同じ label と別の位置に描かれます。
+リテラルブロックの 1 行に `Alpha` と空白 3 つがあり、
+次の行が `Beta` の label は、`Alpha Beta` の 1 行に描かれ、
+空白 3 つがない同じ label は 2 行に描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: metadata-blocks/label-literal-last-line-end-kept]
+[fixture: metadata-blocks/label-literal-last-line-tab-end-kept]
+[fixture: metadata-blocks/label-literal-line-end-kept]
+[fixture: metadata-blocks/label-folded-line-end-kept]
+[fixture: metadata-blocks/label-folded-line-tab-end-kept]
+[fixture: metadata-blocks/label-quoted-lines-line-end-kept]
+[fixture: metadata-blocks/label-quoted-lines-line-tab-end-kept]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
@@ -2866,8 +2916,25 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 両端と `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
+引用符の中の空白は、
+[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく残します。
+関数は、引用符の中の空白を引数の一部として受け取ります。
+`click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
+`,` の前に空白が 1 つある引数を `f` に渡します。
+`click A call f("a, b", c)` は、それらの空白のない引数を渡します。
+`click A call f("Alpha  Beta")` は、`Alpha`、2 つの空白、
+`Beta` の引数を渡します。
+`click A call f("Alpha Beta")` は、その間が空白 1 つの引数を渡します。
+引用符の外の引数の中にある空白の連なりも、同じ理由で残します。
+`click A call f(a  b)` は、`a`、2 つの空白、`b` の引数を渡します。
+`click A call f(a b)` は、
+その間が空白 1 つの引数を渡します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: click-statements/callback-arguments-spaced]
+[fixture: click-statements/callback-argument-runs-kept]
+[fixture: click-statements/callback-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
@@ -2889,11 +2956,18 @@ Prettier は `f( )` を `f();` と印字します。
 空白はコールバック名の一部です。
 `f ()` のクリックは `window["f "]` を呼ぶので、
 Prettier が JavaScript の `f ()` を `f();` と印字するように空白を除くと、
-別の関数を呼びます。
+別の関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+名前の中の空白の連なりも、同じ理由で残します。
+`click A call alpha  beta()` は `window["alpha  beta"]` を呼び、
+`click A call alpha beta()` は `window["alpha beta"]` を呼びます。
 `)` の後の空白は、ここで空白がもう 1 文字あると拒否されることがあるので、
 書かれたままです。
 
 [fixture: click-statements/callback-blank-parentheses-touch]
+[fixture: click-statements/callback-name-middle-run-kept]
+[fixture: click-statements/callback-name-and-argument-tabs-kept]
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 

@@ -112,7 +112,7 @@ export function findColonColumns(
     tabWidth: options.tabWidth,
     columns,
   })
-  if (settingsDeclareWhiteSpace(source)) return columns
+  if (settingsDeclareWhiteSpace(source) !== "none") return columns
 
   /** Sets the column of the tasks of the sections, where every line fits. */
   function align(

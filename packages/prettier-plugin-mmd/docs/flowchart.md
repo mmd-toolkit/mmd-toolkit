@@ -998,16 +998,18 @@ flowchart/gram-data-space-before]
 The title of a subgraph, and the name that becomes its title, keep the runs of
 spaces and tabs between their words: some of the versions of mermaid.js that
 count draw the runs when a long title wraps, and the formatter does not know the
-width at which it wraps. This applies to an empty subgraph too. A run at an end
-of a title, which every version that counts draws the same as one space, is
-printed as one space, except in a markdown string, a subgraph with a data block
-(the id of a subgraph named by a string is the text between the quotes, without
-the whitespace at its ends, and for a markdown string the text between its
-backquotes: `subgraph "S"` and `subgraph " S "` have the id `S`), and a diagram
-that draws lanes (a `swimlane-beta` diagram, or one whose settings give the
-layout `swimlane`) or whose frontmatter or directives declare
+width at which it wraps. This applies to an empty subgraph too, to a markdown
+string, to a subgraph with a data block (the id of a subgraph named by a string
+is the text between the quotes, without the whitespace at its ends, and for a
+markdown string the text between its backquotes: `subgraph "S"` and
+`subgraph " S "` have the id `S`), and to a diagram that draws lanes (a
+`swimlane-beta` diagram, or one whose settings give the layout `swimlane`) or
+whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-where it stays as written (see
+where the runs between the words are drawn too. A run at an end of a title,
+which every version that counts draws the same as one space in each of them, is
+printed as one space, and in a markdown string the ends are those inside its
+backquotes (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
 reach no title, whatever they spell.
@@ -1025,15 +1027,20 @@ subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
 subgraph-header/swimlane-title-runs-kept] [fixture:
 subgraph-header/layout-swimlane-title-runs-kept] [fixture:
-subgraph-header/markdown-title-end-runs-kept] [fixture:
-subgraph-header/data-block-title-end-runs-kept] [fixture:
-subgraph-header/swimlane-title-end-runs-kept] [fixture:
+subgraph-header/markdown-title-end-runs-collapsed] [fixture:
+subgraph-header/markdown-name-end-runs-collapsed] [fixture:
+subgraph-header/data-block-title-end-runs-collapsed] [fixture:
+subgraph-header/data-block-name-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-title-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-name-end-runs-collapsed] [fixture:
 subgraph-header/white-space-classdef-title-end-runs-collapsed] [fixture:
 subgraph-header/white-space-style-title-end-runs-collapsed] [fixture:
 subgraph-header/white-space-linkstyle-title-end-runs-collapsed] [fixture:
 subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
-[fixture: subgraph-header/white-space-theme-css-title-end-runs-kept] [fixture:
-subgraph-header/flowchart-key-layout-swimlane-title-end-runs-kept] [fixture:
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-collapsed]
+[fixture:
+subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
+[fixture:
 subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
@@ -1496,26 +1503,50 @@ flowchart LR
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
 ```
 
-The whitespace between the name of the function after `call` and the `(` that
-follows it is kept as written: mermaid.js reads the name up to the `(`,
-whitespace included, so `click A call fn  ()` calls the function named `fn` and
-two spaces.
+The name of the function after `call` is kept as written, with the whitespace
+inside it and the whitespace between it and the `(` that follows it: mermaid.js
+reads the name up to the `(`, whitespace included, and a click calls the
+function of that name. `click A call fn  ()` calls the function named `fn` and
+two spaces, where `click A call fn()` calls `fn`, and
+`click A call alpha  beta()` calls the function named `alpha`, two spaces, and
+`beta`, where `click A call alpha beta()` calls the function named `alpha beta`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. For
-ordinary call arguments, mermaid.js splits at commas outside quotes and trims
-each part, so changing the surrounding whitespace leaves the arguments
+The whitespace inside quotes stays, and so do arguments with an empty part. The
+function gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+For ordinary call arguments, mermaid.js splits at commas outside quotes and
+trims each part, so changing the surrounding whitespace leaves the arguments
 unchanged. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 those commas no whitespace before them and one space after them for spaces and
 tabs.
 
-[fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-spaced] [fixture:
+whitespace-between-tokens/callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -2572,6 +2603,22 @@ Three things change: the ends of a block on one line, the margin of an eligible
 multiline block, and a block on one line whose line is too long, which prints on
 several lines. Only whitespace, line breaks and the `,` between entries change.
 
+A `label` stays as written, with the whitespace at its ends and inside it. A
+label that wraps is drawn with the spaces that it holds, so a label with two
+spaces between two words, with spaces at its start, or with spaces at its end is
+drawn differently from the same label with one space between its words and none
+at its ends, in every version that counts and reads a data block, in a flowchart
+and in a swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-leading-run-kept] [fixture:
+data-blocks/label-middle-run-kept] [fixture:
+data-blocks/label-trailing-run-kept] [fixture: data-blocks/label-tabs-kept]
+[fixture: data-blocks/label-leading-run-kept-swimlane] [fixture:
+data-blocks/label-middle-run-kept-swimlane] [fixture:
+data-blocks/label-trailing-run-kept-swimlane] [fixture:
+data-blocks/label-tabs-kept-swimlane]
+
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
 The braces hold names with their values, so
@@ -3044,15 +3091,46 @@ line's margin, and indenting later keys can make accepted YAML fail. See
 and [Multi-line values](./sequence.md#multi-line-values).
 
 Space-only lines move by the same amount, becoming empty if the movement removes
-all their spaces; empty lines stay empty. The whitespace at the end of a body
-line stays as written, in a literal block scalar (`|`) and in a plain scalar
-alike: the lines `label: |` and `Alpha` followed by three spaces stay with the
-three spaces, and so does `h: 60` followed by two spaces. The body stays as
-written inside, apart from what this section defines.
+all their spaces; empty lines stay empty. The body stays as written inside,
+apart from what this section defines.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
-data-blocks/scalar-blank-lines-outdent] [fixture:
-data-blocks/body-line-trailing-whitespace-kept]
+data-blocks/scalar-blank-lines-outdent]
+
+The whitespace at the end of a body line stays as written, in a literal block
+scalar (`|`), in a folded block scalar (`>`), in a string in double quotes
+written over several lines, and in a plain scalar alike: the lines `label: |`
+and `Alpha` followed by three spaces stay with the three spaces, and so does
+`h: 60` followed by two spaces.
+
+[fixture: data-blocks/body-line-trailing-whitespace-kept]
+
+In the `label` of a vertex, the whitespace at the end of a line of a literal
+block, of a folded block, and of a string in double quotes written over several
+lines is part of the label, and a label is drawn with the whitespace that it
+holds. A label that wraps, with two spaces or a tab at the end of one of its
+lines, is drawn with the last word of that line at another place than the same
+label without them. The pinned mermaid.js draws the label `Alpha` followed by
+three spaces on one line of a literal block, with `Beta` on the next line, on
+one line, `Alpha Beta`, and the same label without the three spaces on two
+lines. These drawings differ in every version that counts and reads a data
+block, in a flowchart and in a swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-literal-last-line-end-kept] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept] [fixture:
+data-blocks/label-literal-line-end-kept] [fixture:
+data-blocks/label-folded-line-end-kept] [fixture:
+data-blocks/label-folded-line-tab-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept] [fixture:
+data-blocks/label-literal-last-line-end-kept-swimlane] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-literal-line-end-kept-swimlane] [fixture:
+data-blocks/label-folded-line-end-kept-swimlane] [fixture:
+data-blocks/label-folded-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept-swimlane]
 
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
@@ -4178,22 +4256,33 @@ written: `subgraph "a  b"` is printed `subgraph a  b`. The versions of
 mermaid.js that count draw both forms the same. A name with a tab between its
 words keeps its quotes, and the tab: no pair of marks stands round the name, so
 without the quotes the tab would look like a gap between two words
-([rule 3](./printed-form.md#3-a-spelling)). Where the runs of a title stay whole
-as the text is written (a diagram that draws lanes or whose frontmatter or
-directives declare
+([rule 3](./printed-form.md#3-a-spelling)). A title in brackets has the brackets
+round it, which show where it starts and where it ends, so a tab between its
+words needs no quotes: `subgraph T["a b"]`, with a tab between the letters, is
+printed `subgraph T[a b]`. The versions that count draw both forms the same,
+also in a diagram that draws lanes or whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-and a subgraph with a data block), a name with a run of spaces, and a title in
-brackets with a tab, keep their quotes.
+and for a subgraph with a data block (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A tab at the start or at the end of a title counts as the space at an end of a
+title, so the tab is printed as one space and the title keeps its quotes, also
+in a diagram whose frontmatter or directives declare `white-space`. A name with
+a run of spaces is printed without its quotes in these diagrams too, where the
+name keeps the runs between its words.
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes] [fixture:
 quotes/subgraph-names-tabs-quotes-kept] [fixture:
 whitespace-between-tokens/subgraph-quoted-name-runs-kept] [fixture:
-quotes/subgraph-names-with-runs-in-swimlane-kept] [fixture:
+quotes/subgraph-names-with-runs-in-swimlane-without-quotes] [fixture:
+quotes/subgraph-names-with-runs-in-white-space-without-quotes] [fixture:
 quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
-quotes/subgraph-names-with-runs-and-data-block-kept] [fixture:
+quotes/subgraph-names-with-runs-and-data-block-without-quotes] [fixture:
 quotes/bracketed-title-tab-quotes-dropped] [fixture:
-quotes/bracketed-title-tab-white-space-quotes-kept] [fixture:
-quotes/bracketed-title-tab-data-block-quotes-kept]
+quotes/bracketed-title-tab-white-space-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-white-space-mixed-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-data-block-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-swimlane-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-at-end-white-space-quotes-kept]
 
 The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
 in a swimlane diagram, keep their quotes by the correction of

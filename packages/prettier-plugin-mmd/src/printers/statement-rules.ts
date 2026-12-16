@@ -11,7 +11,11 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import { findStyleColon, isHexDigit, styleRunEdits } from "./style-text.ts"
-import { collapseRunEdits, staysAsWritten } from "./text-runs.ts"
+import {
+  collapseRunEdits,
+  isReachedByWhiteSpace,
+  staysAsWritten,
+} from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
@@ -897,6 +901,15 @@ export function keptWithDirectiveEnd(
 }
 
 /**
+ * Which blanks of the text after a keyword a declared `white-space` makes the
+ * drawing show: `"start"` the ones before the text, `"both"` the ones before it
+ * and at its end. A text that no declared `white-space` reaches, and a text of
+ * a statement that passes none, is drawn the same without them
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ */
+export type WhiteSpaceBlanks = "start" | "both"
+
+/**
  * Leaves the spaces and tabs at the start of the text that a statement holds
  * after its keyword out of what is printed, and those at its end: a title, a
  * setting. The keyword takes one whitespace character, and mermaid.js keeps the
@@ -927,17 +940,26 @@ export function trimTextAfterKeyword(
   text: Range | null,
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
+  drawnBlanks?: WhiteSpaceBlanks,
 ): void {
   if (text === null) return
-  const [, to] = text
+  const [from, to] = text
   const textStart = findTextStart(source, text, isSpaceOrTab)
   if (textStart.start >= to) return
   const { start, blanks, skipsDirective } = textStart
-  const edits: TextEdit[] = blanks.map((range) => ({ range, replacement: "" }))
-  appendItems(
-    edits,
-    collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
-  )
+  // Where a declared `white-space` keeps the blanks of the text in the drawing,
+  // the ones that it draws stay as written (see `WhiteSpaceBlanks`).
+  const reached =
+    drawnBlanks !== undefined && isReachedByWhiteSpace(source, from, to)
+  const edits: TextEdit[] = reached
+    ? []
+    : blanks.map((range) => ({ range, replacement: "" }))
+  if (!(reached && drawnBlanks === "both")) {
+    appendItems(
+      edits,
+      collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
+    )
+  }
   replaceInAtoms(source, atoms, edits)
 }
 

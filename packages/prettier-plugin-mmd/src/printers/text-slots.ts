@@ -116,6 +116,61 @@ export const accessibilityTextSlots: TextSlots = {
 }
 
 /**
+ * The fields of the texts that no declared `white-space` reaches, since a run
+ * in them is drawn the same as one space, and whose runs of spaces and tabs the
+ * formatter prints as one space whatever the settings declare (docs/
+ * compatibility.md, Runs of whitespace in a text that are drawn the same). The
+ * title of a radar chart, a packet diagram, a treemap, a Wardley map, a cynefin
+ * diagram, and a gitGraph is read with each run as one space, so that the Db
+ * holds one space. The title of an architecture diagram, a treeView, an info
+ * diagram, and a railroad diagram is not in the Db, and nothing draws it. The
+ * label of a link and the label of a flow arrow of a Wardley map are drawn the
+ * same with a run and with one space. The title of a pie chart is no such text,
+ * since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
+ * collapse of its runs, and a field that it does not list has no other effect.
+ */
+export const unreachedTextSlots: TextSlots = {
+  ArchitectureTitleStatement: ["value"],
+  CynefinTitleStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  WardleyArrow: ["label"],
+  WardleyLinkStatement: ["label"],
+  WardleyTitleStatement: ["value"],
+}
+
+/**
+ * The diagram types whose texts all are reached by a declaration of
+ * `white-space` that stands directly in the rule of the figure, as
+ * `"fontFamily": "arial; white-space: pre"` writes it: a text inherits the
+ * property unless mermaid.js gives it one of its own. Some version that counts
+ * draws a run in a text of these types, and every version draws a run in the
+ * text of the other types as one space, but for the texts of
+ * `inheritingTextSlots` (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
+ */
+export const inheritingDiagrams: ReadonlySet<string> = new Set([
+  "gantt",
+  "ishikawa",
+  "pie",
+])
+
+/**
+ * The fields of a diagram type that `inheritingDiagrams` does not list whose
+ * text a declaration of `white-space` directly in the rule of the figure
+ * reaches: the text icon of an architecture service. Its labels are drawn word
+ * by word, and no run in them is drawn.
+ */
+export const inheritingTextSlots: TextSlots = {
+  ArchitectureServiceStatement: ["icon"],
+}
+
+/**
  * The fields of a text whose runs between words stay, since some version of
  * mermaid.js draws them once the text wraps, and whose runs at the ends are
  * printed as one space, since none draws them (docs/compatibility.md, Runs of
