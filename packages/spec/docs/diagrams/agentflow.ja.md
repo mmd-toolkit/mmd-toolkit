@@ -1088,6 +1088,35 @@ textBeforeUrl または textBeforeTooltip に保つ。
 [fixture: agentflow/gram-click-erased-after-href]
 [fixture: agentflow/gram-click-erased-before-href]
 
+消される click は、ほかの場所と同じく、
+後ろの空白とともに
+[click の文脈](./flowchart.ja.md#クリックとコールバック)に入る。
+その中では空の文字列、空の markdown 文字列、URL や tooltip の文字列を読み、
+文脈を出る空白の 1 文字は、改行でもよく、space の単位でも文の終わりでもない。
+`click A href "/u" click "" "tip"` は受理され、
+`""` の後ろの空白を改行にした同じ入力も受理される。
+そこで読む空の説明ブロック、空の call、もう 1 つの click は click-id になり、
+入力は拒否される。
+`click A href "/u" click accDescr {} "tip"` と
+`click A href "/u" click ""click "tip"` がそうである。
+そのため、文脈の中で読んだ URL や tooltip の後ろでは、
+最初の空白の 1 文字は文脈を出るだけになる。
+その後ろの間隔は空白をもう 1 文字取り、すぐ後ろの `;` は click-id になり、
+すぐ後ろの改行は文を終えない。
+`click A href "/u" click "tip"  _blank` は受理され、
+`click A href click "u" "tip"`、`click A href click "u";B`、
+行 `B` が続く `click A href "/u" click "tip"` は拒否される。
+
+[fixture: agentflow/db-erased-click-before-empty-string-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-empty-string-line-feed-before-url-tooltip]
+[fixture: agentflow/lex-erased-click-before-directive-empty-string-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-click-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-erased-click-before-url-then-tooltip-one-space]
+[fixture: agentflow/db-erased-click-before-tooltip-then-target-two-spaces]
+[fixture: agentflow/gram-erased-click-before-url-then-semicolon]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-line-feed-statement]
+
 これらの列は任意の語を飛ばしたり、
 2 つの click-id の群を結合したりする規則ではない。
 コールバック名に textBeforeCallback の欄はない。
@@ -1119,11 +1148,12 @@ URL とコールバックの tooltip の前では、閉じた空の説明ブロ�
 片側の形の前と後ろの両方に space があるか、
 URL や `)` と tooltip の間に space がなければ、
 間隔の space の単位は 2 つか 0 になり、入力は拒否される。
-消される click は後ろの空白を取るので、space の単位 1 つの後ろだけに立ち、
-そうした形の後ろにも立つ。
-`click A call f()"" click "tip"` がその例である。
-URL に接した click は space の単位を残さない。
-`click A href "/u"click "tip"` は拒否される。
+消される click は、そうした形にまじって、space の単位 1 つのどちら側にも立てる。
+数えないのは、その click の文脈を出る空白だけである。
+`click A call f()"" click "tip"`、`click A href "/u" ""click "tip"`、
+`click A call f()click "" "" "tip"` は受理される。
+`click A href "/u"click "tip"` には space の単位がなく、
+`click A href "/u" "" click "tip"` には 2 つあるので、どちらも拒否される。
 
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
 [fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
@@ -1137,6 +1167,9 @@ URL に接した click は space の単位を残さない。
 [fixture: agentflow/db-empty-forms-glued-to-callback-before-tooltip-space]
 [fixture: agentflow/db-empty-string-glued-to-callback-before-erased-click-tooltip]
 [fixture: agentflow/gram-empty-forms-on-both-sides-of-two-spaces-before-url-tooltip]
+[fixture: agentflow/db-erased-click-glued-to-callback-before-empty-strings-tooltip]
+[fixture: agentflow/db-empty-string-before-erased-click-before-url-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
 [fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
 [fixture: agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
 [fixture: agentflow/gram-click-glued-to-url-before-tooltip]

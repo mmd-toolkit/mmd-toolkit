@@ -1020,6 +1020,34 @@ agentflow/gram-click-erased-before-url] [fixture:
 agentflow/gram-click-erased-after-href] [fixture:
 agentflow/gram-click-erased-before-href]
 
+The erased click enters the [click context](./flowchart.md#click-and-callbacks)
+with the whitespace after it, as everywhere. An empty string, an empty markdown
+string, and the URL or tooltip string are read inside it, and the one whitespace
+character that leaves it, which may be a line feed, is neither a space unit nor
+the end of the statement: `click A href "/u" click "" "tip"` is accepted, and so
+is the same input with a line feed in place of the space after `""`. An empty
+description block, an empty call, or another click read there is a click id, and
+the input is rejected, as `click A href "/u" click accDescr {} "tip"` and
+`click A href "/u" click ""click "tip"` are. After a URL or tooltip read in the
+context, the first whitespace character therefore only leaves the context: the
+gap after it takes one more whitespace character, a `;` right after it is a
+click id, and a line feed right after it does not end the statement.
+`click A href "/u" click "tip"  _blank` is accepted, while
+`click A href click "u" "tip"`, `click A href click "u";B`, and
+`click A href "/u" click "tip"` followed by a line `B` are rejected.
+
+[fixture: agentflow/db-erased-click-before-empty-string-before-url-tooltip]
+[fixture:
+agentflow/db-erased-click-before-empty-string-line-feed-before-url-tooltip]
+[fixture:
+agentflow/lex-erased-click-before-directive-empty-string-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-click-in-click-context-before-url-tooltip] [fixture:
+agentflow/gram-erased-click-before-url-then-tooltip-one-space] [fixture:
+agentflow/db-erased-click-before-tooltip-then-target-two-spaces] [fixture:
+agentflow/gram-erased-click-before-url-then-semicolon] [fixture:
+agentflow/gram-erased-click-before-tooltip-then-line-feed-statement]
+
 These lists are not a rule to skip arbitrary words, nor to merge two click-id
 groups; a callback name has no textBeforeCallback field.
 
@@ -1047,10 +1075,13 @@ the `)` before it: `click A href "/u"accDescr {} "tip"`,
 `click A call f()"" "tip"`, and `click A href "/u"accDescr {} accDescr {}"tip"`
 keep the forms in textBeforeTooltip. With a space before and after the forms of
 one side, or with no space between the URL or the `)` and the tooltip, the gap
-has two space units or none, and the input is rejected. An erased click takes
-the whitespace after it, so it stands only after the one space unit, also after
-such forms, as in `click A call f()"" click "tip"`; a click touching the URL
-leaves no space unit: `click A href "/u"click "tip"` is rejected.
+has two space units or none, and the input is rejected. An erased click may
+stand among these forms on either side of the one space unit, and only the
+whitespace that leaves its click context is not counted:
+`click A call f()"" click "tip"`, `click A href "/u" ""click "tip"`, and
+`click A call f()click "" "" "tip"` are accepted, while
+`click A href "/u"click "tip"` has no space unit and
+`click A href "/u" "" click "tip"` has two, and both are rejected.
 
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
 [fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
@@ -1067,6 +1098,11 @@ agentflow/db-empty-forms-glued-to-callback-before-tooltip-space] [fixture:
 agentflow/db-empty-string-glued-to-callback-before-erased-click-tooltip]
 [fixture:
 agentflow/gram-empty-forms-on-both-sides-of-two-spaces-before-url-tooltip]
+[fixture:
+agentflow/db-erased-click-glued-to-callback-before-empty-strings-tooltip]
+[fixture: agentflow/db-empty-string-before-erased-click-before-url-tooltip]
+[fixture:
+agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
 [fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
 [fixture:
 agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
