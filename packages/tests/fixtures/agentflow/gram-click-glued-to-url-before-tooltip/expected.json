@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "agentflow.md Click, call, and href: an erased click takes the whitespace after it, so a click touching the URL leaves no space unit before the tooltip, and the input is rejected, as in mermaid.js."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Parse error on line 3:\n...k A href \"/u\"click \"tip\"\n-----------------------^\nExpecting 'COMMENT', 'SEMI', 'NEWLINE', 'SPACE', 'EOF', got 'STR'"
+  }
+}

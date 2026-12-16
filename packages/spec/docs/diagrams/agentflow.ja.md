@@ -1104,6 +1104,28 @@ tooltip と target の必須の間隔も space の単位 1 つとする。
 [fixture: agentflow/gram-empty-description-after-url-glued]
 [fixture: agentflow/gram-empty-description-after-url-space]
 
+URL とコールバックの tooltip の前では、閉じた空の説明ブロック、空の文字列、
+空の markdown 文字列、空の呼び出しは、
+その space の単位 1 つのどちら側にあってもよく、
+前の URL や `)` に接していてもよい。
+`click A href "/u"accDescr {} "tip"` と `click A call f()"" "tip"` は、
+その形を textBeforeTooltip に持つ。
+その形の両側に space があるか、どちらにもなければ、
+間隔の space の単位は 2 つか 0 になり、入力は拒否される。
+消される click は後ろの空白を取るので、
+URL に接した click は space の単位を残さない。
+`click A href "/u"click "tip"` は拒否される。
+
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/db-empty-markdown-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-call-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/lex-empty-string-after-directive-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
+[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
+[fixture: agentflow/gram-click-glued-to-url-before-tooltip]
+
 URL とコールバックの tooltip の前の、閉じた空のブロックは、
 textBeforeTooltip に置く。
 裸のコールバック名と固定のリンクの target の前には対応する前置の欄がない。

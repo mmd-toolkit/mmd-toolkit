@@ -1036,6 +1036,28 @@ agentflow/gram-callback-tooltip-double-space] [fixture:
 agentflow/gram-empty-description-after-url-glued] [fixture:
 agentflow/gram-empty-description-after-url-space]
 
+Before a URL or callback tooltip, a closed empty description block, an empty
+string, an empty markdown string, or an empty call may stand on either side of
+that one space unit, also touching the URL or the `)` before it:
+`click A href "/u"accDescr {} "tip"` and `click A call f()"" "tip"` keep the
+form in textBeforeTooltip. With a space on both sides of the form, or with none,
+the gap has two space units or none, and the input is rejected. An erased click
+takes the whitespace after it, so a click touching the URL leaves no space unit:
+`click A href "/u"click "tip"` is rejected.
+
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/db-empty-markdown-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-call-glued-to-callback-before-tooltip-space]
+[fixture:
+agentflow/lex-empty-string-after-directive-glued-to-url-before-tooltip-space]
+[fixture:
+agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
+[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
+[fixture:
+agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
+[fixture: agentflow/gram-click-glued-to-url-before-tooltip]
+
 A closed empty block before a URL or callback tooltip uses textBeforeTooltip.
 Before a bare callback name or before a fixed link target, no corresponding
 prefix field exists; those interior blocks are tokenless-empty-forms, rather
