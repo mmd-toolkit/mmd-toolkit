@@ -1040,14 +1040,17 @@ agentflow/gram-callback-tooltip-double-space] [fixture:
 agentflow/gram-empty-description-after-url-glued] [fixture:
 agentflow/gram-empty-description-after-url-space]
 
-Before a URL or callback tooltip, a closed empty description block, an empty
-string, an empty markdown string, or an empty call may stand on either side of
-that one space unit, also touching the URL or the `)` before it:
-`click A href "/u"accDescr {} "tip"` and `click A call f()"" "tip"` keep the
-form in textBeforeTooltip. With a space on both sides of the form, or with none,
-the gap has two space units or none, and the input is rejected. An erased click
-takes the whitespace after it, so a click touching the URL leaves no space unit:
-`click A href "/u"click "tip"` is rejected.
+Before a URL or callback tooltip, closed empty description blocks, empty
+strings, empty markdown strings, and empty calls, any number of them, may stand
+on either side of that one space unit or on both sides, also touching the URL or
+the `)` before it: `click A href "/u"accDescr {} "tip"`,
+`click A call f()"" "tip"`, and `click A href "/u"accDescr {} accDescr {}"tip"`
+keep the forms in textBeforeTooltip. With a space before and after the forms of
+one side, or with no space between the URL or the `)` and the tooltip, the gap
+has two space units or none, and the input is rejected. An erased click takes
+the whitespace after it, so it stands only after the one space unit, also after
+such forms, as in `click A call f()"" click "tip"`; a click touching the URL
+leaves no space unit: `click A href "/u"click "tip"` is rejected.
 
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
 [fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
@@ -1059,7 +1062,13 @@ agentflow/lex-empty-string-after-directive-glued-to-url-before-tooltip-space]
 agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-tab]
 [fixture: agentflow/db-empty-string-glued-to-url-before-tooltip-u2029] [fixture:
-agentflow/gram-empty-string-between-spaces-before-url-tooltip] [fixture:
+agentflow/db-empty-forms-on-both-sides-of-url-tooltip-space] [fixture:
+agentflow/db-empty-forms-glued-to-callback-before-tooltip-space] [fixture:
+agentflow/db-empty-string-glued-to-callback-before-erased-click-tooltip]
+[fixture:
+agentflow/gram-empty-forms-on-both-sides-of-two-spaces-before-url-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
+[fixture:
 agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
 [fixture: agentflow/gram-click-glued-to-url-before-tooltip]
 

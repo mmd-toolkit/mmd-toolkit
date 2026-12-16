@@ -1110,14 +1110,18 @@ tooltip と target の必須の間隔も space の単位 1 つとする。
 [fixture: agentflow/gram-empty-description-after-url-space]
 
 URL とコールバックの tooltip の前では、閉じた空の説明ブロック、空の文字列、
-空の markdown 文字列、空の呼び出しは、
-その space の単位 1 つのどちら側にあってもよく、
+空の markdown 文字列、空の呼び出しは、いくつでも、
+その space の単位 1 つのどちら側にも両側にもあってよく、
 前の URL や `)` に接していてもよい。
-`click A href "/u"accDescr {} "tip"` と `click A call f()"" "tip"` は、
+`click A href "/u"accDescr {} "tip"`、`click A call f()"" "tip"`、
+`click A href "/u"accDescr {} accDescr {}"tip"` は、
 その形を textBeforeTooltip に持つ。
-その形の両側に space があるか、どちらにもなければ、
+片側の形の前と後ろの両方に space があるか、
+URL や `)` と tooltip の間に space がなければ、
 間隔の space の単位は 2 つか 0 になり、入力は拒否される。
-消される click は後ろの空白を取るので、
+消される click は後ろの空白を取るので、space の単位 1 つの後ろだけに立ち、
+そうした形の後ろにも立つ。
+`click A call f()"" click "tip"` がその例である。
 URL に接した click は space の単位を残さない。
 `click A href "/u"click "tip"` は拒否される。
 
@@ -1129,6 +1133,10 @@ URL に接した click は space の単位を残さない。
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
 [fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-tab]
 [fixture: agentflow/db-empty-string-glued-to-url-before-tooltip-u2029]
+[fixture: agentflow/db-empty-forms-on-both-sides-of-url-tooltip-space]
+[fixture: agentflow/db-empty-forms-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/db-empty-string-glued-to-callback-before-erased-click-tooltip]
+[fixture: agentflow/gram-empty-forms-on-both-sides-of-two-spaces-before-url-tooltip]
 [fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
 [fixture: agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
 [fixture: agentflow/gram-click-glued-to-url-before-tooltip]
