@@ -433,6 +433,13 @@ export interface PrintedBlock {
   /** Whether the source has an empty line before `endLeading`. */
   readonly endBlank: boolean
   /**
+   * Whether an empty line stays before what closes the block, where the block
+   * drops one (see `printClosedBlock`): the statement before it needs the line
+   * right after it to hold something (see `BlockRules.rejectsLineRightAfter`),
+   * and the empty line is all that the source has there.
+   */
+  readonly keepsBlankBeforeClosing: boolean
+  /**
    * What stands between the last line of the block and what closes it, when
    * the closing `}` or `end` stays on that line: a line of the block that is
    * kept together with a statement after the block, or printed as written
@@ -545,6 +552,7 @@ export function printBlock<Statement extends Positioned>(
   let continuesOpeningLine = false
   let spaceLinePending = false
   let blankLinePending = false
+  let keepsBlankBeforeClosing = false
   let stretchEndsWithComment = false
   let endsAfterBareMarker = false
   let endsAfterTakingComment = false
@@ -626,16 +634,23 @@ export function printBlock<Statement extends Positioned>(
   /**
    * Whether the line right after the statement before the gap is a line of
    * something other than a statement or the closing of the block that follows
-   * the gap: an empty line, a comment line, a line of directives, or the end of
-   * the text, which mermaid.js reads after a statement that it reads to the end
-   * of its line (see `BlockRules.rejectsLineRightAfter`).
+   * the gap: an empty line before a statement, a comment line, a line of
+   * directives, or the end of the text, which mermaid.js reads after a
+   * statement that it reads to the end of its line (see
+   * `BlockRules.rejectsLineRightAfter`). An empty line before the closing of
+   * the block is no such line: the printer drops it.
    */
   function hasLineOfItsOwn(gap: Gap, nextIndex: number): boolean {
     return (
       gap.lines.length > 0 ||
-      gap.blankAfter ||
+      (gap.blankAfter && !closesBlock(nextIndex)) ||
       (bounds.isTopLevel && nextIndex >= statements.length)
     )
+  }
+
+  /** Whether the gap before the statement `nextIndex` is the one before the closing. */
+  function closesBlock(nextIndex: number): boolean {
+    return !bounds.isTopLevel && nextIndex >= statements.length
   }
 
   /**
@@ -783,7 +798,7 @@ export function printBlock<Statement extends Positioned>(
           endsWithWhitespace: false,
           writtenIndentation: "",
         })
-      }
+      } else if (gap.blankAfter) keepsBlankBeforeClosing = true
     }
     const keepsWhitespaceLines =
       rules.keepsWhitespaceLineAfterComment &&
@@ -1511,6 +1526,7 @@ export function printBlock<Statement extends Positioned>(
               gap.leadingIndentation,
             ),
     endBlank: gap.blankAfter,
+    keepsBlankBeforeClosing,
     closingJoin,
     endExtraIndentation: extra,
   }
@@ -1608,7 +1624,14 @@ export function printClosedBlock(
     header.doc,
     body,
     block.writtenEnd === undefined
-      ? (block.closingJoin ?? breakAfter(last, indentationOf(options, depth)))
+      ? (block.closingJoin ??
+        (block.keepsBlankBeforeClosing
+          ? lineBreakBetween(
+              last,
+              { blankBefore: true },
+              indentationOf(options, depth),
+            )
+          : breakAfter(last, indentationOf(options, depth))))
       : [block.writtenEnd, indentationOf(options, depth)],
     withLeading(block.endLeading, closing),
   ]

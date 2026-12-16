@@ -167,6 +167,42 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u00a0\n  B\n',
   },
   {
+    name: "agentflow: a CRLF line of a `;` and a statement after an erased click statement",
+    input: 'agentflow-beta TB\r\nA\r\nB\r\nclick A href click "/u"\r\n;B\r\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 after a `;` on the line after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\u2028B\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space after a `;` on the line after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\u00a0B\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  B\n',
+  },
+  {
+    name: "agentflow: a CRLF line of a `;` and the end of a flow after an erased click statement",
+    input:
+      'agentflow-beta TB\r\nflow F\r\nA\r\nclick A href click "/u"\r\n;end\r\n',
+    output:
+      'agentflow-beta TB\n  flow F\n    A\n    click A href click "/u"\n;\n  end\n',
+  },
+  {
+    name: "agentflow: a CRLF empty line after an erased click statement, before the end of a flow",
+    input:
+      'agentflow-beta TB\r\nflow F\r\nA\r\nclick A href click "/u"\r\n\r\nend\r\n',
+    output:
+      'agentflow-beta TB\n  flow F\n    A\n    click A href click "/u"\n\n  end\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then an empty line, before the end of a flow",
+    input:
+      'agentflow-beta TB\nflow F\nA\nclick A href click "/u"\u00a0\n\nend\n',
+    output:
+      'agentflow-beta TB\n  flow F\n    A\n    click A href click "/u"\u00a0\n  end\n',
+  },
+  {
     name: "agentflow: eol-crlf",
     input: 'agentflow-beta TB\r\nA["a\r\n b"]\r\n',
     output: 'agentflow-beta TB\n  A["a\n b"]\n',

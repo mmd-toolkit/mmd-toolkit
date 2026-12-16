@@ -2975,16 +2975,18 @@ mermaid.js は、その行を拒否します。
 空白は、空白、タブ、フォームフィード、ノーブレークスペース、U+2028、
 U+2029 のどれでもかまいません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-行の終わりの空白を印字しません。
+行の終わりの空白とタブを印字しません。
 Prettier は、JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
-しかし、対象にするどの版も、どちらのレイアウトでも、空白のない行を拒否するので、
-空白は書かれたままに残します。
+しかし、対象にするどの版も、どちらのレイアウトでも、
+空白とタブのない行を拒否するので、空白とタブは書かれたままに残します。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
 を参照してください。
 対象にする版の行は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 にあります。
+フォームフィード、ノーブレークスペース、U+2028、U+2029 も、
+それらのない行を同じように拒否するので、残します。
 文に接する指令の後ろの空白と、flow の `end` の前の空白も、同じです。
 空白の後の `;` は、[Semicolons](#semicolons) のとおり落とし、
 `;` の前の空白を残します。
@@ -2994,7 +2996,8 @@ Prettier は、JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 これは、`;` が改行になる所で、click id の読みを終える空白を残す形と同じです。
 詳しくは [Names and headings](#names-and-headings) を参照してください。
 空行、コメント行、指令だけの行、テキストの終わりが続くときは、
-空白を必要とするものがないので、規則 1 が取り除きます。
+空白を必要とするものがないので、印字しません。
+空白とタブは、規則 1 が取り除きます。
 
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
 [fixture: click-statements/erased-click-with-trailing-whitespace-and-directive-then-statement]
@@ -3020,18 +3023,24 @@ Prettier は、JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 [test: agentflow: U+2028 after a space and a `;` of an erased click statement, then a statement]
 [test: agentflow: a no-break space before a `;` after an erased click statement, then a statement]
 
-文の行の終わりに空白がなく、その直後に `;` だけの行があるとき、
-文かコンテナの `end` がその行の次に来るなら、その行を 1 列目に残します。
-mermaid.js は、`;` の行の次の文を読み、click 文の直後の同じ文を拒否します。
+文の行の終わりに空白がなく、その直後の行が `;` で始まるとき、
+文かコンテナの `end` が、次の行か、`;` と同じ行（`;B` のように）に続くなら、
+`;` だけの行を 1 列目に残します。
+mermaid.js は、`;` の次の文を読み、click 文の直後の同じ文を拒否します。
 拒否される形は、[Semicolons](#semicolons) が与える、`;` の行のない形です。
 字下げした `;` の行も拒否するので、指令だけの行と同じく、1 列目に置きます。
 `;` だけの行が続いても、1 つにして印字します。
+`;` と同じ行にある指令は、文と一緒に、`;` の行の次の行に印字します。
+`;%%{init: {}}%%B` は、`;` と、次の行の `%%{init: {}}%%B` に印字します。
 文が空白で終わるときは、空白が文を終わらせるので、`;` の行は落とします。
 `;` の行の次が空行、コメント行、指令だけの行、テキストの終わりのときも、
 落とします。
 
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-end]
+[fixture: click-statements/erased-click-then-semicolon-and-statement-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-then-semicolon-and-directive-and-statement-on-one-line]
 [fixture: click-statements/erased-click-then-semicolon-line-then-empty-line]
 [fixture: click-statements/erased-click-then-semicolon-line-then-comment-line]
 [fixture: click-statements/erased-click-then-semicolon-line-at-the-end]
@@ -3039,6 +3048,22 @@ mermaid.js は、`;` の行の次の文を読み、click 文の直後の同じ�
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-line]
 [test: agentflow: a CRLF line of only a `;` after an erased click statement, then a statement]
 [test: agentflow: a no-break space at the end of an erased click statement, then a line of only a `;`, then a statement]
+[test: agentflow: a CRLF line of a `;` and a statement after an erased click statement]
+[test: agentflow: U+2028 after a `;` on the line after an erased click statement, then a statement]
+[test: agentflow: a no-break space after a `;` on the line after an erased click statement, then a statement]
+[test: agentflow: a CRLF line of a `;` and the end of a flow after an erased click statement]
+
+文の行の終わりに空白がなく、その文とコンテナの `end` の間に空行があるとき、
+空行を残します。
+ブロックの終わりの空行は、ほかでは印字しません（[Blank lines](#blank-lines)）。
+mermaid.js は、click 文の直後の `end` を拒否し、
+空行の後の `end` を読むからです。
+文が空白で終わるときは、空白が文を終わらせるので、空行は落とします。
+
+[fixture: click-statements/erased-click-in-flow-then-empty-line-then-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-end]
+[test: agentflow: a CRLF empty line after an erased click statement, before the end of a flow]
+[test: agentflow: a no-break space at the end of an erased click statement, then an empty line, before the end of a flow]
 
 消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
 次の行をこのようには読ませません。

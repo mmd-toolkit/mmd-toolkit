@@ -243,6 +243,12 @@ Contents:
   sentences on names and headings of the same document already keep the
   whitespace that ends a click id before a `;` that becomes a line break, and
   drop the `;`.
+- "Rule 1 prints no whitespace at the end of a line", and "rule 1 removes it",
+  for a form feed, a no-break space, U+2028, and U+2029 after an agentflow click
+  statement. Rule 1 gives the whitespace of spaces and tabs there, and gives no
+  form for the other characters, so the sentence and the row of the table of
+  kept forms name spaces and tabs, and a sentence about the other characters
+  states what is printed and what mermaid.js does.
 
 ## 2. What a sentence states
 
@@ -743,6 +749,14 @@ Contents:
   as an element of the flow and is printed on a line of its own, where at the
   end of the text both are dropped. Each condition that the sentence extends to
   a place has a fixture at that place.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, with fixtures for a line of only a `;` before a statement or
+  an `end`, and for none of: the `;` on the line of the statement or the `end`
+  (`;B`, `;end`), a directive on that line after the `;` (`;%%{init: {}}%%B`),
+  and an empty line between the statement and the `end` of a flow, which the
+  closing of a block drops. The case table named the line kinds of the gap and
+  not what stands on the line of the next statement or of the closing, and not
+  the rule of the closing that drops the empty lines before it.
 
 ## 4. Reviewing a change of these documents
 
