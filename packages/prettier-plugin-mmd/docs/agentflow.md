@@ -2653,12 +2653,12 @@ counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
 textBeforeUrl/textBeforeTooltip with its exact source gaps. Every one but click
-can stand on either side of href; an erased click cannot stand before it. It has
-no prefix field before a callback name or target. The single whitespace
-characters required before tooltips and targets stay written; terminal empty
-descriptions are following statements. The erased prefixes are kept; the
-specification accepts them, and flowchart's rule for the reserved word `click`,
-which rejects such input, does not apply to Agentflow.
+can stand on either side of href. Agentflow has no prefix field before a
+callback name or target. The single whitespace characters required before
+tooltips and targets stay written; terminal empty descriptions are following
+statements. The erased prefixes are kept; the specification accepts them, and
+flowchart's rule for the reserved word `click`, which rejects such input, does
+not apply to Agentflow.
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

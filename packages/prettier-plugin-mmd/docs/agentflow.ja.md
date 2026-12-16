@@ -2812,7 +2812,6 @@ callback と tooltip が接しているときは、接したままにします�
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
 clickを除くどれも、hrefの両側に置けます。
-消されるclickは、hrefの前には置けません。
 コールバック名とtargetの前には前置部分の欄がありません。
 tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は後続文とします。
 消される前置きを保ちます。
