@@ -1408,10 +1408,16 @@ cynefin-beta
 LS・PS・NBSP・BOM は、共通値の外端と普通の説明開始記号前の空白を除き、
 字句上の役割を保ちます。
 一律に余白とすると値を変えたり、拒否入力を修復したりするためです。
+cynefin 図の引用符で囲んだ名前の中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 先頭 BOM は Prettier が除去・復元するため、
 元のフロントマターの状態とバイト一致は保証しません。
 
 [test: cynefin/line-terminators-and-unicode/eol-bare-cr]
+[test: cynefin: a U+2028 inside a quoted name]
 
 [test: cynefin/line-terminators-and-unicode/eol-crlf-string]
 

@@ -1201,8 +1201,14 @@ tf 01 evt Alpha
 を参照してください。
 空本文でも終端トークンは空ではなく、コロン形式をブロックへ変えません。
 行の値の LS・PS は内容のままです。
+eventmodeling 図の `accDescr:` の行の中の U+2028 は、書かれたまま残します。
+U+2028 を空白に置き換えても、消しても、
+対象にするどの版でも図のアクセシブルな説明が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
+[test: eventmodeling: a U+2028 inside an accDescr line]
 
 [fixture: eventmodeling/accessibility-lines/acctitle-runs-kept]
 [test: eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
@@ -2055,9 +2061,15 @@ Db は変わりません。
 共通値と行コメントの LS・PS、ブロックの閉じの先読みとしての役割は保ちます。
 消費される LF とは交換できません。
 Unicode の値の端の空白も除きません。
+eventmodeling 図の `accTitle:` の行末の NBSP（U+00A0）は、書かれたまま残します。
+NBSP（U+00A0）を空白に置き換えても、消しても、
+対象にするどの版でも図のアクセシブルな名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 Prettier の先頭 BOM の扱いは既存の制限に従います。
 
 [test: eventmodeling/line-terminators-and-unicode/cr-block-and-description-to-lf]
+[test: eventmodeling: a no-break space at the end of an accTitle line]
 
 [test: eventmodeling/line-terminators-and-unicode/crlf-block-and-common-to-lf]
 

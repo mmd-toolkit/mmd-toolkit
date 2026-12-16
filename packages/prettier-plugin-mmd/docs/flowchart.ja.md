@@ -3301,6 +3301,17 @@ flowchart でも swimlane 図でも同じです（詳しくは
 CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字として保ちます。
 データブロックの値の中の U+2028 と U+2029 は、書かれたまま残します。
 値の中で空白の隣にある U+2028 か U+2029 を空白に置き換えると、描画が変わります。
+flowchart のノードのデータブロックの値の中の U+2028 は、書かれたまま残します。
+対象にする版の一部で、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+swimlane のノードのデータブロックの値の中の U+2028 と U+2029 は、
+書かれたまま残します。
+対象にするどの版でも、U+2028 と U+2029 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028]

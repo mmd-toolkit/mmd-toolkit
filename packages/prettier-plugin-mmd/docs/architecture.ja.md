@@ -2979,9 +2979,16 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 図固有のコメントは LF・CR で終わり、LS・PS は内容です。
 先に始まった値は内側のパーセント文字を所有し、共通行はそこで終わります。
 共通処理が除く領域は原文全体と継続列を保ちます。
+architecture 図の `accTitle:` の行末の、コメントの前の U+2028 は、
+書かれたまま残します。
+U+2028 を空白に置き換えても、消しても、
+対象にするどの版でも mermaid.js がテキストを拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: architecture/comments/comment-attachments]
 [fixture: architecture/comments/inline-gap-run-before-comment]
+[test: architecture: a U+2028 at the end of an accTitle line before a comment]
 
 [fixture: architecture/comments/value-ownership]
 
@@ -3516,11 +3523,17 @@ Prettier は、プラグインが読む前に、
 `endOfLine: "crlf"` では全体が CRLF になります。
 内容の LS・PS・NBSP・BOM は保ち、共通の行値の端からだけ、
 共通規則が読む空白を除きます。
+architecture 図の service のラベルの中の U+2028 は、書かれたまま残します。
+対象にする版の一部で、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 構造の非 ASCII 区切りは拒否のままです。
 先頭 BOM はバイト同一性でなく埋め込み先の Prettierの処理に従います。
 Prettier は JavaScript のファイルの先頭の BOM を残します。
 
 [corpus fixture: architecture/hidden-yaml-crlf]
+[test: architecture: a U+2028 inside the label of a service]
 
 [corpus fixture: architecture/line-cr-title]
 

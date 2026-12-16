@@ -2213,10 +2213,15 @@ vertex: the label `"a}  \n\n  b"`, written with escapes, has the text
 `a}\n\n  b`. Removing those blank lines changes the drawing, with either layout;
 the spaces that start the following line stay as written. A U+2028 inside a
 quoted label stays as written: replacing it with a line feed changes the
-drawing, with either layout.
+drawing, with either layout. A U+2028 inside a quoted label of a node of an
+agentflow diagram stays as written: leaving it out changes the drawing, and
+replacing it with a space changes the name of the text in the accessibility
+tree, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [corpus fixture:
-agentflow/lex-quoted-u2028]
+agentflow/lex-quoted-u2028] [test: agentflow: a U+2028 inside a quoted label of
+a node]
 
 [fixture: multiline-statements-and-values/brace-blank-kept] [fixture:
 multiline-statements-and-values/multiline-chain] [fixture:
