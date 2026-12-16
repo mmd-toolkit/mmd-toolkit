@@ -82,6 +82,16 @@ Contents:
   every version that counts (see Forms kept for versions of mermaid.js that
   count)". The section that a row links to holds the claim, and the other
   section points to it with no version noun.
+- A sentence that names the versions in its own text where a row or a record
+  holds them: "except that 10.9.8 rejects both forms where `:::` follows the
+  name" (ER), "12.0.0 and 12.3.0 read the block as frontmatter" (architecture),
+  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), and the pinned version
+  written as "12.3.0". The sentence says "every version that counts" or "some of
+  the versions that count" and points to the row or the record that names them,
+  and the pinned version is written as "the pinned mermaid.js".
+  `tests/docs.test.ts` finds a sentence only in a section that no row links to;
+  in a section that a row links to, the numbers outside its table cells are
+  searched for.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of

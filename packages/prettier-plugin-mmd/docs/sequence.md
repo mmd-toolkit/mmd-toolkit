@@ -1029,8 +1029,8 @@ the character that it needs after the `:`: `A->>B:` followed by a no-break space
 is accepted by every version that counts, and `A->>B:` is rejected by some of
 them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A space or a tab right after the `:` is the character that a version that counts
-needs, so the line is printed as usual and the rest is left out:
+A space or a tab right after the `:` is the character that some of the versions
+that count need, so the line is printed as usual and the rest is left out:
 `A->>B: %%{init: {}}%%` followed by two spaces is printed
 `A ->> B: %%{init: {}}%%` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

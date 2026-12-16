@@ -348,7 +348,7 @@ railroad、swimlane、agentflow、use case。
 | [flowchart](./flowchart.ja.md#1-行に-1-文)                                                        | `subgraph Front end ;`                                                                                                                                 | `subgraph Front end`                                                               | [4](./printed-form.ja.md#規則-4-で決めた形)           | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: flowchart/statements-one-per-line/semicolon-after-end-name-kept] [fixture: flowchart/statements-one-per-line/name-semicolon-after-directive-line]                                                                                                                                                                                     |
 | [flowchart](./flowchart.ja.md#subgraph-のヘッダー)                                                | `subgraph "U"accDescr {} ;`                                                                                                                            | `subgraph U` の次の行に `accDescr {}` を置き、`;` を落とした形                     | [3, 4](./printed-form.ja.md#形を決めるもの)           | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う SVG を描く。`click U` が指す id `U` を持つのはその形だけ | [fixture: flowchart/subgraph-header/whitespace-before-block-kept]                                                                                                                                                                                                                                                                               |
 | [flowchart](./flowchart.ja.md#フロントマターの-yaml)                                              | frontmatter の `title: "<a b=\"c\">"`                                                                                                                  | `title: '<a b="c">'`                                                               | [YAML](#フロントマター)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: flowchart/frontmatter-yaml/html-tag-kept]                                                                                                                                                                                                                                                                                             |
-| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                 | `class A,B a,b`、`linkStyle 0,1 stroke: red`                                                                                                           | `class A, B a,b`、`linkStyle 0, 1 stroke: red`                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                   |
+| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                 | `class A,B a,b`、`click A,B href "u"`、`linkStyle 0,1 stroke: red`                                                                                     | `class A, B a,b`、`click A, B href "u"`、`linkStyle 0, 1 stroke: red`              | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                   |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                 | `click A cb"tip"`                                                                                                                                      | `click A cb "tip"`                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く。12.0.0 と 12.3.0 の `dagre` も同じ                | [fixture: flowchart/whitespace-between-tokens/click-without-call-touching-kept]                                                                                                                                                                                                                                                                 |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                 | `A&B`                                                                                                                                                  | `A & B`                                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く。12.0.0 と 12.3.0 の `dagre` も同じ                | [fixture: flowchart/arrow-spacing/ampersand-spacing-kept]                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                               | `subgraph "end"`                                                                                                                                       | `subgraph end`                                                                     | [3](./printed-form.ja.md#3-綴り)                      | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: flowchart/quotes/subgraph-names-that-need-quotes]                                                                                                                                                                                                                                                                                     |
@@ -2328,6 +2328,8 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [state](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)          | `stateDiagram-v2\nstate "d" as A : x  \nB\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `stateDiagram-v2\nstate "d" as A : x\nB\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `stateDiagram-v2\nstate "First" as A  b\nstate "Second" as A b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `stateDiagram-v2\nstate "First" as A b\nstate "Second" as A b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `stateDiagram-v2\naccDescr: A  b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `stateDiagram-v2\naccDescr: A b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
+| [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a  b\nA : c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a b\nA : c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [state](./compatibility.ja.md#コンマで区切る一覧)                              | `stateDiagram-v2\nA --> B\nclass A,B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclass A, B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#大文字小文字をそろえるキーワード)                | `stateDiagram-v2\nstate "x" as y\nnote LEFT of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [state](./compatibility.ja.md#大文字小文字をそろえるキーワード)                | `stateDiagram-v2\nstate "x" as y\nnote left OF y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -3691,7 +3693,7 @@ mermaid.js はこの空白を Db に残すので、印字したテキストの D
 class の図形と flowchart のリンクは、スタイルを CSS の `style` 属性に入れ、
 スタイルの末尾のバックスラッシュの後を除き、
 `:` や `;` の前後の空白は読まれません（後述）。
-それぞれの文について、両方のテキストを mermaid.js 12.3.0 で Chromium に描き、
+それぞれの文について、両方のテキストを 固定した mermaid.js で Chromium に描き、
 画素が同じで、
 生成された id とその空白を除いた SVG も同じであることを確かめました。
 対象は、5 つの図種の `style` と `classDef`、
@@ -3781,7 +3783,7 @@ actor、use case、境界、JSON の表のスタイルは、`cssStyles` とし�
 （[`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L472-L473)）。
 actor に付けた `style A stroke:#d33,fill:#fee` と
 `style A   stroke  :  #d33 ,  fill : #fee` の両方のテキストを、use case、境界、
-JSON の表に付けたものも含め、mermaid.js 12.3.0 で Chromium に描いたところ、
+JSON の表に付けたものも含め、固定した mermaid.js で Chromium に描いたところ、
 SVG は同じでした。
 actor に付けた `classDef c stroke:#d33,fill:#fee` と
 `classDef c stroke: #d33, fill  :  #fee` も同じでした。
@@ -4103,13 +4105,12 @@ block arrow の形は、ラベルのスタイルを書かれたまま使いま�
 `color:` か `text-align:` で始まるスタイルは、前に空白があるかないかを保ち、
 名前 `color` か `text-align` は、`:` との間に空白があるかないかを保ち、
 空白の連続は空白 1 つにします。
-11.17.2、12.0.0、12.3.0 では、block 図のほかの形は、
-スタイルから `styles2String` で、ラベルのスタイルを作り直し、
-空白を取り除きます。
+対象にする版の一部では、block 図のほかの形は、スタイルから `styles2String` で、
+ラベルのスタイルを作り直し、空白を取り除きます。
 それらの形の記録した対では、
 両方の書き方の画素は同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-10.9.8 と 11.7.0 は、ほかの形の `style` も、
+ほかの版は、ほかの形の `style` も、
 対象にするどの版も block arrow でするのと同じように、
 ラベルのスタイルとして読み、両方の書き方の画素が異なります。
 詳しくは
@@ -4266,7 +4267,7 @@ ER と requirement の図では、どちらも `stroke-dasharray:55` と読み�
 空白の連続を Db に残しますが、描かれる図は同じです。
 次のそれぞれについて、両方のテキストを、
 空白の連続を書かれたままにした形と空白 1 つで印字した形で、
-mermaid.js 12.3.0 を使い Chromium に描きました。
+固定した mermaid.js を使い Chromium に描きました。
 画素は同じでした。
 生成された id と `style` 属性・`fill` 属性の空白の連続を除くと、
 SVG も同じでした。
@@ -5892,8 +5893,9 @@ mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db �
 日付書式は、日付を読む前に両端の空白を取り除きます。
 （[`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)）。
 軸の書式は、軸のラベルの書式だけです。
-それぞれの種類について、両方のテキストを mermaid.js 12.3.0 で Chromium に描き、
-画素が同じで、生成された id とテキストの両端の空白を除いた SVG も、
+それぞれの種類について、
+両方のテキストを 固定した mermaid.js で Chromium に描き、画素が同じで、
+生成された id とテキストの両端の空白を除いた SVG も、
 同じであることを確かめました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 timeline の event、state の 2 つ目の説明、C4 図のタイトルと説明も、
@@ -6499,8 +6501,10 @@ railroad 図の文字列と特殊シーケンスです。
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
   `flowchart.htmlLabels` が `false` のとき、対象にする版の一部は、
   すべての空白を残す SVG のテキストとして描きます。
-  それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、10.9.8、11.7.0、
-  11.17.2、12.0.0、12.3.0 に描かせると、10.9.8 と 11.7.0 で画素が異なりました。
+  それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、
+  対象にするすべての版に描かせると、
+  一部の版で画素が異なりました（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
   [fixture: state/aliases/second-description-inner-run-kept]
   [fixture: state/descriptions-and-labels/several-descriptions-runs-kept]
@@ -7372,8 +7376,8 @@ mermaid.js は、空白のある形からも、テキストに接する形から
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 書かれたテキストを拒否する版は、印字したテキストも拒否します。
 ただし、`loop`、`alt`、`else`、`opt`、`par`、`par_over`、`and`、`critical`、
-`option`、`break` のラベルにある空白の連なりは例外で、
-10.9.8 はそのようなテキストを読みますが、描くときにエラーで止まり、
+`option`、`break` のラベルにある空白の連なりは例外で、対象にする版の一部は、
+そのようなテキストを読みますが、描くときにエラーで止まり、
 印字したテキストは描くので、この形については対象にしません。
 詳しくは
 [対象にする mermaid.js の版](./printed-form.ja.md#対象にする-mermaidjs-の版) と
@@ -7633,8 +7637,8 @@ mermaid.js はそれで 2 つの列を区別します。
 空白を除くと描かれ方が異なりました。
 カードの id も例外で、
 SVG の中のカードの node の `id` 属性が id を空白ごと持つので、
-`id1 [x]` と `id1[x]`、`A   ` と `A` は、11.7.0、11.17.2、12.0.0、
-12.3.0（12.x は両方のレイアウト）で `id` 属性が違って描かれ、
+`id1 [x]` と `id1[x]`、`A   ` と `A` は、
+対象にするどの版でも（配置が 2 つある版は両方の配置で）`id` 属性が違って描かれ、
 SVG のほかの部分は同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 形のラベルの後に空白があるカードと、
@@ -8091,9 +8095,8 @@ link の矢印と component の inertia の綴りを決めます。
 そのページのフェンスで囲まれた 16 個の `mermaid-example` のブロックです。
 ブロックのフロントマターと、コメントの行、ディレクティブの行は数えず、
 空でない 152 行が残ります。
-コーパスが持つ、
-固定した版より前の mermaid.js の例 19 個（`docs-syntax-wardley-*`）は、
-これらのブロックとは別で、数も違います。
+コーパスが持つ例 19 個（`docs-syntax-wardley-*`）は、これらのブロックとは別で、
+数も違います。
 
 link は、名前、矢印、名前を持つ行です。
 
@@ -8137,7 +8140,7 @@ usecase 図のアクターです。
 空白を付けて印字する 17 種類の一覧について、
 空白のあるテキストと空白のないテキストを、手元の 17 版と、
 その後に加えた 1 版で Chromium に実行しました。
-mermaid.js 12.3.0 の Db は、どの一覧でも同じでした。
+固定した mermaid.js の Db は、どの一覧でも同じでした。
 空白のないテキストを読む版が、
 空白のあるテキストを拒否することもありませんでした。
 [図種ごとに対象にする版](#対象にする-mermaidjs-の版)では、
@@ -8151,14 +8154,14 @@ class 図は描くたびにほかのランダムな id になるので、
 mermaid.js が空白を拒否するか、別のものとして読む所では、空白を印字しません。
 次の所は、一覧を空白なしのままにします。
 
-| 場所                                                    | 空白を付けたとき                                                                                |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| flowchart と agentflow の `class`、`click`、`linkStyle` | 対象にするどの版も拒否する                                                                      |
-| flowchart と agentflow の `classDef` の名前             | `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付け、`b` には付けない。Db が違う    |
-| block 図の `class` の id                                | 空白の後の id にはクラスが付かない。`class A, B x` は `B` にクラスを付けない                    |
-| block 図と state 図の `class` の文のクラス              | `x, y` はその名前の 1 つのクラスで、`x,y` が `x,y` という 1 つのクラスであるのと同じ。Db が違う |
-| state 図の `style` の id                                | `style A, B fill:red` は `A` にスタイル `B fill:red` を付ける。Db が違う                        |
-| Gantt 図の `click` の id                                | 対象にするどの版も拒否する                                                                      |
+| 場所                                                    | 空白を付けたとき                                                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| flowchart と agentflow の `class`、`click`、`linkStyle` | 拒否される（[flowchart](./flowchart.ja.md#トークンの間の空白) と [agentflow](./agentflow.ja.md#single-space-gaps) を参照） |
+| flowchart と agentflow の `classDef` の名前             | `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付け、`b` には付けない。Db が違う                               |
+| block 図の `class` の id                                | 空白の後の id にはクラスが付かない。`class A, B x` は `B` にクラスを付けない                                               |
+| block 図と state 図の `class` の文のクラス              | `x, y` はその名前の 1 つのクラスで、`x,y` が `x,y` という 1 つのクラスであるのと同じ。Db が違う                            |
+| state 図の `style` の id                                | `style A, B fill:red` は `A` にスタイル `B fill:red` を付ける。Db が違う                                                   |
+| Gantt 図の `click` の id                                | 拒否される（[Gantt](./gantt.ja.md#click-文) を参照）                                                                       |
 
 [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]
 [fixture: agentflow/single-space-gaps/comma-lists-without-space-kept]
@@ -8455,7 +8458,7 @@ ER のサブグラフの本文で `CLASS` を `class` にすると、
 cynefin、gitGraph、packet、pie、radar、railroad（IR、EBNF、PEG の記法）、
 treeView、treemap、usecase、wardley の図は、
 文字列を `"` だけでなく `'` でも囲め、mermaid.js は両方を同じに読みます。
-10.9.8 は、
+対象にする版の一部は、
 gitGraph と円グラフの `'` を拒否します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 例は、これらの図種の文字列 409 個のうち 408 個を `"` で囲みます。
@@ -8673,7 +8676,8 @@ flowchart のリンクの長さは、これらと違い、
 
 ### キーワードや記号の別の綴り
 
-gitGraph は `switch` を `checkout` として読み、10.9.8 は `switch` を拒否します。
+gitGraph は `switch` を `checkout` として読み、
+対象にする版の一部は `switch` を拒否します。
 例は `checkout` を 160 回書き、`switch` は書かないので、
 `switch` は `checkout` と印字します。
 C4 は `Rel_Up`、`Rel_Down`、`Rel_Left`、`Rel_Right` を、`Rel_U`、`Rel_D`、
@@ -8907,7 +8911,6 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がここにも与えます。
 方向のある timeline で、ヘッダーの行から始まるブロックは、
 その行の後ろの文とともに、ブロックのまま残します。
-対象にする版のうち方向を読まない一部が、その行をテキストとして描くからです。
 詳しくは [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照してください。
 本文は `{`、`:`、`#`、ディレクティブと、
 改行でない任意の空白文字（ノーブレークスペース、U+3000、垂直タブ、改ページ、
@@ -8920,9 +8923,8 @@ U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連�
 両側で本文に接するディレクティブは、接したまま残します。
 pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は、
 対象にするどの版でも `ab` で、
-ディレクティブの両側に空白を置いた同じブロックでは、11.7.0、11.17.2、12.0.0、
-12.3.0 で `a b`、
-10.9.8 で `a` と `b` の間に空白が 2 つになります（詳しくは
+ディレクティブの両側に空白を置いた同じブロックでは、対象にする版の一部で `a b`、
+ほかの版で `a` と `b` の間に空白が 2 つになります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
@@ -10099,7 +10101,7 @@ mermaid.js の行の規則がそのような行を読むためです。
 宣言された相違によって仕様と異なる読みにならず、
 `src/printers/quote-form.ts` の表 `quoteRules` を空にすると、
 整形後のテキストが変わるものです。
-mermaid.js 12.3.0 は、これらの入力を両方の形で読み、Db は同じでした。
+固定した mermaid.js は、これらの入力を両方の形で読み、Db は同じでした。
 入力は sankey 図が 11 個、ER 図が 15 個、requirement 図が 12 個、
 Wardley マップが 35 個、gitGraph が 2 個、象限チャートが 19 個のうち 13 個、
 XY チャートが 191 個、Venn 図が 176 個のうち 174 個、
@@ -10279,8 +10281,8 @@ elk のレイアウトは
 で、その長さを引き継ぎます。
 `A-->B`、`B-->C`、`A--->C` では、別の経路がすでに 2 階層をまたいでおり、
 対象にする版は `A--->C` を `A-->C` と同じに描きます。
-`A--->B` だけの場合は、12.0.0 と 12.3.0 の既定の配置を除き、
-`A-->B` と違って描きます（詳しくは
+`A--->B` だけの場合は、対象にする版の一部では `A-->B` と違って描き、
+ほかの版では `dagre` の配置のときだけ違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: flowchart/arrow-spacing/arrow-length-kept]
@@ -11564,7 +11566,6 @@ state 図では、`scale`、`classDef`、`class`、`style`、`state`、`note`、
 詳しくは
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方) と
 [説明とラベル](./state.ja.md#説明とラベル) を参照してください。
-[矢印の前後の空白](./state.ja.md#矢印の前後の空白)を参照してください。
 
 [fixture: state/arrow-spacing/touching-before-keyword-kept]
 [fixture: state/arrow-spacing/compat-keyword-ids-transition]

@@ -323,7 +323,7 @@ drawing shows that no version that counts needs the form.
 | [flowchart](./flowchart.md#statements-one-per-line)                                                   | `subgraph Front end ;`                                                                                                                                                    | `subgraph Front end`                                                                                                    | [4](./printed-form.md#forms-decided-under-rule-4)                    | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: flowchart/statements-one-per-line/semicolon-after-end-name-kept] [fixture: flowchart/statements-one-per-line/name-semicolon-after-directive-line]                                                                                                                                                                                     |
 | [flowchart](./flowchart.md#subgraph-header)                                                           | `subgraph "U"accDescr {} ;`                                                                                                                                               | `subgraph U`, then `accDescr {}` on a line of its own, without the `;`                                                  | [3, 4](./printed-form.md#what-decides-a-form)                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different SVG, as only the other form gives the subgraph the id `U` that `click U` names | [fixture: flowchart/subgraph-header/whitespace-before-block-kept]                                                                                                                                                                                                                                                                               |
 | [flowchart](./flowchart.md#frontmatter-yaml)                                                          | `title: "<a b=\"c\">"` in the frontmatter                                                                                                                                 | `title: '<a b="c">'`                                                                                                    | [YAML](#frontmatter)                                                 | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: flowchart/frontmatter-yaml/html-tag-kept]                                                                                                                                                                                                                                                                                             |
-| [flowchart](./flowchart.md#whitespace-between-tokens)                                                 | `class A,B a,b`, `linkStyle 0,1 stroke: red`                                                                                                                              | `class A, B a,b`, `linkStyle 0, 1 stroke: red`                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                   |
+| [flowchart](./flowchart.md#whitespace-between-tokens)                                                 | `class A,B a,b`, `click A,B href "u"`, `linkStyle 0,1 stroke: red`                                                                                                        | `class A, B a,b`, `click A, B href "u"`, `linkStyle 0, 1 stroke: red`                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                   |
 | [flowchart](./flowchart.md#whitespace-between-tokens)                                                 | `click A cb"tip"`                                                                                                                                                         | `click A cb "tip"`                                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; also with `dagre` in 12.0.0 and 12.3.0                      | [fixture: flowchart/whitespace-between-tokens/click-without-call-touching-kept]                                                                                                                                                                                                                                                                 |
 | [flowchart](./flowchart.md#whitespace-between-tokens)                                                 | `A&B`                                                                                                                                                                     | `A & B`                                                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; also with `dagre` in 12.0.0 and 12.3.0                      | [fixture: flowchart/arrow-spacing/ampersand-spacing-kept]                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.md#the-quotes-of-a-text)                                                  | `subgraph "end"`                                                                                                                                                          | `subgraph end`                                                                                                          | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: flowchart/quotes/subgraph-names-that-need-quotes]                                                                                                                                                                                                                                                                                     |
@@ -2305,6 +2305,8 @@ both texts were also clicked.
 | [state](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                   | `stateDiagram-v2\nstate "d" as A : x  \nB\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `stateDiagram-v2\nstate "d" as A : x\nB\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [state](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `stateDiagram-v2\nstate "First" as A  b\nstate "Second" as A b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `stateDiagram-v2\nstate "First" as A b\nstate "Second" as A b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [state](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `stateDiagram-v2\naccDescr: A  b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `stateDiagram-v2\naccDescr: A b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
+| [state](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                         |
+| [state](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a  b\nA : c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a b\nA : c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                         |
 | [state](./compatibility.md#lists-separated-by-commas)                                       | `stateDiagram-v2\nA --> B\nclass A,B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclass A, B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [state](./compatibility.md#keywords-in-one-case)                                            | `stateDiagram-v2\nstate "x" as y\nnote LEFT of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [state](./compatibility.md#keywords-in-one-case)                                            | `stateDiagram-v2\nstate "x" as y\nnote left OF y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
@@ -3636,8 +3638,8 @@ takes the whitespace around the name and the value of a style away before it
 makes the CSS of a shape, and the shapes of class diagrams and the links of
 flowcharts put the styles into the CSS `style` attribute, in which the
 whitespace around `:` and `;` is not read, except after a backslash that ends a
-style (see below). Both texts of each kind of statement were drawn with
-mermaid.js 12.3.0 in Chromium, and the pixels were the same, and so was the SVG,
+style (see below). Both texts of each kind of statement were drawn with the
+pinned mermaid.js in Chromium, and the pixels were the same, and so was the SVG,
 without the generated ids and without that whitespace: for `style` and
 `classDef` in the five diagram types, and for the styles of a `linkStyle`, with
 link numbers or `default`, except for the cases below (see
@@ -3720,8 +3722,8 @@ which puts them into the `style` attribute of its path. Both texts of
 `style A stroke:#d33,fill:#fee` and `style A   stroke  :  #d33 ,  fill : #fee`
 on an actor, and likewise on a use case, a boundary, and a JSON table, and of
 `classDef c stroke:#d33,fill:#fee` and `classDef c stroke: #d33, fill  :  #fee`
-put on an actor, were drawn with mermaid.js 12.3.0 in Chromium, and the SVG was
-the same. For a relationship (`style e1 stroke-width:3px,fill:none` and
+put on an actor, were drawn with the pinned mermaid.js in Chromium, and the SVG
+was the same. For a relationship (`style e1 stroke-width:3px,fill:none` and
 `style e1 stroke-width: 3px, fill  :  none`, and a `classDef` put on it) the
 pixels were the same, and so was the SVG without the whitespace around `:` and
 `;` in the `style` attribute of its path (see
@@ -4033,15 +4035,15 @@ same result for `style K color :red` and `style L fill:#ff0,text-align:left` on
 a block arrow with a label of two lines. So in a `style` of a block diagram a
 style that starts with `color:` or `text-align:` keeps whether whitespace stands
 before it, and a name `color` or `text-align` keeps whether whitespace stands
-between it and the `:`, a run of whitespace becoming one space. In 11.17.2,
-12.0.0, and 12.3.0, the other shapes of a block diagram make the style of their
+between it and the `:`, a run of whitespace becoming one space. In some of the
+versions that count, the other shapes of a block diagram make the style of their
 label again from their styles with `styles2String`, which takes the whitespace
 away, and in the recorded pairs for them the pixels of both spellings were the
 same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-10.9.8 and 11.7.0 take such a style of the other shapes as the style of the
-label too, as every version that counts does for a block arrow, and draw the two
-spellings with different pixels (see
+The others take such a style of the other shapes as the style of the label too,
+as every version that counts does for a block arrow, and draw the two spellings
+with different pixels (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The pixels of both spellings of a `classDef` in the recorded pair were the same
 in every version that counts (see
@@ -4185,21 +4187,21 @@ does not change there: `stroke-dasharray: 5   5` and `stroke-dasharray: 5 5` are
 both read as `stroke-dasharray:55` in an ER or a requirement diagram. The other
 diagram types, and the styles with a `:` of a class diagram, keep the runs in
 the Db, as they keep the whitespace around the `:`, and draw the same figure.
-Both texts of each of these were drawn with mermaid.js 12.3.0 in Chromium, with
-the runs as written and printed as one space, and the pixels were the same, and
-so was the SVG, without the generated ids and without the runs in its `style`
-and `fill` attributes: in a class diagram `style A border:2px   solid   red`,
-`style A font:20px   serif`, `style A fill:#f00   stroke:blue`,
-`style A fill:#f00,   x   y`, and `style A border:2px solid red` written with
-tabs between its words, and a `classDef` put on a class; in a flowchart and in
-an agentflow diagram a `style`, a `classDef`, and a `linkStyle` with words, with
-and without a `:`; in a state and in a block diagram a `style` and a `classDef`
-with the same values, a string, a comment, and `url(` beside the runs; and in a
-usecase diagram, which rejects a style without a `:`, a `style` and a `classDef`
-with `border:2px   solid   red`, `font:20px   serif`, and
-`fill:#f00   stroke:blue`; and in a treemap a `classDef` with the whitespace
-around the `:` and the `,`, runs between words, a string, an escaped `,`, and
-whitespace at its end (see
+Both texts of each of these were drawn with the pinned mermaid.js in Chromium,
+with the runs as written and printed as one space, and the pixels were the same,
+and so was the SVG, without the generated ids and without the runs in its
+`style` and `fill` attributes: in a class diagram
+`style A border:2px   solid   red`, `style A font:20px   serif`,
+`style A fill:#f00   stroke:blue`, `style A fill:#f00,   x   y`, and
+`style A border:2px solid red` written with tabs between its words, and a
+`classDef` put on a class; in a flowchart and in an agentflow diagram a `style`,
+a `classDef`, and a `linkStyle` with words, with and without a `:`; in a state
+and in a block diagram a `style` and a `classDef` with the same values, a
+string, a comment, and `url(` beside the runs; and in a usecase diagram, which
+rejects a style without a `:`, a `style` and a `classDef` with
+`border:2px   solid   red`, `font:20px   serif`, and `fill:#f00   stroke:blue`;
+and in a treemap a `classDef` with the whitespace around the `:` and the `,`,
+runs between words, a string, an escaped `,`, and whitespace at its end (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Beyond these, the statements of the corpus and of the fixtures of this package
 whose styles change by formatting were drawn the same way: 1,355 texts hold a
@@ -5777,9 +5779,9 @@ and
 The date format is trimmed before the dates are read
 ([`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)),
 and the axis format is only the format of the labels of the axis. Both texts of
-each kind were drawn with mermaid.js 12.3.0 in Chromium, and the pixels were the
-same, and so was the SVG, without the generated ids and without the whitespace
-at the ends of a text (see
+each kind were drawn with the pinned mermaid.js in Chromium, and the pixels were
+the same, and so was the SVG, without the generated ids and without the
+whitespace at the ends of a text (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The same holds for the events of a timeline, the second description of a state,
 and the title and the description of a C4 diagram, which were drawn in the same
@@ -6403,8 +6405,9 @@ These stay as written:
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
   `false`, some of the versions that count draw them as SVG text that keeps
   every space. Each was drawn with a run of two spaces and with one space, with
-  that setting, by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the pixels
-  differed in 10.9.8 and 11.7.0.
+  that setting, in every version that counts, and the pixels differed in some of
+  them (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: state/aliases/second-description-inner-run-kept] [fixture:
   state/descriptions-and-labels/several-descriptions-runs-kept]
@@ -7437,9 +7440,9 @@ was the same without the generated ids and the whitespace in text nodes (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A version that rejects the written text rejects the printed text too, but for a
 run of spaces in the label of a `loop`, `alt`, `else`, `opt`, `par`, `par_over`,
-`and`, `critical`, `option`, or `break`: 10.9.8 reads such a text but stops with
-an error when it draws it, and draws the printed text, so it does not count for
-this form (see
+`and`, `critical`, `option`, or `break`: some of the versions that count read
+such a text but stop with an error when they draw it, and draw the printed text,
+so they do not count for this form (see
 [The versions of mermaid.js that count](./printed-form.md#the-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -7677,8 +7680,8 @@ mermaid.js tells two columns apart by it. `todo [A]` and `todo[B]` are two
 columns, drawn apart, and with the space gone they were drawn differently. The
 id of a card is another: the `id` attribute of the node of a card in the SVG
 holds it with its spaces, so `id1 [x]` and `id1[x]`, and `A   ` and `A`, were
-drawn with different `id` attributes in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 with
-both layouts of 12.x, and the rest of the SVG was the same (see
+drawn with different `id` attributes in every version that counts, with both
+layouts where a version has two, and the rest of the SVG was the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A card with a shape that has spaces after its label, and a card with a shape or
 a data block that a directive ends, were drawn the same without the spaces (see
@@ -8098,9 +8101,8 @@ under
 the page is `packages/mermaid/src/docs/syntax/wardley.md` of the pinned commit,
 the blocks are its 16 fenced `mermaid-example` blocks, and the frontmatter of a
 block, the comment lines, and the directive lines are left out, which leaves 152
-lines that are not empty. The 19 examples of a mermaid.js earlier than the
-pinned one that the corpus holds (`docs-syntax-wardley-*`) are not these blocks,
-and their counts differ.
+lines that are not empty. The 19 examples that the corpus holds
+(`docs-syntax-wardley-*`) are not these blocks, and their counts differ.
 
 A link is a line that holds a name, an arrow, and a name.
 
@@ -8138,9 +8140,9 @@ a quadrant chart and of a Wardley map, and the actors of a use case diagram.
 
 For the 17 kinds of lists that are printed with the space, the text with the
 space and the text without it were run in Chromium with the 17 versions on hand,
-and with one more version after them. The Db of mermaid.js 12.3.0 was the same
-for each of them, and no version rejected the text with the space where it read
-the text without it. In the versions that count for each diagram type (see
+and with one more version after them. The Db of the pinned mermaid.js was the
+same for each of them, and no version rejected the text with the space where it
+read the text without it. In the versions that count for each diagram type (see
 [Versions of mermaid.js that count](#versions-of-mermaidjs-that-count)) the SVG
 or the pixels were the same wherever the version has the diagram type and draws
 it; a class diagram draws other random ids each time, so the Db is its evidence
@@ -8152,14 +8154,14 @@ which do not count.)
 The space is not printed where mermaid.js rejects it or reads something else.
 The lists stay without the space in these places:
 
-| Where                                                                | With the space                                                                          |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `class`, `click`, and `linkStyle` of a flowchart and of an agentflow | rejected by every version that counts                                                   |
-| `classDef` names of a flowchart and of an agentflow                  | `classDef a, b fill:red` gives `a` the style `b fill:red`, and `b` none: the Db differs |
-| `class` ids of a block diagram                                       | the id after the space gets no class: `class A, B x` leaves `B` without it              |
-| the classes of a `class` statement of a block and of a state diagram | `x, y` is one class with that name, as `x,y` is one class named `x,y`: the Db differs   |
-| `style` ids of a state diagram                                       | `style A, B fill:red` gives `A` the style `B fill:red`: the Db differs                  |
-| `click` ids of a Gantt chart                                         | rejected by every version that counts                                                   |
+| Where                                                                | With the space                                                                                                         |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `class`, `click`, and `linkStyle` of a flowchart and of an agentflow | rejected (see [flowchart](./flowchart.md#whitespace-between-tokens) and [agentflow](./agentflow.md#single-space-gaps)) |
+| `classDef` names of a flowchart and of an agentflow                  | `classDef a, b fill:red` gives `a` the style `b fill:red`, and `b` none: the Db differs                                |
+| `class` ids of a block diagram                                       | the id after the space gets no class: `class A, B x` leaves `B` without it                                             |
+| the classes of a `class` statement of a block and of a state diagram | `x, y` is one class with that name, as `x,y` is one class named `x,y`: the Db differs                                  |
+| `style` ids of a state diagram                                       | `style A, B fill:red` gives `A` the style `B fill:red`: the Db differs                                                 |
+| `click` ids of a Gantt chart                                         | rejected (see [Gantt](./gantt.md#click-statements))                                                                    |
 
 [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]
 [fixture: agentflow/single-space-gaps/comma-lists-without-space-kept] [fixture:
@@ -8434,7 +8436,7 @@ er/subgraphs/class-keyword-case-kept]
 In cynefin, gitGraph, packet, pie, radar, railroad (the IR, EBNF, and PEG
 notations), treeView, treemap, usecase, and wardley diagrams a string can be
 written between `'` as well as between `"`, and mermaid.js reads both the same;
-10.9.8 rejects `'` in a gitGraph and a pie chart (see
+some of the versions that count reject `'` in a gitGraph and a pie chart (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The examples write 408 of the 409 strings of these diagram types between `"`;
 the one other is the label of a Wardley flow, which is read between `'` only.
@@ -8633,17 +8635,17 @@ quadrant/axes/arrow-length-shortest]
 
 ### Other spellings of a keyword or of a punctuation mark
 
-gitGraph reads `switch` as `checkout`, and 10.9.8 rejects `switch`; the examples
-write `checkout` 160 times and never `switch`, so `switch` is printed
-`checkout`. C4 reads `Rel_Up`, `Rel_Down`, `Rel_Left`, and `Rel_Right` as
-`Rel_U`, `Rel_D`, `Rel_L`, and `Rel_R`; the examples write `Rel_U` once and
-`Rel_R` once and none of the long forms, so the long forms are printed short,
-and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad diagram reads
-`::=` as `=`; the examples write `=` 35 times and `::=` never, so `::=` is
-printed `=`. A range of a packet diagram that starts and ends at the same
-position is the position alone; the examples write the position alone 7 times
-and the range with equal ends never, so `4-4` is printed `4`, unless something
-other than whitespace and the `-` lies between the ends (see
+gitGraph reads `switch` as `checkout`, and some of the versions that count
+reject `switch`; the examples write `checkout` 160 times and never `switch`, so
+`switch` is printed `checkout`. C4 reads `Rel_Up`, `Rel_Down`, `Rel_Left`, and
+`Rel_Right` as `Rel_U`, `Rel_D`, `Rel_L`, and `Rel_R`; the examples write
+`Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
+printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
+diagram reads `::=` as `=`; the examples write `=` 35 times and `::=` never, so
+`::=` is printed `=`. A range of a packet diagram that starts and ends at the
+same position is the position alone; the examples write the position alone 7
+times and the range with equal ends never, so `4-4` is printed `4`, unless
+something other than whitespace and the `-` lies between the ends (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: gitgraph/checkout-aliases/alias-one-form] [fixture:
@@ -8845,8 +8847,7 @@ Where `;` separates statements,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 its omission, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
 `;`. A block that starts on the line of the header of a timeline, after a
-direction, stays a block with what follows it on its line, which some of the
-versions that count, those that read no direction, draw as text (see
+direction, stays a block with what follows it on its line (see
 [Header and direction](./timeline.md#header-and-direction)). The text can hold a
 `{`, a `:`, a `#`, a directive, and any whitespace character that is no line
 break (a no-break space, U+3000, a vertical tab, a form feed, U+FEFF, U+2028, or
@@ -8857,8 +8858,8 @@ with the colon is. The whitespace beside a directive inside the text is part of
 the description, so a directive that touches the text on both sides stays so: in
 a pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible description `ab`
 in every version that counts, and the same block with a space on each side of
-the directive has `a b` in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and `a` and `b`
-with two spaces between them in 10.9.8 (see
+the directive has `a b` in some of the versions that count, and `a` and `b` with
+two spaces between them in the others (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
@@ -9965,14 +9966,14 @@ quadrant/quotes/texts-before-a-semicolon]
 The inputs of the conformance corpus that are counted for a diagram type are
 those that mermaid.js accepts, that no declared divergence makes it read
 otherwise than the specification does, and whose formatted text changes when the
-table `quoteRules` of `src/printers/quote-form.ts` is empty. mermaid.js 12.3.0
-read both forms of these inputs with the same Db: 11 inputs of sankey diagrams,
-15 of ER diagrams, 12 of requirement diagrams, 35 of Wardley maps, 2 of
-gitGraphs, 13 of the 19 quadrant charts (the other 6 hold a tab inside a text,
-which the printer also changes), 191 of XY charts, 174 of the 176 venn diagrams
-(the 2 others differ in a run of spaces or tabs in a label, which the printer
-also changes), 90 of the 93 use case diagrams (the 3 others differ in the
-whitespace of a style, which
+table `quoteRules` of `src/printers/quote-form.ts` is empty. The pinned
+mermaid.js read both forms of these inputs with the same Db: 11 inputs of sankey
+diagrams, 15 of ER diagrams, 12 of requirement diagrams, 35 of Wardley maps, 2
+of gitGraphs, 13 of the 19 quadrant charts (the other 6 hold a tab inside a
+text, which the printer also changes), 191 of XY charts, 174 of the 176 venn
+diagrams (the 2 others differ in a run of spaces or tabs in a label, which the
+printer also changes), 90 of the 93 use case diagrams (the 3 others differ in
+the whitespace of a style, which
 [Styles that are drawn the same](#styles-that-are-drawn-the-same) defines), 2
 architecture diagrams, 7 mindmaps, 114 kanban boards, 65 of the 67 C4 diagrams
 (the 2 others differ in a run of spaces or tabs in a text, which the printer
@@ -10116,9 +10117,9 @@ gives it as `minlen` of the edge, which the dagre layout
 and the elk layout
 ([`render.ts`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L2754))
 take over. In `A-->B`, `B-->C`, `A--->C`, where another path already spans the
-two ranks, the versions that count draw `A--->C` as `A-->C`. They draw `A--->B`
-alone otherwise than `A-->B`, except 12.0.0 and 12.3.0 with their default layout
-(see
+two ranks, the versions that count draw `A--->C` as `A-->C`. Some of them draw
+`A--->B` alone otherwise than `A-->B`, and the others do so only with the
+`dagre` layout (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: flowchart/arrow-spacing/arrow-length-kept]
@@ -11361,8 +11362,7 @@ name the versions for each of these before an arrow (see
 its `:` touches the id for spaces and tabs by
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)) whatever the
-id is (see [Descriptions and labels](./state.md#descriptions-and-labels)). See
-[Arrow spacing](./state.md#arrow-spacing).
+id is (see [Descriptions and labels](./state.md#descriptions-and-labels)).
 
 [fixture: state/arrow-spacing/touching-before-keyword-kept] [fixture:
 state/arrow-spacing/compat-keyword-ids-transition] [fixture:

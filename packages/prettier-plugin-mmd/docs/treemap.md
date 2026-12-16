@@ -14,13 +14,11 @@ from mermaid.js.
 
 Put the header at column one and an ordinary first statement on the next line,
 making the heading easy to find. The keyword is printed `treemap`, also where it
-was written `treemap-beta`: every version of mermaid.js that counts and has the
-diagram reads both names and draws them the same (see
-[The names of a header](./compatibility.md#the-names-of-a-header) and
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Add no colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without
-one, as the examples in the documentation of mermaid.js write all 8 headers of
-the diagram without it, and every version of mermaid.js that counts rejects
+was written `treemap-beta`: mermaid.js reads both names and draws them the same
+(see [The names of a header](./compatibility.md#the-names-of-a-header)). Add no
+colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without one, as
+the examples in the documentation of mermaid.js write all 8 headers of the
+diagram without it, and every version of mermaid.js that counts rejects
 `treemap:` and `treemap-beta:` (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1766,12 +1764,10 @@ The frontmatter line `title: "<a b=\"c\">"` stays, since every version of
 mermaid.js that counts rejects `title: '<a b="c">'` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 YAML nested values and block scalars use at least one space at tabWidth zero. At
-zero width, every version of mermaid.js that counts rejects a block scalar and
-draws the diagram differently when a nested `config` value is no longer nested
-(see [Frontmatter](./compatibility.md#frontmatter) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-These guards preserve preprocessing and values while ordinary safe YAML gets
-consistent spacing.
+zero width, mermaid.js rejects a block scalar and draws the diagram differently
+when a nested `config` value is no longer nested (see
+[Frontmatter](./compatibility.md#frontmatter)). These guards preserve
+preprocessing and values while ordinary safe YAML gets consistent spacing.
 
 [fixture: treemap/frontmatter-yaml/safe]
 

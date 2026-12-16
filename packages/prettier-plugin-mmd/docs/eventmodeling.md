@@ -79,9 +79,10 @@ Start ordinary top-level statements at column one: frames, model entities,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): mermaid.js requires
 block closers at column one, so their opening lines and peer statements stand
 there too, as Prettier aligns `}` with `if` in `if (a) {\n  f();\n}`. A `title`
-after a line break and the `}` of a block stand at column one too, since every
-version that counts rejects them indented (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+after a line break stands at column one too, since every version that counts
+rejects it indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and so does the `}` of a block (see [Data blocks](#data-blocks)).
 
 mermaid.js requires `data` and `note` block closers at column one; the formatter
 aligns their headers there and keeps peer statements at the same level to avoid
@@ -835,8 +836,8 @@ which splits it at every space and drops the empty pieces
 A run of spaces at the start of a line after the first therefore draws as one
 space, whatever its length, and no space at all draws as none. The spaces at the
 start of the first line draw as none. Both texts of each case were drawn with
-mermaid.js 12.3.0 in Chromium, and the SVG, without the generated ids, and the
-pixels were the same for a margin of another length on every line and for a
+the pinned mermaid.js in Chromium, and the SVG, without the generated ids, and
+the pixels were the same for a margin of another length on every line and for a
 margin added to the first line; a margin added to a later line that had none
 changed the figure, which is why such a body stays as written (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)

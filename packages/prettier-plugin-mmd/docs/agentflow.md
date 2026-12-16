@@ -1749,9 +1749,8 @@ removal, counting CRLF as one; a surrogate pair counts as two units.
 
 At or above 50000 retain the complete diagram text and ending. Ordinary body
 indentation would change how mermaid.js handles the apparent comment inside the
-quoted label of the fixture, which is drawn with other text and geometry in
-every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+quoted label of the fixture, which is drawn with other text and geometry (see
+[Trailing whitespace](#trailing-whitespace)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1960,10 +1959,8 @@ same `useTabs` step; both options keep the exceptions. Zero indentation would
 change what mermaid.js reads. A line that is a direction statement when it is
 indented, such as `accTitle: direction LR` or `accDescr: direction LR`, is the
 title or the description of the figure at the first column, and
-`style A fill:red direction LR` is rejected there, in every version that counts
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-So the minimum stays whatever `tabWidth` says (see [Direction](#direction)).
+`style A fill:red direction LR` is rejected there. So the minimum stays whatever
+`tabWidth` says (see [Direction](#direction)).
 
 [fixture: accessibility/zero-width] [fixture: accessibility/tabs] [fixture:
 direction/zero-title-indented] [fixture: direction/zero-description-indented]

@@ -10,14 +10,9 @@ tree supplies the forest column plan, and the source supplies the mode. Inputs
 the parser rejects are reported as syntax errors in standalone files and left to
 the Markdown host in fences. See [compatibility](./compatibility.md).
 
-The first version of mermaid.js with the treeView diagram reads a name in quotes
-only (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
-It rejects both forms of a text with a bare name, so it shows no difference for
-such a text: a sentence that keeps a form of a bare name says in its own words
-that some of the versions, not every one, need it, and its row of
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
-names them.
+A mermaid.js that reads a name in quotes only rejects both forms of a text with
+a bare name, so it shows no difference for such a text. [Names](#names) says
+which forms of a name are kept and why.
 
 ## Rules
 

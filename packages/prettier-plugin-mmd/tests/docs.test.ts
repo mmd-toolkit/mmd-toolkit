@@ -1093,9 +1093,9 @@ describe("the records of drawings by the versions that count", () => {
 
 /** A sentence of prose, or of a cell of a table, on one line. */
 interface Sentence {
-  /** What it says, with its code spans and the text of its links. */
+  /** What it says as it is written: its code spans, and its links with their targets. */
   text: string
-  /** The same without the code spans and the text of links: what is read. */
+  /** The same without the code spans and the links: what is read. */
   prose: string
 }
 
@@ -1105,28 +1105,20 @@ const ANCHOR_LEAVES_OUT = new Set([
   ..."—–、。「」『』（）［］【】〈〉《》・：；！？…“”‘’",
 ])
 
-/** The text of a code span, without the backticks that mark it. */
-function codeOf(raw: string): string {
-  let ticks = 0
-  while (raw[ticks] === "`") ticks++
-  return raw.slice(ticks, raw.length - ticks)
-}
-
-/** The text of inline tokens as a reader sees it: no code marks, no targets. */
+/**
+ * The text of the inline tokens of a heading as a reader sees it: no code
+ * marks, no escapes, no link targets. A token with inner tokens (a link, an
+ * emphasis) is read through them, and any other token holds that text as its
+ * `text`.
+ */
 function plainText(tokens: readonly Token[]): string {
-  let text = ""
-  for (const token of tokens) {
-    if (token.type === "codespan") {
-      text += codeOf(token.raw)
-    } else if (token.type === "escape") {
-      text += (token as Tokens.Escape).text
-    } else if ("tokens" in token && token.tokens !== undefined) {
-      text += plainText(token.tokens)
-    } else {
-      text += token.raw
-    }
-  }
-  return text
+  return tokens
+    .map((token) =>
+      "tokens" in token && token.tokens !== undefined
+        ? plainText(token.tokens)
+        : (token as Tokens.Text).text,
+    )
+    .join("")
 }
 
 /** The anchor of a heading as GitHub makes it, before a number is added. */
@@ -1225,27 +1217,18 @@ function sentencesOf(block: Token, japanese: boolean): Sentence[] {
   }
 }
 
-/** The words that a text is read by: lower case, without the marks around them. */
-function wordsOf(text: string): string[] {
-  const marks = new Set([..."(),.;:\"'“”‘’"])
-  return text
-    .toLowerCase()
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => {
-      let start = 0
-      let end = word.length
-      while (start < end && marks.has(word[start])) start++
-      while (end > start && marks.has(word[end - 1])) end--
-      return word.slice(start, end)
-    })
-}
+/** The ways to say "the versions that count", in lower case. */
+const VERSION_PHRASES = [
+  "version that count",
+  "versions that count",
+  "version of mermaid.js that count",
+  "versions of mermaid.js that count",
+]
 
 /**
  * Whether a sentence says something about the versions that count: it names a
- * version (`11.7.0`), or it has the noun for the versions that count, which is
- * "version" or "versions", with "of mermaid.js" after it or without, and
- * "that count" or "that counts" after that, in English, and 「版」 with
+ * version (`11.7.0`), or it has one of the phrases for the versions that count
+ * (`VERSION_PHRASES`, which also match "that counts") in English, and 「版」 with
  * 「対象にする」, 「対象の」, or 「数える」 in Japanese.
  */
 function aboutVersions(sentence: Sentence, japanese: boolean): boolean {
@@ -1258,16 +1241,8 @@ function aboutVersions(sentence: Sentence, japanese: boolean): boolean {
       )
     )
   }
-  const words = wordsOf(sentence.prose)
-  return words.some((word, index) => {
-    if (word !== "version" && word !== "versions") return false
-    let next = index + 1
-    if (words[next] === "of") next += words[next + 1] === "mermaid.js" ? 2 : 1
-    return (
-      words[next] === "that" &&
-      (words[next + 1] === "count" || words[next + 1] === "counts")
-    )
-  })
+  const prose = sentence.prose.toLowerCase()
+  return VERSION_PHRASES.some((phrase) => prose.includes(phrase))
 }
 
 /**
@@ -1276,17 +1251,13 @@ function aboutVersions(sentence: Sentence, japanese: boolean): boolean {
  */
 async function readRowTargets(japanese: boolean): Promise<Set<string>> {
   const targets = new Set<string>()
-  const tables = versionTables.filter(
-    (table) => table.document.endsWith(".ja.md") === japanese,
-  )
-  for (const { document, kept } of tables) {
+  const tables = [
+    ...versionTables.map(({ document, kept }) => ({ document, heading: kept })),
+    ...recordTables,
+  ].filter(({ document }) => document.endsWith(".ja.md") === japanese)
+  for (const { document, heading } of tables) {
     const text = await readFile(new URL(document, packageRoot), "utf8")
-    const lines = text.split("\n")
-    const heading = recordTables.find((table) => table.document === document)
-    for (const cells of [
-      ...tableRowsOf(lines, kept),
-      ...tableRowsOf(lines, heading?.heading ?? kept),
-    ]) {
+    for (const cells of tableRowsOf(text.split("\n"), heading)) {
       const link = cells[0] ?? ""
       const target = link.slice(link.indexOf("](") + 2, link.lastIndexOf(")"))
       targets.add(target.startsWith("./") ? target.slice(2) : target)
@@ -1299,12 +1270,10 @@ async function readRowTargets(japanese: boolean): Promise<Set<string>> {
 // A sentence about the versions in a section that no row links to would stay
 // unchecked.
 describe("the sentences about the versions that count", async () => {
+  // printed-form.md is left out: it defines the versions that count and how a
+  // sentence about them is written, so no row of the two tables links to it.
   const documents = (await readDocumentNames())
-    .filter(
-      (document) =>
-        document !== "docs/printed-form.md" &&
-        document !== "docs/development.md",
-    )
+    .filter((document) => document !== "docs/printed-form.md")
     .flatMap((document) => [document, `${document.slice(0, -3)}.ja.md`])
   const excludedHeadings = new Set([
     ...versionTables.flatMap(({ counted, kept }) => [counted, kept]),
