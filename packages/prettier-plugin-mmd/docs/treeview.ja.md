@@ -681,8 +681,11 @@ mermaid.js が読む木のその文字の位置に罫線の文字を描き直す
 block の残りと本文は普通に整形するので、書いたまま保つのはその隙間だけです。
 mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
 `│` と空白だけの行を、字下げモードでは描き、罫線モードでは描きません。
-そのため、その行を持つ文章で唯一の選び手を消すと、
-描かれる名前や説明が変わります。
+そのため、その行を持つ文章の唯一の選び手を消すと、対象にする版の一部は、
+違う名前や説明を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 値に所有された装飾の範囲は保ちます。
 装飾の行に共有の付随要素があれば、削除せず本文を保ちます。
 
@@ -713,6 +716,10 @@ mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
 [fixture: treeview/decorations/value-owner-bar-whitespace]
 
 [fixture: treeview/decorations/box-redraw-sole-selector-after-empty-block]
+
+[fixture: treeview/decorations/acc-descr-bar-line-sole-selector-opener-gap]
+
+[fixture: treeview/decorations/acc-descr-bar-whitespace-sole-selector-after-block]
 
 [test: treeview/decorations/box-redraw-decoration-comment-region-ps]
 

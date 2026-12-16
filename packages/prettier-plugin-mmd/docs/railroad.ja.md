@@ -2142,8 +2142,12 @@ railroad-peg-beta
 先頭 LF、通過した単独行の注釈類、保持 YAML、再走査で読む形、
 実際の形と隠れた形の順序も対象です。
 共有の `keepsPrefix` により、
-無効だった YAML がフロントマターになって埋込みの設定を変え、
-描画が変わるのを防ぎます。
+無効だった YAML がフロントマターになって埋込みの設定を変えるのを防ぎます。
+`config: {railroad: {fontSize: 19}}` の隠れた YAML の前の先頭 LF を削除すると、
+対象にする版はどれも、違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コメントだけの通常の前置部分は最上位の整形に従います。
 
 [fixture: railroad/retained-prefix/abnf-leading]
