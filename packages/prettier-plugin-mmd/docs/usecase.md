@@ -1312,9 +1312,9 @@ one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
 `accTitle: A;b  %%{x}%% %%{z}%%`. The gap before the last directive is one space
 whatever whitespace it holds: mermaid.js removes the directive from the text and
 trims the value of every whitespace character, so a U+2028, a U+2029, or a
-U+00A0 between the text and the last directive is part of the gap, and the line
-is printed the same with and without the whitespace after the directive.
-`accTitle: A;`, U+2028, `%%{z}%%`, and a space is printed
+no-break space between the text and the last directive is part of the gap, and
+the line is printed the same with and without the whitespace after the
+directive. `accTitle: A;`, U+2028, `%%{z}%%`, and a space is printed
 `accTitle: A; %%{z}%%`. A U+200B or a U+0085 is no whitespace to it and stays in
 the text. After a `;` that the line rule ignores and that ends the text, the
 gaps before and between the directives are printed as

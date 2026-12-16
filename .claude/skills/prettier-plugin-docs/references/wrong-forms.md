@@ -207,6 +207,13 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "Printing the line without the last `;`, or with the whitespace and the
+  directives moved, makes the other `;` the ignored one" (ishikawa), given as
+  the reason to print a line that holds another `;` as written. Only the first
+  half holds: the line rule ignores the last `;` of the line, so dropping it
+  changes which `;` is ignored. Dropping or moving the whitespace between two
+  `;` does not change which one is last, and the written line and the line
+  without that whitespace draw the same in every version that counts.
 
 ## 2. What a sentence states
 
@@ -453,6 +460,33 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A list of the places where a `%%` after the text starts a comment ("in a pie,
+  …, and info diagram, and in the title of a journey diagram"), and of the
+  places where it is part of the text, that names the title of a user journey
+  among the first and leaves out the `accTitle:` and `accDescr:` lines of a C4
+  and a user journey diagram among the second. A `%%` after the text of a
+  journey title starts no comment: the `#` of `style:#x` does, and that comment
+  holds the `;` and what follows it. After an ignored `;` in the `accTitle:` and
+  `accDescr:` lines of C4 and of user journey, a `%%` is part of the text, as it
+  is in the statements of a timeline, an ishikawa, a Venn, a use case, and a
+  Gantt diagram.
+- A sentence for the title of a user journey that says what follows an ignored
+  `;` is "one space after it", where a directive that touches the `;` stays
+  touching it (`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
+  `title a b style:#x;%%{x}%%%%{y}%%`), and one that gives the condition "where
+  spaces and tabs or nothing follow the `;`" above examples in which a directive
+  or a comment follows.
+- A changeset sentence that an ishikawa line "is no longer rewritten into a line
+  that mermaid.js draws differently", where the line that the released version
+  printed drew the same as the written line in every version that draws
+  ishikawa. What changes for a user is that the second formatting no longer
+  changes the line.
+- A comment of the printer that states a condition narrower than the code
+  applies: the comment gave the case of a directive that holds a line break
+  after the `;` as the reason to print the runs of an `accDescr:` text as one
+  space, while the code did so for the value of every `accDescr:` statement of a
+  use case diagram, and found the value as the third atom of the statement, by
+  its index.
 
 ## 3. How a sentence is backed
 
@@ -789,6 +823,12 @@ Contents:
   directive as written, where five printed one space. A list of types is run on
   each type that it names, with each whitespace character and each follower of
   the `;` that its sentences name.
+- A fix for the title of a user journey that is written from the followers of
+  the `;` that a review listed (a space, a tab, a directive, nothing) and runs
+  neither the comment that a `#` starts nor a directive that holds a `;`, which
+  the same fix runs in the other types. The followers that the sentences of the
+  other types name are all run in each type that the fix touches, and the second
+  formatting of each.
 
 ## 4. Reviewing a change of these documents
 

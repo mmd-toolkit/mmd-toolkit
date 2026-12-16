@@ -1068,6 +1068,50 @@ export function findTriviaBetween(
 }
 
 /**
+ * The ranges of the directives that start in `[start, end)`, also those that a
+ * comment or a token holds, which `findTriviaBetween` leaves out (see
+ * `findClosedDirectiveRangeStartingAt`).
+ */
+export function findDirectiveRangesBetween(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const { directives } = source.root
+  const ranges: Range[] = []
+  for (
+    let index = findFirstIndex(
+      directives,
+      (directive) => directive.range[0] >= start,
+    );
+    index < directives.length && directives[index].range[0] < end;
+    index++
+  ) {
+    ranges.push(directives[index].range)
+  }
+  return ranges
+}
+
+/**
+ * The range of the directive that ends at `offset`, also one that a comment or
+ * a token holds, which `findDirectiveEndingAt` leaves out (see
+ * `findDirectiveRangesBetween`).
+ */
+export function findDirectiveRangeEndingAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  const { directives } = source.root
+  const directive =
+    directives[
+      findFirstIndex(directives, (candidate) => candidate.range[1] >= offset)
+    ]
+  return directive !== undefined && directive.range[1] === offset
+    ? directive.range
+    : undefined
+}
+
+/**
  * Whether `[start, end)` holds a comment, or a directive that is not part of
  * the directives at its end: directives that follow each other with spaces and
  * tabs only between them, the last of them followed by spaces and tabs only up

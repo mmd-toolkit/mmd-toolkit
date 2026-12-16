@@ -27,6 +27,7 @@ import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findTriviaBetween,
   isAtLineEnd,
   isSpaceOrTab,
@@ -78,18 +79,25 @@ export function findJourneyPrintedEnd(
 /**
  * The part of the line of a `title` that follows its value where the value
  * ends at a `#`, which starts a diagram comment, and a `;` that the line rule
- * ignores ends the line, with only spaces, tabs, and directives after it
- * (`title a style:#x  ;`): the `;` and where the line ends. The tree has the
- * `;` as a token after the comment where nothing follows it, and inside the
- * comment where anything does, so the line is read the same in both. Null where
- * the title has no such `;`. It ends the text of the line, so what stands around
- * it is printed as it is around the `;` of any other text (see
- * `titleTailEdits`; docs/compatibility.md, Lines that hold a `;`).
+ * ignores ends the text of the line, with only spaces, tabs, and directives
+ * after it, and a comment of the line (`%% c`) after them where there is one
+ * (`title a style:#x  ;`, `title a style:#x  ;  %% c`): the `;`, where the line
+ * ends, and where what stands after the `;` ends, which is where that comment
+ * starts. The tree has the `;` as a token after the comment where nothing
+ * follows it, and inside the comment where anything does, so the line is read
+ * the same in both. Null where the title has no such `;`. It ends the text of
+ * the line, so what stands around it is printed as it is around the `;` of any
+ * other text (see `titleTailEdits`; docs/compatibility.md, Lines that hold a
+ * `;`).
  */
-function findTitleTail(
+export function findTitleTail(
   source: Source,
   statement: JourneyStatement,
-): { readonly semicolon: number; readonly end: number } | null {
+): {
+  readonly semicolon: number
+  readonly tailEnd: number
+  readonly end: number
+} | null {
   if (statement.type !== "JourneyTitleStatement") return null
   const from = statement.range[1]
   const comment = findTriviaBetween(source, from, from + 1).find(
@@ -100,22 +108,30 @@ function findTitleTail(
     let end = comment.range[1] + 1
     while (isSpaceOrTab(source.text[end])) end++
     return isAtLineEnd(source, end)
-      ? { semicolon: comment.range[1], end }
+      ? { semicolon: comment.range[1], tailEnd: end, end }
       : null
   }
-  // Back from the end of the comment over the spaces, tabs, and directives that
-  // the tree holds in it.
-  let position = comment.range[1]
-  for (;;) {
-    while (position > from && isSpaceOrTab(source.text[position - 1]))
-      position--
-    const directive = findClosedDirectiveRangeEndingAt(source, position)
-    if (directive === undefined || directive[0] <= from) break
-    position = directive[0]
+  // The last `;` of the comment that only spaces, tabs, and directives follow,
+  // up to the end of the comment or to a `%%` that starts a comment of the line.
+  let semicolon = -1
+  let tailEnd = comment.range[1]
+  for (let position = from; position < comment.range[1];) {
+    const directive = source.text.startsWith("%%{", position)
+      ? findClosedDirectiveRangeStartingAt(source, position)
+      : undefined
+    if (directive !== undefined) {
+      position = directive[1]
+    } else if (semicolon !== -1 && source.text.startsWith("%%", position)) {
+      tailEnd = position
+      break
+    } else {
+      if (source.text[position] === ";") semicolon = position
+      else if (!isSpaceOrTab(source.text[position])) semicolon = -1
+      position++
+    }
   }
-  return source.text[position - 1] === ";" &&
-    isIgnoredByLineRule(source, position - 1)
-    ? { semicolon: position - 1, end: comment.range[1] }
+  return semicolon !== -1 && isIgnoredByLineRule(source, semicolon)
+    ? { semicolon, tailEnd, end: comment.range[1] }
     : null
 }
 
@@ -131,7 +147,10 @@ function findTitleTail(
 function titleTailEdits(
   source: Source,
   from: number,
-  { semicolon, end }: { readonly semicolon: number; readonly end: number },
+  {
+    semicolon,
+    tailEnd,
+  }: { readonly semicolon: number; readonly tailEnd: number },
 ): TextEdit[] {
   const edits: TextEdit[] = []
   let position = semicolon
@@ -147,7 +166,7 @@ function titleTailEdits(
     if (directive === undefined || directive[0] <= from) break
     position = directive[0]
   }
-  return [...edits, ...semicolonTailEdits(source, semicolon, end)]
+  return [...edits, ...semicolonTailEdits(source, semicolon, tailEnd)]
 }
 
 /**
@@ -375,10 +394,7 @@ function statementRules(
       ])
       const tail = findTitleTail(source, statement)
       if (tail !== null) {
-        // The whitespace before the `#` is part of the value, which leaves it
-        // out, so one space stands before the `#` where the source has any.
-        const from = statement.range[1]
-        rules.set(from, isSpaceOrTab(source.text[from - 1]) ? "space" : "none")
+        rules.set(statement.range[1], "none")
         rules.set(tail.semicolon, "none")
       }
       return rules

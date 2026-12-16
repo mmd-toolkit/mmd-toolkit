@@ -8,5 +8,5 @@ whatever follows a `;` that mermaid.js ignores, a directive, a comment, or a
 no-break space included: `title a   b style:#x  ;  %%{x}%%` in a pie chart is
 now printed `title a b style:#x; %%{x}%%`, and `accDescr { a   b style:#x  ; }`
 in an architecture diagram is now printed `accDescr { a b style:#x; }`. An
-ishikawa line that holds another `;` after that one is no longer rewritten into
-a line that mermaid.js draws differently.
+ishikawa line that holds another `;` before that one is left as written, and a
+second formatting no longer changes it.
