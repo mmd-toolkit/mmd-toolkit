@@ -1981,8 +1981,8 @@ An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
 [rule 3](./printed-form.md#3-a-spelling) (`text: "x%%y"`, `id: "1%%2"`,
 `requirement "r%%x" {`, `type: "a%%b"`, `docRef: "d%%e"`): without them, the
 `%%` looks like the start of a comment, and the quotes show that it belongs to
-the text. mermaid.js reads both forms as the same text, except that 10.9.8
-rejects both forms of a name with such a `%%` (see
+the text. mermaid.js reads both forms as the same text, except that some of the
+versions that count reject both forms of a name with such a `%%` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A value or a name with such a `%%` that is written without quotes stays without
 them.
