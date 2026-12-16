@@ -2281,6 +2281,11 @@ requirement: a hash comment line, U+2028, two directives, and a comment]
 U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 name or a value. Where the lexer reads whitespace between units, a space stands
 for them; inside a name or a value they are characters of the text, and stay.
+With a space in place of one, every version that counts draws another SVG, and
+the text of the figure has another name in the accessibility tree that Chromium
+computes. The pixels are the same for U+00A0 and other for U+FEFF, since
+mermaid.js draws the character (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 before the opening brace of a body where spaces or tabs were written. The
 examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
@@ -2289,6 +2294,7 @@ U+FEFF.
 [test: U+00A0 around the name of a requirement] [test: U+00A0 around the value
 of a field] [test: U+00A0 around the colon of a field] [test: U+00A0 around the
 units of a relationship] [test: U+00A0 around the comma of a list of classes]
-[test: U+00A0 inside a name] [test: U+00A0 inside a value] [test: U+00A0 between
-direction and its value] [test: U+00A0 after the closing brace of a body] [test:
-U+FEFF before the opening brace] [test: U+FEFF before a statement]
+[test: U+00A0 inside a name] [test: U+00A0 inside a value] [test: U+FEFF inside
+a name] [test: U+FEFF inside a value] [test: U+00A0 between direction and its
+value] [test: U+00A0 after the closing brace of a body] [test: U+FEFF before the
+opening brace] [test: U+FEFF before a statement]

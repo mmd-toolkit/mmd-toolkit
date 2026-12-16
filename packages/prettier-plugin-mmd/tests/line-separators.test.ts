@@ -5685,6 +5685,16 @@ const requirementWhitespaceExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n    id: a\u00a0b\n  }\n",
   ],
   [
+    "U+FEFF inside a name",
+    "requirementDiagram\nrequirement a\ufeffb {\n}\n",
+    "requirementDiagram\n  requirement a\ufeffb {\n  }\n",
+  ],
+  [
+    "U+FEFF inside a value",
+    "requirementDiagram\nrequirement r {\nid: a\ufeffb\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: a\ufeffb\n  }\n",
+  ],
+  [
     "U+00A0 between direction and its value",
     "requirementDiagram\ndirection\u00a0LR\n",
     "requirementDiagram\n  direction LR\n",
@@ -41952,6 +41962,11 @@ const mindmapDirectiveEndExamples: readonly (readonly [
     "text between two directives of a bare mindmap node, with spaces at the end",
     "mindmap\n  root\n    a %%{x}%% u %%{y}%%  \n",
     "mindmap\n  root\n    a %%{x}%% u %%{y}%%  \n",
+  ],
+  [
+    "U+3000 after the directive of a mindmap node with a class",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
