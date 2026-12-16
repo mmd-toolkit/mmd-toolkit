@@ -813,7 +813,8 @@ mermaid.js はその前後の空白を、
 [fixture: whitespace-between-tokens/style-string-unclosed-kept]
 [fixture: whitespace-between-tokens/style-string-end-spaced]
 
-`classDef` は、`:` のまわりの空白について、
+`classDef` は、文字列、コメント、`url(`、括弧、
+角括弧のどれにも囲まれない `:` のまわりの空白について、
 対象にする版が受理するところでは両方の形を同じに描きます。
 2 つ目の `:` を持つ `classDef` は、文字列、コメント、`url(`、括弧、
 角括弧のどれにも囲まれない `,` のまわりの空白についても同じです。

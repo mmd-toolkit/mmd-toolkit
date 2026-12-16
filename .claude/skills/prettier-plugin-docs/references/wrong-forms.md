@@ -748,6 +748,15 @@ Contents:
   and the printed form draws other text. The sentence covers the `,` that no
   string, comment, `url(`, parenthesis, or bracket holds, in a `classDef` that
   holds a second `:`, which 10.9.8 rejects.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` the same wherever a version that
+  counts accepts them, with no holder named for the `:`, after the sentence was
+  split from the one for a `,`. A string holds a `:` in
+  `classDef k content:"a :  b"`, and `url(` does in `classDef k fill:url(a:b)`:
+  10.9.8 rejects both forms of each, and 11.7.0 and later put another string
+  into the style sheet for `content:"a: b"`; they draw other pixels for
+  `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
+  that CSS drops.
 
 ## 4. Reviewing a change of these documents
 
