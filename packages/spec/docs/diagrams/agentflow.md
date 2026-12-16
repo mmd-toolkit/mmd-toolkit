@@ -1063,7 +1063,15 @@ agentflow/db-erased-click-before-empty-string-u2029-before-url-tooltip]
 agentflow/lex-erased-click-before-tooltip-then-comment-line] [fixture:
 agentflow/db-erased-click-before-tooltip-then-space-line-feed] [fixture:
 agentflow/db-erased-click-before-tooltip-then-space-semicolon] [fixture:
-agentflow/gram-click-erased-before-url-tooltip]
+agentflow/gram-click-erased-before-url-tooltip] [fixture:
+agentflow/db-erased-click-before-url-then-space-line-feed] [fixture:
+agentflow/db-erased-click-before-url-then-space-semicolon] [fixture:
+agentflow/db-erased-click-before-url-at-end-without-line-feed] [fixture:
+agentflow/db-erased-click-before-url-then-empty-line] [fixture:
+agentflow/lex-erased-click-before-url-then-comment-line] [fixture:
+agentflow/gram-erased-click-before-url-then-crlf-statement] [fixture:
+agentflow/gram-erased-click-before-tooltip-then-crlf-statement] [fixture:
+agentflow/gram-click-erased-after-href]
 
 These lists are not a rule to skip arbitrary words, nor to merge two click-id
 groups; a callback name has no textBeforeCallback field.

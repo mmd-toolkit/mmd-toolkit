@@ -1132,6 +1132,14 @@ textBeforeUrl または textBeforeTooltip に保つ。
 [fixture: agentflow/db-erased-click-before-tooltip-then-space-line-feed]
 [fixture: agentflow/db-erased-click-before-tooltip-then-space-semicolon]
 [fixture: agentflow/gram-click-erased-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-url-then-space-line-feed]
+[fixture: agentflow/db-erased-click-before-url-then-space-semicolon]
+[fixture: agentflow/db-erased-click-before-url-at-end-without-line-feed]
+[fixture: agentflow/db-erased-click-before-url-then-empty-line]
+[fixture: agentflow/lex-erased-click-before-url-then-comment-line]
+[fixture: agentflow/gram-erased-click-before-url-then-crlf-statement]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-crlf-statement]
+[fixture: agentflow/gram-click-erased-after-href]
 
 これらの列は任意の語を飛ばしたり、
 2 つの click-id の群を結合したりする規則ではない。
