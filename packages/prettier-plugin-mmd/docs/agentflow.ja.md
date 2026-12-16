@@ -2811,7 +2811,8 @@ callback と tooltip が接しているときは、接したままにします�
 を参照してください。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
-hrefの両側も同じです。
+clickを除くどれも、hrefの両側に置けます。
+消されるclickは、hrefの前には置けません。
 コールバック名とtargetの前には前置部分の欄がありません。
 tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は後続文とします。
 消される前置きを保ちます。
@@ -2824,6 +2825,9 @@ agentflowには当てません。
 [fixture: click-statements/callback-tooltip-touching-kept]
 [fixture: click-statements/tooltip-required-tab]
 [fixture: click-statements/url-form-kept]
+[fixture: click-statements/prefix-gaps-before-url-kept]
+[fixture: click-statements/prefix-gaps-before-url-tooltip-kept]
+[fixture: click-statements/prefix-gaps-before-callback-tooltip-kept]
 
 固定のリンクtarget前のタブも保ちます。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。

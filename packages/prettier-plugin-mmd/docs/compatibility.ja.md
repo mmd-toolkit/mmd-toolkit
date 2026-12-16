@@ -14160,6 +14160,7 @@ clickのIDとして名前を読むのを終える空白1文字も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は末尾の空白とタブを除きます。
 Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 
+[fixture: agentflow/single-space-gaps/style-first-spaces]
 [fixture: agentflow/names-and-headings/empty-description-space-flow]
 
 clickのtextBeforeUrl/textBeforeTooltipも各前置部分と元の隙間を保ちます。
