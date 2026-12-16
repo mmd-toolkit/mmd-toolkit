@@ -718,11 +718,19 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 バックスラッシュが打ち消す `,` はスタイルを分けないので、
 `classDef kk content:"x\,  y"` の `,` の前後の空白も、
 バックスラッシュが打ち消さない文字列の `,` と同じく、書かれたまま残します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`classDef kk content:"a ,  b"   x   y` は、
+`classDef kk content: "a ,  b" x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: treemap/styles/class-def-string-end-kept]
 [fixture: treemap/styles/class-def-string-unclosed-kept]
 [fixture: treemap/styles/class-def-string-end-spaced]
 [fixture: treemap/styles/class-def-string-escaped-comma-kept]
+[fixture: treemap/styles/class-def-string-run-after-spaced]
 
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef kk a:hover {color:red};` は、`classDef kk a:hover {color:red}` と、

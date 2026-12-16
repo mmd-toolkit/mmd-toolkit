@@ -808,10 +808,18 @@ mermaid.js はその前後の空白を、
 コメントの中の引用符は文字列を始めないので、
 `style A fill:red /* "a ,  b" */,stroke:blue` は、
 `style A fill: red /* "a, b" */, stroke: blue` と印字します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`style A content:"a ,  b"   x   y` は、
+`style A content: "a ,  b" x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/style-string-end-kept]
 [fixture: whitespace-between-tokens/style-string-unclosed-kept]
 [fixture: whitespace-between-tokens/style-string-end-spaced]
+[fixture: whitespace-between-tokens/style-string-run-after-spaced]
 
 `classDef` は、`:` のまわりの空白と、
 文字列が囲まない `,` のまわりの空白について、

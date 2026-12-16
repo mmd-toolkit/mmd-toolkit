@@ -715,11 +715,16 @@ after the end of the string is printed as around any other `,`: in
 `style A content:"a\\",  b:c` two backslashes and a quote end the string, and
 the style is printed `style A content: "a\\", b: c`; a quote inside a comment
 starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
-`style A fill: red /* "a, b" */, stroke: blue`.
+`style A fill: red /* "a, b" */, stroke: blue`. A run of spaces and tabs after
+the end of the string stands between two words of the style, so it is printed as
+one space, as any other run between words: `style A content:"a ,  b"   x   y` is
+printed `style A content: "a ,  b" x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/style-string-end-kept] [fixture:
 whitespace-between-tokens/style-string-unclosed-kept] [fixture:
-whitespace-between-tokens/style-string-end-spaced]
+whitespace-between-tokens/style-string-end-spaced] [fixture:
+whitespace-between-tokens/style-string-run-after-spaced]
 
 A `classDef` draws both forms of the whitespace around a `:` and around a `,`
 that no string holds the same wherever a version that counts accepts them, so

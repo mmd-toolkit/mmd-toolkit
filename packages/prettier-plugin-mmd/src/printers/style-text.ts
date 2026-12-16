@@ -21,13 +21,17 @@ import {
  * Where `joinsFormFeeds` is set, a run immediately before a same-line `%%`
  * comment also includes form feeds, which CSS reads as whitespace
  * (docs/compatibility.md, Whitespace at the end of a style). The runs at the
- * ends of the text are the business of the caller.
+ * ends of the text are the business of the caller, except a run at `start`
+ * where `startsAfterWord` is set: `start` is then the end of a string, a
+ * comment, or `url(` that the style before it opened, and the run there stands
+ * between that word and the next.
  */
 export function styleRunEdits(
   source: Source,
   start: number,
   end: number,
   joinsFormFeeds = false,
+  startsAfterWord = false,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
@@ -57,7 +61,7 @@ export function styleRunEdits(
         continue
       }
       if (
-        position > start &&
+        (position > start || startsAfterWord) &&
         runEnd < end &&
         !(runEnd - position === 1 && character === " ")
       )

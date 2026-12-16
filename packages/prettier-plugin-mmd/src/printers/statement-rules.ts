@@ -209,7 +209,14 @@ export function addWordGapEdits(
   const end = range[1]
   const colon = reading?.colon ?? findStyleColon(source, start, end)
   const hasColon = colon !== -1
-  for (const edit of styleRunEdits(source, start, end, joinsFormFeeds)) {
+  const startsAfterWord = start > range[0]
+  for (const edit of styleRunEdits(
+    source,
+    start,
+    end,
+    joinsFormFeeds,
+    startsAfterWord,
+  )) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
     if (!edits.some((other) => other.range[0] < to && from < other.range[1]))

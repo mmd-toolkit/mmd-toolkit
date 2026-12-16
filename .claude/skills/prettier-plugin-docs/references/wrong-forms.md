@@ -738,6 +738,9 @@ Contents:
   string ends (an escaped quote, a closing quote after two backslashes, a string
   that is not closed, a `/*` inside a string, a quote inside a comment), with
   fixtures only for the strings that close and hold nothing else.
+- The same sentence, with no fixture for a run of spaces and tabs right after
+  the end of a string, where the rule for the runs between words meets the
+  string rule: the formatter left that run as written.
 
 ## 4. Reviewing a change of these documents
 

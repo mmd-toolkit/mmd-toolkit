@@ -669,12 +669,17 @@ comment starts no string, so `classDef kk fill:red /* "a ,  b" */,stroke:blue`
 is printed `classDef kk fill: red /* "a, b" */, stroke: blue`. A `,` that a
 backslash escapes splits no style, so the whitespace around the one in
 `classDef kk content:"x\,  y"` stays as written, as it does around a `,` of a
-string that no backslash escapes.
+string that no backslash escapes. A run of spaces and tabs after the end of the
+string stands between two words of the style, so it is printed as one space, as
+any other run between words: `classDef kk content:"a ,  b"   x   y` is printed
+`classDef kk content: "a ,  b" x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: treemap/styles/class-def-string-end-kept] [fixture:
 treemap/styles/class-def-string-unclosed-kept] [fixture:
 treemap/styles/class-def-string-end-spaced] [fixture:
-treemap/styles/class-def-string-escaped-comma-kept]
+treemap/styles/class-def-string-escaped-comma-kept] [fixture:
+treemap/styles/class-def-string-run-after-spaced]
 
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef kk a:hover {color:red};` is printed
