@@ -1111,6 +1111,11 @@ mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろ�
 区切り文字を 1 文字と数えて字下げします。
 ノードのテキスト、形のテキスト、アイコンの中では、これらは文字で、
 そのまま残します。
+mindmap のノードのテキストの中の U+2028 は、書かれたまま残します。
+対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
 [test: U+2028 after a comment on the header line]
@@ -1119,6 +1124,7 @@ mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろ�
 [test: U+2028 after a bare comment between nodes]
 [test: U+2028 inside a node text] [test: U+2029 inside a shape text]
 [test: U+2028 inside an icon] [test: U+2028 after the header]
+[test: mindmap: a U+2028 inside the text of a node]
 
 区切り文字のそばの `;` は、これらを何も変えません。
 行の規則が無視する `;` はコメントの末尾に残り、
@@ -1200,6 +1206,11 @@ U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 その場所にオプションの字下げ文字を置き、文字数は保ちます。
 形の後ろでは落とし、コメントの前では空白 1 つにします。
 ノードのテキストと形のテキストの中では、テキストの文字なので残します。
+mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれたまま残します。
+対象にするどの版でも、NBSP（U+00A0）を消すと描画が、空白に置き換えると、
+アクセシビリティツリーでのテキストの名前が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 例は文字列で書かれていて、`\u00a0` は U+00A0、`\u3000` は U+3000、
 `\ufeff` は U+FEFF です。
 
@@ -1208,3 +1219,4 @@ U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 [test: U+00A0 inside a node text] [test: U+00A0 inside a shape text]
 [test: U+00A0 and U+3000 after a shape]
 [test: U+00A0 before a comment after a shape]
+[test: mindmap: a no-break space inside the text of a node]
