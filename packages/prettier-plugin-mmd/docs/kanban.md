@@ -291,8 +291,8 @@ shapes/lex-shape-dash-string]
 
 The whitespace between the id of a card and its shape stays: `A [x]` has the id
 `A ` with the space, and the `id` of the node of the card in the SVG holds it,
-so `A[x]` is drawn with another `id` in every version that counts (see
-[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
+so `A[x]` is drawn with another `id` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The whitespace between the id of a column and its shape stays too: `S [x]` has
 the id `S ` with the space, and mermaid.js tells two columns apart by their ids,
 so `todo [A]` and `todo[B]` are two columns, while `todo[A]` and `todo[B]` would
