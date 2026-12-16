@@ -335,11 +335,12 @@ export interface StyleListUse {
   /**
    * mermaid.js keeps the whitespace around a `,` that a string holds, in the
    * text that reaches the figure, so that whitespace is a character of the
-   * string and stays as written: the `style` of a class diagram and the
-   * `classDef` of a treemap diagram. Where it is not set, the whitespace around
-   * such a `,` is printed as around any other, as mermaid.js takes the
-   * whitespace at the ends of each style away: the `classDef` of a block and a
-   * state diagram. Only with `readsRules`.
+   * string, and so are the runs and the `:` that the string holds in the style
+   * after that `,`: all of it stays as written. Where it is not set, the
+   * whitespace around such a `,` is printed as around any other, as mermaid.js
+   * takes the whitespace at the ends of each style away: the `classDef` of a
+   * block and a state diagram. A statement that reads no rules (see
+   * `readsRules`) is read for its strings only (see `readStringsOnly`).
    */
   readonly keepsStringGaps?: boolean
   /**
@@ -506,9 +507,10 @@ export function normalizeStyleList(
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
   const [from, to] = [first.range[0], last.range[1]]
-  const readings = readsRules
-    ? readStyles(source, from, to, escapesComma)
-    : undefined
+  const readings =
+    readsRules || keepsStringGaps
+      ? readStyles(source, from, to, escapesComma)
+      : undefined
   let previousEnd = -1
   let hasFillColonBefore = false
   for (let start = from, index = 0; start <= to; index++) {
@@ -529,7 +531,12 @@ export function normalizeStyleList(
       core = [core[0], core[1] + 1]
     }
     if (!keepsValue) {
-      const reading = readings?.[index]
+      const read = readings?.[index]
+      const reading = readsRules
+        ? read
+        : read?.startsInString
+          ? readStringsOnly(source, core, read)
+          : undefined
       addColonEdit(source, core, edits, {
         keepsGapAfterStroke,
         keepsGapAfterFill:
@@ -587,6 +594,30 @@ export function normalizeStyleList(
       ),
     ),
   )
+}
+
+/**
+ * The reading of a style that starts inside a string, in a statement that reads
+ * no rules (see `StyleListUse.readsRules`) and keeps the whitespace in its
+ * strings (see `StyleListUse.keepsStringGaps`): the first `:` is the first one
+ * after the string, and it is a colon between a name and a value, never the end
+ * of a selector. A style that starts outside a string is read as in a statement
+ * that does not keep the whitespace in its strings.
+ */
+function readStringsOnly(
+  source: Source,
+  core: Range,
+  reading: StyleReading,
+): StyleReading {
+  return {
+    ...reading,
+    colon: findStyleColon(
+      source,
+      Math.max(core[0], reading.continuedUntil),
+      core[1],
+    ),
+    role: "declaration",
+  }
 }
 
 /**

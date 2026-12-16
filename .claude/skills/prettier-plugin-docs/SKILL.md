@@ -369,6 +369,13 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- A text drawn for a record or a fixture holds one statement of a kind for each
+  node, class, or link that it styles. mermaid.js keeps one of two equal styles
+  of a node or a class, and formatting makes two styles equal that differ only
+  in a run, so the printed text loses a piece that the written text has, and the
+  SVG differs in a declaration that CSS drops, beyond what item 4 of AGENTS.md
+  leaves out. Wrong: `classDef k content:'a ,  b'   x   y` and
+  `classDef k content:'a ,  b'` with a tab run, as two lines of one text.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two

@@ -506,6 +506,10 @@ function addStyledStatementRules(
         collapsesWordGaps: true,
         joinsFormFeeds: true,
         readsRules: statement.type === "BlockClassDefStatement",
+        // The `style` puts the whitespace around a `,` that a string holds into
+        // the figure; the `classDef` takes the whitespace at the ends of each
+        // style away (docs/block.md, Styles).
+        keepsStringGaps: statement.type === "BlockStyleStatement",
       },
     )
   }

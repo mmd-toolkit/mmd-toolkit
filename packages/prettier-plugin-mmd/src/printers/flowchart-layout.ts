@@ -320,6 +320,12 @@ export function layoutStatement(
       escapesComma: statement.type === "FlowchartClassDefStatement",
       collapsesWordGaps: true,
       joinsFormFeeds: true,
+      // The whitespace around a `,` that a string holds stays, except in the
+      // `style` of a swimlane diagram, which every version that counts draws
+      // the same without it (docs/flowchart.md, Whitespace between tokens).
+      keepsStringGaps:
+        statement.type !== "FlowchartStyleStatement" ||
+        source.root.diagramType !== "swimlane",
     })
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout

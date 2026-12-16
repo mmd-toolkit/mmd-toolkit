@@ -1164,6 +1164,68 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 
 [fixture: styles/style-rule-colon-spaced]
 
+文字列が囲む `,` はその文字列の文字なので、
+`style` では前後の空白は書かれたまま残します。
+`style A content:"a ,  b"` は、`style A content: "a ,  b"` と印字します。
+10.9.8 と 11.7.0 は、そのような `,` を図形の `style` 属性に `;` として入れ、
+その前後の空白は書かれたまま残します。
+そのため、もう一方の形の `style A content: "a, b"` は、
+この 2 つの版で文字列を違って描きます。
+11.17.2 以降は、各スタイルの両端の空白を取り除き、
+両方の形を同じに描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`classDef` は、対象にする版のすべてで空白を取り除くので、
+ほかの `,` と同じ形で印字します。
+`classDef k content:"a ,  b"` は、
+`classDef k content: "a, b"` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: styles/style-string-comma-kept]
+[fixture: styles/class-def-string-comma-spaced]
+
+文字列は、同じ種類の次の引用符で終わります。
+その引用符は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`style A content:"a\",  b"` と `style A content:"a ,  b ,  c"` が、その例です。
+閉じていない `style A content: "a ,  b` と、
+文字列の中の `/*` がコメントを始めない `style A content:"a /* ,  */ b"` も、
+書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`style A content:"a\\",  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`style A content: "a\\", b: c` と印字します。
+コメントの中の引用符は文字列を始めないので、
+`style A fill:red /* "a ,  b" */,stroke:blue` は、
+`style A fill: red /* "a, b" */, stroke: blue` と印字します。
+`style A opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` は、
+`style A opacity: 1, content: "a ,  b", stroke-width: 1` と印字します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`style A content:"a ,  b"   x   y` は、
+`style A content: "a ,  b" x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`;` で終わる `style` は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)のとおり、
+文字列も含めて書かれたまま残します。
+最後のスタイルの後ろのコメントは文の一部ではないので、
+`style A content:"a ,  b" %% c` は、
+`style A content: "a ,  b" %% c` と印字します。
+文字列の中やスタイルの間にあるディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles/style-string-end-kept]
+[fixture: styles/style-string-unclosed-kept]
+[fixture: styles/style-string-end-spaced]
+[fixture: styles/style-comma-outside-string-spaced]
+[fixture: styles/style-string-run-after-spaced]
+[fixture: styles/style-string-comma-semicolon-and-comment-kept]
+[fixture: styles/style-string-comma-directive-kept]
+
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
 その後ろには何も置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、

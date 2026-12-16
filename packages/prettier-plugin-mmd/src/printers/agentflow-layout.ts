@@ -824,6 +824,10 @@ export function layoutStatement(
         keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
         escapesComma: statement.type === "AgentflowClassDefStatement",
         collapsesWordGaps: true,
+        // The whitespace around a `,` that a string holds stays, except in a
+        // `style`, which every version that counts draws the same without it
+        // (docs/agentflow.md, Single space gaps).
+        keepsStringGaps: statement.type !== "AgentflowStyleStatement",
       })
       return { ...keptAsWritten(start, end), atoms }
     }

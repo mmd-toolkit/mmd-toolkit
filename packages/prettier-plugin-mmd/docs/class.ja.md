@@ -832,6 +832,46 @@ mermaid.js はその前後の空白を、
 
 [fixture: whitespace-between-tokens/class-def-rule-colon-spaced]
 
+文字列が囲む `,` は、`classDef` でも `style` と同じく、
+前後の空白を書かれたまま残します。
+`classDef k content:"a ,  b"` は、`classDef k content: "a ,  b"` と印字します。
+11.7.0 以降の mermaid.js は、そのような `,` を、
+図形の `style` 属性では `;` として、
+スタイルシートでは ` !important;` として描き、
+その前後の空白は書かれたまま残します。
+10.9.8 は、その行をクラスとして読み、
+`:` の後ろのテキストをそのメンバーとして描きます。
+そのため、もう一方の形の `classDef k content: "a, b"` は、
+対象にする版のすべてで文字列を違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+文字列の終わり、その後ろの `,`、その後ろの連なりは、`style` と同じに読みます。
+`classDef k content:"a\",  b"` と `classDef k content:"a ,  b ,  c"`
+は文字列を書かれたまま残し、
+閉じていない `classDef k content: "a ,  b` も同じです。
+`classDef k content:"a\\",  b:c` は、
+`classDef k content: "a\\", b: c` と印字します。
+`classDef k opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` は、
+`classDef k opacity: 1, content: "a ,  b", stroke-width: 1` と印字します。
+`classDef k content:"a ,  b"   x   y` は、
+`classDef k content: "a ,  b" x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+最後のスタイルの後ろのコメントは文の一部ではないので、
+`classDef k content:"a ,  b" %% c` は、
+`classDef k content: "a ,  b" %% c` と印字します。
+文字列の中やスタイルの間にあるディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/class-def-string-comma-kept]
+[fixture: whitespace-between-tokens/class-def-string-end-kept]
+[fixture: whitespace-between-tokens/class-def-string-unclosed-kept]
+[fixture: whitespace-between-tokens/class-def-string-end-spaced]
+[fixture: whitespace-between-tokens/class-def-comma-outside-string-spaced]
+[fixture: whitespace-between-tokens/class-def-string-run-after-spaced]
+[fixture: whitespace-between-tokens/class-def-string-comma-comment-kept]
+[fixture: whitespace-between-tokens/class-def-string-comma-directive-kept]
+
 クラスの本体や namespace を閉じる `}` の後の U+2028 と U+2029 は、
 mermaid.js にとって空白です。
 整形器は、行末の空白と一緒に落とします。

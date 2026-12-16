@@ -741,6 +741,22 @@ Contents:
 - The same sentence, with no fixture for a run of spaces and tabs right after
   the end of a string, where the rule for the runs between words meets the
   string rule: the formatter left that run as written.
+- A sentence of the flowchart and the agentflow document that says where a
+  string ends and that a run after its end is one space, for the `style`,
+  `classDef`, and `linkStyle` of a flowchart and a swimlane diagram, with
+  fixtures of a flowchart (a tab run only after the `style` of the flowchart)
+  and none of a swimlane diagram, and with the sentence worded for every
+  `style`, where the `style` of a swimlane and an agentflow diagram, which
+  mermaid.js cuts at the `,` of the string, keeps that run.
+- A fixture and a record text of the run after a string with two statements for
+  one class (`classDef k content:'a ,  b'   x   y` and, a line below,
+  `classDef k content:'a ,  b'` with a tab run): once printed, the two are
+  equal, mermaid.js keeps one of them, and the drawing differs in a declaration
+  that CSS drops.
+- A fixture of the semicolon and the comment after a string with an unclosed
+  string in `classDef k`, followed by `classDef k` statements: the Db lists the
+  styles of all statements of a class together, and the comparison of the Db
+  reads the quotes of the later statements as closing the unclosed one.
 
 ## 4. Reviewing a change of these documents
 

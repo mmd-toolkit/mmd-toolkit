@@ -407,7 +407,7 @@ export function layoutClassStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "ClassStyleStatement",
       readsRules: statement.type === "ClassStyleStatement",
-      keepsStringGaps: statement.type === "ClassStyleStatement",
+      keepsStringGaps: true,
       dropsGapBeforeFirstColon: statement.type === "ClassStyleStatement",
     })
   }

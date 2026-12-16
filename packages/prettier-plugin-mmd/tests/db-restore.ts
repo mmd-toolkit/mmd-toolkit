@@ -7,21 +7,30 @@ export type DbPath = readonly string[]
 /**
  * The Db of a formatted text `after` with each string replaced by
  * `restoreString(written, printed, path)`, where `written` is the string at the
- * same place of the Db of the written text `before`. A place that `before`
- * does not hold, and an array of another length, stay as `after` has them.
+ * same place of the Db of the written text `before`, and `writtenList` is the
+ * array of strings that it is an item of in `before`, if it is one. A place
+ * that `before` does not hold, and an array of another length, stay as `after`
+ * has them.
  */
 export function restoreStrings(
   before: JsonValue,
   after: JsonValue,
-  restoreString: (written: string, printed: string, path: DbPath) => string,
+  restoreString: (
+    written: string,
+    printed: string,
+    path: DbPath,
+    writtenList?: readonly string[],
+  ) => string,
   path: DbPath = [],
+  writtenList?: readonly string[],
 ): JsonValue {
   if (typeof before === "string" && typeof after === "string")
-    return restoreString(before, after, path)
+    return restoreString(before, after, path, writtenList)
   if (Array.isArray(before) && Array.isArray(after)) {
     if (before.length !== after.length) return after
+    const list = isListOfStrings(before) ? before : undefined
     return after.map((item, index) =>
-      restoreStrings(before[index], item, restoreString, path),
+      restoreStrings(before[index], item, restoreString, path, list),
     )
   }
   const written = objectOf(before)

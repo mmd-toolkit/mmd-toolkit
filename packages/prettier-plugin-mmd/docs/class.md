@@ -735,6 +735,39 @@ those are printed as in any other style (see
 
 [fixture: whitespace-between-tokens/class-def-rule-colon-spaced]
 
+A `,` that a string holds stays as written in a `classDef` too, with the
+whitespace around it, as in a `style`: `classDef k content:"a ,  b"` is printed
+`classDef k content: "a ,  b"`. From 11.7.0, mermaid.js draws such a `,` as `;`
+in the `style` attribute of the shapes and as ` !important;` in the style sheet,
+with the whitespace around it as written; 10.9.8 reads the line as a class and
+draws the text after the `:` as its member. The other form,
+`classDef k content: "a, b"`, draws the string differently in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where a string ends, a `,` after its end, and a run after its end are read as in
+a `style`: `classDef k content:"a\",  b"` and `classDef k content:"a ,  b ,  c"`
+are printed with the string as written, and so is `classDef k content: "a ,  b`,
+which is not closed; `classDef k content:"a\\",  b:c` is printed
+`classDef k content: "a\\", b: c`;
+`classDef k opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` is printed
+`classDef k opacity: 1, content: "a ,  b", stroke-width: 1`; and
+`classDef k content:"a ,  b"   x   y` is printed
+`classDef k content: "a ,  b" x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A comment after the last style is no part of the statement:
+`classDef k content:"a ,  b" %% c` is printed
+`classDef k content: "a ,  b" %% c`. A directive inside the string or between
+the styles leaves the statement as written, as it does inside any other style.
+
+[fixture: whitespace-between-tokens/class-def-string-comma-kept] [fixture:
+whitespace-between-tokens/class-def-string-end-kept] [fixture:
+whitespace-between-tokens/class-def-string-unclosed-kept] [fixture:
+whitespace-between-tokens/class-def-string-end-spaced] [fixture:
+whitespace-between-tokens/class-def-comma-outside-string-spaced] [fixture:
+whitespace-between-tokens/class-def-string-run-after-spaced] [fixture:
+whitespace-between-tokens/class-def-string-comma-comment-kept] [fixture:
+whitespace-between-tokens/class-def-string-comma-directive-kept]
+
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
 whitespace to mermaid.js. The formatter drops them with the whitespace at the
 end of the line.

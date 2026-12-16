@@ -772,6 +772,56 @@ prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`.
 single-space-gaps/style-string-runs-kept] [fixture:
 single-space-gaps/style-hex-escape-run-spaced]
 
+A `,` that a single-quoted string holds is a character of the string, and the
+whitespace around it stays as written, before the `,` and after it, in a
+`classDef` and a `linkStyle`: `classDef k content:'a ,  b'` is printed
+`classDef k content: 'a ,  b'`. mermaid.js draws such a `,` as `;` in the
+`style` attribute of a link, and as ` !important;` in the style sheet of a
+`classDef`, with the whitespace around it as written, so the other form,
+`classDef k content: 'a, b'`, draws the string differently in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `style` draws both forms the same in every version that counts, so it is
+printed as around any other `,`: `style A content:'a ,  b'` is printed
+`style A content: 'a, b'` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: single-space-gaps/class-def-string-comma-kept] [fixture:
+single-space-gaps/link-style-string-comma-kept] [fixture:
+single-space-gaps/link-style-default-string-comma-kept] [fixture:
+single-space-gaps/style-string-comma-spaced]
+
+In these statements, a string ends at the next `'` that no backslash escapes,
+and one that is not closed runs to the end of the style. A `,` that stands
+before the end of the string is a character of it:
+`classDef k content:'a\',  b'` and `classDef k content:'a ,  b ,  c'` are
+printed with the string as written, and so is `classDef k content: 'a ,  b`,
+which is not closed. A `,` after the end of the string is printed as around any
+other `,`: in `classDef k content:'a\\',  b:c` two backslashes and a quote end
+the string, and the style is printed `classDef k content: 'a\\', b: c`; and
+`classDef k opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` is printed
+`classDef k opacity: 1, content: 'a ,  b', stroke-width: 1`. A run of spaces and
+tabs after the end of the string stands between two words of the style, so it is
+printed as one space, as any other run between words:
+`classDef k content:'a ,  b'   x   y` is printed
+`classDef k content: 'a ,  b' x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `;` that ends the statement, a comment after the last style, and the
+statements after a `;` on its line are no part of the string, and the `;` that
+follows a string that is not closed ends the statement as well:
+`classDef k content:'a ,  b';` is printed `classDef k content: 'a ,  b'`, and
+`classDef k content:'a ,  b' %% c` is printed
+`classDef k content: 'a ,  b' %% c`. A directive inside the string or between
+the styles leaves the statement as written, as it does inside any other style.
+
+[fixture: single-space-gaps/string-end-kept] [fixture:
+single-space-gaps/string-unclosed-kept] [fixture:
+single-space-gaps/string-end-spaced] [fixture:
+single-space-gaps/comma-outside-string-spaced] [fixture:
+single-space-gaps/string-run-after-spaced] [fixture:
+single-space-gaps/string-comma-semicolon-and-comment-kept] [fixture:
+single-space-gaps/string-comma-directive-kept]
+
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space;
 `fill-opacity` counts, as mermaid.js reads only the start. As

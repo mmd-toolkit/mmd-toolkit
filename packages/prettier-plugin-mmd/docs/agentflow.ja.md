@@ -791,6 +791,65 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: single-space-gaps/style-string-runs-kept]
 [fixture: single-space-gaps/style-hex-escape-run-spaced]
 
+文字列が囲む `,` はその文字列の文字なので、前後の空白は書かれたまま残します。
+`classDef k content:'a ,  b'` は、`classDef k content: 'a ,  b'` と印字します。
+これは、`classDef` と `linkStyle` に当てはまります。
+mermaid.js は、そのような `,` を、リンクの `style` 属性では `;` として、
+`classDef` のスタイルシートでは ` !important;` として描き、
+その前後の空白は書かれたまま残します。
+そのため、もう一方の形の `classDef k content: 'a, b'` は、
+対象にする版のすべてで文字列を違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`style` は、対象にする版のすべてで両方の形を同じに描くので、
+ほかの `,` と同じ形で印字します。
+`style A content:'a ,  b'` は、
+`style A content: 'a, b'` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: single-space-gaps/class-def-string-comma-kept]
+[fixture: single-space-gaps/link-style-string-comma-kept]
+[fixture: single-space-gaps/link-style-default-string-comma-kept]
+[fixture: single-space-gaps/style-string-comma-spaced]
+
+これらの文では、文字列は、次の `'` で終わります。
+その `'` は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`classDef k content:'a\',  b'` と `classDef k content:'a ,  b ,  c'` が、
+その例です。
+閉じていない `classDef k content: 'a ,  b` も、書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`classDef k content:'a\\',  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`classDef k content: 'a\\', b: c` と印字します。
+`classDef k opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` は、
+`classDef k opacity: 1, content: 'a ,  b', stroke-width: 1` と印字します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`classDef k content:'a ,  b'   x   y` は、
+`classDef k content: 'a ,  b' x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+文を終わらせる `;`、最後のスタイルの後ろのコメント、
+同じ行で `;` の後ろに続く文は、文字列の一部ではありません。
+閉じていない文字列の後ろの `;` も、文を終わらせます。
+`classDef k content:'a ,  b';` は `classDef k content: 'a ,  b'` と、
+`classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
+と印字します。
+文字列の中やスタイルの間にあるディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: single-space-gaps/string-end-kept]
+[fixture: single-space-gaps/string-unclosed-kept]
+[fixture: single-space-gaps/string-end-spaced]
+[fixture: single-space-gaps/comma-outside-string-spaced]
+[fixture: single-space-gaps/string-run-after-spaced]
+[fixture: single-space-gaps/string-comma-semicolon-and-comment-kept]
+[fixture: single-space-gaps/string-comma-directive-kept]
+
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
 mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。

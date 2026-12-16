@@ -1067,6 +1067,54 @@ its styles are printed as any other (see
 
 [fixture: styles/style-rule-colon-spaced]
 
+A `,` that a string holds is a character of the string, and the whitespace
+around it stays as written, before the `,` and after it, in a `style`:
+`style A content:"a ,  b"` is printed `style A content: "a ,  b"`. 10.9.8 and
+11.7.0 draw such a `,` as `;` in the `style` attribute of the shape, with the
+whitespace around it as written, so the other form, `style A content: "a, b"`,
+draws the string differently there; 11.17.2 and later take the whitespace at the
+ends of each style away and draw both forms the same (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `classDef` takes the whitespace away in every version that counts, so it is
+printed as around any other `,`: `classDef k content:"a ,  b"` is printed
+`classDef k content: "a, b"` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/style-string-comma-kept] [fixture:
+styles/class-def-string-comma-spaced]
+
+A string ends at the next quote of its kind that no backslash escapes, and one
+that is not closed runs to the end of the style. A `,` that stands before the
+end of the string is a character of it: `style A content:"a\",  b"` and
+`style A content:"a ,  b ,  c"` are printed with the string as written, and so
+are `style A content: "a ,  b`, which is not closed, and
+`style A content:"a /* ,  */ b"`, in which the `/*` starts no comment. A `,`
+after the end of the string is printed as around any other `,`: in
+`style A content:"a\\",  b:c` two backslashes and a quote end the string, and
+the style is printed `style A content: "a\\", b: c`; a quote inside a comment
+starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
+`style A fill: red /* "a, b" */, stroke: blue`; and
+`style A opacity  :  1 ,  content:"a ,  b" ,  stroke-width  :  1` is printed
+`style A opacity: 1, content: "a ,  b", stroke-width: 1`. A run of spaces and
+tabs after the end of the string stands between two words of the style, so it is
+printed as one space, as any other run between words:
+`style A content:"a ,  b"   x   y` is printed `style A content: "a ,  b" x y`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `style` that ends with a `;` stays as written, with its string, as under
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement),
+and a comment after the last style is no part of the statement:
+`style A content:"a ,  b" %% c` is printed `style A content: "a ,  b" %% c`. A
+directive inside the string or between the styles leaves the statement as
+written, as it does inside any other style.
+
+[fixture: styles/style-string-end-kept] [fixture:
+styles/style-string-unclosed-kept] [fixture: styles/style-string-end-spaced]
+[fixture: styles/style-comma-outside-string-spaced] [fixture:
+styles/style-string-run-after-spaced] [fixture:
+styles/style-string-comma-semicolon-and-comment-kept] [fixture:
+styles/style-string-comma-directive-kept]
+
 A `style` with no styles is printed as `style A`: the id stands after one space
 and nothing follows it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for

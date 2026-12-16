@@ -747,6 +747,22 @@
 - 同じ文で、文字列の終わりの直後にある空白とタブの連なりの fixture がなく、
   語の間の連なりの規則が文字列の規則と出会う所だった。
   整形器は、その連なりを書かれたまま残していた。
+- 文字列の終わりの後ろの連なりを空白 1 つにする文を、
+  flowchart と agentflow の文書が、flowchart と swimlane の `style`、
+  `classDef`、`linkStyle` について述べたが、
+  fixture は flowchart のものだけで（タブの連なりは flowchart の `style`
+  の後だけ）、swimlane 図のものがなく、
+  文字列の `,` で切って読む swimlane 図と agentflow 図の `style`
+  がその連なりを残すのに、すべての `style` を対象にした文にした。
+- 文字列の後ろの連なりの fixture と記録のテキストが、
+  1 つのクラスに 2 つの文を持った（`classDef k content:'a ,  b'   x   y` と、
+  次の行のタブの連なりの `classDef k content:'a ,  b'`）。
+  印字すると 2 つは等しくなり、mermaid.js は一方を残し、
+  描画は CSS が捨てる宣言で違う。
+- 閉じていない文字列の `classDef k` の後ろに `classDef k` の文が続く、
+  文字列の後ろのセミコロンとコメントの fixture。
+  Db は、クラスの全部の文のスタイルを 1 つの並びにするので、Db の比べ方が、
+  後の文の引用符を、閉じていない文字列を閉じるものとして読む。
 
 ## 4. 文書の変更を確かめる
 
