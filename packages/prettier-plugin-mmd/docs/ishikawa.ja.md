@@ -962,6 +962,10 @@ ishikawa
 `title a   b style:#x  %%{x}%%  ;  ;` は、そのまま残ります。
 同じ形の `accTitle:` と `accDescr:` の行も同じです。
 ishikawa 図はこれらの行を、ノードとして読みます。
+閉じていないディレクティブも、これらのディレクティブの 1 つになります。
+引数が U+2028 か U+2029 の手前で止まり、その後に `;` が続くときです。
+ディレクティブはその文字を空白として取ります。
+`a   b style:#x ; %%{x A`、U+2028、`;` は、そのまま残ります。
 どのリテラルの末尾とも同じく、
 最後の `;`
 の後ろのスペースとタブは除きます（[末尾の空白](#trailing-whitespace)を参照）。
@@ -973,6 +977,8 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 [fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
+[test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]
+[test: ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
 コロンとハッシュ記号の隙間、不一致、実体参照、Unicode の区間境界、
 閉じていないディレクティブを止めるセミコロンの違いも保ちます。

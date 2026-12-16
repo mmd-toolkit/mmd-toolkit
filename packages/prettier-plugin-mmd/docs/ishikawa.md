@@ -929,8 +929,11 @@ written, as it is in every diagram type (see
 `title a   b style:#x  ;  ;`, `title a   b style:#x  ;  %%{x}%%  ;`, and
 `title a   b style:#x  %%{x}%%  ;  ;` stay as they are, and so do the
 `accTitle:` and `accDescr:` lines of the same forms, which an ishikawa diagram
-reads as nodes. The spaces and tabs after the last `;` are left out, as they are
-at the end of any literal (see [Trailing whitespace](#trailing-whitespace)).
+reads as nodes. A directive that is not closed is one of these directives where
+its argument stops before a U+2028 or U+2029, which it takes as whitespace, and
+a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is. The
+spaces and tabs after the last `;` are left out, as they are at the end of any
+literal (see [Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
@@ -946,6 +949,8 @@ ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semi
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
+[test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept] [test:
+ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
 Colon/hash gaps, nonmatches, entities, Unicode segment boundaries and
 open-directive semicolon stops keep their distinctions, since removing the

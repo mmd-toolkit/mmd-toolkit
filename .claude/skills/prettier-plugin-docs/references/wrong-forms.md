@@ -511,6 +511,18 @@ Contents:
   space, while the code did so for the value of every `accDescr:` statement of a
   use case diagram, and found the value as the third atom of the statement, by
   its index.
+- A sentence for the whitespace before the `#` of a user journey title that says
+  "A space or a tab before the `#` of a title is one space": it names one
+  character where a run of spaces and tabs is one space too, and it gives no
+  case for a title whose text before the `#` is only spaces and tabs, where
+  `title   #b c` stays as written, since every version that counts rejects
+  `title #b c`.
+- A comment of a function that says how it differs from the function beside it
+  (it also takes a directive that a comment or a token holds) and not why it
+  takes the directives that are not closed, which the other leaves out: a
+  directive that is not closed stops before a U+2028 or U+2029 that it takes as
+  whitespace, so a `;` can follow it, and a journey title or an ishikawa line
+  with it between two `;` stays as written.
 
 ## 3. How a sentence is backed
 

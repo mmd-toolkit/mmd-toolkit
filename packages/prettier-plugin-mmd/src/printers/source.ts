@@ -1095,7 +1095,13 @@ export function findDirectiveRangesBetween(
 /**
  * The range of the directive that ends at `offset`, also one that a comment or
  * a token holds, which `findDirectiveEndingAt` leaves out (see
- * `findDirectiveRangesBetween`).
+ * `findDirectiveRangesBetween`), and one that is not closed, which
+ * `findClosedDirectiveRangeEndingAt` leaves out. A directive that is not closed
+ * ends before a U+2028 or U+2029 that it takes as whitespace, so a `;` can
+ * follow it, and it is removed before the line rule reads the text like a
+ * closed one: in `title a   b style:#x ; %%{x A`, U+2028, and `;` the two `;`
+ * are next to each other for the rule (see `isNextToSemicolon` and
+ * docs/compatibility.md, A line that a `;` ends).
  */
 export function findDirectiveRangeEndingAt(
   source: Source,

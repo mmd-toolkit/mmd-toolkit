@@ -448,12 +448,12 @@ export function cutNodesAt(nodes: readonly Node[], end: number): Node[] {
 }
 
 /**
- * Ends the atoms of a statement with the `;` that the line rule ignores and
- * that ends its text, and what follows it up to `tail.end` (see
- * `findSemicolonTail`): the `;` stands against the text, and what follows it is
- * printed as `semicolonTailEdits` says. The layout makes the atoms of the text
- * before the `;` alone, so that the text is printed as it is where nothing
- * follows the `;`.
+ * Ends the atoms of a statement, or of a line of an ishikawa diagram, with the
+ * `;` that the line rule ignores and that ends its text, and what follows it up
+ * to `tail.end` (see `findSemicolonTail`): the `;` stands against the text, and
+ * what follows it is printed as `semicolonTailEdits` says. The layout makes the
+ * atoms of the text before the `;` alone, so that the text is printed as it is
+ * where nothing follows the `;`.
  */
 export function appendSemicolonTail(
   source: Source,

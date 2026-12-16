@@ -573,13 +573,15 @@ is printed as written, the whitespace at its start and at its end included:
 every version that counts draws two sections whose names differ by it apart, and
 as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title of spaces and tabs only stays as written. For `title` followed by two
-spaces, a tab, and a space, every version of mermaid.js that counts rejects
-`title` with nothing after it (see
+A title of spaces and tabs only stays as written, with the `#` that follows it,
+if there is one. For `title` followed by two spaces, a tab, and a space, every
+version of mermaid.js that counts rejects `title` with nothing after it, and for
+`title   #b c` it rejects `title #b c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
+titles-and-sections/title-blank-before-hash-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword]
@@ -596,14 +598,16 @@ The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 [fixture: titles-and-sections/special-characters-in-values] [fixture:
 titles-and-sections/value-ends-at-hash]
 
-The whitespace before that `#` is part of the value. For a `title` it is left
-out like the other spaces and tabs at the end of a title, and one space stands
-before the `#`; for a `section` it stays.
+The whitespace before that `#` is part of the value. For a `title` with text
+before the `#`, it is left out like the other spaces and tabs at the end of a
+title, and one space stands before the `#`; for a `title` of spaces and tabs
+only (see above) and for a `section`, it stays.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-[fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
+[fixture: titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
+titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
 
 A `title` whose text ends with a `;` that the line rule ignores is printed as
 the title of the other diagram types is (see
@@ -625,13 +629,19 @@ same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
 the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
 directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`. A space or a tab before the `#` of a
-title is one space whether or not a `;` follows: `title a #b style:#x  ;` is
-printed `title a #b style:#x;`. A `;` that stands next to another `;`, with only
+printed `title a   b %%{x}%% c style:#x;`. The spaces and tabs between the text
+of a title and its `#` are one space whether or not a `;` follows:
+`title a #b style:#x  ;` and `title a  #b style:#x  ;` are printed
+`title a #b style:#x;`. Where only spaces and tabs stand between `title` and the
+`#`, they stay, as they do without a `;`: `title   #b style:#x ;` is printed
+`title   #b style:#x;`. A `;` that stands next to another `;`, with only
 whitespace and directives between them, is the one that the rule ignores, and
 the line stays as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
-`title a   b style:#x  ;  ;  ` is not changed.
+`title a   b style:#x  ;  ;  ` is not changed. A directive that is not closed is
+one of those directives where its argument stops before a U+2028 or U+2029,
+which it takes as whitespace, and a `;` follows it:
+`title a   b style:#x ; %%{x A`, U+2028, and `;` is not changed either.
 
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-blanks]
 [fixture: titles-and-sections/title-ignored-semicolon-after-hash-then-directive]
@@ -653,6 +663,12 @@ titles-and-sections/title-ignored-semicolon-after-hash-then-multi-line-directive
 [fixture: titles-and-sections/title-single-space-before-hash-ignored-semicolon]
 [fixture:
 titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
+[fixture:
+titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
+[fixture: titles-and-sections/title-blank-before-hash-kept] [test: a directive
+that is not closed and U+2028 between two semicolons of a journey title] [test:
+a directive that is not closed and U+2029 between two semicolons of a journey
+title]
 
 A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).

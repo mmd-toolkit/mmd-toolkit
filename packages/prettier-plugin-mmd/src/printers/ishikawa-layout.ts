@@ -4,7 +4,7 @@ import type {
   Node,
   Range,
 } from "@mmd-toolkit/ast"
-import type { Atom, AtomLayout } from "./atoms.ts"
+import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findLeadingDirectives,
   findNodeLineStart,
@@ -14,7 +14,7 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import { keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
-import { findSemicolonTail, semicolonTailEdits } from "./text-runs.ts"
+import { appendSemicolonTail, findSemicolonTail } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaBetween,
@@ -175,17 +175,9 @@ export function layoutIshikawaLine(
     replaceInAtoms(source, atoms, edits)
   }
   if (tail === null) return { ...keptAsWritten(start, line.range[1]), atoms }
-  atoms.push({ start: tail.semicolon, end: tail.end })
-  replaceInAtoms(
-    source,
-    atoms,
-    semicolonTailEdits(source, tail.semicolon, tail.end),
-  )
-  return {
-    ...keptAsWritten(start, line.range[1]),
-    atoms,
-    rules: new Map([[tail.semicolon, "none"]]),
-  }
+  const rules = new Map<number, GapRule>()
+  appendSemicolonTail(source, atoms, rules, tail)
+  return { ...keptAsWritten(start, line.range[1]), atoms, rules }
 }
 
 /**

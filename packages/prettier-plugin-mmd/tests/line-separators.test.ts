@@ -5217,6 +5217,16 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "journey\ntitle T  \u2028  \n",
     "journey\n  title T  \u2028\n",
   ],
+  [
+    "a directive that is not closed and U+2028 between two semicolons of a journey title",
+    "journey\ntitle a   b style:#x ; %%{x A\u2028;\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2028;\n  section S\n",
+  ],
+  [
+    "a directive that is not closed and U+2029 between two semicolons of a journey title",
+    "journey\ntitle a   b style:#x ; %%{x A\u2029;\nsection S\n",
+    "journey\n  title a   b style:#x ; %%{x A\u2029;\n  section S\n",
+  ],
 ]
 
 /**
