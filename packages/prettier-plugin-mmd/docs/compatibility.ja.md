@@ -14964,12 +14964,20 @@ clickのIDとして名前を読むのを終える空白1文字も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は末尾の空白とタブを除きます。
 Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 
+[fixture: agentflow/single-space-gaps/style-first-spaces]
 [fixture: agentflow/names-and-headings/empty-description-space-flow]
 
 clickのtextBeforeUrl/textBeforeTooltipも各前置部分と元の隙間を保ちます。
 click予約語の例外は使いません。
 
-[fixture: agentflow/single-space-gaps/style-first-spaces]
+[fixture: agentflow/click-statements/empty-description-then-href-kept]
+[fixture: agentflow/click-statements/empty-markdown-then-href-kept]
+[fixture: agentflow/click-statements/empty-string-then-url-kept]
+[fixture: agentflow/click-statements/blank-call-then-href-kept]
+[fixture: agentflow/click-statements/prefix-gaps-before-url-kept]
+[fixture: agentflow/click-statements/prefix-gaps-before-url-tooltip-kept]
+[fixture: agentflow/click-statements/prefix-gaps-before-callback-tooltip-kept]
+[fixture: agentflow/click-statements/prefix-with-directive]
 [corpus fixture: agentflow/lex-flow-name-click-state]
 [corpus fixture: agentflow/gram-click-erased-before-url-tooltip]
 

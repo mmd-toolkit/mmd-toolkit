@@ -14967,12 +14967,20 @@ line break, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 the final spaces and tabs, as Prettier prints JavaScript `a = 1; \t\n` as
 `a = 1;\n`.
 
-[fixture: agentflow/names-and-headings/empty-description-space-flow]
+[fixture: agentflow/single-space-gaps/style-first-spaces] [fixture:
+agentflow/names-and-headings/empty-description-space-flow]
 
 Click textBeforeUrl/textBeforeTooltip keeps each prefix and its source gaps. No
 reserved-click exception applies.
 
-[fixture: agentflow/single-space-gaps/style-first-spaces] [corpus fixture:
+[fixture: agentflow/click-statements/empty-description-then-href-kept] [fixture:
+agentflow/click-statements/empty-markdown-then-href-kept] [fixture:
+agentflow/click-statements/empty-string-then-url-kept] [fixture:
+agentflow/click-statements/blank-call-then-href-kept] [fixture:
+agentflow/click-statements/prefix-gaps-before-url-kept] [fixture:
+agentflow/click-statements/prefix-gaps-before-url-tooltip-kept] [fixture:
+agentflow/click-statements/prefix-gaps-before-callback-tooltip-kept] [fixture:
+agentflow/click-statements/prefix-with-directive] [corpus fixture:
 agentflow/lex-flow-name-click-state] [corpus fixture:
 agentflow/gram-click-erased-before-url-tooltip]
 

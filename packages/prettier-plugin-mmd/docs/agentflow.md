@@ -2664,18 +2664,22 @@ calls the function `cb"tip"` and the SVG has no `title` attribute, where
 counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
-textBeforeUrl/textBeforeTooltip with its exact source gaps, including either
-side of href. It has no prefix field before a callback name or target. The
-single whitespace characters required before tooltips and targets stay written;
-terminal empty descriptions are following statements. The erased prefixes are
-kept; the specification accepts them, and flowchart's rule for the reserved word
-`click`, which rejects such input, does not apply to Agentflow.
+textBeforeUrl/textBeforeTooltip with its exact source gaps. Every one but click
+can stand on either side of href. Agentflow has no prefix field before a
+callback name or target. The single whitespace characters required before
+tooltips and targets stay written; terminal empty descriptions are following
+statements. The erased prefixes are kept; the specification accepts them, and
+flowchart's rule for the reserved word `click`, which rejects such input, does
+not apply to Agentflow.
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 
 [fixture: click-statements/callback-padding-unsafe] [fixture:
 click-statements/callback-tooltip-touching-kept] [fixture:
 click-statements/tooltip-required-tab] [fixture: click-statements/url-form-kept]
+[fixture: click-statements/prefix-gaps-before-url-kept] [fixture:
+click-statements/prefix-gaps-before-url-tooltip-kept] [fixture:
+click-statements/prefix-gaps-before-callback-tooltip-kept]
 
 A tab before a fixed link target also stays written, and directives inside a
 retained click prefix keep their touching gaps.
