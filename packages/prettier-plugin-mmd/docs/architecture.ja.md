@@ -3657,6 +3657,8 @@ Db から木を再構成したり、公開順に宣言を並べたりしませ�
 2 つの `group` 宣言、2 つの `service` 宣言、2 つの `junction` 宣言、
 または辺の 2 つの端点参照を入れ替えると、SVG が変わります。
 2 つの辺を入れ替えると、図が変わります。
+反対側の端から書き直した辺（`a:R -- L:b` の後の `b:L -- R:a`）は、
+2 本目の辺として描かれ、消すと図が変わります。
 `junction` の宣言と `service` の宣言を入れ替えると、
 対象にする版の一部で図が変わります。
 詳しくは
@@ -3670,6 +3672,7 @@ Db から木を再構成したり、公開順に宣言を並べたりしませ�
 数値に見える ID も書かれた文字のままです。
 
 [fixture: architecture/source-order/authored-order]
+[fixture: architecture/source-order/repeated-edge-opposite-ends-kept]
 
 [corpus fixture: architecture/db-mixed]
 
