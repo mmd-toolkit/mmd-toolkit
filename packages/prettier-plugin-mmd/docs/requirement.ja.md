@@ -257,6 +257,9 @@ Prettier の行末の空白とタブの扱いと、キーのコロンの間隔�
 [fixture: fields/string-value-end-runs-kept]
 [fixture: fields/string-value-end-tabs-kept]
 [fixture: fields/long-element-type-runs-kept]
+[fixture: fields/string-values-keyword-runs-kept]
+[fixture: fields/long-string-values-keyword-runs-kept]
+[fixture: fields/long-string-values-tabs-kept]
 
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -572,21 +575,35 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。
 その空白はクラスの一部です。
-クラスの中の空白とタブの連なりは、引用符があってもなくても、
-requirement の `:::` の後と、名前とクラスだけの文で、空白 1 つにして印字します。
-`requirement r:::a   b {` は `requirement r:::a b {` と、
-`s:::"c   d"` は `s:::"c d"` と印字します。
-設定が `white-space` を宣言する図でも、
-そこでは空白 1 つにして印字します（詳しくは
+引用符のないクラスの先頭と末尾の空白はクラスの一部ではなく、落とします。
+クラスの中の空白とタブの連なりは、requirement、element、名前とクラスの文、
+`class` 文のどれでも、また `classDef` の名前の中でも、
+設定やスタイルが何を宣言しても、書かれたまま残します。
+mermaid.js は、
+クラスのどれかと文字が同じ名前の `classDef` のスタイルをノードに与えるので、
+`c   d` と `c d` は別のクラスです。
+`element e:::c   d {` のノードは `classDef "c d" fill:red` のスタイルを受けず、
+`element e:::c d {` と印字するとそのスタイルを受けます。
+`classDef "c   d" fill:red` は、クラス `c d` のノードにスタイルを与えず、
+`classDef "c d" fill:red` と印字すると与えます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-element の `:::` の後では書かれたまま残します。
-`element e:::a   b {` はそのままです。
 
+[fixture: class-lists/requirement-class-runs-kept]
+[fixture: class-lists/requirement-class-tabs-kept]
+[fixture: class-lists/shorthand-class-runs-kept]
+[fixture: class-lists/shorthand-class-tabs-kept]
+[fixture: class-lists/element-class-runs-kept]
+[fixture: class-lists/element-class-tabs-kept]
+[fixture: class-lists/class-statement-class-runs-kept]
+[fixture: class-lists/class-statement-class-tabs-kept]
+[fixture: class-lists/classdef-name-runs-kept]
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
-[fixture: class-lists/runs-collapsed]
-[fixture: class-lists/white-space-theme-css-requirement-class-runs-collapsed]
-[fixture: class-lists/white-space-theme-css-shorthand-class-runs-collapsed]
+[fixture: class-lists/white-space-classdef-runs-kept]
+[fixture: class-lists/white-space-style-runs-kept]
+[fixture: class-lists/white-space-font-family-direct-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-requirement-class-runs-kept]
+[fixture: class-lists/white-space-theme-css-shorthand-class-runs-kept]
 [fixture: class-lists/element-classes-runs-kept]
 
 各部の間のディレクティブは、その場に残します。
@@ -639,6 +656,38 @@ requirementDiagram
   requirement r:::"a b", c {
   }
   r:::"d"
+```
+
+入力
+([class-lists/requirement-class-runs-kept-input.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-input.mmd)):
+
+```mmd
+requirementDiagram
+requirement r:::  c   d  {
+id: 1
+}
+requirement q:::"e   f" , g    h {
+id: 2
+}
+classDef "c d" fill:red
+classDef "e f" fill:blue
+classDef "g h" fill:green
+```
+
+出力
+([class-lists/requirement-class-runs-kept-output.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-output.mmd)):
+
+```mmd
+requirementDiagram
+  requirement r:::c   d {
+    id: 1
+  }
+  requirement q:::"e   f", g    h {
+    id: 2
+  }
+  classDef "c d" fill: red
+  classDef "e f" fill: blue
+  classDef "g h" fill: green
 ```
 
 ### スタイルとクラス
@@ -2049,7 +2098,7 @@ Prettier がブロックの中の行をそう印字するためです。
 引用符がないと、`%%` がコメントの始まりに見え、引用符は、
 `%%` がテキストに属することを示すためです。
 mermaid.js はどちらの形も同じテキストとして読みます。
-ただし 10.9.8 は、このような `%%` のある名前では、
+ただし対象にする版の一部は、このような `%%` のある名前では、
 どちらの形も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
