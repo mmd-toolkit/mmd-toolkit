@@ -601,9 +601,11 @@ mermaid.js は、
 [fixture: shapes/block-arrow-with-a-width]
 
 ラベルは文字列で、文法の引用符の間にあり、
-中の改行を含めて書かれたまま印字しますが、中の空白とタブの連なりは、
+中の改行を含めて書かれたまま印字します。
+ただし、ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
 空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+ブロック矢印のラベルの中の連なりは、書かれたまま残します。
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。
 固定した版は、前者を 2 行に、後者を 1 行に描きます。
@@ -612,6 +614,7 @@ mermaid.js は、
 mermaid.js は引用符のないラベルを拒否します。
 
 [fixture: shapes/label-runs-collapsed]
+[fixture: shapes/block-arrow-label-runs-kept]
 
 入力
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):

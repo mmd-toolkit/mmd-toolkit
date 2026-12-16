@@ -558,16 +558,18 @@ shapes/block-arrow-directions-whitespace-kept] [fixture:
 shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
-written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A line break inside the quotes is a character of the label, not whitespace
-between words: a label with a line break between `a` and `b` is another label in
-the Db than `a b`, and the pinned version draws the first on two lines and the
-second on one, so the line break stays. The quotes are part of the syntax:
-mermaid.js rejects a label without them.
+written with the line breaks inside it; a run of spaces and tabs inside the
+label of a shape other than a block arrow is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and inside the label of a block arrow it stays as written. A line break inside
+the quotes is a character of the label, not whitespace between words: a label
+with a line break between `a` and `b` is another label in the Db than `a b`, and
+the pinned version draws the first on two lines and the second on one, so the
+line break stays. The quotes are part of the syntax: mermaid.js rejects a label
+without them.
 
-[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/label-runs-collapsed] [fixture:
+shapes/block-arrow-label-runs-kept]
 
 Input
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
