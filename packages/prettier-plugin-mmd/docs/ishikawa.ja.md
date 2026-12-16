@@ -1173,8 +1173,10 @@ Mermaid は字下げの文字を 1 文字ずつ数えるので、
 [corpus fixture: ishikawa/lex-vt-positions]
 [test: ishikawa: unicode-indentation]
 
-テキストの内部の文字と、空白でもタブでもない末尾の文字は、
+テキストの中の、空白でもタブでもない文字は、中でも末尾でも、
 書かれた値として保ちます。
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（[Trailing whitespace](#trailing-whitespace)を参照）。
 NEL、ゼロ幅空白、NUL、補助平面の文字もテキストです。
 
 [test: ishikawa: unicode-value-kept] [test: ishikawa: nel-zero-width-text]

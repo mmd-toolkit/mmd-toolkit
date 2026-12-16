@@ -355,9 +355,14 @@ and a string between `'` is printed between `"`, unless its text holds a `'`, a
 (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Trimming or decoding escapes can change the
-value.
+value. A run of spaces and tabs inside the label of a transition stays as
+written.
 
 [fixture: cynefin/strings/strings-quotes]
+
+[fixture: cynefin/strings/transition-label-spaces-kept]
+
+[fixture: cynefin/strings/transition-label-tabs-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -559,16 +564,20 @@ spaces and tabs at the line end. mermaid.js reads text after that colon on the
 same line as the accessibility value, so the following statement stays on a
 separate line to preserve the empty reset and the statement. Trim ordinary outer
 whitespace, retain internal text and trivia contact, and keep braces after a
-colon as line-value text. These compact common forms do not reinterpret authored
-values. The accessibility colon assigns the diagram its single title or
-description value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints it as a key colon for spaces and tabs, with one space before a nonempty
-value and no spaces or tabs at the line end. Braces after the colon remain value
-text: mermaid.js reads `accDescr: {A}` as `{A}`, whereas `accDescr {A}` has the
-description `A`. Where only directives follow the text of the value, they are
-printed with one space before each that has spaces or tabs before it, and the
-spaces and tabs after the last one are left out, unless a directive of the line
-holds a line break, a `;`, a U+2028, or a U+2029 (see
+colon as line-value text. A run of spaces and tabs inside an `accDescr:` value
+is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+while the runs inside an `accTitle:` value stay as written. These compact common
+forms do not reinterpret authored values. The accessibility colon assigns the
+diagram its single title or description value, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints it as a key
+colon for spaces and tabs, with one space before a nonempty value and no spaces
+or tabs at the line end. Braces after the colon remain value text: mermaid.js
+reads `accDescr: {A}` as `{A}`, whereas `accDescr {A}` has the description `A`.
+Where only directives follow the text of the value, they are printed with one
+space before each that has spaces or tabs before it, and the spaces and tabs
+after the last one are left out, unless a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).

@@ -1584,10 +1584,13 @@ multi-line-statements/string-continued-joined]
 Comments and directives keep line breaks without freezing structural columns:
 continuations and intervening trivia stand one level deeper. This applies to
 block headers, fields, relationships and other statements. The line that holds
-the name and the `{` of a block stands at the level of its statement. Whitespace
-inside values and before the first line break of each gap stays. After the `-`
-of a relation, before such a line break, it is needed: every version that counts
-rejects `a -`, a line break, and `satisfies -> b` without it (see
+the name and the `{` of a block stands at the level of its statement. The
+whitespace inside a value follows the rules of its text, here as on one line
+(see [Fields](#fields) and
+[Accessibility statements](#accessibility-statements)). The whitespace before
+the first line break of each gap stays. After the `-` of a relation, before such
+a line break, it is needed: every version that counts rejects `a -`, a line
+break, and `satisfies -> b` without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,
@@ -1599,6 +1602,10 @@ also in a statement that holds a `;`.
 [fixture: multi-line-statements/relation-dash-space-kept] [fixture:
 multi-line-statements/header-directive-continuation] [fixture:
 fields/comment-and-directive-continuations] [fixture:
+multi-line-statements/field-value-runs-after-directive] [fixture:
+multi-line-statements/quoted-field-value-runs-after-directive] [fixture:
+multi-line-statements/accessibility-description-runs-after-directive] [fixture:
+multi-line-statements/accessibility-title-runs-after-directive] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/semicolon-joined]

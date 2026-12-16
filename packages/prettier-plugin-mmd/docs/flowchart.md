@@ -1473,26 +1473,50 @@ flowchart LR
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
 ```
 
-The whitespace between the name of the function after `call` and the `(` that
-follows it is kept as written: mermaid.js reads the name up to the `(`,
-whitespace included, so `click A call fn  ()` calls the function named `fn` and
-two spaces.
+The name of the function after `call` is kept as written, with the whitespace
+inside it and the whitespace between it and the `(` that follows it: mermaid.js
+reads the name up to the `(`, whitespace included, and a click calls the
+function of that name. `click A call fn  ()` calls the function named `fn` and
+two spaces, where `click A call fn()` calls `fn`, and
+`click A call alpha  beta()` calls the function named `alpha`, two spaces, and
+`beta`, where `click A call alpha beta()` calls the function named `alpha beta`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. For
-ordinary call arguments, mermaid.js splits at commas outside quotes and trims
-each part, so changing the surrounding whitespace leaves the arguments
+The whitespace inside quotes stays, and so do arguments with an empty part. The
+function gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+For ordinary call arguments, mermaid.js splits at commas outside quotes and
+trims each part, so changing the surrounding whitespace leaves the arguments
 unchanged. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 those commas no whitespace before them and one space after them for spaces and
 tabs.
 
-[fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-spaced] [fixture:
+whitespace-between-tokens/callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -2549,6 +2573,22 @@ Three things change: the ends of a block on one line, the margin of an eligible
 multiline block, and a block on one line whose line is too long, which prints on
 several lines. Only whitespace, line breaks and the `,` between entries change.
 
+A `label` stays as written, with the whitespace at its ends and inside it. A
+label that wraps is drawn with the spaces that it holds, so a label with two
+spaces between two words, with spaces at its start, or with spaces at its end is
+drawn differently from the same label with one space between its words and none
+at its ends, in every version that counts and reads a data block, in a flowchart
+and in a swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-leading-run-kept] [fixture:
+data-blocks/label-middle-run-kept] [fixture:
+data-blocks/label-trailing-run-kept] [fixture: data-blocks/label-tabs-kept]
+[fixture: data-blocks/label-leading-run-kept-swimlane] [fixture:
+data-blocks/label-middle-run-kept-swimlane] [fixture:
+data-blocks/label-trailing-run-kept-swimlane] [fixture:
+data-blocks/label-tabs-kept-swimlane]
+
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
 The braces hold names with their values, so
@@ -3021,15 +3061,46 @@ line's margin, and indenting later keys can make accepted YAML fail. See
 and [Multi-line values](./sequence.md#multi-line-values).
 
 Space-only lines move by the same amount, becoming empty if the movement removes
-all their spaces; empty lines stay empty. The whitespace at the end of a body
-line stays as written, in a literal block scalar (`|`) and in a plain scalar
-alike: the lines `label: |` and `Alpha` followed by three spaces stay with the
-three spaces, and so does `h: 60` followed by two spaces. The body stays as
-written inside, apart from what this section defines.
+all their spaces; empty lines stay empty. The body stays as written inside,
+apart from what this section defines.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
-data-blocks/scalar-blank-lines-outdent] [fixture:
-data-blocks/body-line-trailing-whitespace-kept]
+data-blocks/scalar-blank-lines-outdent]
+
+The whitespace at the end of a body line stays as written, in a literal block
+scalar (`|`), in a folded block scalar (`>`), in a string in double quotes
+written over several lines, and in a plain scalar alike: the lines `label: |`
+and `Alpha` followed by three spaces stay with the three spaces, and so does
+`h: 60` followed by two spaces.
+
+[fixture: data-blocks/body-line-trailing-whitespace-kept]
+
+In the `label` of a vertex, the whitespace at the end of a line of a literal
+block, of a folded block, and of a string in double quotes written over several
+lines is part of the label, and a label is drawn with the whitespace that it
+holds. A label that wraps, with two spaces or a tab at the end of one of its
+lines, is drawn with the last word of that line at another place than the same
+label without them. The pinned mermaid.js draws the label `Alpha` followed by
+three spaces on one line of a literal block, with `Beta` on the next line, on
+one line, `Alpha Beta`, and the same label without the three spaces on two
+lines. These drawings differ in every version that counts and reads a data
+block, in a flowchart and in a swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-literal-last-line-end-kept] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept] [fixture:
+data-blocks/label-literal-line-end-kept] [fixture:
+data-blocks/label-folded-line-end-kept] [fixture:
+data-blocks/label-folded-line-tab-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept] [fixture:
+data-blocks/label-literal-last-line-end-kept-swimlane] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-literal-line-end-kept-swimlane] [fixture:
+data-blocks/label-folded-line-end-kept-swimlane] [fixture:
+data-blocks/label-folded-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept-swimlane]
 
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
