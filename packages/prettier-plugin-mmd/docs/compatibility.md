@@ -14853,16 +14853,17 @@ treeview/branch-prefixes/box-redraw-heavy-to-light]
 [corpus fixture: treeview/box-physical-empty-description]
 
 Outer decoration becomes a continuing guide or a blank line, while a necessary
-mode selector remains. A sole selector in an `accDescr` opener gap keeps only
-that gap; other structure follows the description rules, while box-mode body
-columns remain authored. Common and native-comment prefixes are removed; a
-comment's carried branch is drawn once at its node. A comment is no tree child:
-`R`, `├─ %%! kept`, `│`, and `C` give the tree of `R` with the child `C`, the
-same as `R`, `%%! kept`, `│`, and `└── C` do, and mermaid.js rejects the branch
-written on both lines (`├── %%! kept` and `└── C`). The branch on the comment
-would show a sibling that the tree does not have, and the node without a branch
-would look like a root while mermaid.js reads it as a child, so the drawing says
-what mermaid.js reads only with the branch at the node, as
+mode selector remains (see [Decorations](./treeview.md#decorations) for why). A
+sole selector in an `accDescr` opener gap keeps only that gap; other structure
+follows the description rules, while box-mode body columns remain authored.
+Common and native-comment prefixes are removed; a comment's carried branch is
+drawn once at its node. A comment is no tree child: `R`, `├─ %%! kept`, `│`, and
+`C` give the tree of `R` with the child `C`, the same as `R`, `%%! kept`, `│`,
+and `└── C` do, and mermaid.js rejects the branch written on both lines
+(`├── %%! kept` and `└── C`). The branch on the comment would show a sibling
+that the tree does not have, and the node without a branch would look like a
+root while mermaid.js reads it as a child, so the drawing says what mermaid.js
+reads only with the branch at the node, as
 [rule 3](./printed-form.md#3-a-spelling) says of every branch of a box diagram.
 Prefixed annotations move inline in source order only without an earlier
 description or intervening shared trivia or selected semicolon. Swapping two

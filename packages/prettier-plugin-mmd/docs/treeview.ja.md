@@ -678,8 +678,11 @@ mermaid.js が読む木のその文字の位置に罫線の文字を描き直す
 古い縦線、太い線やダッシュだけの形を、読む木の続きに置き換えるためです。
 罫線モードの選択に必要な装飾は保ちます。
 それが `accDescr` の開始記号前の唯一の選び手なら、装飾を含む隙間全体だけを保ち、
-block の残りと本文は普通に整形します。
-関係の無い title の空白や空行を固定せずにモードを保つためです。
+block の残りと本文は普通に整形するので、書いたまま保つのはその隙間だけです。
+mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
+`│` と空白だけの行を、字下げモードでは描き、罫線モードでは描きません。
+そのため、その行を持つ文章で唯一の選び手を消すと、
+描かれる名前や説明が変わります。
 値に所有された装飾の範囲は保ちます。
 装飾の行に共有の付随要素があれば、削除せず本文を保ちます。
 
@@ -704,6 +707,12 @@ block の残りと本文は普通に整形します。
 [test: treeview/decorations/review159-sole-opener-selector-ps]
 
 [fixture: treeview/decorations/review159-sole-opener-selector-value-prefix]
+
+[fixture: treeview/decorations/value-owner]
+
+[fixture: treeview/decorations/value-owner-bar-whitespace]
+
+[fixture: treeview/decorations/box-redraw-sole-selector-after-empty-block]
 
 [test: treeview/decorations/box-redraw-decoration-comment-region-ps]
 

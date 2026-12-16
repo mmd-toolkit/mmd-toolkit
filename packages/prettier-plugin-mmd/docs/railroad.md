@@ -2062,8 +2062,8 @@ railroad-peg-beta
 When textBeforeHeader is present, retain the complete prefix through the header
 keyword: leading LF, passed bare trivia, retained YAML, second-scan forms and
 real/hidden ordering. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing embedded title/configuration.
-Ordinary comment-only prefixes still use root formatting.
+becoming effective frontmatter and changing the embedded configuration, which
+changes the drawing. Ordinary comment-only prefixes still use root formatting.
 
 [fixture: railroad/retained-prefix/abnf-leading]
 

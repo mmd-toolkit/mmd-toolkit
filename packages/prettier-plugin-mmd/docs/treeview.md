@@ -674,10 +674,12 @@ branch would show a child that the tree does not have. This replaces stale
 verticals, heavy lines and dash-only shapes with the tree's continuation. Keep a
 decoration needed to select box mode, including its complete gap before an
 `accDescr` opener when it is the only selector there; format the rest of the
-block and body normally. Keeping that gap preserves mode without freezing
-unrelated title spacing or blank lines. Keep value-owned decoration spans
-unchanged. Shared trivia on a decoration line invokes body retention rather than
-deletion.
+block and body normally, so that only that gap stays as written. mermaid.js
+draws a line of nothing but `│` and whitespace in a quoted name or in the block
+of an `accDescr` in indentation mode and leaves it out in box mode, so deleting
+the only selector of a text that holds such a line changes the name or the
+description that is drawn. Keep value-owned decoration spans unchanged. Shared
+trivia on a decoration line invokes body retention rather than deletion.
 
 [fixture: treeview/decorations/explicit-empty-description-trivia] [fixture:
 treeview/decorations/pending-name-before-first-root] [fixture:
@@ -700,6 +702,12 @@ treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
 [test: treeview/decorations/review159-sole-opener-selector-ps]
 
 [fixture: treeview/decorations/review159-sole-opener-selector-value-prefix]
+
+[fixture: treeview/decorations/value-owner]
+
+[fixture: treeview/decorations/value-owner-bar-whitespace]
+
+[fixture: treeview/decorations/box-redraw-sole-selector-after-empty-block]
 
 [test: treeview/decorations/box-redraw-decoration-comment-region-ps]
 

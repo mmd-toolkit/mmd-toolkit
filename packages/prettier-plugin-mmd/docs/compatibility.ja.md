@@ -15233,6 +15233,7 @@ treemap に図固有の隠れた YAML やディレクティブのノードはあ
 [corpus fixture: treeview/box-physical-empty-description]
 
 外側の装飾は続く案内線か空行にし、モードの選択に必要な装飾は残します。
+その理由は [Decorations](./treeview.ja.md#decorations) にあります。
 `accDescr` の開始記号の隙間にある唯一の選び手は隙間だけを保ち、
 それ以外の構造は説明ブロックの規則で整え、罫線モードの本文は元の列を保ちます。
 共通文と図固有のコメントの前置部分を外し、
