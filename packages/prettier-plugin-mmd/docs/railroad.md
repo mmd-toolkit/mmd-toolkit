@@ -553,7 +553,12 @@ railroad-peg-beta
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
 Compact only the ordinary gap between a complete repeat and its primary. Do not
-fill omitted bounds or replace the repeat with an optional group.
+fill omitted bounds or replace the repeat with an optional group. A repeat with
+no lower bound (`*"large"`) is printed as written, as
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
+with no lower bound (`*( "." label )`) and none with a lower bound of `0`. A
+lower bound of `0` (`0*"large"`) and the zeros at the start of a count
+(`002*004`, `03`) are printed as written.
 
 [fixture: railroad/repeats/abnf-large]
 

@@ -2375,10 +2375,16 @@ agentflowの振り分け、生成ID、完了順のコンテナーでは順序が
 または 2 つの `flow` ブロックを入れ替えると、図が変わります。
 Dbの正規化で等しくても、ドメインの形、数値やプロトタイプ名のオペランド、
 実体参照、HTML、診断に関わる綴りを保ちます。
+ノード ID の数字は、書かれたまま残します。
+ID は名前で、`1 --> A` と `01 --> A` は、対象にする版のすべてが違って描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: chains-and-line-wrapping/long-chain]
 [fixture: chains-and-line-wrapping/order-repeated]
 [fixture: chains-and-line-wrapping/repeated-edges]
+[fixture: chains-and-line-wrapping/numeric-ids-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[first]\nA[second]"`。
 

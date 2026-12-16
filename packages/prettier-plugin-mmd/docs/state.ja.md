@@ -1875,6 +1875,14 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
 `classDef k fill:#F9F;%%{init: {}}%%;` は `#F9F` を保ちます。
+`;` は、色を実体のプレースホルダにします。
+対象にする版の一部は、
+`classDef k fill: #F9F;` と `classDef k fill: #f9f;` を違って描きます。
+`classDef k fill:#F9F;%%{init: {}}%%;` と `classDef k fill:#f9f;%%{init: {}}%%;`
+も違って描きます。
+詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: colors/kept-entity-classdef]
 [fixture: colors/kept-entity-classdef-multiple]

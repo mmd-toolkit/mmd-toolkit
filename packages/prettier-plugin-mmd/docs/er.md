@@ -558,15 +558,23 @@ whitespace, and for the last color of the last line of the statement, where no
 `;` that the line rule ignores follows it: there a color is in lower case. A
 color stays as written where characters follow it after whitespace, also after a
 comment line, and where a comment region follows it on its line, also where a
-comma starts the line after the comment line and where the text ends after it:
-the U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches (see
-[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A color that a `;` that the line rule ignores touches, or that a wide space
-other than the vertical tab and the form feed, a U+2028, or a U+2029 separates
-from it, stays as written; a color that a space, a tab, a vertical tab, or a
-form feed separates from the `;` is printed as under Colors where no comment
-region follows it on its line. The whitespace inside the styles stays as written
+comma starts the line after the comment line and where the text ends after it.
+Where more text of the style follows the color, the U+2028 or U+2029 that the
+text of the style keeps after the color makes it a word that the character
+touches (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
+`classDef c fill:#ABC;`, a U+2028, `%% c`, a line break, and `stroke:#DEF` is
+drawn differently from the same text with `#abc`, and so is the text with a
+no-break space before the `;`, by each version that counts that accepts both
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the text of the style ends after the color (a U+2028 or a U+2029, `%% c`,
+a line break, and a `;`), the formatter keeps that color as written. A color
+that a `;` that the line rule ignores touches, or that a wide space other than
+the vertical tab and the form feed, a U+2028, or a U+2029 separates from it,
+stays as written; a color that a space, a tab, a vertical tab, or a form feed
+separates from the `;` is printed as under Colors where no comment region
+follows it on its line. The whitespace inside the styles stays as written
 (`style A fill:#F00,   stroke:#ABC`, U+2028, and `%% c` keep the run after the
 comma).
 
@@ -2929,7 +2937,12 @@ colors/words-that-are-not-colors-as-written]
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
-that the line rule ignores) stays as written.
+that the line rule ignores) stays as written. An ER diagram reads the text of a
+style without its spaces, tabs, and line feeds, so the text is `fill:#F9Fab`,
+whose `#F9Fab` is no color, and `style A fill:#F9F ab` and
+`style A fill:#f9f ab` are drawn differently by each version that counts that
+accepts both (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]
@@ -3518,7 +3531,11 @@ from the `;`. A color that a space, a tab, a vertical tab, or a form feed
 separates from the `;` is printed as under Colors where no comment region
 follows it on its line: where one does, the color stays as written, since the
 U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches (see [Attribute spacing](#attribute-spacing)).
+word that the character touches where more text of the style follows (see
+[Attribute spacing](#attribute-spacing)). A color that a no-break space, a
+U+2028, or a U+2029 separates from the `;` that ends the text of the style
+(`fill:#ABC`, the character, and the `;`, after the lines `classDef c` and
+`%% c`) is printed as written.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
