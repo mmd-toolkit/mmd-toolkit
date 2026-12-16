@@ -1182,19 +1182,31 @@ holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
 (`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
 Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
-and data suffixes, so those parts stay joined. Do not split ids, sort lists or
-manufacture a trailing comma: a style target, a class suffix, a second class id
-or a vertex id that contains commas is one Identifier, and only the grammar's
-own id lists split at commas. `class A c` gets no comma, since `class A, c`
-looks like a list of two nodes and no class, though mermaid.js reads it as
-`class A c` and every version that counts draws the two alike (see
+and data suffixes, so those parts stay joined. A style target, a class suffix,
+the second id of a `class` statement and a vertex id that contain commas are
+each one Identifier, and only the grammar's own id lists split at commas. Their
+commas stay without a space after them:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comma one
+space after it, as Prettier prints `f(a,b)` as `f(a, b);`, but every version
+that counts rejects the vertex id `A, B`, the class suffix `A:::c, d` and the
+class `class A c, d`, and draws `style A, B fill: red` as the vertex `A,`
+instead of `A,B` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Do not sort lists or manufacture a trailing comma. `class A c` gets no comma,
+since `class A, c` looks like a list of two nodes and no class, though
+mermaid.js reads it as `class A c` and every version that counts draws the two
+alike (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
-vertices-and-lists/groups-suffixes]
+vertices-and-lists/groups-suffixes] [fixture:
+vertices-and-lists/comma-vertex-id] [fixture:
+vertices-and-lists/comma-style-target] [fixture:
+vertices-and-lists/comma-class-suffix] [fixture:
+vertices-and-lists/comma-second-class-id]
 
 Input (escaped): `"agentflow-beta TB\nA&B"`.
 
