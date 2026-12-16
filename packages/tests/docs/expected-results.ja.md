@@ -296,6 +296,20 @@ mermaid@12.3.0 では、次の 2 つです。
   [fixture: sequence/db-box-colour-system-colour]
   [fixture: sequence/db-box-colour-deprecated-system-colour]
 
+  キーワードには `revert-rule` が入る。
+  `revert-rule` は、css-cascade-5 の Editor's Draft だけが定めるキーワードで、
+  節の名前は Rolling Back Rules: the `revert-rule` keyword である。
+  Chromium 156.0.8078.129 の `CSS.supports("color", "revert-rule")` は、
+  大文字小文字を問わず `true` を答える。
+  `box` の行がこれを尋ねることはなく、`revert-layer` も同じである。
+  候補は、ハイフンの前までの語の文字の並びだから、
+  `box revert-rule G` では mermaid.js は `revert` を尋ね、fill は `revert`、
+  名前は `-rule G` になる。
+  この関数は、値の全体を渡して呼ぶ実装のために `revert-rule` に答える。
+
+  [fixture: sequence/db-box-colour-css-wide-keyword-hyphenated]
+  [fixture: sequence/db-box-colour-candidate-word-prefix]
+
   次に、置換の関数（`var()`、`env()`、`attr()`）を含む値。
 
   [fixture: sequence/db-box-colour-function-substitution]

@@ -14,8 +14,11 @@ import { tokenize } from "@csstools/css-tokenizer"
 
 /**
  * The CSS-wide keywords, valid for every property
- * (https://www.w3.org/TR/css-values-4/#common-keywords and `revert-layer` of
- * https://www.w3.org/TR/css-cascade-5/#revert-layer).
+ * (https://www.w3.org/TR/css-values-4/#common-keywords, `revert-layer` of
+ * https://www.w3.org/TR/css-cascade-5/#revert-layer, and `revert-rule`, which
+ * only the editor's draft of that module defines, at
+ * https://drafts.csswg.org/css-cascade-5/#revert-rule-keyword; the browsers
+ * accept it).
  */
 const CSS_WIDE_KEYWORDS: readonly string[] = [
   "initial",
@@ -23,6 +26,7 @@ const CSS_WIDE_KEYWORDS: readonly string[] = [
   "unset",
   "revert",
   "revert-layer",
+  "revert-rule",
 ]
 
 /**
