@@ -4429,6 +4429,8 @@ class、state、ER、requirement では、両方を拒否する版が、
 [fixture: treemap/styles/style-colon-after-comma-directive-kept]
 [fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-touching]
 [fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
+[fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-empty-value-and-double-colon]
+[fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-directive-kept]
 
 block、state、treemap の `classDef` のスタイルと、
 class の `style` のスタイル（対象にする版の一部）は、

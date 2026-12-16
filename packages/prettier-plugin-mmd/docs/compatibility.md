@@ -4367,6 +4367,10 @@ treemap/styles/style-colon-after-comma-directive-kept] [fixture:
 flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-touching]
 [fixture:
 flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-empty-value-and-double-colon]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-directive-kept]
 
 The styles of a `classDef` of a block, a state, and a treemap diagram go into
 the style sheet of the figure as they are written, and so do those of a `style`
