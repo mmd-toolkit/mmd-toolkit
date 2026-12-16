@@ -3002,6 +3002,14 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box initial nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box initial nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Canvas nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Canvas nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Window nowrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"wrap": true}}%%\nsequenceDiagram\n  box Window nowrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `sequenceDiagram\n  box AccentColor verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  box rgb(foo) wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  box revert-layer wrap: verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials\tagainstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\n  box rgb(1 2 3) verifyAuthenticationCredentials againstDirectory\n    participant A\n  end\n  A->>A: hi\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: veri\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: veri abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAu\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAu abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAuthenticationCred\tabcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\n  participant A\n  participant B\n  A->>B: wrap: verifyAuthenticationCred abcdefghijkl\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -7477,8 +7485,8 @@ railroad 図の文字列と特殊シーケンスです。
   英字、数字、`_` の並びです。
   そのため、`revert-layer` のようにハイフンを含む語は、ハイフンの前で切れます。
   次のどれかなら、数えるどのブラウザーでも色です。
-  [同じに描かれる色](#同じに描かれる色) が定める形の色関数（`rgb(1, 2, 3)`、
-  `hsl(10, 40%, 90%)`）か、次の語です。
+  CSS Color Module Level 3 の色関数（`rgb(1, 2, 3)`、`hsl(10, 40%, 90%)`、
+  `rgba(1, 2, 3, 0.5)`）か、次の語です。
   大文字小文字は問いません。
   [名前付きの色](https://www.w3.org/TR/css-color-4/#named-colors)
   （`rebeccapurple` を除く）、
@@ -7493,6 +7501,12 @@ railroad 図の文字列と特殊シーケンスです。
   と
   [`css/types/global_keywords.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/global_keywords.json)
   にあります。
+  このレベルの色関数は、小文字の `rgb`、`rgba`、`hsl`、`hsla` で、
+  引数はコンマで区切ります。
+  引数は 3 個で、`rgba` と `hsla` は、数の引数をもう 1 個持ちます。
+  どの引数も、符号と指数のない数か百分率です。
+  `rgb` の最初の 3 個は、すべて数かすべて百分率で、小数部を持ちません。
+  `hsl` の最初は数で、2 個目と 3 個目は百分率です。
   最初の語がこのような色で、テキストが折り返されないときは、
   タブだけの連なりを空白 1 つで印字します。
   設定が図を折り返すようにしているときの `box Purple nowrap: x` が例です。
@@ -7533,23 +7547,97 @@ railroad 図の文字列と特殊シーケンスです。
   `ButtonBorder`（Chrome 101、Firefox 109）、`Mark` と `MarkText` （Chrome 102、
   Firefox 109）、`unset`（Chrome 41、Firefox 27、Safari 9.1）、
   `revert`（Chrome 84、Firefox 67、Safari 9.1）です。
-  上の形ではない色関数は、ブラウザーによって色であることも、
-  色ではないこともあります。
-  ブラウザーは、引数の書き方によって、
-  読めるようになった版が違うからです（`rgb(1 2 3)`: Chrome 65、Firefox 52、
-  Safari 12.1。`rgb(10% 20 30)`: Chrome 122、Firefox 113、Safari 18）。
-  このような語や関数で始まるテキストは、どちらの読みでも折り返されるなら、
+  このような語で始まるテキストは、どちらかの読みで折り返されるなら、
   タブだけの連なりを残します。
   設定が図を折り返すようにしているときの `box AccentColor nowrap: x` は、
   その語を持たないブラウザーで、`box Group nowrap: x` と同じに折り返されます。
   `box AccentColor wrap: x` は、その語を持つブラウザーで、
   `box Purple wrap: x` と同じに折り返されます。
+  どちらの読みでも折り返されないなら、連なりを空白 1 つで印字します。
+  設定が図を折り返すようにしていないときの `box AccentColor x` は、
+  どちらの読みでも折り返されません。
+  `box revert-layer wrap: x` は、語 `revert` と、
+  `wrap:` で始まらないテキスト `-layer wrap: x` なので、
+  設定が図を折り返すようにしているときだけ、どちらの読みでも折り返されます。
+  対象にするどの版も、これらのテキストを、
+  連なりがあるときと空白 1 つのときで同じに描きます（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
   [fixture: sequence/whitespace-between-tokens/box-rebeccapurple-nowrap-prefix-setting-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-system-color-added-later-wrap-prefix-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-system-color-added-later-nowrap-prefix-setting-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-css-wide-keyword-added-later-nowrap-prefix-setting-tab-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/box-hyphenated-css-wide-keyword-wrap-prefix-tab-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/box-hyphenated-css-wide-keyword-wrap-prefix-setting-tab-runs-kept]
+
+  上の形ではない色関数は、2 種類のどちらかです。
+  ただし、中に別の関数かコメントがあるものと、
+  `from` と空白で始まるもの（相対色）は、整形ツールが種類を判断できないので、
+  2 種類目として扱います（後述）。
+  1 種類目は、どのブラウザーも読みません。
+  `Group` の語と同じに、数えるどのブラウザーでも色ではありません。
+  次のものです。
+  引数が数、百分率、角度、`none` のどれでもないもの（`rgb(foo)`）、
+  引数が少なすぎるものと多すぎるもの（`rgb()`、`rgb(1, 2)`、
+  `rgb(1, 2, 3, 4, 5)`）、コンマと `/` が混ざったもの（`rgb(1, 2, 3 / 0.5)`）、
+  コンマで区切っていて、
+  その場所が受け付けない種類の引数があるもの（`rgb(10%, 20, 30)`、
+  `hsl(120, 100, 50)`、`rgb(none, 2, 3)`）、
+  名前と `(` の間に空白があるもの（`rgb (1, 2, 3)`）、
+  括弧が対応しないもの（`rgb(1, 2, 3) a)`。
+  mermaid.js の正規表現は最後の `)` まで読むからです）。
+  `CSS.supports` は、これらのどれにも、Chromium 153、Firefox 155、
+  Playwright 1.63.0 の WebKit 26.6 で `false` と答えます。
+  そのとき接頭辞はテキスト全体から読むので、
+  設定が図を折り返すようにしていないときの `box rgb(foo) wrap: x`
+  は折り返されず、
+  連なりは空白 1 つで印字します（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+  [fixture: sequence/whitespace-between-tokens/box-color-function-no-browser-wrap-prefix-tab-runs-collapsed]
+
+  2 種類目は、ある版から読むブラウザーがあり、それより古い版は読みません。
+  そのため、色であるブラウザーと、色ではないブラウザーがあります。
+  browser-compat-data が最初の版を記録している形は、次のものです。
+  コンマの代わりに空白で区切る形と、
+  `rgb` と `hsl` の透明度の引数（`rgb(1 2 3)`、`rgb(1, 2, 3, 0.5)`: Chrome 65、
+  Firefox 52、Safari 12.1）、`rgb` のチャンネルの小数部（Chrome 66、Firefox 52、
+  Safari 12.1）、指数（Chrome 43、Firefox 29、Safari 10.1）、
+  数と百分率を混ぜた形（`rgb(10% 20 30)`: Chrome 122、Firefox 113、Safari 18。
+  `hsl(120 50 50)`: Chrome 121、Firefox 122、Safari 18）、
+  引数の `calc()`（Firefox 59。browser-compat-data の注記にあります）、
+  相対色（`rgb(from red r g b)`、`hsl(from red h s l)`: Chrome 119、
+  Firefox 128、Safari 16.4。Chrome は 122 より前（`hsl` は 125 より前）、
+  Safari は 18 より前では、チャンネルを正しく計算しません）です。
+  その版は、
+  [`css/types/color.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/color.json)、
+  [`css/types/number.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/number.json)、
+  [`css/types/calc.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/calc.json)
+  にあります。
+  今のブラウザーは、ほかの形も読みますが、
+  browser-compat-data はその最初の版を記録していません。
+  符号のある引数、色相の角度、`none`、透明度の百分率、
+  透明度のない `rgba` と `hsla`、中に `var()` やコメントがあるものです。
+  整形ツールは関数の中を評価しないので、これらの関数も、
+  最初の版がある形と同じに、ブラウザーが決めるものとして扱います。
+  中に別の関数かコメントがある関数と、`from` と空白で始まる関数も同じです。
+  どのブラウザーも読まない `rgb(foo(1), 2, 3)` と `rgb(from foo r g b)` も、
+  同じに扱います。
+  `from` の後に空白がない `rgb(from)` は相対色ではなく、
+  整形ツールは色ではないと判断します。
+  このような関数で始まるテキストは、どちらかの読みで折り返されるなら、
+  タブだけの連なりを残します。
+  `AccentColor` で始まるテキストと同じです。
+  どちらの読みでも折り返されないなら、
+  空白 1 つで印字します（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  設定が図を折り返すようにしているときの `box rgb(10% 20 30) nowrap: x` は、
+  その形を持たないブラウザーでは折り返され、持つブラウザーでは折り返されません。
+
   [fixture: sequence/whitespace-between-tokens/box-color-function-other-form-nowrap-prefix-setting-tab-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/box-color-function-mixed-arguments-nowrap-prefix-setting-tab-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
 
   テキストは、mermaid.js がその行から読むものです。
   テキストの末尾にある閉じたディレクティブと、その後の `;` は、
@@ -11098,15 +11186,26 @@ Venn 図の `style` のどれでも、書かれたままです。
 引数は `rgb` と `hsl` が 3 個、`rgba` と `hsla` が 4 個、
 どれも数字と多くても 1 つの点から成り、百分率には後ろに `%` を付け、
 最後が `)` のものです。
-`rgb` の最初の 3 個は、すべて数かすべて百分率で、
-`hsl` の 2 個目と 3 個目は百分率です。
+`rgb` の最初の 3 個は、すべて数かすべて百分率で、`hsl` の最初は数で、
+2 個目と 3 個目は百分率です。
 これは、どのブラウザーでも色になります。
-ほかの形の関数は、引数の書き方によって、
-ブラウザーが読めるようになった版が違うので、
-色かどうかを整形ツールが知りえません。
-mermaid.js はブラウザーに尋ね、色でなければ `box` のテキスト全体を題にするので、
-空白を足すと題が変わります。
+ただし、次の 3 つの形は例外で、整形ツールは、これらにも空白を入れます。
+点で終わる数（`rgb(5.,2,3)`）は、どのブラウザーも読みません。
+`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）は、
+ある版から読むブラウザーがあります（詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）は、
+今のブラウザーは読みますが、
+browser-compat-data はその最初の版を記録していません。
+ほかの形の関数は、書かれたまま残します。
+mermaid.js はブラウザーに尋ね、色でなければ `box` のテキスト全体を題にします。
 （[`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)）。
+どのブラウザーも読まない関数でも、
+読むブラウザーと読まないブラウザーがある関数でも、
+空白を足すと題が変わります（詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 そのため、
 `box rgb(33,66,99) Team (x,y)`（mermaid.js の正規表現は最後の `)`
 まで読みます）、`box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、

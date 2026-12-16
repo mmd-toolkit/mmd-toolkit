@@ -265,6 +265,7 @@ describe("the answer about the color candidate of a box", () => {
     "auto",
     "default",
     "rgb",
+    "RGB",
     "hsl",
     "color",
     "srgb",
@@ -283,7 +284,9 @@ describe("the answer about the color candidate of a box", () => {
     "rgb(1,2,3)",
     "rgb(1, 2, 3)",
     "rgba(1,2,3,0.5)",
+    "rgba(1,2,3,.5)",
     "hsl(10,40%,90%)",
+    "hsl(120.5,50%,50%)",
     "hsla(10, 40%, 90%, 0.5)",
     "rgb(10%,20%,30%)",
   ])("%s is a color function that every browser reads", (candidate) => {
@@ -292,15 +295,71 @@ describe("the answer about the color candidate of a box", () => {
   })
 
   it.each([
+    // browser-compat-data records a first version for each of these forms
+    "rgb(1,2,3,0.5)",
+    "hsl(1,2%,3%,0.5)",
     "rgb(1 2 3)",
+    "rgb(1 2 3 / 0.5)",
+    "hsl(120 50% 50%)",
+    "rgb(1.5,2,3)",
+    "rgb(1e2,2,3)",
+    "rgb(10% 20 30)",
+    "hsl(120 50 50)",
+    "rgb(calc(1 + 2),2,3)",
+    "rgb(from red r g b)",
+    "hsl(from red h s l)",
+    // no first version is recorded for these forms
+    "rgb(+1,2,3)",
+    "hsl(120deg,50%,50%)",
+    "rgb(none 2 3)",
+    "rgba(1,2,3,50%)",
+    "rgba(1,2,3)",
+    "hsla(1,2%,3%)",
+    "rgb(1,2,3 /* c */)",
+    "rgb(var(--x))",
+  ])("%s is a color function that some browsers read", (candidate) => {
+    expect(answerAboutColor(candidate)).toBe("depends on the browser")
+    expect(cssSupportsColor(candidate)).toBe(true)
+  })
+
+  it.each([
     "rgb (1,2,3)",
+    "rgb(1,2,3) a)",
+    "rgb(1,2,3(",
+    "rgb(1,2,3))",
+    "rgb()",
+    "rgb(foo)",
+    "rgb(1)",
     "rgb(1,2)",
+    "rgb(1,2,3,)",
+    "rgb(1,2,3,4,5)",
+    "rgb(1,2,3.5.5)",
     "rgb(10%,20,30)",
     "hsl(120,100,50)",
-    "rgb(1,2,3) a)",
-    "rgb(1,2,3.5.5)",
+    "hsla(1,2%)",
+    "rgba(1,2%,3%,0.5)",
+    "rgb(1 2 3 4)",
+    "rgb(1 2 3 /)",
+    "rgb(1,2,3 / 0.5)",
+    "rgb(none,2,3)",
+    "rgba(1,2,3,none)",
+    "rgb(120deg 2 3)",
+    "hsl(120% 50% 50%)",
+    "hsl(120px,50%,50%)",
+    "rgb(inherit)",
+    "rgb(from)",
+  ])("%s is a color function that no browser reads", (candidate) => {
+    expect(answerAboutColor(candidate)).toBe("not a color")
+    expect(cssSupportsColor(candidate)).toBe(false)
+  })
+
+  it.each([
+    "rgb(from foo r g b)",
+    "rgb(calc(1px),2,3)",
+    "rgb(foo(1),2,3)",
+    "rgb(rgb(1,2,3))",
   ])(
-    "%s is a color function in a form that the printer does not read",
+    "%s is a color function that the printer does not evaluate",
     (candidate) => {
       expect(answerAboutColor(candidate)).toBe("depends on the browser")
     },

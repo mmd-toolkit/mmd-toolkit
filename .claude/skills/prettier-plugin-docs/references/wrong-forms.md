@@ -231,6 +231,14 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "The browsers read some forms of its arguments from different versions on",
+  given for every color function that is not in the form of CSS Color Module
+  Level 3, as the reason that a sequence `box` keeps the runs of tabs of its
+  text where either reading wraps. The reason holds only for a function that
+  some browser reads. `rgb(foo)`, `rgb(1, 2)`, and `rgb()` are read by no
+  browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
+  WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
+  `Group`. A form that no browser reads shows no difference between versions.
 
 ## 2. What a sentence states
 
@@ -992,6 +1000,38 @@ Contents:
   class and is dropped, and at the ends of a string it is inside the quotes, so
   the ends of a string are a case of their own: `classDef " c "` styles the node
   of `r:::" c "` and not that of `r:::"  c  "`.
+
+- The first versions of a `calc()` as an argument of a color function, taken
+  from the row `css.types.calc.color_component` of browser-compat-data (Chrome
+  119, Firefox 128, Safari 16.4). The row is a `calc()` in a component of a
+  relative color, and a note of `css.types.calc` gives Firefox 59 for a `calc()`
+  in `rgb()`, so the numbers are false for `rgb(calc(1 + 2), 2, 3)`. A row of
+  that file is read for its scope, its `spec_url`, and its tags, and a version
+  is stated for the scope that the row has.
+- The first versions of a relative color taken as the versions of its full
+  support. The rows `rgb.relative_syntax` and `hsl.relative_syntax` have full
+  support from Chrome 122 and 125 and from Safari 18, and an earlier entry with
+  `partial_implementation` (Chrome 119, Safari 16.4) that reads the form and
+  computes the channels wrongly. A sentence that gives the first version of a
+  form reads every entry of its row, and names the partial one.
+- Two kinds of color function that no browser or some browser reads, given as
+  all there is, where the printer also answers as for the second kind for a
+  function with another function or a comment inside, or one that starts with
+  `from` and whitespace, such as `rgb(foo(1), 2, 3)`, which no browser reads.
+  The sentence names the third group.
+- A relative color described as any function with `from` inside. The printer
+  answers for `from` followed by whitespace at the start of the arguments
+  (`rgb(from foo r g b)`); `rgb(from)` is no color to it.
+- "The printer touches only a function that every browser reads", given with a
+  definition by digits and at most one dot that takes in `rgb(5.,2,3)` (no
+  browser reads it), `rgb(1.5,2,3)` (browsers read it from Chrome 66, Firefox
+  52, and Safari 12.1), and `rgba(1,2,3,50%)` (the current browsers read it; no
+  first version is recorded). The definition and the answer about the color
+  (`answerAboutColor`) are two readings of one text; where they differ, the
+  sentence names every difference, not two of three.
+- A test row `RGB(1,2,3)` asserted as a color candidate: the pattern of
+  mermaid.js takes the name of a function in lower case only, so the candidate
+  of that text is the word `RGB`.
 
 ## 4. Reviewing a change of these documents
 
