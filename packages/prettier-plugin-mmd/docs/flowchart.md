@@ -683,11 +683,13 @@ part of the statement.
 
 [fixture: semicolons/kept-before-trailing-directive]
 
-A `;` after a directive that is not closed stops the scan of the directive (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
-printed as written, in a flowchart and in a swimlane diagram. The text without
-the `;` is drawn differently, or is rejected, in the versions that count, in
-these forms (see
+A `;` after a directive that is not closed is printed as written, in a flowchart
+and in a swimlane diagram (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, text goes on the statement before the directive: the next line after a word
+argument, as in `%%{wrap foo;`, and, where no word follows the name, as in
+`%%{wrap;`, what follows the next word. The text is drawn differently, or is
+rejected, in every version that counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
@@ -706,9 +708,9 @@ these forms (see
   [fixture:
   semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
 
-- `linkStyle 0 stroke:red %%{wrap;` and `linkStyle 0 stroke:red %%{wrap foo;`,
-  each before a line that holds a statement, and
-  `linkStyle 0 stroke:red %%{init: {}  ;` at the end of the text.
+- `linkStyle 0 stroke:red %%{wrap foo;` and
+  `linkStyle default stroke:red %%{wrap foo;`, each before a line that holds a
+  statement.
 
   [fixture: semicolons/unclosed-directive-link-style-kept] [fixture:
   semicolons/swimlane-unclosed-directive-link-style-kept]
@@ -721,16 +723,118 @@ these forms (see
   [fixture:
   semicolons/swimlane-unclosed-directive-argument-node-and-edge-before-line-kept]
 
-The `;` after a directive that is not closed is printed as written in any other
-form too, such as `A %%{init: {}  ;` before a line that holds a statement, and
-so is an ignored `;` next to another `;`.
+- `N[x] %%{wrap foo;`, `N & M %%{wrap foo;`, `N-->|x|M %%{wrap foo;`, and
+  `accDescr: t %%{wrap foo;`, each before a line that holds a statement, and
+  `class A c%%{wrap foo;`, `click A call cb()%%{wrap foo;`, and
+  `click A "http://x"%%{wrap foo;`, with no whitespace before the directive,
+  each before a line that holds a statement.
 
-[corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
+  [fixture:
+  semicolons/unclosed-directive-argument-other-statements-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-other-statements-before-line-kept]
+
+- `style A fill:red%%{wrap foo;`, `classDef c fill:#f00%%{wrap foo;`,
+  `linkStyle 0 stroke:red%%{wrap foo;`, `accTitle: t%%{wrap foo;`,
+  `subgraph S%%{wrap foo;`, `direction LR%%{wrap foo;`, `N%%{wrap foo;`, and
+  `N-->M%%{wrap foo;`, with no whitespace before the directive, each before a
+  line that holds a statement.
+
+  [fixture: semicolons/unclosed-directive-argument-touching-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-touching-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture: semicolons/unclosed-directive-argument-title-at-end-kept] [fixture:
+  semicolons/unclosed-directive-argument-description-at-end-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-argument-title-at-end-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-argument-description-at-end-kept]
+
+- `style A fill:red %%{wrap;`, `classDef c fill:#f00%%{wrap;`,
+  `linkStyle 0 stroke:red %%{wrap;`, `accTitle: t %%{wrap;`, `N %%{wrap;`, and
+  `N-->M %%{wrap;`, each before the lines `C` and `D`, and
+  `style A fill:red %%{wrap;` before the line `C-->D`.
+
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons/unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture:
+  semicolons/unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-title-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-node-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-title-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-node-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-style-before-words-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, or is rejected, in these forms of a node with a data block (a
+version that rejects both forms shows no difference):
+
+- `N@{ shape: rect }%%{wrap foo;`, with no whitespace before the directive,
+  before a line that holds a statement, in every version that counts for a
+  swimlane diagram and in every version that counts for a flowchart except
+  10.9.8, which rejects both forms.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-data-block-touching-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-data-block-touching-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap foo;`, before a line that holds a statement, in
+  12.3.0.
+
+  [fixture: semicolons/unclosed-directive-argument-data-block-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-data-block-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap;`, before the lines `C` and `D`, in every version
+  that counts for a swimlane diagram and in every version that counts for a
+  flowchart except 10.9.8, which rejects both forms.
+
+  [fixture:
+  semicolons/unclosed-directive-no-argument-data-block-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-data-block-before-text-kept]
+
+The `;` after a directive that is not closed is printed as written in any other
+form too, where the directive takes the same text with the `;` and without it:
+`style A fill:red %%{wrap foo;` at the end of the text,
+`style A fill:red %%{wrap;` at the end of the text or before one word, and a
+directive with a free-text argument, such as
+`linkStyle 0 stroke:red %%{init: {}  ;` at the end of the text and
+`A %%{init: {}  ;` before a line that holds a statement. An ignored `;` next to
+another `;` is printed as written too.
+
+[fixture: semicolons/unclosed-directive-argument-style-at-end-kept] [fixture:
+semicolons/unclosed-directive-no-argument-at-end-kept] [fixture:
+semicolons/unclosed-directive-no-argument-before-word-kept] [fixture:
+semicolons/unclosed-free-text-directive-kept] [fixture:
+semicolons/swimlane-unclosed-directive-argument-style-at-end-kept] [fixture:
+semicolons/swimlane-unclosed-directive-no-argument-at-end-kept] [fixture:
+semicolons/swimlane-unclosed-directive-no-argument-before-word-kept] [fixture:
+semicolons/swimlane-unclosed-free-text-directive-kept] [corpus fixture:
+flowchart/ignored-semicolon-after-directive-1abc682b]
 
 A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
-without the `;` is drawn differently in the versions that count, in this form
-(see
+without the `;` is drawn differently in every version that counts, in these
+forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red;`, U+2028 or U+2029, and a statement on the same line.
@@ -738,6 +842,19 @@ without the `;` is drawn differently in the versions that count, in this form
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a
   statement on the same line] [test: style semicolons: swimlane, a `;` and
   U+2028 or U+2029 before a statement on the same line]
+
+- `classDef c fill:red;`, U+2028 or U+2029, and then a line break, a statement
+  on the same line, or a `;`, also where a node has the class `c` before the
+  `classDef`.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a
+  `classDef` at the end of a line, before a statement on the same line, and
+  before a `;`] [test: style semicolons: swimlane, a `;` and U+2028 or U+2029
+  after a `classDef` at the end of a line, before a statement on the same line,
+  and before a `;`] [test: style semicolons: flowchart, a `;` and U+2028 or
+  U+2029 after a `classDef` of a class that a node has] [test: style semicolons:
+  swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node
+  has]
 
 A `;` before U+2028 and U+2029 is printed as written in any other form too.
 

@@ -39635,6 +39635,26 @@ describe("style semicolons", () => {
       "swimlane-beta LR\n  A --> B\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
     ],
     [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`",
+      "flowchart LR\nA-->B\nclassDef c fill:red;\u2028\nclassDef d fill:red;\u2029\nclassDef e fill:red;\u2028F\nclassDef f fill:red;\u2029G\nclassDef g fill:red;\u2028;\nclassDef h fill:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  classDef c fill:red;\u2028\n  classDef d fill:red;\u2029\n  classDef e fill:red;\u2028F\n  classDef f fill:red;\u2029G\n  classDef g fill:red;\u2028;\n  classDef h fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has",
+      "flowchart LR\nA-->B\nA:::c\nB:::e\nC:::g\nclassDef c fill:red;\u2028\nclassDef e fill:red;\u2029E\nclassDef g fill:red;\u2028;\n",
+      "flowchart LR\n  A --> B\n  A:::c\n  B:::e\n  C:::g\n  classDef c fill:red;\u2028\n  classDef e fill:red;\u2029E\n  classDef g fill:red;\u2028;\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`",
+      "swimlane-beta LR\nA-->B\nclassDef c fill:red;\u2028\nclassDef d fill:red;\u2029\nclassDef e fill:red;\u2028F\nclassDef f fill:red;\u2029G\nclassDef g fill:red;\u2028;\nclassDef h fill:red;\u2029;\n",
+      "swimlane-beta LR\n  A --> B\n  classDef c fill:red;\u2028\n  classDef d fill:red;\u2029\n  classDef e fill:red;\u2028F\n  classDef f fill:red;\u2029G\n  classDef g fill:red;\u2028;\n  classDef h fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has",
+      "swimlane-beta LR\nA-->B\nclass A c\nclass B e\nclass C g\nclassDef c fill:red;\u2028\nclassDef e fill:red;\u2029E\nclassDef g fill:red;\u2028;\n",
+      "swimlane-beta LR\n  A --> B\n  class A c\n  class B e\n  class C g\n  classDef c fill:red;\u2028\n  classDef e fill:red;\u2029E\n  classDef g fill:red;\u2028;\n",
+    ],
+    [
       "style semicolons: state CRLF terminator",
       "stateDiagram-v2\r\nstyle A fill:red ;\r\n",
       "stateDiagram-v2\n  style A fill:red ;\n",

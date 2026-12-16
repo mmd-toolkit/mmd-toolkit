@@ -1567,20 +1567,30 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
-この `;` は、書かれたとおりに印字します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれるか、拒否されます。
+`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
+`%%{wrap foo;` のように語を引数とするときは次の行が、
+`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれるか、
+拒否されます（10.9.8 は両方の形を拒否します）。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
 
-- `fill:red` か `fill:#f00` と、
-  `%%{wrap;` か `%%{wrap foo;` を持つ `style r` と `classDef c`。
+- `style r fill:#f00 %%{wrap foo;` と `classDef c fill:red %%{wrap foo;`。
   いずれも、文のある行の前にある形です。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style r fill:red %%{wrap;` と `classDef c fill:#f00 %%{wrap;`。
+  いずれも、`requirement q {` の行の前にある形です。
+  `class r c` の後の `classDef c fill:#f00 %%{wrap;` も同じです。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-block-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-block-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-attached-class-def-before-block-kept]
 
 - テキストの末尾の `style r fill:red %%{wrap foo;`。
 
@@ -1588,7 +1598,8 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 ほかの形でも、
 閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-テキストの末尾の `classDef c fill:#f00 %%{wrap;`がその例です。
+`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+テキストの末尾の `classDef c fill:#f00 %%{wrap;` がその例です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 

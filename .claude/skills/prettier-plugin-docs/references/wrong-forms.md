@@ -709,6 +709,28 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A list of the forms kept for a `;` after a directive that is not closed that
+  gave "before a line that holds a statement" as the condition of
+  `style A fill:red %%{wrap;`, where the result depends on how many words
+  follow: with no word after the directive, or one, the text without the `;`
+  draws the same; with two words, or two statements, it draws otherwise. A
+  condition of a text that follows a directive is run with nothing, one word,
+  two words, and two statements after it.
+- A closing sentence "printed as written in any other form too" after a list
+  that left out forms drawn differently, or rejected, in some of the versions
+  that count: `%%{wrap foo;` touching a value in every kind of statement,
+  `accTitle: t %%{wrap foo;` at the end of the text, and `classDef c fill:red;`
+  with U+2028 or U+2029 in a flowchart. A form that has a version reason stood
+  among the forms that have none.
+- A row of the table of kept forms that gave 10.9.8 alone for
+  `classDef c fill:red %%{wrap;` before `class B` in a class diagram, where the
+  fixture gave no node the class: with the class given before the `classDef`
+  (`cssClass "A" c`), every version that counts draws the other form
+  differently.
+- A sentence that says "in the versions that count" about forms that some
+  versions draw alike and others differently, where the sentence says "every
+  version that counts" or "some of the versions that count" as the versions in
+  the rows of the table of kept forms show.
 
 ## 4. Reviewing a change of these documents
 

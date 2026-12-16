@@ -1873,30 +1873,52 @@ mermaid.js は値の文字として読むか、拒否します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
-この `;` は、書かれたとおりに印字します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
+`%%{wrap foo;` のように語を引数とするときは次の行が、
+`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
 
-- `style A fill:red %%{wrap;`、`style A fill:#f00 %%{wrap;`、
-  `style A fill:#f00 %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+- `style A fill:#f00 %%{wrap foo;` と `classDef c fill:#f00 %%{wrap foo;`。
   いずれも、文のある行の前にある形です。
+  `cssClass "A" e` の後の `classDef e fill:#f00 %%{wrap foo;` も同じです。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
 
+- `style A fill:red %%{wrap;` と `style A fill:#f00 %%{wrap;`。
+  いずれも、`class B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:red %%{wrap;`。
+  `class B` と `class C` の 2 行の前にある形と、
+  `cssClass "A" c` の後の `class B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
 - `classDef c fill:red %%{wrap;` と `classDef c fill:#f00 %%{wrap;`。
-  いずれも、文のある行の前にある形です。
+  いずれも、`class B` の行の前にあり、
+  前の `cssClass` がどのノードにもそのクラスを与えていない形で、10.9.8 です。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
 
 ほかの形でも、
 閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-テキストの末尾の `classDef c fill:#f00 %%{wrap;`がその例です。
+`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+テキストの末尾の `style A fill:#f00 %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;` がその例です。
 
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。

@@ -688,11 +688,15 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 
 [fixture: semicolons/kept-before-trailing-directive]
 
-閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
-この `;` は、flowchart 図でも swimlane 図でも、書かれたとおりに印字します。
+閉じていないディレクティブの後の `;` は、flowchart 図でも swimlane 図でも、
+書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれるか、拒否されます。
+`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
+`%%{wrap foo;` のように語を引数とするときは次の行が、
+`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれるか、
+拒否されます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
@@ -711,9 +715,9 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
   [fixture: semicolons/unclosed-directive-argument-title-subgraph-direction-kept]
   [fixture: semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
 
-- `linkStyle 0 stroke:red %%{wrap;` と `linkStyle 0 stroke:red %%{wrap foo;`。
+- `linkStyle 0 stroke:red %%{wrap foo;` と
+  `linkStyle default stroke:red %%{wrap foo;`。
   いずれも、文のある行の前にある形です。
-  テキストの末尾の `linkStyle 0 stroke:red %%{init: {}  ;` も同じです。
 
   [fixture: semicolons/unclosed-directive-link-style-kept]
   [fixture: semicolons/swimlane-unclosed-directive-link-style-kept]
@@ -724,17 +728,106 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
   [fixture: semicolons/unclosed-directive-argument-node-and-edge-before-line-kept]
   [fixture: semicolons/swimlane-unclosed-directive-argument-node-and-edge-before-line-kept]
 
+- `N[x] %%{wrap foo;`、`N & M %%{wrap foo;`、`N-->|x|M %%{wrap foo;`、
+  `accDescr: t %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+  `class A c%%{wrap foo;`、`click A call cb()%%{wrap foo;`、
+  `click A "http://x"%%{wrap foo;` は、ディレクティブの前に空白を置かない形で、
+  同じく文のある行の前にある形です。
+
+  [fixture: semicolons/unclosed-directive-argument-other-statements-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-other-statements-before-line-kept]
+
+- `style A fill:red%%{wrap foo;`、`classDef c fill:#f00%%{wrap foo;`、
+  `linkStyle 0 stroke:red%%{wrap foo;`、`accTitle: t%%{wrap foo;`、
+  `subgraph S%%{wrap foo;`、`direction LR%%{wrap foo;`、`N%%{wrap foo;`、
+  `N-->M%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons/unclosed-directive-argument-touching-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-touching-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` と `accDescr: t %%{wrap foo;`。
+  いずれも、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t ;` で、`;` がないと `t` です。
+
+  [fixture: semicolons/unclosed-directive-argument-title-at-end-kept]
+  [fixture: semicolons/unclosed-directive-argument-description-at-end-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-title-at-end-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-description-at-end-kept]
+
+- `style A fill:red %%{wrap;`、`classDef c fill:#f00%%{wrap;`、
+  `linkStyle 0 stroke:red %%{wrap;`、`accTitle: t %%{wrap;`、`N %%{wrap;`、
+  `N-->M %%{wrap;`。
+  いずれも、`C` と `D` の 2 行の前にある形です。
+  `style A fill:red %%{wrap;` は、`C-->D` の行の前にある形も同じです。
+
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-title-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-node-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-title-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-node-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-style-before-words-kept]
+
+次の形のデータブロックのあるノードでは、`;` を除いた文章は、
+対象にする版の一部で違って描かれるか、
+拒否されます（両方の形を拒否する版には違いがありません）。
+
+- `N@{ shape: rect }%%{wrap foo;`。
+  ディレクティブの前に空白を置かない形で、文のある行の前にあり、
+  swimlane 図では対象にするすべての版、
+  flowchart 図では 10.9.8 を除く対象にするすべての版です。
+  10.9.8 は両方の形を拒否します。
+
+  [fixture: semicolons/unclosed-directive-argument-data-block-touching-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-data-block-touching-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap foo;`。
+  文のある行の前にあり、12.3.0 です。
+
+  [fixture: semicolons/unclosed-directive-argument-data-block-before-line-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-argument-data-block-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap;`。
+  `C` と `D` の 2 行の前にあり、swimlane 図では対象にするすべての版、
+  flowchart 図では 10.9.8 を除く対象にするすべての版です。
+  10.9.8 は両方の形を拒否します。
+
+  [fixture: semicolons/unclosed-directive-no-argument-data-block-before-text-kept]
+  [fixture: semicolons/swimlane-unclosed-directive-no-argument-data-block-before-text-kept]
+
 ほかの形でも、
 閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+テキストの末尾の `style A fill:red %%{wrap foo;`、
+テキストの末尾か 1 語の前の `style A fill:red %%{wrap;`、
+自由なテキストの引数を持つ、
+テキストの末尾の `linkStyle 0 stroke:red %%{init: {}  ;` と、
 文のある行の前の `A %%{init: {}  ;` がその例です。
 別の `;` に接する無視される `;` も同じです。
 
+[fixture: semicolons/unclosed-directive-argument-style-at-end-kept]
+[fixture: semicolons/unclosed-directive-no-argument-at-end-kept]
+[fixture: semicolons/unclosed-directive-no-argument-before-word-kept]
+[fixture: semicolons/unclosed-free-text-directive-kept]
+[fixture: semicolons/swimlane-unclosed-directive-argument-style-at-end-kept]
+[fixture: semicolons/swimlane-unclosed-directive-no-argument-at-end-kept]
+[fixture: semicolons/swimlane-unclosed-directive-no-argument-before-word-kept]
+[fixture: semicolons/swimlane-unclosed-free-text-directive-kept]
 [corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
 
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
@@ -743,6 +836,15 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line]
+
+- `classDef c fill:red;`、U+2028 か U+2029、その後の行送り、同じ行の文、
+  `;` のいずれかの形です。
+  `classDef` の前にノードがクラス `c` を持つ場合も同じです。
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has]
+  [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has]
 
 U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 

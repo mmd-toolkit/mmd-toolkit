@@ -3181,10 +3181,13 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after a directive that is not closed stops the scan of the directive (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
-printed as written. The text without the `;` is drawn differently, or is
-rejected, in the versions that count, in these forms (see
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, text goes on the statement before the directive: the next line after a word
+argument, as in `%%{wrap foo;`, and, where no word follows the name, as in
+`%%{wrap;`, what follows the next word. The text without the `;` is drawn
+differently, or is rejected, in some of the versions that count (10.9.8 rejects
+both forms), in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
@@ -3209,9 +3212,23 @@ rejected, in the versions that count, in these forms (see
   [fixture:
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
 
+- `style A fill:red%%{wrap;` before the lines `B` and `C`, and before the line
+  `B ||--|| A : r`, `classDef c fill:red%%{wrap;` before the line
+  `B ||--|| A : r`, and `classDef c fill:red%%{wrap;` before the lines `B` and
+  `C` after `class A c`, each with no whitespace before the directive.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]
+
 The `;` after a directive that is not closed is printed as written in any other
-form too, such as `classDef c fill:#f00%%{wrap;` before a line that holds a
-statement.
+form too, where the directive takes the same text with the `;` and without it,
+such as `classDef c fill:#f00%%{wrap;` before the line `B`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 

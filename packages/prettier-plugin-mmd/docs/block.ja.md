@@ -1184,11 +1184,13 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、そのディレクティブの走査を止めます。
-この `;` は、書かれたとおりに印字します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
+`%%{wrap foo;` のように語を引数とするときは次の行が、
+`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
@@ -1199,20 +1201,41 @@ mermaid.js が最初の `;` を取り除くためです。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
 
+- `style A fill:red%%{wrap foo;` と `classDef c fill:#f00%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` は、`B` と `C` の 2 行の前と、
+  `B["x"]` の行の前にある形です。
+  `classDef c fill:#f00%%{wrap;` は、`B` と `C` の 2 行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
 - テキストの末尾の `style A fill:red %%{wrap foo;`。
+  11.17.2、12.0.0、12.3.0 です。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 
 ほかの形でも、
 閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-テキストの末尾の `classDef c fill:#f00 %%{wrap;`がその例です。
+`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+テキストの末尾の `classDef c fill:red %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;`、
+1 語の前の `style A fill:red %%{wrap;` がその例です。
 
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版で違って描かれます。
+次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。

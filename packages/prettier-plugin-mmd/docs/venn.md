@@ -846,20 +846,25 @@ A following comment on the same line also keeps it.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after a directive that is not closed stops the scan of the directive (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), and it is
-printed as written. The text without the `;` is rejected by the versions that
-count, in these forms (see
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, text goes on the statement before the directive: the next line after a word
+argument, as in `%%{wrap foo;`, and, where no word follows the name, as in
+`%%{wrap;`, what follows the next word. The text without the `;` is rejected, in
+every version that counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
-- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before a
-  line that holds a statement.
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `set B`.
 
   [fixture:
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-hex-before-line-kept]
 
 The `;` after a directive that is not closed is printed as written in any other
-form too, such as `style A fill:#f00 %%{wrap;` at the end of the text.
+form too, where the directive takes the same text with the `;` and without it,
+such as `style A fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
