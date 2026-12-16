@@ -460,15 +460,13 @@ sequenceDiagram
 空白とタブの連なりは空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
-ここでも、
-`<` を含むテキストやフロントマターかディレクティブが
+ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図は、書かれたまま残します。
-ただし、ブロックのテキストは、連なりがあっても空白 1 つでも同じに描くので、
-宣言する図でも空白 1 つで印字します。
-対象にする版の 1 つは、連なりを描くときにエラーで止まり、
-空白 1 つなら描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を宣言する図のテキストも書かれたまま残します。
+ただし、ブロックのテキストと `rect` の色は、
+宣言する図でも空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
@@ -476,6 +474,9 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/html-tag-runs-kept]
 [fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
@@ -1163,8 +1164,10 @@ sequenceDiagram
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 をタイトルについて宣言する図は、
-先頭の空白とタブとタイトルの中の連なりを描くので、それらは書かれたまま残し、
-`title    My   diagram  ` は `title    My   diagram` と印字します。
+先頭の空白とタブとタイトルの中の連なりを描くので、
+それらは書かれたまま残し（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
 `accDescr` は、どの図でも、その宣言がない図と同じです。
 `accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
 対象にするどの版の SVG にも入るので、書かれたまま残します。
@@ -1198,7 +1201,10 @@ sequenceDiagram
 ただし、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-をタイトルについて宣言する図は、それらを描くので除きません。
+をタイトルについて宣言する図は、
+それらを描くので除きません（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字し、
 そのような図では変えません。
 

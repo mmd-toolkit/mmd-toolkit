@@ -378,12 +378,10 @@ spaces, stay (`"A<tab>B"` is printed `A<tab>B`). The words are what mermaid.js
 keeps of the title: it takes the brackets off, trims, takes one pair of outer
 quotes off, and trims again. A quote inside the words, or beside a bracket
 inside them, is a character of a word like any other, so a tab beside it stays
-too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written). A declaration of
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-in the settings reaches the label of no group and no service, so a run that is
-no word of its own is printed as one space there too: the figure was the same
-with a run and with one space in every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written). A run in the
+label of a group or a service that is no word of its own is printed as one space
+also where the settings declare `white-space` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: quotes/white-space-theme-css-label-runs-collapsed] [fixture:
 quotes/labels-without-quotes] [fixture:

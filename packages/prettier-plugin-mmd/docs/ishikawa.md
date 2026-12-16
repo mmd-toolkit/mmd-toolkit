@@ -587,6 +587,8 @@ comment after it): `%%{init: {}}%% A  b  c` is printed `%%{init: {}}%% A b c`,
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives keeps the runs as written, whatever stands
 beside the directives, since every version that counts draws them there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 `%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed.
 

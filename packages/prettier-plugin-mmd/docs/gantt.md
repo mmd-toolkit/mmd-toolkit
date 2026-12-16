@@ -481,8 +481,10 @@ aligned lines would be longer than `printWidth` and longer than they are. A
 chart whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 is left, with its names that touch their colons, since the CSS of the chart may
-draw the whitespace at the end of a name, and the figure then depends on it. The
-word in a comment declares nothing, and the colons of such a chart are lined up.
+draw the whitespace at the end of a name, and the figure then depends on it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The word in a comment declares nothing, and the colons of such a chart are lined
+up.
 
 [fixture: task-data/colon-touching-name-escaped-white-space-kept]
 
@@ -889,7 +891,9 @@ and which are drawn without (see
 unless the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them and the runs inside the title: the title stays
-as written there. `title   Plan  ` is printed `title Plan`.
+as written there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`title   Plan  ` is printed `title Plan`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
 a line, as Prettier prints `return  x;` and three spaces as `return x;`. Where

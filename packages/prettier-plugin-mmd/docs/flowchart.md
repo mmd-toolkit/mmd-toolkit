@@ -1003,13 +1003,16 @@ string, to a subgraph with a data block (the id of a subgraph named by a string
 is the text between the quotes, without the whitespace at its ends, and for a
 markdown string the text between its backquotes: `subgraph "S"` and
 `subgraph " S "` have the id `S`), and to a diagram that draws lanes (a
-`swimlane-beta` diagram, or one whose settings give the layout `swimlane`) or
-whose frontmatter or directives declare
+`swimlane-beta` diagram, or one whose settings give the layout `swimlane`),
+whose settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+or whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-where the runs between the words are drawn too. A run at an end of a title,
-which every version that counts draws the same as one space in each of them, is
-printed as one space, and in a markdown string the ends are those inside its
-backquotes (see
+where the runs between the words are drawn too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A run at an end of a title, which every version that counts draws the same as
+one space in each of them, is printed as one space, and in a markdown string the
+ends are those inside its backquotes (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
 reach no title, whatever they spell.
@@ -1027,6 +1030,8 @@ subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
 subgraph-header/swimlane-title-runs-kept] [fixture:
 subgraph-header/layout-swimlane-title-runs-kept] [fixture:
+subgraph-header/html-labels-title-runs-kept] [fixture:
+subgraph-header/white-space-theme-css-title-runs-kept] [fixture:
 subgraph-header/markdown-title-end-runs-collapsed] [fixture:
 subgraph-header/markdown-name-end-runs-collapsed] [fixture:
 subgraph-header/data-block-title-end-runs-collapsed] [fixture:
