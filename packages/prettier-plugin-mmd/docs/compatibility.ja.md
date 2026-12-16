@@ -6837,8 +6837,8 @@ railroad 図の文字列と特殊シーケンスです。
   `title a  style:#b;` は `title a style:#b;` と印字します。
   `#` がコメントを始める所では、テキストはその前で終わり、
   コメントの中の無視される `;` はテキストの中にありません。
-  `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、sequence、
-  state、journey の `title` も同じです。
+  `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、
+  sequence と journey の `title` も同じです。
   宣言した `white-space` が届くテキストは、代わりに書かれたまま残します。
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
@@ -6852,7 +6852,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: pie/title/title-semicolon-runs-collapsed]
   [fixture: xychart/quotes/title-with-semicolon-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-runs-collapsed]
-  [fixture: state/descriptions-and-labels/title-before-hash-runs-collapsed]
   [fixture: journey/titles-and-sections/title-before-hash-runs-collapsed]
   [fixture: pie/title/title-semicolon-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]

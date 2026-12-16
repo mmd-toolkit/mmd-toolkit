@@ -988,9 +988,14 @@ runs: a label that wraps draws them in some of the versions that count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The runs after a `;` that the line rule ignores stay too (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`A : a  style:#x;  b` is printed `A: a  style:#x;  b`, and
+`C --> D : a  style:#y;  b` is not changed.
 
 [fixture: descriptions-and-labels/text-kept] [fixture:
-descriptions-and-labels/long-text-kept]
+descriptions-and-labels/long-text-kept] [fixture:
+descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 In a state that has two or more descriptions, a run of spaces stays too: where
 `flowchart.htmlLabels` is `false`, some of the versions that count draw every

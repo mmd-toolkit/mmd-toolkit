@@ -848,6 +848,17 @@ Contents:
   has `Note over A, %%{init: {}}%%`, a line break, and `B: n   m`. An example is
   the input of its fixture, or the form that the formatter prints for it.
 
+- "... and so is the `title` of a sequence diagram, a state diagram, and a user
+  journey", where a state diagram has no `title` line. The parser reads
+  `title a  style:#x;  b` as the state definitions `title`, `a`, and
+  `style:#x;  b`, so the fixture of the sentence showed the gap between the
+  states of a line that holds an ignored `;` and the runs after it in a
+  description, not the text of a title before a `#`. A sentence that names a
+  construct of a diagram type is backed by a fixture whose tree holds a
+  statement of that kind; a fixture that shows something else is cited by the
+  sentence that states what it shows (here, the text of a description keeps its
+  runs after a `;` that the line rule ignores).
+
 ## 4. Reviewing a change of these documents
 
 - A review that read only the diff of the last commit, not the whole change.

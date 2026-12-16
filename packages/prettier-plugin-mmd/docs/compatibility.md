@@ -6738,14 +6738,13 @@ These stay as written:
   `title a  style:#b;` is printed `title a style:#b;`. Where a `#` starts a
   comment, the text ends before it, and an ignored `;` in the comment is not in
   the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
-  so is the `title` of a sequence diagram, a state diagram, and a user journey.
-  A text that a declared `white-space` reaches stays as written instead (see the
-  item of this list on `<` and `white-space`): with
-  `"themeCSS": "* { white-space: pre }"` in a directive, `title a  b;  c` and
-  `title a  style:#b;` of a pie chart, `A ->> B: a  style:#x;  b`, and the
-  `title` of a sequence diagram and of a user journey are not changed, and the
-  `title` of a radar chart, which no declaration reaches, is printed
-  `title a style:#b;`.
+  so is the `title` of a sequence diagram and of a user journey. A text that a
+  declared `white-space` reaches stays as written instead (see the item of this
+  list on `<` and `white-space`): with `"themeCSS": "* { white-space: pre }"` in
+  a directive, `title a  b;  c` and `title a  style:#b;` of a pie chart,
+  `A ->> B: a  style:#x;  b`, and the `title` of a sequence diagram and of a
+  user journey are not changed, and the `title` of a radar chart, which no
+  declaration reaches, is printed `title a style:#b;`.
 
   [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
   xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
@@ -6753,7 +6752,6 @@ These stay as written:
   [fixture: pie/title/title-semicolon-runs-collapsed] [fixture:
   xychart/quotes/title-with-semicolon-runs-collapsed] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-runs-collapsed] [fixture:
-  state/descriptions-and-labels/title-before-hash-runs-collapsed] [fixture:
   journey/titles-and-sections/title-before-hash-runs-collapsed] [fixture:
   pie/title/title-semicolon-white-space-runs-kept] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]

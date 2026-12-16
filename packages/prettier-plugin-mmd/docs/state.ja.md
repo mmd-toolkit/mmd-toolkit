@@ -1079,9 +1079,14 @@ stateDiagram-v2
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
+行の規則が無視する `;` の後ろの連なりも残します。
+詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+`A : a  style:#x;  b` は `A: a  style:#x;  b` と印字し、
+`C --> D : a  style:#y;  b` は変えません。
 
 [fixture: descriptions-and-labels/text-kept]
 [fixture: descriptions-and-labels/long-text-kept]
+[fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 説明を 2 つ以上持つ状態でも、空白の連なりは残します。
 `flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
