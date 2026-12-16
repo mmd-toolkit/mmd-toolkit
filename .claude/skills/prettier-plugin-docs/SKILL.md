@@ -451,6 +451,11 @@ The wrong forms of this section are listed in
 - A case with an unclosed `%%{` writes out the span that the directive takes, as
   the specification defines it, before the rule form or a pair for the readers
   is written.
+- A case that names a `%%` after a unit as a comment is parsed first: after an
+  unquoted name, value, or class, the `%%` and the text after it are characters
+  of the text, and the case is named and written for a text, not for a comment.
+  Wrong: `:::c;  %% c` in a requirement diagram named a class followed by a
+  comment, where the class is `c;  %% c`.
 - A claim about what Prettier prints, and a claim about what a released version
   printed, is backed by running it; a sentence copied from earlier text is no
   evidence.

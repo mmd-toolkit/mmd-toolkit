@@ -605,6 +605,23 @@ mermaid.js は、
 [fixture: class-lists/white-space-theme-css-requirement-class-runs-kept]
 [fixture: class-lists/white-space-theme-css-shorthand-class-runs-kept]
 
+引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
+引用符のない名前と同じく、クラスの文字です。
+`%%` より後ろはコメントではなく、それらの前後の空白はクラスの一部なので、
+書かれたまま残します。
+これは、requirement、element、名前とクラスの文の `:::` の後と、
+`class` 文で 1 行を占めるクラスで成り立ちます。
+`r:::c;  %% c` はクラス `c;  %% c` が 1 つで、
+`classDef "c; %% c" fill:red` のスタイルを受けるのは `r:::c; %% c` のノードで、
+`r:::c;  %% c` のノードは受けません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: class-lists/requirement-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/element-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/shorthand-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/class-statement-class-percent-and-semicolon-runs-kept]
+
 requirement、element、名前とクラスだけの文のクラスの中の空白とタブの連なりは、
 mermaid.js が連なりなしで描く場合は、空白 1 つにして印字します。
 詳しくは
@@ -1101,7 +1118,7 @@ mermaid.js は同じ行に続く文を読みます。
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-with-directive-ls]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-comment-line-ls]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-empty-line-and-statement-ls]
-[test: requirement/statements-one-per-line/continued-semicolon-class-comment-then-whitespace-line]
+[test: requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-whitespace-line]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
