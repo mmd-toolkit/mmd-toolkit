@@ -35,6 +35,12 @@ import {
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import {
+  appendSemicolonTail,
+  cutNodesAt,
+  findSemicolonTail,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
+import {
   accessibilityRules,
   collectTextEndEdits,
   trimTextAfterKeyword,
@@ -187,8 +193,22 @@ export function layoutTimelineStatement(
   if (startsTitleTextWithHashAfterWhitespace(source, statement)) {
     return keptAsWritten(start, end)
   }
+  // The `;` that the line rule ignores and that ends a title, with the
+  // directives and blanks after it, is what follows the text. The tree holds it
+  // in the value where whitespace follows the last directive and leaves it out
+  // where nothing does, so the text is decided as it is without it, and the
+  // line is printed the same with and without the whitespace at its end
+  // (docs/compatibility.md, Lines that hold a `;`). Where a declared
+  // `white-space` reaches the title, the drawing shows the blanks at its end, so
+  // they stay as written around the `;` too.
+  const tail =
+    statement.type === "TimelineTitleStatement" &&
+    !isReachedByWhiteSpace(source, ...statement.value.range)
+      ? findSemicolonTail(source, statement.value.range)
+      : null
+  const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
     statement.type === "TimelineAccTitleStatement" ||
     statement.type === "TimelineAccDescrStatement"
@@ -203,23 +223,27 @@ export function layoutTimelineStatement(
   const atoms = collectAtoms(
     source,
     start,
-    end,
-    collectValueNodes(statement, timelineValueNodeTypes),
+    textEnd,
+    cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
     [],
   )
   trimTextAfterKeyword(
     source,
     atoms,
-    statement.type === "TimelineTitleStatement" ? statement.value.range : null,
+    statement.type === "TimelineTitleStatement"
+      ? [statement.value.range[0], textEnd]
+      : null,
     "collapsed",
     undefined,
     "both",
   )
+  const rules = textStatementRules(source, statement)
+  if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
-    rules: textStatementRules(source, statement),
+    rules,
     outdented: new Set(),
     lineBreaks: "joined",
   }
