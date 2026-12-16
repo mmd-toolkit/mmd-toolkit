@@ -757,6 +757,12 @@ Contents:
   into the style sheet for `content:"a: b"`; they draw other pixels for
   `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
   that CSS drops.
+- The rows of the table of records for the `classDef` of a class diagram that
+  put the class on the node with `cssClass "A" k` and hold no control: from
+  11.7.0 on that statement applies no class (`fill:red` and `fill:blue` draw the
+  same), so the rows said that 11.7.0 and later draw both forms the same, and a
+  printed form that loses a rule there (`classDef k a:hover {color:red}` printed
+  `classDef k a: hover {color:red}`) went unseen.
 
 ## 4. Reviewing a change of these documents
 

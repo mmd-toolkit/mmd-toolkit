@@ -380,6 +380,13 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- A record of a style or of a class applies it to a node, and its row holds a
+  control: the same text with another value (`fill:red` and `fill:blue`) draws
+  differently in every version of the row. A statement that applies the class in
+  some versions only leaves the row drawn the same by the others. Wrong: the
+  rows of the `classDef` of a class diagram that put the class on the node with
+  `cssClass "A" k`, which applies no class in 11.7.0, 11.17.2, 12.0.0, and
+  12.3.0, so that every row of those versions drew the same.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
