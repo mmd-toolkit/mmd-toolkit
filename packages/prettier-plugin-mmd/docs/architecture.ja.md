@@ -699,8 +699,17 @@ architecture-beta
 ID と一緒に読める形にします。
 固定の内側と両端の有無を保ち、所属のない node でも削除しません。
 解決した group ID へ置き換えません。
+グループに属さない service や junction に付いた `{group}` も、
+mermaid.js は読みます。
+その端の線を短く描くので、片方の端の `{group}` を消すと、描画が変わります。
 
 [fixture: architecture/group-modifiers/modifier-touch]
+
+[fixture: architecture/group-modifiers/modifier-left-end]
+
+[fixture: architecture/group-modifiers/modifier-right-end]
+
+[fixture: architecture/group-modifiers/modifier-junction-end]
 
 [corpus fixture: architecture/db-group-modifier-junction]
 
