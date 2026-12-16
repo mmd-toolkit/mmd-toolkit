@@ -2692,11 +2692,11 @@ version that counts rejects the form with a space between them (see
 click-statements/empty-markdown-then-href-kept] [fixture:
 click-statements/empty-string-then-url-kept]
 
-A line of only a directive after a click statement that holds an erased `click`
-stands at the first column: `click A href click "/u"` followed by
-`%%{init: {}}%%`. The statements that hold one are `click A href click "/u"`,
-`click A click "/u"`, `click A href "u" click "tip"`, and
-`click A cb click "tip"`. mermaid.js removes a directive before it reads the
+The line right after a click statement that holds an erased `click` stands at
+the first column when it holds only a directive: `click A href click "/u"`
+followed by `%%{init: {}}%%`. The statements that hold one are
+`click A href click "/u"`, `click A click "/u"`, `click A href "u" click "tip"`,
+and `click A cb click "tip"`. mermaid.js removes a directive before it reads the
 lines, and after such a statement it rejects a line of whitespace, a statement,
 and the `end` of a container, where it reads an empty line, a line of only a `;`
 at the first column, a comment line, a directive followed by a comment on its
@@ -2710,24 +2710,65 @@ with either layout, where the directive at the first column leaves an empty line
 click-statements/erased-click-then-directive-line-at-the-end] [fixture:
 click-statements/erased-click-in-flow-then-directive-line]
 
-After an empty line or a comment line the whitespace is not read. The printer
-does not tell the places apart: every line of only a directive in the gap before
-the next statement stands at the first column, which is one rule instead of
-several. A `;` that is dropped does not count, so `%%{init: {}}%%;` is a line of
-only a directive. A comment line, and a directive with a comment after it on its
-line, are read at the indentation of the statements and stay there.
+Only that line stands at the first column. After an empty line, a comment line,
+or a line of only a directive, mermaid.js accepts the whitespace that a
+directive leaves, so a line of only a directive there stands at the indentation
+of the statements, as everywhere in a block (see [Directives](#directives)). Of
+two lines of only a directive after the statement, the first stands at the first
+column and the second is indented, since the first leaves an empty line. A `;`
+that is dropped does not count, so `%%{init: {}}%%;` is a line of only a
+directive. A comment line, and a directive with a comment after it on its line,
+are read at the indentation of the statements and stay there.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines] [fixture:
-click-statements/erased-click-then-comment-line-then-directive-line] [fixture:
-click-statements/erased-click-then-directive-line-then-comment-line] [fixture:
-click-statements/erased-click-then-directive-and-semicolon] [fixture:
+click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture:
+click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
+[fixture: click-statements/erased-click-then-comment-line-then-directive-line]
+[fixture:
+click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-then-comment-line]
+[fixture: click-statements/erased-click-then-directive-and-semicolon] [fixture:
 click-statements/erased-click-then-directive-line-then-semicolon-line] [fixture:
 click-statements/erased-click-then-semicolon-line-then-directive-line] [fixture:
 click-statements/erased-click-then-multiline-directive] [fixture:
 click-statements/erased-click-then-comment-line-kept] [fixture:
-click-statements/erased-click-then-directive-and-comment-kept]
+click-statements/erased-click-then-directive-and-comment-kept] [fixture:
+click-statements/erased-click-then-empty-line-then-directive-line-at-the-end]
+[fixture:
+click-statements/erased-click-in-flow-then-empty-line-then-directive-line]
+
+The line after the statement stands at the first column only where the statement
+ends its line: nothing stands after it on its line but directives that touch it
+and each other. After a comment, or after a directive that follows a space, on
+the line of the statement, mermaid.js accepts the whitespace that a directive
+leaves, so a line of only a directive after it stands at the indentation of the
+statements: `click A href click "/u" %% c` followed by `%%{init: {}}%%` stays
+so, as does `click A href click "/u" %%{init: {}}%%` followed by it.
+`click A href click "/u"%%{init: {}}%%` followed by it stands at the first
+column.
+
+[fixture: click-statements/erased-click-with-comment-then-directive-line]
+[fixture: click-statements/erased-click-with-directive-then-directive-line]
+[fixture: click-statements/erased-click-touching-directive-then-directive-line]
+
+A U+2028 or U+2029 does not end a line, so a directive after one is on the line
+of the statement and is printed there after one space. A U+2028 or U+2029 at the
+end of the line of the statement leaves the statement ending its line, and the
+line of a directive after it stands at the first column.
+
+[test: agentflow: U+2028 between an erased click statement and a directive]
+[test: agentflow: U+2029 between an erased click statement and a directive]
+[test: agentflow: U+2028 between an erased click statement and a directive, then
+a line of only a directive] [test: agentflow: U+2029 between an erased click
+statement and a directive, then a line of only a directive] [test: agentflow:
+U+2028 after an erased click statement, then a line of only a directive] [test:
+agentflow: U+2029 after an erased click statement, then a line of only a
+directive] [test: agentflow: a CRLF line of only a directive after an erased
+click statement] [test: agentflow: a CRLF empty line, then a line of only a
+directive, after an erased click statement]
 
 The erased empty description block, empty string, empty markdown string, and
 empty call do not make the line after them read this way: a line of only a

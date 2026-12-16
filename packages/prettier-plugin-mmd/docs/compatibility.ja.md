@@ -234,7 +234,7 @@ railroad、swimlane、agentflow、use case。
 | [agentflow](./agentflow.ja.md#click-statements)                                                   | `click A "``"href "/u"`。空の markdown 文字列に `href` が接する形                                                                                      | `click A "``" href "/u"`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0 と 12.3.0 が、空白を入れた形を拒否する                                                                         | [fixture: agentflow/click-statements/empty-markdown-then-href-kept]                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.ja.md#click-statements)                                                   | `click A href """/u"`。空の文字列に URL が接する形                                                                                                     | `click A href "" "/u"`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0 と 12.3.0 が、空白を入れた形を拒否する                                                                         | [fixture: agentflow/click-statements/empty-string-then-url-kept]                                                                                                                                                                                                                                                                                |
 | [agentflow](./agentflow.ja.md#click-statements)                                                   | `click A cb"tip"`                                                                                                                                      | `click A cb "tip"`                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く。`dagre` でも同じ                                                           | [fixture: agentflow/click-statements/callback-tooltip-touching-kept]                                                                                                                                                                                                                                                                            |
-| [agentflow](./agentflow.ja.md#click-statements)                                                   | 消された `click` を持つ click 文（たとえば `click A href click "/u"`）の次の、1 列目の `%%{init: {}}%%`                                                | 2 つの空白で字下げした指令                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0 と 12.3.0 がもう一方の形を拒否する。`dagre` でも同じ                                                           | [fixture: agentflow/click-statements/erased-click-then-directive-line] [fixture: agentflow/click-statements/erased-click-then-directive-line-at-the-end]                                                                                                                                                                                        |
+| [agentflow](./agentflow.ja.md#click-statements)                                                   | 消された `click` を持ち、行の最後に来る click 文（たとえば `click A href click "/u"`）の直後の行の、1 列目の `%%{init: {}}%%`                          | 2 つの空白で字下げした指令                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0 と 12.3.0 がもう一方の形を拒否する。`dagre` でも同じ                                                           | [fixture: agentflow/click-statements/erased-click-then-directive-line] [fixture: agentflow/click-statements/erased-click-then-directive-line-at-the-end] [fixture: agentflow/click-statements/erased-click-touching-directive-then-directive-line]                                                                                              |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                 | `flow style: [#x;]` と、文が後に続く `connector style: [#x;]`                                                                                          | `[` を `:` に接して置いた形                                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く                                                                             | [fixture: agentflow/names-and-headings/name-heading-title-after-colon-before-hash]                                                                                                                                                                                                                                                              |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                 | `;` の前に空白かタブのある `flow Front#fin ; %%{x}%%`                                                                                                  | `;` を名前に接して置いた形                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/names-and-headings/heading-entity-name-end-semicolon-directive-space-kept] [test: agentflow: a tab between an entity-shaped name end and a semicolon that a directive follows]                                                                                                                                              |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                 | 行末に空白があり、文が後に続く `connector click A `（改行になる `;` の後の文も）                                                                       | 空白のない `connector click A`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く                                                                             | [fixture: agentflow/names-and-headings/name-exit-space-before-statement-kept] [fixture: agentflow/names-and-headings/name-exit-space-before-separator-statement-kept]                                                                                                                                                                           |
@@ -14178,20 +14178,26 @@ click予約語の例外は使いません。
 [corpus fixture: agentflow/lex-flow-name-click-state]
 [corpus fixture: agentflow/gram-click-erased-before-url-tooltip]
 
-消された `click` を持つ click 文の次の、指令だけの行は、1 列目に置きます。
+消された `click` を持つ click 文の直後の行は、指令だけの行のとき、
+1 列目に置きます。
 指令の前に空白があると、mermaid.js が指令を取り除いた後に空白だけの行が残り、
 mermaid.js は、この文の次の空白だけの行を拒否するからです。
-詳しくは
+どの版かは、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-コメント行、後ろにコメントが続く指令の行、空行やコメント行の後の行は、
-文の字下げのままでも読まれます。
-印字はこれらの場所を分けず、次の文までの間にある指令だけの行を、
-すべて 1 列目に置きます。
+の行にあります。
+1 列目に置くのは、文がその行の最後に来るときの、その行だけです。
+空行、コメント行、指令だけの行の後と、文と同じ行にあるコメントの後や、
+空白の後の指令の後では、指令が残す空白を mermaid.js が受け付けるので、
+指令だけの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。
 
 [fixture: agentflow/click-statements/erased-click-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-then-directive-lines]
 [fixture: agentflow/click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: agentflow/click-statements/erased-click-then-empty-line-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-then-comment-line-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-comment-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-with-directive-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-touching-directive-then-directive-line]
 [fixture: agentflow/click-statements/erased-click-then-comment-line-kept]
 
 通常サイズのコメントはLS/PSを通りLFかEOFまで続きます。

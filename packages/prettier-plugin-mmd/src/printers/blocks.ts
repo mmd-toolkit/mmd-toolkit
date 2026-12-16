@@ -361,14 +361,25 @@ export interface BlockRules<Statement extends Positioned> {
    * In a timeline, a period that is the word `title` or `section` alone is a
    * period because the line after it is empty; with whitespace before the
    * directive, the word is a title or a section of that whitespace
-   * (diagrams/timeline.md, Trivia between units). In an agentflow, a click
-   * statement that holds an erased `click` is followed by a line that is
-   * empty once the directive is removed, and mermaid.js rejects a line of
-   * whitespace there (docs/agentflow.md, Click statements). Every line of
-   * only directives in the gap stands at the first column, which is one
-   * rule.
+   * (diagrams/timeline.md, Trivia between units). Every line of only
+   * directives in the gap stands at the first column, which is one rule.
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
+  /**
+   * Whether mermaid.js rejects the whitespace before a directive on the line
+   * right after the statement, and on no other line: the line is empty once it
+   * removes the directive, and it rejects a line of whitespace there where the
+   * statement ends its line, with nothing after it but directives that touch
+   * it and each other. The whitespace is read after an empty line, a comment
+   * line, or a line of directives, and after a comment or a directive after a
+   * space on the line of the statement, so those lines keep the indentation of
+   * the gap. In an agentflow, a click statement that holds an erased `click`
+   * is such a statement (docs/agentflow.md, Click statements). A line of only
+   * directives that is the line right after it stands at the first column.
+   */
+  readonly readsDirectiveLineWhitespaceRightAfter?: (
+    statement: Statement,
+  ) => boolean
   /**
    * Whether only a line that starts with a comment line stands at the
    * indentation of the gap (`extraIndentationOf` of the statement after it),
@@ -581,7 +592,7 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether the whitespace before a directive on a line right after the
+   * Whether the whitespace before a directive on a line of the gap after the
    * statement is read as its text (see
    * `BlockRules.readsDirectiveLineWhitespaceAfter`).
    */
@@ -589,6 +600,35 @@ export function printBlock<Statement extends Positioned>(
     return (
       statement !== undefined &&
       rules.readsDirectiveLineWhitespaceAfter?.(statement) === true
+    )
+  }
+
+  /**
+   * Whether the whitespace before a directive on the line right after the
+   * statement is read as its text (see
+   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   */
+  function readsWhitespaceRightAfter(
+    statement: Statement | undefined,
+  ): boolean {
+    return (
+      statement !== undefined &&
+      rules.readsDirectiveLineWhitespaceRightAfter?.(statement) === true
+    )
+  }
+
+  /**
+   * Whether the line of the statement before a gap ends with the statement
+   * once mermaid.js removes the directives: nothing stands after it on its
+   * line but directives that touch it and each other (see
+   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   */
+  function endsLineWithStatement(trailing: ItemRun | null): boolean {
+    return (
+      trailing === null ||
+      (trailing.absentItems !== null &&
+        !trailing.spaceBefore &&
+        !trailing.spaceWithin)
     )
   }
 
@@ -680,7 +720,11 @@ export function printBlock<Statement extends Positioned>(
     const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
-    const readsWhitespace = readsWhitespaceAfter(printedBefore(nextIndex))
+    const printedPrevious = printedBefore(nextIndex)
+    const readsWhitespace = readsWhitespaceAfter(printedPrevious)
+    const readsWhitespaceRightAfterIt =
+      readsWhitespaceRightAfter(printedPrevious) &&
+      endsLineWithStatement(gap.trailing)
     if (lines.length === 0) headerTrailing = gap.trailing
     else appendTrailing(lines, gap.trailing)
     const keepsWhitespaceLines =
@@ -699,7 +743,12 @@ export function printBlock<Statement extends Positioned>(
           ? ""
           : undefined) ??
         keptIndentation(
-          unindented || (readsWhitespace && line.directivesOnly),
+          unindented ||
+            ((readsWhitespace ||
+              (readsWhitespaceRightAfterIt &&
+                index === 0 &&
+                !line.blankBefore)) &&
+              line.directivesOnly),
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
@@ -1397,7 +1446,13 @@ export function printBlock<Statement extends Positioned>(
           : keptIndentation(
               gap.leadingDirectivesOnly &&
                 ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                  readsWhitespaceAfter(printedBefore(statements.length))),
+                  readsWhitespaceAfter(printedBefore(statements.length)) ||
+                  (readsWhitespaceRightAfter(
+                    printedBefore(statements.length),
+                  ) &&
+                    endsLineWithStatement(gap.trailing) &&
+                    gap.lines.length === 0 &&
+                    !gap.blankAfter)),
               endsAfterTakingComment && gap.leadingDirectivesOnly,
               gap.leadingIndentation,
             ),
