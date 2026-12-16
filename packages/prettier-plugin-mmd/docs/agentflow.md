@@ -164,20 +164,25 @@ containers/same-property-style-statements-in-flow] [fixture:
 containers/same-property-classdef-statements-in-flow]
 
 A run of spaces and tabs in the title of a flow is printed as one space, except
-in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
-the id of a flow named by a string is the text between the quotes, without the
-whitespace at its ends, and for a markdown string the text between its
-backquotes: `flow "F"` and `flow " F "` have the id `F`), and in a diagram that
-draws lanes (the setting `layout: swimlane`, in lower case, at the top level or
-under `agentflow`), where mermaid.js wraps the title. A diagram whose
-frontmatter or directives declare
+between the words of a title that mermaid.js wraps: a markdown string, the title
+of a flow with a data block (`F@{ view: "collapsed" }`; the id of a flow named
+by a string is the text between the quotes, without the whitespace at its ends,
+and for a markdown string the text between its backquotes: `flow "F"` and
+`flow " F "` have the id `F`), and every title of a diagram that draws lanes
+(the setting `layout: swimlane`, in lower case, at the top level or under
+`agentflow`, or in the `config` of a directive that stands alone, which
+mermaid.js moves under `agentflow`). A diagram whose frontmatter or directives
+declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-also keeps every title as written, and so does a flow that a `classDef` or a
-`style` that names the property reaches, by its class or by its id (see
+also keeps the runs between the words of every title, and so does a flow that a
+`classDef` or a `style` that names the property reaches, by its class or by its
+id (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A flow named by two words (`flow "F" G[…]`) has the id `F G`, and a data block
-written for `F` or for `G` reaches no flow, so its title is printed with one
-space.
+A run at an end of a title is printed as one space in each of them, since every
+version that counts draws it as one space, and in a markdown string the ends are
+those inside its backquotes. A flow named by two words (`flow "F" G[…]`) has the
+id `F G`, and a data block written for `F` or for `G` reaches no flow, so its
+title is printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
@@ -188,6 +193,15 @@ containers/flow-two-part-name-title-runs-collapsed] [fixture:
 containers/escaped-swimlane-title-runs-kept] [fixture:
 containers/agentflow-key-layout-swimlane-title-runs-kept] [fixture:
 containers/flowchart-key-layout-swimlane-title-runs-collapsed] [fixture:
+containers/config-key-layout-swimlane-title-runs-kept] [fixture:
+containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
+[fixture:
+containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
+[fixture: containers/config-key-agentflow-layout-swimlane-title-runs-collapsed]
+[fixture: containers/data-block-flow-title-end-runs-collapsed] [fixture:
+containers/markdown-flow-title-end-runs-collapsed] [fixture:
+containers/swimlane-flow-title-end-runs-collapsed] [fixture:
+containers/white-space-theme-css-flow-title-end-runs-collapsed] [fixture:
 containers/white-space-classdef-flow-title-runs-kept] [fixture:
 containers/white-space-class-list-flow-title-runs-kept] [fixture:
 containers/white-space-class-before-classdef-flow-title-runs-kept] [fixture:

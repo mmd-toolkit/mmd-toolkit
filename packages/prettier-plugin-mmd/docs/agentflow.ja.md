@@ -178,19 +178,26 @@ LFを名前へ取り込まず、endの後のセミコロンは親の本文の独
 [fixture: containers/same-property-classdef-statements-in-flow]
 
 flow のタイトルの中の空白とタブの連なりは、空白 1 つにして印字します。
-ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
+ただし、mermaid.js がタイトルを折り返すものでは、
+語の間の連なりを書かれたまま残します。
+Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
 文字列で名前を書く flow の id は、引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
 `flow "F"` と `flow " F "` の id は `F`）、
-レーンを描く図（設定が小文字の `layout: swimlane` を、
-設定の最上位か `agentflow` の下に与える図）では、
-mermaid.js がタイトルを折り返すので、書かれたまま残します。
+レーンを描く図のすべてのタイトルがそれです。
+レーンを描く図は、設定が小文字の `layout: swimlane` を、
+設定の最上位か `agentflow` の下に与える図と、
+1 つだけのディレクティブのキー `config` に与える図で、
+mermaid.js は `config` の設定を `agentflow` の下へ移します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図も、すべてのタイトルを書かれたまま残します。
+を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
 `white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
-クラスか id で届く flow のタイトルも、書かれたまま残します。
+クラスか id で届く flow のタイトルも同じです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+どのタイトルでも、端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
+空白 1 つにして印字します。
+Markdown 文字列の端は、バッククォートの内側です。
 2 語で名前を書く flow（`flow "F" G[…]`）の id は `F G` で、
 `F` や `G` に書いたデータブロックはどの flow にも届かないので、
 タイトルは空白 1 つで印字します。
@@ -204,6 +211,14 @@ mermaid.js がタイトルを折り返すので、書かれたまま残します
 [fixture: containers/escaped-swimlane-title-runs-kept]
 [fixture: containers/agentflow-key-layout-swimlane-title-runs-kept]
 [fixture: containers/flowchart-key-layout-swimlane-title-runs-collapsed]
+[fixture: containers/config-key-layout-swimlane-title-runs-kept]
+[fixture: containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
+[fixture: containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
+[fixture: containers/config-key-agentflow-layout-swimlane-title-runs-collapsed]
+[fixture: containers/data-block-flow-title-end-runs-collapsed]
+[fixture: containers/markdown-flow-title-end-runs-collapsed]
+[fixture: containers/swimlane-flow-title-end-runs-collapsed]
+[fixture: containers/white-space-theme-css-flow-title-end-runs-collapsed]
 [fixture: containers/white-space-classdef-flow-title-runs-kept]
 [fixture: containers/white-space-class-list-flow-title-runs-kept]
 [fixture: containers/white-space-class-before-classdef-flow-title-runs-kept]

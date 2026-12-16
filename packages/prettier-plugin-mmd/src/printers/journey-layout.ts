@@ -152,6 +152,8 @@ export function layoutJourneyStatement(
     atoms,
     statement.type === "JourneyTitleStatement" ? statement.value.range : null,
     "collapsed",
+    undefined,
+    "start",
   )
   if (statement.type === "JourneyTaskStatement") {
     dropDescriptionBlanks(source, statement, atoms)

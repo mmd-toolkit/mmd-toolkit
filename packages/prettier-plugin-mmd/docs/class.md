@@ -1049,17 +1049,25 @@ class/gram-member-visibility-whitespace-body-0184dca2]
 A gap after the mark that starts with a tab depends on the kind of member. After
 the mark of an attribute it stays one tab: a version that counts reads the tab
 as part of the name, as it reads a space, and the others trim it, so `+\tint x`
-is neither printed `+int x` nor `+ int x` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+is neither printed `+int x` nor `+ int x`, and some of the versions that count
+draw it differently from `+ int x` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()` (see
+printed `+m()`, also in a diagram whose settings set `flowchart.htmlLabels` to
+false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
-as one space whatever follows it: `+ \tint x` is printed `+ int x`. A diagram
-whose settings
+as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
+figure was the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A diagram whose settings
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps the whole gap after the mark of an attribute as written, whether it starts
-with a space or a tab: with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
+with a space or a tab: with `flowchart.htmlLabels: false`, some of the versions
+that count draw its run (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
 member-lines/html-labels-mark-run-attribute-kept] [fixture:

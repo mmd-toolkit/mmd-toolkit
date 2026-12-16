@@ -1019,19 +1019,19 @@ subgraph のタイトルと、タイトルになる名前は、
 語の間の空白とタブの連なりを残します。
 対象にする版の mermaid.js の一部は、長いタイトルを折り返すと連なりを描き、
 フォーマッターは折り返す幅を知らないためです。
-空の subgraph でも同じです。
-タイトルの端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
-空白 1 つにして印字します。
-ただし Markdown 文字列、
+空の subgraph でも、Markdown 文字列でも、
 データブロックがある subgraph（文字列で名前を書く subgraph の id は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`subgraph "S"` と `subgraph " S "` の id は `S`）、
+`subgraph "S"` と `subgraph " S "` の id は `S`）でも、
 レーンを描く図（`swimlane-beta` の図、
 または設定が `layout: swimlane` を与える図）や、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図では、書かれたまま残します。
+を宣言する図でも同じで、どの場合も語の間の連なりを描きます。
+タイトルの端の連なりは、そのどの場合でも、
+対象にするどの版も空白 1 つと同じに描くので、空白 1 つにして印字します。
+Markdown 文字列の端は、バッククォートの内側です。
 flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 どの題にも届きません。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
@@ -1049,15 +1049,18 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/collapsed-generated-id-title-runs-kept]
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
-[fixture: subgraph-header/markdown-title-end-runs-kept]
-[fixture: subgraph-header/data-block-title-end-runs-kept]
-[fixture: subgraph-header/swimlane-title-end-runs-kept]
+[fixture: subgraph-header/markdown-title-end-runs-collapsed]
+[fixture: subgraph-header/markdown-name-end-runs-collapsed]
+[fixture: subgraph-header/data-block-title-end-runs-collapsed]
+[fixture: subgraph-header/data-block-name-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-name-end-runs-collapsed]
 [fixture: subgraph-header/white-space-classdef-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-style-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
-[fixture: subgraph-header/white-space-theme-css-title-end-runs-kept]
-[fixture: subgraph-header/flowchart-key-layout-swimlane-title-end-runs-kept]
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-collapsed]
+[fixture: subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
@@ -4474,21 +4477,36 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 名前を囲む 1 対の記号がないので、引用符がないと、
 タブは 2
 つの語の間の隙間に見えるからです（[規則 3](./printed-form.ja.md#3-綴り)）。
-題の連なりを書かれたままのテキストとして丸ごと残す場合（レーンを描く図、
+角括弧の題は、角括弧が題の始まりと終わりを示すので、
+語の間のタブに引用符は要りません。
+文字の間にタブがある `subgraph T["a b"]` は `subgraph T[a b]` と印字します。
+対象にする版は、どちらの形も同じに描きます。
+語の間の連なりを描く場合（レーンを描く図、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図、データブロックがある subgraph）は、空白の連なりのある名前と、
-タブのある角括弧の題は引用符を保ちます。
+を宣言する図、
+データブロックがある subgraph）も同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+題の先頭か末尾にあるタブは、題の端にある空白として数えるので、
+そのタブは空白 1 つで印字し、題は引用符を保ちます。
+フロントマターかディレクティブが `white-space` を宣言する図でも同じです。
+空白の連なりのある名前は、そのような図でも引用符を外します。
+名前の語の間の連なりを、その図が描くからです。
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: quotes/subgraph-names-tabs-quotes-kept]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
-[fixture: quotes/subgraph-names-with-runs-in-swimlane-kept]
+[fixture: quotes/subgraph-names-with-runs-in-swimlane-without-quotes]
+[fixture: quotes/subgraph-names-with-runs-in-white-space-without-quotes]
 [fixture: quotes/subgraph-names-tabs-kept-with-white-space]
-[fixture: quotes/subgraph-names-with-runs-and-data-block-kept]
+[fixture: quotes/subgraph-names-with-runs-and-data-block-without-quotes]
 [fixture: quotes/bracketed-title-tab-quotes-dropped]
-[fixture: quotes/bracketed-title-tab-white-space-quotes-kept]
-[fixture: quotes/bracketed-title-tab-data-block-quotes-kept]
+[fixture: quotes/bracketed-title-tab-white-space-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-white-space-mixed-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-data-block-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-swimlane-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-at-end-white-space-quotes-kept]
 
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、

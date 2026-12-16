@@ -29,6 +29,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
+  declaresInOneRule,
   decodeEntities,
   findWhiteSpaceDeclarations,
   withoutFirstSemicolon,
@@ -52,10 +53,12 @@ interface RuleReading {
   /** Whether the first `;` of the style is taken out of it before CSS reads it. */
   readonly dropsFirstSemicolon: boolean
   /**
-   * Whether a comment inside the name of a property joins its letters, as
-   * 11.7.0 and 11.8.1 read it (see `CssReading`).
+   * Whether a version that counts writes the rules of every statement as one
+   * text and compiles it with stylis, as 11.7.0 and 11.8.1 do (see
+   * `CssReading`). The others insert each rule into a style sheet on its own,
+   * and every statement is read on its own in them.
    */
-  readonly joinsComments: boolean
+  readonly compilesOneSheet: boolean
 }
 
 /** What a kind of statement that gives styles to CSS does with its styles. */
@@ -71,17 +74,25 @@ interface StyleReading {
  */
 const styleReadings = {
   BlockClassDefStatement: {
-    rule: { trims: true, dropsFirstSemicolon: true, joinsComments: true },
+    rule: { trims: true, dropsFirstSemicolon: true, compilesOneSheet: true },
   },
   BlockStyleStatement: {},
   AgentflowClassDefStatement: {
-    rule: { trims: false, dropsFirstSemicolon: false, joinsComments: false },
+    rule: {
+      trims: false,
+      dropsFirstSemicolon: false,
+      compilesOneSheet: false,
+    },
   },
   AgentflowStyleStatement: {},
   ErClassDefStatement: {},
   ErStyleStatement: {},
   TreemapClassDefStatement: {
-    rule: { trims: true, dropsFirstSemicolon: false, joinsComments: true },
+    rule: {
+      trims: true,
+      dropsFirstSemicolon: false,
+      compilesOneSheet: true,
+    },
   },
 } as const satisfies Readonly<Record<string, StyleReading>>
 
@@ -130,34 +141,28 @@ interface StyledTarget {
   readonly texts: readonly Range[]
 }
 
-/** What the styles of one statement name, as the two ways of reaching a text read them. */
-interface StyleNaming {
-  /** Whether a style names the property in the attribute of an element. */
-  readonly attribute: boolean
-  /** Whether a style names the property as a declaration of a rule. */
-  readonly rule: boolean
-  /**
-   * Whether a style closes the rule with a `}` and names the property after
-   * it, as 11.7.0 reads a block diagram and 11.8.1 a treemap: the declaration
-   * is in a rule of the style sheet with a selector of its own, which the
-   * formatter does not read, so it reaches every text.
-   */
-  readonly closesRule: boolean
+/** A statement that adds a rule to the style sheet. */
+interface RuleStatement {
+  /** The classes that the rule is written for. */
+  readonly classes: readonly string[]
+  /** Its styles as the declarations of the rule (see `readAsRule`). */
+  readonly declarations: string
 }
 
 /** The statements that decide which targets the styles reach. */
 interface StyleFacts {
   /** The names of the classes whose `classDef` names the property in an attribute. */
   readonly attributeClasses: Set<string>
-  /** The names of the classes whose `classDef` names it in a rule. */
-  readonly ruleClasses: Set<string>
+  /**
+   * The statements that add a rule to the style sheet, in the order that they
+   * are written, by how they are read.
+   */
+  readonly ruleStatements: Map<RuleReading, RuleStatement[]>
   /** The classes that statements give to an id (`class A k`, `A:::k`). */
   readonly classesById: Map<string, Set<string>>
   /** The ids that a `style` naming the property is written for. */
   readonly styledIds: Set<string>
   readonly targets: StyledTarget[]
-  /** Whether a style declares the property in a rule that reaches every text. */
-  everywhere: boolean
 }
 
 /** The texts that the statements of a diagram reach. */
@@ -194,11 +199,10 @@ export function findStyledTexts(source: Source): StyledTexts {
   if (found === undefined) {
     const facts: StyleFacts = {
       attributeClasses: new Set(),
-      ruleClasses: new Set(),
+      ruleStatements: new Map(),
       classesById: new Map(),
       styledIds: new Set(),
       targets: [],
-      everywhere: false,
     }
     traverseNodes(source.root, {
       enterNode(node) {
@@ -211,12 +215,13 @@ export function findStyledTexts(source: Source): StyledTexts {
         // The statements are read on the way down.
       },
     })
+    const rules = readRules(facts.ruleStatements)
     found = {
       texts: facts.targets
-        .filter((target) => isReachedByStyles(target, facts))
+        .filter((target) => isReachedByStyles(target, facts, rules))
         .flatMap((target) => target.texts)
         .sort((a, b) => a[0] - b[0]),
-      everywhere: facts.everywhere,
+      everywhere: rules.everywhere,
     }
     styledTextsBySource.set(source, found)
   }
@@ -224,7 +229,11 @@ export function findStyledTexts(source: Source): StyledTexts {
 }
 
 /** Whether a `classDef` or a `style` of a target gives it the property. */
-function isReachedByStyles(target: StyledTarget, facts: StyleFacts): boolean {
+function isReachedByStyles(
+  target: StyledTarget,
+  facts: StyleFacts,
+  rules: ReadRules,
+): boolean {
   const written = [
     ...target.classes,
     ...(target.id === null
@@ -235,10 +244,10 @@ function isReachedByStyles(target: StyledTarget, facts: StyleFacts): boolean {
     written.some(
       (name) =>
         facts.attributeClasses.has(name) ||
-        (target.writtenInRule && facts.ruleClasses.has(name)),
+        (target.writtenInRule && rules.classes.has(name)),
     ) ||
-    target.ownClasses.some((name) => facts.ruleClasses.has(name)) ||
-    (target.isLeaf && isReachedThroughLeafNumber(target, facts)) ||
+    target.ownClasses.some((name) => rules.classes.has(name)) ||
+    (target.isLeaf && isReachedThroughLeafNumber(target, rules)) ||
     (target.id !== null && facts.styledIds.has(target.id))
   )
 }
@@ -256,15 +265,15 @@ function isReachedByStyles(target: StyledTarget, facts: StyleFacts): boolean {
  */
 function isReachedThroughLeafNumber(
   target: StyledTarget,
-  facts: StyleFacts,
+  rules: ReadRules,
 ): boolean {
-  const names = [...facts.ruleClasses]
+  const names = [...rules.classes]
   if (target.classes.length === 0) {
     return names.some((name) => isClassOfLeafNumber(name, "x"))
   }
   return (
     names.some((name) => isClassOfLeafNumber(name, "")) ||
-    target.classes.some((name) => facts.ruleClasses.has(`${name}x`))
+    target.classes.some((name) => rules.classes.has(`${name}x`))
   )
 }
 
@@ -284,45 +293,113 @@ function giveClass(facts: StyleFacts, id: string, name: string): void {
   facts.classesById.set(id, names)
 }
 
-/** Records what the `classDef` of the class names in its styles. */
-function noteClass(facts: StyleFacts, name: string, naming: StyleNaming): void {
-  if (naming.attribute) facts.attributeClasses.add(name)
-  if (naming.rule) facts.ruleClasses.add(name)
-  if (naming.closesRule) facts.everywhere = true
+/**
+ * Records what the styles of a `classDef` name for its classes, in the two ways
+ * that a text is reached (see `styleReadings`). The styles are the parts of the
+ * rest of the line that mermaid.js reads one by one.
+ */
+function noteClasses(
+  facts: StyleFacts,
+  source: Source,
+  statement: keyof typeof styleReadings,
+  classes: readonly string[],
+  styles: readonly (Node | null)[],
+): void {
+  if (namesPropertyInAttributeOf(source, styles)) {
+    for (const name of classes) facts.attributeClasses.add(name)
+  }
+  const { rule }: StyleReading = styleReadings[statement]
+  if (rule !== undefined) {
+    const statements = facts.ruleStatements.get(rule) ?? []
+    statements.push({ classes, declarations: readAsRule(source, styles, rule) })
+    facts.ruleStatements.set(rule, statements)
+  }
+}
+
+/** What the rules of the statements declare. */
+interface ReadRules {
+  /** The classes whose rule declares the property. */
+  readonly classes: ReadonlySet<string>
+  /**
+   * Whether a rule that no statement writes for a class declares it: the rule
+   * that a `}` in a style starts after it has closed its own. Its selector is
+   * not read, so it reaches every text.
+   */
+  readonly everywhere: boolean
 }
 
 /**
- * What the styles of the statement name, in the two ways that a text is
- * reached (see `styleReadings`). The styles are the parts of the rest of the
- * line that mermaid.js reads one by one.
+ * Where the rules of the statements declare the property. mermaid.js writes
+ * two rules for each statement, in the order that the statements are written,
+ * with the same styles in both: one for the elements that have the class
+ * (`.k>*`) and one for the `span` in them (`.k span`). The versions that count
+ * write them in two ways (`RuleReading.compilesOneSheet`), and a declaration
+ * stands for the class where either way finds it:
+ *
+ * - As one style sheet, which stylis compiles. A comment, a string, or a
+ *   parenthesis that a style leaves open takes what follows it up to where it
+ *   closes, the second rule and the statements after it included, so the rules
+ *   are read as that style sheet. A declaration that stands in the rule of the
+ *   elements only, as the ones that follow a string that a style opens and that
+ *   the second rule closes, was drawn the same with a run and with one space
+ *   (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ *   same), and does not count. One in the rule of the `span`s declares the
+ *   property for the class, and one in a rule that a `}` in a style starts,
+ *   with a selector of its own that is not read, for every text.
+ * - One rule at a time, each inserted into a style sheet on its own. What a
+ *   style leaves open ends with its rule, so the declarations before it stand
+ *   and the statements after it are read as written (`declaresInOneRule`).
+ *   Both rules hold the same declarations, so the one in the rule of the
+ *   `span`s declares the property for the class.
  */
-function readStyles(
-  source: Source,
-  statement: keyof typeof styleReadings,
-  styles: readonly (Node | null)[],
-): StyleNaming {
-  const reading: StyleReading = styleReadings[statement]
-  let attribute = false
-  let rule = false
-  let closesRule = false
-  for (const style of styles) {
-    if (style === null) continue
-    const text = textRead(source, ...style.range)
-    for (const part of splitAtCommas(text)) {
-      attribute ||= namesPropertyInAttribute(part)
+function readRules(
+  ruleStatements: ReadonlyMap<RuleReading, readonly RuleStatement[]>,
+): ReadRules {
+  const classes = new Set<string>()
+  let everywhere = false
+  for (const [reading, statements] of ruleStatements) {
+    for (const statement of statements) {
+      if (declaresInOneRule(statement.declarations)) {
+        for (const name of statement.classes) classes.add(name)
+      }
     }
-    if (reading.rule === undefined) continue
-    const { joinsComments, trims } = reading.rule
-    for (const part of splitAtCommas(trims ? text.trim() : text)) {
-      const found = findWhiteSpaceDeclarations(readAsRule(part, reading.rule), {
-        startsInRule: true,
-        joinsComments,
-      })
-      rule ||= found.anywhere
-      closesRule ||= found.afterRuleCloses
+    if (!reading.compilesOneSheet) continue
+    let sheet = ""
+    // Where each block of a statement opens; null for the rule of the elements.
+    const blocks = new Map<number, RuleStatement | null>()
+    for (const statement of statements) {
+      for (const owner of [null, statement]) {
+        blocks.set(sheet.length, owner)
+        sheet += `{${statement.declarations} ;}`
+      }
+    }
+    for (const place of findWhiteSpaceDeclarations(sheet, {
+      startsIn: "sheet",
+      readsStylisComments: true,
+    })) {
+      const opening = place.findLast((offset) => blocks.has(offset))
+      if (opening === undefined) {
+        everywhere = true
+      } else {
+        for (const name of blocks.get(opening)?.classes ?? []) classes.add(name)
+      }
     }
   }
-  return { attribute, rule, closesRule }
+  return { classes, everywhere }
+}
+
+/** Whether a style of the statement names the property in the attribute of an element. */
+function namesPropertyInAttributeOf(
+  source: Source,
+  styles: readonly (Node | null)[],
+): boolean {
+  return styles.some(
+    (style) =>
+      style !== null &&
+      splitAtCommas(textRead(source, ...style.range)).some(
+        namesPropertyInAttribute,
+      ),
+  )
 }
 
 /**
@@ -356,18 +433,35 @@ function namesPropertyInAttribute(style: string): boolean {
 }
 
 /**
- * The style as the declarations of a rule of the style sheet, which CSS reads
- * (see `findWhiteSpaceDeclarations`): the first `;` taken out where the
- * statement does it (an entity does not count, see `withoutFirstSemicolon`), and
- * each entity replaced by its character. A second `;` stays, and ends a
- * declaration: in a block diagram `fill:red;;white-space:pre` declares
- * `white-space`, and `fill:red;white-space:pre` declares `fill` with the value
+ * The styles of a statement as the declarations of a rule of the style sheet,
+ * which CSS reads (see `css-reading.ts`). In each style, the first `;` is taken
+ * out where the statement does it (an entity does not count, see
+ * `withoutFirstSemicolon`), and each entity is replaced by its character. A
+ * second `;` stays, and ends a declaration: in a block diagram
+ * `fill:red;;white-space:pre` declares `white-space`, and
+ * `fill:red;white-space:pre` declares `fill` with the value
  * `redwhite-space:pre`.
+ *
+ * The styles stand in one rule, each ended by a `;`, so a `}` in one of them
+ * closes the rule for those after it. mermaid.js writes ` !important` before
+ * that `;`: the space stands for it, and a `\` at the end of a style escapes the
+ * space and not the `;`.
  */
-function readAsRule(style: string, reading: RuleReading): string {
-  return decodeEntities(
-    reading.dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
-  )
+function readAsRule(
+  source: Source,
+  styles: readonly (Node | null)[],
+  { trims, dropsFirstSemicolon }: RuleReading,
+): string {
+  return styles
+    .filter((style) => style !== null)
+    .map((style) => textRead(source, ...style.range))
+    .flatMap((text) => splitAtCommas(trims ? text.trim() : text))
+    .map((style) =>
+      decodeEntities(
+        dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
+      ),
+    )
+    .join(" ;")
 }
 
 /** Records the statements and the shapes of a block diagram. */
@@ -378,10 +472,12 @@ function collectBlockStyles(
 ): void {
   switch (node.type) {
     case "BlockClassDefStatement":
-      noteClass(
+      noteClasses(
         facts,
-        textRead(source, ...node.name.range),
-        readStyles(source, node.type, node.styles),
+        source,
+        node.type,
+        [textRead(source, ...node.name.range)],
+        node.styles,
       )
       break
     case "BlockClassStatement":
@@ -400,7 +496,7 @@ function collectBlockStyles(
       }
       break
     case "BlockStyleStatement":
-      if (readStyles(source, node.type, node.styles).attribute) {
+      if (namesPropertyInAttributeOf(source, node.styles)) {
         facts.styledIds.add(trimBlanksAtEnd(textRead(source, ...node.id.range)))
       }
       break
@@ -428,14 +524,17 @@ function collectAgentflowStyles(
   facts: StyleFacts,
 ): void {
   switch (node.type) {
-    case "AgentflowClassDefStatement": {
-      const naming = readStyles(source, node.type, node.styles)
-      for (const name of node.cssClasses) {
-        if (name !== null)
-          noteClass(facts, textRead(source, ...name.range), naming)
-      }
+    case "AgentflowClassDefStatement":
+      noteClasses(
+        facts,
+        source,
+        node.type,
+        node.cssClasses.flatMap((name) =>
+          name === null ? [] : [textRead(source, ...name.range)],
+        ),
+        node.styles,
+      )
       break
-    }
     case "AgentflowClassStatement":
       for (const id of node.ids) {
         if (id !== null) {
@@ -457,7 +556,7 @@ function collectAgentflowStyles(
       }
       break
     case "AgentflowStyleStatement":
-      if (readStyles(source, node.type, node.styles).attribute) {
+      if (namesPropertyInAttributeOf(source, node.styles)) {
         facts.styledIds.add(textRead(source, ...node.id.range))
       }
       break
@@ -512,13 +611,15 @@ function entityId(source: Source, name: ErIdentifier | StringLiteral): string {
 /** Records the statements and the entities of an ER diagram. */
 function collectErStyles(source: Source, node: Node, facts: StyleFacts): void {
   switch (node.type) {
-    case "ErClassDefStatement": {
-      const naming = readStyles(source, node.type, node.styles)
-      for (const name of node.cssClasses) {
-        noteClass(facts, textRead(source, ...name.range), naming)
-      }
+    case "ErClassDefStatement":
+      noteClasses(
+        facts,
+        source,
+        node.type,
+        node.cssClasses.map((name) => textRead(source, ...name.range)),
+        node.styles,
+      )
       break
-    }
     case "ErClassStatement":
       for (const entity of node.entities) {
         for (const name of node.cssClasses) {
@@ -531,7 +632,7 @@ function collectErStyles(source: Source, node: Node, facts: StyleFacts): void {
       }
       break
     case "ErStyleStatement":
-      if (readStyles(source, node.type, node.styles).attribute) {
+      if (namesPropertyInAttributeOf(source, node.styles)) {
         for (const entity of node.entities) {
           facts.styledIds.add(textRead(source, ...entity.range))
         }
@@ -571,10 +672,12 @@ function collectTreemapStyles(
   switch (node.type) {
     case "TreemapClassDefStatement":
       if (node.style !== null) {
-        noteClass(
+        noteClasses(
           facts,
-          textRead(source, ...node.name.range),
-          readStyles(source, node.type, [node.style]),
+          source,
+          node.type,
+          [textRead(source, ...node.name.range)],
+          [node.style],
         )
       }
       break

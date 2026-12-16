@@ -48449,3 +48449,54 @@ describe("an accTitle with a character that no fixture file holds", () => {
     await expectKept(input, output)
   })
 })
+
+const whitePreDirective =
+  '%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%'
+const colorDirective = '%%{init: {"themeCSS": "* { color: red }"}}%%'
+
+/**
+ * A `%%}%%` takes the rest of its line and the line feed that ends the line
+ * out of the text, so a directive in that rest gives no setting, and the
+ * declaration of the first directive stands, where a carriage return ends the
+ * line as a line feed does; a U+2028 or a U+2029 in the rest does not end the
+ * line, so the directive after it replaces the declaration
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+const closeMarkExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a line feed ends the line of a close mark that a directive follows",
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+  ],
+  [
+    "a carriage return and a line feed end the line of a close mark that a directive follows",
+    `${whitePreDirective}\r\n%%}%% x ${colorDirective}\r\nblock-beta\r\nA["  left  right  "]\r\n`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+  ],
+  [
+    "a carriage return ends the line of a close mark that a directive follows",
+    `${whitePreDirective}\r%%}%% x ${colorDirective}\rblock-beta\rA["  left  right  "]\r`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+  ],
+  [
+    "a U+2028 between a close mark and a directive that follows it on the line",
+    `${whitePreDirective}\n%%}%% x\u2028 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x\u2028 ${colorDirective}\nblock-beta\n  A[" left right "]\n`,
+  ],
+  [
+    "a U+2029 between a close mark and a directive that follows it on the line",
+    `${whitePreDirective}\n%%}%% x\u2029 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x\u2029 ${colorDirective}\nblock-beta\n  A[" left right "]\n`,
+  ],
+]
+
+describe("a block diagram with a close mark and a directive on one line", () => {
+  it.each(closeMarkExamples)(
+    "prints a block diagram where %s",
+    async (_name, input, output) => {
+      expect(await format(input)).toBe(output)
+      expect(await format(output)).toBe(output)
+    },
+  )
+})
