@@ -821,8 +821,7 @@ mermaid.js はその前後の空白を、
 [fixture: whitespace-between-tokens/style-string-end-spaced]
 [fixture: whitespace-between-tokens/style-string-run-after-spaced]
 
-`classDef` は、文字列、コメント、`url(`、括弧、
-角括弧のどれにも囲まれない `:` のまわりの空白について、
+`classDef` は、スタイルの名前と値の間の `:` のまわりの空白について、
 対象にする版が受理するところでは両方の形を同じに描きます。
 2 つ目の `:` を持つ `classDef` は、文字列、コメント、`url(`、括弧、
 角括弧のどれにも囲まれない `,` のまわりの空白についても同じです。
@@ -831,10 +830,12 @@ mermaid.js はその前後の空白を、
 これらはほかのスタイルと同じ形で印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-`classDef k fill:red,a:hover {color:red}` は、
-`classDef k fill: red, a: hover {color:red}` と印字します。
+`classDef k fill  :  red,stroke:blue` は、
+`classDef k fill: red, stroke: blue` と印字します。
 
-[fixture: whitespace-between-tokens/class-def-rule-colon-spaced]
+[fixture: whitespace-between-tokens/style-colon-spaced]
+[fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
+[fixture: whitespace-between-tokens/class-def-colon-tab-spaced]
 
 文字列が囲む `,` は、`classDef` でも `style` と同じく、
 前後の空白を書かれたまま残します。
