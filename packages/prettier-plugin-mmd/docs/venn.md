@@ -401,8 +401,10 @@ A bracket label touches its name or text id, as
 tabs: a bracket that opens the label of a name touches the name, as Prettier
 prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
 the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
-trims, and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]`
-is printed `set A["L"]`. A label that holds a directive stays as written. The
+trims, and the runs of spaces and tabs inside a label other than that of a
+`text` statement, which are printed as one space as the paragraphs below say,
+and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]` is
+printed `set A["L"]`. A label that holds a directive stays as written. The
 padding is dropped on a line with a kept `;` too, apart from the stretch read by
 the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
 dropping it outside that stretch moves no `;`, so the line rule selects the same
@@ -433,11 +435,28 @@ U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped]
 
-A run of spaces and tabs inside a label is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-also inside quotes. A quoted label of whitespace only stays quoted, with its
-whitespace printed as one space. Embedded trivia stays inside the label, and gap
-items retain attachment instead of applying tight spacing.
+For a label other than that of a `text` statement, a run of spaces and tabs is
+printed as one space, also inside quotes. Between two words of such a label,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A quoted label of whitespace only, other than that of a `text` statement, stays
+quoted, with its whitespace printed as one space.
+
+[fixture: venn/labels/set-label-runs-collapsed] [fixture:
+venn/labels/union-label-runs-collapsed] [fixture: venn/labels/labels-empty-kept]
+[fixture: venn/labels/blank-label-run-collapsed]
+
+Runs of spaces and tabs inside the label of a `text` statement are kept as
+written, also in the implicit form that an indentation selects.
+
+[fixture: venn/labels/text-label-runs-kept] [fixture:
+venn/labels/text-label-tabs-kept] [fixture:
+venn/labels/implicit-text-label-runs-kept] [fixture:
+venn/labels/implicit-text-label-tabs-kept]
+
+Embedded trivia stays inside the label, and gap items retain attachment instead
+of applying tight spacing.
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -1185,8 +1204,9 @@ form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The spaces inside a name stay because trimming them changes the
 SVG (`set " A "` is the set whose name has a space before and after `A`); the
 spaces inside a style string stay as written. A run of spaces and tabs inside a
-label or a title value is printed as one space, and the spaces at the end of a
-title are left out (see [Title](#title) and
+label other than that of a `text` statement, or inside a title value, is printed
+as one space, and the spaces at the end of a title are left out (see
+[Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/trailing-whitespace/continuation-spaces] [corpus fixture:

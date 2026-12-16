@@ -524,8 +524,10 @@ radar-beta
 
 Keep each label's complete StringLiteral source span: empty text, escapes, HTML,
 entities and hidden-looking text, with a run of spaces and tabs inside the text
-printed as one space, so a text of spaces and tabs only becomes one space:
-`["   "]` is printed `[" "]` (see
+printed as one space, and a text of spaces and tabs only printed as one space:
+`["   "]` is printed `[" "]`. Between two words of the text,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see

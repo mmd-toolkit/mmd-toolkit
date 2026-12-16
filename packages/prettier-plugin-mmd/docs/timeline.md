@@ -933,10 +933,12 @@ tokens of the line, each run of spaces and tabs is one space, nothing is added
 where the source has no whitespace, and every other whitespace character stays
 where it is, also after the `}` of a description block on one line.
 `timeline TD    title T` is printed `timeline TD title T`, and `timeline TD`,
-U+00A0, and `title T` stays as it is. Between `TD` and `title`, a wider gap
-marks no boundary beyond the one space that separates the words elsewhere on the
-line. The gap before a comment that ends the line, and around a directive in it,
-is printed so too.
+U+00A0, and `title T` stays as it is.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+between `TD` and `title`: the versions that read no direction read them as two
+words of a text, which they draw the same with a run of spaces and tabs between
+them as with one space. The gap before a comment that ends the line, and around
+a directive in it, is printed so too.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:

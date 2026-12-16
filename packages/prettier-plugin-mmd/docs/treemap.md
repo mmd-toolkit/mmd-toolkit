@@ -354,16 +354,19 @@ treemap
 
 Keep complete StringLiteral source spans: empty names, padding, backslashes,
 HTML, entities, percent text and physical continuation columns, with a run of
-spaces and tabs inside the name printed as one space, so a name of spaces and
-tabs only becomes one space. An empty quoted name stays because deleting its
-occurrence changes the drawing. Padding at the ends of a name is name text: the
-exception for runs of whitespace shortens a run to one space and never deletes
-the last space. Removing HTML from a name, or replacing an entity by the text it
-decodes to, changes the name that mermaid.js stores. A pair of percent signs
-inside a quoted name is name text too, and treating it as a comment would change
-the name or leave the string unclosed. A name between `'` is printed between
-`"`, unless it holds a `'`, a `"`, a backslash, a line break, a backquote, `&`,
-`#`, or `<` (see
+spaces and tabs inside the name printed as one space. A run at an end of a name
+is printed as one space too, and its last space is never deleted, and a name of
+spaces and tabs only is printed as one space. Between two words of the name,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+An empty quoted name stays because deleting its occurrence changes the drawing.
+Removing HTML from a name, or replacing an entity by the text it decodes to,
+changes the name that mermaid.js stores. A pair of percent signs inside a quoted
+name is name text too, and treating it as a comment would change the name or
+leave the string unclosed. A name between `'` is printed between `"`, unless it
+holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
+(see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409

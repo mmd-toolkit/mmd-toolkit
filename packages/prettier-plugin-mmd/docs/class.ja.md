@@ -693,9 +693,17 @@ classDiagram
   A - B --> C
 ```
 
-`call` の後の関数名と、その後の `(` の間の空白は、書かれたまま残します。
-mermaid.js は、名前を `(` の前まで、空白も含めて読むので、
-`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼びます。
+`call` の後の関数名は、名前の中の空白と、その後の `(` との間の空白も含めて、
+書かれたまま残します。
+mermaid.js は、名前を `(` の前まで、空白も含めて読み、
+クリックはその名前の関数を呼びます。
+`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼び、
+`click A call fn()` は `fn` を呼びます。
+`click A call alpha  beta()` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`click A call alpha beta()` は `alpha beta` を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 そこにある改行も残り、文は 2 行のままです。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
@@ -703,8 +711,38 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
+関数は、引用符の中の空白を引数の一部として受け取ります。
+`click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
+`,` の前に空白が 1 つある引数を `f` に渡します。
+`click A call f("a, b", c)` は、それらの空白のない引数を渡します。
+`click A call f("Alpha  Beta")` は、`Alpha`、2 つの空白、
+`Beta` の引数を渡します。
+`click A call f("Alpha Beta")` は、その間が空白 1 つの引数を渡します。
+引用符の外の引数の中にある空白の連なりも、同じ理由で残します。
+`click A call f(a  b)` は、`a`、2 つの空白、`b` の引数を渡します。
+`click A call f(a b)` は、
+その間が空白 1 つの引数を渡します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-argument-runs-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+
+`callback` 文の文字列は、クリックで呼ぶ関数の名前で、その中の空白は、
+両端も内側も書かれたまま残します。
+`callback A "alpha  beta"` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`callback A "alpha beta"` は `alpha beta` を名前とする関数を呼びます。
+文字列の先頭か末尾に空白が 2 つあるときも同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: whitespace-between-tokens/callback-string-leading-run-kept]
+[fixture: whitespace-between-tokens/callback-string-middle-run-kept]
+[fixture: whitespace-between-tokens/callback-string-trailing-run-kept]
+[fixture: whitespace-between-tokens/callback-string-tab-and-directive-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
@@ -1043,13 +1081,15 @@ classDiagram
 詳しくは
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
-フィールドの中の空白とタブの連なりは、空白 1 つで印字します。
+名前と引数の中の空白とタブの連なりは、空白 1 つで印字します。
+戻り値型の中の連なりは、書かれたまま残します。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
 注釈類、無視される文字、物理・Unicode の改行、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
 
 [fixture: member-lines/method-padding]
 [fixture: member-lines/method-values-and-classifiers-runs-collapsed]
+[fixture: member-lines/return-type-runs-kept]
 [fixture: member-lines/method-trivia-and-semicolon-kept]
 
 mermaid.js の文書と同じく、属性の分類記号はそのテキストに接します。
@@ -1057,15 +1097,17 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 [fixture: member-lines/attribute-classifier-touches]
 
-属性と注釈の行は、本体内でもクラス名の `:` の後でも、
-内部の空白とタブの連なりを除き、中身を保ちます。
-本体内の注釈の行は、属性の行と違って、空白とタブの連なりを残します。
-`<< y  z >>` はそのまま残します。
+属性と注釈の行は、本体内でもクラス名の `:` の後でも、中身を保ちます。
+ただし、属性の中の空白とタブの連なりは、空白 1 つにして印字します。
+注釈の行は、属性の行と違って、空白とタブの連なりを残します。
+`A : <<alpha  beta>>` はそのまま残します。
+本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、
 テキストと形状を違って描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-メソッドの名前・引数・戻り値の中身も、連なりを除いて保ちます。
+メソッドの名前・引数・戻り値の中身も保ちます。
+ただし、名前と引数の中の連なりは、空白 1 つにして印字します。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
@@ -1075,6 +1117,7 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 を参照してください。
 
 [fixture: member-lines/runs-collapsed]
+[fixture: member-lines/colon-annotation-runs-kept]
 [fixture: member-lines/percent-text-runs-collapsed]
 [fixture: member-lines/trailing-whitespace-dropped]
 [fixture: member-lines/directive-inside-kept]
@@ -2207,6 +2250,8 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 
 - 属性と注釈の中身、メソッドの各フィールドの中身、
   `~` から `~` までのジェネリック型。
+  ただし、属性とメソッドの中身のうち、
+  [メンバーの行](#メンバーの行)が述べる空白とタブの連なりは除きます。
 
 - 空白だけのラベルの `:` の後の空白と、
   `;` を含む行のラベルの `:` の後に空白があるかどうか。
