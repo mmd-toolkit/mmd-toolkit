@@ -1966,6 +1966,19 @@ a `type`, or a `docRef` value that holds one also keeps its quotes.
 [fixture: directives/name-in-quotes-kept] [fixture:
 directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
 
+An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
+`%%` after its first character keeps its quotes by the correction of
+[rule 3](./printed-form.md#3-a-spelling) (`text: "x%%y"`, `id: "1%%2"`,
+`requirement "r%%x" {`, `type: "a%%b"`, `docRef: "d%%e"`): without them, the
+`%%` looks like the start of a comment, and the quotes show that it belongs to
+the text. mermaid.js reads both forms as the same text, except that 10.9.8
+rejects both forms of a name with such a `%%` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A value or a name with such a `%%` that is written without quotes stays without
+them.
+
+[fixture: directives/percent-signs-in-quotes-kept]
+
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
 also on the next line, and the directive takes the whitespace after it, line
@@ -2294,6 +2307,11 @@ requirement: a hash comment line, U+2028, two directives, and a comment]
 U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 name or a value. Where the lexer reads whitespace between units, a space stands
 for them; inside a name or a value they are characters of the text, and stay.
+With a space in place of one, every version that counts draws another SVG, and
+the text of the figure has another name in the accessibility tree that Chromium
+computes. The pixels are the same for U+00A0 and other for U+FEFF, since
+mermaid.js draws the character (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 before the opening brace of a body where spaces or tabs were written. The
 examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
@@ -2302,6 +2320,7 @@ U+FEFF.
 [test: U+00A0 around the name of a requirement] [test: U+00A0 around the value
 of a field] [test: U+00A0 around the colon of a field] [test: U+00A0 around the
 units of a relationship] [test: U+00A0 around the comma of a list of classes]
-[test: U+00A0 inside a name] [test: U+00A0 inside a value] [test: U+00A0 between
-direction and its value] [test: U+00A0 after the closing brace of a body] [test:
-U+FEFF before the opening brace] [test: U+FEFF before a statement]
+[test: U+00A0 inside a name] [test: U+00A0 inside a value] [test: U+FEFF inside
+a name] [test: U+FEFF inside a value] [test: U+00A0 between direction and its
+value] [test: U+00A0 after the closing brace of a body] [test: U+FEFF before the
+opening brace] [test: U+FEFF before a statement]

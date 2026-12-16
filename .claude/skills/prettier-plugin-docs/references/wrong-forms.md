@@ -200,6 +200,13 @@ Contents:
   the whole place. So does a form feed at the end of a title or an event
   described as drawn the same, where a title of 109 characters or a word of
   twenty `W` draws differently.
+- "Whether a text reaches the width depends on the font and on the width
+  setting, which the formatter does not know" (mindmap, kanban, and the
+  compatibility document, with their Japanese pairs). A difference that shows
+  only under a setting that is added from outside the text is no reason, and a
+  width that the text itself writes is read by the formatter. The conclusion
+  stands on the font alone: the browser chooses the font, and the formatter does
+  not know it.
 
 ## 2. What a sentence states
 
@@ -447,6 +454,18 @@ Contents:
   padding inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
+- A list of the reasons of one form written with commas only, where a clause
+  that starts with a preposition reads as the end of the clause before it ("`--`
+  looks like the line itself, before a `{` a name that holds `--` looks cut
+  off"). Clauses that are sentences of their own are separated by semicolons.
+- The same point stated by two clauses of one sentence: a `-` at the end of a
+  name "looks like part of the `:::` that follows", and "before `:::` the dashes
+  of the name and the `:::` make one string of marks", both for `a-:::c`.
+- The same English words in two documents with different Japanese: in "the name
+  runs into the line", the Japanese of the ER document says 「連なって」 and the
+  Japanese of the printed-form document says 「つながって」. A reason that two
+  documents state is compared between their Japanese texts, not only with the
+  English of each.
 
 ## 3. How a sentence is backed
 
