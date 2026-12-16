@@ -696,7 +696,6 @@ mermaid.js は、
 mermaid.js は引用符のないラベルを拒否します。
 
 [fixture: shapes/label-runs-collapsed]
-[fixture: shapes/block-arrow-label-runs-kept]
 
 入力
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):

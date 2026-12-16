@@ -451,8 +451,8 @@ value, and is kept. A text with a `<` or a diagram whose frontmatter or
 directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 stays as written there too, but for the text of a block: mermaid.js draws it the
-same with a run and with one space, and 10.9.8, which stops with an error when
-it draws a run there, draws the one space (see
+same with a run and with one space, and one of the versions that count, which
+stops with an error when it draws a run there, draws the one space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
