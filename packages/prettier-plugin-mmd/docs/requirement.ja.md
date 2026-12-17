@@ -244,26 +244,56 @@ requirementDiagram
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
 引用符のない値の両端の空白とタブを落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-1 行の値の内部の空白とタブの連なりは、引用符の有無によらず、
+フィールドの値は、引用符の有無によらず、空白とタブの連なりを保ちます。
+引用符で囲んだ値の端の連なりも保ちます。
+対象にする版の mermaid.js の一部は、長いテキストを折り返すと連なりを描き、
+フォーマッターは折り返す幅を知らないためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-の除外条件に従って、空白 1 つで印字します。
+を参照）。
+
+[fixture: fields/long-text-runs-kept]
+[fixture: fields/string-value-end-runs-kept]
+[fixture: fields/string-value-end-tabs-kept]
+[fixture: fields/long-element-type-runs-kept]
+[fixture: fields/string-values-keyword-runs-kept]
+[fixture: fields/long-string-values-keyword-runs-kept]
+[fixture: fields/long-string-values-tabs-kept]
+
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 
 [fixture: fields/value-outer-whitespace-dropped]
-[fixture: fields/value-inner-runs-collapsed]
-[fixture: fields/string-values-runs-collapsed]
+[fixture: fields/value-inner-runs-kept]
+[fixture: fields/string-values-runs-kept]
 
 引用符で囲まれた `id`、`text`、`type`、`docRef` の値が、英字、数字、
 `_` からなる語を空白で区切ったもので、最初の語が図のキーワードでなければ、
 引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
 `text: "risk high"` は引用符を残します。
-値は印字される形で判定するので、
-文字の間にタブがある `text: "a b"` は `text: a b` と印字しますが、
-図に `white-space` がある場合は値の連なりを保つので、引用符も残します。
+語の間の空白の連なりは、ここでは空白 1 つとして数え、書かれたまま残します。
+対象にする版の mermaid.js は、どんな連なりがあっても、
+引用符の有無で値を同じに描くからです。
+`type: "a  b"` は `type: a  b` と印字します。
+語の間にタブがある値は、引用符もタブも保ちます。
+値を囲む 1 対の記号がないので、引用符がないと、
+タブは 2
+つの語の間の隙間に見えるからです（[規則 3](./printed-form.ja.md#3-綴り)）。
+そのため、文字の間にタブがある `text: "a b"` は、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図でも、書かれたまま残ります。
+`white-space` を名指す `style` と `classDef` はどの値にも届かないので、
+そこでは何も変えません。
 
 [fixture: fields/plain-values-without-quotes]
-[fixture: fields/string-values-tabs-collapsed]
+[fixture: fields/string-values-tabs-kept]
 [fixture: fields/string-values-tabs-kept-with-white-space]
+[fixture: fields/string-value-tabs-escaped-white-space-kept]
+[fixture: fields/string-values-tabs-white-space-style-quotes-kept]
 
 引用符のない値の中の `#`、`%`、`;` は値の文字で、
 コメントの始まりではありません。
@@ -325,7 +355,7 @@ requirementDiagram
 ```
 
 入力
-([fields/string-values-runs-collapsed-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-input.mmd)):
+([fields/string-values-runs-kept-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -340,16 +370,16 @@ docref: "http://x.test/a-b"
 ```
 
 出力
-([fields/string-values-runs-collapsed-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-output.mmd)):
+([fields/string-values-runs-kept-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-output.mmd)):
 
 ```mmd
 requirementDiagram
   requirement r {
     id: 1
-    text: " a: b, c "
+    text: " a:  b, c "
   }
   element e {
-    type: a b
+    type: a  b
     docRef: "http://x.test/a-b"
   }
 ```
@@ -545,8 +575,71 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。
 その空白はクラスの一部です。
+引用符のないクラスの先頭と末尾の空白はクラスの一部ではなく、落とします。
+クラスの中の空白とタブの連なりは、requirement、element、名前とクラスの文、
+`class` 文のどれでも、また `classDef` の名前の中でも、
+設定やスタイルが何を宣言しても、書かれたまま残します。
+mermaid.js は、
+クラスのどれかと文字が同じ名前の `classDef` のスタイルをノードに与えるので、
+`c   d` と `c d` は別のクラスです。
+`element e:::c   d {` のノードは `classDef "c d" fill:red` のスタイルを受けず、
+`element e:::c d {` と印字するとそのスタイルを受けます。
+`classDef "c   d" fill:red` は、クラス `c d` のノードにスタイルを与えず、
+`classDef "c d" fill:red` と印字すると与えます（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
+[fixture: class-lists/requirement-class-runs-kept]
+[fixture: class-lists/requirement-class-tabs-kept]
+[fixture: class-lists/shorthand-class-runs-kept]
+[fixture: class-lists/shorthand-class-tabs-kept]
+[fixture: class-lists/element-class-runs-kept]
+[fixture: class-lists/element-class-tabs-kept]
+[fixture: class-lists/class-statement-class-runs-kept]
+[fixture: class-lists/class-statement-class-tabs-kept]
+[fixture: class-lists/classdef-name-runs-kept]
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/white-space-classdef-runs-kept]
+[fixture: class-lists/white-space-style-runs-kept]
+[fixture: class-lists/white-space-font-family-direct-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-requirement-class-runs-kept]
+[fixture: class-lists/white-space-theme-css-shorthand-class-runs-kept]
+
+引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
+引用符のない名前と同じく、クラスの文字です。
+`%%` より後ろはコメントではなく、それらの前後の空白はクラスの一部なので、
+書かれたまま残します。
+これは、requirement、element、名前とクラスの文の `:::` の後と、
+`class` 文で 1 行を占めるクラスで成り立ちます。
+`r:::c;  %% c` はクラス `c;  %% c` が 1 つで、
+`classDef "c; %% c" fill:red` のスタイルを受けるのは `r:::c; %% c` のノードで、
+`r:::c;  %% c` のノードは受けません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: class-lists/requirement-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/element-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/shorthand-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/class-statement-class-percent-and-semicolon-runs-kept]
+
+文字列の両端の空白とタブは引用符の中にあり、クラスの一部なので、
+中の連なりと同じく、書かれたまま残します。
+`requirement r:::"  c  " {` のノードは、両端がタブのものも、
+`classDef " c " fill:red` のスタイルを受けず、
+`requirement r:::" c " {` と印字するとそのスタイルを受けます（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: class-lists/requirement-string-class-ends-kept]
+[fixture: class-lists/element-string-class-ends-kept]
+[fixture: class-lists/shorthand-string-class-ends-kept]
+[fixture: class-lists/class-statement-string-class-ends-kept]
+[fixture: class-lists/classdef-name-string-ends-kept]
+[fixture: class-lists/requirement-string-class-end-tabs-kept]
+[fixture: class-lists/element-string-class-end-tabs-kept]
+[fixture: class-lists/shorthand-string-class-end-tabs-kept]
+[fixture: class-lists/class-statement-string-class-end-tabs-kept]
+[fixture: class-lists/classdef-name-string-end-tabs-kept]
 
 各部の間のディレクティブは、その場に残します。
 
@@ -598,6 +691,38 @@ requirementDiagram
   requirement r:::"a b", c {
   }
   r:::"d"
+```
+
+入力
+([class-lists/requirement-class-runs-kept-input.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-input.mmd)):
+
+```mmd
+requirementDiagram
+requirement r:::  c   d  {
+id: 1
+}
+requirement q:::"e   f" , g    h {
+id: 2
+}
+classDef "c d" fill:red
+classDef "e f" fill:blue
+classDef "g h" fill:green
+```
+
+出力
+([class-lists/requirement-class-runs-kept-output.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-output.mmd)):
+
+```mmd
+requirementDiagram
+  requirement r:::c   d {
+    id: 1
+  }
+  requirement q:::"e   f", g    h {
+    id: 2
+  }
+  classDef "c d" fill: red
+  classDef "e f" fill: blue
+  classDef "g h" fill: green
 ```
 
 ### スタイルとクラス
@@ -1002,7 +1127,7 @@ mermaid.js は同じ行に続く文を読みます。
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-with-directive-ls]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-comment-line-ls]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-empty-line-and-statement-ls]
-[test: requirement/statements-one-per-line/continued-semicolon-class-comment-then-whitespace-line]
+[test: requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-whitespace-line]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。

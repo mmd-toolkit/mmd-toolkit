@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "An entity in the first style of a style statement is rejected by the lexer."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Lexical error on line 8. Unrecognized text.\n...  }  style r whiteﬂ°°45¶ßspace:pre\n---------------------^"
+  }
+}
