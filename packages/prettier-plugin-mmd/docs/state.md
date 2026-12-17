@@ -2303,10 +2303,7 @@ printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body, which follow the ordinary indentation rule.
 So does one on the closing line, as in `state A {`, a body line `B`, and `}`
 followed by U+2028: the whitespace after the `}` stays as written, with the
-character, and the body is indented. The character in `state a b`, U+2028, and
-`{` stays, since some of the versions that count reject the line with a space in
-its place (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+character, and the body is indented.
 
 [corpus fixture: state/lex-state-two-names-body]
 
