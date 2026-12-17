@@ -338,12 +338,27 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
 
 クラス名の名前の部分の間も同じです。
-`class Foo Bar` はクラス `FooBar` を宣言し、
-書かれたとおり `class Foo Bar` と印字します。
-部分をつなぐとキーワードになることがあるからです。
-例えば `class no te` は `note` を宣言しますが、`class note` は拒否されます。
+ただし、隙間の隣に `.` があるものは除きます。
+`class Foo   Bar` はクラス `FooBar` を宣言し、`class Foo Bar` と印字します。
+``class A   `B C` `` は ``class A `B C` `` と印字します。
+メンバーの行、関係、注釈、ノート、コールバック、リンク、
+名前空間のどこに名前があっても同じです。
+名前の部分は並んで続く値なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブに空白 1 つを与えます。
+Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
+と印字するのと同じです。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+部分はつなぎません。
+つなぐとキーワードになることがあり、`class no te` は `note` を宣言しますが、
+`class note` は対象にする版のすべてが拒否するからです（同じ節を参照）。
 
 [fixture: whitespace-between-tokens/collapsed]
+[fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
@@ -367,6 +382,17 @@ U+2028 と U+2029 は、そのまま残します。
 注釈は、区切りの外に空白 1 つを置き、内側には何も置かずに印字します。
 本体の外の注釈は mermaid.js が文字を trim するので、
 どの書き方も同じ Db になります。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+名前がどこで終わり注釈がどこで始まるかを示し、
+両者がそれぞれ 1 つのまとまりとして読めるからです。
+`Shape<<interface>>` と `<<interface>>Shape` は、
+名前が区切りの記号につながります。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 mermaid.js の文書は、両方の置き場所をこの空白で書いています。
 `class Shape <<interface>>` は、
 [ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)

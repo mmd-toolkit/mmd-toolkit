@@ -439,6 +439,7 @@ mermaid.js.
 | The data of a task of a Gantt chart            | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                    |
 | The events of a period of a timeline           | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                           |
 | The size of a set or a union of a Venn diagram | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                |
+| The colon after a gitGraph direction           | 4    | `gitGraph LR:`                   | The colon belongs to none of the three kinds; touching the direction, it reads as the end of the header word.                  |
 
 How the examples are counted, and their counts for every line that step 3
 decides, are in

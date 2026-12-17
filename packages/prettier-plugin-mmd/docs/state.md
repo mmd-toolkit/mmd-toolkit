@@ -1555,6 +1555,12 @@ stateDiagram-v2
 
 A pseudostate mark, `<<fork>>`, `<<join>>`, `<<choice>>`, or the same words in
 `[[ ]]`, has one space before it, also where it was written touching its name.
+The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the name ends and where the mark begins, so that the two read as
+units of their own. Every version that counts draws the touching and the spaced
+form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: state/lex-fork-spaced-id] [corpus fixture:
 state/lex-choice-square-brackets] [fixture: pseudostates/mark-spaced] [fixture:
