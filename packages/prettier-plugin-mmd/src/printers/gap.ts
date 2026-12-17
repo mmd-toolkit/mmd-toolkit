@@ -82,6 +82,12 @@ export interface ItemRun {
    */
   readonly absentItems: readonly AbsentItem[] | null
   /**
+   * Whether the run prints only directives and `;` that the line rule ignores:
+   * the `;` that separates statements and is dropped leaves no text of its
+   * own, so it does not count here, where it makes `absentItems` null.
+   */
+  readonly printsOnlyAbsentItems: boolean
+  /**
    * Whether the run ends with whitespace that must be kept: a comment that
    * ends with spaces or tabs, or a `tail`. `%% ` is a comment; `%%` is not.
    */
@@ -113,7 +119,10 @@ export interface ItemLine {
    * the line before it (see `BlockRules`).
    */
   readonly whitespaceLineBefore: boolean
-  /** Whether the line holds nothing but directives. */
+  /**
+   * Whether the line prints nothing but directives: a `;` that is dropped does
+   * not count.
+   */
   readonly directivesOnly: boolean
   /** The spaces and tabs before its first item, as written. */
   readonly indentation: string
@@ -166,7 +175,7 @@ export interface Gap {
   readonly lines: readonly ItemLine[]
   /** Items on the line of the thing after the gap; null when there are none. */
   readonly leading: ItemRun | null
-  /** Whether `leading` holds nothing but directives. */
+  /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
   readonly leadingDirectivesOnly: boolean
   /** Whether the first item of `leading` is a comment line (see `ItemLine.startsWithCommentLine`). */
   readonly leadingStartsWithCommentLine: boolean
@@ -299,9 +308,7 @@ export function readGap(
       run,
       blankBefore: emptyLineSeen,
       whitespaceLineBefore: whitespaceLineSeen,
-      directivesOnly: line.parts.every(
-        (part) => part.item.type === "Directive",
-      ),
+      directivesOnly: printsOnlyDirectives(line.parts),
       indentation: indentationBefore(source, line),
       bareMarker: line.parts.some(
         (part) =>
@@ -336,9 +343,7 @@ export function readGap(
     ),
     lines: ownLines,
     leading: toRun(source, last.parts, last.spaceAfter, false),
-    leadingDirectivesOnly:
-      last.parts.length > 0 &&
-      last.parts.every((part) => part.item.type === "Directive"),
+    leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
     leadingPercentBraceGaps: countGapsBeforePercentBrace(source, last.parts),
@@ -681,6 +686,17 @@ function isFollowedByJoiningRegion(source: Source, offset: number): boolean {
   return false
 }
 
+/**
+ * Whether a line prints nothing but directives: a `;` that separates
+ * statements is dropped, so it does not count (see `toRun`).
+ */
+function printsOnlyDirectives(parts: readonly Part[]): boolean {
+  return (
+    parts.some((part) => part.item.type === "Directive") &&
+    parts.every((part) => part.separates || part.item.type === "Directive")
+  )
+}
+
 /** Whether the first part is a comment that is a comment line. */
 function startsWithCommentLine(
   source: Source,
@@ -700,6 +716,17 @@ function newLine(): ScannedLine {
     spaceAfter: false,
     afterLastSeparator: 0,
   }
+}
+
+/**
+ * Whether a part is a directive or a `;` that the line rule ignores, which
+ * mermaid.js reads as not there, and no `;` that separates statements.
+ */
+function isAbsentItem(part: Part): boolean {
+  return (
+    !part.separates &&
+    (part.item.type === "Directive" || part.item.type === "IgnoredSemicolon")
+  )
 }
 
 /**
@@ -731,6 +758,7 @@ function toRun(
   let spaceWithin = false
   let spacePending = false
   let firstPrinted: Part | undefined, printed: Part | undefined
+  const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
     const space = spacePending || part.spaceBefore
     const beforeComment =
@@ -758,6 +786,7 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
+    printedParts.push(part)
     spacePending = false
   }
   if (printed === undefined) return null
@@ -776,17 +805,13 @@ function toRun(
     spaceAfter: spaceAfter || spacePending,
     spaceWithin,
     separators,
-    absentItems: parts.every(
-      (part) =>
-        !part.separates &&
-        (part.item.type === "Directive" ||
-          part.item.type === "IgnoredSemicolon"),
-    )
+    absentItems: parts.every(isAbsentItem)
       ? parts.map((part) => ({
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
         }))
       : null,
+    printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
     // The same comment-end decision that allows statements to split also
     // lets hardline remove the whitespace after the comment of a statement; a

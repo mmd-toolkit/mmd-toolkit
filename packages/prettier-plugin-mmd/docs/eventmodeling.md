@@ -484,9 +484,35 @@ entity Root.Child
 
 Retain the authored short or long frame keyword, all nine entity-type words and
 every digit-string spelling. A frame keyword alias is kept even where changing
-it leaves the comparison Db equal.
+it leaves the comparison Db equal. A frame number from `01` to `09` is printed
+as written, since [rule 3](./printed-form.md#3-a-spelling) gives the form that
+the examples in the documentation of mermaid.js use: the 50 numbers that they
+write after `tf`, `timeframe`, `rf`, and `resetframe` are all `01` to `07`, with
+a zero before the digit, and none is in another form. A frame number without a
+zero before the digit (`tf 1`) is printed as written. A frame number stays as
+written also where another frame number or a source (`->> 02`) of the text
+writes the same number with another number of zeros, since mermaid.js reads two
+spellings as two names: `tf 01` and `tf 1` would become two frames of one name,
+which every version that counts rejects or draws differently, and `tf 2` with
+`->> 02`, or `tf 02` with `->> 2`, would become a source that finds its frame,
+which every version that counts draws differently where a time frame holds the
+source and the pinned mermaid.js draws differently where a reset frame holds it
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/authored-spellings/alias-retained]
+
+[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+
+[fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
+
+[fixture:
+eventmodeling/authored-spellings/source-writes-frame-number-with-zeros-kept]
+
+[fixture:
+eventmodeling/authored-spellings/source-writes-frame-number-without-zeros-kept]
+
+[fixture: eventmodeling/authored-spellings/reset-frame-source-with-zeros-kept]
 
 [fixture: eventmodeling/authored-spellings/frame-aliases-db-equal]
 

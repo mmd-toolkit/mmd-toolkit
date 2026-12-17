@@ -106,8 +106,12 @@ The wrong forms of this section are listed in
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
 - An SVG that differs only in what item 4 of AGENTS.md leaves out of the
   comparison is drawn the same: generated ids, the whitespace that the drawing
-  ignores, the case of the hexadecimal digits of a color, and the order of
-  declarations that set no property in common. A shorthand sets the properties
+  ignores, and CSS that is read the same. CSS is read the same where the browser
+  computes the same style from both texts, although the SVG holds each text as
+  written: the case of the hexadecimal digits of a color, the order of
+  declarations that set no property in common, two spellings of one value
+  (`#FFFFFF` and `#FFF`, `002px` and `2px`), and a declaration that both texts
+  make invalid, which both drawings leave out. A shorthand sets the properties
   it stands for, so `border` and `border-color` have a property in common and
   their order is compared. An SVG whose elements stand in another order is drawn
   differently: the reading order and what stands on top change.

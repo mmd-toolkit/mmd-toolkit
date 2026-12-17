@@ -100,6 +100,12 @@ Contents:
   `tests/docs.test.ts` finds a sentence only in a section that no row links to;
   in a section that a row links to, the numbers outside its table cells are
   searched for.
+- A sentence of the compatibility document that gave the reason of a form in a
+  section that no row links to, as "mermaid.js rejects a line of whitespace
+  after such a statement (the row of Forms kept … names the versions)": it
+  points to the row and says neither every version that counts nor some of them,
+  and the section that the row links to already gives the reason. The sentence
+  leaves the reason to that section and says nothing of the versions.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of
@@ -239,6 +245,20 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "The SVG holds the text of a color, so `#FFFFFF` and `#FFF` are drawn
+  differently", and the same for a word such as `#ABCDE` or `x#ABC` in the case
+  that was written and in lower case, for `fill:#F9F ab` and `fill:#f9f ab` in
+  an ER or a requirement diagram, and for `stroke-width: 002px` and
+  `stroke-width: 2px` (quadrant): the SVG differs only inside a value of CSS
+  that the browser reads the same, and the pixels are equal. Item 4 of AGENTS.md
+  leaves out CSS that is read the same, not only the case of the hexadecimal
+  digits of a color and the order of declarations. Each such pair is compared as
+  the computed style of each element, in every version that counts, before it is
+  called a difference.
+- "The formatter does not replace a number by another", given as the reason a
+  number of more than 15 digits stays as written (the Numbers section of the
+  compatibility document): it says again what is printed, and no rule or fact of
+  drawing follows from it.
 - "Printing the line without the last `;`, or with the whitespace and the
   directives moved, makes the other `;` the ignored one" (ishikawa), given as
   the reason to print a line that holds another `;` as written. Only the first
@@ -865,6 +885,28 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A sentence that adds a condition to a form, "the line after the statement
+  stands at the first column only where the statement ends its line: nothing
+  stands after it on its line but directives that touch it and each other", with
+  fixtures for a comment after the statement, a directive after a space, and one
+  directive that touches it, and for none of the other cases of the condition: a
+  `;` that is dropped, a `;` that a directive follows and that is printed,
+  whitespace at the end of the line, two directives that touch it and each
+  other, and the two places where a block ends (the end of the text and the
+  `end` of a flow). The case table of the condition was not written before the
+  fix, and the fix missed a `;` that is dropped after a directive that touches
+  the statement, printing the next line indented, which 12.0.0 and 12.3.0
+  reject.
+- A sentence that extends the conditions of a rule to a place ("the same holds
+  where the statement is the last of the text, and where it is the last of a
+  flow before its `end`") with fixtures at the place of a flow for two of the
+  conditions (nothing after the statement, a directive after a space) and
+  fixtures of the end of the text for the others (a `;` that is dropped,
+  whitespace at the end of the line), on the ground that both places go through
+  the same code. In a flow a `;` meets the rules of a flow: a second `;` stays
+  as an element of the flow and is printed on a line of its own, where at the
+  end of the text both are dropped. Each condition that the sentence extends to
+  a place has a fixture at that place.
 - A list of the types for which a form holds ("This holds for the texts that the
   formatter trims at their end: those of a timeline, journey, treeView, …"),
   where the printer of a listed type printed another form: the title of a user

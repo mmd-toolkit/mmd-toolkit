@@ -2384,10 +2384,16 @@ agentflowの振り分け、生成ID、完了順のコンテナーでは順序が
 または 2 つの `flow` ブロックを入れ替えると、図が変わります。
 Dbの正規化で等しくても、ドメインの形、数値やプロトタイプ名のオペランド、
 実体参照、HTML、診断に関わる綴りを保ちます。
+ノード ID の数字は、書かれたまま残します。
+ID は名前で、`1 --> A` と `01 --> A` は、対象にする版のすべてが違って描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: chains-and-line-wrapping/long-chain]
 [fixture: chains-and-line-wrapping/order-repeated]
 [fixture: chains-and-line-wrapping/repeated-edges]
+[fixture: chains-and-line-wrapping/numeric-ids-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[first]\nA[second]"`。
 
@@ -2873,6 +2879,125 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 [fixture: click-statements/empty-description-then-href-kept]
 [fixture: click-statements/empty-markdown-then-href-kept]
 [fixture: click-statements/empty-string-then-url-kept]
+
+消された `click` を持つ click 文の直後の行は、指令だけの行のとき、
+1 列目に置きます。
+たとえば `click A href click "/u"` の次の行の `%%{init: {}}%%` です。
+消された `click` を持つ文は、`click A href click "/u"`、`click A click "/u"`、
+`click A href "u" click "tip"`、`click A cb click "tip"` です。
+mermaid.js は、行を読む前に指令を取り除きます。
+この文の次の行が空白だけの行、文、コンテナの `end` のときは、拒否します。
+空行、1 列目の `;` だけの行、コメント行、後ろにコメントが続く指令の行、
+テキストの終わりのときは、読みます。
+文と同じ字下げの指令は、取り除かれると空白だけの行になるので、
+対象にするどの版も、どちらのレイアウトでも拒否します。
+1 列目の指令は、取り除かれると空の行になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: click-statements/erased-click-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-at-the-end]
+[fixture: click-statements/erased-click-in-flow-then-directive-line]
+
+1 列目に置くのは、その行だけです。
+空行、コメント行、指令だけの行の後では、
+指令が残す空白を mermaid.js が受け付けるので、そこの指令だけの行は、
+ブロックの中のほかの行と同じく、文の字下げに置きます。
+詳しくは [ディレクティブ](#directives) を参照してください。
+文の後に指令だけの行が 2 行続くときは、1 行目を 1 列目に、
+2 行目を字下げに置きます。
+1 行目が取り除かれると、空の行になるからです。
+落とされる `;` は数えないので、`%%{init: {}}%%;` も指令だけの行です。
+コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
+そのまま残します。
+
+[fixture: click-statements/erased-click-then-directive-line-then-empty-line]
+[fixture: click-statements/erased-click-then-empty-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-lines]
+[fixture: click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
+[fixture: click-statements/erased-click-then-comment-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
+[fixture: click-statements/erased-click-then-directive-line-then-comment-line]
+[fixture: click-statements/erased-click-then-directive-and-semicolon]
+[fixture: click-statements/erased-click-then-directive-line-then-semicolon-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-directive-line]
+[fixture: click-statements/erased-click-then-multiline-directive]
+[fixture: click-statements/erased-click-then-comment-line-kept]
+[fixture: click-statements/erased-click-then-directive-and-comment-kept]
+[fixture: click-statements/erased-click-then-empty-line-then-directive-line-at-the-end]
+[fixture: click-statements/erased-click-in-flow-then-empty-line-then-directive-line]
+
+文の直後の行を 1 列目に置くのは、文がその行の最後に来るときだけです。
+文の後ろに、文に接し、互いに接する指令のほかに、何も続かないときがそうです。
+落とされる `;` と、行の終わりの空白は数えません。
+`click A href click "/u" ;` と、後ろにタブが続く `click A href click "/u"` と、
+`click A href click "/u"%%{init: {}}%% ;` は、その行の最後に文が来ます。
+`click A href click "/u"%%{init: {}}%%%%{init: {}}%%` では、指令が文に接し、
+互いに接するので、同じです。
+文と同じ行で、コメントの後や、空白かタブの後の指令の後では、
+指令が残す空白を mermaid.js が受け付けるので、次の指令だけの行は、
+文の字下げに置きます。
+`click A href click "/u" %% c` の次の `%%{init: {}}%%` と、
+`click A href click "/u" %%{init: {}}%%` の次の `%%{init: {}}%%` は、
+そのとおりです。
+`click A href click "/u"%%{init: {}}%% %%{init: {}}%%` でも、
+2 つ目の指令が空白の後にあるので、次の `%%{init: {}}%%` は文の字下げに置きます。
+指令が続く `;` は印字するので、
+`click A href click "/u" ;%%{init: {}}%%` の次の `%%{init: {}}%%` も、
+文の字下げに置きます。
+コメントや指令の前のタブは、空白 1 つで印字します。
+`click A href click "/u"%%{init: {}}%%` の次の `%%{init: {}}%%` は、
+1 列目に置きます。
+文がテキストの最後に来るときと、flow の `end` の前の最後に来るときも、同じです。
+
+[fixture: click-statements/erased-click-with-comment-then-directive-line]
+[fixture: click-statements/erased-click-with-directive-then-directive-line]
+[fixture: click-statements/erased-click-touching-directive-then-directive-line]
+[fixture: click-statements/erased-click-with-semicolon-then-directive-line]
+[fixture: click-statements/erased-click-with-semicolon-before-directive-then-directive-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture: click-statements/erased-click-with-two-touching-directives-then-directive-line]
+[fixture: click-statements/erased-click-with-touching-and-spaced-directives-then-directive-line]
+[fixture: click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
+[fixture: click-statements/erased-click-with-comment-then-directive-line-at-the-end]
+[fixture: click-statements/erased-click-in-flow-with-directive-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
+[fixture: click-statements/erased-click-in-flow-touching-directive-then-directive-line]
+
+U+2028 と U+2029 は行を終わらせないので、その後の指令は文と同じ行にあり、
+空白 1 つを置いて、その行に印字します。
+文の行の終わりにある U+2028 と U+2029 は、
+文がその行の最後に来ることを変えないので、その次の指令だけの行は、
+1 列目に置きます。
+
+[test: agentflow: U+2028 between an erased click statement and a directive]
+[test: agentflow: U+2029 between an erased click statement and a directive]
+[test: agentflow: U+2028 between an erased click statement and a directive, then a line of only a directive]
+[test: agentflow: U+2029 between an erased click statement and a directive, then a line of only a directive]
+[test: agentflow: U+2028 after an erased click statement, then a line of only a directive]
+[test: agentflow: U+2029 after an erased click statement, then a line of only a directive]
+[test: agentflow: a CRLF line of only a directive after an erased click statement]
+[test: agentflow: a CRLF empty line, then a line of only a directive, after an erased click statement]
+
+ここでは、ノーブレークスペースも空白です。
+文の行の終わりにあるノーブレークスペースは、
+文がその行の最後に来ることを変えないので、その次の指令だけの行は、
+1 列目に置きます。
+指令の前にあるノーブレークスペースは、空白 1 つで印字し、
+その次の指令だけの行は、文の字下げに置きます。
+
+[test: agentflow: a no-break space at the end of an erased click statement, then a line of only a directive]
+[test: agentflow: a no-break space between an erased click statement and a directive, then a line of only a directive]
+
+消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
+次の行をこのようには読ませません。
+これらの後ろの指令だけの行は、文の字下げのままでも読まれるので、
+そのまま残します。
+
+[fixture: click-statements/empty-forms-then-directive-line-kept]
 
 呼び出しの引数は、[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 両端と `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
