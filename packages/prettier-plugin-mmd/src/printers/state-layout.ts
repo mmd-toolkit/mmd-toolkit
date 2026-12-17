@@ -398,10 +398,11 @@ export function layoutStateStatement(
     !spansKeptBreaks(source, keptBreaks, start, end)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // of the styles (docs/state.md, Styles), except in the selector of a rule
-    // of a `classDef` (see `StyleListUse.readsRules`). A statement with a kept
-    // line break keeps its styles as written: printing them changes whether
-    // joining its lines is safe, so a second pass would join them.
+    // of the styles (docs/state.md, Whitespace between tokens), except in the
+    // selector of a rule of a `classDef` (see `StyleListUse.readsRules`). A
+    // statement with a kept line break keeps its styles as written: printing
+    // them changes whether joining its lines is safe, so a second pass would
+    // join them.
     normalizeStyleList(source, atoms, statement, {
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "StateClassDefStatement",
@@ -687,7 +688,8 @@ function secondDescriptionEndEdits(
 /**
  * Where the text before a style's final semicolon ends, without the whitespace
  * that the Db trims there. The printer uses this end when it drops that
- * semicolon (docs/state.md, Styles; Semicolons).
+ * semicolon (docs/state.md, Whitespace between tokens; Semicolons at the end
+ * of a style statement).
  */
 export function findStateStyleEnd(source: Source, style: StateLiteral): number {
   let end = style.range[1] - 1
@@ -1167,8 +1169,8 @@ function statementRules(
  * except around a `,` that a comment or the parentheses of `url(` holds (see
  * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
  * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Styles). A statement that
- * `styleUnitsCanCompact` refuses stays as written, as in ER.
+ * Whitespace between tokens). A statement that `styleUnitsCanCompact` refuses
+ * stays as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1213,8 +1215,8 @@ function addStyleCommaRules(
  * parentheses of `url(` hold, with the offset where the style after it starts:
  * mermaid.js splits the styles at it, but it is a character of the comment or
  * of the URL, so the whitespace on both sides of it stays as written
- * (docs/state.md, Styles). A gap that holds a line break is no gap of the line,
- * and stays with the rules of the statement.
+ * (docs/state.md, Whitespace between tokens). A gap that holds a line break is
+ * no gap of the line, and stays with the rules of the statement.
  */
 function findCommasInKeptRegions(
   source: Source,

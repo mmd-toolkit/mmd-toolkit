@@ -925,6 +925,14 @@ Contents:
   `style`, while the formatter left that run as written in the `style` of a
   swimlane and an agentflow diagram, which mermaid.js cuts at the `,` of the
   string.
+- A sentence of the agentflow, state, and flowchart documents that says that a
+  run inside a string stays as written, with fixtures of strings that hold no
+  `,` and none of a style that starts inside a string after a `,`: the formatter
+  read that style twice, once as a style of its own up to the first quote, so
+  that the run inside the string became one space and a `:` in it got a space
+  after it in the `style` of a swimlane, an agentflow, and a state diagram
+  (`style A content:'a ,  b   c'   x   y` was printed
+  `style A content: 'a, b c' x y`).
 - A fixture of the semicolon and the comment after a string with an unclosed
   string in `classDef k`, followed by `classDef k` statements: the Db lists the
   styles of all statements of a class together, and the comparison of the Db

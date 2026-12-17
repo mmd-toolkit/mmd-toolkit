@@ -4164,8 +4164,8 @@ A `style`, `classDef`, or `linkStyle` statement prints its styles in one form in
 flowchart, agentflow, class, state, block, usecase, and treemap diagrams, as it
 does in ER and requirement diagrams: no whitespace before the colon of a key in
 a style, one space after it where the value is not empty, no whitespace before
-the `,` between two styles, and one space after it.
-`style A fill :#f00,stroke:  #333` is printed
+the `,` between two styles, and one space after it, apart from the exceptions
+that the paragraphs below list. `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: the colon of a key has no whitespace before it and one space
@@ -4729,9 +4729,10 @@ A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
 not end the text, so a rule can hold it:
 `classDef k div:not([x="a,b"]) {background:yellow}` and
 `classDef k :is(div,span) {color:red}` are rules. The first `:` of the style
-after such a `,` can end the selector too, and then it keeps its whitespace:
-`classDef k div:not([x="a,b"]):hover {color:red}` is printed
-`classDef k div:not([x="a, b"]):hover {color:red}`, and
+after such a `,` can end the selector too, and then it keeps its whitespace: in
+a block and a state diagram `classDef k div:not([x="a,b"]):hover {color:red}` is
+printed `classDef k div:not([x="a, b"]):hover {color:red}` (the other diagram
+types keep the whitespace around the `,` that a string holds, see below), and
 `classDef k :is(div,span)  :  hover {color:red}` is printed
 `classDef k :is(div, span) : hover {color:red}`. A `:` that stands in the
 parentheses or brackets that the style before it opened, as that of `a:hover` in
@@ -4826,13 +4827,11 @@ only `content` differs there (see
 [fixture: block/styles/class-def-rule-comma-in-selector-kept] [fixture:
 state/whitespace-between-tokens/class-def-rule-comma-in-selector-kept] [fixture:
 class/whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
-class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept] [fixture:
 treemap/styles/class-def-rule-comma-in-selector-kept] [fixture:
 block/styles/class-def-string-comma-spaced] [fixture:
 state/whitespace-between-tokens/class-def-string-comma-spaced] [fixture:
 class/whitespace-between-tokens/style-string-comma-kept] [fixture:
 class/whitespace-between-tokens/style-comma-outside-string-spaced] [fixture:
-block/styles/style-comma-outside-string-spaced] [fixture:
 treemap/styles/class-def-string-comma-kept] [fixture:
 treemap/styles/class-def-comma-outside-string-spaced]
 
@@ -4849,6 +4848,7 @@ every version that counts, so it is printed as around any other `,`:
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: class/whitespace-between-tokens/class-def-string-comma-kept] [fixture:
+class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept] [fixture:
 flowchart/whitespace-between-tokens/style-string-comma-kept] [fixture:
 flowchart/whitespace-between-tokens/class-def-string-comma-kept] [fixture:
 flowchart/whitespace-between-tokens/link-style-string-comma-kept] [fixture:
@@ -4863,7 +4863,8 @@ flowchart/whitespace-between-tokens/swimlane-style-string-comma-spaced]
 agentflow/single-space-gaps/link-style-string-comma-kept] [fixture:
 agentflow/single-space-gaps/link-style-default-string-comma-kept] [fixture:
 agentflow/single-space-gaps/style-string-comma-spaced] [fixture:
-block/styles/style-string-comma-kept]
+block/styles/style-string-comma-kept] [fixture:
+block/styles/style-comma-outside-string-spaced]
 
 A `;` that ends the statement is dropped, and the style before it is read as the
 last style of the statement, with the `:` that ends its selector keeping its
@@ -16652,15 +16653,18 @@ reprinting the numeric value can change its reading or produce rejected syntax.
 Names keep empty names, backslashes, entities, HTML and physical continuation
 columns, with a run of spaces and tabs inside a name printed as one space; a
 name between `'` is printed between `"` as under the same section. Class styles
-remain whole authored literals, including internal and trailing padding; they
-are not reformatted as CSS. Retain repeated classes, empty assignments,
-unresolved selectors and source order. Swapping two class definitions of one
-class that set the same property changes the drawing. Swapping two `title`
-assignments changes the drawing. Swapping two `accTitle` lines, two `accDescr`
-lines, or two `accDescr` blocks changes the accessible text. Common values and
-description blocks use shared exterior spacing while retaining internal text and
-trivia, except that a run of spaces and tabs inside the text of a `title` or an
-`accDescr` is printed as one space (see
+are printed as [Styles](./treemap.md#styles) says: the colon, the commas, the
+runs between words, and the whitespace at the end are tidied, and a style stays
+as written where printing it could change more than the whitespace around the
+names and the values (an empty style between two commas or after the last one, a
+style that holds a `;`, or a directive on its line). Retain repeated classes,
+empty assignments, unresolved selectors and source order. Swapping two class
+definitions of one class that set the same property changes the drawing.
+Swapping two `title` assignments changes the drawing. Swapping two `accTitle`
+lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
+text. Common values and description blocks use shared exterior spacing while
+retaining internal text and trivia, except that a run of spaces and tabs inside
+the text of a `title` or an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Every semicolon stays, and the protected segments of a statement over several
 lines retain their columns without extra indentation inside them.

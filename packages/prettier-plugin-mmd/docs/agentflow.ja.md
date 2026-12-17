@@ -795,7 +795,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: single-space-gaps/style-hex-escape-run-spaced]
 
 閉じていないコメントの中の `,` はコメントの文字なので、`style`、`classDef`、
-`linkStyle` で、前後の空白を書かれたまま残します。
+`linkStyle`（番号を指定した形でも `default` でも）で、
+前後の空白とタブを書かれたまま残します。
 `style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
 コメントの前の `,` は、ほかの `,` と同じ形で印字します。
 `style C fill:red,stroke:blue /* a ,  b ,  c` は、
@@ -808,6 +809,8 @@ CSS は閉じていないコメントをスタイルシートの終わりまで�
 `style B fill:red /* a ,  b;` は `style B fill: red /* a ,  b` と印字します。
 
 [fixture: single-space-gaps/style-comma-in-unclosed-comment-kept]
+[fixture: single-space-gaps/comma-in-unclosed-comment-tab-kept]
+[fixture: single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 一重引用符の文字列が囲む `,` は、その文字列の文字なので、
 前後の空白は書かれたまま残します。
@@ -854,10 +857,17 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 と印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+その `style` でも、`,` から離れた文字列の中の空白とタブの連なりは、
+ほかの文字列の中の連なりと同じく、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`style A content:'a ,  b   c'   x   y` は、
+`style A content: 'a, b   c' x y` と印字します。
 文を終わらせる `;`、最後のスタイルの後ろのコメント、
 同じ行で `;` の後ろに続く文は、文字列の一部ではありません。
 閉じていない文字列の後ろの `;` も、`style`、`classDef`、
-`linkStyle` で文を終わらせます。
+`linkStyle`（番号を指定した形でも `default` でも）で文を終わらせます。
 `classDef k content:'a ,  b';` は `classDef k content: 'a ,  b'` と、
 `classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
 と印字します。
@@ -873,6 +883,8 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 [fixture: single-space-gaps/string-comma-directive-kept]
 [fixture: single-space-gaps/style-string-run-after-spaced]
 [fixture: single-space-gaps/style-link-style-string-unclosed-kept]
+[fixture: single-space-gaps/style-string-run-after-comma-kept]
+[fixture: single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
@@ -935,6 +947,7 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 ノードのスタイルの間の `,` も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 脇の空白とタブに同じ形を与えます。
+閉じていないコメントが囲む `,` は、この形ではありません（上を参照）。
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 

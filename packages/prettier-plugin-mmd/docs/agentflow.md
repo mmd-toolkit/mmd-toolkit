@@ -775,10 +775,10 @@ single-space-gaps/style-string-runs-kept] [fixture:
 single-space-gaps/style-hex-escape-run-spaced]
 
 A `,` in a comment that is not closed is a character of the comment, so the
-whitespace around it stays as written in a `style`, a `classDef`, and a
-`linkStyle`: `style A fill:red /* a ,  b` is printed
-`style A fill: red /* a ,  b`. A `,` before the comment is printed as around any
-other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
+spaces and tabs around it stay as written in a `style`, a `classDef`, and a
+`linkStyle`, with link numbers or with `default`: `style A fill:red /* a ,  b`
+is printed `style A fill: red /* a ,  b`. A `,` before the comment is printed as
+around any other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
 `style C fill: red, stroke: blue /* a ,  b ,  c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: Prettier prints the text of a CSS comment as written, and CSS
@@ -786,7 +786,9 @@ reads a comment that is not closed up to the end of the style sheet. The `;`
 that ends the statement ends it here as well: `style B fill:red /* a ,  b;` is
 printed `style B fill: red /* a ,  b`.
 
-[fixture: single-space-gaps/style-comma-in-unclosed-comment-kept]
+[fixture: single-space-gaps/style-comma-in-unclosed-comment-kept] [fixture:
+single-space-gaps/comma-in-unclosed-comment-tab-kept] [fixture:
+single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 A `,` that a single-quoted string holds is a character of the string, and the
 whitespace around it stays as written, before the `,` and after it, in a
@@ -823,10 +825,15 @@ printed as one space, as any other run between words:
 `classDef k content: 'a ,  b' x y`, and `style A content:'a ,  b'   x   y` is
 printed `style A content: 'a, b' x y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A `;` that ends the statement, a comment after the last style, and the
-statements after a `;` on its line are no part of the string, and the `;` that
-follows a string that is not closed ends the statement as well, in a `style`, a
-`classDef`, and a `linkStyle`: `classDef k content:'a ,  b';` is printed
+A run of spaces and tabs inside the string, away from the `,`, stays as written
+in that `style` too, as every run inside a string does (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a, b   c' x y`. A `;` that ends the statement, a comment
+after the last style, and the statements after a `;` on its line are no part of
+the string, and the `;` that follows a string that is not closed ends the
+statement as well, in a `style`, a `classDef`, and a `linkStyle`, with link
+numbers or with `default`: `classDef k content:'a ,  b';` is printed
 `classDef k content: 'a ,  b'`, and `classDef k content:'a ,  b' %% c` is
 printed `classDef k content: 'a ,  b' %% c`. A directive inside the string or
 between the styles leaves the statement as written, as it does inside any other
@@ -840,7 +847,9 @@ single-space-gaps/string-run-after-spaced] [fixture:
 single-space-gaps/string-comma-semicolon-and-comment-kept] [fixture:
 single-space-gaps/string-comma-directive-kept] [fixture:
 single-space-gaps/style-string-run-after-spaced] [fixture:
-single-space-gaps/style-link-style-string-unclosed-kept]
+single-space-gaps/style-link-style-string-unclosed-kept] [fixture:
+single-space-gaps/style-string-run-after-comma-kept] [fixture:
+single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space;
@@ -890,7 +899,8 @@ single-space-gaps/class-def-stroke-before-colon-kept]
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
 whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
-spaces and tabs beside the commas between the styles of a node.
+spaces and tabs beside the commas between the styles of a node. A `,` that a
+comment that is not closed holds is not one of them (see above).
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 

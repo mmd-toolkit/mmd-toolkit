@@ -664,10 +664,18 @@ A `,` that a string holds is no exception: `style A content:"a , b"` is printed
 `style A content: "a , b"`, and the other versions that count draw it the same
 as `style A content: "a, b"` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs that a string holds away from its `,` stays as written,
+and so does a `:` that it holds, since both are characters of the string (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a , b   c' x y`, and `style A content:'a ,  b:c   d'   x   y`
+is printed `style A content: 'a, b:c   d' x y`, since the style after the `,`
+holds a `:`.
 
 [fixture: whitespace-between-tokens/style-color-function-commas-kept] [fixture:
 whitespace-between-tokens/style-description-commas-kept] [fixture:
-whitespace-between-tokens/style-string-comma-kept]
+whitespace-between-tokens/style-string-comma-kept] [fixture:
+whitespace-between-tokens/style-string-run-after-comma-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
@@ -902,6 +910,7 @@ as after any other style: `classDef k fill:red /* a ,  b;` is printed
 `classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept] [fixture:
+whitespace-between-tokens/style-string-run-after-comma-kept] [fixture:
 whitespace-between-tokens/style-unclosed-url-runs-kept] [fixture:
 whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept] [fixture:
 whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]

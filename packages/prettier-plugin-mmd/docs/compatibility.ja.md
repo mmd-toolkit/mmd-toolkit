@@ -4218,7 +4218,8 @@ flowchart、agentflow、class、state、block、usecase の `style`、`classDef`
 ER や requirement と同じ形でスタイルを印字します。
 スタイルの、キーのコロンの前に、空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
-スタイルの間の `,` の前にも空白を置かず、後ろに空白を 1 つ置きます。
+スタイルの間の `,` の前にも空白を置かず、
+後ろに空白を 1 つ置きます（下の段落が挙げる例外を除く）。
 `style A fill :#f00,stroke:  #333` は `style A fill: #f00, stroke: #333`
 になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与えます。
@@ -4806,8 +4807,10 @@ CSS はそれを空白のない形と同じに読み、画素も同じです。
 そのような `,` の後のスタイルの最初の `:` も、
 セレクターを終わらせることがあります。
 そのときは、空白をそのまま残します。
-`classDef k div:not([x="a,b"]):hover {color:red}` は、
-`classDef k div:not([x="a, b"]):hover {color:red}` と、
+block 図と state 図では、`classDef k div:not([x="a,b"]):hover {color:red}` は、
+`classDef k div:not([x="a, b"]):hover {color:red}`
+と印字します（ほかの図の種類は、
+文字列が囲む `,` の前後の空白を書かれたまま残します。下を参照）。
 `classDef k :is(div,span)  :  hover {color:red}` は、
 `classDef k :is(div, span) : hover {color:red}` と印字します。
 前のスタイルが開いた丸括弧や角括弧の中にある `:` は、書かれたまま残します。
@@ -4907,13 +4910,11 @@ treemap の `classDef kk content:"a ,  b"` は `classDef kk content: "a ,  b"`
 [fixture: block/styles/class-def-rule-comma-in-selector-kept]
 [fixture: state/whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: class/whitespace-between-tokens/style-rule-comma-in-selector-kept]
-[fixture: class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
 [fixture: block/styles/class-def-string-comma-spaced]
 [fixture: state/whitespace-between-tokens/class-def-string-comma-spaced]
 [fixture: class/whitespace-between-tokens/style-string-comma-kept]
 [fixture: class/whitespace-between-tokens/style-comma-outside-string-spaced]
-[fixture: block/styles/style-comma-outside-string-spaced]
 [fixture: treemap/styles/class-def-string-comma-kept]
 [fixture: treemap/styles/class-def-comma-outside-string-spaced]
 
@@ -4936,6 +4937,7 @@ swimlane 図と agentflow 図の `style` は、
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: class/whitespace-between-tokens/class-def-string-comma-kept]
+[fixture: class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: flowchart/whitespace-between-tokens/style-string-comma-kept]
 [fixture: flowchart/whitespace-between-tokens/class-def-string-comma-kept]
 [fixture: flowchart/whitespace-between-tokens/link-style-string-comma-kept]
@@ -4948,6 +4950,7 @@ swimlane 図と agentflow 図の `style` は、
 [fixture: agentflow/single-space-gaps/link-style-default-string-comma-kept]
 [fixture: agentflow/single-space-gaps/style-string-comma-spaced]
 [fixture: block/styles/style-string-comma-kept]
+[fixture: block/styles/style-comma-outside-string-spaced]
 
 文を終わらせる `;` は落とし、
 その前のスタイルは文の最後のスタイルとして読みます。
@@ -16745,8 +16748,11 @@ treemap で対象にする版で同じに描かれました（詳しくは
 名前は空名、バックスラッシュ、実体参照、HTML、物理継続列を保ち、
 名前の中の空白とタブの連なりは空白 1 つで印字します。
 `'` で囲む名前は、同じ節に従って `"` で囲んで印字します。
-class style は内部と末尾の余白を含め、作者の値全体として保ちます。
-CSS としては整形しません。
+class style は、[Styles](./treemap.ja.md#styles) に従って印字します。
+コロン、コンマ、語の間の連なり、末尾の空白を整えます。
+名前と値のまわりの空白以外も印字で変わるスタイルは、書かれたまま残します。
+それは、コンマの間や最後の後ろにある空のスタイルと、`;` を持つスタイルと、
+ディレクティブのある行のスタイルです。
 class の再定義、空代入、未解決の selector、元順を保ちます。
 
 同じ class の同じ性質を指定する 2 つのクラス定義を入れ替えると、図が変わります。

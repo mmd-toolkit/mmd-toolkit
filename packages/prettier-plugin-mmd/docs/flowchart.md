@@ -1027,9 +1027,9 @@ no whitespace before it and one space after it, as Prettier prints the comma of
 `f(a,b)` as `f(a, b);`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `style A fill :#f00,stroke:  #333` is printed
-`style A fill: #f00, stroke: #333`. A `,` that a string or a comment that is not
-closed holds is the exception: the whitespace around it stays as written (see
-below).
+`style A fill: #f00, stroke: #333`. A `,` that a string holds, except in the
+`style` of a swimlane diagram, or that a comment that is not closed holds is the
+exception: the whitespace around it stays as written (see below).
 
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
 whitespace-between-tokens/style-colon-empty-value-kept] [fixture:
@@ -1076,10 +1076,15 @@ printed as one space, as any other run between words:
 and in the `style` of a swimlane diagram `style A content:'a ,  b'   x   y` is
 printed `style A content: 'a, b' x y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A `;` that ends the statement and the statements after a `;` on its line are no
-part of the string, and neither is a `%% c` after the last style, which is part
-of that style. The `;` that follows a string that is not closed ends the
-statement as well, in a `style`, a `classDef`, and a `linkStyle`:
+A run of spaces and tabs inside the string, away from the `,`, stays as written
+in that `style` too, as every run inside a string does (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a, b   c' x y`. A `;` that ends the statement and the
+statements after a `;` on its line are no part of the string, and neither is a
+`%% c` after the last style, which is part of that style. The `;` that follows a
+string that is not closed ends the statement as well, in a `style`, a
+`classDef`, and a `linkStyle`, with link numbers or with `default`:
 `style A content:'a ,  b';` is printed `style A content: 'a ,  b'`,
 `style A content:'a ,  b' %% c` is printed `style A content: 'a ,  b' %% c`, and
 `classDef k content: 'a ,  b;` is printed `classDef k content: 'a ,  b`.
@@ -1100,6 +1105,9 @@ whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
 [fixture: whitespace-between-tokens/swimlane-style-string-run-after-spaced]
 [fixture:
 whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-comma-kept]
+[fixture:
+whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
 comment holds: CSS reads `\:` as a character of a name, and the text of a
@@ -1451,10 +1459,10 @@ stay.
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
 
 A `,` in a comment that is not closed is a character of the comment, so the
-whitespace around it stays as written in a `style`, a `classDef`, and a
-`linkStyle`: `style A fill:red /* a ,  b` is printed
-`style A fill: red /* a ,  b`. A `,` before the comment is printed as around any
-other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
+spaces and tabs around it stay as written in a `style`, a `classDef`, and a
+`linkStyle`, with link numbers or with `default`: `style A fill:red /* a ,  b`
+is printed `style A fill: red /* a ,  b`. A `,` before the comment is printed as
+around any other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
 `style C fill: red, stroke: blue /* a ,  b ,  c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: Prettier prints the text of a CSS comment as written, and CSS
@@ -1465,6 +1473,9 @@ printed `style B fill: red /* a ,  b`.
 [fixture: whitespace-between-tokens/style-comma-in-unclosed-comment-kept]
 [fixture:
 whitespace-between-tokens/swimlane-style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/comma-in-unclosed-comment-tab-kept]
+[fixture:
+whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 The `,` of a `class`, `click`, and `linkStyle` statement stays as written,
 without a space after it, since mermaid.js rejects `class A, B c` and the like.

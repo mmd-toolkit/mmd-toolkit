@@ -454,7 +454,7 @@ function endOfUrl(source: Source, from: number, end: number): number {
  * and the description `#ABC` of the state `fill`. It reads the line so where no
  * style after the first holds a `:`: a second `:` is a syntax error. The
  * characters of such a line stay as written where they would be drawn
- * (docs/state.md, Styles).
+ * (docs/state.md, Whitespace between tokens).
  */
 export function readsStyleAsDescription(
   source: Source,

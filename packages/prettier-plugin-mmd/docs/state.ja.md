@@ -711,10 +711,21 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 これを `style A content: "a, b"` と同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+`,` から離れた文字列の中の空白とタブの連なりと、文字列の中の `:` は、
+どちらも文字列の文字なので、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`style A content:'a ,  b   c'   x   y` は、
+`style A content: 'a , b   c' x y` と印字します。
+`style A content:'a ,  b:c   d'   x   y` は、
+`,` の後のスタイルに `:` があるので、
+`style A content: 'a, b:c   d' x y` と印字します。
 
 [fixture: whitespace-between-tokens/style-color-function-commas-kept]
 [fixture: whitespace-between-tokens/style-description-commas-kept]
 [fixture: whitespace-between-tokens/style-string-comma-kept]
+[fixture: whitespace-between-tokens/style-string-run-after-comma-kept]
 
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
@@ -996,6 +1007,7 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 と印字します。
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept]
+[fixture: whitespace-between-tokens/style-string-run-after-comma-kept]
 [fixture: whitespace-between-tokens/style-unclosed-url-runs-kept]
 [fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
 [fixture: whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]

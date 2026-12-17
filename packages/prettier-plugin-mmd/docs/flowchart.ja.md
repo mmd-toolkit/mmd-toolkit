@@ -1050,8 +1050,8 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
-文字列と閉じていないコメントが囲む `,` は例外で、
-前後の空白を書かれたまま残します（下を参照）。
+文字列（swimlane 図の `style` の文字列を除く）と閉じていないコメントが囲む `,`
+は例外で、前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
@@ -1110,11 +1110,18 @@ swimlane 図の `style` では、
 と印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+その `style` でも、`,` から離れた文字列の中の空白とタブの連なりは、
+ほかの文字列の中の連なりと同じく、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`style A content:'a ,  b   c'   x   y` は、
+`style A content: 'a, b   c' x y` と印字します。
 文を終わらせる `;` と、同じ行で `;` の後ろに続く文は、
 文字列の一部ではありません。
 最後のスタイルの後ろの `%% c` も、文字列の一部ではなく、そのスタイルの一部です。
 閉じていない文字列の後ろの `;` も、`style`、`classDef`、
-`linkStyle` で文を終わらせます。
+`linkStyle`（番号を指定した形でも `default` でも）で文を終わらせます。
 `style A content:'a ,  b';` は `style A content: 'a ,  b'` と、
 `style A content:'a ,  b' %% c` は `style A content: 'a ,  b' %% c` と、
 `classDef k content: 'a ,  b;` は `classDef k content: 'a ,  b` と印字します。
@@ -1134,6 +1141,8 @@ swimlane 図の `style` では、
 [fixture: whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
 [fixture: whitespace-between-tokens/swimlane-style-string-run-after-spaced]
 [fixture: whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-comma-kept]
+[fixture: whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
 コメントにも含まれない最初の `:` です。
@@ -1529,7 +1538,8 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
 
 閉じていないコメントの中の `,` はコメントの文字なので、`style`、`classDef`、
-`linkStyle` で、前後の空白を書かれたまま残します。
+`linkStyle`（番号を指定した形でも `default` でも）で、
+前後の空白とタブを書かれたまま残します。
 `style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
 コメントの前の `,` は、ほかの `,` と同じ形で印字します。
 `style C fill:red,stroke:blue /* a ,  b ,  c` は、
@@ -1543,6 +1553,8 @@ CSS は閉じていないコメントをスタイルシートの終わりまで�
 
 [fixture: whitespace-between-tokens/style-comma-in-unclosed-comment-kept]
 [fixture: whitespace-between-tokens/swimlane-style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/comma-in-unclosed-comment-tab-kept]
+[fixture: whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
