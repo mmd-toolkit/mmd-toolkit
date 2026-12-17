@@ -289,8 +289,9 @@ Contents:
 - "The colon belongs to none of the three kinds" (the table of the kinds of a
   colon, the colon after a gitGraph direction). Step 3 is "any other colon", so
   the sentence says that the colon fits no step where the section gives it one.
-  What puts the row under rule 4 is a fact: no text follows the colon, so step 3
-  does not apply.
+  What puts the row under rule 4 is a fact: the header is written once, so no
+  other line with its name adds anything, and no text follows the colon, so
+  neither case of step 3 holds.
 
 ## 2. What a sentence states
 

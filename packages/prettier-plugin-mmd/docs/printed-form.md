@@ -427,21 +427,21 @@ and its line is added to the table below.
 In the table below, the examples are those of the documentation of the pinned
 mermaid.js.
 
-| Line                                           | Step | Printed                          | Why                                                                                                                            |
-| ---------------------------------------------- | ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| An end of an edge of an architecture diagram   | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                     |
-| The value of a slice of a pie chart            | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                               |
-| The title and the description of a diagram     | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                       |
-| The description of a state                     | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.         |
-| The label of a transition between states       | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none. |
-| The label of a relationship of an ER diagram   | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                           |
-| The label of a relation between classes        | 3    | `A --> B : label`                | As for a transition.                                                                                                           |
-| A member that a line adds to a class           | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                          |
-| The text of a message of a sequence diagram    | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                 |
-| The data of a task of a Gantt chart            | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                    |
-| The events of a period of a timeline           | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                           |
-| The size of a set or a union of a Venn diagram | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                |
-| The colon after a gitGraph direction           | 4    | `gitGraph LR:`                   | No text follows the colon, so step 3 does not apply; touching the direction, it reads as the end of the header word.           |
+| Line                                           | Step | Printed                          | Why                                                                                                                                                        |
+| ---------------------------------------------- | ---- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An end of an edge of an architecture diagram   | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                                                 |
+| The value of a slice of a pie chart            | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                                                           |
+| The title and the description of a diagram     | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                                                   |
+| The description of a state                     | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.                                     |
+| The label of a transition between states       | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none.                             |
+| The label of a relationship of an ER diagram   | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                                                       |
+| The label of a relation between classes        | 3    | `A --> B : label`                | As for a transition.                                                                                                                                       |
+| A member that a line adds to a class           | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                                                      |
+| The text of a message of a sequence diagram    | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                                             |
+| The data of a task of a Gantt chart            | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                                                |
+| The events of a period of a timeline           | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                                                       |
+| The size of a set or a union of a Venn diagram | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                                            |
+| The colon after a gitGraph direction           | 4    | `gitGraph LR:`                   | The header is written once and no text follows the colon, so neither case of step 3 holds; touching the direction, it reads as the end of the header word. |
 
 How the examples are counted, and their counts for every line that step 3
 decides, are in
