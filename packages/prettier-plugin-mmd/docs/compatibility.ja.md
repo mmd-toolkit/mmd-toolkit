@@ -11707,6 +11707,9 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   `title a b style:#x ;;` と印字します。
   最後の `;` の後ろにノーブレークスペース、U+2028、U+2029 があるときは、
   そのどれでもないので、ishikawa の行は書かれたまま残ります。
+  use case 図の行は、
+  [方向とアクセシビリティ](./usecase.ja.md#direction-and-accessibility)
+  の述べるとおりに印字します。
   ishikawa 図については、
   [行の規則と保つ行](./ishikawa.ja.md#line-rule-and-kept-lines)
   を参照してください。

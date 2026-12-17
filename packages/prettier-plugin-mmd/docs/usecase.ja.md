@@ -1474,6 +1474,17 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 スペースと同じように除きます。
 `accDescr: a   b style:#x  ;`、ノーブレークスペース、`;` は、
 `accDescr: a b style:#x ;;` と印字します。
+最後の `;` の後ろのノーブレークスペースもテキストの空白なので、
+スペースと同じように除きます。
+その横にスペースがあるときも同じです。
+`accTitle: a   b style:#x  ;  ;` とノーブレークスペースは
+`accTitle: a   b style:#x  ;;` と印字し、
+`accDescr: a   b style:#x  ;  ;` とノーブレークスペースは
+`accDescr: a b style:#x ;;` と印字します。
+ディレクティブの前では隙間なので、空白 1 つに印字します。
+`accDescr: a   b style:#x  ;  ;`、ノーブレークスペース、`%%{x}%%` は、
+`accDescr: a b style:#x ;; %%{x}%%` と印字します。
+コメントの前では、行を書かれたまま残します。
 最後の `;` の後ろにコメントが続くときと、
 その前に U+2028 か U+2029 があるときは、行を書かれたまま残します。
 `accDescr: a   b style:#x  ;  ;  %% c` は変わりません。
@@ -1534,6 +1545,14 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 [test: usecase: U+2028 before the first of the two semicolons of an accDescr line]
 [test: usecase: U+2029 between the two semicolons of an accDescr line]
 [test: usecase: U+2029 before the first of the two semicolons of an accDescr line]
+[test: usecase: a no-break space after the last of the two semicolons of an accTitle line]
+[test: usecase: spaces and a no-break space after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space and a directive after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space and a comment after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space after the last of the two semicolons of an accDescr line]
+[test: usecase: spaces and a no-break space after the last of the two semicolons of an accDescr line]
+[test: usecase: a no-break space and a directive after the last of the two semicolons of an accDescr line]
+[test: usecase: a no-break space and a comment after the last of the two semicolons of an accDescr line]
 [fixture: direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture: direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-before-text-end-directives-gap-kept]

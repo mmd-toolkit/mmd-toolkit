@@ -11758,15 +11758,17 @@ line that holds
   [Direction and accessibility](./usecase.md#direction-and-accessibility)):
   `title a   b style:#x  ;  ;` in an ishikawa diagram is printed
   `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 after the
-  last `;` is none of these: an ishikawa line stays as written. A directive that
-  is not closed is one of those directives where its argument stops before a
-  U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
-  `title a   b style:#x ; %%{x A`, U+2028, and `;` in a user journey, and the
-  same text as a node of an ishikawa diagram, are printed as written, the spaces
-  and tabs at the end of the ishikawa line aside. In the journey title, spaces,
-  a tab, a comment, or a directive after the last `;` do not change that, and
-  neither does a `;` that ends the directive where no U+2028 or U+2029 stands
-  before it.
+  last `;` is none of these: an ishikawa line stays as written, and a use case
+  line is printed as
+  [Direction and accessibility](./usecase.md#direction-and-accessibility) says.
+  A directive that is not closed is one of those directives where its argument
+  stops before a U+2028 or U+2029, which it takes as whitespace, and a `;`
+  follows it: `title a   b style:#x ; %%{x A`, U+2028, and `;` in a user
+  journey, and the same text as a node of an ishikawa diagram, are printed as
+  written, the spaces and tabs at the end of the ishikawa line aside. In the
+  journey title, spaces, a tab, a comment, or a directive after the last `;` do
+  not change that, and neither does a `;` that ends the directive where no
+  U+2028 or U+2029 stands before it.
 
   [fixture:
   sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

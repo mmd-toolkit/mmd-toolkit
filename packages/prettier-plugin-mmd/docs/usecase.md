@@ -1348,13 +1348,21 @@ runs as written, with one space between the two directives:
 `accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;`. A no-break space between the
 two `;` is whitespace of the text, which is left out as the spaces are:
 `accDescr: a   b style:#x  ;`, a no-break space, and `;` is printed
-`accDescr: a b style:#x ;;`. A comment after the last `;`, or a U+2028 or U+2029
-before it, keeps the line as written: `accDescr: a   b style:#x  ;  ;  %% c` is
-not changed. A `;` that the line rule ignores after a directive that holds a
-line break or a `;` is printed right after the directive, with the spaces and
-tabs between them left out: `accDescr: a   b style:#x  %%{x`, a line break,
-`}%%`, two spaces, and `;` is printed `accDescr: a b style:#x %%{x`, a line
-break, and `}%%;`, and `accDescr: a   b style:#x  %%{x;}%%  ;` is printed
+`accDescr: a b style:#x ;;`. A no-break space after the last `;` is whitespace
+of the text too, which is left out as the spaces are, also with spaces beside
+it: `accTitle: a   b style:#x  ;  ;` and a no-break space is printed
+`accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` and a
+no-break space is printed `accDescr: a b style:#x ;;`. Before a directive it is
+the gap, which is printed as one space: `accDescr: a   b style:#x  ;  ;`, a
+no-break space, and `%%{x}%%` is printed `accDescr: a b style:#x ;; %%{x}%%`.
+Before a comment it keeps the line as written. A comment after the last `;`, or
+a U+2028 or U+2029 before it, keeps the line as written:
+`accDescr: a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule
+ignores after a directive that holds a line break or a `;` is printed right
+after the directive, with the spaces and tabs between them left out:
+`accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
+printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
+`accDescr: a   b style:#x  %%{x;}%%  ;` is printed
 `accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
 thing only: the runs of an `accDescr:` text, which are printed as one space,
 stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
@@ -1418,7 +1426,17 @@ usecase: U+2029 before the first of the two semicolons of an accTitle line]
 usecase: U+2028 before the first of the two semicolons of an accDescr line]
 [test: usecase: U+2029 between the two semicolons of an accDescr line] [test:
 usecase: U+2029 before the first of the two semicolons of an accDescr line]
-[fixture:
+[test: usecase: a no-break space after the last of the two semicolons of an
+accTitle line] [test: usecase: spaces and a no-break space after the last of the
+two semicolons of an accTitle line] [test: usecase: a no-break space and a
+directive after the last of the two semicolons of an accTitle line] [test:
+usecase: a no-break space and a comment after the last of the two semicolons of
+an accTitle line] [test: usecase: a no-break space after the last of the two
+semicolons of an accDescr line] [test: usecase: spaces and a no-break space
+after the last of the two semicolons of an accDescr line] [test: usecase: a
+no-break space and a directive after the last of the two semicolons of an
+accDescr line] [test: usecase: a no-break space and a comment after the last of
+the two semicolons of an accDescr line] [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture:
 direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]

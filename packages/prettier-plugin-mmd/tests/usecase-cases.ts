@@ -730,4 +730,64 @@ export const usecaseCases: readonly UsecaseCase[] = [
     output: "usecase-beta\n  accDescr: a   b style:#x\u2029  ;  ;\n  actor B\n",
     options: {},
   },
+  {
+    name: "usecase: a no-break space after the last of the two semicolons of an accTitle line",
+    id: "usecase/direction-and-accessibility/acctitle-two-semicolons-no-break-space-after-the-last",
+    input: "usecase-beta\naccTitle: a   b style:#x  ;  ;\u00a0\nactor B\n",
+    output: "usecase-beta\n  accTitle: a   b style:#x  ;;\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: spaces and a no-break space after the last of the two semicolons of an accTitle line",
+    id: "usecase/direction-and-accessibility/acctitle-two-semicolons-spaces-and-no-break-space-after-the-last",
+    input: "usecase-beta\naccTitle: a   b style:#x  ;  ;  \u00a0  \nactor B\n",
+    output: "usecase-beta\n  accTitle: a   b style:#x  ;;\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: a no-break space and a directive after the last of the two semicolons of an accTitle line",
+    id: "usecase/direction-and-accessibility/acctitle-two-semicolons-no-break-space-and-directive-after-the-last",
+    input:
+      "usecase-beta\naccTitle: a   b style:#x  ;  ;\u00a0%%{x}%%\nactor B\n",
+    output: "usecase-beta\n  accTitle: a   b style:#x  ;; %%{x}%%\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: a no-break space and a comment after the last of the two semicolons of an accTitle line",
+    id: "usecase/direction-and-accessibility/acctitle-two-semicolons-no-break-space-and-comment-after-the-last-kept",
+    input: "usecase-beta\naccTitle: a   b style:#x  ;  ;\u00a0%% c\nactor B\n",
+    output:
+      "usecase-beta\n  accTitle: a   b style:#x  ;  ;\u00a0%% c\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: a no-break space after the last of the two semicolons of an accDescr line",
+    id: "usecase/direction-and-accessibility/accdescr-two-semicolons-no-break-space-after-the-last",
+    input: "usecase-beta\naccDescr: a   b style:#x  ;  ;\u00a0\nactor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x ;;\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: spaces and a no-break space after the last of the two semicolons of an accDescr line",
+    id: "usecase/direction-and-accessibility/accdescr-two-semicolons-spaces-and-no-break-space-after-the-last",
+    input: "usecase-beta\naccDescr: a   b style:#x  ;  ;  \u00a0  \nactor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x ;;\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: a no-break space and a directive after the last of the two semicolons of an accDescr line",
+    id: "usecase/direction-and-accessibility/accdescr-two-semicolons-no-break-space-and-directive-after-the-last",
+    input:
+      "usecase-beta\naccDescr: a   b style:#x  ;  ;\u00a0%%{x}%%\nactor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x ;; %%{x}%%\n  actor B\n",
+    options: {},
+  },
+  {
+    name: "usecase: a no-break space and a comment after the last of the two semicolons of an accDescr line",
+    id: "usecase/direction-and-accessibility/accdescr-two-semicolons-no-break-space-and-comment-after-the-last-kept",
+    input: "usecase-beta\naccDescr: a   b style:#x  ;  ;\u00a0%% c\nactor B\n",
+    output:
+      "usecase-beta\n  accDescr: a   b style:#x  ;  ;\u00a0%% c\n  actor B\n",
+    options: {},
+  },
 ]

@@ -951,6 +951,15 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that narrows the condition after the last `;` of an ishikawa line
+  and of the `accTitle:` and `accDescr:` lines of a use case diagram to spaces,
+  tabs, and directives, and that states the cases outside it (a no-break space,
+  U+2028, U+2029) for the ishikawa line only. The use case lines had a sentence
+  and test cases for U+2028 and U+2029 after the two `;`, and none for a
+  no-break space after them (`accTitle: a   b style:#x  ;  ;` and a no-break
+  space, which is printed `accTitle: a   b style:#x  ;;`). The table of the
+  cases of that sentence had no cell for the use case lines with a no-break
+  space.
 
 ## 4. Reviewing a change of these documents
 
