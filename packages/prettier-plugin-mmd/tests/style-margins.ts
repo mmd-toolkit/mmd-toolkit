@@ -1,6 +1,6 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
 import type { DbPath } from "./db-restore.ts"
-import { restoreStrings } from "./db-restore.ts"
+import { restoreStringLists, restoreStrings } from "./db-restore.ts"
 
 /** The diagram types whose styles the formatter prints in one form. */
 export const styleDiagramTypes: ReadonlySet<string> = new Set([
@@ -49,6 +49,23 @@ const formFeedJoiningDiagramTypes: ReadonlySet<string> = new Set([
   "swimlane",
   "treemap",
 ])
+
+/**
+ * The diagram types whose `classDef` (and the `style` of a class diagram) put
+ * their styles in the style sheet of the figure as one text: a `{` after a `:`
+ * makes a style a rule, and a string, a parenthesis, or a bracket in a rule
+ * can span the `,` where mermaid.js splits the styles (docs/compatibility.md,
+ * Styles that are drawn the same).
+ */
+const ruleReadingDiagramTypes: ReadonlySet<string> = new Set([
+  "block",
+  "classDiagram",
+  "stateDiagram",
+  "treemap",
+])
+
+/** The Db keys that hold the classes whose styles those diagram types read so. */
+const ruleStyleOwners: ReadonlySet<string> = new Set(["classDefs", "classes"])
 
 /** The diagram types whose styles can reach a link. */
 const linkStyleDiagramTypes: ReadonlySet<string> = new Set([
@@ -222,24 +239,11 @@ function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
   let position = 0
   while (position < text.length) {
     const character = text[position]
-    let next = position + 1
-    if (character === "\\") {
-      next = endOfEscape(text, position)
-    } else if (character === '"' || character === "'") {
-      next = endOfString(text, position)
-    } else if (text.startsWith("/*", position)) {
-      const close = text.indexOf("*/", position + 2)
-      next = close === -1 ? text.length : close + 2
-    } else if (text.slice(position, position + 4).toLowerCase() === "url(") {
-      next = position + 4
-      while (next < text.length && text[next] !== ")") {
-        if (text[next] === "\\") next++
-        else if (text[next] === '"' || text[next] === "'")
-          next = endOfString(text, next) - 1
-        next++
-      }
-      next = Math.min(next + 1, text.length)
-    } else if (character === " " || character === "\t" || character === "\f") {
+    const regionEnd = endOfRegion(text, position)
+    if (
+      regionEnd === undefined &&
+      (character === " " || character === "\t" || character === "\f")
+    ) {
       // A form feed belongs to a run only before a comment.
       let blanksEnd = position
       while (" \t\f".includes(text[blanksEnd] ?? "-")) blanksEnd++
@@ -252,10 +256,35 @@ function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
         continue
       }
     }
+    // A string, a comment, `url(`, and an escape keep their text as it is.
+    const next = regionEnd ?? position + 1
     result += text.slice(position, next)
     position = next
   }
   return result
+}
+
+/**
+ * The offset after the escape, string, comment, or `url(` that starts at
+ * `start`, whose text CSS reads as it is, or undefined where none starts there.
+ */
+function endOfRegion(text: string, start: number): number | undefined {
+  const character = text[start]
+  if (character === "\\") return endOfEscape(text, start)
+  if (character === '"' || character === "'") return endOfString(text, start)
+  if (text.startsWith("/*", start)) {
+    const close = text.indexOf("*/", start + 2)
+    return close === -1 ? text.length : close + 2
+  }
+  if (text.slice(start, start + 4).toLowerCase() !== "url(") return undefined
+  let end = start + 4
+  while (end < text.length && text[end] !== ")") {
+    if (text[end] === "\\") end++
+    else if (text[end] === '"' || text[end] === "'")
+      end = endOfString(text, end) - 1
+    end++
+  }
+  return Math.min(end + 1, text.length)
 }
 
 /** The offset after the escape that starts at the backslash at `start`. */
@@ -394,30 +423,113 @@ export function styleDbForFormattingComparison(
 ): DbSummary | null {
   if (before === null || after === null) return after
   const linksCanBeStyled = linkStyleDiagramTypes.has(diagramType)
-  return restoreStrings(before, after, (written, printed, path) => {
-    const key = path.at(-1)
-    const reading: StyleReading = {
-      readsStroke: linksCanBeStyled && reachesLink(path),
-      readsLinkStyle: linksCanBeStyled && key === "style",
-      joinsStyles: joinsStylesAt(path, diagramType, linksCanBeStyled),
-      splitsLabelStyles:
-        diagramType === "block" &&
-        key === "styles" &&
-        path.at(-2) === "children",
-      collapsesWordGaps: runCollapsingDiagramTypes.has(diagramType),
-      joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
-      dropsEveryWhitespaceAtEnd:
-        diagramType === "agentflow" &&
-        key === "styles" &&
-        path.at(-2) === "vertices",
-    }
-    return key !== undefined &&
-      isStyleKey(key) &&
-      withoutStyleMargins(printed, reading) ===
-        withoutStyleMargins(written, reading)
+  const restoredStyles = restoreStrings(
+    before,
+    after,
+    (written, printed, path) => {
+      const key = path.at(-1)
+      const reading: StyleReading = {
+        readsStroke: linksCanBeStyled && reachesLink(path),
+        readsLinkStyle: linksCanBeStyled && key === "style",
+        joinsStyles: joinsStylesAt(path, diagramType, linksCanBeStyled),
+        splitsLabelStyles:
+          diagramType === "block" &&
+          key === "styles" &&
+          path.at(-2) === "children",
+        collapsesWordGaps: runCollapsingDiagramTypes.has(diagramType),
+        joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
+        dropsEveryWhitespaceAtEnd:
+          diagramType === "agentflow" &&
+          key === "styles" &&
+          path.at(-2) === "vertices",
+      }
+      return key !== undefined &&
+        isStyleKey(key) &&
+        withoutStyleMargins(printed, reading) ===
+          withoutStyleMargins(written, reading)
+        ? written
+        : printed
+    },
+  )
+  if (!ruleReadingDiagramTypes.has(diagramType))
+    return restoredStyles as DbSummary
+  return restoreStringLists(before, restoredStyles, (written, printed, path) =>
+    path.at(-1) === "styles" &&
+    ruleStyleOwners.has(path.at(-2) ?? "") &&
+    withoutRuleMargins(printed, ruleReadingAt(path, diagramType)) ===
+      withoutRuleMargins(written, ruleReadingAt(path, diagramType))
       ? written
-      : printed
-  }) as DbSummary
+      : printed,
+  ) as DbSummary
+}
+
+/** What mermaid.js does with the styles of a class (see `StyleReading`). */
+interface RuleReading {
+  readonly joinsStyles: boolean
+  readonly joinsFormFeeds: boolean
+}
+
+/** What mermaid.js does with the styles at a place of the Db of a diagram type. */
+function ruleReadingAt(path: DbPath, diagramType: string): RuleReading {
+  return {
+    joinsStyles: joinsStylesAt(path, diagramType, false),
+    joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
+  }
+}
+
+/**
+ * The text of the styles of a class, joined with the `,` where mermaid.js
+ * splits them, without the whitespace that the printer sets: the whitespace at
+ * the ends of each style, also inside a string that spans the `,`, which
+ * mermaid.js takes away before it draws; a run of spaces and tabs between
+ * words (see `withoutWordRuns`); and the whitespace next to a `:` or a `,`,
+ * outside every string, comment, `url(`, and escape. A style can hold a string,
+ * a parenthesis, or a bracket that spans a `,`, so where its first `:` stands
+ * is no fact of one style alone (the selector of a rule is read from the whole
+ * text), and the printer sets the whitespace next to a `:` that no string
+ * holds, wherever it stands.
+ */
+function withoutRuleMargins(
+  styles: readonly string[],
+  { joinsStyles, joinsFormFeeds }: RuleReading,
+): string {
+  const joined = withoutWordRuns(
+    styles
+      .map((style) => {
+        const trimmed = trimCssWhitespaceEnd(trimCssWhitespaceStart(style))
+        // A backslash at the end of a style escapes the `;` that joins it to
+        // the next one, so whether whitespace follows it is no margin.
+        const keepsTail =
+          joinsStyles &&
+          escapesNext(trimmed) &&
+          style !== trimCssWhitespaceEnd(style)
+        return keepsTail ? `${trimmed} ` : trimmed
+      })
+      .join(","),
+    joinsFormFeeds,
+  )
+  let result = ""
+  let position = 0
+  while (position < joined.length) {
+    const regionEnd = endOfRegion(joined, position)
+    if (regionEnd !== undefined) {
+      result += joined.slice(position, regionEnd)
+      position = regionEnd
+      continue
+    }
+    const character = joined[position]
+    const next = joined[position + 1]
+    const atEdge =
+      result === "" ||
+      result.endsWith(":") ||
+      result.endsWith(",") ||
+      next === undefined ||
+      next === ":" ||
+      next === ","
+    if (character !== " " || !atEdge) result += character
+    position++
+  }
+  return result
 }
 
 /**

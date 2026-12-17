@@ -417,12 +417,15 @@ whitespace was written, and none where it touches (see [Comments](#comments)).
 Data of whitespace only is a task with an empty score and no people, and
 mermaid.js needs a character after the colon: `A: ` is a task, and `A:` is
 rejected. So where the data is spaces and tabs only, one of them stays after the
-colon, the first one as written, and the rest is dropped. Where a comment or
-another character follows on the line, the line is printed as written, since the
-whitespace is read together with it.
+colon, the first one as written, and the rest is dropped. Where a comment or a
+directive follows on the line, the line is printed as written, since the
+whitespace is read together with it. A `%%` that starts no directive is data, so
+`A:   %% e` is printed `A: %% e`.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-comment] [fixture:
+task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
@@ -565,9 +568,16 @@ A `title` is printed with one space after the keyword, as
 tabs between a keyword and its value (Prettier prints `return  x` as
 `return x;`), and the value without the spaces and tabs at its start or at its
 end, which the Db keeps and which are drawn without (see
-[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-`title   My trip  ` is printed `title My trip`. The spaces and tabs at the end
-of the value stand at the end of the line, where
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
+but for the spaces and tabs at the start where the frontmatter or directives of
+the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them: they stay as written there, and so do the runs
+inside the title (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`title   My trip  ` is printed `title My trip`, and `title    My  trip  ` where
+one stands is printed `title    My  trip`. The spaces and tabs at the end of the
+value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line. The name of a `section`
 is printed as written, the whitespace at its start and at its end included:
@@ -585,7 +595,10 @@ titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/title-blank-before-hash-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
-titles-and-sections/one-space-after-keyword]
+titles-and-sections/one-space-after-keyword] [fixture:
+titles-and-sections/title-white-space-start-blanks-kept] [fixture:
+titles-and-sections/title-white-space-end-blanks-dropped] [fixture:
+titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
@@ -1056,7 +1069,7 @@ multi-line-values/description-block-inner-line-trailing-spaces-kept]
 
 [fixture: multi-line-values/description-block-lines-kept]
 
-A comment inside such a block is part of the text.
+A line that starts with `#` inside such a block is part of the text.
 
 [fixture: multi-line-values/comment-line-inside-block-kept]
 

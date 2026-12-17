@@ -460,11 +460,25 @@ sequenceDiagram
 空白とタブの連なりは空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
-ここでも、`<` を含むテキストや `white-space` を含む図は、書かれたまま残します。
+ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図のテキストも書かれたまま残します。
+ただし、ブロックのテキストと `rect` の色は、
+宣言する図でも空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 [fixture: whitespace-between-tokens/html-tag-runs-kept]
+[fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
 `box` のテキストは全体を残します。
 最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
@@ -1159,7 +1173,15 @@ sequenceDiagram
 書かれたまま残します。
 `title   My diagram  ` は `title My diagram` と印字します。
 テキストの中の空白とタブの連なりも、空白 1 つで印字します。
-`accDescr` も同じです。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、
+先頭の空白とタブとタイトルの中の連なりを描くので、
+それらは書かれたまま残し（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
+`accDescr` は、どの図でも、その宣言がない図と同じです。
 `accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
 対象にするどの版の SVG にも入るので、書かれたまま残します。
 詳しくは
@@ -1171,6 +1193,9 @@ sequenceDiagram
 [fixture: title/text-padding-dropped]
 [fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
 [test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
+[fixture: title/title-white-space-start-blanks-kept]
+[fixture: title/title-white-space-end-blanks-dropped]
+[fixture: title/title-white-space-runs-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、
@@ -1186,13 +1211,24 @@ sequenceDiagram
 `title%%{init: {}}%% U` と `title:%%{init: {}}%% V` は変えません。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、ディレクティブの前後のものも除きます。
-`title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字します。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、
+それらを描くので除きません（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字し、
+そのような図では変えません。
 
 [fixture: title/directive-after-keyword-kept]
+[fixture: title/title-white-space-directive-start-blanks-kept]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
-先頭と末尾の空白とタブを除いてタイトルを描きます。
+末尾の空白とタブを除き、
+フロントマターもディレクティブも `white-space`
+をタイトルについて宣言しない図では先頭の空白とタブも除いて、タイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 そのため、`title`、改行、`A->>B: x` は `title A->>B: x` と印字し、
 次の行がタイトルになることが見えます。
@@ -1341,7 +1377,7 @@ ID と `accTitle` の値に属する空白は書かれたまま残します。
 `option`、`break`）、`box` のテキスト、`as` の後の説明の中の `%%` は、
 コメントではなくテキストの文字で、テキストと一緒に残します。
 `A->>B: x %% c` は、メッセージ `x %% c` です。
-sequence 図のメッセージのテキストの、コメントの前の NBSP（U+00A0）は、
+sequence 図のメッセージのテキストの、`%%` の前の NBSP（U+00A0）は、
 書かれたまま残します。
 対象にするどの版でも、NBSP（U+00A0）を消すと描画が、空白に置き換えると、
 アクセシビリティツリーでのテキストの名前が変わります（詳しくは

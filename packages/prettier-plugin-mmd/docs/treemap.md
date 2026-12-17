@@ -540,9 +540,11 @@ and no spaces or tabs at the end of a line (see
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
 reads a run of whitespace as one. A style has no whitespace before the colon of
-its key and one space after it where the value is not empty, a `,` has none
-before it and one space after it, a run of spaces and tabs between two words of
-a style is one space, and the style has no whitespace at its end.
+its key and one space after it where the value is not empty, a `,` that no
+string holds has none before it and one space after it, a run of spaces and tabs
+between two words of a style is one space, and the style has no whitespace at
+its end. A `,` that a string holds keeps the whitespace around it (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
 for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
 or the end of the line. The Db keeps the whitespace in each style, so it
@@ -568,6 +570,128 @@ so a `classDef` of it reaches every leaf.
 treemap/styles/class-def-treemap-node-colon-escaped-kept] [fixture:
 treemap/styles/class-def-colon-in-comment-kept]
 
+A style that starts with the `:` is printed as any other: one space after the
+`:` where its value is not empty, and the runs between its words as one space
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `classDef kk :  b ,fill:#f00` is printed
+`classDef kk : b, fill: #f00`. In `classDef kk ::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `classDef kk : :b`;
+where nothing follows the `:`, as in `classDef kk :`, no space is added after
+it. After a `,` it is printed in the same form: `classDef kk fill:#f00,:b` and
+`classDef kk fill:#f00 ,  :  b` are printed `classDef kk fill: #f00, : b`. In
+`classDef kk fill:#f00,::b` the first `:` is the colon of the empty name and
+`:b` is its value, so it is printed `classDef kk fill: #f00, : :b`; where
+nothing follows the `:`, as in `classDef kk fill:#f00,:`, no space is added
+after it. A directive between the `,` and the `:` leaves the style as written,
+as a directive on the line of any other style does.
+
+[fixture: treemap/styles/style-colon-first-run-spaced] [fixture:
+treemap/styles/style-colon-at-start-forms] [fixture:
+treemap/styles/style-colon-after-comma-touching] [fixture:
+treemap/styles/style-colon-after-comma-spaced] [fixture:
+treemap/styles/style-colon-after-comma-empty-value-and-double-colon] [fixture:
+treemap/styles/style-colon-after-comma-directive-kept]
+
+The styles of a `classDef` reach the style sheet of the figure, where mermaid.js
+puts them one after the other, so that CSS reads them as one text. A style whose
+first `:` ends the selector of a rule is a rule, not a name with a value:
+`classDef kk a:hover {color:red}` gives the rule `a:hover` with the declaration
+`color:red`, and `classDef kk :is(span) {color:red}` the rule `:is(span)`. The
+whitespace before and after that `:` stays as written, and a run of spaces and
+tabs there is printed as one space: `classDef kk a :  hover {color:red}` is
+printed `classDef kk a : hover {color:red}`. A space before the `:` belongs to
+the selector, and some of the versions that count draw no rule where whitespace
+follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: treemap/styles/class-def-rule-colon-touching-kept] [fixture:
+treemap/styles/class-def-rule-colon-spaced] [fixture:
+treemap/styles/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef kk fill:red,a {color  :  red}`
+is printed `classDef kk fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector; `classDef kk --x : {a:b}` is
+printed `classDef kk --x: {a:b}`, since CSS reads the value of a custom property
+as it is; `classDef kk content   :   "{"` is printed `classDef kk content: "{"`,
+since a string holds the `{`; and `classDef kk a:hover,b:hover {color:red}` is
+printed `classDef kk a: hover, b:hover {color:red}`, since a `,` ends the text
+between the `:` and the `{`. A string holds a `:` too:
+`classDef kk div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` is
+printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: treemap/styles/class-def-rule-colon-in-block-spaced] [fixture:
+treemap/styles/class-def-rule-comma-in-block-spaced] [fixture:
+treemap/styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: treemap/styles/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: treemap/styles/class-def-rule-comma-before-brace-spaced] [fixture:
+treemap/styles/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef kk :is(div,span)  :  hover {color:red}` is printed
+`classDef kk :is(div, span) : hover {color:red}`, with one space after the `,`
+and the whitespace around the `:` of the second style as written, and the `:` of
+`a:hover` in `classDef kk :is(div,a:hover) {color:red}` is left as written,
+since a parenthesis is open at it. The whitespace around a `,` that no string
+holds, but a comment, `url(`, a parenthesis, or a bracket does, is printed as
+around any other `,`, with none before it and one space after it
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs): `classDef kk :is(div ,  span) {color:red}` is printed
+`classDef kk :is(div, span) {color: red}`. A `,` that a string holds is a
+character of the string, and mermaid.js puts the whitespace around it into the
+style sheet as it stands, as part of the value of an attribute selector or of
+`content`, so that whitespace stays as written, before the `,` and after it:
+`classDef kk div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef kk div:not([x="a,  b  c"]) {background: yellow}`, and
+`classDef kk content:"a ,  b"` is printed `classDef kk content: "a ,  b"`. The
+other form draws another style sheet in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: treemap/styles/class-def-rule-comma-in-selector-kept] [fixture:
+treemap/styles/class-def-string-comma-kept] [fixture:
+treemap/styles/class-def-comma-outside-string-spaced]
+
+A string ends at the next quote of its kind that no backslash escapes, and one
+that is not closed runs to the end of the style. A `,` that stands before the
+end of the string is a character of it: `classDef kk content:"a\",  b"` and
+`classDef kk content:"a ,  b ,  c"` are printed as written, and so is
+`classDef kk content:"a ,  b`, which is not closed, and
+`classDef kk content:"a /* ,  */ b"`, in which the `/*` starts no comment. A `,`
+after the end of the string is printed as around any other `,`: in
+`classDef kk content:"a\\",  b:c` two backslashes and a quote end the string,
+and the style is printed `classDef kk content: "a\\", b: c`; a quote inside a
+comment starts no string, so `classDef kk fill:red /* "a ,  b" */,stroke:blue`
+is printed `classDef kk fill: red /* "a, b" */, stroke: blue`. A `,` that a
+backslash escapes splits no style, so the whitespace around the one in
+`classDef kk content:"x\,  y"` stays as written, as it does around a `,` of a
+string that no backslash escapes.
+
+[fixture: treemap/styles/class-def-string-end-kept] [fixture:
+treemap/styles/class-def-string-unclosed-kept] [fixture:
+treemap/styles/class-def-string-end-spaced] [fixture:
+treemap/styles/class-def-string-escaped-comma-kept]
+
+A `;` that ends the statement is dropped, and the style before it is read in the
+same way: `classDef kk a:hover {color:red};` is printed
+`classDef kk a:hover {color:red}`, and `classDef kk content:"x ,  y";` is
+printed `classDef kk content: "x ,  y"`. A directive inside such a style leaves
+the statement as written, as it does inside any other style.
+
+[fixture: treemap/styles/class-def-rule-semicolon-kept] [fixture:
+treemap/styles/class-def-string-comma-semicolon-kept] [fixture:
+treemap/styles/class-def-rule-directive-kept]
+
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes:
 `classDef treemapNode fil\6c   :red` is printed
@@ -584,12 +708,14 @@ whitespace (a no-break space or a vertical tab, for instance) is among the
 whitespace at the end. That character ends the last style, and the form feeds
 beside it stay: the spaces and tabs after the last such character are dropped as
 at the end of any style, and a run of them before it is one space. Before a `%%`
-comment on the same line, a run of spaces, tabs, and form feeds is printed as
-one space (see
+that starts no directive on the same line, a run of spaces, tabs, and form feeds
+is printed as one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
-for spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them (`classDef zz fill:red   %% c` is printed
+`classDef zz fill: red %% c`).
 
 [test: leaves out a form feed at the end of a style that CSS reads as
 whitespace] [test: keeps a form feed beside a character that CSS does not read
@@ -606,8 +732,9 @@ comment, and the parentheses of `url(` stay.
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
 or after the last one, stays. A style that holds a `;`, or that has a directive
-on its line, stays too (a comment after the last style does not keep it: it is
-formatted as usual, see
+on its line, stays too (a `%%` that starts no directive, after the last style
+and before any U+2028 or U+2029, does not keep it: it is part of that style, and
+the statement is formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the
@@ -620,8 +747,9 @@ The whitespace that separates the style from the name of the class is not part
 of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
-[fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
-[fixture: treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
+treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
+treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace

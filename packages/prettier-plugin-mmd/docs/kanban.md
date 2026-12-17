@@ -1242,10 +1242,10 @@ space before it and with nothing after the last one at the end of the line
 lines, one space before each directive that has spaces or tabs before it, and no
 spaces or tabs after the last one. A whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
-U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a comment after the
-last directive, keep one of these lines as written, the spaces after the
-directive included: `A[x] %%{y}%%`, U+3000, and two spaces, and `A[x] %%{y}%%`,
-two spaces, `%% c`, and two spaces are not changed. A no-break space or U+3000
+U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a `%%` after the last
+directive, keep one of these lines as written, the spaces after the directive
+included: `A[x] %%{y}%%`, U+3000, and two spaces, and `A[x] %%{y}%%`, two
+spaces, `%% c`, and two spaces are not changed. A no-break space or U+3000
 before the first directive of one of these lines stays as it is, and the spaces
 after the last directive are still left out. On the line of a column, on the
 icon line and the class line of a column, and on the line of a card with a bare

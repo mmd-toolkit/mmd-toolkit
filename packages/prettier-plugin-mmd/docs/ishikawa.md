@@ -572,18 +572,26 @@ ishikawa
 Literal-side directive gaps remain exactly written because removing directives
 joins both sides without supplying whitespace. In a literal in which text stands
 before a directive and anything but spaces, tabs, and directives follows that
-directive up to the end of the literal (text, a comment, a `;`, or a character
-such as a no-break space or U+2028), the other runs of spaces and tabs of the
-literal stay as written too, though mermaid.js draws them as one space:
-`A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
+directive up to the end of the literal (text, also a `%%` and what follows it, a
+`;`, or a character such as a no-break space or U+2028), the other runs of
+spaces and tabs of the literal stay as written too, though mermaid.js draws them
+as one space: `A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
 `A  b %%{init: {}}%%  %% c` stay. Which of the two applies is decided by the
 directives that have text before them: where there is none, or where only
 spaces, tabs, and directives follow each of them, the runs are printed as one
 space, and a directive at the start does not keep them (`D A  b E  %% c`, with
-`D` and `E` for directives, keeps them, since `E` has text before it and a
-comment after it): `%%{init: {}}%% A  b  c` is printed `%%{init: {}}%% A b c`,
-`%%{init: {}}%% A  b  %% c` is printed `%%{init: {}}%% A b %% c`, and
-`A  b %%{init: {}}%%` is printed `A b %%{init: {}}%%`.
+`D` and `E` for directives, keeps them, since `E` has text before it and the
+text `%% c` after it): `%%{init: {}}%% A  b  c` is printed
+`%%{init: {}}%% A b c`, `%%{init: {}}%% A  b  %% c` is printed
+`%%{init: {}}%% A b %% c`, and `A  b %%{init: {}}%%` is printed
+`A b %%{init: {}}%%`. A diagram that declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives keeps the runs as written, whatever stands
+beside the directives, since every version that counts draws them there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed.
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
@@ -610,7 +618,10 @@ directive-last-then-u2028-runs-kept] [test: ishikawa:
 directive-last-then-u2029-runs-kept] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
 directive-start-then-nbsp-runs-collapsed] [fixture:
-ishikawa/inline-directives/joined-line-spaces]
+ishikawa/inline-directives/joined-line-spaces] [fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
+[fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 Leading directive gaps instead count toward the node's chosen depth indentation,
 excluding directive characters and removed common comment regions: retain the
@@ -688,17 +699,17 @@ other text without it, with the spaces and tabs after the last directive left
 out: `A %%{x}%%`, a U+3000, and two spaces are printed `A %%{x}%%` and the
 U+3000, and so are `A`, a no-break space, `%%{x}%%`, and two spaces (`A`, the
 no-break space, and `%%{x}%%`), and a character between two directives. A run of
-spaces and tabs inside the comment that ends a literal is printed as one space
-too, except in a literal in which a directive has text before it, where every
-run stays as written (see [Inline directives](#inline-directives)): `A %% c  d`
-is printed `A %% c d`, and so is `A %% c`, two tabs, and `d`, also before a
-no-break space (`A %% c`, two spaces, a no-break space, and `d` print `A %% c`,
-a space, the no-break space, and `d`), and so is `%%{x}%% A  b %% c  d`, whose
-only directive stands at its start, which is printed `%%{x}%% A b %% c d`. Where
-a directive has text before it, the comment stays as written:
-`A %%{x}%%  %% c  d`, `A %%{x}%% b %% c  d`, `A  b %%{x}%% %% c  d`, and
-`%%{x}%% A %%{y}%% b %% c  d` are not changed, nor is the run before a no-break
-space or a run of tabs in it.
+spaces and tabs inside a `%%` and the text after it, at the end of a literal, is
+printed as one space too, except in a literal in which a directive has text
+before it, where every run stays as written (see
+[Inline directives](#inline-directives)): `A %% c  d` is printed `A %% c d`, and
+so is `A %% c`, two tabs, and `d`, also before a no-break space (`A %% c`, two
+spaces, a no-break space, and `d` print `A %% c`, a space, the no-break space,
+and `d`), and so is `%%{x}%% A  b %% c  d`, whose only directive stands at its
+start, which is printed `%%{x}%% A b %% c d`. Where a directive has text before
+it, the `%%` and the text after it stay as written: `A %%{x}%%  %% c  d`,
+`A %%{x}%% b %% c  d`, `A  b %%{x}%% %% c  d`, and `%%{x}%% A %%{y}%% b %% c  d`
+are not changed, nor is the run before a no-break space or a run of tabs in it.
 
 [test: U+3000 after the last directive of an ishikawa literal] [test: U+3000
 between two directives of an ishikawa literal] [test: U+3000 before the first
@@ -754,7 +765,9 @@ spaces and tabs after the last directive left out, as does one whose last
 directive a space or a tab separates from the directive before it:
 `A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
 that holds a `;` stays as written, because it holds a `<` too, which may start
-an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
+an HTML tag that keeps whitespace, or the diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
@@ -786,12 +799,14 @@ ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept
 ishikawa: U+2029 in the literal before the last directive]
 
 Without a `;`, a literal that stays as written, because it holds a `<` or the
-diagram holds `white-space`, prints the gap before its last directive as written
-where no whitespace follows that directive, and as one space where whitespace
-follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  ` is printed
-`A  <b %%{z}%%`. The same holds after a directive that precedes the literal:
-`%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is printed
-`%%{x}%% A  <b %%{z}%%`.
+diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives, prints the gap before its last directive as
+written where no whitespace follows that directive, and as one space where
+whitespace follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  `
+is printed `A  <b %%{z}%%`. The same holds after a directive that precedes the
+literal: `%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is
+printed `%%{x}%% A  <b %%{z}%%`.
 
 [fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
 [fixture:
