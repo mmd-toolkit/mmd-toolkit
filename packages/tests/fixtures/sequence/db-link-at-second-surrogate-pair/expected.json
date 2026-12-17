@@ -1,0 +1,29 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "docs/db-from-tree/sequence.md: the `@` is the second UTF-16 code unit, and the label is empty, only when one code unit comes before it, so after a surrogate pair the label is its high surrogate."
+  },
+  "accepted": true,
+  "diagramType": "sequence",
+  "db": {
+    "title": "",
+    "accTitle": "",
+    "accDescr": "",
+    "actors": [
+      {
+        "name": "A",
+        "description": "A",
+        "wrap": false,
+        "links": {
+          "\ud83d": "https://x.y/"
+        },
+        "properties": {},
+        "type": "participant"
+      }
+    ],
+    "boxes": [],
+    "createdActors": [],
+    "destroyedActors": [],
+    "messages": []
+  }
+}
