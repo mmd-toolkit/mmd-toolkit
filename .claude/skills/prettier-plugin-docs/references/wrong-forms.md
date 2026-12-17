@@ -633,6 +633,12 @@ Contents:
   a statement, a space, a comment, a directive, or a `;` follows the empty
   description block on its line (`accDescr {}B`, `accDescr {} B`,
   `accDescr {} %% c`).
+- A sentence on the lines that follow a line that starts with a `;` after an
+  agentflow click statement that holds an erased `click`, which says "the `;`
+  line" is dropped where one of a list of lines follows it. "The `;` line" fits
+  a line of only a `;` and a line that starts with a `;` and holds two
+  directives with whitespace between them, and the second is not dropped: its
+  `;` stays at the first column.
 
 ## 3. How a sentence is backed
 

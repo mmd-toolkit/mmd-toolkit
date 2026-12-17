@@ -3081,8 +3081,8 @@ its line makes no such line, as in `;%% c;`, which stands at the indentation of
 the statements where it stays as written. Where a line that starts with a `;`
 and stands at the first column, an empty line, a comment line, a line of
 directives that touch each other, a line with a `;` between directives, an empty
-description block, or the end of the text follows the `;` line, the line of that
-first `;` is dropped, and so is a `;` with a comment after it on its line, as in
+description block, or the end of the text follows a line of only a `;`, that
+line is dropped, and so is a `;` with a comment after it on its line, as in
 `;%% c`. A line with a `;` between directives is one where the directives before
 the `;` touch each other, as `%%{init: {}}%%;%%{init: {}}%%` does. Where they
 have whitespace between them, as in
