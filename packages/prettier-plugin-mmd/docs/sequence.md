@@ -1854,14 +1854,54 @@ characters as escapes too (see
   U+2028 between an accDescr block and an option whose comment ends in `#;`,
   which goes to a line of its own]
 
-- Between two parts of a statement, in every diagram type: the whitespace
-  between them stays as written when it holds a U+2028 or U+2029, since the
-  character is not whitespace to every rule of mermaid.js (`class A`, U+2028,
-  and ` direction LR` is one name, while `class A`, a line break, and
-  ` direction LR` is a statement and a direction).
+- Between two parts of a statement, in every diagram type: a gap that holds a
+  U+2028 or U+2029, with spaces, tabs, or other whitespace that ends no line, is
+  printed as the gap of spaces and tabs is where the part after it starts with
+  `[`, `]`, `(`, `)`, `|`, `"`, or `:` as the printer prints it (`A["x"`,
+  U+2028, and `]` in a flowchart is printed `A[x]`, and `A ->> B`, U+2028, and
+  `: x` in a sequence diagram is printed `A ->> B: x`). mermaid.js reads the
+  character there as it reads a space, and every version that counts that
+  accepts the written text draws the printed text the same, in each layout it
+  can select; a flowchart `click` with a tooltip after a U+2028 or U+2029 is
+  rejected as written by the versions before 12, which draw the printed form, so
+  those versions give no reason to keep the written form. The character is
+  invisible in an editor, and shows as no space or as a line break, so that two
+  parts look joined or a line looks broken, while the spaces read as the gap
+  that they are, which is the form that reads better where no rule gives one
+  (see
+  [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  Elsewhere the gap stays as written, since the character is not whitespace to
+  every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
+  while `class A`, a line break, and ` direction LR` is a statement and a
+  direction): before a word, before a `{` (`accDescr`, U+2028, and
+  `{ direction RL }` is drawn differently with a space in every version that
+  counts in a class diagram, and in some of them in a requirement diagram),
+  where a directive stands in the gap, and where the line rule that ignores a
+  `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
+  in a timeline is drawn differently with a space in every version that counts
+  that accepts it; see [Semicolons](./flowchart.md#semicolons)).
 
   [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
-  an id] [test: U+2028 between an id and `as`]
+  an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
+  quote and the bracket of a flowchart label] [test: U+2028 before the `:::` of
+  a class] [test: U+2028 before the string of a Gantt click statement] [test:
+  U+2028 before the second colon of a task] [test: U+2028 before the string of
+  the title of a quadrant chart] [test: U+2028 before the string of an accTitle
+  line of a requirement diagram] [test: U+2028 before the bracket of a plot]
+  [test: U+2028 between an id and its shape] [test: U+2028 before the colon of
+  an accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
+  attribute] [test: U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2028 before the bracket of a state statement] [test: U+2028 before
+  the second colon of an event of a timeline] [test: agentflow: U+2028 inside
+  the brackets of a flow title] [test: flowchart: U+2029 between the callback
+  and the tooltip of a click without call] [test: U+2028 after the string of a
+  flowchart click statement with a string over lines] [test: U+2028 before a
+  style rule of a timeline stays, since the line rule cuts the rule at it]
+  [test: U+2028 before a brace of an accDescr block of a class diagram stays]
+  [test: U+2029 before a brace of an accDescr block of a requirement diagram
+  stays] [test: U+2028 before a word after a class name stays] [test: U+2028
+  before the data block of a participant of a sequence diagram stays] [test:
+  U+2028 between the flow word and the name of an agentflow stays]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so

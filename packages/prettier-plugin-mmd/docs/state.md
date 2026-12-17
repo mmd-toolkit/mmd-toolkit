@@ -2424,6 +2424,13 @@ as written.
 [test: state exterior separator keeps the line] [test: state separator with
 comment stays written]
 
+A U+2028 or U+2029 before the `"` or the `[` of a `state` statement is the other
+exception: it is printed as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)).
+
+[test: U+2028 before the string of a state statement] [test: U+2028 before the
+bracket of a state statement]
+
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body, which follow the ordinary indentation rule.

@@ -2620,6 +2620,12 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 [test: state exterior separator keeps the line]
 [test: state separator with comment stays written]
 
+`state` 文の `"` と `[` の前にある U+2028 と U+2029 は、もう 1 つの例外で、
+空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+
+[test: U+2028 before the string of a state statement]
+[test: U+2028 before the bracket of a state statement]
+
 それを開く行に持つ composite の文は、その文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。

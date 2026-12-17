@@ -10,7 +10,11 @@ import type {
 } from "@mmd-toolkit/ast"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, isSpaceOrTab } from "./source.ts"
+import {
+  findFirstIndex,
+  isSeparatorGapBeforeMark,
+  isSpaceOrTab,
+} from "./source.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -179,16 +183,20 @@ function textOf(source: Source, token: Token | undefined): string {
   return token === undefined ? "" : source.text.slice(...token.range)
 }
 
-/** Whether nothing but spaces and tabs lies between consecutive tokens. */
+/**
+ * Whether nothing but spaces and tabs lies between consecutive tokens, or a gap
+ * that is printed as spaces (`isSeparatorGapBeforeMark`).
+ */
 function isOnlyBlanksBetween(
   source: Source,
   tokens: readonly Token[],
 ): boolean {
-  return tokens.every(
-    (token, index) =>
-      index === 0 ||
-      [...source.text.slice(tokens[index - 1].range[1], token.range[0])].every(
-        isSpaceOrTab,
-      ),
-  )
+  return tokens.every((token, index) => {
+    if (index === 0) return true
+    const from = tokens[index - 1].range[1]
+    return (
+      [...source.text.slice(from, token.range[0])].every(isSpaceOrTab) ||
+      isSeparatorGapBeforeMark(source, from, token.range[0])
+    )
+  })
 }

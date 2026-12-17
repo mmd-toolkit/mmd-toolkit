@@ -212,7 +212,8 @@ gap has no space: `flow F[ %%{x}%% T ]` is printed `flow F[%%{x}%%T]`, and
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
 
-A U+2028 or U+2029 on the line of the `]` stays, and one at the start of a
+A U+2028 or U+2029 before the `]` is left out as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)), and one at the start of a
 continuation line is read as its indentation.
 
 [test: agentflow: U+2028 inside the brackets of a flow title] [test: agentflow:
@@ -256,7 +257,8 @@ and
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-A U+2028 or U+2029 in the gap stays where it is.
+A U+2028 or U+2029 in the gap is left out as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)).
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title]

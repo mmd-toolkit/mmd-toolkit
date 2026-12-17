@@ -229,7 +229,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 括弧とタイトルに接します。
 `flow F[ %%{x}%% T ]` は `flow F[%%{x}%%T]` に、
 `flow G[ T %%{x}%% ]` は `flow G[T%%{x}%%]` になります。
-`]` と同じ行にある U+2028 と U+2029 は残し、
+`]` の前にある U+2028 と U+2029
+は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
 継続行の先頭にあるものは字下げとして読まれます。
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
@@ -278,7 +279,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、
+空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]

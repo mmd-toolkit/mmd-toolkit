@@ -33,6 +33,7 @@ import {
   isBracketPadding,
   isInlineWhitespace,
   isStructural,
+  isSeparatorGapBeforeMark,
   isSpaceOrTab,
   isWordCharacter,
   isWhitespace,
@@ -1660,7 +1661,10 @@ function respell(
           written.startsWith("`")
         ) ||
         closing < 1 ||
-        ![...tail].every(isSpaceOrTab) ||
+        !(
+          [...tail].every(isSpaceOrTab) ||
+          isSeparatorGapBeforeMark(source, start + closing + 1, end)
+        ) ||
         content !== written.slice(1, closing) + tail
       )
         return

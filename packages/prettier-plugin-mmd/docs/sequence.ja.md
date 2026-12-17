@@ -1886,15 +1886,61 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
 
 - 文の 2 つの部分の間（すべての図種）。
-  間の空白に U+2028 か U+2029 があるときは、書かれたまま残します。
-  この文字は、
-  mermaid.js のすべての規則で空白として読まれるわけではないからです（`class A`、
-  U+2028、` direction LR` は 1 つの名前で、`class A`、改行、
+  U+2028 か U+2029 を含み、ほかは空白、タブ、行を終わらせない空白だけの隙間は、
+  後ろの部分が印字される形で `[`、`]`、`(`、`)`、`|`、`"`、
+  `:` のどれかで始まるとき、空白とタブの隙間と同じに印字し、
+  その文字は残しません（flowchart の `A["x"`、U+2028、`]` は `A[x]` に、
+  sequence の `A ->> B`、U+2028、`: x` は `A ->> B: x` に印字します）。
+  mermaid.js はこの位置の文字を空白と同じに読み、
+  書かれた文を受け付ける対象の版はすべて、
+  印字した文を同じに描くからです（選べるレイアウトのどれでも）。
+  flowchart の `click` で、U+2028 か U+2029 の後にツールチップがあるものは、
+  12 より前の版が書かれた形を拒否し、印字した形を描くので、
+  それらの版は書かれた形を残す理由になりません。
+  この文字は編集画面で見えず、空白にも行の区切りにも見えるので、
+  2 つの部分がくっついたり行が切れたりして見えますが、
+  空白の隙間はそのとおりに読めます。
+  これは、どの決まりも形を与えない所で、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が決める、
+  読みやすい形です。
+  それ以外の隙間は書かれたまま残します。
+  この文字は mermaid.js
+  のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
+  ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
+  語の前、`{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
+  空白に替えると、対象の版すべてで描きが変わり、
+  requirement では一部の版で変わります）、隙間にディレクティブがある所、
+  行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
+  U+2028、`x:#y;#z` は、空白に替えると、
+  受け付ける対象の版すべてで描きが変わります。
+  [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
 
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
   [test: U+2028 between an id and `as`]
+  [test: U+2028 between the closing quote and the bracket of a flowchart label]
+  [test: U+2028 before the `:::` of a class]
+  [test: U+2028 before the string of a Gantt click statement]
+  [test: U+2028 before the second colon of a task]
+  [test: U+2028 before the string of the title of a quadrant chart]
+  [test: U+2028 before the string of an accTitle line of a requirement diagram]
+  [test: U+2028 before the bracket of a plot]
+  [test: U+2028 between an id and its shape]
+  [test: U+2028 before the colon of an accTitle line of a C4 diagram]
+  [test: U+2028 before the comment of an ER attribute]
+  [test: U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2028 before the bracket of a state statement]
+  [test: U+2028 before the second colon of an event of a timeline]
+  [test: agentflow: U+2028 inside the brackets of a flow title]
+  [test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+  [test: U+2028 after the string of a flowchart click statement with a string over lines]
+  [test: U+2028 before a style rule of a timeline stays, since the line rule cuts the rule at it]
+  [test: U+2028 before a brace of an accDescr block of a class diagram stays]
+  [test: U+2029 before a brace of an accDescr block of a requirement diagram stays]
+  [test: U+2028 before a word after a class name stays]
+  [test: U+2028 before the data block of a participant of a sequence diagram stays]
+  [test: U+2028 between the flow word and the name of an agentflow stays]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

@@ -1859,7 +1859,8 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [fixture: click-statements/callback-blank-parentheses-touch]
 [fixture: click-statements/callback-blank-parentheses-lines]
 
-括弧の間の U+2028 と U+2029 は、そのまま残します。
+括弧の間の U+2028 と U+2029 は、
+空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between the parentheses of a blank Gantt callback]
 [test: U+2029 between the parentheses of a blank Gantt callback]
@@ -2299,7 +2300,9 @@ U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 各文にそれぞれの行を与えます。
-文の中で、これを含む間隔は書かれたまま印字し、説明、タイトル、セクション名、
+文の中で、これを含む間隔は、
+記号の前を除いて書かれたまま印字し（[行区切り](./sequence.ja.md#行区切り)）、
+説明、タイトル、セクション名、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
