@@ -507,9 +507,12 @@ separated by a comma with no space before it and one after it
 (`radius: 9, color: #f00`), and the whitespace at the ends of the last one is
 dropped. In an ordinary style, the first `:` touches its name and has one space
 before the value: `radius :  10` becomes `radius: 10`. Replace only ASCII spaces
-and tabs next to that colon; keep the value's spelling, including leading zeros
-and color case. This gives point and class styles the form that Prettier prints
-after a key, without changing their Db.
+and tabs next to that colon; keep the value's spelling, including leading zeros,
+and print a color as under [Colors](#colors). This gives point and class styles
+the form that Prettier prints after a key, without changing their Db. A number
+with a zero at the start of its integer part (`radius :  0010`) is printed as
+written. A value that is no plain number (`002px` in `stroke-width:002px`) stays
+as written.
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 

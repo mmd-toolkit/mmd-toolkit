@@ -2251,11 +2251,15 @@ completion-order containers make that order observable. Swapping two link
 statements, two node declaration or update statements, or two `flow` blocks
 changes the drawing. Domain shapes, numeric/prototype operands, entities, HTML
 and diagnostic-related spelling remain authored even when a Db-normalized
-alternative exists.
+alternative exists. The digits of a node id stay as written: an id is a name,
+and `1 --> A` and `01 --> A` are drawn differently by each version that counts
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: chains-and-line-wrapping/long-chain] [fixture:
 chains-and-line-wrapping/order-repeated] [fixture:
-chains-and-line-wrapping/repeated-edges]
+chains-and-line-wrapping/repeated-edges] [fixture:
+chains-and-line-wrapping/numeric-ids-kept]
 
 Input (escaped): `"agentflow-beta TB\nA[first]\nA[second]"`.
 
