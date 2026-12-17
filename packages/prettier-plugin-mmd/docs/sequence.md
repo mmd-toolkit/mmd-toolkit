@@ -1318,7 +1318,7 @@ In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
 a character of the text, not a comment, and is kept with it: `A->>B: x %% c` is
-the message `x %% c`. A no-break space (U+00A0) before a comment, in the text of
+the message `x %% c`. A no-break space (U+00A0) before the `%%`, in the text of
 a message of a sequence diagram stays as written: leaving it out changes the
 drawing, and replacing it with a space changes the name of the text in the
 accessibility tree, in every version that counts (see
