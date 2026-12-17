@@ -400,22 +400,37 @@ mermaid.js はそれを理由に入力を拒否することがなく、
 [fixture: sequence/db-properties-proto-key]
 
 `link` は 1 つのリンクを設定します。
-そのラベルは、最初の `@` より前のテキストから `@` の直前の 1 文字を除いたもの、
+そのラベルは、最初の `@` より前のテキストから、
+`@` の直前にある UTF-16 のコード単位を除いたものです。
 URL はその `@` より後のテキストで、それぞれ両端の空白を除きます。
-`@` が最初の文字なら、その前に文字はなく、
-ラベルはテキストから最後の 1 文字を除いたものです。
-`@` が 2 番目の文字なら、ラベルは空です。
-`@` がないときは、ラベルはテキストから最後の 2 文字を除いたもの、
+`@` が最初のコード単位なら、その前にコード単位はなく、
+ラベルはテキストから最後のコード単位を除いたものです。
+`@` が 2 番目のコード単位なら、ラベルは空です。
+`@` がないときは、ラベルはテキストから最後の 2 つのコード単位を除いたもの、
 URL はテキスト全体です。
 `link A: Dash @ https://x` は `Dash` を、`link A: Dash@https://x` は `Das` を、
 `link A: @ https://alic` は `@ https://ali` に `https://alic` を設定し、
 `link A: x@https://u` は空のラベルを設定し、
 `link A: no at` は `no` に `no at` を設定します。
+U+FFFF を超える文字はコード単位 2 つ（サロゲートペア）で、
+切り口はその途中に落ちることがあります。
+`link A: a` と U+1F600 と `@ https://x` は、
+ラベル `a` と上位サロゲート U+D83D を設定します。
+U+1F600 と `@ https://x` は、`@` が 3 番目のコード単位なので、
+空のラベルでなく U+D83D だけを設定します。
+`link A: @ https://x` と U+1F600 は、ラベル `@ https://x` と U+D83D に、
+URL `https://x` と U+1F600 を設定します。
+`link A: a` と U+1F600 は、最後の 2 つのコード単位がペア全体なので、
+`a` を設定します。
 
 [fixture: sequence/db-link-label] [fixture: sequence/db-link-without-space]
 [fixture: sequence/db-link-at-first] [fixture: sequence/db-link-at-second]
 [fixture: sequence/db-link-at-only] [fixture: sequence/db-link-without-at]
 [fixture: sequence/db-link-without-at-url]
+[fixture: sequence/db-link-label-surrogate-pair-before-at]
+[fixture: sequence/db-link-at-second-surrogate-pair]
+[fixture: sequence/db-link-at-first-surrogate-pair-last]
+[fixture: sequence/db-link-without-at-surrogate-pair-last]
 
 テキストはテキスト部分のものなので、
 `link A: wrap: Dash @ https://x.example` は `Dash` に `https://x.example`
