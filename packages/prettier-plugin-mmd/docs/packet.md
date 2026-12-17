@@ -670,7 +670,9 @@ its right-side contact or separation and breaking its left contact.
 packet/global-directives/split-with-unclosed-word-directive]
 
 Ordinary standalone starts align one body step in; multiline interiors and
-EOF-reaching endings stay written.
+EOF-reaching endings stay written. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can

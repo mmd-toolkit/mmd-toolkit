@@ -646,8 +646,11 @@ block description's line breaks form part of its value in mermaid.js. The
 whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
-their complete source. Comments/directives inside empty blocks retain their
-shared layout. Native-looking text inside a value remains value text.
+their complete source. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. Comments/directives inside empty blocks
+retain their shared layout. Native-looking text inside a value remains value
+text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 
