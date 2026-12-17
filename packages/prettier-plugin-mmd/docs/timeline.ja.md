@@ -787,6 +787,18 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 その宣言がない図では、中の空白とタブの連なりも、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 宣言がある図の `title    Long  History  ` は変えません。
+その図では、タイトルの末尾にある、行の規則が無視する `;` の前の空白とタブも、
+その後ろの空白とタブも、書かれたまま残します。
+`title Plan style:#x` と空白 3 つと `;` も、
+`title Plan style:#x;` と空白 3 つも、変えません。
+対象にする版の一部が、それらのある長いタイトルを、ないときより広く描くからです。
+最も古い版は、`style:#x` の `#` から後ろをコメントと読み、
+タイトルを同じに描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+宣言がない図では、
+それらを印字しません（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
 その空白で名前が異なる 2 つのセクションは別々に描かれ、
 除くとそうならないからです。
@@ -806,6 +818,12 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-white-space-end-blanks-kept]
 [fixture: titles-and-sections/title-white-space-directive-end-blanks-kept]
 [fixture: titles-and-sections/title-white-space-runs-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
 
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
 間にコメント行があるときは、
