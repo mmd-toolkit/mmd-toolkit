@@ -15051,8 +15051,11 @@ ignores (see [Lines that hold a `;`](#lines-that-hold-a-)), which `;` that is.
 The rule removes the `;` from the text before mermaid.js reads it, and the scan
 of a directive that is not closed takes the whitespace after its argument, line
 breaks included, until a `;` stops it. A line is printed as written, with its
-statements on it, in every diagram type, when dropping a `;` on it would change
-one of those two things. That is the case on a line that holds
+statements on it, in every diagram type that can drop a `;` on it, when dropping
+one would change one of those two things. An ishikawa diagram and the
+`accTitle:` and `accDescr:` lines of a use case diagram never drop a `;`, and
+keep a line as written only where an item below says so. That is the case on a
+line that holds
 
 - a `;` after a directive that is not closed, with only whitespace between them.
   The scan of such a directive takes the whitespace after its argument, line
@@ -15078,15 +15081,26 @@ one of those two things. That is the case on a line that holds
   it and another `;`. The directives are removed first, so the two are next to
   each other for the rule, which ignores only the last `;` of the line: dropping
   the last one makes the one before it the ignored one, and a message text
-  `style:#x`, with `;;` after a directive, changes into `style:`. A directive
-  that is not closed is one of those directives where its argument stops before
-  a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
-  `title a   b style:#x ; %%{x A`, U+2028, and `;` in a user journey, and the
-  same text as a node of an ishikawa diagram, are printed as written, the spaces
-  and tabs at the end of the ishikawa line aside. In the journey title, spaces,
-  a tab, a comment, or a directive after the last `;` do not change that, and
-  neither does a `;` that ends the directive where no U+2028 or U+2029 stands
-  before it.
+  `style:#x`, with `;;` after a directive, changes into `style:`. An ishikawa
+  diagram and the `accTitle:` and `accDescr:` lines of a use case diagram print
+  every `;`, so they have nothing to protect, and print the text before the last
+  `;` as any text that ends there is printed where only spaces, tabs, and
+  directives follow the last `;` (see
+  [Line rule and kept lines](./ishikawa.md#line-rule-and-kept-lines) and
+  [Direction and accessibility](./usecase.md#direction-and-accessibility)):
+  `title a   b style:#x  ;  ;` in an ishikawa diagram is printed
+  `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 after the
+  last `;` is none of these: an ishikawa line stays as written, and a use case
+  line is printed as
+  [Direction and accessibility](./usecase.md#direction-and-accessibility) says.
+  A directive that is not closed is one of those directives where its argument
+  stops before a U+2028 or U+2029, which it takes as whitespace, and a `;`
+  follows it: `title a   b style:#x ; %%{x A`, U+2028, and `;` in a user
+  journey, and the same text as a node of an ishikawa diagram, are printed as
+  written, the spaces and tabs at the end of the ishikawa line aside. In the
+  journey title, spaces, a tab, a comment, or a directive after the last `;` do
+  not change that, and neither does a `;` that ends the directive where no
+  U+2028 or U+2029 stands before it.
 
   [fixture:
   sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
@@ -15095,9 +15109,17 @@ one of those two things. That is the case on a line that holds
   [fixture:
   state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture:
-  ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+  ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture:
-  ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+  ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
+  [fixture:
+  ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept] [test:
+  ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
+  two-semicolons-u2029-after-the-last-kept] [fixture:
+  usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
+  [fixture:
+  usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]
   [fixture:
   journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
   [fixture:

@@ -289,7 +289,10 @@ Contents:
   half holds: the line rule ignores the last `;` of the line, so dropping it
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
-  without that whitespace draw the same in every version that counts.
+  without that whitespace draw the same in every version that counts. The first
+  half protects nothing where the printer never drops a `;`, as in an ishikawa
+  diagram and in the `accTitle:` and `accDescr:` lines of a use case: a line
+  there is not printed as written for it.
 
 ## 2. What a sentence states
 
@@ -698,6 +701,25 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence for an ishikawa line, or for the `accTitle:` or `accDescr:` line of
+  a use case diagram, that says the text before the last `;` is printed as the
+  text of any line that ends there, whatever stands after the last `;` and
+  between the two `;`. A comment after the last `;`, a U+2028 or U+2029 before
+  it, and in an ishikawa line one after it too, keep the line as written. Two
+  directives between the two `;` with a space or a tab between them keep their
+  runs, with the gap before the first one as written, in an ishikawa line, and
+  in a use case line they keep the runs of the text and print one space between
+  the two directives. The runs of an `accTitle:` of a use case stay whatever
+  follows.
+- "The whitespace between the two `;`" for an ishikawa line, which drops spaces
+  and tabs between them and keeps a no-break space there; a use case line drops
+  the spaces, tabs, and no-break spaces between them, and keeps a line with a
+  U+2028 or U+2029 between them as written.
+- "Whitespace" for what follows the last `;` of an ishikawa line or a use case
+  `accTitle:` or `accDescr:` line ("where only whitespace and directives follow
+  the last `;`"): a no-break space, a U+2028, or a U+2029 after the last `;`
+  keeps an ishikawa line as written, runs included. The sentence names the
+  characters that the printer collapses: spaces, tabs, and directives.
 
 ## 3. How a sentence is backed
 
@@ -1275,6 +1297,15 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that narrows the condition after the last `;` of an ishikawa line
+  and of the `accTitle:` and `accDescr:` lines of a use case diagram to spaces,
+  tabs, and directives, and that states the cases outside it (a no-break space,
+  U+2028, U+2029) for the ishikawa line only. The use case lines had a sentence
+  and test cases for U+2028 and U+2029 after the two `;`, and none for a
+  no-break space after them (`accTitle: a   b style:#x  ;  ;` and a no-break
+  space, which is printed `accTitle: a   b style:#x  ;;`). The table of the
+  cases of that sentence had no cell for the use case lines with a no-break
+  space.
 - A sentence that a state `classDef` whose final `;` is dropped "formats as a
   line without that `;`, including its usual style spacing", backed by fixtures
   whose styles have one word or one run each: `classDef c fill:red   x   y;` was
