@@ -551,19 +551,30 @@ treemap/styles/trailing-before-semicolon] [fixture:
 treemap/styles/escaped-comma-spaced]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
+text of a string or of the parentheses of `url(` as characters of a value, and
+the text of a comment is no part of a declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `classDef zz fill\:red:blue` is printed `classDef zz fill\:red: blue`,
 `classDef treemapNode --c\:d:red,fill:var(--c\:d)` is printed
 `classDef treemapNode --c\:d: red, fill: var(--c\:d)`, and
 `classDef treemapNode /*a:b*/fill:red` is printed
-`classDef treemapNode /*a:b*/fill: red`. Every leaf has the class `treemapNode`,
-so a `classDef` of it reaches every leaf.
+`classDef treemapNode /*a:b*/fill: red`. A `:` inside a string or the
+parentheses of `url(` is printed as written too:
+`classDef treemapNode font-family:'a','c  :  d'` is printed
+`classDef treemapNode font-family: 'a', 'c  :  d'`, and
+`classDef treemapNode fill:red,url(http://x)` is printed
+`classDef treemapNode fill: red, url(http://x)`, as Prettier prints CSS. A
+string or `url(` that is not closed holds the rest of its style. Every leaf has
+the class `treemapNode`, so a `classDef` of it reaches every leaf.
 
 [fixture: treemap/styles/class-def-colon-escaped-kept] [fixture:
 treemap/styles/class-def-treemap-node-colon-escaped-kept] [fixture:
-treemap/styles/class-def-colon-in-comment-kept]
+treemap/styles/class-def-colon-in-comment-kept] [fixture:
+treemap/styles/class-def-colon-in-string-kept] [fixture:
+treemap/styles/class-def-colon-in-open-string-kept] [fixture:
+treemap/styles/class-def-colon-in-url-kept] [fixture:
+treemap/styles/class-def-colon-in-open-url-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` where its value is not empty, and the runs between its words as one space

@@ -1145,18 +1145,28 @@ swimlane 図の `style` では、
 [fixture: whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+文字列にもコメントにも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
-コメントの文字は宣言の一部ではないからです。
+文字列の文字は値の文字として読み、コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `style A fill\:red:blue` は、`style A fill\:red: blue` に、
-`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` に、
+`classDef k font-family:'a','c  :  d'` は、
+`classDef k font-family: 'a', 'c  :  d'` になります。
+Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
+閉じていない文字列は、
+スタイルの残りを含みます（`style A font-family:'a  :  b` は
+`style A font-family: 'a  :  b` になります）。
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
+[fixture: whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-in-string-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。

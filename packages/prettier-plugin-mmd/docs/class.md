@@ -460,9 +460,9 @@ part of the value, and so does the whitespace around a `,` that a string, a
 comment, or `url(` holds. A `classDef` whose styles hold one `:` keeps whether
 whitespace stands before and after each `,`. Whether whitespace stands around
 the `:` that ends the selector of a rule is kept as well, a run becoming one
-space, except in the first style of a `style` (see below). mermaid.js keeps the
-margins and the runs in the Db and, except for the forms that the paragraphs
-below keep, draws the same figure (see
+space, except in a first style of a `style` that has whitespace after its `:`
+(see below). mermaid.js keeps the margins and the runs in the Db and, except for
+the forms that the paragraphs below keep, draws the same figure (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:

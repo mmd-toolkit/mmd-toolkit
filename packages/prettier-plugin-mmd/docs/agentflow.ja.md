@@ -781,16 +781,24 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [fixture: single-space-gaps/same-property-link-style-default-list]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+文字列にもコメントにも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
-コメントの文字は宣言の一部ではないからです。
+文字列の文字は値の文字として読み、コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `classDef c fill\:red:blue` は、`classDef c fill\:red: blue` に、
-`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` に、
+`classDef k font-family:'a','c  :  d'` は、
+`classDef k font-family: 'a', 'c  :  d'` になります。
+Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
+閉じていない文字列は、
+スタイルの残りを含みます（`style A font-family:'a  :  b` は
+`style A font-family: 'a  :  b` になります）。
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept]
 [fixture: single-space-gaps/class-def-colon-in-comment-kept]
+[fixture: single-space-gaps/style-colon-in-string-kept]
+[fixture: single-space-gaps/style-colon-in-open-string-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。

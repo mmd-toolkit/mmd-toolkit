@@ -657,19 +657,30 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/style-backslash-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-run-spaced]
 
-スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+文字列と `url(` の括弧の中の文字は値の文字として読み、
 コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `style A --c\:d:red,fill:var(--c\:d)` は、
 `style A --c\:d: red, fill: var(--c\:d)` に、`classDef k /*a:b*/fill:red` は、
-`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill: red` に、`style A font-family:'a','c  :  d'` は、
+`style A font-family: 'a', 'c  :  d'` に、`style A fill:red,url(http://x)` は、
+`style A fill: red, url(http://x)` になります。
+Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれたまま印字します。
+閉じていない文字列と `url(` は、
+スタイルの残りを含みます（`style A font-family:'a  :  b` は
+`style A font-family: 'a  :  b` になります）。
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
+[fixture: whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture: whitespace-between-tokens/style-colon-in-url-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-url-kept]
 
 同じ行で、`classDef` の最後の語の後ろ、
 ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
@@ -2320,10 +2331,10 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 その行は、スタイルの空白を含め、その `;` がない行として整形します。
 最後のスタイルの単語の間の空白とタブの連なりは、
-`,` を含む文字列の後に続くスタイルでも、文字列の後ろが空白 1 つのときは、
+`,` を含む文字列の後に続くスタイルでも、その文字列のすぐ後ろの連なりを含め、
 それぞれ 1 つの空白にします。
 `classDef c fill:red   x   y;` は `classDef c fill: red x y` に、
-`classDef c content:'a ,  b' x   y;` は `classDef c content: 'a, b' x y`
+`classDef c content:'a ,  b'   x   y;` は `classDef c content: 'a, b' x y`
 になります。
 タブの連なりも、空白の連なりと同じに 1 つの空白にします。
 `;` の前のディレクティブとコメント、`;` の後ろの空白があっても、
@@ -2337,6 +2348,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-right-after-string-with-comma-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/runs-of-tabs-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/whitespace-after-terminator]

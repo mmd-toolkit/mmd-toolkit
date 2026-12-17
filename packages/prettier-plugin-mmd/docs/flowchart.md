@@ -1110,16 +1110,25 @@ whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
 whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string or comment holds: CSS reads `\:` as a character of a name, the text of a
+string as characters of a value, and the text of a comment is no part of a
+declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`style A fill\:red:blue` is printed `style A fill\:red: blue`, and
-`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+`style A fill\:red:blue` is printed `style A fill\:red: blue`,
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`, and
+`classDef k font-family:'a','c  :  d'` is printed
+`classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
+of CSS as written. A string that is not closed holds the rest of its style
+(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`).
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
 whitespace-between-tokens/swimlane-style-colon-escaped-kept] [fixture:
 whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
-whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
+whitespace-between-tokens/swimlane-style-colon-in-comment-kept] [fixture:
+whitespace-between-tokens/style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style

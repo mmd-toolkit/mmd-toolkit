@@ -331,8 +331,11 @@ export interface StyleListUse {
    * rule, and the text before the `{` is its selector: the `classDef` of a
    * block, a state, a treemap, and a class diagram, and the `style` of a class
    * diagram.
-   * The whitespace around the `:` of such a style stays, and the styles are
-   * read as one text (see `readStyles` and `addColonEdit`).
+   * Whether whitespace stands before and after the `:` of such a style stays,
+   * not the whitespace itself: a run of whitespace there is printed as one
+   * space (`classDef k a  :  hover {color:red}` is printed
+   * `classDef k a : hover {color:red}`). The styles are read as one text (see
+   * `readStyles` and `addColonEdit`).
    */
   readonly readsRules?: boolean
   /**
@@ -342,8 +345,14 @@ export interface StyleListUse {
    * whitespace around such a `,` is printed as around any other, as mermaid.js
    * takes the whitespace at the ends of each style away: the `classDef` of a
    * block and a state diagram, and the `style` of a swimlane, an agentflow, and
-   * a state diagram, which mermaid.js cuts at the `,`. The runs and the `:` that
-   * the string holds in the style after that `,` are characters of the string
+   * a state diagram, which mermaid.js cuts at the `,`. The one exception is a
+   * `style` of a state diagram that mermaid.js 10.9.8 reads as a state with a
+   * description (see `readsStyleAsDescription`): it draws the `,` there as a
+   * character of the description, so whether whitespace stands before and
+   * after each `,` stays, a run becoming one space
+   * (`style A content:'a ,  b   c'   x   y` is printed
+   * `style A content: 'a , b   c' x y`). The runs and the `:` that the string
+   * holds in the style after that `,` are characters of the string
    * and stay as written whether or not this is set; the text after the end of
    * such a string is outside it, so a run there is printed as one space. A
    * statement that reads no rules (see `readsRules`) is read for its strings,
@@ -1628,9 +1637,9 @@ interface ColonGap {
 }
 
 /**
- * The first `:` of the style at `[start, end)` that no escape and no comment
- * holds (see `findStyleColon`) and the whitespace around it, or undefined where
- * the style has none. A style that starts with the `:` has no name before it.
+ * The first `:` of the style at `[start, end)` that no escape, comment,
+ * string, or `url(` holds (see `findStyleColon`) and the whitespace around it,
+ * or undefined where the style has none. A style that starts with the `:` has no name before it.
  * A backslash directly before the whitespace before the `:` escapes its first
  * space, and CSS reads the first whitespace after the digits of an escape of
  * hexadecimal digits (`\6c `) as part of the escape, so that whitespace stays

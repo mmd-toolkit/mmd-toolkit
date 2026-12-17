@@ -158,11 +158,12 @@ function endOfComment(
 
 /**
  * The offset of the first `:` of the style at `[start, end)` that is read, and
- * is no part of an escape or of a comment, or -1 where there is none. CSS reads
- * the character after a backslash as part of a name or a value, so the `:` of
- * `--c\:d` is part of a name and the `:` after `\\` is not, and a `:` in a
- * comment is no colon between a property and its value. A comment that is not
- * closed runs to the end of the text.
+ * is no part of an escape, a comment, a string, or the parentheses of `url(`,
+ * or -1 where there is none. CSS reads the character after a backslash as part
+ * of a name or a value, so the `:` of `--c\:d` is part of a name and the `:`
+ * after `\\` is not, and a `:` in a comment, in a string (`'c : d'`), or in
+ * `url(http://x)` is no colon between a property and its value. A comment, a
+ * string, or `url(` that is not closed runs to the end of the text.
  */
 export function findStyleColon(
   source: Source,
@@ -174,9 +175,7 @@ export function findStyleColon(
     const read = skipRemoved(source, position)
     if (read !== position) position = read
     else if (source.text[position] === ":") return position
-    else if (source.text[position] === "\\")
-      position = endOfEscape(source, position, end)
-    else position = endOfComment(source, position, end) ?? position + 1
+    else position = endOfStyleRegion(source, position, end) ?? position + 1
   }
   return -1
 }

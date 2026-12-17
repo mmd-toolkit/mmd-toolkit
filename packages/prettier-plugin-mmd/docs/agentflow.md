@@ -766,14 +766,21 @@ single-space-gaps/same-property-link-style-list] [fixture:
 single-space-gaps/same-property-link-style-default-list]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string or comment holds: CSS reads `\:` as a character of a name, the text of a
+string as characters of a value, and the text of a comment is no part of a
+declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`classDef c fill\:red:blue` is printed `classDef c fill\:red: blue`, and
-`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+`classDef c fill\:red:blue` is printed `classDef c fill\:red: blue`,
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`, and
+`classDef k font-family:'a','c  :  d'` is printed
+`classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
+of CSS as written. A string that is not closed holds the rest of its style
+(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`).
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
-single-space-gaps/class-def-colon-in-comment-kept]
+single-space-gaps/class-def-colon-in-comment-kept] [fixture:
+single-space-gaps/style-colon-in-string-kept] [fixture:
+single-space-gaps/style-colon-in-open-string-kept]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a

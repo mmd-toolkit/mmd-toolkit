@@ -590,6 +590,22 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence that defines the colon of a key as "the first `:` that no backslash
+  escapes and no comment holds", where the printer also skips the `:` in a
+  string and in the parentheses of `url(`: a definition lists every region that
+  the code reads, and `style A font-family:'a','c  :  d'` was printed
+  `'a', 'c: d'`, with Prettier printing the same CSS `"c  :  d"`.
+- A sentence that gives an exception as "except in the first style of a `style`"
+  where the exception holds only for a first style that has whitespace after its
+  `:` (`style A a  :hover {color:red}` is printed
+  `style A a :hover {color:red}`, keeping the whitespace before the `:`).
+- A comment of the printer that says the whitespace around the `:` of a style
+  stays, where only whether whitespace stands there stays and a run becomes one
+  space (`classDef k a  :  hover {color:red}` is printed
+  `classDef k a : hover {color:red}`), and a comment that lists the statements
+  that print the whitespace around a `,` that a string holds like any other
+  without the `style` of a state diagram that mermaid.js 10.9.8 reads as a
+  description, which keeps whether whitespace stands around each `,`.
 
 ## 3. How a sentence is backed
 

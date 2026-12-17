@@ -4218,12 +4218,14 @@ link numbers or `default`, except for the cases below (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds. CSS reads a backslash and the character after it as one character
-of a name or a value, so the `:` of `\:` is part of a name, as in the custom
-property `--c\:d`, while the `:` after an escaped backslash (`\\:`) ends a name;
-and a comment is no part of a declaration, so a `:` in a comment is no colon of
-a key. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-spaces around the colon of a key, so `classDef k --c\:d:red,fill:var(--c\:d)` is
+string, comment, or `url(` holds. CSS reads a backslash and the character after
+it as one character of a name or a value, so the `:` of `\:` is part of a name,
+as in the custom property `--c\:d`, while the `:` after an escaped backslash
+(`\\:`) ends a name; and a comment is no part of a declaration, so a `:` in a
+comment is no colon of a key, and neither is a `:` in a string or in the
+parentheses of `url(` (see below).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the spaces
+around the colon of a key, so `classDef k --c\:d:red,fill:var(--c\:d)` is
 printed `classDef k --c\:d: red, fill: var(--c\:d)`. A space after the `\:`
 (`--c\: d:red`) would cut the name in two and leave a declaration that CSS does
 not read as the property. A block diagram, a state diagram, and a treemap put
@@ -4276,6 +4278,41 @@ flowchart/whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
 flowchart/whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
 [fixture: agentflow/single-space-gaps/class-def-colon-in-comment-kept] [fixture:
 treemap/styles/class-def-colon-in-comment-kept]
+
+A `:` in a string and a `:` in the parentheses of `url(` are no colon of a key
+either: the text of a string or of `url(` is characters of a value, and Prettier
+prints the CSS `a{font-family:'a','c  :  d';x:url(http://x)}` with
+`font-family: "a", "c  :  d"` and `x: url(http://x)`, leaving what stands inside
+the string and the parentheses as written
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). So
+`style A font-family:'a','c  :  d'` is printed
+`style A font-family: 'a', 'c  :  d'`, and `style A fill:red,url(http://x)` of a
+state diagram or a block diagram is printed `style A fill: red, url(http://x)`.
+A string or `url(` that is not closed holds the rest of its style
+(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`). The
+same holds for the `classDef` and the `linkStyle` of the diagram types that
+accept a string there.
+
+[fixture: flowchart/whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: flowchart/whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-style-colon-in-string-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
+[fixture: agentflow/single-space-gaps/style-colon-in-string-kept] [fixture:
+agentflow/single-space-gaps/style-colon-in-open-string-kept] [fixture:
+state/whitespace-between-tokens/style-colon-in-string-kept] [fixture:
+state/whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
+state/whitespace-between-tokens/style-colon-in-url-kept] [fixture:
+state/whitespace-between-tokens/style-colon-in-open-url-kept] [fixture:
+block/styles/style-colon-in-string-kept] [fixture:
+block/styles/style-colon-in-open-string-kept] [fixture:
+block/styles/style-colon-in-url-kept] [fixture:
+block/styles/style-colon-in-open-url-kept] [fixture:
+treemap/styles/class-def-colon-in-string-kept] [fixture:
+treemap/styles/class-def-colon-in-open-string-kept] [fixture:
+treemap/styles/class-def-colon-in-url-kept] [fixture:
+treemap/styles/class-def-colon-in-open-url-kept]
 
 A usecase diagram makes its figure the same way. The styles of an actor, a use
 case, a boundary, and a JSON table reach their shape as `cssStyles`

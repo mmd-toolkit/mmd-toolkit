@@ -775,15 +775,22 @@ spaces and tabs between values that follow one another, as above.
 [fixture: styles/style-hex-escape-run-spaced]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
+text of a string or of the parentheses of `url(` as characters of a value, and
+the text of a comment is no part of a declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `classDef k --c\:d:red,fill:var(--c\:d)` is printed
 `classDef k --c\:d: red, fill: var(--c\:d)`, and `classDef k /*a:b*/fill:red` is
-printed `classDef k /*a:b*/fill: red`. The `:` after an escaped backslash
-(`--c\\:red`) is a colon. Nothing is added after the `:` of a style whose only
-`:` is escaped (`a\:b` stays as written), and a comment that is not closed holds
-the rest of its style (`classDef k /*a:b fill:red` stays as written).
+printed `classDef k /*a:b*/fill: red`. `style A font-family:'a','c  :  d'` is
+printed `style A font-family: 'a', 'c  :  d'`, and
+`style A fill:red,url(http://x)` is printed `style A fill: red, url(http://x)`:
+Prettier prints a `:` inside a string or the parentheses of `url(` in CSS as
+written. The `:` after an escaped backslash (`--c\\:red`) is a colon. Nothing is
+added after the `:` of a style whose only `:` is escaped (`a\:b` stays as
+written), and a comment that is not closed holds the rest of its style
+(`classDef k /*a:b fill:red` stays as written), and so does a string or `url(`
+that is not closed (`style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`).
 
 [fixture: styles/class-def-colon-escaped-kept] [fixture:
 styles/style-colon-escaped-kept] [fixture:
@@ -795,7 +802,9 @@ styles/class-def-colon-escaped-only-tab-run-spaced] [fixture:
 styles/class-def-colon-in-comment-kept] [fixture:
 styles/class-def-colon-after-comment-spaced] [fixture:
 styles/class-def-colon-in-open-comment-kept] [fixture:
-styles/style-colon-in-comment-kept]
+styles/style-colon-in-comment-kept] [fixture: styles/style-colon-in-string-kept]
+[fixture: styles/style-colon-in-open-string-kept] [fixture:
+styles/style-colon-in-url-kept] [fixture: styles/style-colon-in-open-url-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a style and before
 a `%%` that starts no directive on the same line is printed as one space, unless

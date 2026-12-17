@@ -565,9 +565,10 @@ Db は各スタイルの空白を保つので変わりますが、描かれる�
 [fixture: treemap/styles/trailing-before-semicolon]
 [fixture: treemap/styles/escaped-comma-spaced]
 
-スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+文字列と `url(` の括弧の中の文字は値の文字として読み、
 コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
@@ -576,12 +577,23 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode --c\:d: red, fill: var(--c\:d)` に、
 `classDef treemapNode /*a:b*/fill:red` は、
 `classDef treemapNode /*a:b*/fill: red` になります。
+文字列と `url(` の括弧の中の `:` も、Prettier が CSS を印字するのと同じく、
+書かれたままです。
+`classDef treemapNode font-family:'a','c  :  d'` は、
+`classDef treemapNode font-family: 'a', 'c  :  d'` に、
+`classDef treemapNode fill:red,url(http://x)` は、
+`classDef treemapNode fill: red, url(http://x)` になります。
+閉じていない文字列と `url(` は、スタイルの残りを含みます。
 どの leaf もクラス `treemapNode` を持つので、
 その `classDef` はすべての leaf に届きます。
 
 [fixture: treemap/styles/class-def-colon-escaped-kept]
 [fixture: treemap/styles/class-def-treemap-node-colon-escaped-kept]
 [fixture: treemap/styles/class-def-colon-in-comment-kept]
+[fixture: treemap/styles/class-def-colon-in-string-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-kept]
+[fixture: treemap/styles/class-def-colon-in-url-kept]
+[fixture: treemap/styles/class-def-colon-in-open-url-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 値が空でなければ `:` の後ろに空白を 1 つ置き、

@@ -4276,13 +4276,14 @@ class の図形と flowchart のリンクは、スタイルを CSS の `style` �
 次の場合を除きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
-スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` にも含まれない最初の `:` です。
 CSS は、バックスラッシュとその次の 1 文字を、名前か値の 1 文字として読みます。
 そのため `\:` の `:` は名前の一部で、カスタムプロパティ `--c\:d` がその例です。
 エスケープされたバックスラッシュの後の `:`（`\\:`）は、名前を終わらせます。
 コメントは宣言の一部ではないので、
 コメントの中の `:` はキーのコロンではありません。
+文字列と `url(` の括弧の中の `:` も同じです（後述）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 キーのコロンの前後の空白を与えるので、
 `classDef k --c\:d:red,fill:var(--c\:d)` は
@@ -4343,6 +4344,42 @@ block 図、state 図、flowchart、agentflow、treemap の `classDef` は、
 [fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
 [fixture: agentflow/single-space-gaps/class-def-colon-in-comment-kept]
 [fixture: treemap/styles/class-def-colon-in-comment-kept]
+
+文字列の中の `:` と `url(` の括弧の中の `:` も、キーのコロンではありません。
+文字列と `url(` の中のテキストは値の文字です。
+Prettier は、CSS の `x:url(http://x)` を `x: url(http://x)` に印字し、
+括弧の中は書かれたまま残します。
+CSS の `font-family:'a','c  :  d'` は、`font-family: "a", "c  :  d"` に印字し、
+文字列の中は、
+書かれたまま残します（[規則 1](./printed-form.ja.md#1-記号の横の空白)
+が与える形）。
+そのため `style A font-family:'a','c  :  d'` は、
+`style A font-family: 'a', 'c  :  d'` に、
+state 図と block 図の `style A fill:red,url(http://x)` は、
+`style A fill: red, url(http://x)` になります。
+閉じていない文字列と `url(` は、
+スタイルの残りを含みます（`style A font-family:'a  :  b` は
+`style A font-family: 'a  :  b` になります）。
+文字列を受理する図種の `classDef` と `linkStyle` でも同じです。
+
+[fixture: flowchart/whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: flowchart/whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-in-string-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
+[fixture: agentflow/single-space-gaps/style-colon-in-string-kept]
+[fixture: agentflow/single-space-gaps/style-colon-in-open-string-kept]
+[fixture: state/whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: state/whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture: state/whitespace-between-tokens/style-colon-in-url-kept]
+[fixture: state/whitespace-between-tokens/style-colon-in-open-url-kept]
+[fixture: block/styles/style-colon-in-string-kept]
+[fixture: block/styles/style-colon-in-open-string-kept]
+[fixture: block/styles/style-colon-in-url-kept]
+[fixture: block/styles/style-colon-in-open-url-kept]
+[fixture: treemap/styles/class-def-colon-in-string-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-kept]
+[fixture: treemap/styles/class-def-colon-in-url-kept]
+[fixture: treemap/styles/class-def-colon-in-open-url-kept]
 
 usecase 図も同じ仕組みで図を描きます。
 actor、use case、境界、JSON の表のスタイルは、`cssStyles` として図形に届きます。

@@ -841,20 +841,27 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
 
-スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+文字列と `url(` の括弧の中の文字は値の文字として読み、
 コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `classDef k --c\:d:red,fill:var(--c\:d)` は、
 `classDef k --c\:d: red, fill: var(--c\:d)` に、
-`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` に、
+`style A font-family:'a','c  :  d'` は、
+`style A font-family: 'a', 'c  :  d'` に、`style A fill:red,url(http://x)` は、
+`style A fill: red, url(http://x)` になります。
+Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれたまま印字します。
 エスケープされたバックスラッシュの後の `:`（`--c\\:red`）はコロンです。
 `:` が 1 つだけで、それがエスケープされているスタイルでは、
 その後ろに何も足しません（`a\:b` は書かれたまま）。
 閉じていないコメントは、
 スタイルの残りを含みます（`classDef k /*a:b fill:red` は書かれたまま）。
+閉じていない文字列と `url(` も同じです（`style A font-family:'a  :  b` は
+`style A font-family: 'a  :  b` になります）。
 
 [fixture: styles/class-def-colon-escaped-kept]
 [fixture: styles/style-colon-escaped-kept]
@@ -867,6 +874,10 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: styles/class-def-colon-after-comment-spaced]
 [fixture: styles/class-def-colon-in-open-comment-kept]
 [fixture: styles/style-colon-in-comment-kept]
+[fixture: styles/style-colon-in-string-kept]
+[fixture: styles/style-colon-in-open-string-kept]
+[fixture: styles/style-colon-in-url-kept]
+[fixture: styles/style-colon-in-open-url-kept]
 
 同じ行で、スタイルの最後の語の後ろ、
 ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、

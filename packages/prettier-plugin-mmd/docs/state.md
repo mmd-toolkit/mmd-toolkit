@@ -623,16 +623,26 @@ whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
+text of a string or of the parentheses of `url(` as characters of a value, and
+the text of a comment is no part of a declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `style A --c\:d:red,fill:var(--c\:d)` is printed
-`style A --c\:d: red, fill: var(--c\:d)`, and `classDef k /*a:b*/fill:red` is
-printed `classDef k /*a:b*/fill: red`.
+`style A --c\:d: red, fill: var(--c\:d)`, `classDef k /*a:b*/fill:red` is
+printed `classDef k /*a:b*/fill: red`, `style A font-family:'a','c  :  d'` is
+printed `style A font-family: 'a', 'c  :  d'`, and
+`style A fill:red,url(http://x)` is printed `style A fill: red, url(http://x)`:
+Prettier prints a `:` inside a string or the parentheses of `url(` in CSS as
+written. A string or `url(` that is not closed holds the rest of its style
+(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`).
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-kept] [fixture:
-whitespace-between-tokens/class-def-colon-in-comment-kept]
+whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
+whitespace-between-tokens/style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-url-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-url-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a `classDef` and
 before a `%%` that starts no directive on the same line is printed as one space,
@@ -2127,12 +2137,12 @@ where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 The line then formats as a line without that `;`, including its usual style
 spacing: each run of spaces and tabs between the words of the last style is one
-space, also in a style that follows a string that holds a `,`, where one space
-follows the string. `classDef c fill:red   x   y;` is printed
-`classDef c fill: red x y`, and `classDef c content:'a ,  b' x   y;` is printed
-`classDef c content: 'a, b' x y`. A run of tabs is one space as a run of spaces
-is. A directive before the `;`, a comment before it, and whitespace after it
-change nothing of this, and a comment keeps what is inside it:
+space, also in a style that follows a string that holds a `,`, and so is the run
+right after that string. `classDef c fill:red   x   y;` is printed
+`classDef c fill: red x y`, and `classDef c content:'a ,  b'   x   y;` is
+printed `classDef c content: 'a, b' x y`. A run of tabs is one space as a run of
+spaces is. A directive before the `;`, a comment before it, and whitespace after
+it change nothing of this, and a comment keeps what is inside it:
 `classDef c fill:red   x   y /* a   b */;` is printed
 `classDef c fill: red x y /* a   b */`. A directive before the `;` may hold a
 line break.
@@ -2143,6 +2153,8 @@ semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminato
 semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/runs-right-after-string-with-comma-before-terminator]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/runs-of-tabs-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-before-terminator]
