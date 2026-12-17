@@ -1103,6 +1103,14 @@ U+2029 を空白に置き換えても、消しても、
 [fixture: venn/title/title-white-space-next-line-tab-indent-kept]
 [fixture: venn/title/title-white-space-frontmatter-next-line-tab-indent-kept]
 
+`title` に接するディレクティブが改行の前にある場合と、
+ディレクティブが次の行の先頭にある場合は、2 つの行を分けたままにします。
+`title%%{wrap}%%` と LF と `  T` も、`title` と LF と `  %%{wrap}%% T` も、
+そのまま残ります。
+
+[fixture: venn/title/title-directive-before-newline-kept]
+[fixture: venn/title/title-directive-after-newline-kept]
+
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後に空白 2 個、タブ、空白 1 個が続くタイトルは、
 対象にする版の mermaid.js はすべて、`title` だけの行を拒否するため、
