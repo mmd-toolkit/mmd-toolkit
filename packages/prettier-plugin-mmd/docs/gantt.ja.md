@@ -578,7 +578,7 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 [fixture: task-data/colon-column-width-of-following-statement-ignored]
 [fixture: task-data/colon-column-style-rule-line]
 [fixture: task-data/colon-column-directive-inside-name]
-[fixture: task-data/colon-column-comment-after-data]
+[fixture: task-data/colon-column-comment-mark-after-data]
 
 コロンの後ろは空白 1 つを置いて始め、`,` は前の項目に接して、
 後ろに項目があれば空白 1 つを置きます。

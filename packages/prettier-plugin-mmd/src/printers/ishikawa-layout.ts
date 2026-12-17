@@ -4,7 +4,7 @@ import type {
   Node,
   Range,
 } from "@mmd-toolkit/ast"
-import type { Atom, AtomLayout } from "./atoms.ts"
+import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findLeadingDirectives,
   findNodeLineStart,
@@ -14,6 +14,7 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import { keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
+import { appendSemicolonTail, findSemicolonTail } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaBetween,
@@ -123,14 +124,22 @@ export function layoutIshikawaLine(
   line: IshikawaLine,
 ): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
-  const textEnd = trimmedTextEnd(source, start, line.range[1], isSpaceOrTab)
+  // The `;` that the line rule ignores and that ends the literal, with the
+  // directives and blanks after it, is what follows the text. The tree holds it
+  // in the literal where whitespace follows the last directive and leaves it out
+  // where nothing does, and the text is printed as it is in the second case, so
+  // that the line is printed the same with and without the whitespace at its end
+  // (docs/compatibility.md, Lines that hold a `;`).
+  const tail = findSemicolonTail(source, [start, line.range[1]])
+  const textRangeEnd = tail?.semicolon ?? line.range[1]
+  const textEnd = trimmedTextEnd(source, start, textRangeEnd, isSpaceOrTab)
   let end = textEnd.end
   const atoms: Atom[] = []
   const lineEnd = collectLineEndEdits(
     source,
     [start, end],
     { runs: "collapsedWithoutLeadingDirectives", gapBeforePlace: "likeRuns" },
-    line.range[1],
+    textRangeEnd,
   )
   if (lineEnd !== null) {
     // The literal ends with directives, which are printed as at the end of a
@@ -138,7 +147,7 @@ export function layoutIshikawaLine(
     // directives stand after it: one space each (docs/ishikawa.md, Trailing
     // whitespace). A directive that holds a line break or a `;` is one of
     // them: the literal ends before it where no whitespace follows it.
-    atoms.push({ start, end: line.range[1] })
+    atoms.push({ start, end: textRangeEnd })
     replaceInAtoms(source, atoms, lineEnd)
   } else {
     // The gap before a directive that follows the literal is that of the
@@ -156,7 +165,7 @@ export function layoutIshikawaLine(
     }
     atoms.push({
       start,
-      end: textEnd.trailingBlanks === null ? end : line.range[1],
+      end: textEnd.trailingBlanks === null ? end : textRangeEnd,
     })
     const edits: TextEdit[] = []
     if (end < textEnd.end)
@@ -165,7 +174,10 @@ export function layoutIshikawaLine(
       edits.push({ range: textEnd.trailingBlanks, replacement: "" })
     replaceInAtoms(source, atoms, edits)
   }
-  return { ...keptAsWritten(start, line.range[1]), atoms }
+  if (tail === null) return { ...keptAsWritten(start, line.range[1]), atoms }
+  const rules = new Map<number, GapRule>()
+  appendSemicolonTail(source, atoms, rules, tail)
+  return { ...keptAsWritten(start, line.range[1]), atoms, rules }
 }
 
 /**

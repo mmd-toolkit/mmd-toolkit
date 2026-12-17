@@ -311,21 +311,21 @@ names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dro
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-tab-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-ignored-semicolon-after-space-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-space-before-ignored-semicolon-dropped]
 [fixture:
 names-and-headings/heading-with-comment-and-directive-short-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-two-directives-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
 [fixture:
-names-and-headings/heading-with-comment-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
+names-and-headings/heading-with-comment-mark-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
 
 A `;` that separates statements right after a name that holds a directive goes
 in the same way, with the spaces and tabs before it, which mermaid.js reads with
@@ -1182,19 +1182,31 @@ holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
 (`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
 Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
-and data suffixes, so those parts stay joined. Do not split ids, sort lists or
-manufacture a trailing comma: a style target, a class suffix, a second class id
-or a vertex id that contains commas is one Identifier, and only the grammar's
-own id lists split at commas. `class A c` gets no comma, since `class A, c`
-looks like a list of two nodes and no class, though mermaid.js reads it as
-`class A c` and every version that counts draws the two alike (see
+and data suffixes, so those parts stay joined. A style target, a class suffix,
+the second id of a `class` statement and a vertex id that contain commas are
+each one Identifier, and only the grammar's own id lists split at commas. Their
+commas stay without a space after them:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comma one
+space after it, as Prettier prints `f(a,b)` as `f(a, b);`, but every version
+that counts rejects the vertex id `A, B`, the class suffix `A:::c, d` and the
+class `class A c, d`, and draws `style A, B fill: red` as the vertex `A,`
+instead of `A,B` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Do not sort lists or manufacture a trailing comma. `class A c` gets no comma,
+since `class A, c` looks like a list of two nodes and no class, though
+mermaid.js reads it as `class A c` and every version that counts draws the two
+alike (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
-vertices-and-lists/groups-suffixes]
+vertices-and-lists/groups-suffixes] [fixture:
+vertices-and-lists/comma-vertex-id] [fixture:
+vertices-and-lists/comma-style-target] [fixture:
+vertices-and-lists/comma-class-suffix] [fixture:
+vertices-and-lists/comma-second-class-id]
 
 Input (escaped): `"agentflow-beta TB\nA&B"`.
 
@@ -1603,8 +1615,8 @@ branches override ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
-[fixture: blank-lines/blank-comment-content] [fixture: blank-lines/blank-runs]
-[fixture: blank-lines/blank-value]
+[fixture: blank-lines/blank-comment-looking-content] [fixture:
+blank-lines/blank-runs] [fixture: blank-lines/blank-value]
 
 Input (escaped): `"agentflow-beta TB\nA\n%% c\n\n\nB"`.
 
@@ -1807,7 +1819,11 @@ the last matching occurrence within that alternative; formatting does not
 replace that choice with the last direction-looking word. Normalize only
 ordinary gaps. `direction` is a keyword before the value it takes.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
-spaces and tabs between them.
+spaces and tabs between them. The spaces and tabs at the end of the line, after
+the ignored text, are removed, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
+tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
+`direction LR %% d;  ` is printed `direction LR %% d;`.
 
 [fixture: direction/direction-text] [corpus fixture:
 agentflow/lex-direction-value-priority] [fixture:
@@ -1815,7 +1831,9 @@ direction/direction-block-directive] [fixture: direction/direction-gaps]
 [fixture: direction/direction-keyword-directive] [fixture:
 direction/direction-lowercase-text] [fixture:
 direction/direction-lowercase-value] [fixture: direction/direction-title-column]
-[fixture: direction/direction-value-directive]
+[fixture: direction/direction-value-directive] [fixture:
+direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
+[fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a
@@ -1895,8 +1913,10 @@ draws the run in the title that the browser shows as a tooltip (see
 
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed] [fixture:
-accessibility/inline-percent-hash] [fixture: accessibility/acctitle-runs-kept]
-[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
+accessibility/inline-percent-hash] [fixture:
+accessibility/inline-comment-mark-semicolon-trailing-whitespace-trimmed]
+[fixture: accessibility/acctitle-runs-kept] [test: agentflow accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 Empty and whitespace-only values keep `accTitle:` or `accDescr:` without a
 following space. A space after an empty `accTitle:` or `accDescr:` would stand
@@ -2054,8 +2074,8 @@ the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility/block-close-column-zero] [fixture:
 accessibility/block-close-indented] [fixture:
-accessibility/block-comment-close-column-zero] [fixture:
-accessibility/block-comment-close-indented]
+accessibility/block-comment-looking-line-close-column-zero] [fixture:
+accessibility/block-comment-looking-line-close-indented]
 
 The same empty-block and closer rules apply with the minimum body step at
 `tabWidth: 0`.
@@ -2080,7 +2100,7 @@ where a statement starts is not a statement: it is rejected as
 agentflow/db-accessibility-block]
 
 [fixture: accessibility/accessibility-block] [fixture:
-accessibility/accessibility-comment-indent-alternative] [fixture:
+accessibility/accessibility-comment-looking-line-indent-alternative] [fixture:
 accessibility/accessibility-comment-is-value] [fixture:
 accessibility/accessibility-empty-block] [fixture:
 accessibility/accessibility-lines] [fixture:
@@ -2153,7 +2173,7 @@ and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
-accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-comment-looking-line] [fixture:
 accessibility/block-trailing-before-directive-line] [fixture:
 accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
