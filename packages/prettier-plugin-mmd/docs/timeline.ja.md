@@ -789,8 +789,10 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 宣言がある図の `title    Long  History  ` は変えません。
 その図では、タイトルの末尾にある、行の規則が無視する `;` の前の空白とタブも、
 その後ろの空白とタブも、書かれたまま残します。
+`;` の後ろにディレクティブが続くときも同じです。
 `title Plan style:#x` と空白 3 つと `;` も、
-`title Plan style:#x;` と空白 3 つも、変えません。
+`title Plan style:#x;` と空白 3 つも、`title Plan style:#x  ;  %%{x}%%` も、
+変えません。
 対象にする版の一部が、それらのある長いタイトルを、ないときより広く描くからです。
 最も古い版は、`style:#x` の `#` から後ろをコメントと読み、
 タイトルを同じに描きます。
@@ -824,6 +826,11 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 [fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]

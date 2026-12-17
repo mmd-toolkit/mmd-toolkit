@@ -936,8 +936,10 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 宣言がある図では、`title    Plan  of   ` を変えません。
 その図では、タイトルの末尾にある、行の規則が無視する `;` の前の空白とタブも、
 その後ろの空白とタブも、書かれたまま残します。
+`;` の後ろにディレクティブが続くときも同じです。
 `title Plan style:#x` と空白 3 つと `;` も、
-`title Plan style:#x;` と空白 3 つも、変えません。
+`title Plan style:#x;` と空白 3 つも、`title Plan style:#x  ;  %%{x}%%` も、
+変えません。
 対象にするどの版も、それらのあるタイトルを違って描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -974,6 +976,11 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 [fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]

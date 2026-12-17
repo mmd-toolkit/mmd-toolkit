@@ -763,12 +763,12 @@ permits the resulting Db changes. `title   History  ` is printed
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 where such a declaration stands, `title    Long  History  ` is not changed.
 Where such a declaration stands, the spaces and tabs before a `;` that the line
-rule ignores at the end of the title, and after it, stay too:
-`title Plan style:#x`, three spaces, and `;` is not changed, nor is
-`title Plan style:#x;` followed by three spaces, since some of the versions that
-count draw a long title with them wider than without them; the oldest reads the
-text from the `#` of `style:#x` on as a comment and draws the title the same
-(see
+rule ignores at the end of the title, and after it, stay too, also where a
+directive follows the `;`: `title Plan style:#x`, three spaces, and `;` is not
+changed, nor is `title Plan style:#x;` followed by three spaces, nor is
+`title Plan style:#x  ;  %%{x}%%`, since some of the versions that count draw a
+long title with them wider than without them; the oldest reads the text from the
+`#` of `style:#x` on as a comment and draws the title the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where none stands, they are not printed (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a
@@ -796,6 +796,15 @@ titles-and-sections/title-white-space-semicolon-after-tab-kept] [fixture:
 titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
 [fixture:
 titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture:
+titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 [fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
