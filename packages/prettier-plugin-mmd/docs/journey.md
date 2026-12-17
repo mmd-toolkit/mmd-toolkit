@@ -417,12 +417,15 @@ whitespace was written, and none where it touches (see [Comments](#comments)).
 Data of whitespace only is a task with an empty score and no people, and
 mermaid.js needs a character after the colon: `A: ` is a task, and `A:` is
 rejected. So where the data is spaces and tabs only, one of them stays after the
-colon, the first one as written, and the rest is dropped. Where a comment or
-another character follows on the line, the line is printed as written, since the
-whitespace is read together with it.
+colon, the first one as written, and the rest is dropped. Where a comment or a
+directive follows on the line, the line is printed as written, since the
+whitespace is read together with it. A `%%` that starts no directive is data, so
+`A:   %% e` is printed `A: %% e`.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-comment] [fixture:
+task-data/whitespace-only-data-then-directive] [fixture:
+task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
@@ -1056,7 +1059,7 @@ multi-line-values/description-block-inner-line-trailing-spaces-kept]
 
 [fixture: multi-line-values/description-block-lines-kept]
 
-A comment inside such a block is part of the text.
+A line that starts with `#` inside such a block is part of the text.
 
 [fixture: multi-line-values/comment-line-inside-block-kept]
 

@@ -633,14 +633,16 @@ printed `classDef k /*a:b*/fill: red`.
 whitespace-between-tokens/style-colon-escaped-kept] [fixture:
 whitespace-between-tokens/class-def-colon-in-comment-kept]
 
-A run of spaces, tabs, and form feeds between the last style and a `%%` comment
-on the same line of a `classDef` is printed as one space, unless the line stays
-as written for another reason; the `style` keeps a form feed there (see
+A run of spaces, tabs, and form feeds after the last word of a `classDef` and
+before a `%%` that starts no directive on the same line is printed as one space,
+unless the line stays as written for another reason; the `style` keeps a form
+feed there (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them.
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
@@ -696,16 +698,21 @@ prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-A statement stays as written where a comment or a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A comment or a directive
-after the last style is no part of the statement, which is formatted as usual
-(see
+A statement stays as written where a directive stands inside it, before the end
+of its last style, where a style is all whitespace, or where a style holds a
+line break or its line holds a kept `;`. A directive after the last style is no
+part of the statement, which is formatted as usual. A `%%` that starts no
+directive and stands before any U+2028 or U+2029 is part of the style that holds
+it, and the whitespace inside that style is printed as in any other style:
+`style A fill:green   %%   note` is printed `style A fill: green %% note`, and
+`classDef c fill:blue %%   note,   stroke:red` is printed
+`classDef c fill: blue %% note, stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/comma-kept] [fixture:
 whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
-[fixture: whitespace-between-tokens/style-comma-spaced] [fixture:
+[fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
+whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
