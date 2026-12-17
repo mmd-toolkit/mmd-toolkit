@@ -1,0 +1,13 @@
+classDiagram
+  class A
+  style A div:not([x="a,b"]) {background: yellow}
+  style A div:not([x="a,  b  c"]) {background: yellow}
+  style A div:not([x="a,b:c"]) {background: yellow}
+  style A :is(div, span) {color: red}
+  style A :is(div, span) {color: red}
+  style A :is(div, a:hover) {color:red}
+  style A a:hover {content:"x,  y"}
+  style A a:hover {color:red}, b:hover {color:blue}
+  style A div:not([x="a,b"]):hover {color:red}
+  style A :is(div, span):hover {color:red}
+  style A :is(div, span) : hover {color:red}
