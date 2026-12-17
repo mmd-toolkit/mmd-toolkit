@@ -35,6 +35,76 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta TB\n  A\n  click A call f(\u2029) "t"\n',
   },
   {
+    name: "agentflow: U+2028 after an erased click statement, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2028\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 after an erased click statement, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2029\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 between an erased click statement and a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2028%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 between an erased click statement and a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2029%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 between an erased click statement and a directive, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2028%%{init: {}}%%\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 between an erased click statement and a directive, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u2029%%{init: {}}%%\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a CRLF line of only a directive after an erased click statement",
+    input:
+      'agentflow-beta TB\r\nA\r\nclick A href click "/u"\r\n%%{init: {}}%%\r\nB\r\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a CRLF empty line, then a line of only a directive, after an erased click statement",
+    input:
+      'agentflow-beta TB\r\nA\r\nclick A href click "/u"\r\n\r\n%%{init: {}}%%\r\nB\r\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n\n  %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u00a0\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n%%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space between an erased click statement and a directive, then a line of only a directive",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u"\u00a0%%{init: {}}%%\n%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u" %%{init: {}}%%\n  %%{init: {}}%%\n  B\n',
+  },
+  {
     name: "agentflow: eol-crlf",
     input: 'agentflow-beta TB\r\nA["a\r\n b"]\r\n',
     output: 'agentflow-beta TB\n  A["a\n b"]\n',
