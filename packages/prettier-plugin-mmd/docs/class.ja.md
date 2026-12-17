@@ -1282,15 +1282,12 @@ classDiagram
 詳しくは
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
-名前と引数の中の空白とタブの連なりは、空白 1 つで印字します。
-戻り値型の中の連なりは、書かれたまま残します。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
 注釈類、無視される文字、物理・Unicode の改行、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
 
 [fixture: member-lines/method-padding]
-[fixture: member-lines/method-values-and-classifiers-runs-collapsed]
-[fixture: member-lines/return-type-runs-kept]
+[fixture: member-lines/method-values-and-classifiers-runs-kept]
 [fixture: member-lines/method-trivia-and-semicolon-kept]
 
 mermaid.js の文書と同じく、属性の分類記号はそのテキストに接します。
@@ -1298,18 +1295,37 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 [fixture: member-lines/attribute-classifier-touches]
 
-属性と注釈の行は、本体内でもクラス名の `:` の後でも、中身を保ちます。
-ただし、属性の中の空白とタブの連なりは、空白 1 つにして印字します。
-注釈の行は、属性の行と違って、空白とタブの連なりを残します。
-`A : <<alpha  beta>>` はそのまま残します。
-本体内の `<< y  z >>` はそのまま残します。
+属性の行と、メソッドの名前・引数は、語の間の空白とタブの連なりを残します。
+対象にする版の mermaid.js の一部は、長いテキストを折り返すと連なりを描き、
+フォーマッターは折り返す幅を知らないためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: member-lines/long-attribute-runs-kept]
+[fixture: member-lines/long-method-runs-kept]
+[fixture: member-lines/name-tabs-kept]
+
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+属性と注釈の行は、本体内でもクラス名の `:` の後でも、
+可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
+
+[fixture: member-lines/colon-annotation-runs-kept]
+
+本体内の注釈の行も、空白とタブの連なりを残します。
+`<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、
 テキストと形状を違って描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-メソッドの名前・引数・戻り値の中身も保ちます。
-ただし、名前と引数の中の連なりは、空白 1 つにして印字します。
+メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
+
+[fixture: member-lines/return-type-runs-kept]
+
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
 引数のテキストと図形の形状を違って描くからです。
@@ -1317,9 +1333,7 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: member-lines/runs-collapsed]
-[fixture: member-lines/colon-annotation-runs-kept]
-[fixture: member-lines/percent-text-runs-collapsed]
+[fixture: member-lines/runs-kept] [fixture: member-lines/percent-text-runs-kept]
 [fixture: member-lines/trailing-whitespace-dropped]
 [fixture: member-lines/directive-inside-kept]
 [corpus fixture: class/lex-member-percent]
@@ -1328,7 +1342,7 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 可視性の印の後の空白は名前の一部になるからです。
 `+ foo()` の名前は空白の付いた ` foo` で、`+foo()` の名前は `foo` です。
 
-[fixture: member-lines/runs-collapsed]
+[fixture: member-lines/runs-kept]
 [corpus fixture: class/gram-member-visibility-whitespace-body-0184dca2]
 
 可視性の記号の後の隙間がタブで始まるときは、member の種類で決まります。
@@ -1336,24 +1350,61 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 対象にする版の一部は、タブを空白と同じく名前の一部として読み、
 ほかの版はタブを取り除くので、
 `+\tint x` は `+int x` とも `+ int x` とも印字しません。
+`+\tint x` は、
+対象にする版の一部が `+ int x` と違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 メソッドの記号の後のタブは、対象にするどの版も無視するので、
-`+\tm()` は `+m()` と印字します（詳しくは
+`+\tm()` は `+m()` と印字します。
+設定が `flowchart.htmlLabels` を false にする図でも同じです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-空白で始まる隙間は、対象にするどの版も空白として読むので、
-後に何が続いても空白 1 つで印字します（`+ \tint x` は `+ int x`）。
+空白で始まる隙間は、対象にするどの版も空白として読み、
+後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
+この 2 つの図は、
+対象にするどの版でも同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図では、属性の記号の後の、空白で始まる隙間を書かれたまま残します。
+対象にする版の 1 つが空白 1 つと違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+メソッドの記号の後の隙間は空白 1 つと印字します。
+対象にするどの版も同じに描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`+ \tint x` は変えず、`+  m()` は `+ m()` と印字します。
+設定が
+[`flowchart.htmlLabels` を false にする](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+図では、属性の記号の後の隙間は、空白で始まってもタブで始まっても、
+全体を書かれたまま残します。
+`flowchart.htmlLabels: false` では、対象にする版の一部が連なりを描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: member-lines/visibility-tab-kept]
+[fixture: member-lines/html-labels-mark-run-attribute-kept]
+[fixture: member-lines/html-labels-mixed-mark-gap-kept]
+[fixture: member-lines/html-labels-comment-mark-gap-collapsed]
+[fixture: member-lines/uppercase-html-labels-mark-gap-collapsed]
+[fixture: member-lines/escaped-html-labels-mark-gap-kept]
+[fixture: member-lines/html-labels-string-false-mark-gap-kept]
+[fixture: member-lines/html-labels-top-level-mark-gap-collapsed]
+[fixture: member-lines/white-space-theme-css-attribute-mark-gap-kept]
+[fixture: member-lines/white-space-theme-css-method-mark-gap-collapsed]
 
 注釈の行 `<< y z >>` は、テキストの周りの空白も Db に残ります。
 
-[fixture: member-lines/runs-collapsed]
+[fixture: member-lines/runs-kept]
 
 入力
-([member-lines/runs-collapsed-input.mmd](../tests/fixtures/class/member-lines/runs-collapsed-input.mmd)):
+([member-lines/runs-kept-input.mmd](../tests/fixtures/class/member-lines/runs-kept-input.mmd)):
 
 ```mmd
 classDiagram
@@ -1366,13 +1417,13 @@ A :  -  bar()
 ```
 
 出力
-([member-lines/runs-collapsed-output.mmd](../tests/fixtures/class/member-lines/runs-collapsed-output.mmd)):
+([member-lines/runs-kept-output.mmd](../tests/fixtures/class/member-lines/runs-kept-output.mmd)):
 
 ```mmd
 classDiagram
   class A {
-    + spaced name
-    +foo(a , b) int$
+    + spaced  name
+    +foo(a ,  b) int$
     << y  z >>
   }
   A : - bar()
@@ -1451,6 +1502,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/kept] [fixture: comments/whitespace-run-before-collapsed]
 [fixture: comments/after-header-touching-kept]
 [fixture: comments/after-last-statement-without-line-break]
+
+属性の行の中の `%%` はメンバーのテキストなので、その前の空白とタブは、
+[メンバーの行](#メンバーの行)に従って連なりを保ちます。
+
+[fixture: comments/mark-run-one-space]
 
 入力
 ([comments/kept-input.mmd](../tests/fixtures/class/comments/kept-input.mmd)):
@@ -2515,7 +2571,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 - 属性と注釈の中身、メソッドの各フィールドの中身、
   `~` から `~` までのジェネリック型。
   ただし、属性とメソッドの中身のうち、
-  [メンバーの行](#メンバーの行)が述べる空白とタブの連なりは除きます。
+  [メンバーの行](#メンバーの行)が述べる可視性記号の後の空白は除きます。
 
 - 空白だけのラベルの `:` の後の空白と、
   `;` を含む行のラベルの `:` の後に空白があるかどうか。
