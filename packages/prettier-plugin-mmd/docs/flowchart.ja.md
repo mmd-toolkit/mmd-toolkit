@@ -1155,8 +1155,8 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef k font-family:'a','c  :  d'` は、
 `classDef k font-family: 'a', 'c  :  d'` になります。
 Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
-閉じていない文字列は、
-スタイルの残りを含みます（`style A font-family:'a  :  b` は
+閉じていない文字列は、CSS の読み方でスタイルの残りを含むので、中のテキストは、
+閉じた文字列と同じく書かれたまま残ります（`style A font-family:'a  :  b` は
 `style A font-family: 'a  :  b` になります）。
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]

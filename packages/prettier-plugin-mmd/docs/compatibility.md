@@ -4288,8 +4288,13 @@ the string and the parentheses as written
 `style A font-family:'a','c  :  d'` is printed
 `style A font-family: 'a', 'c  :  d'`, and `style A fill:red,url(http://x)` of a
 state diagram or a block diagram is printed `style A fill: red, url(http://x)`.
-A string or `url(` that is not closed holds the rest of its style
-(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`). The
+A string or `url(` that is not closed holds the rest of its style, as CSS reads
+it: a string runs to the end of the style, so `font-family:'a  :  b;fill:red` is
+one string, `a  :  b;fill:red`, whose runs are characters of its value, and a
+`url(` runs to the end of the style as well. What stands in it is the text of a
+string or of `url(`, which stays as written as in one that is closed
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`. The
 same holds for the `classDef` and the `linkStyle` of the diagram types that
 accept a string there.
 

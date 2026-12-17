@@ -606,6 +606,22 @@ Contents:
   that print the whitespace around a `,` that a string holds like any other
   without the `style` of a state diagram that mermaid.js 10.9.8 reads as a
   description, which keeps whether whitespace stands around each `,`.
+- A sentence of the compatibility document and of the flowchart, agentflow,
+  state, block, and treemap documents that gives the printed form of a string or
+  a `url(` that is not closed (`style A font-family:'a  :  b` is printed
+  `style A font-family: 'a  :  b`) with no reason. Prettier rejects that CSS as
+  a syntax error, so rule 1 has no print of it; the reason is how CSS reads the
+  text: a string and a `url(` that are not closed run to the end of the style,
+  and Chromium computes the `font-family` of `font-family:'a  :  b;fill:red` as
+  the one string `a  :  b;fill:red`, whose runs are characters of its value.
+- A sentence of the compatibility document that gives the CSS that Prettier
+  prints as one CSS (`a{font-family:'a','c  :  d';x:url(http://x)}`), where its
+  Japanese version gives it as two CSS texts (`x:url(http://x)` and
+  `font-family:'a','c  :  d'`).
+- A changeset of a change that reaches `flowchart`, `swimlane`, `agentflow`,
+  `state`, `block`, and `treemap` that names none of them in its first sentence
+  and joins the printed form and the form before with a semicolon in a second
+  sentence, with an example of `state` only.
 
 ## 3. How a sentence is backed
 

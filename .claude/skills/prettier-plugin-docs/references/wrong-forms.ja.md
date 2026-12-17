@@ -619,6 +619,25 @@
   また、文字列が持つ `,` の前後の空白をほかと同じに印字する文を並べたコメント。
   mermaid.js 10.9.8 が説明として読む state 図の `style` は、
   各 `,` の前後に空白があるかどうかを残すのに、そこに挙げていなかった。
+- 閉じていない文字列と `url(` の印字した形（`style A font-family:'a  :  b` は
+  `style A font-family: 'a  :  b` と印字する）を、
+  理由なしで述べた compatibility の文書と、flowchart、agentflow、state、block、
+  treemap の文書の文。
+  Prettier はその CSS を構文の誤りとして拒否するので、規則 1 に印字がない。
+  理由は CSS の読み方で、
+  閉じていない文字列と `url(` はスタイルの終わりまで続き、
+  `font-family:'a  :  b;fill:red` の `font-family` を、
+  Chromium は 1 つの文字列 `a  :  b;fill:red` と計算し、
+  その中の空白の連続は値の文字である。
+- Prettier が 1 つの CSS として印字する CSS
+  （`a{font-family:'a','c  :  d';x:url(http://x)}`）を述べる compatibility
+  の文で、
+  日本語版は 2 つの CSS（`x:url(http://x)` と
+  `font-family:'a','c  :  d'`）として述べたもの。
+- `flowchart`、`swimlane`、`agentflow`、`state`、`block`、
+  `treemap` に届く変更の changeset で、第 1 文にそのどれも挙げず、
+  第 2 文でセミコロンを使って印字する形と前の形をつなぎ、
+  例を `state` だけにしたもの。
 
 ## 3. 文の裏づけ
 

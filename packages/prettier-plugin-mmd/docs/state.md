@@ -633,7 +633,8 @@ printed `classDef k /*a:b*/fill: red`, `style A font-family:'a','c  :  d'` is
 printed `style A font-family: 'a', 'c  :  d'`, and
 `style A fill:red,url(http://x)` is printed `style A fill: red, url(http://x)`:
 Prettier prints a `:` inside a string or the parentheses of `url(` in CSS as
-written. A string or `url(` that is not closed holds the rest of its style
+written. A string or `url(` that is not closed holds the rest of its style, as
+CSS reads it, so its text stays as written, as in one that is closed
 (`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`).
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:

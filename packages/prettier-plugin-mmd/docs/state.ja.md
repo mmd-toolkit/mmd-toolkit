@@ -670,8 +670,9 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `style A font-family: 'a', 'c  :  d'` に、`style A fill:red,url(http://x)` は、
 `style A fill: red, url(http://x)` になります。
 Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれたまま印字します。
-閉じていない文字列と `url(` は、
-スタイルの残りを含みます（`style A font-family:'a  :  b` は
+閉じていない文字列と `url(` は、CSS の読み方でスタイルの残りを含むので、
+中のテキストは、
+閉じたものと同じく書かれたまま残ります（`style A font-family:'a  :  b` は
 `style A font-family: 'a  :  b` になります）。
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept]

@@ -4347,19 +4347,24 @@ block 図、state 図、flowchart、agentflow、treemap の `classDef` は、
 
 文字列の中の `:` と `url(` の括弧の中の `:` も、キーのコロンではありません。
 文字列と `url(` の中のテキストは値の文字です。
-Prettier は、CSS の `x:url(http://x)` を `x: url(http://x)` に印字し、
-括弧の中は書かれたまま残します。
-CSS の `font-family:'a','c  :  d'` は、`font-family: "a", "c  :  d"` に印字し、
-文字列の中は、
+Prettier は、CSS の `a{font-family:'a','c  :  d';x:url(http://x)}` を、
+`font-family: "a", "c  :  d"` と `x: url(http://x)` に印字し、
+文字列と括弧の中は、
 書かれたまま残します（[規則 1](./printed-form.ja.md#1-記号の横の空白)
 が与える形）。
 そのため `style A font-family:'a','c  :  d'` は、
 `style A font-family: 'a', 'c  :  d'` に、
 state 図と block 図の `style A fill:red,url(http://x)` は、
 `style A fill: red, url(http://x)` になります。
-閉じていない文字列と `url(` は、
-スタイルの残りを含みます（`style A font-family:'a  :  b` は
-`style A font-family: 'a  :  b` になります）。
+閉じていない文字列と `url(` は、CSS の読み方でスタイルの残りを含みます。
+文字列はスタイルの終わりまで続くので、
+`font-family:'a  :  b;fill:red` は 1 つの文字列 `a  :  b;fill:red` で、
+中の空白の連続は値の文字です。
+`url(` もスタイルの終わりまで続きます。
+中にあるのは文字列か `url(` のテキストで、閉じているものと同じく、
+書かれたまま残ります（[規則 1](./printed-form.ja.md#1-記号の横の空白)
+が与える形）。
+`style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
 文字列を受理する図種の `classDef` と `linkStyle` でも同じです。
 
 [fixture: flowchart/whitespace-between-tokens/style-colon-in-string-kept]
