@@ -334,7 +334,11 @@ function collapsedTextOfAtom(
  * its last character that is no space or tab, and the spaces and tabs between
  * that character and the `;` are left out, whatever stands after the `;`, as
  * they are where nothing does (docs/compatibility.md, Lines that hold a `;`).
- * This is the one place that decides it.
+ * This is the one place that decides it for the texts that are passed to it.
+ * The title of a Gantt chart and of a timeline that a declared `white-space`
+ * reaches is not passed: its caller (`layoutGanttStatement`,
+ * `layoutTimelineStatement`) leaves the blanks around the `;` as written, since
+ * the drawing shows them.
  *
  * `semicolon` is the offset of that `;` and `blanks` the spaces and tabs before
  * it that are left out, none where the `;` touches the text or where nothing

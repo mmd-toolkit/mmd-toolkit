@@ -535,6 +535,9 @@ drawing shows that no version that counts needs the form.
 | [timeline](./timeline.md#titles-and-sections)                                                         | the spaces before and after a `;` that the line rule ignores at the end of a long `title`, with `white-space` declared for the title by a directive                       | the title without them                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-semicolon-before-spaces-kept] [fixture: timeline/titles-and-sections/title-white-space-semicolon-after-spaces-kept]                                                                                                                                                                    |
 | [timeline](./timeline.md#titles-and-sections)                                                         | the tabs before and after a `;` that the line rule ignores at the end of a long `title`, with `white-space` declared for the title by a directive                         | the title without them                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-semicolon-before-tab-kept] [fixture: timeline/titles-and-sections/title-white-space-semicolon-after-tab-kept]                                                                                                                                                                          |
 | [timeline](./timeline.md#titles-and-sections)                                                         | the spaces before and after a `;` that the line rule ignores at the end of a long `title`, with `white-space` declared for the title by the frontmatter                   | the title without them                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept] [fixture: timeline/titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]                                                                                                                                            |
+| [timeline](./timeline.md#titles-and-sections)                                                         | the tabs before and after a `;` that the line rule ignores at the end of a long `title`, with `white-space` declared for the title by the frontmatter                     | the title without them                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept] [fixture: timeline/titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]                                                                                                                                                  |
+| [timeline](./timeline.md#titles-and-sections)                                                         | the spaces before and after a `;` that the line rule ignores at the end of a long `title`, then a directive, with `white-space` declared for the title by a directive     | the title without them, and with one space before the directive                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-semicolon-then-directive-kept]                                                                                                                                                                                                                                                         |
+| [timeline](./timeline.md#titles-and-sections)                                                         | the spaces before and after a `;` that the line rule ignores at the end of a long `title`, then a directive, with `white-space` declared for the title by the frontmatter | the title without them, and with one space before the directive                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently; 10.9.8 draws it the same                                                                       | [fixture: timeline/titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]                                                                                                                                                                                                                                             |
 | [gantt](./gantt.md#lists)                                                                             | `includes`, two spaces, and `%%{init: {}}%%`                                                                                                                              | `includes`, one space, and the directive                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form                                                                        | [fixture: gantt/lists/whitespace-only-then-directive]                                                                                                                                                                                                                                                                                           |
 | [gantt](./gantt.md#accessibility-statements)                                                          | `accDescr { d }%c`, a block on one line with a single `%` after its `}`                                                                                                   | `accDescr: d%c`                                                                                                         | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 put another description text in the SVG; 12.3.0 changes the Db                               | [fixture: gantt/accessibility-statements/block-then-percent-kept]                                                                                                                                                                                                                                                                               |
 | [gantt](./gantt.md#settings)                                                                          | `dateFormat` and spaces and tabs only                                                                                                                                     | `dateFormat` with nothing after it                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: gantt/settings/format-blank-kept]                                                                                                                                                                                                                                                                                                     |
@@ -554,6 +557,9 @@ drawing shows that no version that counts needs the form.
 | [gantt](./gantt.md#titles-and-sections)                                                               | the spaces before and after a `;` that the line rule ignores at the end of a `title`, with `white-space` declared for the title by a directive                            | `title Plan style:#x;`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-semicolon-before-spaces-kept] [fixture: gantt/titles-and-sections/title-white-space-semicolon-after-spaces-kept]                                                                                                                                                                          |
 | [gantt](./gantt.md#titles-and-sections)                                                               | the tabs before and after a `;` that the line rule ignores at the end of a `title`, with `white-space` declared for the title by a directive                              | `title Plan style:#x;`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-semicolon-before-tab-kept] [fixture: gantt/titles-and-sections/title-white-space-semicolon-after-tab-kept]                                                                                                                                                                                |
 | [gantt](./gantt.md#titles-and-sections)                                                               | the spaces before and after a `;` that the line rule ignores at the end of a `title`, with `white-space` declared for the title by the frontmatter                        | `title Plan style:#x;`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept] [fixture: gantt/titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]                                                                                                                                                  |
+| [gantt](./gantt.md#titles-and-sections)                                                               | the tabs before and after a `;` that the line rule ignores at the end of a `title`, with `white-space` declared for the title by the frontmatter                          | `title Plan style:#x;`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept] [fixture: gantt/titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]                                                                                                                                                        |
+| [gantt](./gantt.md#titles-and-sections)                                                               | the spaces before and after a `;` that the line rule ignores at the end of a `title`, then a directive, with `white-space` declared for the title by a directive          | `title Plan style:#x; %%{x}%%`                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-semicolon-then-directive-kept]                                                                                                                                                                                                                                                            |
+| [gantt](./gantt.md#titles-and-sections)                                                               | the spaces before and after a `;` that the line rule ignores at the end of a `title`, then a directive, with `white-space` declared for the title by the frontmatter      | `title Plan style:#x; %%{x}%%`                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]                                                                                                                                                                                                                                                |
 | [gantt](./gantt.md#task-data)                                                                         | the spaces and tabs between a task name and its colon, and a name that touches its colon, `A   :a1, 2014-01-01, 30d`, with `white-space` declared                         | the colons lined up, with one space before each                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: gantt/task-data/colon-column-white-space-kept] [fixture: gantt/task-data/colon-touching-name-white-space-kept]                                                                                                                                                                                                                        |
 | [gantt, user journey, sequence, C4](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same) | `title %%{x}%%` with spaces or a tab after it                                                                                                                             | the line without them                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [test: a directive and spaces only as a title] [test: a directive and a tab only as a title]                                                                                                                                                                                                                                                    |
 | [ER](./er.md#whitespace-between-tokens)                                                               | `class-A a`                                                                                                                                                               | `class -A a`                                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects the form with a space                                                                                                                                | [fixture: er/whitespace-between-tokens/keyword-then-dash-touching-kept]                                                                                                                                                                                                                                                                         |
@@ -10891,8 +10897,9 @@ An attribute selector that compares the whole value or a part of it reads the
 characters: `[class*="c d"]` matches an element whose attribute holds `c d` and
 not one that holds `c   d`. The operators that compare are `=`, `|=`, `^=`,
 `$=`, and `*=`. A diagram whose CSS holds such a selector is drawn differently
-for the two texts, so the sections that print a run as one space do not apply to
-it
+for the two texts when the selector matches an element, and what a selector
+matches is not read, so the sections that print a run as one space do not apply
+to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
 The versions that count draw a block differently for the two texts under
@@ -11247,10 +11254,11 @@ Both texts of each case were drawn with the CSS that the fixture holds, in
 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
 versions in Chromium), leaving out a version that rejects the text. The SVG of
 the two texts differed in the `class` attribute only. The pixels differed where
-the run is kept, and were the same where it is not. The two texts of an icon
-were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of the
-icon into an attribute. When the pinned mermaid.js is updated, draw both texts
-of each kind again.
+the run is kept, except where the selector does not take effect in a version, in
+the forms listed above, and were the same where it is not. The two texts of an
+icon were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of
+the icon into an attribute. When the pinned mermaid.js is updated, draw both
+texts of each kind again.
 
 ## Labels that are drawn the same
 
@@ -14647,13 +14655,24 @@ and `}%%`, as it is with nothing after the directive. This holds for the texts
 that the formatter trims at their end: those of a timeline, journey, treeView,
 radar, use case, cynefin, info, pie, gitGraph, packet, architecture, treemap,
 and ishikawa diagram, the title and the accessibility lines of a Gantt chart,
-and the title of a Venn diagram. The `accTitle:` line of a pie chart and a
-gitGraph is the exception where a `%%` follows the `;`, a comment or a `%%{`
-that no word character follows after its whitespace, also past the directives
-that mermaid.js removes first: the oldest version that counts reads that `%%` as
-a part of the title, with the whitespace before the `;` that the line rule
-leaves in it, so the line stays as written, with the spaces and tabs on both
-sides of the `;` (`accTitle: a style:#x  ;  %% c` stays as it is; see
+and the title of a Venn diagram. A Gantt title and a timeline title for which
+the frontmatter or the directives of the diagram declare
+[`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) are no
+text that the formatter trims at its end: the spaces and tabs before the `;` and
+after it stay as written, also where a directive follows the `;`, since the
+versions that the rows of
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+name draw the title differently without them. `title a   b style:#x  ;` and
+`title a   b style:#x  ;  %%{x}%%` are not changed there (see
+[Titles and sections](./gantt.md#titles-and-sections) of Gantt and
+[Titles and sections](./timeline.md#titles-and-sections) of timeline). The
+`accTitle:` line of a pie chart and a gitGraph is the exception where a `%%`
+follows the `;`, a comment or a `%%{` that no word character follows after its
+whitespace, also past the directives that mermaid.js removes first: the oldest
+version that counts reads that `%%` as a part of the title, with the whitespace
+before the `;` that the line rule leaves in it, so the line stays as written,
+with the spaces and tabs on both sides of the `;`
+(`accTitle: a style:#x  ;  %% c` stays as it is; see
 [Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where only directives follow the `;`, the line is printed as above. A no-break
 space, U+3000, a vertical tab, a form feed, or U+FEFF after the `;` is
@@ -14750,6 +14769,48 @@ accessibility line] [test: U+2028 and a directive after an ignored semicolon at
 the end of an accessibility line] [test: a directive before an ignored semicolon
 and U+2028 at the end of an accessibility line] [test: a directive inside the
 text, an ignored semicolon, and U+2028 at the end of an accessibility line]
+[fixture:
+gantt/titles-and-sections/title-white-space-semicolon-before-spaces-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-semicolon-after-spaces-kept]
+[fixture: gantt/titles-and-sections/title-white-space-semicolon-before-tab-kept]
+[fixture: gantt/titles-and-sections/title-white-space-semicolon-after-tab-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture:
+gantt/titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-before-spaces-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-after-spaces-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-before-tab-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-after-tab-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture:
+timeline/titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 [test: another semicolon before an ignored semicolon and U+2028 at the end of an
 accessibility line] [test: spaces beside U+2028 after another semicolon and an
 ignored semicolon at the end of an accessibility line] [test: U+2029 after

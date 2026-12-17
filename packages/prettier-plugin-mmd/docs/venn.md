@@ -1026,6 +1026,13 @@ venn/title/title-next-line] [fixture:
 venn/title/title-white-space-next-line-tab-indent-kept] [fixture:
 venn/title/title-white-space-frontmatter-next-line-tab-indent-kept]
 
+A directive that touches `title` before the line break, or that starts the next
+line, keeps the two lines apart: `title%%{wrap}%%`, LF, and `  T` stay as they
+are, and so do `title`, LF, and `  %%{wrap}%% T`.
+
+[fixture: venn/title/title-directive-before-newline-kept] [fixture:
+venn/title/title-directive-after-newline-kept]
+
 A title of spaces and tabs only stays as written. The title with two spaces, a
 tab and a space after `title` stays, since every version of mermaid.js that
 counts rejects `title` alone on its line (see
