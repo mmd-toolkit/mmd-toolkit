@@ -578,14 +578,26 @@ Contents:
   `;`), the form with no word after the name before two lines
   (`accTitle: t %%{wrap;`, where the title is `t D`), and the form at the end of
   the text (the title `t`) draw otherwise without the `;` in the same versions,
-  and had no sentence, row, or fixture of their own.
+  and, except for the form at the end of the text in a class and a use case
+  diagram, had no sentence, row, or fixture of their own.
 - A paragraph that put block and Venn diagrams among the types of the forms of
   that section, and gave the Venn `title` line as one of them: block and Venn
   diagrams reject an `accTitle` line and an `accDescr` line in every version
   that counts with no directive on the line, and a Venn `title t %%{wrap foo;`
   before two `set` lines is rejected in every version that counts while the text
-  without the `;` is drawn. Neither has a form to keep, and their cases are
+  without the `;` is drawn. The paragraph said that a Venn `title` is rejected
+  with the `;` and without it. Neither has a form to keep, and their cases are
   records of drawings, not rows of that table.
+- A change that narrowed a sentence and its table to the types of their rows,
+  and left forms that fall on the narrowed side with no row, sentence, or
+  record: the `accTitle:` and `accDescr:` lines that a kanban, an ishikawa, and
+  a mindmap diagram read as the text of a node, a railroad
+  `accTitle: t %%{wrap;` before two lines (the other form is rejected), the
+  forms of an info diagram (drawn the same), a treeView name with no quotes
+  (11.14.0 rejects the written form), and a Venn `title t %%{wrap;` before two
+  `set` lines. A narrowing is checked by listing, for each diagram type, each
+  form that falls on the narrowed side and the row, sentence, or record that
+  backs it.
 - A row that says "draw the other form differently" for types where the other
   form is rejected for some texts of the row (a packet with two blocks, a
   cynefin `complex` over a quoted name), and a row for treeView that gives the
