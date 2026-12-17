@@ -796,6 +796,10 @@ titles-and-sections/title-white-space-semicolon-after-tab-kept] [fixture:
 titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
 [fixture:
 titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see

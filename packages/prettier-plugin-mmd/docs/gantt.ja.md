@@ -974,6 +974,10 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
 [fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 値は `:`、`#`、`;`、`%%` を文字として含みます。
 
