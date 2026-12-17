@@ -1333,16 +1333,24 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
-最後のスタイルの終わりより前にコメントやディレクティブがある文、
+最後のスタイルの終わりより前にディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたまま残します。
-最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
+最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+flowchart と swimlane では、U+2028 と U+2029 より前にある、
+ディレクティブを始めない `%%` は、それを含むスタイルの一部で、
+そのスタイルの中の空白は、
+ほかのスタイルと同じに印字します（`style B fill:green   %%   note` は
+`style B fill: green %% note` に、
+`style B fill:red %%   note,   stroke:blue` は
+`style B fill: red %% note, stroke: blue` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
 [fixture: style-trailing-whitespace/removed-after-directive]
 [fixture: whitespace-between-tokens/style-blank-style-kept]
+[fixture: whitespace-between-tokens/style-percent-text-spaced]
+[fixture: whitespace-between-tokens/swimlane-style-percent-text-spaced]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 [fixture: whitespace-between-tokens/style-escaped-space-before-comma]
@@ -4807,19 +4815,21 @@ mermaid.js はそれらを最後のスタイルの末尾に残すので、
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
 
-flowchart と swimlane では、最後のスタイルと同じ行の `%%` コメントの間の空白、
-タブ、改ページの連続は、別の理由で行を書かれたまま残す場合を除き、
-空白 1 つで印字します。
+flowchart と swimlane では、同じ行で、スタイルの最後の語の後ろ、
+ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
+別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` とその後ろのテキストは、それを含むスタイルの語です。
 
 [test: prints a form feed before a comment as one space]
 
-コメントの前のノーブレークスペースは、その連なりに入らず、書かれたまま残します。
+`%%` の前のノーブレークスペースは、その連なりに入らず、書かれたまま残します。
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 

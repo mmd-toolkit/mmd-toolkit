@@ -348,9 +348,13 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 mermaid.js の文書ではデータブロックの `@{` を、
 前の id やタイトルに接して書いています
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290))。
-ディレクティブやコメントを含む名前は、上に書いたとおり書かれたまま残します。
+ディレクティブを含む名前は、上に書いたとおり書かれたまま残します。
+名前に接する `%%` は名前の一部でコメントではないので、
+`@{` はその名前にも接します（`connector C%% c  @{ a: 1 }` は
+`connector C%% c@{ a: 1 }` と印字します）。
 
 [fixture: names-and-headings/heading-data-touches-name]
+[fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [test: agentflow: U+2029 between a connector name and its data block]
 
 タイトルの前の空白は、行の規則が無視する `;` を挟んでいても除きます。
@@ -367,8 +371,11 @@ Prettier は、
 末尾の空白も同じように落とします。
 `flow F` の後ろに空白が 2 つあれば `flow F` と印字し、
 `flow F ;` の後ろに行が続いて `;` が改行になる場合も同じです。
-ディレクティブやコメントを含む名前、複数の部分からなる名前、空白だけの名前は、
+ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前は、
 上に書いたとおり書かれたまま残します。
+名前に接する `%%` は名前の一部でコメントではないので、
+その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
+`flow F%% c` と印字します）。
 名前の末尾では、U+2028 と U+2029 は空白やタブではなく名前の文字なので、
 その後の空白は落とし、前の空白は残します。
 名前の末尾の U+2028 や U+2029 の後では、空白やタブが行末にあるので、
@@ -390,6 +397,7 @@ Prettier は、
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
+[fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
 [fixture: names-and-headings/name-directive-trailing-kept]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
@@ -470,9 +478,12 @@ id の連なりの中（`Front-end`、`Front9end`、
 `flow Front fin ;  %% c` は `flow Front fin %% c` と印字し、
 `flow Front-end ;  %% c` も `flow Front-end %% c` と印字します。
 `global`、connector、flow の中の flow も同じです。
-ディレクティブやコメントを含む名前は、これで変わりません。
+ディレクティブを含む名前は、これで変わりません。
 `flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
 と印字します。
+名前の語に接する `%%` は名前の一部で、ほかの名前と同じようにこれで変わります。
+`flow F%% c fin ;  %% d` は `flow F%% c fin %% d` と、
+`flow F%% c end ;  %% d` は `flow F%% c end%% d` と印字します。
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
@@ -498,6 +509,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]
