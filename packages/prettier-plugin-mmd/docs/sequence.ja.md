@@ -641,9 +641,10 @@ sequenceDiagram
 ```
 
 文の 2 つのトークンの間で行の規則が無視する `;` は、直前のトークンに付けます。
-隙間に、`;` のどちら側でも空白かタブが書かれていれば後ろに空白 1 つを置き、
+隙間に、`;` のどちら側でも空白が書かれていれば後ろに空白 1 つを置き、
 書かれていなければ接したままにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が位置と空白を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+位置と空白を与えます。
 Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 後ろに空白 1 つを置きます。
 印字は `for (let i = 0; i < 3; i++) {}` です。
@@ -658,6 +659,10 @@ Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 [fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
 [fixture: whitespace-between-tokens/ignored-semicolon-attached-kept]
 [fixture: whitespace-between-tokens/ignored-semicolon-attached-after-as-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-after-spaced]
+[fixture: whitespace-between-tokens/ignored-semicolon-run-after-spaced]
+[test: a `;` that the line rule ignores after a no-break space]
+[test: a `;` that the line rule ignores after a form feed]
 
 ### Keyword case
 
