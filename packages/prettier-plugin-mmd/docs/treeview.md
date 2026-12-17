@@ -2523,20 +2523,23 @@ statement, and preserve trivia contents.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth: it puts the closing line at the level of the line that holds
-the `{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands before the `{`, a
-later line at the level of the statement. Mermaid discards indentation after LF
-from the description. The body uses the configured indentation, including tabs
-and the positive minimum step at width zero. In box mode remove ordinary
-keyword/opener prefixes and place the common statement at column one, while
-keeping the body's authored columns: indenting a plain physical line can make
-box syntax reject it. Value-owned box geometry still keeps its complete brace
-span. The first effective `}` remains the closer. Unsafe removal follows Branch
-prefixes, including common-value tabs. A sole mode selector in the opener gap
-keeps just that gap, as described in Decorations. The whitespace before the `}`
-is no text, so the `}` stays aligned with the statement in every pass, also
+with the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Mermaid discards indentation after LF from the description. The
+body uses the configured indentation, including tabs and the positive minimum
+step at width zero. In box mode remove ordinary keyword/opener prefixes and
+place the common statement at column one, while keeping the body's authored
+columns: indenting a plain physical line can make box syntax reject it.
+Value-owned box geometry still keeps its complete brace span. The first
+effective `}` remains the closer. Unsafe removal follows Branch prefixes,
+including common-value tabs. A sole mode selector in the opener gap keeps just
+that gap, as described in Decorations. The whitespace before the `}` is no text,
+so the `}` stays aligned with the line that holds the `{` in every pass, also
 after a comment line.
 
 [fixture: treeview/description-blocks/brace-on-a-later-line]

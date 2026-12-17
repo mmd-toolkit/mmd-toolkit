@@ -256,13 +256,15 @@ Empty whitespace-only blocks print `{}` because no text needs surrounding
 spaces. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a description
 block of spaces and tabs the form `{}`. Comment-only blocks keep their comments
-one level inside. A separate `}` aligns with its statement.
+one level inside. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside the statement; LF indentation is absent from the Db.
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Ordinary description body and standalone comment lines align one
+level inside the statement; LF indentation is absent from the Db.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the line breaks; a

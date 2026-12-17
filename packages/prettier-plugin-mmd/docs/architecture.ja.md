@@ -2807,7 +2807,8 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end]
 
-コメントやディレクティブの後の `{` を持つ行は、文と同じ段に置きます。
+コメントやディレクティブの後の `{` を持つ行は、
+そのコメントやディレクティブと同じ段に置きます。
 
 [fixture: architecture/description-blocks/opener-trivia]
 [test: architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -2841,7 +2842,7 @@ Prettier がブロック内の各行をその深さに置くためです。
 コメント行だけのブロックでも、説明ブロックのコメント行を、
 ブロックの内側に 1 段深く置きます。
 Db が字下げを持たない、ブロックの中の行だからです。
-`}` は `accDescr` と同じ段に置きます。
+`}` は `{` のある行と同じ段に置きます。
 ディレクティブのあるブロックの内容と改行を書かれたまま残します。
 通常の説明本文と独立したコメント行は文より1段内側に揃えます。
 Db で LF 後の字下げが取り除かれるためです。
@@ -2875,12 +2876,15 @@ Db はその字下げを持たないので、それらはブロックの中の�
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
-独立する閉じは文の位置に揃え、最初の閉じ波括弧が値を終える規則も保ちます。
+独立する閉じは `{` のある行の位置に揃え、
+最初の閉じ波括弧が値を終える規則も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
 `{` のある行は、文の行か、`{` の前にコメントかディレクティブがあるときは、
-文と同じ段の後の行です。
+`{` が置かれた自分の行で、そのコメントやディレクティブと同じ段に置きます。
+その段は、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 
 [fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]

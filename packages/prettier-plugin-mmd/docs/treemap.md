@@ -1415,14 +1415,17 @@ among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. The body uses the configured
 indentation, including tabs and the positive minimum step at width zero. Align a
-separate opener with its statement. A separate `}` aligns with its statement.
+separate opener with the comment or the directive before it. A separate `}`
+aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. The first `}` still closes the block. A block that was not
-written indented is printed at the start of its line, with its body one step
-inside it (see [Title](#title)).
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). The first `}` still closes the block. A block that was not written
+indented is printed at the start of its line, with its body one step inside it
+(see [Title](#title)).
 
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 treemap/description-blocks/brace-on-a-later-line]

@@ -17805,13 +17805,13 @@ describe("an architecture description with a separator before its comment", () =
   it("architecture description: U+2028 and a comment before an empty block", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2028%% c\n{}\n",
-      "architecture-beta\n  accDescr\n    %% c\n  {}\n",
+      "architecture-beta\n  accDescr\n    %% c\n    {}\n",
     )
   })
   it("architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2029%%{x}%% %% c\n\n{}",
-      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n  {}\n",
+      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n    {}\n",
     )
   })
 })

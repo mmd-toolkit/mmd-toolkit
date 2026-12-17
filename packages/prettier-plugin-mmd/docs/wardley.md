@@ -3773,19 +3773,21 @@ wardley/accessibility/description-block-directive-after-brace]
 In a block that keeps its braces, separate the keyword and `{` by one ordinary
 space even when written touching, compact whitespace-only interiors to `{}`
 because there is no text for the whitespace to surround, join plain opener
-whitespace. A separate `}` aligns with its statement.
+whitespace. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: wardley/accessibility/brace-on-a-later-line]
 
 [fixture: wardley/accessibility/description-empty]
 
 The line that holds the `{` after a comment or a directive stands at the level
-of its statement.
+of that comment or directive.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
@@ -3828,12 +3830,14 @@ line one level deeper than the opening line, as Prettier prints the lines inside
 a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 comment lines of a description block one level inside the block, also in a block
 that holds only comment lines, as lines inside a block whose indentation the Db
-does not hold. A separate `}` stands at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level, as Prettier prints the closing line at the level of the line that opens a
-block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement. The contents and line breaks of a block that holds a directive are
+does not hold. A separate `}` stands at the level of the line that holds the
+`{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer
+that level, as Prettier prints the closing line at the level of the line that
+opens a block: the line that holds the `{` is the statement's line or, where a
+comment or a directive stands before the `{`, the line of its own that the `{`
+stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). The contents and line breaks of a block that holds a directive are
 kept as written.
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:

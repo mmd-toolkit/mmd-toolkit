@@ -727,6 +727,15 @@ and where it does not.
 - In a flowchart, an agentflow diagram, and a kanban board, a data block
   (`@{ … }`) on one line whose line is wider than `printWidth` prints on several
   lines, one entry on each, where the lines read better than the one line.
+- A `{` that opens an `accDescr` block and stands on a line of its own after a
+  comment or a directive stands at the level of that comment or directive, in
+  every diagram type, and the `}` stands at the level of that `{`. Rule 1 gives
+  no form for the `{` there: Prettier keeps a `{` that stands after a comment
+  line at the level of the line that it opens (`if (a)`, a comment line, and `{`
+  in JavaScript) and joins it to the comment in CSS (`a`, `/* c */`, and `{`).
+  The `{` at the level of the comment keeps the whole block, from the comment to
+  the `}`, one level inside its keyword, where the form at the level of the
+  statement puts the `{` and the `}` among the lines of the sibling statements.
 - In a timeline, the padding that lines the colons of periods up stays as
   written: `A    : x` above `Long : y` keeps its spaces.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,

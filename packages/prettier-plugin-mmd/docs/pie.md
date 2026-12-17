@@ -547,15 +547,17 @@ is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. A line of whitespace only
 becomes an empty line. The whitespace at the end of the last line of text is
 dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth: it puts the closing line at the level of the line that holds the `{`, as
-Prettier prints the closing line of a block, and that line is the `accDescr`
-line or, where a comment or a directive stands before the `{`, a later line at
-the level of the statement. Directives and shared removed comment regions keep
-their complete source. Trivia-bearing interiors keep their trivia. The first
-closing brace still closes the block, even inside quote/backslash/hidden-looking
-text.
+space where the closer follows it on that line. A separate `}` aligns with the
+line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Directives and shared removed comment regions keep their complete
+source. Trivia-bearing interiors keep their trivia. The first closing brace
+still closes the block, even inside quote/backslash/hidden-looking text.
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line]

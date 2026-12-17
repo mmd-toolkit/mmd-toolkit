@@ -209,6 +209,7 @@ export function printAtoms(
   // `openingOutdented` is whether the `{` of a description block that starts a
   // line is outdented.
   let openingOutdented: boolean | undefined,
+    openingIndentation: string | undefined,
     currentWrittenIndentation: string | undefined,
     currentWrittenBreak: Doc | undefined,
     previous: Atom | undefined
@@ -394,7 +395,17 @@ export function printAtoms(
           atom.start === braces?.closing && openingOutdented !== undefined
             ? openingOutdented
             : layout.outdented.has(atom.start),
-          atom.writtenIndentation ?? alignedIndentation,
+          // The `{` on a line of its own after a comment or a directive stands
+          // where that comment or directive stands, and the `}` stands under
+          // it.
+          (atom.start === braces?.closing ? openingIndentation : undefined) ??
+            atom.writtenIndentation ??
+            alignedIndentation ??
+            (atom.start === braces?.opening &&
+            openingOutdented === false &&
+            (gap.trailing !== null || gap.lines.length > 0)
+              ? (openingIndentation = indentation.trivia)
+              : undefined),
           insideBraces && atom.start !== braces?.closing,
         )
         currentWrittenBreak = keepsBreaks

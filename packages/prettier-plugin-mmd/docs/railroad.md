@@ -1009,12 +1009,14 @@ Keep physical newlines, internal blank lines and continuation columns inside
 strings and EBNF special sequences. These values are indivisible atoms and gain
 no structural indentation on their later lines. PEG predicate labels also stay
 as written. Description body indentation and exterior edges use the shared
-description rule. A separate `}` aligns with its statement.
+description rule. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: railroad/description-blocks/brace-on-a-later-line]
 
@@ -1349,12 +1351,14 @@ is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. The whitespace at the end of
 the last line of text is dropped where the closer stands on a line of its own,
 and is printed as one space where the closer follows it on that line. A separate
-`}` aligns with its statement.
+`}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 railroad/description-blocks/blank-line-run-collapsed] [fixture:

@@ -315,9 +315,9 @@ Positional and named lists then fit on one line, as in
 [quadrant](./quadrant.md#multi-line-statements). Never add a newline before a
 comma or inside a named entry, where mermaid.js rejects one. Keep newlines
 holding comments or Root directives; ordinary continuation lines and comments
-use two indentation steps, while a separate `}` aligns with its statement. A
-comment takes the rest of its line, so joining the next entry onto it would put
-the entry into the comment.
+use two indentation steps, while a separate `}` aligns with the line that holds
+the `{`. A comment takes the rest of its line, so joining the next entry onto it
+would put the entry into the comment.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the entries
 inside the braced list one level deeper than the statement that opens it and the
 separate `}` at the level of that statement, as Prettier prints the lines inside
@@ -3492,10 +3492,10 @@ that opens it, as Prettier prints the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does
-not hold. A separate `}` stands at the level of the `accDescr`. The contents and
-line breaks of a block that holds a directive are kept as written. Ordinary
-description body and standalone comment lines align one level inside the
-statement: the Db removes indentation after LF, so
+not hold. A separate `}` stands at the level of the line that holds the `{`. The
+contents and line breaks of a block that holds a directive are kept as written.
+Ordinary description body and standalone comment lines align one level inside
+the statement: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 the line breaks; a line of whitespace only becomes an empty line. The spaces and
@@ -3518,12 +3518,15 @@ is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. The whitespace at the end of
 the last line of text is dropped where the closer stands on a line of its own,
 and is printed as one space where the closer follows it on that line. Align a
-separate opener or closer with the statement.
+separate closer with the line that holds the `{`, and a separate opener with the
+comment or the directive before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement. Directives and shared removed comment regions keep their complete
+or a directive stands before the `{`, the line of its own that the `{` stands
+on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Directives and shared removed comment regions keep their complete
 source. The first closing brace still ends the value.
 
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped] [fixture:

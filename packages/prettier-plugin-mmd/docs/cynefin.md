@@ -620,13 +620,15 @@ keep their braces, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives one space for spaces and tabs between the keyword and the opening brace,
 as Prettier prints `class A{}` as `class A {}`. Join plain opener whitespace, as
 Prettier prints `class A`, a line break, and `{}` as `class A {}` too. A
-separate `}` aligns with its statement.
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+where a comment or a directive stands before the `{`, the line of its own that
+the `{` stands on, which stands at the level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Ordinary description body and standalone comment lines align one
+level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
 Keep the line breaks; a line of whitespace only becomes an empty line.
@@ -1274,12 +1276,15 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 domain/item splitting, retain physical string and transition-label contents,
 continuation columns and interior blanks. Description bodies use the shared
 indentation above. Transition components stay on their written lines: mermaid.js
-rejects a line break before the arrow. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+rejects a line break before the arrow. A separate `}` aligns with the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this depth: it puts the closing line at the level of the line that holds the
+`{`, as Prettier prints the closing line of a block, and that line is the
+`accDescr` line or, where a comment or a directive stands before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 
