@@ -589,10 +589,10 @@ function holdsSeparatorsOnlyAtItsEnd(
 }
 
 /**
- * The lines that a `;` decides the end of, in every diagram type: they are
- * printed as written, with the statements on them. The `;` that the line
- * rule ignores is removed from the text before mermaid.js reads it, but the
- * line ends where it ends the text of the line (common.md, The `style` and
+ * The lines that a `;` decides the end of: a printer that can drop a `;` prints
+ * them as written, with the statements on them. The `;` that the line rule
+ * ignores is removed from the text before mermaid.js reads it, but the line
+ * ends where it ends the text of the line (common.md, The `style` and
  * `classDef` lines), and the scan of a directive takes the whitespace after
  * its argument, line breaks included, until a `;` stops it (common.md, Where
  * a directive is). Dropping a `;` changes where a line ends, or which `;` the
@@ -601,8 +601,8 @@ function holdsSeparatorsOnlyAtItsEnd(
  * - a `;` after a directive that is not closed, with only whitespace between
  *   them: without it, the directive takes the line break and the next line;
  * - a `;` that the line rule ignores, with only whitespace and directives
- *   between it and another `;`: without the last `;`, the one before it is the one that the
- *   rule ignores;
+ *   between it and another `;`: without the last `;`, the one before it is the
+ *   one that the rule ignores;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space.
@@ -622,6 +622,26 @@ export function findLinesEndedBySemicolon(
   trimmedLines: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
   const lines = new Set(
+    findLinesWithEndDecidedBySemicolon(source, trimmedLines),
+  )
+  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
+    lines.add(line)
+  return lines
+}
+
+/**
+ * The lines of `findLinesEndedBySemicolon` where a `;` decides where the line
+ * ends, which the first and the third item of its list name. A printer that
+ * never drops a `;`, as those of an ishikawa and a use case diagram, has no
+ * other reason to print a line as written: the second item protects a `;` that
+ * dropping would make another `;` the ignored one, and such a printer keeps
+ * both of them.
+ */
+export function findLinesWithEndDecidedBySemicolon(
+  source: Source,
+  trimmedLines: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  const lines = new Set(
     findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines),
   )
   for (const token of source.root.tokens) {
@@ -630,16 +650,14 @@ export function findLinesEndedBySemicolon(
     if (isAfterUnclosedDirective(source, offset))
       lines.add(lineStartOf(source, offset))
   }
-  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
-    lines.add(line)
   return lines
 }
 
 /**
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
- * one before it is the one that the rule ignores, so the line is printed as
- * written (see `findLinesEndedBySemicolon`).
+ * one before it is the one that the rule ignores, so a printer that can drop
+ * the `;` prints the line as written (see `findLinesEndedBySemicolon`).
  */
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,

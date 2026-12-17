@@ -919,33 +919,44 @@ ishikawa/line-rule-and-kept-lines/line-rule-double-pass] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
 
-A `;` that the line rule ignores, with only whitespace and directives between it
-and another `;`, keeps the line as written up to the last `;`, with the
-whitespace and the directives before the first one and between them: the
+An ishikawa diagram prints every `;`, so a `;` that the line rule ignores, with
+only whitespace and directives between it and another `;`, does not keep the
+line as written, as it does in a diagram type that can drop a `;` (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). The
 directives are removed first, so the two `;` are next to each other for the
-rule, which ignores only the last `;` of a line, and printing the line without
-the last one makes the one before it the ignored one, so the line is printed as
-written, as it is in every diagram type (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-`title a   b style:#x  ;  ;`, `title a   b style:#x  ;  %%{x}%%  ;`, and
-`title a   b style:#x  %%{x}%%  ;  ;` stay as they are, and so do the
-`accTitle:` and `accDescr:` lines of the same forms, which an ishikawa diagram
-reads as nodes. A directive that is not closed is one of these directives where
-its argument stops before a U+2028 or U+2029, which it takes as whitespace, and
-a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is. The
-spaces and tabs after the last `;` are left out, as they are at the end of any
-literal (see [Trailing whitespace](#trailing-whitespace)).
+rule, which ignores only the last `;` of a line, and the text ends before it.
+The runs of spaces and tabs of the literal are printed as one space, the
+whitespace between the two `;` is the end of the text, which is left out, and a
+directive between them has one space before it where spaces or tabs stand before
+it, as the directives at the end of a literal have (see
+[Trailing whitespace](#trailing-whitespace)): `title a   b style:#x  ;  ;` is
+printed `title a b style:#x ;;`, `title a   b style:#x  ;  %%{x}%%  ;` is
+printed `title a b style:#x ; %%{x}%%;`, and `c   d style:#x;;` in a node is
+printed `c d style:#x;;`. The `accTitle:` and `accDescr:` lines of the same
+forms, which an ishikawa diagram reads as nodes, are printed so too. Where a
+directive has text before it and anything but spaces, tabs, and directives
+follows it, the runs of the literal stay as written (see
+[Inline directives](#inline-directives)): `title a   b style:#x  %%{x}%%  ;  ;`
+is printed `title a   b style:#x  %%{x}%%  ;;`. A directive that is not closed
+is one of these directives where its argument stops before a U+2028 or U+2029,
+which it takes as whitespace, and a `;` follows it: `a   b style:#x ; %%{x A`,
+U+2028, and `;` stays as it is, as a line with a `;` after a directive that is
+not closed does in every diagram type. The spaces and tabs after the last `;`
+are left out, as they are at the end of any literal (see
+[Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
-ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture:
-ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
 [fixture:
-ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-text-runs-kept]
 [fixture:
-ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture:
-ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-runs-collapsed]
+[fixture:
+ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
 [fixture:

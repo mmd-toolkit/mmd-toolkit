@@ -265,7 +265,12 @@ Contents:
   half holds: the line rule ignores the last `;` of the line, so dropping it
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
-  without that whitespace draw the same in every version that counts.
+  without that whitespace draw the same in every version that counts. The first
+  half protects nothing where the printer never drops a `;`, as in an ishikawa
+  diagram and in the `accTitle:` and `accDescr:` lines of a use case: there the
+  text before the last `;` is printed as the text of any line that ends there
+  is, with the runs of spaces and tabs as one space where no directive stands
+  after text.
 
 ## 2. What a sentence states
 

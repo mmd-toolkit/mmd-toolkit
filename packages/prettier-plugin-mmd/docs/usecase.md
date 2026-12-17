@@ -1333,10 +1333,17 @@ is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
 `%%{y}%%` is printed `accTitle: a   b style:#x; %%{y}%%`. A directive after that
 `;` that holds a line break is printed as one that does not, with the whitespace
 after it left out: `accDescr: a   b style:#x  ;  %%{x`, a line break, `}%%`, and
-a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`.
-Directives that precede the text change one thing only: the runs of an
-`accDescr:` text, which are printed as one space, stay.
-`accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`. A
+`;` before the ignored one is a character of the text, so the text is printed as
+the text of any line that ends there is, and the whitespace between the two `;`
+is the end of the text, which is left out: `accTitle: a   b style:#x  ;  ;` is
+printed `accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` is
+printed `accDescr: a b style:#x ;;`. A directive between them has one space
+before it where spaces or tabs stand before it, and none after it:
+`accDescr: a   b style:#x  ;  %%{x}%%  ;` is printed
+`accDescr: a b style:#x ; %%{x}%%;`. Directives that precede the text change one
+thing only: the runs of an `accDescr:` text, which are printed as one space,
+stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
@@ -1367,6 +1374,8 @@ directives, and spaces after an ignored semicolon at the end of an accessibility
 line] [test: U+2028, a directive, and spaces after another semicolon and an
 ignored semicolon at the end of an accessibility line]
 
+[fixture: direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
+[fixture: direction-and-accessibility/acctitle-two-semicolons-runs-kept]
 [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture:
@@ -1811,8 +1820,16 @@ line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
 comment, and an empty line after an accTitle line whose text holds an ignored
 semicolon] [test: usecase: spaces, U+2029, a comment that touches it, and an
 empty line after an accDescr line whose text holds another semicolon and an
-ignored semicolon] [test: usecase: U+2028, two comments that touch, and a line
-of whitespace after the text of an accTitle line]
+ignored semicolon] [test: usecase: spaces, U+2028, a comment, and an empty line
+after an accDescr line whose text holds runs of spaces and an ignored semicolon]
+[test: usecase: spaces, U+2028, a comment, and an empty line after an accTitle
+line whose text holds runs of spaces and an ignored semicolon] [test: usecase:
+spaces, U+2029, a comment, and an empty line after an accDescr line whose text
+holds runs of spaces, another semicolon, and an ignored semicolon] [test:
+usecase: spaces, U+2029, a comment, and an empty line after an accTitle line
+whose text holds runs of spaces, another semicolon, and an ignored semicolon]
+[test: usecase: U+2028, two comments that touch, and a line of whitespace after
+the text of an accTitle line]
 
 ### Frontmatter YAML
 
