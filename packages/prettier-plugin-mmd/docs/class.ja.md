@@ -510,16 +510,23 @@ mermaid.js は余白と語の間の空白の連続を Db に残しますが、�
 [fixture: whitespace-between-tokens/style-url-runs-kept]
 [fixture: whitespace-between-tokens/style-comment-runs-kept]
 
-`style` の最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、
-改ページの連続は、別の理由で行を書かれたまま残す場合を除き、
-空白 1 つで印字します。
+同じ行で、`style` の最後の語の後ろ、
+ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
+別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 `classDef` は改ページを残します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` の前に文の `:` があるとき、`%%` とその後ろのテキストは、
+最初のその `:` を含むスタイルの語です。
+mermaid.js は、そのスタイルを行の終わりまで読みます。
+`%%` の前に文の `:` が 1 つもないときは、`%%` はコメントで、規則 1 が、
+ほかのコメントの前と同じに、
+その前の空白を 1 つにします（[コメント](#コメント) を参照）。
 
 [test: prints a form feed before a comment as one space]
 [test: keeps a form feed before a comment where a version that counts reads the text as words]
@@ -606,13 +613,26 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
 
-最後のスタイルの終わりより前にコメントやディレクティブがある文、
+最後のスタイルの終わりより前にディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたままにします。
-最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
+最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+`%%` の前に文の `:` があるとき、U+2028 と U+2029 より前にある、
+ディレクティブを始めない `%%` は、最初のその `:` を含むスタイルの一部で、
+そのスタイルの中の空白は、
+ほかのスタイルと同じに印字します（`style B fill:green   %%   note` は
+`style B fill: green %% note` に、
+`style B fill:red %%   note,   stroke:blue` は
+`style B fill: red %% note, stroke: blue` に、
+`style A a:b,  fill  %%  c  d` は `style A a: b, fill %% c d` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
+`%%` の前に文の `:` が 1 つもないときは、`%%` はコメントで、
+その前の空白は空白 1 つで印字し、
+その後ろのテキストは書かれたままにします（`style A fill  %%  c  #f00` は
+`style A fill %%  c  #f00` に、
+`:` が `%%` の後ろにある `style A fill  %%  c:d  e` は `style A fill %%  c:d  e`
+になります）。
 `style A fill:#f00 %%{x}%% ,color:white` は、書かれたまま残します。
 `style A fill: #f00 %%{x}%%, color: white` では、
 対象にする版の mermaid.js のうちいくつかが、スタイルを違って描くからです。
@@ -624,6 +644,10 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: whitespace-between-tokens/style-percent-text-spaced]
+[fixture: whitespace-between-tokens/style-percent-earlier-colon-spaced]
+[fixture: whitespace-between-tokens/style-no-colon-comment-spaced]
+[fixture: whitespace-between-tokens/style-no-colon-before-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
@@ -1660,7 +1684,8 @@ printer が別の行に置くので、その行の名前は数えません。
 本体の `{` の後のテキストも、printer が別の行に置くので、数えません。
 ``class `Alpha` {Word %% c}`` は、`class Alpha {` と、
 次の行からの `Word %% c` として印字します。
-本体の中の名前は、コメントのある行ではバッククォートを保ちます。
+本体の中の名前は、
+`%%` のテキストがある行ではバッククォートを保ちます（``+x(`B`) %% c`` です）。
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]

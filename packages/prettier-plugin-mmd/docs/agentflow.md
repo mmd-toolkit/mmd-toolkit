@@ -323,10 +323,13 @@ as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
 block touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
-A name that holds a directive or a comment is kept as written, as above.
+A name that holds a directive is kept as written, as above. A `%%` that touches
+the name is part of it and no comment, so the `@{` touches that name as well:
+`connector C%% c  @{ a: 1 }` is printed `connector C%% c@{ a: 1 }`.
 
-[fixture: names-and-headings/heading-data-touches-name] [test: agentflow: U+2029
-between a connector name and its data block]
+[fixture: names-and-headings/heading-data-touches-name] [fixture:
+names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
+U+2029 between a connector name and its data block]
 
 Whitespace before the title is trimmed through a `;` that the line rule ignores:
 `connector style:#x ; [T]` is printed `connector style:#x;[T]`. Prettier prints
@@ -340,11 +343,13 @@ place against the name.
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two
 spaces is printed `flow F`, and so is `flow F ;` followed by a line, where the
-`;` becomes a line break. A name that holds a directive or a comment, a name of
-several parts, and a name of whitespace only are kept as written, as above. At
-the end of the name, U+2028 and U+2029 are characters of the name and no spaces
-or tabs: the spaces after one go, and the spaces before it stay. Spaces and tabs
-after a final U+2028 or U+2029 end the printed line, so
+`;` becomes a line break. A name that holds a directive, a name of several
+parts, and a name of whitespace only are kept as written, as above. A `%%` that
+touches the name is part of it and no comment, so such a name is an ordinary
+one: `flow F%% c` followed by two spaces is printed `flow F%% c`. At the end of
+the name, U+2028 and U+2029 are characters of the name and no spaces or tabs:
+the spaces after one go, and the spaces before it stay. Spaces and tabs after a
+final U+2028 or U+2029 end the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them; spaces
 before either name character remain inside the name. A name that holds a
 directive stays as written up to its end, but a `;` that the line rule ignores
@@ -361,6 +366,7 @@ with a tab, or a space before the `;`, after the `;`.
 U+2029 and spaces at the end of a connector name] [fixture:
 trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
+names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
 names-and-headings/name-directive-trailing-kept] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
@@ -435,10 +441,14 @@ Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
 that ends with another word keeps one space before the comment:
 `flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
 `flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow. A name that holds a directive or a
-comment is not changed by this: `flow Front end %%{init: {}}%% ;  %% c` is
-printed `flow Front end %%{init: {}}%%  %% c`. A name that ends with a U+2028 or
-U+2029 after the keyword keeps its `;`. The Db is the same for both forms.
+for a connector, and for a flow in a flow. A name that holds a directive is not
+changed by this: `flow Front end %%{init: {}}%% ;  %% c` is printed
+`flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
+part of the name, which this changes like any other name:
+`flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
+`flow F%% c end ;  %% d` is printed `flow F%% c end%% d`. A name that ends with
+a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
+forms.
 
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
@@ -466,6 +476,10 @@ names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]
