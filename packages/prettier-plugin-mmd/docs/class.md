@@ -1751,10 +1751,11 @@ An ignored `;` beside another `;` is kept.
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
-`;`, text goes on the statement before the directive: the next line after a word
-argument, as in `%%{wrap foo;`, and, where no word follows the name, as in
-`%%{wrap;`, what follows the next word. The text without the `;` is drawn
-differently, in every version that counts, in these forms (see
+`;`, what the statement before the directive takes changes in one of two ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, what follows the
+next word goes on it. The text without the `;` is drawn differently, in every
+version that counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
@@ -1793,8 +1794,8 @@ differently, in this form:
   [fixture:
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
 
-The `;` after a directive that is not closed is printed as written in any other
-form too, where the directive takes the same text with the `;` and without it:
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
 `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap;` at the end
 of the text.
 

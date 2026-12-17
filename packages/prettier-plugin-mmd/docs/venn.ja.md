@@ -912,9 +912,8 @@ Prettier は行末の外側の空白とタブを除き、
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
-`%%{wrap foo;` のように語を引数とするときは次の行が、
-`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+`;` を除くと、`%%{wrap;` のように名前の後に語がないときは、
+次の語の後に続くものが、ディレクティブの前の文に乗ります。
 次の形では、`;` を除いた文章は、対象にするすべての版で拒否されます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -926,10 +925,9 @@ Prettier は行末の外側の空白とタブを除き、
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-hex-before-line-kept]
 
-ほかの形でも、
-閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-`;` があってもなくても、ディレクティブが同じテキストを取る形です。
-テキストの末尾の `style A fill:#f00 %%{wrap;` がその例です。
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `style A fill:#f00 %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 

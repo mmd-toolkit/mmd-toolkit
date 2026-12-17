@@ -1122,9 +1122,11 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
-`%%{wrap foo;` のように語を引数とするときは次の行が、
-`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 2 つのどちらかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がないときは、
+次の語の後に続くものが文に乗ります。
 次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1149,12 +1151,11 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
 
-ほかの形でも、
-閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
 テキストの末尾の `classDef c fill:#f00 %%{wrap;` と、
 前に `class` 文がどのノードにもそのクラスを与えていない `actor B` の行の前の
-`classDef c fill:#f00 %%{wrap;` がその例です。
+`classDef c fill:#f00 %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]

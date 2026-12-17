@@ -1110,10 +1110,13 @@ An ignored `;` beside another `;` is kept.
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
-`;`, text goes on the statement before the directive: the next line after a word
-argument, as in `%%{wrap foo;`, and, where no word follows the name, as in
-`%%{wrap;`, what follows the next word. The text without the `;` is drawn
-differently, in every version that counts, in these forms (see
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, what follows the
+next word goes on it. At the end of the text, the value that the statement ends
+with (a title, a description, or a style) ends at the directive, without the
+`;`. The text without the `;` is drawn differently, in every version that
+counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
@@ -1148,8 +1151,8 @@ differently, in this form:
   [fixture:
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 
-The `;` after a directive that is not closed is printed as written in any other
-form too, where the directive takes the same text with the `;` and without it:
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
 `classDef c fill:red %%{wrap foo;` at the end of the text,
 `classDef c fill:#f00 %%{wrap;` at the end of the text, and
 `style A fill:red %%{wrap;` before one word.
@@ -1162,17 +1165,20 @@ semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before
 
 A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
-without the `;` is drawn differently in some of the versions that count, in
-these forms (see
+without the `;` is drawn differently in these forms, in the versions that each
+form names (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
-- `style A fill:red;` and U+2028 or U+2029, at the end of a line.
+- `style A fill:red;` and U+2028 or U+2029, at the end of a line or the end of
+  the text, in 11.17.2, 12.0.0, and 12.3.0.
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 at the end of a
-  line]
+  line] [test: style semicolons: block style, U+2028 at the end of the text]
+  [test: style semicolons: block style, U+2029 at the end of the text]
 
 - `style A fill:red;`, U+2028 or U+2029, and a statement on the same line, and
-  `classDef c fill:red;`, U+2028 or U+2029, and a `;`.
+  `classDef c fill:red;`, U+2028 or U+2029, and a `;`, in every version that
+  counts.
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement
   or a `;` on the same line]

@@ -692,9 +692,13 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
-`%%{wrap foo;` のように語を引数とするときは次の行が、
-`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がないときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文が終わる値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
 次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれるか、
 拒否されます。
 版は、
@@ -708,9 +712,9 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
   [fixture: semicolons/unclosed-directive-argument-style-before-line-kept]
   [fixture: semicolons/swimlane-unclosed-directive-argument-style-before-line-kept]
 
-- `accTitle: t %%{wrap foo;` と `subgraph S %%{wrap foo;`。
+- `accTitle: t %%{wrap foo;` と `subgraph S %%{wrap foo;`、
+  subgraph の中の `direction LR %%{wrap foo;`。
   いずれも、文のある行の前にある形です。
-  subgraph の中の `direction LR %%{wrap foo;` も同じです。
 
   [fixture: semicolons/unclosed-directive-argument-title-subgraph-direction-kept]
   [fixture: semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
@@ -804,24 +808,26 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
   [fixture: semicolons/unclosed-directive-no-argument-data-block-before-text-kept]
   [fixture: semicolons/swimlane-unclosed-directive-no-argument-data-block-before-text-kept]
 
-ほかの形でも、
-閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
 テキストの末尾の `style A fill:red %%{wrap foo;`、
 テキストの末尾か 1 語の前の `style A fill:red %%{wrap;`、
 自由なテキストの引数を持つ、
 テキストの末尾の `linkStyle 0 stroke:red %%{init: {}  ;` と、
-文のある行の前の `A %%{init: {}  ;` がその例です。
+文のある行の前の `A %%{init: {}  ;` の形です。
 別の `;` に接する無視される `;` も同じです。
 
 [fixture: semicolons/unclosed-directive-argument-style-at-end-kept]
 [fixture: semicolons/unclosed-directive-no-argument-at-end-kept]
 [fixture: semicolons/unclosed-directive-no-argument-before-word-kept]
 [fixture: semicolons/unclosed-free-text-directive-kept]
+[fixture: semicolons/unclosed-free-text-directive-before-line-kept]
 [fixture: semicolons/swimlane-unclosed-directive-argument-style-at-end-kept]
 [fixture: semicolons/swimlane-unclosed-directive-no-argument-at-end-kept]
 [fixture: semicolons/swimlane-unclosed-directive-no-argument-before-word-kept]
 [fixture: semicolons/swimlane-unclosed-free-text-directive-kept]
+[fixture: semicolons/swimlane-unclosed-free-text-directive-before-line-kept]
+[fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 [corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
 
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
@@ -837,14 +843,22 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line]
 
-- `classDef c fill:red;`、U+2028 か U+2029、その後の行送り、同じ行の文、
-  `;` のいずれかの形です。
+- `classDef c fill:red;`、U+2028 か U+2029、その後の行末かテキストの終わり、
+  同じ行の文、`;` のいずれかの形です。
   `classDef` の前にノードがクラス `c` を持つ場合も同じです。
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has]
+  [test: style semicolons: flowchart classDef, U+2028 at the end of the text]
+  [test: style semicolons: flowchart classDef, U+2029 at the end of the text]
+  [test: style semicolons: flowchart classDef with a class on a node, U+2028 at the end of the text]
+  [test: style semicolons: flowchart classDef with a class on a node, U+2029 at the end of the text]
+  [test: style semicolons: swimlane classDef, U+2028 at the end of the text]
+  [test: style semicolons: swimlane classDef, U+2029 at the end of the text]
+  [test: style semicolons: swimlane classDef with a class on a node, U+2028 at the end of the text]
+  [test: style semicolons: swimlane classDef with a class on a node, U+2029 at the end of the text]
 
 U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 

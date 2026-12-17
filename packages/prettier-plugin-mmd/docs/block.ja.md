@@ -1187,9 +1187,13 @@ mermaid.js が最初の `;` を取り除くためです。
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
-`%%{wrap foo;` のように語を引数とするときは次の行が、
-`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がないときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文が終わる値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
 次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1221,12 +1225,11 @@ mermaid.js が最初の `;` を取り除くためです。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 
-ほかの形でも、
-閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-`;` があってもなくても、ディレクティブが同じテキストを取る形です。
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
 テキストの末尾の `classDef c fill:red %%{wrap foo;` と
 `classDef c fill:#f00 %%{wrap;`、
-1 語の前の `style A fill:red %%{wrap;` がその例です。
+1 語の前の `style A fill:red %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
@@ -1235,17 +1238,20 @@ mermaid.js が最初の `;` を取り除くためです。
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれます。
+次の形では、`;` を除いた文章は、形ごとに書いた版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
 
-- 行末の `style A fill:red;` と、U+2028 か U+2029。
+- 行末かテキストの終わりの `style A fill:red;` と、U+2028 か U+2029（11.17.2、
+  12.0.0、12.3.0 の形）。
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line]
+  [test: style semicolons: block style, U+2028 at the end of the text]
+  [test: style semicolons: block style, U+2029 at the end of the text]
 
 - `style A fill:red;`、U+2028 か U+2029、同じ行の文の形と、
-  `classDef c fill:red;`、U+2028 か U+2029、`;` の形。
+  `classDef c fill:red;`、U+2028 か U+2029、`;` の形（対象にするすべての版）。
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
 

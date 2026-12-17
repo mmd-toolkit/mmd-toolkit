@@ -3142,9 +3142,13 @@ style の続きになります。
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-`;` を除くと、ディレクティブの後のテキストが、ディレクティブの前の文に乗ります。
-`%%{wrap foo;` のように語を引数とするときは次の行が、
-`%%{wrap;` のように名前の後に語がないときは、次の語の後に続くものが乗ります。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がないときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文が終わる値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
 次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれるか、
 拒否されます（10.9.8 は両方の形を拒否します）。
 版は、
@@ -3179,10 +3183,9 @@ style の続きになります。
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept]
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]
 
-ほかの形でも、
-閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
-`;` があってもなくても、ディレクティブが同じテキストを取る形です。
-`B` の行の前の `classDef c fill:#f00%%{wrap;` がその例です。
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+`B` の行の前の `classDef c fill:#f00%%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
