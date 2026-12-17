@@ -149,6 +149,7 @@ usecase-beta
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted]
 [fixture: statements-and-semicolons/no-stretch-formatted]
+[fixture: statements-and-semicolons/multiline-string-segments-kept]
 [fixture: json-tables/kept-body-line]
 [fixture: native-metadata/metadata-selected-semicolon-between-properties]
 
@@ -509,6 +510,14 @@ usecase-beta
 `<<` の前に空白を 1 つ置き、区切りの内側には何も置きません。
 `A[a]<<R>>` と `A[a] <<  R  >>` は `A[a] <<R>>` になります。
 mermaid.js はテキストの両端の空白を除くので、どの書き方も同じ Db になります。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+図形や名前がどこで終わりステレオタイプがどこで始まるかを示し、
+`]` と `<<` が 1 つの記号の連なりにならないようにするからです。
+対象にする版はどれも、書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に接して書いています。
 その 3 件は、
 [ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L141-L144)
@@ -991,14 +1000,17 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
 `{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
-mermaid.js の文書でも `@{` と書いているためです
-([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334))。
+対象にする版はどれも、json の表の頭の二つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `@` と `{` の間にディレクティブがある先頭部分は書かれたまま残します。
 
 [fixture: json-tables/head-padding-dropped]
 [fixture: json-tables/empty-head-padding-dropped]
 [fixture: json-tables/head-beside-directive-kept]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
+[corpus fixture: usecase/gram-json-space-after-at]
 
 入れ子、重複、整数キーの順序、数とエスケープ、コメント風の文字を保ちます。
 キーの並べ替えは `propertyOrder` を変える場合があります。
@@ -1119,19 +1131,66 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は残します。
-次の行に `actor B` がある `style A fill:red %%{wrap;` では、これを除くと、
-ディレクティブがテキストの終わりまでを取らずに `actor` の後で終わり、
-`B` がスタイルの一部として読まれるため、対象にするどの版でも図が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（タイトルか説明）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:#f00 %%{wrap foo;` と `classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+  `class A e` の後の `classDef e fill:#f00 %%{wrap foo;` も同じです。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` と `style A fill:#f00 %%{wrap;`。
+  いずれも、`actor B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:#f00 %%{wrap;`。
+  `actor B` と `actor C` の 2 行の前にある形と、
+  `class A c` の後の `actor B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` と `accDescr: t %%{wrap foo;`。
+  いずれも、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t ;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` と `accDescr: t%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白がなく、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `classDef c fill:#f00 %%{wrap;` と、
+前に `class` 文がどのノードにもそのクラスを与えていない `actor B` の行の前の
+`classDef c fill:#f00 %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
-[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 
 [test: style semicolons: usecase before U+2028]
 [test: style semicolons: usecase before U+2029]

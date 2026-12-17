@@ -338,12 +338,27 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
 
 クラス名の名前の部分の間も同じです。
-`class Foo Bar` はクラス `FooBar` を宣言し、
-書かれたとおり `class Foo Bar` と印字します。
-部分をつなぐとキーワードになることがあるからです。
-例えば `class no te` は `note` を宣言しますが、`class note` は拒否されます。
+ただし、隙間の隣に `.` があるものは除きます。
+`class Foo   Bar` はクラス `FooBar` を宣言し、`class Foo Bar` と印字します。
+``class A   `B C` `` は ``class A `B C` `` と印字します。
+メンバーの行、関係、注釈、ノート、コールバック、リンク、
+名前空間のどこに名前があっても同じです。
+名前の部分は並んで続く値なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブに空白 1 つを与えます。
+Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
+と印字するのと同じです。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+部分はつなぎません。
+つなぐとキーワードになることがあり、`class no te` は `note` を宣言しますが、
+`class note` は対象にする版のすべてが拒否するからです（同じ節を参照）。
 
 [fixture: whitespace-between-tokens/collapsed]
+[fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
@@ -367,6 +382,17 @@ U+2028 と U+2029 は、そのまま残します。
 注釈は、区切りの外に空白 1 つを置き、内側には何も置かずに印字します。
 本体の外の注釈は mermaid.js が文字を trim するので、
 どの書き方も同じ Db になります。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+名前がどこで終わり注釈がどこで始まるかを示し、
+両者がそれぞれ 1 つのまとまりとして読めるからです。
+`Shape<<interface>>` と `<<interface>>Shape` は、
+名前が区切りの記号につながります。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 mermaid.js の文書は、両方の置き場所をこの空白で書いています。
 `class Shape <<interface>>` は、
 [ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)
@@ -2131,12 +2157,74 @@ mermaid.js は値の文字として読むか、拒否します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（タイトルか説明）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
 
+- `style A fill:#f00 %%{wrap foo;` と `classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+  `cssClass "A" e` の後の `classDef e fill:#f00 %%{wrap foo;` も同じです。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` と `style A fill:#f00 %%{wrap;`。
+  いずれも、`class B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:red %%{wrap;`。
+  `class B` と `class C` の 2 行の前にある形と、
+  `cssClass "A" c` の後の `class B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` と `accDescr: t %%{wrap foo;`。
+  いずれも、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t ;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` と `accDescr: t%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白がなく、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
+- `classDef c fill:red %%{wrap;` と `classDef c fill:#f00 %%{wrap;`。
+  いずれも、`class B` の行の前にあり、
+  前の `cssClass` がどのノードにもそのクラスを与えていない形で、10.9.8 です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `style A fill:#f00 %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;` の形です。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 
 [test: style semicolons: class before U+2028]
 [test: style semicolons: class before U+2029]

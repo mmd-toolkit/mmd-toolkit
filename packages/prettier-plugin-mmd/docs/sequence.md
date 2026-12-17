@@ -1933,7 +1933,10 @@ directive and a comment on that line are printed as on a line after a line feed,
 with one space between them where the source has whitespace there. For spaces
 and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
-[Comments](#comments). The `;` is dropped, as on a line of its own.
+[Comments](#comments). The `;` is dropped, as on a line of its own:
+[Statements one per line](#statements-one-per-line) gives this removal by
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of
 the text] [test: sequence: a percent comment line, U+2028, a directive, two

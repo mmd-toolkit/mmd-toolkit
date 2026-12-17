@@ -286,6 +286,19 @@ Contents:
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
   without that whitespace draw the same in every version that counts.
+- "Rule 2 gives the form of this gap: the `@` and the `{` of the data block of
+  Native metadata touch, since `@ {` is rejected there" (use case), given as the
+  reason for the gap between the `@` and the `{` of the head of a json table.
+  The precedent is a section of the document of the same diagram type, and rule
+  2 takes the form that the other diagram types print. The documents of the
+  other types state the gap before an `@{` and the gap between two blocks, and
+  none states the gap between the `@` and the `{`.
+- "The colon belongs to none of the three kinds" (the table of the kinds of a
+  colon, the colon after a gitGraph direction). Step 3 is "any other colon", so
+  the sentence says that the colon fits no step where the section gives it one.
+  What puts the row under rule 4 is a fact: the header is written once, so no
+  other line with its name adds anything, and no text follows the colon, so
+  neither case of step 3 holds.
 
 ## 2. What a sentence states
 
@@ -669,6 +682,48 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence of the section "A line that a `;` ends" that gave the title or the
+  description of an `accTitle` or `accDescr` line before a directive that is not
+  closed for one written form only, `accTitle: t %%{wrap foo;` before a
+  statement. The form with no whitespace before the directive
+  (`accTitle: t%%{wrap foo;`, where the title is `tparticipant D` without the
+  `;`), the form with no word after the name before two lines
+  (`accTitle: t %%{wrap;`, where the title is `t D`), and the form at the end of
+  the text (the title `t`) draw otherwise without the `;` in the same versions,
+  and, except for the form at the end of the text in a class and a use case
+  diagram, had no sentence, row, or fixture of their own.
+- A paragraph that put block and Venn diagrams among the types of the forms of
+  that section, and gave the Venn `title` line as one of them: block and Venn
+  diagrams reject an `accTitle` line and an `accDescr` line in every version
+  that counts with no directive on the line, and a Venn `title t %%{wrap foo;`
+  before two `set` lines is rejected in every version that counts while the text
+  without the `;` is drawn. The paragraph said that a Venn `title` is rejected
+  with the `;` and without it. Neither has a form to keep, and their cases are
+  records of drawings, not rows of that table.
+- A change that narrowed a sentence and its table to the types of their rows,
+  and left forms that fall on the narrowed side with no row, sentence, or
+  record: the `accTitle:` and `accDescr:` lines that a kanban, an ishikawa, and
+  a mindmap diagram read as the text of a node, a railroad
+  `accTitle: t %%{wrap;` before two lines (the other form is rejected), the
+  forms of an info diagram (drawn the same), a treeView name with no quotes
+  (some of the versions that count reject the written form), and a Venn
+  `title t %%{wrap;` before two `set` lines.
+- "A mindmap diagram rejects the text at the end of the text, with the `;` and
+  without it" for the `accTitle:` and `accDescr:` lines that a mindmap diagram
+  reads as the text of a node. It holds only where a root already stands and the
+  line stands as far left as the root or farther, where mermaid.js rejects every
+  line; the first line that holds a node is the root itself, accepted; a line
+  deeper than the root is a node of its own, accepted, and drawn differently
+  with the `;` and without it, as the last line and before a line that holds a
+  node. The sentence named no position of the line in the tree and no root
+  before it.
+- A row that says "draw the other form differently" for types where the other
+  form is rejected for some texts of the row (a packet with two blocks, a
+  cynefin `complex` over a quoted name), and a row for treeView that gives the
+  form for a name in any spelling where 11.14.0 rejects the written form for a
+  name with no quotes. The row says "differently, or reject it" where the other
+  form is rejected for some texts, and names the form of the text (a name in
+  quotes) where a version rejects the written form for another spelling.
 - A sentence on the line right after an agentflow click statement that holds an
   erased `click` (`click A href click "/u"`) that says the whitespace ends the
   statement and the line of only a `;` after it is dropped, for a flow and for
@@ -1128,6 +1183,28 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A list of the forms kept for a `;` after a directive that is not closed that
+  gave "before a line that holds a statement" as the condition of
+  `style A fill:red %%{wrap;`, where the result depends on how many words
+  follow: with no word after the directive, or one, the text without the `;`
+  draws the same; with two words, or two statements, it draws otherwise. A
+  condition of a text that follows a directive is run with nothing, one word,
+  two words, and two statements after it.
+- A closing sentence "printed as written in any other form too" after a list
+  that left out forms drawn differently, or rejected, in some of the versions
+  that count: `%%{wrap foo;` touching a value in every kind of statement,
+  `accTitle: t %%{wrap foo;` at the end of the text, and `classDef c fill:red;`
+  with U+2028 or U+2029 in a flowchart. A form that has a version reason stood
+  among the forms that have none.
+- A row of the table of kept forms that gave 10.9.8 alone for
+  `classDef c fill:red %%{wrap;` before `class B` in a class diagram, where the
+  fixture gave no node the class: with the class given before the `classDef`
+  (`cssClass "A" c`), every version that counts draws the other form
+  differently.
+- A sentence that says "in the versions that count" about forms that some
+  versions draw alike and others differently, where the sentence says "every
+  version that counts" or "some of the versions that count" as the versions in
+  the rows of the table of kept forms show.
 - Rows of the table of records among the rows of another table. Four rows of
   requirement field values with a long text (`text: alpha  beta …`) stood after
   the last row of the table of the diagram types whose Db holds the whitespace
@@ -1291,6 +1368,14 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that, for a directive with no word after its name, as in
+  `%%{wrap;`, the argument is the next word without the `;`, run with next lines
+  that begin with a word character only. It stood in the section "A line that a
+  `;` ends" and, in the same words, in the rules documents of flowchart, class,
+  state, ER, requirement, block, use case, and Venn. Where the next line begins
+  with a character that is no word character, as the `"` that opens a string in
+  a pie, a treemap, and a treeView diagram, the argument is free text with the
+  `;` and without it, and the two forms draw the same.
 - A sentence that a line of only a directive after an agentflow click statement
   that holds an erased `click` stands at the first column, backed by fixtures of
   a directive and by none of an empty description block (`accDescr {}`), which
