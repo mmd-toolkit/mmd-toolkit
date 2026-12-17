@@ -751,7 +751,12 @@ splits a line, none of the other items applies to it:
   U+2029, and nothing but spaces and tabs follow the last one, one space is
   printed before each directive that has spaces or tabs before it, and the
   spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line.
+  at the end of the line. A `;` in the text before the first directive is part
+  of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
+  `title T; %%{x}%% %%{y}%%`.
+
+  [fixture: title/title-semicolon-in-the-text-then-directives]
+
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run.
