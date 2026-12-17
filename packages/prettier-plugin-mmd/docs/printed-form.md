@@ -181,16 +181,13 @@ The text inside a template literal of JavaScript stays as written, and so does a
 line of a value that spreads over several lines where mermaid.js draws the
 whitespace of that line, as Prettier keeps the whitespace at the end of the
 lines inside a template literal: a line inside the quotes of an argument of a
-`click` call written over lines, which the function gets with the argument, and
-the whitespace at the end of a line of a description of a requirement diagram,
-which is drawn with another description than the one without `x` and two spaces
-before a line break. Where mermaid.js reads the whitespace of a line into the Db
-and draws the same without it, the line is no such line: the later lines of the
-body of a note of a state diagram and the lines of the body of an eventmodeling
-`data` block that a frame reads are such lines, and where the formatter aligns
-them, as the rules of [Notes](./state.md#notes) and of
-[Data blocks](./eventmodeling.md#data-blocks) do, the Db changes and the drawing
-does not, in a kind that
+`click` call written over lines, which the function gets with the argument.
+Where mermaid.js reads the whitespace of a line into the Db and draws the same
+without it, the line is no such line: the later lines of the body of a note of a
+state diagram and the lines of the body of an eventmodeling `data` block that a
+frame reads are such lines, and where the formatter aligns them, as the rules of
+[Notes](./state.md#notes) and of [Data blocks](./eventmodeling.md#data-blocks)
+do, the Db changes and the drawing does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 allows. The alignment is not the form that this row gives. Three kinds of lines
 hold their indentation in the Db: the later lines of a string of a flowchart
@@ -257,14 +254,6 @@ stands at the column of the line that opens its block, as the closing line does
 in this row. This form corrects the form of this row, as AGENTS.md (item 4) says
 of a rule whose form reads worse than another form that draws the same (see
 [Indentation](./eventmodeling.md#indentation)).
-
-The whitespace at the end of a line of text of a description block of a timeline
-diagram stays as written, as it does in the other diagram types, where
-mermaid.js draws it, though the figure of a timeline diagram does not show the
-description. The form is that of the other diagram types: no kind of exception
-is made for the one diagram type whose figure shows no description. This form
-corrects the form of this row (see
-[Multi-line values](./timeline.md#multi-line-values)).
 
 A keyword stands between two things (`a in b`) or before what it takes
 (`return x`, `typeof y`, `throw e`, and in CSS `@media screen` and
@@ -855,6 +844,8 @@ are:
   types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
   in a quadrant chart, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
+- the spaces and tabs at the end of the lines of a description block, defined in
+  [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, defined in

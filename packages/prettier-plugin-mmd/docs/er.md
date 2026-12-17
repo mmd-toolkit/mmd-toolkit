@@ -2231,15 +2231,18 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The description setter
 drops that indentation; line breaks and directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
-which states the level and why replacing the indentation keeps the Db). Keep
-line breaks, and the whitespace at the end of each line of text except the last
-one (the Db of the pinned version holds it: `x`, two spaces, a line break, and
-`y` give another accDescr than `x`, a line break, and `y`); a line of whitespace
-only becomes an empty line. Rule 1 keeps the line breaks between the lines of
-text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
-lines among the lines of text, as it does for the statements of a block: a run
-of them is one empty line, except where the node of a subgraph holds them, as
-said below, and none stands at the start or at the end of the block, as Prettier
+which states the level and why replacing the indentation keeps the Db). Keep the
+line breaks. The spaces and tabs at the end of each line of text are dropped
+outside a `subgraph` (the Db of the pinned version holds them: `x`, two spaces,
+a line break, and `y` give another accDescr than `x`, a line break, and `y`,
+which is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines). A line of whitespace only becomes an empty line. Rule 1 keeps the line
+breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, except where the node of a subgraph holds them, as said
+below, and none stands at the start or at the end of the block, as Prettier
 prints the statements of a function body. The whitespace at the end of the last
 line of text is dropped where the closer stands on a line of its own, and is
 printed as one space where the closer follows it on that line, since extra
@@ -2510,16 +2513,16 @@ accTitle: direction BT
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops the other whitespace at the end of the last line of text,
 such as a no-break space; at the end of another line of text, a no-break space
 and a U+3000 change the accessible text, so they stay as written.

@@ -3777,76 +3777,99 @@ frontmatter with a blank line between them, and the blank line stayed.
 
 ## Whitespace at the end of a line of a description block
 
-The formatter keeps the spaces and tabs at the end of each line of text of a
-description block (`accDescr { … }`) as written, except the last line of text,
-in the diagram types of the table below; the document of each diagram type
-treats the last line of text on its own. A no-break space and a U+3000 there
-stay as written too: the table below shows the diagram types where the
-accessible text that Chromium computes differs with one of them. A form feed
-there stays as written too.
+The formatter drops the spaces and tabs at the end of each line of text of a
+description block (`accDescr { … }`), as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: Prettier
+prints no spaces or tabs at the end of a line. This holds in every diagram type
+of the table below, a timeline among them, where the figure shows no
+description. A text of each diagram type below, `accDescr {`, a line break, `x`
+and two spaces, a line break, a line of two spaces, a line break, `y` and two
+spaces, a line break, and `}`, was drawn in Chromium by each version that counts
+for the diagram type, with that whitespace and without it. In each recorded
+pair, with the two spaces after `x` removed, the accessible name and description
+that Chromium computes for the figure were the same as with them, wherever a
+version that counts draws the texts, and so they were in the two recorded pie
+pairs with the tab or the form feed after `x` removed (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+Where the Db of the pinned version holds the whitespace (the second column of
+the table: mermaid.js removes the whitespace at the ends of the whole text, and
+keeps it at the end of the lines inside), the formatting changes the Db and not
+the drawing, and is an exception of the kind that
+[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
+defines. The tests compare the description with the spaces and tabs at the end
+of its lines restored from the written text, and restore nothing else: a
+no-break space, a U+3000, and a form feed at the end of a line stay as written.
 
 [test: a form feed at the end of a line of a description block]
 
-A text of each diagram type below, `accDescr {`, a line break, `x` and two
-spaces, a line break, a line of two spaces, a line break, `y` and two spaces, a
-line break, and `}`, was drawn in Chromium by each version that counts for the
-diagram type, with that whitespace and without it, and the Db of the pinned
-version of the text was compared with the Db of the text without it. In each
-recorded pair, with the two spaces after `x` removed, the accessible name and
-description that Chromium computes for the figure were the same as with them,
-wherever a version that counts draws the texts, and so they were in the two
-recorded pie pairs with the tab or the form feed after `x` removed (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-With a no-break space or a U+3000 in their place, they differ in the versions
-that the table gives (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-With a no-break space at the end of the last line of text, alone or after a
-space, the figure and the Db are the same in the recorded pie pair and in the
-recorded gitGraph pair (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+With a no-break space or a U+3000 in the place of the spaces, the accessible
+text differs in the versions that the table gives (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
+so they stay as written. With a no-break space at the end of the last line of
+text, alone or after a space, the figure and the Db are the same in the recorded
+pie pair and in the recorded gitGraph pair (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
+and the formatter drops it there. A form feed stays as written, since rule 1
+gives a form for spaces and tabs only. The lines of a description in a
+`subgraph`, a `flow`, or the `global` body, which mermaid.js reads as the name
+of a node or as the text that decides the members of a later flow, with the
+columns of its later lines, stay as written, with the spaces and tabs at their
+ends (see
+[Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
-| Diagram                                                  | The Db of the pinned version holds the whitespace | Versions that draw the figure differently with a no-break space or a U+3000                                                                   | Printed                                   | Fixtures                                                                                |
-| -------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| [gitGraph](./gitgraph.md#title-and-common-values)        | no                                                | 10.9.8                                                                                                                                        | as written                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
-| [pie](./pie.md#description-blocks)                       | no                                                | 10.9.8                                                                                                                                        | as written                                | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
-| [agentflow](./agentflow.md#accessibility)                | yes                                               | 12.0.0 and 12.3.0                                                                                                                             | as written                                | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
-| [C4](./c4.md#description-blocks)                         | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
-| [class](./class.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
-| [ER](./er.md#accessibility-statements)                   | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
-| [flowchart](./flowchart.md#accessibility-lines)          | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
-| [Gantt](./gantt.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
-| [journey](./journey.md#multi-line-values)                | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
-| [quadrant](./quadrant.md#multi-line-values)              | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
-| [requirement](./requirement.md#accessibility-statements) | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
-| [sequence](./sequence.md#multi-line-values)              | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
-| [state](./state.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | as written                                | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
-| [swimlane](./flowchart.md#accessibility-lines)           | yes                                               | 11.16.1, 11.17.2, 12.0.0 and 12.3.0                                                                                                           | as written                                | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
-| [timeline](./timeline.md#multi-line-values)              | yes                                               | none: the figure shows no description (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)) | as written, as in the other diagram types | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
-| [usecase](./usecase.md#direction-and-accessibility)      | yes                                               | 12.0.0 and 12.3.0                                                                                                                             | as written                                | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
-| [xychart](./xychart.md#accessibility-statements)         | yes                                               | 11.17.2, 12.0.0 and 12.3.0                                                                                                                    | as written                                | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
-| [architecture](./architecture.md#description-blocks)     | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
-| [Cynefin](./cynefin.md#description-blocks)               | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
-| [info](./info.md#description-blocks)                     | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: info/description-blocks/block-trailing-whitespace]                            |
-| [packet](./packet.md#description-blocks)                 | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
-| [radar](./radar.md#description-blocks)                   | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
-| [railroad](./railroad.md#description-blocks)             | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
-| [treemap](./treemap.md#description-blocks)               | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
-| [treeView](./treeview.md#description-blocks)             | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
-| [Wardley](./wardley.md#accessibility)                    | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | as written                                | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
+[fixture:
+flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
+[fixture:
+flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
+[fixture:
+er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
+[fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
+[fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
 
-In the diagram types of the table where neither the Db nor the figure of a
-version that counts holds the whitespace, the formatter keeps the whitespace as
-written also in the places below, where it meets another rule. The table gives
-each place and what is written there.
+| Diagram                                                  | The Db of the pinned version holds the whitespace | Versions that draw the figure differently with a no-break space or a U+3000                                                                   | Fixtures                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.md#title-and-common-values)        | no                                                | 10.9.8                                                                                                                                        | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.md#description-blocks)                       | no                                                | 10.9.8                                                                                                                                        | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.md#accessibility)                | yes                                               | 12.0.0 and 12.3.0                                                                                                                             | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.md#description-blocks)                         | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.md#accessibility-statements)                   | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.md#accessibility-lines)          | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.md#multi-line-values)                | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.md#multi-line-values)              | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.md#accessibility-statements) | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.md#multi-line-values)              | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.md#multi-line-values)                    | yes                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0                                                                                                    | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.md#accessibility-lines)           | yes                                               | 11.16.1, 11.17.2, 12.0.0 and 12.3.0                                                                                                           | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.md#multi-line-values)              | yes                                               | none: the figure shows no description (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)) | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.md#direction-and-accessibility)      | yes                                               | 12.0.0 and 12.3.0                                                                                                                             | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.md#accessibility-statements)         | yes                                               | 11.17.2, 12.0.0 and 12.3.0                                                                                                                    | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.md#description-blocks)     | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.md#description-blocks)               | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.md#description-blocks)                     | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.md#description-blocks)                 | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.md#description-blocks)                   | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.md#description-blocks)             | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.md#description-blocks)               | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.md#description-blocks)             | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.md#accessibility)                    | no                                                | none (see [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count))                                  | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
-| Place                                                             | Written                                                     |
-| ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       |
-| After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              |
-| After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces |
-| Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             |
-| At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                |
-| Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          |
+The spaces and tabs in the places below meet another rule. The table gives each
+place, what is written there, and what is printed: the spaces and tabs at the
+end of the line are dropped, and those before a directive, a `;` that the line
+rule ignores, or a U+2028 or a U+2029 are not at the end of a line and stay as
+written.
+
+| Place                                                             | Written                                                     | Printed                |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
+| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | as written             |
+| After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
+| After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
+| Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | as written             |
+| At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
+| Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
 
 [fixture:
 architecture/description-blocks/block-trailing-before-closed-directive]
@@ -3886,12 +3909,12 @@ accessibility blocks: treemap whitespace-before-line-separators-kept] [test:
 accessibility blocks: treeview whitespace-before-line-separators-kept] [test:
 accessibility blocks: wardley whitespace-before-line-separators-kept]
 
-In those diagram types, a U+2028 or a U+2029 inside a line of text of a block
-stays as written, and the spaces before it stay with it, as the table above
-gives. With a space or a line feed in its place, every version that counts draws
-the same pixels with another `<desc>` and another description of the diagram
-that Chromium computes, in every one of those diagram types but info, whose
-figure has no description (see
+In the diagram types of the first table that have `no` in its second column, a
+U+2028 or a U+2029 inside a line of text of a block stays as written, and the
+spaces before it stay with it, as the table above gives. With a space or a line
+feed in its place, every version that counts draws the same pixels with another
+`<desc>` and another description of the diagram that Chromium computes, in every
+one of those diagram types but info, whose figure has no description (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [test: accessibility blocks: architecture
@@ -13105,20 +13128,24 @@ end of a line leaves no spaces or tabs at the end of the line of the `{`. A
 `%% c` or a directive after the `{` stays, with the gap before it as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
-left out like the whitespace after the `{`. The whitespace after a `%% c` stays.
-A no-break space or a U+3000 after it stays as written too: a flowchart, an
-agentflow diagram, a C4 diagram, a use case diagram, and a class diagram read
-the `%% c` after the `{` as text of the description and no comment, so the
+left out like the whitespace after the `{`. The spaces and tabs after a `%% c`
+are dropped too, as under
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block),
+where a flowchart, an agentflow diagram, a C4 diagram, a use case diagram, and a
+class diagram read the `%% c` as text of the description as well as where it is
+a comment; the `global` body of an agentflow diagram keeps them, as the lines of
+a body that mermaid.js reads as the members of a later flow keep theirs. A
+no-break space or a U+3000 after it stays as written: those five diagram types
+read the `%% c` after the `{` as text of the description and no comment, so the
 character is part of the description, and mermaid.js draws another description
-with it. In a treeView, the whitespace after the `%% c` stays as written. Before
-reading the description, mermaid.js removes the directive and consumes the
-remaining whitespace with the opening brace. Spaces after an opening-line
-directive are therefore outside both the directive and the description, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-spaces and tabs at the end of a line. A directive after the `{` is kept on the
-line of the `{`. Text on the line of the `{` is spaced as any other token. This
-holds in every diagram type that has the block. In a flowchart, an opening line
-that holds a U+2028 or a U+2029 stays as written.
+with it. Before reading the description, mermaid.js removes the directive and
+consumes the remaining whitespace with the opening brace. Spaces after an
+opening-line directive are therefore outside both the directive and the
+description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+removes them as spaces and tabs at the end of a line. A directive after the `{`
+is kept on the line of the `{`. Text on the line of the `{` is spaced as any
+other token. This holds in every diagram type that has the block. In a
+flowchart, an opening line that holds a U+2028 or a U+2029 stays as written.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -13134,16 +13161,16 @@ flowchart/multi-line-values/accdescr-block-opener-percent-text-gap-collapsed]
 usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture:
-flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
-pie/description-blocks/opener-comment-mark-trailing-kept] [fixture:
-treeview/description-blocks/opener-comment-mark-trailing-kept] [fixture:
-c4/description-blocks/opener-comment-mark-trailing-kept] [fixture:
-usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-kept]
+pie/description-blocks/opener-comment-mark-trailing-dropped] [fixture:
+treeview/description-blocks/opener-comment-mark-trailing-dropped] [fixture:
+c4/description-blocks/opener-comment-mark-trailing-dropped] [fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
-class/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+class/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
 agentflow/accessibility/global-description-opener-comment-mark-trailing-kept]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:

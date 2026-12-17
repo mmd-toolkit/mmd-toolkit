@@ -831,7 +831,12 @@ export function indentDescriptionLines(
         source.removedLineFeeds.has(offset)
       )
         continue
-      if (start < offset) atoms.push({ start, end: offset })
+      if (start < offset) {
+        const end = keepsTextColumns
+          ? offset
+          : endWithoutSpacesAndTabs(source, trivia, start, offset)
+        if (start < end) atoms.push({ start, end })
+      }
       start = offset + 1
       while (
         start < atom.end &&
@@ -881,6 +886,36 @@ export function indentDescriptionLines(
       : { descriptionBraces: { opening: opening.range[0], closing } }),
   }
   return result
+}
+
+/**
+ * The end of the text of the line from `start` to `end` without the spaces and
+ * tabs at its end, where they are no part of a comment or a directive
+ * (docs/printed-form.md, Lines inside a block).
+ */
+function endWithoutSpacesAndTabs(
+  source: Source,
+  trivia: readonly { range: Range }[],
+  start: number,
+  end: number,
+): number {
+  const line = source.text.slice(start, end)
+  // A line that holds a U+2028 or a U+2029 stays as written: mermaid.js reads
+  // it as one line with them in it.
+  if (line.includes("\u2028") || line.includes("\u2029")) return end
+  let trimmed = end
+  while (
+    trimmed > start &&
+    isSpaceOrTab(source.text[trimmed - 1]) &&
+    !holdsEndOf(trivia, trimmed)
+  )
+    trimmed--
+  return trimmed
+}
+
+/** Whether a comment or a directive covers the character before `end`. */
+function holdsEndOf(trivia: readonly { range: Range }[], end: number): boolean {
+  return trivia.some((item) => item.range[0] < end && end <= item.range[1])
 }
 
 /**
