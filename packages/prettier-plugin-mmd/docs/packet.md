@@ -483,10 +483,11 @@ prints empty objects and arrays with no interior whitespace, so
 description body containing only spaces and tabs. A comment line in a block that
 holds only comment and directive lines stays on a line of its own: on the line
 of the `{`, mermaid.js reads the comment as the text of the description
-(`accDescr {%% removed comment` has the description `%% removed comment`), and a
-`}` after the comment on its line is part of the comment, so that the block ends
-at a `}` on a later line, and where none follows, mermaid.js rejects the input.
-The directive lines of such a block stay on lines of their own:
+(`accDescr {%% removed comment` has the description `%% removed comment`), and,
+where the comment stands on a line of its own, a `}` after it on that line is
+part of the comment, so that the block ends at a `}` on a later line, and where
+none follows, mermaid.js rejects the input. The directive lines of such a block
+stay on lines of their own:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each line inside
 a block on a line of its own. A bare `%%` line inside a description block is
 accessible-description text in the mermaid.js Db, so the block retains it:

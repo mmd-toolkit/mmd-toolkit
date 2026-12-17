@@ -1045,32 +1045,34 @@ spaces and tabs, which stand at the end of a line.
 [fixture: venn/title/title-trailing-directive-blanks-dropped] [fixture:
 venn/title/title-two-directives-trailing-blanks-dropped]
 
-A title with a directive or a comment is printed as the Venn and C4 column of
+A title with a directive or `%%` text is printed as the Venn and C4 column of
 the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
 directive are left out, unless a directive of the line holds a U+2028 or a
 U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-After the text, spaces and tabs before a comment are printed as one space, and
-the spaces and tabs after the comment are left out: `title T  %% c  ` is printed
-`title T %% c`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs before a comment that stands after something on
-its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. For an eligible
-title ending in a comment, the exception for title margins permits dropping the
-final spaces and tabs;
+After the text, a `%%` that starts no directive and the text after it are part
+of the title, so the spaces and tabs before the `%%` and inside the `%%` text
+are runs inside the text, printed as one space as
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+gives, and the spaces and tabs after the `%%` text are left out:
+`title T  %% c  ` is printed `title T %% c`, and `title A  b  %% c   d  ` is
+printed `title A b %% c d`. For an eligible title ending in `%%` text, the
+exception for title margins permits dropping the final spaces and tabs;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
-without whitespace. A comment that follows a directive, a no-break space,
-U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
+without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
+U+2003, U+2028, U+2029, or text after the last directive, spaces after a
 directive that starts the title, and a title of directives only stay as written
 (`title T %%{x}%% U` and two spaces is not changed).
 
-[test: runs and spaces around a comment after the text of a title] [test: text
-after a directive and spaces at the end of a title] [test: a no-break space
-after a directive and spaces at the end of a title] [test: a comment and spaces
-after a directive that ends a title] [test: spaces after a directive that starts
-a title] [test: a directive and spaces only as a title] [test: U+2028 and spaces
-after the last directive of a title]
+[fixture: venn/title/title-percent-text-runs-collapsed] [test: runs and spaces
+around a comment after the text of a title] [test: text after a directive and
+spaces at the end of a title] [test: a no-break space after a directive and
+spaces at the end of a title] [test: a comment and spaces after a directive that
+ends a title] [test: spaces after a directive that starts a title] [test: a
+directive and spaces only as a title] [test: U+2028 and spaces after the last
+directive of a title]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer
