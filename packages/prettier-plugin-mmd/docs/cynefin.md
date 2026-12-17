@@ -629,10 +629,14 @@ of the statement. Ordinary description body and standalone comment lines align
 one level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one; a line of whitespace only becomes an empty
-line. The formatter keeps the spaces and tabs as written. The formatter keeps
-them as written also in the places where they meet another rule, which
+Keep line breaks, and the whitespace at the end of each line of text except the
+last one; a line of whitespace only becomes an empty line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The formatter keeps the
+spaces and tabs as written. The formatter keeps them as written also in the
+places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

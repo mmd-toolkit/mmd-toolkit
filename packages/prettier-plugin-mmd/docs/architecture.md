@@ -3915,11 +3915,11 @@ holds only comment lines, as lines inside a block whose indentation the Db does
 not hold. A separate `}` stands at the level of the `accDescr`. The contents and
 line breaks of a block that holds a directive are kept as written. Ordinary
 description body and standalone comment lines align one level inside the
-statement, since the Db removes indentation after LF. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs at the end of a line of text as written. The formatter
-keeps them as written also in the places where they meet another rule, which
+statement, since the Db removes indentation after LF. Keep line breaks, and the
+whitespace at the end of each line of text except the last one; a line of
+whitespace only becomes an empty line. The formatter keeps the spaces and tabs
+at the end of a line of text as written. The formatter keeps them as written
+also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3934,17 +3934,20 @@ stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
 block and stand one level inside the statement. Rule 1 keeps the line breaks
-between the lines of text. The formatter keeps a run of empty lines and the
-empty lines at the start and the end of the block as written. Directives and
-shared removed comment regions keep their complete source. A separate closer
-aligns with the statement; the first closing brace still ends the value.
+between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. Directives and shared removed
+comment regions keep their complete source. A separate closer aligns with the
+statement; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
 or a directive stands before the `{`, a later line at the level of the
 statement.
 
-[fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
+[fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line]
 
 [fixture: architecture/description-blocks/asymmetric] [fixture:

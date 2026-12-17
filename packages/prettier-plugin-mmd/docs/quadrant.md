@@ -753,17 +753,21 @@ In a block with a text over several lines, indent the body one level inside the
 statement: mermaid.js discards indentation after LF from the description.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
+a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A separate `}` aligns with
+its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this depth when the `{` stands on the `accDescr` line: it puts the closing line
+at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed makes the input rejected, so it is not
 printed.
 
 [fixture: titles-and-accessibility-statements/block-lines-kept] [fixture:
 titles-and-accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture:
-titles-and-accessibility-statements/block-comment-and-empty-lines-kept]
+titles-and-accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: titles-and-accessibility-statements/directive-around-colon-and-braces]
 
 Input

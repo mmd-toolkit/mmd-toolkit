@@ -1449,9 +1449,9 @@ The configured indentation applies to these lines too.
 multi-line-values/description-tabs] [fixture:
 multi-line-values/description-zero-width]
 
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one; a line of whitespace only becomes an empty
-line. They stay as written (see
+Keep line breaks, and the whitespace at the end of each line of text except the
+last one; a line of whitespace only becomes an empty line. They stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1464,14 +1464,17 @@ without them (see
 The formatter drops the other whitespace at the end of the last line of text,
 such as a no-break space; at the end of another line of text, it stays as
 written, as the spaces and tabs do. Rule 1 keeps the line breaks between the
-lines of text. The formatter keeps a run of empty lines and the empty lines at
-the start and the end of the block as written. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Text on the
-opening line stays there, and empty lines inside the text stay empty.
+lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the empty lines among the lines of text, as it does for the statements of a
+block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Text on the opening line stays there, and empty lines
+inside the text stay empty.
 
-[fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
-timeline/multi-line-values/blank-line-run-kept] [fixture:
+[fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped] [fixture:
+timeline/multi-line-values/blank-line-run-collapsed] [fixture:
 multi-line-values/description-line-ending-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace-closer-on-the-text-line] [fixture:

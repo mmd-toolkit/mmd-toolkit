@@ -578,10 +578,10 @@ the level of the statement. Ordinary description body and standalone comment
 lines align one level inside it: the Db removes indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The spaces and
-tabs at the end of a line of text stay as written (see
+a block, one level deeper than the line that opens it. Keep line breaks, and the
+whitespace at the end of each line of text except the last one; a line of
+whitespace only becomes an empty line. The spaces and tabs at the end of a line
+of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -599,19 +599,21 @@ diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. Whitespace-only interiors print `{}` because there is no
-text for interior whitespace to surround; tabs, line breaks and Unicode
-whitespace follow the same rule.
+Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Directives
+and shared removed comment regions keep their complete source. Whitespace-only
+interiors print `{}` because there is no text for interior whitespace to
+surround; tabs, line breaks and Unicode whitespace follow the same rule.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
 interior of spaces and tabs: Prettier prints braces that hold nothing with
 nothing inside (`x = { }` is printed `x = {};`).
 
-[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
+[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
@@ -628,7 +630,7 @@ title-and-common-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gitgraph no-break-space-at-line-ends] [test: accessibility blocks:
 gitgraph whitespace-before-line-separators-kept] [fixture:
 gitgraph/title-and-common-values/blank-line-kept] [fixture:
-gitgraph/title-and-common-values/blank-line-run-kept]
+gitgraph/title-and-common-values/blank-line-run-collapsed]
 
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads

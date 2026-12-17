@@ -1344,10 +1344,13 @@ statement, replacing only ASCII spaces and tabs immediately after LF.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. mermaid.js discards the
 indentation after a line feed from the description. Line breaks and directive
-interiors stay written. Keep line breaks and interior blank lines, and the
-whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. The spaces and tabs at the end of a line
-of text stay as written (see
+interiors stay written. Keep line breaks, and the whitespace at the end of each
+line of text except the last one; a line of whitespace only becomes an empty
+line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The spaces and tabs
+at the end of a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1368,8 +1371,8 @@ the `{` stands on the `accDescr` line: it puts the closing line at the level of
 the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
-accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
-accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-tab] [fixture:
 accessibility-statements/block-trailing-before-comment-line] [fixture:

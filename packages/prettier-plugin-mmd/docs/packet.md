@@ -496,11 +496,11 @@ comment lines align one level inside the statement, since the Db removes
 indentation after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one: mermaid.js keeps the line breaks in the
-description, and a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs at the end of a line of text as written. The formatter
-keeps them as written also in the places where they meet another rule, which
+Keep line breaks, and the whitespace at the end of each line of text except the
+last one: mermaid.js keeps the line breaks in the description, and a line of
+whitespace only becomes an empty line. The formatter keeps the spaces and tabs
+at the end of a line of text as written. The formatter keeps them as written
+also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -510,11 +510,14 @@ without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. A separate
+`}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -523,7 +526,7 @@ of the statement. Directives and shared removed comment regions keep their
 complete source. Quotes, backslashes and hidden-looking text do not protect the
 first closing brace.
 
-[fixture: packet/description-blocks/blank-lines-at-the-ends-kept] [fixture:
+[fixture: packet/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 packet/description-blocks/brace-on-a-later-line]
 
 [corpus fixture: packet/common-block-bare]
@@ -544,7 +547,7 @@ whitespace-before-line-separators-kept]
 
 [fixture: packet/description-blocks/description-columns]
 
-[fixture: packet/description-blocks/blank-line-run-kept]
+[fixture: packet/description-blocks/blank-line-run-collapsed]
 
 [fixture: packet/description-blocks/description-trivia] [fixture:
 packet/description-blocks/comment-and-directive-lines] [corpus fixture:

@@ -2675,7 +2675,7 @@ Db が字下げを持たない、ブロックの中の行だからです。
 Db で LF 後の字下げが取り除かれるためです。
 そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 Db が字下げを持たないブロックの中の行として、その段を与えます。
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 整形器はその空白とタブを書かれたまま残します。
@@ -2692,7 +2692,11 @@ Db が字下げを持たないブロックの中の行として、その段を�
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -2704,8 +2708,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 文と同じ段の後の行です。
 最初の閉じ波括弧で値を終えます。
 
-[fixture: radar/description-blocks/blank-lines-at-the-ends-kept]
-[fixture: radar/description-blocks/blank-line-run-kept]
+[fixture: radar/description-blocks/blank-lines-at-the-ends-dropped]
+[fixture: radar/description-blocks/blank-line-run-collapsed]
 [fixture: radar/description-blocks/brace-on-a-later-line]
 
 [fixture: radar/description-blocks/block-touching-with-text-fixed]

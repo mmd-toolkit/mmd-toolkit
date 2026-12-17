@@ -280,7 +280,7 @@ Db に LF 後の字下げが残らないためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 整形器はその空白とタブを書かれたまま残します。
@@ -300,14 +300,18 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
 ブロックの中の各行を自分の行に置くからです。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 引用符とバックスラッシュは最初の閉じ波括弧を保護しません。
 
-[fixture: info/description-blocks/blank-lines-at-the-ends-kept]
-[fixture: info/blank-lines/blank-values-kept]
+[fixture: info/description-blocks/blank-lines-at-the-ends-dropped]
+[fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
 [fixture: info/description-blocks/brace-on-a-later-line]
 
 [fixture: info/description-blocks/block-gap-presence]
@@ -772,7 +776,7 @@ Prettier はブロックの先頭の空行を除き、テキストの終わり�
 
 [fixture: info/blank-lines/blank-comments]
 
-[fixture: info/blank-lines/blank-values-kept]
+[fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
 
 [fixture: info/blank-lines/blank-hidden-kept]
 

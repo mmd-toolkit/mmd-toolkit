@@ -1493,7 +1493,11 @@ Mermaid が説明から LF 後の字下げを除くためです。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 本文も設定の字下げを使い、タブと幅 0 の正の最小段幅も同じです。
 別行の開始記号は文の列にそろえます。
 独立した行の `}` は文と同じ段に置きます。
@@ -1507,7 +1511,7 @@ Prettier がブロックを閉じる行を印字する形です。
 本文はその 1 段内側に置きます。
 詳しくは [タイトル](#title) を参照してください。
 
-[fixture: treemap/description-blocks/blank-lines-at-the-ends-kept]
+[fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed]
@@ -1522,7 +1526,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: treemap/description-blocks/right-touching]
 
 [fixture: treemap/description-blocks/continuation]
-[fixture: treemap/description-blocks/blank-line-run-kept]
+[fixture: treemap/description-blocks/blank-line-run-collapsed]
 
 [fixture: treemap/description-blocks/body-tabs]
 

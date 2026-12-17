@@ -2081,26 +2081,38 @@ inside its statement. The body lines of a closed description block stand one
 level inside its top-level statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Inside a flow or global
-body, their columns are kept as written. In a flow, mermaid.js reads the text of
-such a block, without the whitespace at its ends, as a node of the flow, with
-the columns of its later lines. The indentation of the later lines, a run of
-empty lines, a line of whitespace only, and a directive line between two lines
-of text are kept as written there; a line that starts with `%%` there is a line
-of text of the node. The formatter keeps the indentation of the first line of
-text and the empty lines, the lines of whitespace only, and the directive lines
-at the start and the end of the block as written. A directive that is not closed
-is read and printed as in [Multi-line values](./flowchart.md#multi-line-values)
-of flowchart: what follows it goes on its line and stays as written, the line of
-the directive is printed as any other directive line of the block, and the
-formatter keeps that line where it is written in a flow. In a global body, the
-text of such a block decides the members of a later flow (a text `X` leaves the
-node `X` out of a later flow that holds it). The formatter keeps its columns and
-its empty lines as written.
+a block, one level deeper than the line that opens it. At the top level,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. Inside a flow or global body,
+the columns of their later lines are kept as written. In a flow, mermaid.js
+reads the text of such a block, without the whitespace at its ends, as a node of
+the flow, with the columns of its later lines. The indentation of the later
+lines, a run of empty lines, a line of whitespace only, and a directive line
+between two lines of text are kept as written there; a line that starts with
+`%%` there is a line of text of the node. The first line of text, the comment
+lines, and the directive lines at the start and the end of the block are no part
+of the node, so they stand one level inside the block, as every line inside a
+block does ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level, as above), and the empty lines and the lines of whitespace only at
+the start and at the end of the block are dropped, as rule 1 gives it: Prettier
+prints no empty line at the start or at the end of the statements of a function
+body. A directive that is not closed is read and printed as in
+[Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
+it goes on its line and stays as written, the line of the directive is printed
+as any other directive line of the block, and in a flow it stands where the
+other lines of its kind do: at the start of the block one level inside the
+block, and among the lines of text as written. In a global body, the text of
+such a block decides the members of a later flow (a text `X` leaves the node `X`
+out of a later flow that holds it). The formatter keeps the columns of its later
+lines and the empty lines among them as written, and aligns its first line of
+text and drops the empty lines at its start and at its end, which the text of
+the members does not hold.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
-accessibility/flow-description-directive-lines-at-the-ends-kept] [fixture:
-accessibility/flow-description-blank-lines-at-the-ends-kept] [fixture:
+accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
+accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
 accessibility/flow-description-unclosed-directive-line-kept] [fixture:
 accessibility/global-description-blank-lines-kept]
 

@@ -2205,6 +2205,11 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 mermaid.js は説明から行送り後の字下げを除きます。
 説明の途中の行末にある空白は、mermaid.js が説明の一部として Db に記録し、
 書かれたまま残します。
@@ -2213,7 +2218,7 @@ mermaid.js は説明から行送り後の字下げを除きます。
 
 [fixture: multi-line-values/description-and-data-indented]
 [fixture: multi-line-values/accdescr-block-closing-brace-after-text]
-[fixture: multi-line-values/accdescr-block-blank-and-comment-lines-kept]
+[fixture: multi-line-values/accdescr-block-blank-lines-at-the-ends-dropped-comment-aligned]
 [fixture: multi-line-values/data-block-in-block-indented]
 
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。

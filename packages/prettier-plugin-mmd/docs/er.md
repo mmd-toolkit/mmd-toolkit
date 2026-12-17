@@ -2232,38 +2232,44 @@ a block, one level deeper than the line that opens it. The description setter
 drops that indentation; line breaks and directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
 which states the level and why replacing the indentation keeps the Db). Keep
-line breaks and interior blank lines, and the whitespace at the end of each line
-of text except the last one (the Db of the pinned version holds it: `x`, two
-spaces, a line break, and `y` give another accDescr than `x`, a line break, and
-`y`); a line of whitespace only becomes an empty line. Rule 1 keeps the line
-breaks between the lines of text. The formatter keeps a run of empty lines and
-the empty lines at the start and the end of the block as written. The whitespace
-at the end of the last line of text is dropped where the closer stands on a line
-of its own, and is printed as one space where the closer follows it on that
-line, since extra spaces before the closer add no information and look
-accidental. Inside a subgraph, mermaid.js also reads the text of such a block,
-without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines. What the node holds stays as written: the indentation of the
-later lines of text, a line of whitespace only and a run of empty lines among
-the lines of text, and the indentation of a directive line among them, which
-stays in the node when mermaid.js removes the directive. The formatter keeps the
-first line of text, comment lines, and directive lines at the start or the end
-of the block where they are written. It keeps the empty lines at the start and
-the end. It keeps a line of whitespace only at the start as written and prints
-one at the end as an empty line. The whitespace at the end of the last line of
-text is dropped, or printed as one space before a closer on that line, as above.
+line breaks, and the whitespace at the end of each line of text except the last
+one (the Db of the pinned version holds it: `x`, two spaces, a line break, and
+`y` give another accDescr than `x`, a line break, and `y`); a line of whitespace
+only becomes an empty line. Rule 1 keeps the line breaks between the lines of
+text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, except where the node of a subgraph holds them, as
+said below, and none stands at the start or at the end of the block, as Prettier
+prints the statements of a function body. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line, since extra
+spaces before the closer add no information and look accidental. Inside a
+subgraph, mermaid.js also reads the text of such a block, without the whitespace
+at its ends, as a node of the subgraph, with the columns of its later lines.
+What the node holds stays as written: the indentation of the later lines of
+text, a line of whitespace only and a run of empty lines among the lines of
+text, and the indentation of a directive line among them, which stays in the
+node when mermaid.js removes the directive. The first line of text, the comment
+lines, and the directive lines at the start and at the end of the block are no
+part of the node, so they stand one level inside the block, as every line inside
+a block does ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level, as above), and the empty lines and the lines of whitespace only at
+the start and at the end of the block are dropped. A comment line among the
+lines of text stands there too, since mermaid.js removes it with its
+indentation. The whitespace at the end of the last line of text is dropped, or
+printed as one space before a closer on that line, as above.
 
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
-er/accessibility-statements/blank-line-run-kept] [fixture:
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped] [fixture:
+er/accessibility-statements/blank-line-run-collapsed] [fixture:
 er/accessibility-statements/blank-line-run-in-subgraph-kept] [fixture:
-er/accessibility-statements/first-line-in-subgraph-kept] [fixture:
-er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-kept] [fixture:
-er/accessibility-statements/comment-lines-in-subgraph-kept] [fixture:
-er/accessibility-statements/directive-line-in-subgraph-kept] [fixture:
-er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-kept]
+er/accessibility-statements/first-line-in-subgraph-aligned] [fixture:
+er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-dropped]
+[fixture: er/accessibility-statements/comment-lines-in-subgraph-aligned]
+[fixture: er/accessibility-statements/directive-line-in-subgraph-kept] [fixture:
+er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-aligned]
 [fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
 [fixture:
-er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-kept]
+er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-dropped]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines] [corpus
 fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines] [corpus fixture:
 er/lex-subgraph-nodes-acc-descr-block-comment-line] [corpus fixture:
@@ -2290,7 +2296,7 @@ is written, also at the start or the end of the block.
 [fixture:
 accessibility-statements/unclosed-directive-line-before-the-closer-kept]
 [fixture:
-accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-kept]
+accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture:

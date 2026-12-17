@@ -2251,13 +2251,18 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 字下げを置き換えても Db が変わらない理由は
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に書いてあります。
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 固定した版の Db はそれを持ちます。
 `x`、空白 2 つ、改行、`y` は、`x`、改行、`y` と accDescr が違います。
 空白だけの行は空行にします。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにします。
+ただし、subgraph のノードがそれを持つ所は、下で述べるとおりです。
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 閉じ括弧の前に空白を重ねても区切りは変わらず、
@@ -2269,23 +2274,28 @@ subgraph の中では、mermaid.js はそのようなブロックのテキスト
 テキストの行の間の空白だけの行と空行の連なり、
 テキストの行の間のディレクティブの行の字下げです。
 mermaid.js がディレクティブを取り除いても、その前の空白はノードに残ります。
-整形器は、テキストの 1 行目と、コメント行と、
-ブロックの頭と終わりのディレクティブの行を書かれた所に残します。
-頭と終わりの空行も残します。
-空白だけの行は、頭では空白ごと残し、終わりでは空行にします。
+テキストの 1 行目と、ブロックの頭と終わりのコメント行とディレクティブの行は、
+ノードにありません。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行もノードにありません。
+それらは落とします。
+テキストの行の間にあるコメント行は、そこに置きます。
+mermaid.js が字下げごと取り除くからです。
 最後のテキスト行の行末の空白は、上と同じく落とすか、
 同じ行に閉じ括弧が続くときは空白 1 つで印字します。
 
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-kept]
-[fixture: er/accessibility-statements/blank-line-run-kept]
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped]
+[fixture: er/accessibility-statements/blank-line-run-collapsed]
 [fixture: er/accessibility-statements/blank-line-run-in-subgraph-kept]
-[fixture: er/accessibility-statements/first-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-kept]
-[fixture: er/accessibility-statements/comment-lines-in-subgraph-kept]
+[fixture: er/accessibility-statements/first-line-in-subgraph-aligned]
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-dropped]
+[fixture: er/accessibility-statements/comment-lines-in-subgraph-aligned]
 [fixture: er/accessibility-statements/directive-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-aligned]
 [fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-dropped]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines]
 [corpus fixture: er/lex-subgraph-nodes-acc-descr-block-comment-line]
@@ -2310,7 +2320,7 @@ subgraph の中では、ディレクティブの行そのものは、上で述�
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
-[fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 

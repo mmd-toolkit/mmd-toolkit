@@ -532,10 +532,14 @@ mermaid.js の Db に説明の文字列として記録されます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 Db で LF 後の字下げが取り除かれるためです。
-改行と内部の空行は保ちます。
+改行は保ちます。
 mermaid.js は説明の中の改行を保ちます。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 整形器はその空白とタブを書かれたまま残します。
@@ -564,7 +568,7 @@ Prettier がブロックを閉じる行を印字する形です。
 引用符、バックスラッシュ、
 隠れた形に見える文字列も最初の閉じ波括弧を保護しません。
 
-[fixture: packet/description-blocks/blank-lines-at-the-ends-kept]
+[fixture: packet/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: packet/description-blocks/brace-on-a-later-line]
 
 [corpus fixture: packet/common-block-bare]
@@ -585,7 +589,7 @@ Prettier がブロックを閉じる行を印字する形です。
 
 [fixture: packet/description-blocks/description-columns]
 
-[fixture: packet/description-blocks/blank-line-run-kept]
+[fixture: packet/description-blocks/blank-line-run-collapsed]
 
 [fixture: packet/description-blocks/description-trivia]
 [fixture: packet/description-blocks/comment-and-directive-lines]

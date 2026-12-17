@@ -620,7 +620,7 @@ Prettier がブロックを閉じる行を印字する形です。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 Db で LF 後の字下げが取り除かれるためです。
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 行末の空白とタブは、書かれたまま残します。
@@ -647,7 +647,11 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -658,7 +662,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 Prettier は、何も入っていない波括弧を、
 中に何も置かずに印字します（`x = { }` は `x = {};` と印字します）。
 
-[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
+[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed]
@@ -675,7 +679,7 @@ Prettier は、何も入っていない波括弧を、
 [test: accessibility blocks: gitgraph no-break-space-at-line-ends]
 [test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
-[fixture: gitgraph/title-and-common-values/blank-line-run-kept]
+[fixture: gitgraph/title-and-common-values/blank-line-run-collapsed]
 
 コメントやディレクティブだけのブロックも注釈類を残します。
 フロントマターの代替の扱いを含む反復・空値・出現位置を保持します。

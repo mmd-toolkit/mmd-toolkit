@@ -1484,7 +1484,7 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 [fixture: multi-line-values/description-tabs]
 [fixture: multi-line-values/description-zero-width]
 
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 それらは書かれたまま残します。
@@ -1505,13 +1505,17 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、空白とタブと同じく、書かれたまま残ります。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
-[fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept]
-[fixture: timeline/multi-line-values/blank-line-run-kept]
+[fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped]
+[fixture: timeline/multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/description-line-ending-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace-closer-on-the-text-line]

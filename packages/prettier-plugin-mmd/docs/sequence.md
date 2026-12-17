@@ -2149,10 +2149,14 @@ every version that counts would read the comment as part of the description (see
 Align the lines of an `accDescr { ... }` body one step inside its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
+a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A separate `}` aligns with
+its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this depth when the `{` stands on the `accDescr` line: it puts the closing line
+at the level of the opening line, as Prettier prints the closing line of a
 block. mermaid.js discards the indentation after a line feed from the
 description. Mermaid.js records spaces at the end of an internal description
 line as part of the description in the Db, and those spaces stay as written.
@@ -2161,8 +2165,8 @@ line as part of the description in the Db, and those spaces stay as written.
 
 [fixture: multi-line-values/description-and-data-indented] [fixture:
 multi-line-values/accdescr-block-closing-brace-after-text] [fixture:
-multi-line-values/accdescr-block-blank-and-comment-lines-kept] [fixture:
-multi-line-values/data-block-in-block-indented]
+multi-line-values/accdescr-block-blank-lines-at-the-ends-dropped-comment-aligned]
+[fixture: multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
 comment lines stand one level deeper than the `accDescr`.

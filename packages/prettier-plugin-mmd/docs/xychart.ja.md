@@ -787,7 +787,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [flowchart](./flowchart.ja.md#1-行に-1-文)も、別々の文を別々の行に印字します。
 
 [fixture: accessibility-statements/block-then-statement-and-comment-on-the-closing-line]
-[fixture: accessibility-statements/block-comment-and-empty-lines-kept]
+[fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-not-closed-kept-as-written]
 [fixture: accessibility-statements/block-not-closed-text-on-the-opening-line]
 [fixture: accessibility-statements/block-not-closed-without-text]
@@ -1043,6 +1043,11 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
 それ以外の文字と改行は保ちます。
 

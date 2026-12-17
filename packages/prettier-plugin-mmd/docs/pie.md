@@ -519,9 +519,9 @@ also on separate lines in the second case, makes every version that counts read
 it as a comment, leaving the description empty or just `D`, respectively (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
-statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. The spaces and tabs at the end of
-a line of text stay as written (see
+statement. Keep line breaks, and the whitespace at the end of each line of text
+except the last one. The spaces and tabs at the end of a line of text stay as
+written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -541,25 +541,28 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
-the line breaks between the lines of text. The formatter keeps a run of empty
-lines and the empty lines at the start and the end of the block as written. A
-line of whitespace only becomes an empty line. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. A separate `}`
-aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Directives and shared removed comment regions keep their
-complete source. Trivia-bearing interiors keep their trivia. The first closing
-brace still closes the block, even inside quote/backslash/hidden-looking text.
+the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A line of whitespace only
+becomes an empty line. The whitespace at the end of the last line of text is
+dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. A separate `}` aligns with its
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+depth: it puts the closing line at the level of the line that holds the `{`, as
+Prettier prints the closing line of a block, and that line is the `accDescr`
+line or, where a comment or a directive stands before the `{`, a later line at
+the level of the statement. Directives and shared removed comment regions keep
+their complete source. Trivia-bearing interiors keep their trivia. The first
+closing brace still closes the block, even inside quote/backslash/hidden-looking
+text.
 
-[fixture: pie/description-blocks/blank-lines-at-the-ends-kept] [fixture:
+[fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
-pie/description-blocks/blank-line-run-kept] [fixture:
+pie/description-blocks/blank-line-run-collapsed] [fixture:
 pie/description-blocks/block-empty] [fixture:
 pie/description-blocks/block-columns] [fixture:
 pie/description-blocks/block-opener-newline] [fixture:

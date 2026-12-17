@@ -540,11 +540,15 @@ Prettier が空の波括弧を内側の空白なしで印字するので、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 通常の後続本文と独立したコメント行は、文より 1 段内側に揃えます。
-改行と内部の空行は保ちます。
+改行は保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行の段を与えます。
 mermaid.js は、これらの行を字下げなしで読むからです。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 行末の空白とタブは、書かれたまま残します。
@@ -582,11 +586,11 @@ Prettier がブロックを閉じる行を印字する形です。
 注釈類のある内部は残します。
 引用符・バックスラッシュ・隠れた形に見える文字列でも最初の `}` が閉じます。
 
-[fixture: pie/description-blocks/blank-lines-at-the-ends-kept]
+[fixture: pie/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs]
-[fixture: pie/description-blocks/blank-line-run-kept]
+[fixture: pie/description-blocks/blank-line-run-collapsed]
 [fixture: pie/description-blocks/block-empty]
 [fixture: pie/description-blocks/block-columns]
 [fixture: pie/description-blocks/block-opener-newline]

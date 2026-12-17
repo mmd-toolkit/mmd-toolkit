@@ -2208,27 +2208,43 @@ U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとお�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-flow または global の本文では、元の列を残します。
+トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+flow または global の本文では、2 行目以降の列を元のまま残します。
 flow の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
 2 行目以降の列とともに flow のノードとして読みます。
 2 行目以降の字下げ、2 つのテキストの行の間の空行の連なり、空白だけの行、
 ディレクティブの行は、そこで書かれたまま残します。
 そこで `%%` で始まる行は、ノードのテキストの行です。
-整形器は、テキストの 1 行目の字下げと、ブロックの頭と終わりの空行、
-空白だけの行、ディレクティブの行を書かれたまま残します。
+テキストの 1 行目と、ブロックの頭と終わりのコメント行とディレクティブの行は、
+ノードにありません。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行もノードにありません。
+それらは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
 閉じていないディレクティブは、
 flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく読み、
 印字します。
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、flow の中ではその行を書かれた所に残します。
+flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
+ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
-整形器はその列と空行を書かれたまま残します。
+整形器は、2 行目以降の列とその間の空行を書かれたまま残し、1 行目を揃え、
+頭と終わりの空行を落とします。
+それらはノードのテキストにありません。
 
 [fixture: accessibility/global-description-membership-kept]
-[fixture: accessibility/flow-description-directive-lines-at-the-ends-kept]
-[fixture: accessibility/flow-description-blank-lines-at-the-ends-kept]
+[fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
+[fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
 [fixture: accessibility/flow-description-unclosed-directive-line-kept]
 [fixture: accessibility/global-description-blank-lines-kept]
 

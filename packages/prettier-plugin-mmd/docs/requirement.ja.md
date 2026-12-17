@@ -1374,9 +1374,14 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
 改行とディレクティブの内部は保ちます。
-改行と内部の空行は保ちます。
+改行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 行末の空白とタブは、書かれたまま残します。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
@@ -1403,7 +1408,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: accessibility-statements/block-lines-kept]
-[fixture: accessibility-statements/block-comment-and-empty-lines-kept]
+[fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-tab]

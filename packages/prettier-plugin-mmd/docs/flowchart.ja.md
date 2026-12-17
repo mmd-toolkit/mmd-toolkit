@@ -3382,15 +3382,26 @@ flowchart LR
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
+トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 subgraph の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
 2 行目以降の列とともに subgraph のノードとして読み、原文もメンバーに入れます。
 2 行目以降の列、その間の空白だけの行と空行の連なり、
 その間のディレクティブの行の字下げ（mermaid.js がディレクティブを取り除いても、
 その字下げはノードに残ります）は、書かれたまま残ります。
-テキストの 1 行目の字下げと、そのようなブロックの頭と終わりの空行、
-空白だけの行、ディレクティブの行は、ノードにありません。
+テキストの 1 行目と、そのようなブロックの頭と終わりのコメント行、
+ディレクティブの行は、ノードにありません。
 mermaid.js は、端の空白を除いてノードを読むからです。
-整形器はそれらを書かれたまま残します。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行も、ノードにありません。
+それらは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
 閉じていないディレクティブの引数が語の文字で始まるときは、次の行にあっても、
 ディレクティブはその語の後ろの空白を改行ごと取り込みます。
 詳しくは仕様の
@@ -3410,8 +3421,9 @@ mermaid.js は、端の空白を除いてノードを読むからです。
 引数は `b` で、`}` はその前の字下げとともにディレクティブの行に乗ります。
 ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、subgraph の中では、
-ブロックの頭や終わりでもその行を書かれた所に残します。
+subgraph の中では、その行はほかの同じ種類の行と同じ所に置きます。
+ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+書かれたまま残します。
 また、閉じ括弧がディレクティブの行に乗るときは、
 トップレベルでも subgraph の中でも、
 開く行より後のブロックの行をすべて書かれたまま残します。
@@ -3420,10 +3432,10 @@ mermaid.js は、端の空白を除いてノードを読むからです。
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture: multi-line-values/accdescr-block-unclosed-directive-free-text-argument]
 [corpus fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines]
 [corpus fixture: flowchart/db-swimlane-subgraph-member-acc-descr-block-blank-lines]
@@ -3446,7 +3458,7 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 ノードはそれを持ちません。
 整形器はその列を残します。
 
-[fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
+[fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
 複数行のブロックのテキストが `{` と同じ行から始まるときは、
 波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
@@ -3534,7 +3546,7 @@ accDescr {
 flowchart LR
   subgraph S
     accDescr {
-  first line
+      first line
       second line
     }
     A
