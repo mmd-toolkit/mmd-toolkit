@@ -558,8 +558,8 @@ LS、PS、NBSP は内部の内容になれます。
 
 [test: usecase: stereotype-comment-region-padding-kept]
 
-コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、
-その文字を書かれたまま残します。
+コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、その文字と、
+その隣の空白を書かれたまま残します。
 `actor A << x`、U+2028、`%% c`、改行、`  y >>` がその例です。
 mermaid.js はコメント行を取り除いて、
 2 つの行を 1 つのステレオタイプとして読みます。
@@ -574,6 +574,7 @@ use case のステレオタイプでも、
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2028 in the stereotype of a use case, before a comment line]
 [test: usecase: U+2028 in the stereotype of an actor, before two comment lines]
+[test: usecase: U+2028 with a space on each side in the stereotype of an actor, before a comment line]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。

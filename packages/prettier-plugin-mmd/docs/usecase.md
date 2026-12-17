@@ -507,10 +507,10 @@ including their padding.
 [test: usecase: stereotype-comment-region-padding-kept]
 
 A stereotype that a comment line after a U+2028 or U+2029 crosses keeps the
-character as written, as `actor A << x`, U+2028, `%% c`, a line break, and
-`  y >>` does. mermaid.js removes the comment line and reads the two lines as
-one stereotype, and every version that counts rejects the text with a space or a
-line break in place of the character (see
+character, and a space beside it, as written, as `actor A << x`, U+2028, `%% c`,
+a line break, and `  y >>` does. mermaid.js removes the comment line and reads
+the two lines as one stereotype, and every version that counts rejects the text
+with a space or a line break in place of the character (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same holds for the stereotype of a use case, and where a second comment line
 follows the first.
@@ -519,6 +519,8 @@ follows the first.
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2028 in the stereotype of a use case, before a comment line]
 [test: usecase: U+2028 in the stereotype of an actor, before two comment lines]
+[test: usecase: U+2028 with a space on each side in the stereotype of an actor,
+before a comment line]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.

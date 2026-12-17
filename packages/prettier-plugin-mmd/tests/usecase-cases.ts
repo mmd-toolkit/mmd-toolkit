@@ -403,6 +403,13 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: U+2028 with a space on each side in the stereotype of an actor, before a comment line",
+    id: "usecase/stereotypes/stereotype-u2028-spaced-before-comment-actor",
+    input: "usecase-beta\nactor A << x \u2028 %% c\n  y >>\n",
+    output: "usecase-beta\n  actor A << x \u2028 %% c\n  y >>\n",
+    options: {},
+  },
+  {
     name: "usecase: U+2028 in the stereotype of an actor, before two comment lines",
     id: "usecase/stereotypes/stereotype-u2028-before-two-comment-lines",
     input: "usecase-beta\nactor A << x\u2028%% c\n%% d\n  y >>\n",
