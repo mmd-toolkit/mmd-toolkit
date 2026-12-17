@@ -1,4 +1,3 @@
-import type { Doc } from "prettier"
 import { appendItems } from "./collections.ts"
 import type {
   BlockClassDefStatement,
@@ -36,15 +35,17 @@ import {
 } from "./kept-lines.ts"
 import { printAsWritten, printAsWrittenTrimmed } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { endOfJoinedStyle, normalizeStyleList } from "./statement-rules.ts"
 import {
-  findDirectiveEndingAt,
-  findTriviaAt,
+  endOfJoinedStyle,
+  findEndOfStylesBefore,
+  normalizeStyleList,
+  printStylesTail,
+} from "./statement-rules.ts"
+import {
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
-  isSpaceOrTab,
   isStructural,
   isWhitespace,
 } from "./source.ts"
@@ -532,49 +533,6 @@ function addStyledStatementRules(
     end: Math.max(statement.range[1], printedEnd),
     ...(doc && { doc }),
   })
-}
-
-/**
- * The text from `start` to `end`, which holds whitespace and directives only:
- * a run of spaces and tabs is one space, and a directive is as written.
- */
-function printStylesTail(source: Source, start: number, end: number): Doc {
-  const parts: Doc[] = []
-  let position = start
-  while (position < end) {
-    const directive = findTriviaAt(source, position)
-    if (directive?.type === "Directive" && directive.range[0] === position) {
-      parts.push(printAsWritten(source, position, directive.range[1]))
-      position = directive.range[1]
-      continue
-    }
-    let runEnd = position
-    while (runEnd < end && isWhitespace(source.text[runEnd])) runEnd++
-    const run = source.text.slice(position, runEnd)
-    parts.push([...run].every(isSpaceOrTab) ? " " : run)
-    position = Math.max(runEnd, position + 1)
-  }
-  return parts
-}
-
-/**
- * Where the styles end before the `;` at `semicolon`: before the whitespace
- * and the directives that stand between them.
- */
-function findEndOfStylesBefore(
-  source: Source,
-  start: number,
-  semicolon: number,
-): number {
-  let position = semicolon
-  for (;;) {
-    while (position > start && isWhitespace(source.text[position - 1])) {
-      position--
-    }
-    const directive = findDirectiveEndingAt(source, position)
-    if (directive === undefined) return position
-    position = directive.range[0]
-  }
 }
 
 /**

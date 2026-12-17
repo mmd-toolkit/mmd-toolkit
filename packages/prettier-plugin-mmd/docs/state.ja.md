@@ -2311,8 +2311,18 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 
 その行は、スタイルの空白を含め、その `;` がない行として整形します。
+最後のスタイルの単語の間の空白とタブの連なりは、
+`,` を含む文字列の後に続くスタイルでも、それぞれ 1 つの空白にします。
+`classDef c fill:red   x   y;` は `classDef c fill: red x y` に、
+`classDef c content:'a ,  b' x   y;` は `classDef c content: 'a, b' x y`
+になります。
+`;` の前にディレクティブがあっても、それが改行を含んでいても、
+この形は変わりません。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
 
 文の前後の空行とコメント行は、通常の配置に従います。
 

@@ -1029,6 +1029,14 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that a state `classDef` whose final `;` is dropped "formats as a
+  line without that `;`, including its usual style spacing", backed by fixtures
+  whose styles have one word or one run each: `classDef c fill:red   x   y;` was
+  printed `classDef c fill: red   x   y`, with the runs that the line without
+  the `;` prints as one space, so a second formatting changed it. Each part of
+  the usual spacing that the sentence names (the runs between the words, the
+  whitespace around the `,` that a string holds) has a fixture that holds a line
+  with the `;` and a line with the same styles without it.
 
 ## 4. Reviewing a change of these documents
 
