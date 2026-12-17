@@ -322,6 +322,8 @@ function layoutTitle(
       atoms,
       [text.start, end],
       "collapsedBeforeEndingDirectives",
+      undefined,
+      "start",
     )
   }
   return {

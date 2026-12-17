@@ -252,6 +252,8 @@ export function layoutJourneyStatement(
     atoms,
     statement.type === "JourneyTitleStatement" ? statement.value.range : null,
     "collapsed",
+    undefined,
+    "start",
   )
   // The `;` that ends the line stands against what is before it, and what
   // follows it is printed as it is after the `;` of any other text (see

@@ -37,6 +37,7 @@ import {
   appendSemicolonTail,
   cutNodesAt,
   findSemicolonTail,
+  isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
   findTokenEndingBefore,
@@ -198,7 +199,8 @@ export function layoutGanttStatement(
   // directives and blanks after it, is what follows the text (see
   // `layoutTimelineStatement`).
   const tail =
-    statement.type === "GanttTitleStatement"
+    statement.type === "GanttTitleStatement" &&
+    !isReachedByWhiteSpace(source, ...statement.value.range)
       ? findSemicolonTail(source, statement.value.range)
       : null
   const textEnd = tail?.semicolon ?? end
@@ -234,6 +236,8 @@ export function layoutGanttStatement(
     atoms,
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
+    undefined,
+    statement.type === "GanttTitleStatement" ? "both" : undefined,
   )
   if (statement.type === "GanttClickStatement") {
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)

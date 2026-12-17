@@ -38,6 +38,7 @@ import {
   appendSemicolonTail,
   cutNodesAt,
   findSemicolonTail,
+  isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
   accessibilityRules,
@@ -197,9 +198,12 @@ export function layoutTimelineStatement(
   // in the value where whitespace follows the last directive and leaves it out
   // where nothing does, so the text is decided as it is without it, and the
   // line is printed the same with and without the whitespace at its end
-  // (docs/compatibility.md, Lines that hold a `;`).
+  // (docs/compatibility.md, Lines that hold a `;`). Where a declared
+  // `white-space` reaches the title, the drawing shows the blanks at its end, so
+  // they stay as written around the `;` too.
   const tail =
-    statement.type === "TimelineTitleStatement"
+    statement.type === "TimelineTitleStatement" &&
+    !isReachedByWhiteSpace(source, ...statement.value.range)
       ? findSemicolonTail(source, statement.value.range)
       : null
   const textEnd = tail?.semicolon ?? end
@@ -230,6 +234,8 @@ export function layoutTimelineStatement(
       ? [statement.value.range[0], textEnd]
       : null,
     "collapsed",
+    undefined,
+    "both",
   )
   const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)

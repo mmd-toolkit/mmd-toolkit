@@ -586,7 +586,15 @@ Prettier が `return  x` を `return x;` と印字するためです。
 値は、先頭と末尾の空白とタブを除いて印字します。
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図では、先頭の空白とタブが描かれるので、
+先頭の空白とタブとタイトルの中の連なりは書かれたまま残します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `title   My trip  ` は `title My trip` と印字します。
+そのような図の `title    My  trip  ` は `title    My  trip` と印字します。
 値の末尾の空白とタブは行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末の空白とタブを落とすのと同じく、そこに何も置きません。
@@ -610,6 +618,9 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-start-blanks-kept]
+[fixture: titles-and-sections/title-white-space-end-blanks-dropped]
+[fixture: titles-and-sections/title-white-space-runs-kept]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、

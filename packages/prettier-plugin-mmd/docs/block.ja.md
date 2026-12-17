@@ -600,11 +600,98 @@ mermaid.js は、
 [fixture: shapes/block-arrow-with-a-width]
 
 ラベルは文字列で、文法の引用符の間にあり、
-中の改行を含めて書かれたまま印字します。
-ただし、ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
-空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+中の改行を含めて書かれたまま印字しますが、
+ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
+図の設定が
+[`flowchart.htmlLabels` を false にせず](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)、
+フロントマターかディレクティブで
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言せず、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでもない限り、空白 1 つにして印字します。
+`classDef k white\-space:pre` と `class A k`、
+または `style A white-space:pre` で届くラベルは、連なりを残します。
 ブロック矢印のラベルの中の連なりは、書かれたまま残します。
+設定が `flowchart.htmlLabels` を false にする図、`white-space` を宣言する図、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでは、
+対象にする版の mermaid.js の一部が語の間の連なりを描くので、
+空白 1 つにすると図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/block-arrow-label-runs-kept]
+[fixture: shapes/html-labels-directive-runs-kept]
+[fixture: shapes/html-labels-frontmatter-runs-kept]
+[fixture: shapes/html-labels-long-label-runs-kept]
+[fixture: shapes/html-labels-composite-label-runs-kept]
+[fixture: shapes/html-labels-initialize-runs-kept]
+[fixture: shapes/html-labels-comment-runs-collapsed]
+[fixture: shapes/escaped-html-labels-directive-runs-kept]
+[fixture: shapes/escaped-html-labels-frontmatter-runs-kept]
+[fixture: shapes/uppercase-html-labels-runs-collapsed]
+[fixture: shapes/html-labels-zero-runs-kept]
+[fixture: shapes/html-labels-string-false-runs-kept]
+[fixture: shapes/html-labels-string-null-runs-kept]
+[fixture: shapes/html-labels-string-zero-runs-kept]
+[fixture: shapes/html-labels-spaced-uppercase-false-runs-kept]
+[fixture: shapes/html-labels-true-runs-collapsed]
+[fixture: shapes/html-labels-other-string-runs-collapsed]
+[fixture: shapes/html-labels-top-level-false-runs-collapsed]
+[fixture: shapes/html-labels-block-key-false-runs-collapsed]
+[fixture: shapes/quote-only-escape-runs-collapsed]
+[fixture: shapes/label-backslash-runs-collapsed]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-other-shape-classdef-runs-collapsed]
+[fixture: shapes/escaped-unused-classdef-runs-collapsed]
+[fixture: shapes/escaped-composite-classdef-runs-collapsed]
+[fixture: shapes/white-space-later-directive-theme-css-runs-kept]
+[fixture: shapes/white-space-classdef-runs-kept]
+[fixture: shapes/white-space-default-classdef-runs-kept]
+[fixture: shapes/white-space-second-style-classdef-runs-kept]
+[fixture: shapes/white-space-uppercase-classdef-runs-kept]
+[fixture: shapes/white-space-collapse-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-directive-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept]
+[fixture: shapes/white-space-semicolon-second-classdef-runs-collapsed]
+[fixture: shapes/white-space-comment-in-name-classdef-runs-kept]
+[fixture: shapes/white-space-value-classdef-runs-collapsed]
+[fixture: shapes/white-space-longer-property-classdef-runs-collapsed]
+[fixture: shapes/white-space-style-runs-kept]
+[fixture: shapes/white-space-second-style-runs-kept]
+[fixture: shapes/white-space-space-before-colon-style-runs-kept]
+[fixture: shapes/white-space-split-by-directive-style-runs-kept]
+[fixture: shapes/white-space-style-in-composite-runs-kept]
+[fixture: shapes/white-space-classdef-in-composite-runs-kept]
+[fixture: shapes/white-space-style-other-shape-runs-collapsed]
+[fixture: shapes/white-space-style-composite-runs-collapsed]
+[fixture: shapes/white-space-uppercase-style-runs-collapsed]
+[fixture: shapes/white-space-collapse-style-runs-collapsed]
+[fixture: shapes/white-space-semicolon-second-style-runs-collapsed]
+[fixture: shapes/white-space-normal-classdef-runs-kept]
+[fixture: shapes/white-space-normal-style-runs-kept]
+[fixture: shapes/white-space-class-two-words-runs-kept]
+[fixture: shapes/white-space-class-id-after-space-runs-collapsed]
+[fixture: shapes/white-space-class-id-before-comma-runs-kept]
+[fixture: shapes/white-space-class-ids-comma-runs-kept]
+[fixture: shapes/white-space-redefined-classdef-runs-kept]
+[fixture: shapes/white-space-class-before-classdef-runs-kept]
+[fixture: shapes/white-space-class-case-runs-collapsed]
+
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図と、`classDef` か `style` が届くラベルでは、
+ブロック矢印を除く形のラベルの端の連なりも書かれたまま残します。
+それ以外では、対象にするどの版も端の連なりを描かないので、
+空白 1 つで印字します。
+
+[fixture: shapes/html-labels-label-end-runs-collapsed]
+[fixture: shapes/html-labels-label-tabs]
+[fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-style-runs-collapsed]
+
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。
 固定した版は、前者を 2 行に、後者を 1 行に描きます。
@@ -613,7 +700,6 @@ mermaid.js は、
 mermaid.js は引用符のないラベルを拒否します。
 
 [fixture: shapes/label-runs-collapsed]
-[fixture: shapes/block-arrow-label-runs-kept]
 
 入力
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
@@ -1032,9 +1118,14 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+連なりは、設定が `white-space` を宣言する図でも、
+空白 1 つにして印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
+[fixture: styles/white-space-theme-css-class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive]
 
