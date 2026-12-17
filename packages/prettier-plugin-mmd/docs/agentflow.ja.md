@@ -1820,6 +1820,9 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 独立したディレクティブは、前後の文と同じ段に揃えます。
+ただし、消された `click` を持ち、行の最後に来る click 文の直後の、
+互いに接する指令だけの行は、
+1 列目に置きます（[Click statements](#click-statements) を参照）。
 通常の隙間に空白を置く場合は、行内のディレクティブをその空白の後ろに置き、
 次の単位に接します。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
@@ -2899,11 +2902,17 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 [fixture: click-statements/empty-markdown-then-href-kept]
 [fixture: click-statements/empty-string-then-url-kept]
 
-消された `click` を持つ click 文の直後の行は、指令だけの行か、
-空の説明ブロックだけの行のとき、1 列目に置きます。
-消された `click` を持つ文は、`click A href click "/u"`、`click A click "/u"`、
-`click A href "u" click "tip"`、`click A cb click "tip"` です。
-その次の行に `%%{init: {}}%%` か `accDescr {}` を置く形です。
+消された `click` を持つ click 文は、`click A href click "/u"`、
+`click A click "/u"`、`click A href "u" click "tip"`、
+`click A cb click "tip"` です。
+この文の後ろに、文に接し、互いに接する指令のほかに、何も続かないとき、
+この文がその行の最後に来る、と言います。
+落とされる `;` と、行の終わりの空白は数えません。
+
+その文の直後の行は、文がその行の最後に来て、その行が、互いに接する指令だけか、
+空の説明ブロックだけのとき、1 列目に置きます。
+`click A href click "/u"` の次の行に `%%{init: {}}%%` か `accDescr {}`
+を置く形です。
 mermaid.js は、行を読む前に、指令と、テキストのない説明ブロックを取り除きます。
 この文の次の行が空白だけの行、文、コンテナの `end` のときは、
 文の行の終わりの空白 1 文字が文を終わらせていなければ（後で述べます）、
@@ -2923,13 +2932,11 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 `click A accDescr {}href "/u"` のように、
 消された空の形だけを持つ click 文の後でも、文の字下げに置きます。
 
-この節の以下では、文の後ろに、文に接し、互いに接する指令のほかに、
-何も続かないとき、この種の click 文がその行の最後に来る、と言います。
-落とされる `;` と、行の終わりの空白は数えません。
-
 [fixture: click-statements/erased-click-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-at-the-end]
 [fixture: click-statements/erased-click-in-flow-then-directive-line]
+[fixture: click-statements/erased-click-then-two-touching-directives-line]
+[fixture: click-statements/erased-click-in-flow-then-two-touching-directives-line]
 [fixture: click-statements/erased-click-then-empty-description-block]
 [fixture: click-statements/erased-click-then-empty-description-block-at-the-end]
 [fixture: click-statements/erased-click-in-flow-then-empty-description-block]
@@ -2942,8 +2949,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 指令や空の説明ブロックが残す空白を mermaid.js が受け付けるので、
 そこのそれらの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。
 詳しくは [ディレクティブ](#directives) を参照してください。
-文の後にそれらの行が 2 行続くときは、1 行目を 1 列目に、
-2 行目を字下げに置きます。
+文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
+1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
 落とされる `;` は数えないので、`%%{init: {}}%%;` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -2973,9 +2980,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-line-then-empty-description-block-kept]
 [fixture: click-statements/erased-click-then-directive-and-empty-description-block]
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-description-block]
+[fixture: click-statements/erased-click-then-empty-description-block-then-directive-line]
 
-文の直後の、指令だけの行と、空の説明ブロックだけの行を 1 列目に置くのは、
-文がその行の最後に来るときだけです。
 `click A href click "/u" ;` と、後ろにタブが続く `click A href click "/u"` と、
 `click A href click "/u"%%{init: {}}%% ;` は、その行の最後に文が来ます。
 `click A href click "/u"%%{init: {}}%%%%{init: {}}%%` では、指令が文に接し、
@@ -2995,6 +3001,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 `click A href click "/u"%%{init: {}}%%` の次の `%%{init: {}}%%` は、
 1 列目に置きます。
 文がテキストの最後に来るときと、flow の `end` の前の最後に来るときも、同じです。
+`click A href click "/u"%%{init: {}}%%` の次の、空の説明ブロックだけの行は、
+1 列目に置きます。
 コメントの後や、空白の後の指令の後にある、空の説明ブロックだけの行も、
 文の字下げに置きます。
 
@@ -3013,6 +3021,7 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
 [fixture: click-statements/erased-click-in-flow-touching-directive-then-directive-line]
+[fixture: click-statements/erased-click-with-touching-directive-then-empty-description-block]
 
 U+2028 と U+2029 は行を終わらせないので、その後の指令は文と同じ行にあり、
 空白 1 つを置いて、その行に印字します。
@@ -3039,8 +3048,8 @@ U+2028 と U+2029 は行を終わらせないので、その後の指令は文�
 [test: agentflow: a no-break space at the end of an erased click statement, then a line of only a directive]
 [test: agentflow: a no-break space between an erased click statement and a directive, then a line of only a directive]
 
-消された `click` を持つ click 文の直後の行が、文かコンテナの `end` のとき、
-mermaid.js は、その行を拒否します。
+消された `click` を持つ click 文の直後の行が、文、コンテナの `end`、
+間に空白のある指令だけの行のとき、mermaid.js は、その行を拒否します。
 `click A href click "/u"` の次の行が `B` のものは、拒否します。
 文の行の終わりに、空白 1 文字か、空白 1 文字と `;` があれば、
 その空白が文を終わらせるので、読みます。
@@ -3060,6 +3069,12 @@ Prettier は、JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 フォームフィード、ノーブレークスペース、U+2028、U+2029 も、
 それらのない行を同じように拒否するので、残します。
 文に接する指令の後ろの空白と、flow か `global` の `end` の前の空白も、同じです。
+間に空白のある指令だけの行（`%%{init: {}}%% %%{init: {}}%%`）は、
+文の字下げに置きます。
+互いに接する指令だけの行は、1 列目に置きます。
+mermaid.js は指令を取り除くと、間に空白のある指令では空白だけの行が残り、
+接する指令では空の行が残るからです。
+文を終わらせる空白は、その行の前に残します。
 同じ行の、空白の後の `;` は、[Semicolons](#semicolons) のとおり落とし、
 `;` の前の空白を残します。
 `click A href click "/u" ;B` は、
@@ -3074,7 +3089,7 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 文の前の空行、コメント行、指令だけの行、空の説明ブロックだけの行、
 テキストの終わりが続くときは、空白を必要とするものがないので、印字しません。
 空白とタブは、規則 1 が取り除きます。
-コンテナの `end` の前の空行は落とすので、空白は残します。
+文が空白で終わるとき、コンテナの `end` の前の空行は落とすので、空白は残します。
 
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
 [fixture: click-statements/erased-click-with-trailing-whitespace-and-directive-then-statement]
@@ -3096,6 +3111,11 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-line-then-end]
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-description-block]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-spaced-directives-line]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-spaced-directives-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-spaced-directives-line]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-what-follows]
+[fixture: click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-line-then-what-follows]
 [test: agentflow: a no-break space at the end of an erased click statement, then a statement]
 [test: agentflow: a form feed at the end of an erased click statement, then a statement]
 [test: agentflow: U+2028 at the end of an erased click statement, then a statement]
@@ -3105,6 +3125,30 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [test: agentflow: a CRLF after a space and a `;` at the end of an erased click statement, then a statement]
 [test: agentflow: U+2028 after a space and a `;` of an erased click statement, then a statement]
 [test: agentflow: a no-break space before a `;` after an erased click statement, then a statement]
+[test: agentflow: a form feed before a `;` after an erased click statement, then a statement]
+[test: agentflow: U+2028 before a `;` after an erased click statement, then a statement]
+[test: agentflow: U+2029 before a `;` after an erased click statement, then a statement]
+[test: agentflow: a no-break space between two directives on the line after an erased click statement that ends with a space]
+[test: agentflow: U+2028 between two directives on the line after an erased click statement that ends with a space]
+[test: agentflow: a tab between two directives on the line after an erased click statement that ends with a space]
+[test: agentflow: a form feed between two directives on the line after an erased click statement that ends with a space]
+[test: agentflow: U+2029 between two directives on the line after an erased click statement that ends with a space]
+[test: agentflow: a no-break space at the end of an erased click statement, then an empty line, then a statement]
+[test: agentflow: a no-break space at the end of an erased click statement, then a comment line]
+[test: agentflow: a no-break space at the end of an erased click statement, then a line of only an empty description block]
+[test: agentflow: a no-break space at the end of an erased click statement at the end of the text]
+[test: agentflow: a form feed at the end of an erased click statement, then an empty line, then a statement]
+[test: agentflow: a form feed at the end of an erased click statement, then a comment line]
+[test: agentflow: a form feed at the end of an erased click statement, then a line of only an empty description block]
+[test: agentflow: a form feed at the end of an erased click statement at the end of the text]
+[test: agentflow: U+2028 at the end of an erased click statement, then an empty line, then a statement]
+[test: agentflow: U+2028 at the end of an erased click statement, then a comment line]
+[test: agentflow: U+2028 at the end of an erased click statement, then a line of only an empty description block]
+[test: agentflow: U+2028 at the end of an erased click statement at the end of the text]
+[test: agentflow: U+2029 at the end of an erased click statement, then an empty line, then a statement]
+[test: agentflow: U+2029 at the end of an erased click statement, then a comment line]
+[test: agentflow: U+2029 at the end of an erased click statement, then a line of only an empty description block]
+[test: agentflow: U+2029 at the end of an erased click statement at the end of the text]
 
 文がその行の最後に来て、行の終わりに空白がなく、
 その直後の行が `;` で始まるとき、文かコンテナの `end` が、次の行か、
@@ -3112,6 +3156,9 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 mermaid.js は、`;` の次の文を読み、click 文の直後の同じ文を拒否します。
 拒否される形は、[Semicolons](#semicolons) が与える、`;` の行のない形です。
 字下げした `;` の行も拒否するので、指令だけの行と同じく、1 列目に置きます。
+文が空白なしで終わるとき、その後の最初の `;` は、文の間の `;` と同じく、
+文とその後に続くものを区切るので、コンテナの要素ではありません。
+空白が文を終わらせるときは、最初の `;` も要素です（後で述べます）。
 `;` だけの行が続いても、1 つにして印字します。
 flow や `global` の中では、最初の後ろの `;` はコンテナの要素なので、
 自分の行に残します（[Semicolons](#semicolons)）。
@@ -3124,7 +3171,7 @@ mermaid.js は指令を取り除いて、その行を `;` で始まる行とし�
 `;` の後ろに空の説明ブロックが続くとき（`%%{init: {}}%%;accDescr {}`）も、
 コンテナの `end` が続くときも、同じです。
 `;` の行の次が空行、コメント行、指令だけの行、空の説明ブロックだけの行、
-テキストの終わりのときは、`;` の行を落とします。
+テキストの終わりのときは、その最初の `;` の行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
 
 文の行の終わりか、同じ行のコメントや指令の前に空白があって、
@@ -3137,6 +3184,10 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-end]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-lines-then-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-lines-then-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-statement-on-one-line]
+[fixture: click-statements/erased-click-in-global-then-semicolon-and-end-on-one-line]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-and-statement-on-one-line]
 [fixture: click-statements/erased-click-then-semicolon-and-statement-on-one-line]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-and-end-on-one-line]
 [fixture: click-statements/erased-click-then-semicolon-and-directive-and-statement-on-one-line]

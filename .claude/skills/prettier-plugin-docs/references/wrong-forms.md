@@ -980,6 +980,17 @@ Contents:
   before it reads the lines (a directive, a closed description block with no
   text), each spelling of it, each thing that follows, and a directive before a
   `;` and before a block (`%%{init: {}}%%;B`, `%%{init: {}}%%accDescr {}`).
+- A sentence that a line of only directives after an agentflow click statement
+  that holds an erased `click` stands at the first column, written and backed
+  with one directive on the line, and applied to a line of two directives with a
+  space between them (`%%{init: {}}%% %%{init: {}}%%`): mermaid.js removes both
+  and reads the space between them as a line of whitespace, which it rejects
+  after the statement unless whitespace ends the statement, so printing the line
+  at the first column and dropping the space at the end of the statement made
+  12.0.0 and 12.3.0 reject a text that they accept as written. The case table of
+  a sentence about a line of directives names a line of two directives with
+  whitespace between them (a space, a tab, a no-break space, U+2028), beside one
+  of directives that touch each other.
 
 ## 4. Reviewing a change of these documents
 

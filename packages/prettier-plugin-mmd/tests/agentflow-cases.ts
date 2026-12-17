@@ -203,6 +203,150 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\n  flow F\n    A\n    click A href click "/u"\u00a0\n  end\n',
   },
   {
+    name: "agentflow: a no-break space between two directives on the line after an erased click statement that ends with a space",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\u00a0%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 between two directives on the line after an erased click statement that ends with a space",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\u2028%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed before a `;` after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\f;B\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\f\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 before a `;` after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028;B\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u2028\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 before a `;` after an erased click statement, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029;B\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\u2029\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then an empty line, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\n\nB\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then a comment line",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\n%% c\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement, then a line of only an empty description block",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\naccDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: a no-break space at the end of an erased click statement at the end of the text",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u00a0\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n',
+  },
+  {
+    name: "agentflow: U+2028 at the end of an erased click statement, then an empty line, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028\n\nB\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 at the end of an erased click statement, then a comment line",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028\n%% c\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 at the end of an erased click statement, then a line of only an empty description block",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028\naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\naccDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: U+2028 at the end of an erased click statement at the end of the text",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2028\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n',
+  },
+  {
+    name: "agentflow: a tab between two directives on the line after an erased click statement that ends with a space",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\t%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed between two directives on the line after an erased click statement that ends with a space",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\f%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 between two directives on the line after an erased click statement that ends with a space",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\u2029%%{init: {}}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed at the end of an erased click statement, then an empty line, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\f\n\nB\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed at the end of an erased click statement, then a comment line",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\f\n%% c\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed at the end of an erased click statement, then a line of only an empty description block",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u"\f\naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\naccDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: a form feed at the end of an erased click statement at the end of the text",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\f\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n',
+  },
+  {
+    name: "agentflow: U+2029 at the end of an erased click statement, then an empty line, then a statement",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029\n\nB\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 at the end of an erased click statement, then a comment line",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029\n%% c\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 at the end of an erased click statement, then a line of only an empty description block",
+    input:
+      'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029\naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\naccDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 at the end of an erased click statement at the end of the text",
+    input: 'agentflow-beta TB\nA\nB\nclick A href click "/u"\u2029\n',
+    output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n',
+  },
+  {
     name: "agentflow: eol-crlf",
     input: 'agentflow-beta TB\r\nA["a\r\n b"]\r\n',
     output: 'agentflow-beta TB\n  A["a\n b"]\n',

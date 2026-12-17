@@ -323,32 +323,9 @@ export function readGap(
       if (line.canBeEmpty && line.spaceAfter) whitespaceLineSeen = true
       continue
     }
-    ownLines.push({
-      run,
-      blankBefore: emptyLineSeen,
-      whitespaceLineBefore: whitespaceLineSeen,
-      directivesOnly: printsOnlyDirectives(line.parts),
-      indentation: indentationBefore(source, line),
-      bareMarker: line.parts.some(
-        (part) =>
-          part.item.type === "Comment" &&
-          part.item.mark === "%%" &&
-          !isCommentLine(source.text, source.root, part.item),
-      ),
-      percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
-      singlePercent: line.parts.some(
-        (part) => part.item.type === "Comment" && part.item.mark === "%",
-      ),
-      startsWithCommentLine: startsWithCommentLine(source, line.parts),
-      commentLinesOnly:
-        line.parts.some((part) => part.item.type === "Comment") &&
-        line.parts.every(
-          (part) =>
-            part.item.type === "Directive" ||
-            (part.item.type === "Comment" &&
-              isCommentLine(source.text, source.root, part.item)),
-        ),
-    })
+    ownLines.push(
+      toItemLine(source, line, run, emptyLineSeen, whitespaceLineSeen),
+    )
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
@@ -387,18 +364,13 @@ export function readGap(
       ...gap,
       lines: [
         ...ownLines,
-        {
-          run: toRun(source, directiveParts, false, false) as ItemRun,
-          blankBefore: emptyLineSeen,
-          whitespaceLineBefore: whitespaceLineSeen,
-          directivesOnly: true,
-          indentation: indentationBefore(source, last),
-          bareMarker: false,
-          percentBraceGaps: null,
-          singlePercent: false,
-          commentLinesOnly: false,
-          startsWithCommentLine: false,
-        },
+        toItemLine(
+          source,
+          { ...last, parts: directiveParts, spaceAfter: false },
+          toRun(source, directiveParts, false, false) as ItemRun,
+          emptyLineSeen,
+          whitespaceLineSeen,
+        ),
       ],
       leading: toRun(source, afterSemicolon, last.spaceAfter, false),
       leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
@@ -460,6 +432,42 @@ function countGapsBeforePercentBrace(
   )
   if (index === -1) return null
   return parts.slice(1, index + 1).filter((part) => part.spaceBefore).length
+}
+
+/** The line of the gap that holds the parts of `line`, printed as `run`. */
+function toItemLine(
+  source: Source,
+  line: ScannedLine,
+  run: ItemRun,
+  blankBefore: boolean,
+  whitespaceLineBefore: boolean,
+): ItemLine {
+  return {
+    run,
+    blankBefore,
+    whitespaceLineBefore,
+    directivesOnly: printsOnlyDirectives(line.parts),
+    indentation: indentationBefore(source, line),
+    bareMarker: line.parts.some(
+      (part) =>
+        part.item.type === "Comment" &&
+        part.item.mark === "%%" &&
+        !isCommentLine(source.text, source.root, part.item),
+    ),
+    percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
+    singlePercent: line.parts.some(
+      (part) => part.item.type === "Comment" && part.item.mark === "%",
+    ),
+    startsWithCommentLine: startsWithCommentLine(source, line.parts),
+    commentLinesOnly:
+      line.parts.some((part) => part.item.type === "Comment") &&
+      line.parts.every(
+        (part) =>
+          part.item.type === "Directive" ||
+          (part.item.type === "Comment" &&
+            isCommentLine(source.text, source.root, part.item)),
+      ),
+  }
 }
 
 /** The spaces and tabs before the first item of a line, as written. */
