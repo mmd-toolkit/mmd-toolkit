@@ -509,6 +509,14 @@ usecase-beta
 `<<` の前に空白を 1 つ置き、区切りの内側には何も置きません。
 `A[a]<<R>>` と `A[a] <<  R  >>` は `A[a] <<R>>` になります。
 mermaid.js はテキストの両端の空白を除くので、どの書き方も同じ Db になります。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+図形や名前がどこで終わりステレオタイプがどこで始まるかを示し、
+`]` と `<<` が 1 つの記号の連なりにならないようにするからです。
+対象にする版はどれも、書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に接して書いています。
 その 3 件は、
 [ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L141-L144)
@@ -991,14 +999,17 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
 `{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
-mermaid.js の文書でも `@{` と書いているためです
-([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334))。
+対象にする版はどれも、json の表の頭の二つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `@` と `{` の間にディレクティブがある先頭部分は書かれたまま残します。
 
 [fixture: json-tables/head-padding-dropped]
 [fixture: json-tables/empty-head-padding-dropped]
 [fixture: json-tables/head-beside-directive-kept]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
+[corpus fixture: usecase/gram-json-space-after-at]
 
 入れ子、重複、整数キーの順序、数とエスケープ、コメント風の文字を保ちます。
 キーの並べ替えは `propertyOrder` を変える場合があります。

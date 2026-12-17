@@ -1829,6 +1829,14 @@ stateDiagram-v2
 擬似状態の印は、`<<fork>>`、`<<join>>`、`<<choice>>` と、
 `[[ ]]` で書いた同じ語です。
 その前には、名前に接して書かれていても、空白を 1 つ置きます。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+名前がどこで終わり印がどこで始まるかを示し、
+両者がそれぞれ 1 つのまとまりとして読めるからです。
+対象にする版はどれも、接した形と空白のある形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [corpus fixture: state/lex-fork-spaced-id]
 [corpus fixture: state/lex-choice-square-brackets]

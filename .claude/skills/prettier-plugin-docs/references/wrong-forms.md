@@ -274,6 +274,19 @@ Contents:
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
   without that whitespace draw the same in every version that counts.
+- "Rule 2 gives the form of this gap: the `@` and the `{` of the data block of
+  Native metadata touch, since `@ {` is rejected there" (use case), given as the
+  reason for the gap between the `@` and the `{` of the head of a json table.
+  The precedent is a section of the document of the same diagram type, and rule
+  2 takes the form that the other diagram types print. The documents of the
+  other types state the gap before an `@{` and the gap between two blocks, and
+  none states the gap between the `@` and the `{`.
+- "The colon belongs to none of the three kinds" (the table of the kinds of a
+  colon, the colon after a gitGraph direction). Step 3 is "any other colon", so
+  the sentence says that the colon fits no step where the section gives it one.
+  What puts the row under rule 4 is a fact: the header is written once, so no
+  other line with its name adds anything, and no text follows the colon, so
+  neither case of step 3 holds.
 
 ## 2. What a sentence states
 

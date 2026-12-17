@@ -465,8 +465,14 @@ usecase-beta
 
 One space stands before the `<<`, and nothing stands inside the delimiters. Thus
 `A[a]<<R>>` and `A[a] <<  R  >>` are printed `A[a] <<R>>`. mermaid.js trims the
-text, so every spelling gives the same Db, and the five examples of its
-documentation write `<<...>>` after a space and touching its text
+text, so every spelling gives the same Db. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the shape or the name ends and where the stereotype begins, and
+keeps a `]` and the `<<` from piling up as one run of marks. Every version that
+counts draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The five examples of its documentation write `<<...>>` after a space and
+touching its text
 ([the examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L141-L144),
 [two more](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L546-L549)).
 Beside a directive, the whitespace is printed as the table of
@@ -902,15 +908,17 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`, since
-the documentation of mermaid.js writes `@{`
-([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334)).
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
+version that counts draws the two forms of the head of a json table the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A head with a directive between the `@` and the `{` stays as written.
 
 [fixture: json-tables/head-padding-dropped] [fixture:
 json-tables/empty-head-padding-dropped] [fixture:
 json-tables/head-beside-directive-kept] [fixture:
-json-tables/json-prefix-id-at-multiline-directive]
+json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
+usecase/gram-json-space-after-at]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
 comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
