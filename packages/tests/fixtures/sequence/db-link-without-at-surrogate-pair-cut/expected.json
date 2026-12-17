@@ -1,7 +1,7 @@
 {
   "source": {
     "kind": "authored",
-    "note": "docs/db-from-tree/sequence.md: without an `@`, the label is the text without its last two UTF-16 code units, so when a surrogate pair comes first and a character follows, the cut falls inside the pair and leaves its high surrogate."
+    "note": "docs/db-from-tree/sequence.md: without an `@`, the label is the text without its last two UTF-16 code units, so when a surrogate pair comes first and one UTF-16 code unit follows, the cut falls inside the pair and leaves its high surrogate."
   },
   "accepted": true,
   "diagramType": "sequence",
