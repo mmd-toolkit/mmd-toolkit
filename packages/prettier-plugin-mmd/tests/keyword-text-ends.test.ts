@@ -814,6 +814,13 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     },
   },
   {
+    name: "a tab between a directive and a comment only as a title, after a no-break space",
+    written: "\u00a0%%{x}%%\t%% c",
+    printed: {
+      quadrant: "%%{x}%%%% c",
+    },
+  },
+  {
     name: "U+2028 at the start of a title",
     written: "\u2028T",
     printed: {
