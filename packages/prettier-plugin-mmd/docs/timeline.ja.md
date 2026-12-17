@@ -770,14 +770,37 @@ Prettier が `return  x` を `return x;` と印字するためです。
 値の先頭と末尾の空白とタブは除きます。
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-値の末尾の空白とタブは行末にあり、
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図では、
+先頭と末尾の空白とタブとタイトルの中の連なりが描かれるので、
+書かれたまま残します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+その宣言がない図では、値の末尾の空白とタブは行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末の空白とタブを落とすのと同じく、そこに何も置きません。
 [タイトルの両端の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 が、これによる Db の変更を認めます。
 `title   History  ` は `title History` と印字します。
-中の空白とタブの連なりも、空白 1 つで印字します。
+その宣言がない図では、中の空白とタブの連なりも、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+宣言がある図の `title    Long  History  ` は変えません。
+その図では、タイトルの末尾にある、行の規則が無視する `;` の前の空白とタブも、
+その後ろの空白とタブも、書かれたまま残します。
+`;` の後ろにディレクティブが続くときも同じです。
+`title Plan style:#x` と空白 3 つと `;` も、
+`title Plan style:#x;` と空白 3 つも、`title Plan style:#x  ;  %%{x}%%` も、
+変えません。
+対象にする版の一部が、それらのある長いタイトルを、ないときより広く描くからです。
+最も古い版は、`style:#x` の `#` から後ろをコメントと読み、
+タイトルを同じに描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+宣言がない図では、
+それらを印字しません（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
 その空白で名前が異なる 2 つのセクションは別々に描かれ、
 除くとそうならないからです。
@@ -793,6 +816,25 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-start-blanks-kept]
+[fixture: titles-and-sections/title-white-space-end-blanks-kept]
+[fixture: titles-and-sections/title-white-space-directive-end-blanks-kept]
+[fixture: titles-and-sections/title-white-space-runs-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
 間にコメント行があるときは、
@@ -1025,7 +1067,8 @@ timeline について対象にする版は、
 を参照）。
 ほかの所での扱いは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
-行を終える `;` はそのまま残り、ブロックの後ろのコメントも同じです。
+行を終える `;` はそのまま残り、その後ろの `%% c` も同じです。
+それは `;` から始まるテキストで、コメントではありません。
 ブロックと `;` をヘッダーの行に残すのは、行を分けると別の図になるからです。
 `timeline TD accDescr {alpha}; %% c` の次の行に `Phase : done` を書いた形と、
 `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を別々の行に書いた形は、

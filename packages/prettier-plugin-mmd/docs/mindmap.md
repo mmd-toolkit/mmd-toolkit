@@ -814,7 +814,7 @@ and tabs after the last one. mermaid.js rejects a directive that a U+2028 or a
 U+2029 cuts everywhere in a mindmap but after a character of the text of a shape
 (`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed) and on a class line,
 where the line stays as written, whatever stands before and after the directive
-(spaces, a tab, a no-break space, a comment, another directive, or text):
+(spaces, a tab, a no-break space, `%%` text, another directive, or text):
 `:::c`, two spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces are not
 changed. After a shape or an icon, a whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
