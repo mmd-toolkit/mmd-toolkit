@@ -572,18 +572,19 @@ ishikawa
 Literal-side directive gaps remain exactly written because removing directives
 joins both sides without supplying whitespace. In a literal in which text stands
 before a directive and anything but spaces, tabs, and directives follows that
-directive up to the end of the literal (text, a comment, a `;`, or a character
-such as a no-break space or U+2028), the other runs of spaces and tabs of the
-literal stay as written too, though mermaid.js draws them as one space:
-`A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
+directive up to the end of the literal (text, also a `%%` and what follows it, a
+`;`, or a character such as a no-break space or U+2028), the other runs of
+spaces and tabs of the literal stay as written too, though mermaid.js draws them
+as one space: `A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
 `A  b %%{init: {}}%%  %% c` stay. Which of the two applies is decided by the
 directives that have text before them: where there is none, or where only
 spaces, tabs, and directives follow each of them, the runs are printed as one
 space, and a directive at the start does not keep them (`D A  b E  %% c`, with
-`D` and `E` for directives, keeps them, since `E` has text before it and a
-comment after it): `%%{init: {}}%% A  b  c` is printed `%%{init: {}}%% A b c`,
-`%%{init: {}}%% A  b  %% c` is printed `%%{init: {}}%% A b %% c`, and
-`A  b %%{init: {}}%%` is printed `A b %%{init: {}}%%`.
+`D` and `E` for directives, keeps them, since `E` has text before it and the
+text `%% c` after it): `%%{init: {}}%% A  b  c` is printed
+`%%{init: {}}%% A b c`, `%%{init: {}}%% A  b  %% c` is printed
+`%%{init: {}}%% A b %% c`, and `A  b %%{init: {}}%%` is printed
+`A b %%{init: {}}%%`.
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
@@ -688,17 +689,17 @@ other text without it, with the spaces and tabs after the last directive left
 out: `A %%{x}%%`, a U+3000, and two spaces are printed `A %%{x}%%` and the
 U+3000, and so are `A`, a no-break space, `%%{x}%%`, and two spaces (`A`, the
 no-break space, and `%%{x}%%`), and a character between two directives. A run of
-spaces and tabs inside the comment that ends a literal is printed as one space
-too, except in a literal in which a directive has text before it, where every
-run stays as written (see [Inline directives](#inline-directives)): `A %% c  d`
-is printed `A %% c d`, and so is `A %% c`, two tabs, and `d`, also before a
-no-break space (`A %% c`, two spaces, a no-break space, and `d` print `A %% c`,
-a space, the no-break space, and `d`), and so is `%%{x}%% A  b %% c  d`, whose
-only directive stands at its start, which is printed `%%{x}%% A b %% c d`. Where
-a directive has text before it, the comment stays as written:
-`A %%{x}%%  %% c  d`, `A %%{x}%% b %% c  d`, `A  b %%{x}%% %% c  d`, and
-`%%{x}%% A %%{y}%% b %% c  d` are not changed, nor is the run before a no-break
-space or a run of tabs in it.
+spaces and tabs inside a `%%` and the text after it, at the end of a literal, is
+printed as one space too, except in a literal in which a directive has text
+before it, where every run stays as written (see
+[Inline directives](#inline-directives)): `A %% c  d` is printed `A %% c d`, and
+so is `A %% c`, two tabs, and `d`, also before a no-break space (`A %% c`, two
+spaces, a no-break space, and `d` print `A %% c`, a space, the no-break space,
+and `d`), and so is `%%{x}%% A  b %% c  d`, whose only directive stands at its
+start, which is printed `%%{x}%% A b %% c d`. Where a directive has text before
+it, the `%%` and the text after it stay as written: `A %%{x}%%  %% c  d`,
+`A %%{x}%% b %% c  d`, `A  b %%{x}%% %% c  d`, and `%%{x}%% A %%{y}%% b %% c  d`
+are not changed, nor is the run before a no-break space or a run of tabs in it.
 
 [test: U+3000 after the last directive of an ishikawa literal] [test: U+3000
 between two directives of an ishikawa literal] [test: U+3000 before the first
