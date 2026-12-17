@@ -559,17 +559,95 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside the
-label of a shape other than a block arrow is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and inside the label of a block arrow it stays as written. A line break inside
-the quotes is a character of the label, not whitespace between words: a label
-with a line break between `a` and `b` is another label in the Db than `a b`, and
-the pinned version draws the first on two lines and the second on one, so the
-line break stays. The quotes are part of the syntax: mermaid.js rejects a label
-without them.
+label of a shape other than a block arrow is printed as one space, except where
+the settings of the diagram
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+or its frontmatter or directives declare `white-space`, and in the label of a
+shape that a `classDef` or a `style` that names the property reaches
+(`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
+Inside the label of a block arrow a run stays as written. Where the settings set
+`flowchart.htmlLabels` to false, where `white-space` is declared, and in the
+label of a shape that a `classDef` or a `style` that names the property reaches,
+some of the versions of mermaid.js that count draw the runs between the words,
+so collapsing them changes the drawing (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
-shapes/block-arrow-label-runs-kept]
+shapes/block-arrow-label-runs-kept] [fixture:
+shapes/html-labels-directive-runs-kept] [fixture:
+shapes/html-labels-frontmatter-runs-kept] [fixture:
+shapes/html-labels-long-label-runs-kept] [fixture:
+shapes/html-labels-composite-label-runs-kept] [fixture:
+shapes/html-labels-initialize-runs-kept] [fixture:
+shapes/html-labels-comment-runs-collapsed] [fixture:
+shapes/escaped-html-labels-directive-runs-kept] [fixture:
+shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
+shapes/uppercase-html-labels-runs-collapsed] [fixture:
+shapes/html-labels-zero-runs-kept] [fixture:
+shapes/html-labels-string-false-runs-kept] [fixture:
+shapes/html-labels-string-null-runs-kept] [fixture:
+shapes/html-labels-string-zero-runs-kept] [fixture:
+shapes/html-labels-spaced-uppercase-false-runs-kept] [fixture:
+shapes/html-labels-true-runs-collapsed] [fixture:
+shapes/html-labels-other-string-runs-collapsed] [fixture:
+shapes/html-labels-top-level-false-runs-collapsed] [fixture:
+shapes/html-labels-block-key-false-runs-collapsed] [fixture:
+shapes/quote-only-escape-runs-collapsed] [fixture:
+shapes/label-backslash-runs-collapsed] [fixture:
+shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
+shapes/escaped-unused-classdef-runs-collapsed] [fixture:
+shapes/escaped-composite-classdef-runs-collapsed] [fixture:
+shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
+shapes/white-space-classdef-runs-kept] [fixture:
+shapes/white-space-default-classdef-runs-kept] [fixture:
+shapes/white-space-second-style-classdef-runs-kept] [fixture:
+shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+shapes/white-space-collapse-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-directive-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept] [fixture:
+shapes/white-space-semicolon-second-classdef-runs-collapsed] [fixture:
+shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
+shapes/white-space-value-classdef-runs-collapsed] [fixture:
+shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
+shapes/white-space-style-runs-kept] [fixture:
+shapes/white-space-second-style-runs-kept] [fixture:
+shapes/white-space-space-before-colon-style-runs-kept] [fixture:
+shapes/white-space-split-by-directive-style-runs-kept] [fixture:
+shapes/white-space-style-in-composite-runs-kept] [fixture:
+shapes/white-space-classdef-in-composite-runs-kept] [fixture:
+shapes/white-space-style-other-shape-runs-collapsed] [fixture:
+shapes/white-space-style-composite-runs-collapsed] [fixture:
+shapes/white-space-uppercase-style-runs-collapsed] [fixture:
+shapes/white-space-collapse-style-runs-collapsed] [fixture:
+shapes/white-space-semicolon-second-style-runs-collapsed] [fixture:
+shapes/white-space-normal-classdef-runs-kept] [fixture:
+shapes/white-space-normal-style-runs-kept] [fixture:
+shapes/white-space-class-two-words-runs-kept] [fixture:
+shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+shapes/white-space-class-id-before-comma-runs-kept] [fixture:
+shapes/white-space-class-ids-comma-runs-kept] [fixture:
+shapes/white-space-redefined-classdef-runs-kept] [fixture:
+shapes/white-space-class-before-classdef-runs-kept] [fixture:
+shapes/white-space-class-case-runs-collapsed]
+
+A run at an end of the label of a shape other than a block arrow stays as
+written in a diagram whose frontmatter or directives declare `white-space` and
+in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
+one space: none of the versions that count draws the run there.
+
+[fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
+shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-style-runs-collapsed]
+
+A line break inside the quotes is a character of the label, not whitespace
+between words: a label with a line break between `a` and `b` is another label in
+the Db than `a b`, and the pinned version draws the first on two lines and the
+second on one, so the line break stays. The quotes are part of the syntax:
+mermaid.js rejects a label without them.
+
+[fixture: shapes/label-runs-collapsed]
 
 Input
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
@@ -957,10 +1035,14 @@ inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The run is printed as one space also where the settings declare `white-space`
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
-styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+styles/class-name-runs-collapsed] [fixture:
+styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+styles/trailing-whitespace-dropped] [fixture: styles/styles-with-a-directive]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` (rule 1, for spaces and tabs, as above), and the runs between its words as
@@ -968,6 +1050,110 @@ one space (rule 1, for spaces and tabs, as above). `style A :  red   x` is
 printed `style A : red x`.
 
 [fixture: styles/style-colon-first-run-spaced]
+
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: styles/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles/style-colon-after-comma-touching] [fixture:
+styles/style-colon-after-comma-spaced] [fixture:
+styles/style-colon-after-comma-empty-value-and-double-colon] [fixture:
+styles/style-colon-after-comma-directive-kept]
+
+The styles of a `classDef` reach the style sheet of the figure, where mermaid.js
+puts them one after the other, so that CSS reads them as one text. A style whose
+first `:` ends the selector of a rule is a rule, not a name with a value:
+`classDef k a:hover {color:red}` gives the rule `a:hover` with the declaration
+`color:red`, and `classDef k :is(span) {color:red}` the rule `:is(span)`. The
+whitespace before and after that `:` stays as written, and a run of spaces and
+tabs there is printed as one space: `classDef k a :  hover {color:red}` is
+printed `classDef k a : hover {color:red}`. A space before the `:` belongs to
+the selector, and some of the versions that count draw no rule where whitespace
+follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: styles/class-def-rule-colon-touching-kept] [fixture:
+styles/class-def-rule-colon-spaced] [fixture:
+styles/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef k fill:red,a {color  :  red}`
+is printed `classDef k fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector; `classDef k --x : {a:b}` is
+printed `classDef k --x: {a:b}`, since CSS reads the value of a custom property
+as it is; `classDef k content   :   "{"` is printed `classDef k content: "{"`,
+since a string holds the `{`; and `classDef k a:hover,b:hover {color:red}` is
+printed `classDef k a: hover, b:hover {color:red}`, since a `,` ends the text
+between the `:` and the `{`. A string holds a `:` too:
+`classDef k div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` is
+printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: styles/class-def-rule-colon-in-block-spaced] [fixture:
+styles/class-def-rule-comma-in-block-spaced] [fixture:
+styles/class-def-rule-brace-before-colon-and-custom-property-spaced] [fixture:
+styles/class-def-rule-brace-in-string-or-comment-spaced] [fixture:
+styles/class-def-rule-brace-escaped-or-in-url-spaced] [fixture:
+styles/class-def-rule-comma-before-brace-spaced] [fixture:
+styles/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef k :is(div,span)  :  hover {color:red}` is printed
+`classDef k :is(div, span) : hover {color:red}`, with one space after the `,`
+and the whitespace around the `:` of the second style as written, and the `:` of
+`a:hover` in `classDef k :is(div,a:hover) {color:red}` is left as written, since
+a parenthesis is open at it. For a `classDef`, mermaid.js takes the whitespace
+at both ends of each style away, also where a string holds the `,` that ends the
+style, so the whitespace around that `,` is no part of the style sheet: it is
+printed as around any other `,`, with none before it and one space after it, and
+the rest of the string stays as written.
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef k div:not([x="a, b  c"]) {background: yellow}`, and
+`classDef k content:"a ,  b"` is printed `classDef k content: "a, b"`. Both
+forms were drawn, and every version that counts draws them the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/class-def-rule-comma-in-selector-kept] [fixture:
+styles/class-def-string-comma-spaced]
+
+A `;` that ends the statement is dropped, and the style before it is read in the
+same way: `classDef k a:hover {color:red};` is printed
+`classDef k a:hover {color:red}`. A directive inside such a style leaves the
+statement as written, as it does inside any other style.
+
+[fixture: styles/class-def-rule-semicolon-kept] [fixture:
+styles/class-def-rule-directive-kept]
+
+A `style` statement draws both forms the same in every version that counts, so
+its styles are printed as any other (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`style A fill:red,a:hover {color:red}` is printed
+`style A fill: red, a: hover {color:red}`.
+
+[fixture: styles/style-rule-colon-spaced]
 
 A `style` with no styles is printed as `style A`: the id stands after one space
 and nothing follows it.

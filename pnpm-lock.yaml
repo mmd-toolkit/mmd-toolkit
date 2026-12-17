@@ -417,6 +417,9 @@ importers:
       '@mmd-toolkit/parser':
         specifier: workspace:^
         version: link:../parser
+      js-yaml:
+        specifier: ^4.3.0
+        version: 4.3.0
       marked:
         specifier: ^18.2.1
         version: 18.2.1
@@ -427,6 +430,9 @@ importers:
       '@mmd-toolkit/tests':
         specifier: workspace:*
         version: link:../tests
+      '@types/js-yaml':
+        specifier: ^4.0.9
+        version: 4.0.9
       prettier:
         specifier: ^3.9.0
         version: 3.9.9

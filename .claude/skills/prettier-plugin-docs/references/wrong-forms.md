@@ -245,6 +245,14 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- A row of the table of forms kept for versions that count that says "every
+  version that counts" for the other form of an attribute selector in a style of
+  a class diagram, where 10.9.8 draws both forms the same: it puts the styles
+  into the `style` attribute of the shape, where a style that makes a rule is no
+  declaration, and a browser drops it in both forms. The row names the four
+  versions that draw it differently, and the sentences of the diagram document
+  and of the compatibility document that said "another style sheet in every
+  version that counts" name `content` and the attribute selector apart.
 - "The SVG holds the text of a color, so `#FFFFFF` and `#FFF` are drawn
   differently", and the same for a word such as `#ABCDE` or `x#ABC` in the case
   that was written and in lower case, for `fill:#F9F ab` and `fill:#f9f ab` in
@@ -372,6 +380,54 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- "Where `style` stands is not asked" for a test of the text without its
+  comments and directives: `%% style A fill:red` and a label with a `\` print
+  the runs collapsed.
+- `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
+  example was written as `white\u002dspace` through a tool parameter, which
+  turned it into a hyphen.
+- "The frontmatter counts only as the last clause says", beside the clause that
+  makes the word `white-space` itself count wherever it stands, in a comment, in
+  a label, and in the title of the frontmatter. A sentence that names one place
+  as the only one is false where another clause counts it too.
+- A keep given to every text of a diagram because one of its statements (a
+  `classDef`, a `linkStyle`) spells a property. The statement reaches some texts
+  only: the label of a shape of a block diagram, the title of a flow of an
+  agentflow diagram, the type of an attribute of an ER diagram, and the name of
+  a section or a leaf of a treemap, in the shapes, flows, entities, and nodes
+  that it is written for; the statements of the other diagram types reach no
+  text that formatting collapses. The sentence names, for each statement, the
+  text it reaches, in a table.
+- "A diagram that can set `white-space`" as the condition that keeps every text
+  of a diagram, read from the word anywhere in it: a title, a label, or a
+  comment that mentions the word kept the runs of every other text, though only
+  a declaration in the frontmatter or a directive reaches every text, a
+  `classDef` or a `style` reaches the node that it is written for, and the word
+  elsewhere reaches none.
+- "A `;` ends no style: `fill:red;white-space:pre` is one style, wherever
+  mermaid.js accepts it", cited with a fixture of an agentflow diagram, where
+  the `;` ends the statement and the text after it is a statement of its own. A
+  sentence that says "wherever", "every", or "in all" is read against each
+  fixture it cites and each diagram type it covers; the statement is written for
+  the block diagram, and the others are named one by one.
+- "A `;` ends no style in a block diagram", stated from the one input
+  `fill:red;white-space:pre`, which is drawn the same. A block diagram takes the
+  first `;` of each style out and keeps the others, which end a declaration, so
+  `fill:red;;white-space:pre`, `fill:red;stroke:blue;white-space:pre`, and
+  `;;white-space:pre` declare the property. A sentence about how a character is
+  read is run with the character in each place it can stand (first, second,
+  leading), not with its first form.
+- "Each of these statements was also drawn with the word written plainly as a
+  control", after a list that names statements (`linkStyle`, `state`,
+  `requirement`, `Venn`) for which no such drawing was made. A sentence about
+  the controls names the statements whose control was drawn, and the others are
+  said to reach no text.
+- "The formatter reads a string as mermaid.js reads it", for the escapes of a
+  frontmatter, and "a block scalar is no string". The formatter reads no kind of
+  scalar, so it reads the escapes of a double-quoted scalar in a plain, a
+  single-quoted, and a block scalar too, which have none, and each of those
+  scalars is a string. The sentence says what the formatter reads and the
+  declarations that it keeps though the figure is the same.
 - "The first `:` of a style" as the colon of a key, where the name holds an
   escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
   (`--c\: d:red`), which cuts the custom property and draws another figure in a
@@ -543,6 +599,24 @@ Contents:
   the title, the description, the data) after the input was parsed, says comment
   only for the `Comment` node, and holds no list of the places where a `Comment`
   stands.
+- A rule of the skill that states for every diagram type that after an unquoted
+  name, value, or class the `%%` and the text after it are characters of the
+  text. The tree of a state diagram holds the name `A` and the comment `%% c`
+  for `A %% c`. A rule that names a case after the nodes of the tree states the
+  nodes, and leaves what each diagram type holds to its own sentences and
+  fixtures.
+- A sentence of the class diagram document that says "A `classDef` draws both
+  forms the same wherever a version that counts accepts them, so its styles are
+  printed as any other", set right after the paragraph about a `,` that a string
+  holds. "Both forms" are the forms of the whitespace around a `:`, and the
+  sentence reads as covering the whitespace around a `,` that a string holds,
+  which a `classDef` draws differently where the class is attached before it.
+- Two lists that stand side by side and share a member: "a `,` that a comment,
+  `url(`, a parenthesis, or a bracket holds" is printed as any other `,`, and "a
+  `,` that a string holds" stays as written, where the `,` of `url("a ,  b")`
+  and of `[x="a ,  b"]` is held by a string and by `url(` or a bracket. The
+  first list names the `,` that no string holds, but a comment, `url(`, a
+  parenthesis, or a bracket does.
 - A list of the places where a `%%` after the text starts a comment ("in a pie,
   …, and info diagram, and in the title of a journey diagram"), and of the
   places where it is part of the text, that names the title of a user journey
@@ -690,6 +764,11 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A condition on the lines of the written text (a line that holds `style` and a
+  `\`) run on inputs whose statements stand on lines of their own. Where a `;`
+  joined them, formatting printed them on lines of their own, the condition
+  answered otherwise for the printed text, and the second formatting collapsed
+  the runs that the first kept (flowchart `style A fill:red;B["x\\y"]`).
 - A drawing pair whose other form is not the form that rule 1 prints:
   `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` in agentflow.
   Prettier's YAML formatter prints the flow mapping `{x:1}` as `{ x:1 }`, with
@@ -703,6 +782,83 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A comparison of the SVG with the runs of its text normalized, taken for "drawn
+  the same" about whether runs are drawn: it hides the difference in question.
+  The pixels of the figure decide it (flowchart `A["x  y"]:::c` with
+  `classDef c white\-space:pre`, against `A["x y"]:::c`: the SVG is the same
+  after the normalization in 12.0.0, and the pixels differ).
+- A condition that keeps the runs, judged on a unit larger than what the drawing
+  reads: the lines of the text, or the whole diagram, with a word `style` or
+  `classDef` anywhere and a `\` anywhere. It kept the runs of a diagram with a
+  label `lifestyle` or a node `Style` and a `\` in a label or in another
+  statement, and of a `classDef` with `stroke\-width`, `fill:red\,x`, or `\31 `,
+  which are drawn the same. The unit is the value of the statement in the tree,
+  read as the style sheet reads it, after the entities and the `\` are replaced
+  by the characters they write.
+- A sentence that gives the range a decoder takes ("one to six hexadecimal
+  digits and one whitespace") with fixtures for the examples only: the largest
+  count (six digits), the first count over it (seven), a tab as the whitespace,
+  and a second whitespace had none.
+- A fixture of one sentence (a `\` in a label does not count) cited in the
+  paragraph of citations of the next sentence (the frontmatter and the
+  directives), so that the sentence it shows had no citation.
+- A "no" (a statement keeps no run) backed by a pair in which the statement was
+  not shown to act: the `white\-space` of a flowchart `style` was drawn the same
+  with any text of a subgraph title, where the plain `white-space` changed the
+  runs between its words in 11.7.0 and later. The control is the statement
+  written plainly, drawn beside it, which changes the runs between the words of
+  a text of the same kind (a node of a flowchart, the title of a flow, a member
+  of a class, a name of a treemap, the type of an ER attribute).
+- An `accDescr` or an `accTitle` used to probe whether a style or a setting
+  keeps runs. The browser computes the description of the figure from the
+  `<desc>` with the runs collapsed whatever CSS the figure has (`A b` for `A  b`
+  and for `A b` under `* { white-space: pre !important }` in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0), so the probe shows nothing about a style, and
+  the keeps that it seemed to support reached texts that no style reaches.
+- A sentence that names the escapes `\u0041`, `\t`, and `\u0074hemeCSS` as not
+  spelling the word, with no fixture for each of them.
+- A condition widened one input at a time, from the diagram to the statement to
+  the value, each time with a new sentence. The unit is decided first, from the
+  texts that each statement reaches, and the cases are listed from that unit.
+- A sentence that says a diagram type rejects a spelling (an ER diagram rejects
+  a `\` in its styles, a use case diagram rejects an entity) and cites only
+  formatting fixtures. The rejection of each input is a record of the corpus,
+  taken from the pinned mermaid.js, and is cited as `[corpus fixture: …]`; a
+  result that was only run once for the work is no record.
+- A sentence that defines which characters an escape takes (one to six
+  hexadecimal digits, then one whitespace) with fixtures for digits alone. The
+  letters `a` to `f` (`white\2dspace`), a letter that is no code of the word
+  (`whit\e-space`), and a character beside the class that is not in it (a
+  no-break space after `\77`) are cases of the same sentence. A character that
+  no fixture file may hold is written as an escape in a test, and the document
+  cites the test as `[test: …]`.
+- A sentence that says how a statement finds the node it reaches (the words
+  after the ids of a block `class`, a second `classDef` of a class, an id after
+  a space in `class A, B k`, a `class` statement before its `classDef`, the
+  class `default`, a class written in another case), taken from the code that
+  was written for it, with no drawing and no fixture. Each is drawn in every
+  version that counts, with the plain word beside it, and has a fixture.
+- A sentence about composite blocks that says the label of a shape inside a
+  composite block is not reached, where the shape that is not reached is the
+  composite block itself (`class C k` for `block:C`) and the shapes inside it
+  are reached by their own ids and classes.
+- A kept form limited to the texts that the styles of a statement reach, backed
+  by the statements that the document names and by the word written plainly. A
+  style gets to a text in two ways, as the `style` attribute of the element and
+  as a rule of the style sheet that CSS reads, and the element has classes that
+  mermaid.js gives it, besides the class that the author writes (`node`,
+  `label`, and `block` of a block diagram, `cluster` and `root` of an agentflow
+  diagram, `treemapNode` and `treemapSection` of a treemap). A `classDef` of one
+  of them reaches every text, an agentflow flow gets a class from `:::` after
+  its id, and the escape, the comment, and the second `;` of a block diagram
+  name the property in the rule. The ways to reach a text, the classes of each
+  element read from the rendered SVG of each version, and the places a class can
+  be written are listed first, and each is drawn with each spelling that
+  mermaid.js accepts.
+- "10.9.8 rejects the `classDef` of a class diagram", run with two styles only.
+  10.9.8 accepts a `classDef` with one style and draws it the same, and rejects
+  one with two or more. A sentence about the rejection of a version is run with
+  one form of each size that the grammar distinguishes.
 - A fixture cited by a row of the table of kept forms that cannot show the
   difference the row states. A requirement relationship between names that no
   `requirement` or `element` defines is rejected by every version, the written
@@ -916,6 +1072,117 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- Rows of the table of records among the rows of another table. Four rows of
+  requirement field values with a long text (`text: alpha  beta …`) stood after
+  the last row of the table of the diagram types whose Db holds the whitespace
+  at the end of a line of a description block, a table of five columns, so that
+  their texts stood under the headings of that table, and the section of the
+  fields that they link to had no row of the table of records. A row goes in the
+  table that its cells belong to.
+- A sentence that the versions draw a value "the same with and without quotes"
+  with no row that compares a value in quotes with the value without them. The
+  requirement fields `text`, `id`, `type`, and `docRef` hold a row each, with a
+  run inside the value, and `text` and `type` hold a row for a long text too.
+- Sentences that keep a text as written because some of the versions that count
+  draw its runs or its end blanks (a title, an argument of a C4 statement, a
+  class member, a requirement field, a Venn label, a block label, a timeline or
+  journey title, a Gantt section, an agentflow flow title) with no row of the
+  table of forms kept whose first column links to the section that holds the
+  sentence: the section held the sentence and a fixture, and the table held no
+  row. A sentence that names the versions that count is checked against the
+  first columns of that table, and against the table of records where it says
+  "drawn the same".
+- A sentence that keeps the label of a C4 `System_Boundary(s, "S  1")` where
+  `white-space` is declared, with no fixture, and a sentence that keeps the
+  title of a flowchart subgraph where the settings set `flowchart.htmlLabels` to
+  false, with no record of the drawing.
+- A class of a requirement diagram printed with one space where it holds a run
+  (`requirement r:::c   d` and the statement of a name and its classes,
+  `r:::c   d`), on a drawing of the class against a figure with no `classDef` of
+  that name, where the figure draws the same. mermaid.js compares a class with
+  the names of the `classDef` statements by characters, so a class `c   d` takes
+  the style of `classDef "c   d"` and not that of `classDef "c d"`, and with the
+  run as one space it is the other way round; 11.7.0 and later draw the two
+  texts differently, and 10.9.8 rejects both. The same holds for a class of an
+  element, of a `class` statement, and the name of a `classDef`: a sentence that
+  names where a class is printed is made from every node type that holds
+  `cssClasses` in the tree, and each is drawn with a `classDef` that differs
+  from the class only in the count of spaces. A class and a `classDef` named
+  with the same run, compared with both printed with one space, which is the
+  form that the rules print, draw the same in 11.7.0 and later and show no
+  reason.
+- Two cells of the table of records, the text of a swimlane subgraph with a
+  markdown title (``C["`alpha beta`"]``), written between single backticks: the
+  first backtick of the text ended the code span, Prettier collapsed the runs of
+  the prose after it, and both cells held the same text, so that the row said
+  "draw them differently" for two texts that draw the same. A cell whose text
+  holds a backtick is written between double backticks, and each cell of the
+  table is compared with the text that was drawn.
+- Rows of the table of forms kept for a requirement value that name an unquoted
+  value, and the start and the end of a value in quotes, for a sentence that
+  keeps the runs of every value of `id`, `text`, `type`, and `docRef`: a value
+  in quotes whose first word is a keyword (`text: "risk  high"`) and a value in
+  quotes with a tab between its words were drawn differently by 10.9.8, 11.7.0,
+  and 11.17.2, and by 11.7.0 and 11.17.2, and had no row.
+- Rows of the table of forms kept for the title of a flow or of a subgraph (a
+  markdown string, a data block, the layout `swimlane`, a swimlane diagram) that
+  say that versions draw the other form differently, where only the records of a
+  long title differ and the fixture that the row cites, with a short title,
+  draws the same in every version. A row names the condition that its records
+  show.
+- A test named for a comment after a class
+  (`continued-semicolon-class-comment-…`) whose input is `:::c;  %% c` in a
+  requirement diagram, with the expected output `:::c; %% c`: the name and the
+  output read the `%% c` as a comment, and the tree has the one class `c;  %% c`
+  there. `classDef "c; %% c"` styles the node of `c; %% c` and not that of
+  `c;  %% c`, so the output with one space draws another figure. A case is named
+  after the node types that its input has in the tree.
+- A sentence that keeps a class of a requirement diagram as written, with
+  fixtures for the runs inside the class and none for the whitespace at the ends
+  of a string. The whitespace at the ends of an unquoted class is no part of the
+  class and is dropped, and at the ends of a string it is inside the quotes, so
+  the ends of a string are a case of their own: `classDef " c "` styles the node
+  of `r:::" c "` and not that of `r:::"  c  "`.
+- A sentence of the block and the state diagram document that says that both
+  forms of `classDef k content:"a ,  b"` were drawn and every version that
+  counts draws them the same, with a row of the table of records for the
+  attribute selector example of the same sentence and none for the `content`
+  example.
+- A sentence of the class and the treemap diagram document that says where a
+  string ends (an escaped quote, a closing quote after two backslashes, a string
+  that is not closed, a `/*` inside a string, a quote inside a comment), with
+  fixtures only for the strings that close and hold nothing else.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` and around a `,` that no string
+  holds the same wherever a version that counts accepts them, with records of
+  texts that 10.9.8 rejects only. 10.9.8 reads the line as a class and a member
+  and accepts a text that holds one `:`, so in `classDef k fill:rgb(1 ,  2,3)`,
+  `classDef k fill:url(a ,  b)`, `classDef k fill:red /* a ,  b */`, and
+  `classDef k fill:red [a ,  b]` the whitespace around the `,` is drawn text,
+  and the printed form draws other text. The sentence covers the `,` that no
+  string, comment, `url(`, parenthesis, or bracket holds, in a `classDef` that
+  holds a second `:`, which 10.9.8 rejects.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` the same wherever a version that
+  counts accepts them, with no holder named for the `:`, after the sentence was
+  split from the one for a `,`. A string holds a `:` in
+  `classDef k content:"a :  b"`, and `url(` does in `classDef k fill:url(a:b)`:
+  10.9.8 rejects both forms of each, and 11.7.0 and later put another string
+  into the style sheet for `content:"a: b"`; they draw other pixels for
+  `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
+  that CSS drops.
+- The rows of the table of records for the `classDef` of a class diagram that
+  put the class on the node after the `classDef` (`cssClass "A" k` or
+  `class A:::k`) and were drawn without a control: in 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 the class is on the node only where that statement stands before
+  the `classDef`, so `fill:red` and `fill:blue` draw the same pixels after it,
+  and so do `classDef k a:hover {color:red}` and
+  `classDef k a: hover {color:red}`, whose SVG differs in 11.17.2, 12.0.0, and
+  12.3.0 with the class put on the node first.
+- A control read from the SVG: where no node uses a `classDef` of a state,
+  block, flowchart, swimlane, or treemap diagram, `fill:red` and `fill:blue`
+  draw another SVG and the same pixels in every version that counts, so such a
+  control differs with no class on the node.
 - A sentence that adds a condition to a form, "the line after the statement
   stands at the first column only where the statement ends its line: nothing
   stands after it on its line but directives that touch it and each other", with
@@ -960,6 +1227,14 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that a state `classDef` whose final `;` is dropped "formats as a
+  line without that `;`, including its usual style spacing", backed by fixtures
+  whose styles have one word or one run each: `classDef c fill:red   x   y;` was
+  printed `classDef c fill: red   x   y`, with the runs that the line without
+  the `;` prints as one space, so a second formatting changed it. Each part of
+  the usual spacing that the sentence names (the runs between the words, the
+  whitespace around the `,` that a string holds) has a fixture that holds a line
+  with the `;` and a line with the same styles without it.
 
 ## 4. Reviewing a change of these documents
 
