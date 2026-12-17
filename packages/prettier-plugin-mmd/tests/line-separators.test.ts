@@ -592,6 +592,46 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  participant A\n  link A: Doc @ http://x # c\n",
   ],
   [
+    "runs beside the `@` of a link with a U+2028 in its URL",
+    "sequenceDiagram\nparticipant A\nlink A: a   @   https://u/c\u2028d\n",
+    "sequenceDiagram\n  participant A\n  link A: a   @   https://u/c\u2028d\n",
+  ],
+  [
+    "runs beside the `@` of a link with a U+2029 in its URL",
+    "sequenceDiagram\nparticipant A\nlink A: a   @   https://u/c\u2029d\n",
+    "sequenceDiagram\n  participant A\n  link A: a   @   https://u/c\u2029d\n",
+  ],
+  [
+    "runs outside the strings of a links statement with a U+2028 in a string",
+    'sequenceDiagram\nparticipant A\nlinks A: {"a":   "b\u2028c"}\n',
+    'sequenceDiagram\n  participant A\n  links A: {"a":   "b\u2028c"}\n',
+  ],
+  [
+    "runs outside the strings of a properties statement with a U+2029 in a string",
+    'sequenceDiagram\nparticipant A\nproperties A: {"a":   "b\u2029c"}\n',
+    'sequenceDiagram\n  participant A\n  properties A: {"a":   "b\u2029c"}\n',
+  ],
+  [
+    "runs outside the strings of a links statement with a U+2029 in a string",
+    'sequenceDiagram\nparticipant A\nlinks A: {"a":   "b\u2029c"}\n',
+    'sequenceDiagram\n  participant A\n  links A: {"a":   "b\u2029c"}\n',
+  ],
+  [
+    "runs outside the strings of a properties statement with a U+2028 in a string",
+    'sequenceDiagram\nparticipant A\nproperties A: {"a":   "b\u2028c"}\n',
+    'sequenceDiagram\n  participant A\n  properties A: {"a":   "b\u2028c"}\n',
+  ],
+  [
+    "runs inside the text of a details statement with a U+2028 in it",
+    "sequenceDiagram\nparticipant A\ndetails A: x   y\u2028z   w\n",
+    "sequenceDiagram\n  participant A\n  details A: x   y\u2028z   w\n",
+  ],
+  [
+    "runs inside the text of a details statement with a U+2029 in it",
+    "sequenceDiagram\nparticipant A\ndetails A: x   y\u2029z   w\n",
+    "sequenceDiagram\n  participant A\n  details A: x   y\u2029z   w\n",
+  ],
+  [
     "a `#` comment after U+2028 after a participant with an alias",
     "sequenceDiagram\nparticipant A as Alice\u2028# c\n",
     "sequenceDiagram\n  participant A as Alice # c\n",

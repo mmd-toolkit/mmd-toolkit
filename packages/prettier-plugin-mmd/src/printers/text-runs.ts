@@ -40,6 +40,7 @@ import {
   c4TextFields,
   c4UnreachedTextFields,
   classAttributeSlots,
+  elementIdTextSlots,
   endTextSlots,
   inheritingDiagrams,
   inheritingTextSlots,
@@ -819,7 +820,8 @@ type ReadParts = "link parts" | "JSON strings"
  * (`"between words"`), the runs of tabs alone, so that every other run is
  * printed as one space (`"tabs"`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
- * them (`"all"`).
+ * them (`"all"`), as in the text of a `details` statement, which mermaid.js
+ * reads as the `id` of an element of the page.
  */
 type KeptRuns = "between words" | "tabs" | "all" | ReadParts
 
@@ -1148,11 +1150,13 @@ function findSlots(
 /**
  * Which runs stay in the text that the field `key` of the statement `node`
  * holds, for a text of a sequence diagram that mermaid.js reads instead of
- * drawing it (see `linkTextSlots` and `jsonTextSlots`).
+ * drawing it (see `linkTextSlots`, `jsonTextSlots`, and
+ * `elementIdTextSlots`).
  */
-function findReadParts(node: Node, key: string): ReadParts | undefined {
+function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
   if (jsonTextSlots[node.type]?.includes(key) === true) return "JSON strings"
+  if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
   return undefined
 }
 
@@ -1161,8 +1165,8 @@ function findReadParts(node: Node, key: string): ReadParts | undefined {
  * `keeps` tells which runs stay in `node` as a text of a sequence diagram,
  * which the statement that holds it decides: the runs of tabs alone where
  * mermaid.js can wrap the text (see `canWrapText`), or the runs in the parts
- * that mermaid.js reads of a `link`, `links`, or `properties` statement (see
- * `findReadParts`).
+ * that mermaid.js reads of a `link`, `links`, or `properties` statement, or all
+ * the runs of a `details` statement (see `findReadRuns`).
  */
 function collectTexts(
   source: Source,
@@ -1208,7 +1212,7 @@ function collectTexts(
         item,
       )
         ? "tabs"
-        : findReadParts(node, key)
+        : findReadRuns(node, key)
       const textKeeps = keeps ?? itemKeeps
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,

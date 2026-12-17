@@ -803,6 +803,10 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 そのものを指す `\` の後に `n`、`t`、`u` が続くときは `\u005c` と書きます。
 クリックがどの関数を呼ぶかや、関数に同じ引数が渡るかを結果に書いた行は、
 両方のテキストのノードのクリックもしました。
+結果に `id` を書いた行は、
+その `id` を持つ `application/json` の `script` 要素を、
+ページに置いて描きました。
+中の JSON は `{"links": {"Docs": "https://x.y"}}` です。
 
 | 図種                                                                           | テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 比べたテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 描いた版                                | 結果                                                                                                                                   |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3013,6 +3017,11 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  links A: {"Docs": "https://x.y/?q=a\t\tb"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  links A: {"Docs": "https://x.y/?q=a b"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も、テキストはリンクを描かず、比べたテキストはリンクを描く                                                                       |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  links A: {"a  b": "https://x.y/1", "a b": "https://x.y/2"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  links A: {"a b": "https://x.y/1", "a b": "https://x.y/2"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も、テキストは 2 つのリンクを描き、比べたテキストは 1 つのリンクを描く                                                           |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  links A: {  "Docs":   "https://x.y"  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\n  participant A\n  links A: { "Docs": "https://x.y" }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  details A: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `sequenceDiagram\n  participant A\n  details A: x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | `id` が `x   y` の要素があるとき、テキストはその要素のリンクを描き、比べたテキストは描かない                                           |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  details A: x\t\ty\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\n  participant A\n  details A: x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | `id` が `x\t\ty` の要素があるとき、テキストはその要素のリンクを描き、比べたテキストは描かない                                          |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  details A:   x   y   \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  participant A\n  details A: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | `id` が `x   y` の要素があるとき、リンクを含めて同じに描く                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  details A: wrap:   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `sequenceDiagram\n  participant A\n  details A: wrap: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | `id` が `x   y` の要素があるとき、リンクを含めて同じに描く                                                                             |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  details A: nowrap:   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  details A: nowrap: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | `id` が `x   y` の要素があるとき、リンクを含めて同じに描く                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  loop verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `sequenceDiagram\n  participant A\n  participant B\n  loop verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  opt verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\n  participant A\n  participant B\n  opt verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\n  participant A\n  participant B\n  break verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  participant A\n  participant B\n  break verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -7891,6 +7900,14 @@ railroad 図の文字列と特殊シーケンスです。
   そのときの印字は、このリストの後の 2 番目の表のとおりです。
 
   [fixture: pie/directives-and-semicolons/global-value]
+  [test: runs beside the `@` of a link with a U+2028 in its URL]
+  [test: runs beside the `@` of a link with a U+2029 in its URL]
+  [test: runs outside the strings of a links statement with a U+2028 in a string]
+  [test: runs outside the strings of a properties statement with a U+2029 in a string]
+  [test: runs outside the strings of a links statement with a U+2029 in a string]
+  [test: runs outside the strings of a properties statement with a U+2028 in a string]
+  [test: runs inside the text of a details statement with a U+2028 in it]
+  [test: runs inside the text of a details statement with a U+2029 in it]
 
 - シーケンス図の `link` の名前と URL、`links` と `properties` の JSON の文字列。
   中にある空白とタブの連なりは、書かれたまま残します。
@@ -7905,6 +7922,8 @@ railroad 図の文字列と特殊シーケンスです。
   `@` がないとき、名前は最後の 2 つの UTF-16 コード単位を除いたテキストで、
   URL はテキスト全体です。
   JSON の文字列は、`"` から、`\` に取られない次の `"` までのテキストです。
+  `\` は後ろの 1 文字を取るので、`\"` の `"` は文字列を閉じず、
+  `\\"` の `"` は閉じます。
   後ろに閉じる `"` がない `"` は、文字列を始めません。
   JSON でないテキストでも、文字列は同じに見つけます。
 
@@ -7935,8 +7954,13 @@ railroad 図の文字列と特殊シーケンスです。
   Prettier は JSON の文字列も同じに印字します（`{"a":   "x   y"}` は
   `{ "a": "x   y" }` になります）。
 
-  `link` の `@` の隣と、JSON の文字列の外にある連なりは、空白 1 つで印字します。
+  `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
+  空白 1 つで印字します。
   Prettier が、2 つのトークンの間の連なりをそう印字するからです。
+  `link A: Docs   @   https://x.y` の `@` の隣の連なりは、
+  名前と URL の外にあります。
+  `link A: @   https://x.y/a   b` の `@` の隣の連なりは、名前の中にあります。
+  このとき名前は、最後の UTF-16 コード単位を除いたテキストだからです。
   mermaid.js は、名前と URL を両端の空白を除いて読み、
   JSON を文字列の外の空白なしで読みます。
   `link A: Docs   @   https://x.y` と `links A: {  "Docs":   "https://x.y"  }`
@@ -7961,12 +7985,15 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/link-hash-comment-runs-kept]
   [fixture: sequence/whitespace-between-tokens/link-entity-in-url-runs-kept]
   [fixture: sequence/whitespace-between-tokens/link-directive-in-url-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/link-directive-in-url-outside-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-keys-differing-by-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-escaped-quote-and-backslash-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/links-unclosed-string-backslash-end-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/links-tab-in-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/links-key-tab-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-top-level-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-array-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept]
@@ -7977,6 +8004,51 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/links-directive-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-entity-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/properties-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-tab-in-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-escaped-quote-and-backslash-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-backslash-before-closing-quote-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/properties-unclosed-string-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/properties-unclosed-string-backslash-end-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/properties-quoted-text-that-is-no-json-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-top-level-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-array-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-wrap-prefix-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-hash-comment-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-percent-signs-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/properties-entity-in-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-directive-in-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/links-end-of-text-whitespace-dropped]
+  [fixture: sequence/whitespace-between-tokens/properties-end-of-text-whitespace-dropped]
+
+- シーケンス図の `details` のテキスト。
+  mermaid.js は、両端の空白と `wrap:` か `nowrap:` の前置きを除いた残りを、
+  ページの要素の `id` として探します。
+  ブラウザーは `id` を書かれたまま比べるので、
+  テキストの中にある空白とタブの連なりは、書かれたまま残します。
+  `details A: x   y` は、そのまま印字します。
+  テキストの前と前置きの後の連なりは空白 1 つで印字し、
+  行の終わりの空白は取り除きます。
+  `details A:   x   y   ` は `details A: x   y` と印字します。
+  対象の全版が、`id` が `x   y` の要素があるページで、
+  `details A: x   y` にはその要素のリンクを描き、
+  `details A: x y` には描きませんでした。
+  `id` とテキストにタブ 2 つを持つ場合も同じです。
+  `details A:   x   y   ` は `details A: x   y` と、
+  `details A: wrap:   x   y` は `details A: wrap: x   y` と、
+  `details A: nowrap:   x   y` は `details A: nowrap: x   y` と、
+  同じに描きました（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+  [fixture: sequence/whitespace-between-tokens/details-id-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-id-tab-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-wrap-prefix-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-semicolon-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-hash-comment-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-percent-signs-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-directive-in-text-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-entity-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-directive-after-text-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-nowrap-prefix-runs-kept]
 
 - block 図のクラス名。
   図の CSS が `class` 属性の値を読める場合です。
@@ -8022,6 +8094,10 @@ railroad 図の文字列と特殊シーケンスです。
   下の `fontFamily` の段落が定めます。
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/links-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-html-tag-runs-kept]
   [fixture: block/shapes/white-space-in-label-runs-collapsed]
   [fixture: block/shapes/white-space-in-comment-runs-collapsed]
   [fixture: pie/title/white-space-comment-runs-collapsed]
@@ -8047,6 +8123,10 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-message-runs-kept]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-links-outside-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-properties-outside-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-details-runs-kept]
   [fixture: c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-union-label-runs-collapsed]

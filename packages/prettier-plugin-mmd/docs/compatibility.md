@@ -776,7 +776,10 @@ compares such a link with a run in its text. In the cells, `\n` is a line feed,
 `\t` a tab, and `\u` followed by four digits that character; a backslash that
 stands for itself and is followed by `n`, `t`, or `u` is written `\u005c`. Where
 the result of a row says which function a click calls, or whether the function
-was given the same arguments, the nodes of both texts were also clicked.
+was given the same arguments, the nodes of both texts were also clicked. Where
+the result of a row names an `id`, the page held a `script` element of type
+`application/json` with that `id`, whose JSON was
+`{"links": {"Docs": "https://x.y"}}`, when the texts were drawn.
 
 | Diagram                                                                                     | Text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Compared with                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Drawn in                                    | Result                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2987,6 +2990,11 @@ was given the same arguments, the nodes of both texts were also clicked.
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  links A: {"Docs": "https://x.y/?q=a\t\tb"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  links A: {"Docs": "https://x.y/?q=a b"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | every one draws no link where the compared text draws the link                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  links A: {"a  b": "https://x.y/1", "a b": "https://x.y/2"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  links A: {"a b": "https://x.y/1", "a b": "https://x.y/2"}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | every one draws two links where the compared text draws one                                                                                                                     |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  links A: {  "Docs":   "https://x.y"  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\n  participant A\n  links A: { "Docs": "https://x.y" }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  details A: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `sequenceDiagram\n  participant A\n  details A: x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | with the `id` `x   y`: the text draws the link of the element, and the compared text draws none                                                                                 |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  details A: x\t\ty\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\n  participant A\n  details A: x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | with the `id` `x\t\ty`: the text draws the link of the element, and the compared text draws none                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  details A:   x   y   \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  participant A\n  details A: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | with the `id` `x   y`: drawn the same, with the link of the element                                                                                                             |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  details A: wrap:   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `sequenceDiagram\n  participant A\n  details A: wrap: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | with the `id` `x   y`: drawn the same, with the link of the element                                                                                                             |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  details A: nowrap:   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\n  participant A\n  details A: nowrap: x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | with the `id` `x   y`: drawn the same, with the link of the element                                                                                                             |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  loop verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `sequenceDiagram\n  participant A\n  participant B\n  loop verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  opt verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\n  participant A\n  participant B\n  opt verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\n  participant A\n  participant B\n  break verifyAuthenticationCredentials\tagainstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  participant A\n  participant B\n  break verifyAuthenticationCredentials againstDirectory\n    A->>B: hi\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
@@ -7819,7 +7827,15 @@ These stay as written:
   gives what is printed, nor a directive at the start of the text, for which the
   second table after this list gives what is printed.
 
-  [fixture: pie/directives-and-semicolons/global-value]
+  [fixture: pie/directives-and-semicolons/global-value] [test: runs beside the
+  `@` of a link with a U+2028 in its URL] [test: runs beside the `@` of a link
+  with a U+2029 in its URL] [test: runs outside the strings of a links statement
+  with a U+2028 in a string] [test: runs outside the strings of a properties
+  statement with a U+2029 in a string] [test: runs outside the strings of a
+  links statement with a U+2029 in a string] [test: runs outside the strings of
+  a properties statement with a U+2028 in a string] [test: runs inside the text
+  of a details statement with a U+2028 in it] [test: runs inside the text of a
+  details statement with a U+2029 in it]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as
@@ -7831,8 +7847,10 @@ These stay as written:
   name is the text without its last UTF-16 code unit, and where the text has no
   `@`, the name is the text without its last two UTF-16 code units and the URL
   is the whole text. A string of the JSON is the text from a `"` to the next `"`
-  that no `\` takes, and a `"` that no later `"` closes starts no string; the
-  strings are found the same way in a text that is no JSON.
+  that no `\` takes: a `\` takes the character after it, so that the `"` of `\"`
+  closes no string and the `"` of `\\"` does. A `"` that no later `"` closes
+  starts no string, and the strings are found the same way in a text that is no
+  JSON.
 
   The URL of a `link` and the value of `links` are the target of the link that
   mermaid.js draws. Every version that counts drew a URL with a run of spaces,
@@ -7857,13 +7875,16 @@ These stay as written:
   string of JavaScript as written: Prettier prints a string of JSON the same,
   `{"a":   "x   y"}` as `{ "a": "x   y" }`.
 
-  A run beside the `@` of a `link`, and a run outside the strings of the JSON,
-  are printed as one space, as Prettier prints a run between two tokens:
-  mermaid.js reads the name and the URL without the whitespace at their ends and
-  the JSON without the whitespace outside its strings, and every version that
-  counts drew `link A: Docs   @   https://x.y` and
-  `links A: {  "Docs":   "https://x.y"  }` the same as the text with one space
-  (see
+  A run outside the name and the URL of a `link`, and a run outside the strings
+  of the JSON, are printed as one space, as Prettier prints a run between two
+  tokens. The runs beside the `@` of `link A: Docs   @   https://x.y` are
+  outside the name and the URL; those beside the `@` of
+  `link A: @   https://x.y/a   b` are inside the name, which is then the text
+  without its last UTF-16 code unit. mermaid.js reads the name and the URL
+  without the whitespace at their ends and the JSON without the whitespace
+  outside its strings, and every version that counts drew
+  `link A: Docs   @   https://x.y` and `links A: {  "Docs":   "https://x.y"  }`
+  the same as the text with one space (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: sequence/whitespace-between-tokens/link-name-and-url-runs-kept]
@@ -7886,6 +7907,8 @@ These stay as written:
   [fixture: sequence/whitespace-between-tokens/link-hash-comment-runs-kept]
   [fixture: sequence/whitespace-between-tokens/link-entity-in-url-runs-kept]
   [fixture: sequence/whitespace-between-tokens/link-directive-in-url-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/link-directive-in-url-outside-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-string-runs-kept] [fixture:
   sequence/whitespace-between-tokens/links-keys-differing-by-runs-kept]
   [fixture:
@@ -7894,7 +7917,11 @@ These stay as written:
   sequence/whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
   [fixture:
   sequence/whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/links-unclosed-string-backslash-end-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/links-tab-in-string-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/links-key-tab-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-top-level-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-array-runs-kept] [fixture:
   sequence/whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept]
@@ -7907,6 +7934,61 @@ These stay as written:
   sequence/whitespace-between-tokens/links-directive-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/links-entity-in-string-runs-kept]
   [fixture: sequence/whitespace-between-tokens/properties-string-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-tab-in-string-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-escaped-quote-and-backslash-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-backslash-before-closing-quote-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-unclosed-string-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-unclosed-string-backslash-end-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-quoted-text-that-is-no-json-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-top-level-string-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-array-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/properties-wrap-prefix-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-hash-comment-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-percent-signs-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-entity-in-string-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-directive-in-string-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/links-end-of-text-whitespace-dropped]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-end-of-text-whitespace-dropped]
+
+- The text of a `details` statement of a sequence diagram. mermaid.js takes the
+  text without the whitespace at its ends and without a `wrap:` or `nowrap:`
+  prefix, and looks for an element of the page that has it as its `id`; the
+  browser compares the `id` as written, so a run of spaces and tabs inside the
+  text stays as written, and `details A: x   y` is printed as it is. A run
+  before the text or after the prefix is printed as one space, and whitespace at
+  the end of the line is removed: `details A:   x   y   ` is printed
+  `details A: x   y`. In a page with an element whose `id` is `x   y`, every
+  version that counts drew the link of that element for `details A: x   y` and
+  none for `details A: x y`, drew the same for two tabs in the `id` and in the
+  text, and drew `details A:   x   y   ` the same as `details A: x   y`, and
+  `details A: wrap:   x   y` and `details A: nowrap:   x   y` the same as
+  `details A: wrap: x   y` and `details A: nowrap: x   y` (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+  [fixture: sequence/whitespace-between-tokens/details-id-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-id-tab-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-wrap-prefix-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-semicolon-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-hash-comment-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-percent-signs-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-directive-in-text-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-entity-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/details-directive-after-text-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/details-nowrap-prefix-runs-kept]
 
 - The class name of a block diagram, where the CSS of the diagram can read the
   value of a `class` attribute (see
@@ -7949,6 +8031,10 @@ These stay as written:
   defines.
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/link-html-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/links-html-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/properties-html-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/details-html-tag-runs-kept] [fixture:
   block/shapes/white-space-in-label-runs-collapsed] [fixture:
   block/shapes/white-space-in-comment-runs-collapsed] [fixture:
   pie/title/white-space-comment-runs-collapsed] [fixture:
@@ -7981,6 +8067,14 @@ These stay as written:
   sequence/whitespace-between-tokens/white-space-theme-css-message-runs-kept]
   [fixture:
   sequence/whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/white-space-theme-css-links-outside-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/white-space-theme-css-properties-outside-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/white-space-theme-css-details-runs-kept]
   [fixture:
   c4/argument-forms/white-space-theme-css-relationship-descr-runs-collapsed]
   [fixture: venn/labels/white-space-theme-css-set-label-runs-collapsed]

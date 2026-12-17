@@ -276,14 +276,27 @@ export const linkTextSlots: TextSlots = {
 
 /**
  * The fields of the statements of a sequence diagram whose text mermaid.js
- * reads as JSON: the strings of the JSON are the names and the URLs of the
- * links, and the values of the properties, which it keeps with the whitespace
- * inside them (docs/compatibility.md, Runs of whitespace in a text that are
- * drawn the same). The runs outside the strings are printed as one space.
+ * reads as JSON: the strings of the JSON are the keys and the values of the
+ * links, and the keys and the values of the properties, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). Every closed string of the text stays as written,
+ * a key as well as a value. The runs outside the strings are printed as one
+ * space.
  */
 export const jsonTextSlots: TextSlots = {
   SequenceLinksStatement: ["text"],
   SequencePropertiesStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as the `id` of an element of the page, which the browser compares as
+ * written: the text of a `details` statement. Every run inside it stays as
+ * written (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export const elementIdTextSlots: TextSlots = {
+  SequenceDetailsStatement: ["text"],
 }
 
 /**
