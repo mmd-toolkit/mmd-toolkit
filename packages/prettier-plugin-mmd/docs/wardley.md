@@ -4067,7 +4067,8 @@ Do not format their JSON or reorder them: common removal joins surrounding text
 and can change acceptance or values. Native hidden directives remain separate
 nodes.
 
-[fixture: wardley/global-directives/header-to-body]
+[fixture: wardley/global-directives/header-to-body] [fixture:
+wardley/global-directives/directive-star-interior-kept]
 
 [fixture: wardley/global-directives/global-keyword-contact]
 

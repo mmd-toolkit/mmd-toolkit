@@ -200,6 +200,7 @@ Prettier はブロックの先頭と末尾の空行を除き、本文の終わ�
 その文の後置隠れた形の後は文と文の間として扱います。
 
 [fixture: gitgraph/blank-lines/hidden-following-blanks]
+[fixture: gitgraph/blank-lines/directive-star-interior-kept]
 
 [fixture: gitgraph/blank-lines/header-statement-hidden]
 

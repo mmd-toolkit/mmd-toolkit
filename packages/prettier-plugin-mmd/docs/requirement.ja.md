@@ -529,6 +529,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
+[fixture: requirement/relationship-spacing/directive-star-interior-kept]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。

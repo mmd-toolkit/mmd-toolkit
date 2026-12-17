@@ -1361,7 +1361,8 @@ only the Db holds the text with its whitespace, the layout is kept as written
 unless a kind of exception covers the change. Joining comment regions keep their
 original layout; semicolon protection follows the joining decision below.
 
-[fixture: multi-line-statements/accessibility-trivia-continuations]
+[fixture: multi-line-statements/accessibility-trivia-continuations] [fixture:
+timeline/multi-line-statements/directive-star-interior-kept]
 
 Titles and sections, and event-text continuations, keep their original multiline
 trivia layout.
@@ -1546,7 +1547,8 @@ interior of a block comment as written. Where every line of the interior after
 the first starts with `*`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 
-[fixture: multi-line-values/description-directive-lines]
+[fixture: multi-line-values/description-directive-lines] [fixture:
+timeline/multi-line-values/directive-star-interior-kept]
 
 A block holding only comments or directives uses the same indentation, with its
 closer at statement level.

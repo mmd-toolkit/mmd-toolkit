@@ -1818,6 +1818,7 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 既定のサイズによる分岐が通常の空行規則に優先します。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
+[fixture: agentflow/blank-lines/directive-star-interior-kept]
 
 [fixture: blank-lines/blank-comment-looking-content]
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -1936,6 +1937,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]
+[fixture: agentflow/directives/directive-star-interior-kept]
 
 EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字、最初のstyleの空白、

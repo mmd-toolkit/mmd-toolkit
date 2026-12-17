@@ -1290,7 +1290,8 @@ venn/trailing-whitespace/kept-prefix-exterior] [fixture:
 venn/trailing-whitespace/trailing-comment] [fixture:
 venn/trailing-whitespace/trailing-exterior] [fixture:
 venn/trailing-whitespace/trailing-in-values] [corpus fixture:
-venn/db-quoted-padding]
+venn/db-quoted-padding] [fixture:
+venn/trailing-whitespace/directive-star-interior-kept]
 
 Input `"venn-beta \nset A \n"` prints `"venn-beta\nset A\n"`; `title T  ` prints
 `title T`.

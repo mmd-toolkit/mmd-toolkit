@@ -1922,6 +1922,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 引用符で囲んだ名前の中の空行は保ちます。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/blank-lines/directive-star-interior-kept]
 
 コメント行と次の文の間に空行があっても、コメントをそろえる桁は変わりません。
 
@@ -1972,6 +1973,7 @@ Prettier が `if (a) { … }` の中の文を 1 段下げて印字するのと�
 fixture の意味のある行末空白は、コードブロックでは正確に表示できません。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/trailing-whitespace/directive-star-interior-kept]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

@@ -1398,6 +1398,7 @@ Prettier は、CSS の文字列の内側を書かれたまま印字します。
 [fixture: venn/trailing-whitespace/trailing-exterior]
 [fixture: venn/trailing-whitespace/trailing-in-values]
 [corpus fixture: venn/db-quoted-padding]
+[fixture: venn/trailing-whitespace/directive-star-interior-kept]
 
 入力 `"venn-beta \nset A \n"` は `"venn-beta\nset A\n"` になり、
 `title T  ` は `title T` と印字します。

@@ -654,7 +654,8 @@ the first starts with `*`,
 Comments/directives inside empty blocks retain their shared layout.
 Native-looking text inside a value remains value text.
 
-[fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
+cynefin/description-blocks/directive-star-interior-kept]
 
 [corpus fixture: cynefin/line-block-values]
 
@@ -986,7 +987,8 @@ endings remain written. Reordering directives or editing their JSON can change
 the text that common removal joins; native hidden directives remain separate
 forms.
 
-[fixture: cynefin/global-directives/header-to-body]
+[fixture: cynefin/global-directives/header-to-body] [fixture:
+cynefin/global-directives/directive-star-interior-kept]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 

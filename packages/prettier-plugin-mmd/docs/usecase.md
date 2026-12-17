@@ -1584,7 +1584,8 @@ opens it, as Prettier prints the lines inside a block.
 
 [fixture: system-boundaries/boundary-id-title-directed-gap] [fixture:
 arrows/semantic-operator-directives] [fixture:
-arrow-id-boundaries/arrow-marker-both-gap-sides]
+arrow-id-boundaries/arrow-marker-both-gap-sides] [fixture:
+usecase/directives/directive-star-interior-kept]
 
 Header-line directives remain with the header. A directive after the header
 stays on the header's line. Value-side gaps, CSS name/value spans and opaque

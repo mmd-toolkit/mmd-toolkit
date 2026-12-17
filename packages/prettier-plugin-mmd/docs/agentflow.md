@@ -1718,7 +1718,8 @@ inside a directive change nothing that is drawn. Agentflow comments leave LF and
 do not consume following blanks; no blank-line-pairing divergence applies.
 Default size branches override ordinary blank layout.
 
-[corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
+[corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
+agentflow/blank-lines/directive-star-interior-kept]
 
 [fixture: blank-lines/blank-comment-looking-content] [fixture:
 blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -1832,7 +1833,8 @@ directives/header-directive-touching-body] [fixture:
 directives/header-touching-kept-line] [fixture: directives/directive-gap]
 [fixture: directives/directive-header] [fixture: directives/directive-multiline]
 [fixture: directives/directive-touch] [fixture: directives/directive-value]
-[fixture: directives/directives-align]
+[fixture: directives/directives-align] [fixture:
+agentflow/directives/directive-star-interior-kept]
 
 Keep unclosed EOF endings and semicolons that stop a directive. Name text,
 first-style whitespace and the padding before a label comment that the label

@@ -3666,7 +3666,8 @@ the interior after the first starts with `*`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
-directives/content-kept]
+directives/content-kept] [fixture:
+flowchart/directives/directive-star-interior-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

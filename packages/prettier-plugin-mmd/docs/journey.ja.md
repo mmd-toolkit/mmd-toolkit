@@ -1026,6 +1026,7 @@ journey では文の区切りに `;` を使えず、
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 [test: journey keeps a comment region before a description opener]
+[fixture: journey/multi-line-statements/directive-star-interior-kept]
 
 title と section では、複数行の注釈類を含む配置を元のまま保ちます。
 

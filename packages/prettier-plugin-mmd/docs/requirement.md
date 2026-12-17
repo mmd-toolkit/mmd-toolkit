@@ -505,7 +505,8 @@ the first starts with `*`,
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
-relationship-spacing/multiline-directive-line-tail]
+relationship-spacing/multiline-directive-line-tail] [fixture:
+requirement/relationship-spacing/directive-star-interior-kept]
 
 A line break stays where joining it changes the drawing in some of the versions
 that count (see

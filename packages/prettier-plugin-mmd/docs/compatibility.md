@@ -4053,7 +4053,8 @@ with one space inside each end, and stays as written where
 [fixture: flowchart/data-blocks/one-line-padded] [fixture:
 flowchart/data-blocks/one-line-space-only-padded] [fixture:
 flowchart/data-blocks/one-line-touching-blocks-kept] [fixture:
-flowchart/data-blocks/one-line-separate-blocks-padded]
+flowchart/data-blocks/one-line-separate-blocks-padded] [fixture:
+flowchart/directives/directive-star-interior-kept]
 
 In flowchart, agentflow and kanban, a data block on one line whose line is
 longer than `printWidth` prints on lines, one entry on each, where every entry

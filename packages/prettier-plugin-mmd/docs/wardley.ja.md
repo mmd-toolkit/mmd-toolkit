@@ -3243,6 +3243,7 @@ JSON 整形や順の入れ替えはしません。
 固有の読み飛ばすディレクティブは別のノードです。
 
 [fixture: wardley/global-directives/header-to-body]
+[fixture: wardley/global-directives/directive-star-interior-kept]
 
 [fixture: wardley/global-directives/global-keyword-contact]
 

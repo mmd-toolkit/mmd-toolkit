@@ -680,7 +680,8 @@ standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can
 change row configuration. Native hidden DIRECTIVE stays a separate owned node.
 
-[fixture: packet/global-directives/global-positions]
+[fixture: packet/global-directives/global-positions] [fixture:
+packet/global-directives/directive-star-interior-kept]
 
 [fixture: packet/global-directives/global-in-values]
 

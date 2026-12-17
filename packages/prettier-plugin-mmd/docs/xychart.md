@@ -954,7 +954,8 @@ prints the interior of a block comment as written. Where every line of the
 interior after the first starts with `*`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 
-[fixture: multi-line-statements/bare-title-multiline-directive-tail]
+[fixture: multi-line-statements/bare-title-multiline-directive-tail] [fixture:
+xychart/multi-line-statements/directive-star-interior-kept]
 
 A comment line takes the rest of the line it stands on, so the joined
 `title A %% c B` has the title `A`, where the statement with the comment line

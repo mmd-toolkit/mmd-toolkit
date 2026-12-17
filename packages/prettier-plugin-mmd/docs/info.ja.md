@@ -589,6 +589,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 保持前置部分と保護区間は列合わせより優先します。
 
 [fixture: info/comments/comments-align]
+[fixture: info/comments/directive-star-interior-kept]
 
 [fixture: info/comments/comments-inline]
 [fixture: info/comments/inline-gap-run-before-comment]
@@ -651,6 +652,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 info の Db が空でも `init` は設定を変えうるためです。
 
 [fixture: info/global-directives/global-colon-brace]
+[fixture: info/global-directives/directive-star-interior-kept]
 
 [fixture: info/global-directives/global-inside-values]
 

@@ -3864,6 +3864,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
+[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

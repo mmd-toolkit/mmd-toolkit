@@ -1002,7 +1002,8 @@ ignores.
 
 [fixture: multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
-comment region before a description opener]
+comment region before a description opener] [fixture:
+journey/multi-line-statements/directive-star-interior-kept]
 
 Titles and sections keep their original multiline trivia layout.
 

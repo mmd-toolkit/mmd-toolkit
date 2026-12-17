@@ -183,7 +183,8 @@ A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
 statements.
 
-[fixture: gitgraph/blank-lines/hidden-following-blanks]
+[fixture: gitgraph/blank-lines/hidden-following-blanks] [fixture:
+gitgraph/blank-lines/directive-star-interior-kept]
 
 [fixture: gitgraph/blank-lines/header-statement-hidden]
 

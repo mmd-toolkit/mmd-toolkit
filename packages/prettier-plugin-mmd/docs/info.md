@@ -556,7 +556,8 @@ the first starts with `*`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 Retained prefixes and protected segments override alignment.
 
-[fixture: info/comments/comments-align]
+[fixture: info/comments/comments-align] [fixture:
+info/comments/directive-star-interior-kept]
 
 [fixture: info/comments/comments-inline] [fixture:
 info/comments/inline-gap-run-before-comment]
@@ -614,7 +615,8 @@ the first starts with `*`,
 Do not gather, reformat or delete them: an init directive can change
 configuration even though info’s Db remains empty.
 
-[fixture: info/global-directives/global-colon-brace]
+[fixture: info/global-directives/global-colon-brace] [fixture:
+info/global-directives/directive-star-interior-kept]
 
 [fixture: info/global-directives/global-inside-values]
 

@@ -1012,6 +1012,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
+[fixture: xychart/multi-line-statements/directive-star-interior-kept]
 
 コメント行は、置かれた行の残りを取り込むので、
 つないだ `title A %% c B` の title は `A` ですが、

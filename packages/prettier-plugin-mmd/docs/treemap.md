@@ -1808,7 +1808,8 @@ interior after the first starts with `*`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 Blank lines inside a quoted name stay.
 
-[corpus fixture: treemap/lex-string-multiline]
+[corpus fixture: treemap/lex-string-multiline] [fixture:
+treemap/blank-lines/directive-star-interior-kept]
 
 Blank lines between a comment line and its following statement do not change the
 comment's target column.
@@ -1855,7 +1856,8 @@ level in. This keeps authored values and parentage distinct. The fixtures
 contain significant trailing whitespace that code blocks cannot display
 reliably.
 
-[corpus fixture: treemap/lex-string-multiline]
+[corpus fixture: treemap/lex-string-multiline] [fixture:
+treemap/trailing-whitespace/directive-star-interior-kept]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

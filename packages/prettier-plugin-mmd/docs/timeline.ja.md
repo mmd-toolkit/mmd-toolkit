@@ -1394,6 +1394,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 セミコロンの保護は、後述の行をつなぐ判定に従います。
 
 [fixture: multi-line-statements/accessibility-trivia-continuations]
+[fixture: timeline/multi-line-statements/directive-star-interior-kept]
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
@@ -1588,6 +1589,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
 
 [fixture: multi-line-values/description-directive-lines]
+[fixture: timeline/multi-line-values/directive-star-interior-kept]
 
 コメントか指令だけのブロックも同じ字下げを使い、閉じる括弧は文の段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

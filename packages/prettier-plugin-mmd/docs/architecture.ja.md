@@ -2899,6 +2899,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 [fixture: architecture/description-blocks/blank-line-run-kept]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
+[fixture: architecture/description-blocks/directive-star-interior-kept]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -3069,6 +3070,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: architecture/global-directives/header-to-body]
+[fixture: architecture/global-directives/directive-star-interior-kept]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]

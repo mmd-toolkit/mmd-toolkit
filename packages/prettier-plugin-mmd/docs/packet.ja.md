@@ -729,6 +729,7 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れた `DIRECTIVE` は別の所有ノードのままです。
 
 [fixture: packet/global-directives/global-positions]
+[fixture: packet/global-directives/directive-star-interior-kept]
 
 [fixture: packet/global-directives/global-in-values]
 

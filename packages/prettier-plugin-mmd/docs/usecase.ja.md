@@ -1705,6 +1705,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: system-boundaries/boundary-id-title-directed-gap]
 [fixture: arrows/semantic-operator-directives]
 [fixture: arrow-id-boundaries/arrow-marker-both-gap-sides]
+[fixture: usecase/directives/directive-star-interior-kept]
 
 ヘッダー行のディレクティブはヘッダーと同じ行に残します。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。

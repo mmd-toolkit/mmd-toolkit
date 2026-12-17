@@ -3964,7 +3964,8 @@ where a comment or a directive stands before the `{`, a later line at the level
 of the statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
-architecture/description-blocks/brace-on-a-later-line]
+architecture/description-blocks/brace-on-a-later-line] [fixture:
+architecture/description-blocks/directive-star-interior-kept]
 
 [fixture: architecture/description-blocks/asymmetric] [fixture:
 architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -4127,7 +4128,8 @@ separates the directive from the preceding header word, or the directive follows
 a `}`, the directive moves with the following unit, keeping its right-side
 contact or separation and breaking its left contact.
 
-[fixture: architecture/global-directives/header-to-body]
+[fixture: architecture/global-directives/header-to-body] [fixture:
+architecture/global-directives/directive-star-interior-kept]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]

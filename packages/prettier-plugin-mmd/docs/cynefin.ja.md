@@ -683,6 +683,7 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 値内の図固有の形に見える文字も値のままにします。
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: cynefin/description-blocks/directive-star-interior-kept]
 
 [corpus fixture: cynefin/line-block-values]
 
@@ -1031,6 +1032,7 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れたディレクティブは別の形として扱います。
 
 [fixture: cynefin/global-directives/header-to-body]
+[fixture: cynefin/global-directives/directive-star-interior-kept]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 
