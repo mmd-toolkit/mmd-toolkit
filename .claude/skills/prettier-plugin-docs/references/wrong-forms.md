@@ -604,6 +604,12 @@ Contents:
   after a space ends the statement; only at the top level it is dropped. A
   sentence that says "a container" lists the top level, a flow, and `global`
   apart, each with a fixture.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("mermaid.js rejects it unless one whitespace character ends
+  the click statement at the end of its line") without the condition that the
+  statement ends its line, beside a fixture that shows the opposite: a directive
+  after a space on the line of the statement leaves whitespace that ends it once
+  mermaid.js removes the directive, and the next line is accepted.
 
 ## 3. How a sentence is backed
 
@@ -1021,18 +1027,44 @@ Contents:
   one, and the case table of such a sentence has a `;` in each place that a
   printed line drops it.
 - A sentence on the line right after an agentflow click statement that holds an
-  erased `click` ("mermaid.js rejects it unless one whitespace character ends
-  the click statement at the end of its line") without the condition that the
-  statement ends its line, beside a fixture that shows the opposite: a directive
-  after a space on the line of the statement leaves whitespace that ends it, and
-  the next line is accepted.
-- A sentence on the line right after an agentflow click statement that holds an
   erased `click`, backed by the items of a line (a directive, an empty
   description block, a comment, a `;`) and by none of a comment that ends with a
   `;` after an empty description block (`accDescr {}%% c;`) or of a line that
   stays as written and starts with `;;` (`;;%% c;`): the printer indented both,
   and 12.0.0 and 12.3.0 rejected them. The case table names what the printer
   keeps as written besides the items of a gap.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("a line that stays as written and starts with a `;` stands at
+  the first column"), decided by the first character of the written line and
+  backed by `;;%% c;` and by none of the lines that mermaid.js reads as starting
+  with a `;` once it removes what stands before it (`%%{init: {}}%%;;%% c;`,
+  `%%{init: {}}%%; ;%% c;`, `%%{init: {}}%%%%{init: {}}%%;;%% c;`): the printer
+  indented them, and 12.0.0 and 12.3.0 rejected them. The case table of such a
+  sentence has each thing that mermaid.js removes before it reads the first
+  character of a line, and the lines that the sentence says are dropped.
+- A sentence that a line that starts with a `;` stands at the first column,
+  applied to a `;` that only a comment follows on its line (`;%% c;`). Where the
+  line is not kept as written, the printer drops that `;` as a separator before
+  a comment; where whitespace after the statement or a line of only a `;` keeps
+  the line, it stays, so that printing the line without that whitespace or `;`
+  line made the second formatting read another line and print it differently.
+  The case table of such a sentence has a `;` that only a comment follows, with
+  and without whitespace after the statement and a `;` line before it.
+- A reason for a form ("mermaid.js rejects the line indented") given for the
+  line after a line of only a `;` or after the whitespace that ends the
+  statement, where mermaid.js accepts the indentation. The reason holds only for
+  the line that stands right after the statement as printed, which that `;` line
+  or whitespace is dropped to make it; a sentence that gives the form for such a
+  line says that they are dropped.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` about a line of two directives with whitespace between them
+  (the line is printed as one line, and the `;` line stays before it), backed by
+  fixtures where the next statement stands on the line after the directives, and
+  by none where it stands on their line after the `;`
+  (`%%{init: {}}%% %%{init: {}}%%;B`). The printer split that line as it splits
+  directives that touch each other and dropped the `;` line before it, so that
+  12.0.0 and 12.3.0 rejected the printed text. The case table of such a sentence
+  has the next statement on the line of the directives and on the next line.
 
 ## 4. Reviewing a change of these documents
 

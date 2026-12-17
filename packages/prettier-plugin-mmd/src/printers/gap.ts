@@ -215,9 +215,14 @@ export interface Gap {
    * holds only directives, with whitespace between them, a `;` that is dropped
    * counting as whitespace: `leavesWhitespaceOnly`); the directives before the
    * `;` touch each other; and something stands after the `;`. The directives
-   * are then an empty line for mermaid.js, which accepts what follows. A block
-   * that needs the line right after a statement to start at the first column
-   * prints this gap (`BlockRules.rejectsLineRightAfter`).
+   * are then an empty line for mermaid.js, which accepts what follows. Where
+   * the line right after is the last line of the gap and the directives before
+   * the `;` have whitespace between them, the directives are a line of
+   * whitespace for mermaid.js instead, which it accepts only after a line of
+   * only a `;` or after whitespace that ends the statement: the gap keeps its
+   * `semicolonLineRightAfter`. A block that needs the line right after a
+   * statement to start at the first column prints this gap
+   * (`BlockRules.rejectsLineRightAfter`).
    */
   readonly withDirectivesAsLine: Gap | null
 }
@@ -397,14 +402,15 @@ export function readGap(
         ),
         blankAfter: false,
         whitespaceLineAfter: false,
-        semicolonLineRightAfter: false,
+        semicolonLineRightAfter:
+          directivesRun.spaceWithin && gap.semicolonLineRightAfter,
       },
     }
   }
   if (
     ownLineRightAfter === undefined ||
     !leavesWhitespaceOnly(ownLineRightAfter) ||
-    leavesWhitespaceOnly({ directivesOnly: true, run: directivesRun })
+    directivesRun.spaceWithin
   )
     return gap
   const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter, false)
@@ -447,9 +453,9 @@ export function leavesWhitespaceOnly(line: {
 }
 
 /**
- * Whether the line holds `;` that separate statements and nothing else, and is
- * no empty line: it leaves nothing for the printer, as a line of only
- * whitespace after a U+2028 or U+2029 does.
+ * Whether the line leaves nothing for the printer and is no empty line: it
+ * holds `;` that separate statements and nothing else, or no item at all,
+ * which a line of only whitespace after a U+2028 or U+2029 is.
  */
 function isLineOfOnlySeparators(line: ScannedLine): boolean {
   return !line.canBeEmpty && line.parts.every((part) => part.separates)

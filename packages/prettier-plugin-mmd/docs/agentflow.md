@@ -2947,10 +2947,11 @@ only a `;` after the whitespace is dropped at the top level too; in a flow or in
 stays on a line of its own at the indentation of the statements, the first one
 as well as the later ones, whatever follows it. Where an empty line before a
 statement, a comment line, a line of only a directive, a line of only an empty
-description block, or the end of the text follows, nothing needs the whitespace
-and none is printed: rule 1 removes spaces and tabs there. Where the statement
-ends with whitespace, an empty line before the `end` of a container is dropped,
-so the whitespace stays.
+description block, a line that stands at the first column because it starts with
+a `;` or has a `;` between directives (see above), or the end of the text
+follows, nothing needs the whitespace and none is printed: rule 1 removes spaces
+and tabs there. Where the statement ends with whitespace, an empty line before
+the `end` of a container is dropped, so the whitespace stays.
 
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
 [fixture:
@@ -3000,6 +3001,16 @@ click-statements/erased-click-with-trailing-whitespace-and-semicolon-then-spaced
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-what-follows]
 [fixture:
 click-statements/erased-click-in-global-with-trailing-whitespace-then-semicolon-line-then-what-follows]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-semicolons-and-comment-ending-with-semicolon-then-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directives-around-semicolon-on-one-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-directives-around-semicolons-on-one-line]
 [test: agentflow: a no-break space at the end of an erased click statement, then
 a statement] [test: agentflow: a form feed at the end of an erased click
 statement, then a statement] [test: agentflow: U+2028 at the end of an erased
@@ -3059,12 +3070,26 @@ at the indentation of the statements, whether an empty line follows them or not.
 that touch each other, and is printed `%%{init: {}}%%` at the first column. A
 line that stays as written because a `;` ends it (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) and starts
-with a `;` stands at the first column too, as `;;%% c;` does: mermaid.js reads
-the line as starting with the `;`, which it rejects after the indentation. Where
-an empty line, a comment line, a line of directives that touch each other, an
-empty description block, or the end of the text follows the `;` line, the line
-of that first `;` is dropped, and so is a `;` with a comment after it on its
-line, as in `;%% c`.
+with a `;` once mermaid.js removes the directives and the empty description
+blocks stands at the first column too, as `;;%% c;`, `%%{init: {}}%%;;%% c;`,
+and `accDescr {};;%% c;` do: mermaid.js reads the line as starting with the `;`,
+which it rejects after the indentation. Where a line of only a `;` or the
+whitespace that ends the statement stands before such a line and is dropped, the
+line stands right after the statement as printed, and so at the first column
+too. A `;` that only a comment follows on its line makes no such line, as in
+`;%% c;`, which stands at the indentation of the statements where it stays as
+written. Where such a line, an empty line, a comment line, a line of directives
+that touch each other, a line with a `;` between directives, an empty
+description block, or the end of the text follows the `;` line, the line of that
+first `;` is dropped, and so is a `;` with a comment after it on its line, as in
+`;%% c`. A line with a `;` between directives is one where the directives before
+the `;` touch each other, as `%%{init: {}}%%;%%{init: {}}%%` does. Where they
+have whitespace between them, as in
+`%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%`, the line is a line of whitespace
+for mermaid.js: it is printed as one line, at the indentation of the statements,
+and the `;` line or the whitespace that ends the statement stays before it. A
+statement after the `;`, as in `%%{init: {}}%% %%{init: {}}%%;B`, is printed on
+the next line.
 
 Where a whitespace character ends the statement, at the end of its line or
 before a comment or a directive on its line, mermaid.js reads the next line
@@ -3130,6 +3155,34 @@ click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
 click-statements/erased-click-in-flow-then-directives-around-semicolon-then-end]
 [fixture:
 click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-line-then-empty-line-then-end]
+[fixture:
+click-statements/erased-click-then-directive-and-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-then-directives-and-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-in-flow-then-directive-and-semicolons-and-comment-ending-with-semicolon-then-end]
+[fixture:
+click-statements/erased-click-then-empty-description-block-and-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-semicolons-and-comment-ending-with-semicolon-then-end]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-semicolon-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-directives-around-semicolon-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-directives-around-semicolons-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-spaced-directives-before-semicolon-on-one-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-spaced-directives-before-semicolon-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-spaced-directives-and-statement-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-comment-ending-with-semicolon-line-then-statement]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-directives-that-touch-each-other-line]
 [test: agentflow: a CRLF line of only a `;` after an erased click statement,
 then a statement] [test: agentflow: a no-break space at the end of an erased
 click statement, then a line of only a `;`, then a statement] [test: agentflow:
