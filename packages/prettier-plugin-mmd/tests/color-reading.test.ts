@@ -235,7 +235,8 @@ interface ColorFunctionCase {
   /**
    * What `CSS.supports("color", …)` answers in Chromium 153, Firefox 155, and
    * WebKit 26.6, for a form that the printer reads. It is left out for a form
-   * that the printer does not evaluate.
+   * that the printer does not evaluate, and for a form that the three answer
+   * differently.
    */
   readonly cssSupports?: boolean
 }
@@ -438,8 +439,43 @@ const colorFunctionCases: readonly ColorFunctionCase[] = [
     cssSupports: false,
   },
   {
-    name: "a color function whose parentheses do not match is no color in any browser",
-    candidates: ["rgb(1,2,3) a)", "rgb(1,2,3(", "rgb(1,2,3))"],
+    name: "an rgb or an rgba whose parentheses do not match is no color in any browser",
+    candidates: [
+      "rgb(1,2,3) a)",
+      "rgba(1,2,3,.5) a)",
+      "rgb(1,2,3))",
+      "rgb(1,2,3(",
+    ],
+    answer: "not a color",
+    cssSupports: false,
+  },
+  {
+    name: "an hsl or an hsla with a parenthesis that no closing parenthesis closes is no color in any browser",
+    candidates: ["hsl((1,40%,90%)", "hsl(1,40%,90%("],
+    answer: "not a color",
+    cssSupports: false,
+  },
+  {
+    name: "an hsl or an hsla that a closing parenthesis closes before the end depends on the browser",
+    // WebKit reads the function and ignores the rest; Chromium and Firefox
+    // answer false, so the stand-in of the tests is not asked.
+    candidates: [
+      "hsl(1,40%,90%) a)",
+      "hsla(1,40%,90%,.5))",
+      "hsl(1,40%,90%) a) b)",
+      "hsl(1 40% 90%) a)",
+      "hsl(1,40%,90%) Team (x)",
+    ],
+    answer: "depends on the browser",
+  },
+  {
+    name: "an hsl or an hsla that a closing parenthesis closes before the end is no color where the part up to it is no color",
+    candidates: [
+      "hsl(1,40%) a)",
+      "hsl(1,40,90%) a)",
+      "hsl(none,40%,90%) a)",
+      "hsl(1,40%,90%,.5,.5) a)",
+    ],
     answer: "not a color",
     cssSupports: false,
   },
@@ -462,49 +498,58 @@ describe("the answer about the color candidate of a box", () => {
     "initial",
   ]
 
-  it.each(colorsOfEveryBrowser)("%s is a color in every browser", (word) => {
-    expect(answerAboutColor(word)).toBe("color")
-    expect(cssSupportsColor(word)).toBe(true)
+  it("a color word is a color in every browser", () => {
+    for (const word of colorsOfEveryBrowser) {
+      expect(answerAboutColor(word), word).toBe("color")
+      expect(cssSupportsColor(word), word).toBe(true)
+    }
   })
 
-  it.each(["PURPLE", "Purple", "CurrentColor", "TRANSPARENT", "Canvas"])(
-    "%s is a color in any case",
-    (word) => {
-      expect(answerAboutColor(word)).toBe("color")
-      expect(cssSupportsColor(word)).toBe(true)
-    },
-  )
+  it("a color word is a color in any case", () => {
+    for (const word of [
+      "PURPLE",
+      "Purple",
+      "CurrentColor",
+      "TRANSPARENT",
+      "Canvas",
+    ]) {
+      expect(answerAboutColor(word), word).toBe("color")
+      expect(cssSupportsColor(word), word).toBe(true)
+    }
+  })
 
   it("a word that only some browsers read as a color depends on the browser", () => {
     for (const word of laterWords)
       expect(answerAboutColor(word), word).toBe("depends on the browser")
   })
 
-  it.each([
-    "Group",
-    "Team",
-    "verifyAuthenticationCredentials",
-    "red_team",
-    "x1",
-    "nowrap",
-    "wrap",
-    "none",
-    "auto",
-    "default",
-    "rgb",
-    "RGB",
-    "hsl",
-    "color",
-    "srgb",
-    "xyz",
-    "lab",
-    "lch",
-    "oklab",
-    "oklch",
-    "hwb",
-  ])("%s is no color in any browser", (word) => {
-    expect(answerAboutColor(word)).toBe("not a color")
-    expect(cssSupportsColor(word)).toBe(false)
+  it("a word that names no color is no color in any browser", () => {
+    for (const word of [
+      "Group",
+      "Team",
+      "verifyAuthenticationCredentials",
+      "red_team",
+      "x1",
+      "nowrap",
+      "wrap",
+      "none",
+      "auto",
+      "default",
+      "rgb",
+      "RGB",
+      "hsl",
+      "color",
+      "srgb",
+      "xyz",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch",
+      "hwb",
+    ]) {
+      expect(answerAboutColor(word), word).toBe("not a color")
+      expect(cssSupportsColor(word), word).toBe(false)
+    }
   })
 
   it.each(colorFunctionCases)(
@@ -518,7 +563,7 @@ describe("the answer about the color candidate of a box", () => {
     },
   )
 
-  it("holds the words of the lists above and no other", () => {
+  it("the color words of the printer are the words of the lists and no other", () => {
     expect([...colorWords].sort()).toEqual(
       colorsOfEveryBrowser.map((word) => word.toLowerCase()).sort(),
     )

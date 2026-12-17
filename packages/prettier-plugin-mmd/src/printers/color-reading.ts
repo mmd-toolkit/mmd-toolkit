@@ -106,7 +106,10 @@ type ColorToken =
  * characters into tokens: a number (a sign, digits with a fraction or without
  * one, an exponent) that ends where the next character cannot go on with it,
  * so that `1+2` and `10%20%` are two arguments, with `%` or the unit of an
- * angle right after it, or the keyword `none`. Null for any other token.
+ * angle right after it, or the keyword `none`. A number may end in a dot
+ * (`5.`), which CSS reads as a character of its own, not as a part of the
+ * number: the argument is marked as `trailingDot` and read as one argument.
+ * Null for any other token.
  */
 function readColorArgument(
   text: string,
@@ -129,9 +132,7 @@ function readColorArgument(
   }
   const signed = text[from] === "+" || text[from] === "-"
   let index = signed ? from + 1 : from
-  const integerFrom = index
   while (isDigit(text[index])) index++
-  const integer = index > integerFrom
   let fraction = false
   let trailingDot = false
   if (text[index] === ".") {
@@ -139,7 +140,9 @@ function readColorArgument(
       index++
       while (isDigit(text[index])) index++
       fraction = true
-    } else if (integer) {
+    } else {
+      // Digits stand before the dot: `startsNumber` lets a dot start a number
+      // only with a digit after it, and that case is the branch above.
       index++
       trailingDot = true
     }
@@ -202,19 +205,31 @@ function readColorTokens(inner: string, offset: number): ColorToken[] | null {
  *
  * - `rejected`: the text is no color function that a browser reads: it is not
  *   one of the four names in lower case up to a last `)`, its parentheses do
- *   not match, or its arguments, commas, and slashes stand in no arrangement
- *   that CSS takes: three or four arguments with commas between them (`legacy`),
- *   or three arguments, and a fourth after a `/`, with whitespace between
- *   them;
+ *   not match (a `(` with no `)`, or a `)` that closes an `rgb` or an `rgba`
+ *   before the end of the text), or its arguments, commas, and slashes stand in
+ *   no arrangement that CSS takes: three or four arguments with commas between
+ *   them (`legacy`), or three arguments with no comma, and a fourth after a `/`
+ *   or none. In the second arrangement whitespace need not stand between the
+ *   arguments, since a sign, a `%`, or a second dot ends an argument
+ *   (`rgb(1+2+3)`);
  * - `unevaluated`: the printer does not evaluate it, since it has a comment, an
  *   escape (which can spell `none` or a unit), another function or a
- *   parenthesis, or starts with `from` and whitespace (a relative color);
+ *   parenthesis, or starts with `from` and whitespace (a relative color). A
+ *   comment or an escape is no reason to reject the text, also where the
+ *   parentheses do not match, since the printer reads neither of them;
+ * - `followed`: a `)` closes an `hsl` or an `hsla` before the end of the text,
+ *   and more text follows (`hsl(1,40%,90%) a)`). Chromium and Firefox reject
+ *   the text. WebKit reads the function and ignores the rest where it reads
+ *   the function by itself, and rejects the text where it does not
+ *   (`hsl(1,40%) a)`, `hsl(none 40% 90%) a)`). `function` is the text up to
+ *   that `)`;
  * - `read`: the arguments, and the offsets in the text of the commas between
  *   them.
  */
 type ColorFunctionReading =
   | { readonly state: "rejected" }
   | { readonly state: "unevaluated" }
+  | { readonly state: "followed"; readonly function: string }
   | {
       readonly state: "read"
       readonly rgb: boolean
@@ -224,14 +239,18 @@ type ColorFunctionReading =
       readonly commas: readonly number[]
     }
 
-/** Whether the parentheses of a text match, each `(` with a `)` after it. */
-function parenthesesMatch(text: string): boolean {
+/**
+ * How the parentheses of a text stand: `"matched"` where each `(` has a `)`
+ * after it and each `)` a `(` before it, the offset of the first `)` that has
+ * no `(` before it to close, or `"unclosed"` where a `(` has no `)` after it.
+ */
+function readParentheses(text: string): "matched" | "unclosed" | number {
   let depth = 0
-  for (const character of text) {
-    if (character === "(") depth++
-    else if (character === ")" && --depth < 0) return false
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === "(") depth++
+    else if (text[index] === ")" && --depth < 0) return index
   }
-  return depth === 0
+  return depth === 0 ? "matched" : "unclosed"
 }
 
 /** Whether a text starts with `from` and CSS whitespace, after the whitespace at its start. */
@@ -256,7 +275,12 @@ function readColorFunction(text: string): ColorFunctionReading {
   const inner = text.slice(open + 1, -1)
   if (inner.includes("/*") || inner.includes("\\"))
     return { state: "unevaluated" }
-  if (!parenthesesMatch(inner)) return { state: "rejected" }
+  const parentheses = readParentheses(inner)
+  if (parentheses !== "matched") {
+    return typeof parentheses === "number" && !kind.rgb
+      ? { state: "followed", function: text.slice(0, open + parentheses + 2) }
+      : { state: "rejected" }
+  }
   if (inner.includes("(") || startsRelativeColor(inner))
     return { state: "unevaluated" }
   const tokens = readColorTokens(inner, open + 1)
@@ -333,8 +357,8 @@ function fitsColorFunction(
  * (three for `rgb` and `hsl`, four for `rgba` and `hsla`), separated by commas
  * with spaces and tabs around them and no other whitespace; each is a number or
  * a percentage, with no sign and no exponent, which may end in a dot; the first
- * three of an `rgb` are all numbers or all percentages, and the second and the
- * third of an `hsl` are percentages.
+ * three of an `rgb` are all numbers or all percentages, the first of an `hsl`
+ * is a number, and its second and third are percentages.
  */
 export function findColorFunctionCommas(text: string): number[] | null {
   const reading = readColorFunction(text)
@@ -356,9 +380,11 @@ export function findColorFunctionCommas(text: string): number[] | null {
  * the candidate `rgb(1,2,3)` has one, and `RGB(1,2,3)` has the candidate `RGB`,
  * a word:
  *
- * - "not a color": the text is not one of the four functions with a balanced
- *   pair of parentheses, or its arguments are in no form that any browser
- *   reads (the wrong number of them, an argument that is no number, a
+ * - "not a color": the text is not one of the four functions whose parentheses
+ *   match (an `rgb` or an `rgba` that a `)` closes before the end of the text,
+ *   a `(` with no `)`; a text that has a comment or an escape is judged by
+ *   neither, see the last item), or its arguments are in no form that any
+ *   browser reads (the wrong number of them, an argument that is no number, a
  *   percentage, an angle, or `none` where its place takes none, two numbers in
  *   one place of the form with commas, a number that ends in a dot);
  * - "color": the forms that every browser reads, those of CSS Color Module
@@ -377,12 +403,24 @@ export function findColorFunctionCommas(text: string): number[] | null {
  *   does not (`rgb(1+2+3)`, `rgb(10%20%30%)`, `rgb(1.5.5.5)`). It does not
  *   evaluate a function, a comment, or an escape inside, or a relative color,
  *   so it answers that the browser decides, also where no browser reads the
- *   function (`rgb(foo(1),2,3)`).
+ *   function (`rgb(foo(1),2,3)`), and also where the parentheses do not match
+ *   (`rgb(1,2,3) /* a)`). An `hsl` or an `hsla` that a `)` closes before the
+ *   end of the text (`hsl(1,40%,90%) a)`) is read by WebKit alone, which
+ *   ignores the text after the `)` where it reads the function by itself. The
+ *   answer is "not a color" where the function up to that `)` is none in any
+ *   browser, and "depends on the browser" otherwise, also for a form that
+ *   WebKit does not read either (`hsl(none 40% 90%) a)`), as for any function
+ *   that the printer does not evaluate.
  */
 function answerAboutColorFunction(text: string): ColorAnswer {
   const reading = readColorFunction(text)
   if (reading.state === "rejected") return "not a color"
   if (reading.state === "unevaluated") return "depends on the browser"
+  if (reading.state === "followed") {
+    return answerAboutColorFunction(reading.function) === "not a color"
+      ? "not a color"
+      : "depends on the browser"
+  }
   const { arguments: components, rgb, withAlpha, legacy } = reading
   if (components.some((component) => component.trailingDot))
     return "not a color"

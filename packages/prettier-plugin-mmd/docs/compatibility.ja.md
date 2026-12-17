@@ -7651,6 +7651,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/box-system-color-nowrap-prefix-setting-tab-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/box-deprecated-system-color-nowrap-prefix-setting-tab-runs-collapsed]
   [test: a color function of CSS Color Module Level 3 is a color in every browser]
+  [test: a color word is a color in every browser]
+  [test: a color word is a color in any case]
+  [test: the color words of the printer are the words of the lists and no other]
 
   英字、数字、`_` の並びのうち、上の語と、次の段落の語以外は、
   数えるどのブラウザーでも色ではありません。
@@ -7670,6 +7673,7 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: sequence/whitespace-between-tokens/box-word-wrap-prefix-tab-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
+  [test: a word that names no color is no color in any browser]
 
   ブラウザーによって答えが違う語があります。
   その語を持つブラウザーでは色で、持たないブラウザーでは色ではありません。
@@ -7722,8 +7726,11 @@ railroad 図の文字列と特殊シーケンスです。
   `rgb` のチャンネルに角度があるものと、
   `hsl` の色相が百分率のもの（`rgb(120deg 2 3)`、`hsl(120% 50% 50%)`）、
   名前と `(` の間に空白があるもの（`rgb (1, 2, 3)`）、
-  括弧が対応しないもの（`rgb(1, 2, 3) a)`。
-  mermaid.js の正規表現は最後の `)` まで読むからです）。
+  括弧が対応しないもの（テキストの終わりより前で `)` が閉じる `rgb` と `rgba`:
+  `rgb(1, 2, 3) a)`。mermaid.js の正規表現は最後の `)` まで読むからです。
+  テキストの終わりより前で `)` が閉じる `hsl` と `hsla` のうち、
+  その `)` までの部分が、どのブラウザーでも色ではないもの: `hsl(1, 40%) a)`。
+  閉じる `)` のない `(` を持つ関数: `rgb(1, 2, 3(`）。
   `CSS.supports` は、これらのどれにも、Chromium 153、Firefox 155、
   Playwright 1.63.0 の WebKit 26.6 で `false` と答えます。
   そのとき接頭辞はテキスト全体から読むので、
@@ -7734,6 +7741,7 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: sequence/whitespace-between-tokens/box-color-function-no-browser-wrap-prefix-tab-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/box-color-function-two-tokens-in-an-argument-wrap-prefix-tab-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/box-rgb-function-closed-early-wrap-prefix-tab-runs-collapsed]
   [test: a color function with an argument that is no number, percentage, angle, or none is no color in any browser]
   [test: a color function with too few or too many arguments is no color in any browser]
   [test: a color function with commas and two arguments that no comma separates is no color in any browser]
@@ -7741,7 +7749,9 @@ railroad 図の文字列と特殊シーケンスです。
   [test: a color function with commas and an argument that its place does not take is no color in any browser]
   [test: a color function with an argument that its place does not take is no color in any browser]
   [test: a color function with whitespace between its name and the parenthesis is no color in any browser]
-  [test: a color function whose parentheses do not match is no color in any browser]
+  [test: an rgb or an rgba whose parentheses do not match is no color in any browser]
+  [test: an hsl or an hsla with a parenthesis that no closing parenthesis closes is no color in any browser]
+  [test: an hsl or an hsla that a closing parenthesis closes before the end is no color where the part up to it is no color]
 
   2 種類目は、ある版から読むブラウザーがあり、それより古い版は読みません。
   そのため、色であるブラウザーと、色ではないブラウザーがあります。
@@ -7777,6 +7787,15 @@ railroad 図の文字列と特殊シーケンスです。
   エスケープは `none` や角度の単位を表せます（`rgb(\6eone 2 3)`）。
   どのブラウザーも読まない `rgb(foo(1), 2, 3)` と `rgb(from foo r g b)` も、
   同じに扱います。
+  テキストの終わりより前で `)` が閉じる `hsl` と `hsla` のうち、
+  その `)` までの部分がブラウザーのどれかで色になるもの（`hsl(1, 40%, 90%) a)`、
+  `hsla(1, 40%, 90%, 0.5))`）も、2 種類目です。
+  `CSS.supports` は、Playwright 1.63.0 の WebKit 26.6 で `true`、
+  Chromium 153 と Firefox 155 で `false` と答えます。
+  WebKit は、関数の中に `none`、別の関数、コメント、相対色があるときも、
+  `false` と答えます（`hsl(none 40% 90%) a)`）。
+  整形ツールは関数の中を評価しないので、そのときも、
+  ブラウザーが決めると答えます。
   `from` の後に空白がない `rgb(from)` は相対色ではなく、
   整形ツールは色ではないと判断します。
   ブラウザーが決めると答える関数で始まるテキストは、
@@ -7794,6 +7813,7 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/box-color-function-percent-arguments-without-whitespace-wrap-prefix-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-color-function-second-dot-arguments-without-whitespace-wrap-prefix-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-color-function-escaped-argument-wrap-prefix-tab-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/box-color-function-closed-early-wrap-prefix-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
   [test: an alpha value with commas, or whitespace in place of the commas, depends on the browser]
   [test: a fraction in a channel of an rgb depends on the browser]
@@ -7810,6 +7830,7 @@ railroad 図の文字列と特殊シーケンスです。
   [test: arguments that CSS ends at a sign, a percent sign, or a second dot depend on the browser]
   [test: a color function with an escape depends on the browser]
   [test: a color function that the printer does not evaluate depends on the browser]
+  [test: an hsl or an hsla that a closing parenthesis closes before the end depends on the browser]
   [test: a from that no whitespace follows starts no relative color]
 
   テキストは、mermaid.js がその行から読むものです。
@@ -11361,7 +11382,7 @@ Venn 図の `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` になり
 場所は、sequence 図の `rect` のテキストと、
 `box` のテキストのうち mermaid.js がブラウザーに尋ねる部分（仕様の
 `color-candidate`）と、Venn 図の `style` のプロパティの値です。
-コンマの前の空白と、括弧の内側の空白は、`rect`、`box`、
+コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、`rect`、`box`、
 Venn 図の `style` のどれでも、書かれたままです。
 色関数とするのは、小文字の `rgb(`、`rgba(`、`hsl(`、`hsla(` で、
 引数は `rgb` と `hsl` が 3 個、`rgba` と `hsla` が 4 個、

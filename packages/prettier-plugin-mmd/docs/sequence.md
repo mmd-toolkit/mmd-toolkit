@@ -473,13 +473,14 @@ whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-The text of a `box` is kept as a whole: when its first word is no color,
-mermaid.js takes the whole text as the name of the box, and reads the prefix
-`wrap:` or `nowrap:` from it. A run of tabs alone in it stays where the text
-wraps, which depends on whether the first word is a color:
-`box Purple nowrap: x` does not wrap where the settings make the diagram wrap,
-since `Purple` is a color, and `box Group nowrap: x` does, since `Group` is
-none, as defined under
+mermaid.js reads the text of a `box` as a whole: when its first word is no
+color, it takes the whole text as the name of the box, and reads the prefix
+`wrap:` or `nowrap:` from it. The runs of spaces in it are printed as one space,
+as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), and a
+run of tabs alone stays where the text wraps, which depends on whether the first
+word is a color: `box Purple nowrap: x` does not wrap where the settings make
+the diagram wrap, since `Purple` is a color, and `box Group nowrap: x` does,
+since `Group` is none, as defined under
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
@@ -1134,9 +1135,9 @@ it: they stay as written then (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
 follows the form that a diagram with no such declaration gets, in every diagram,
-and the `accTitle` stays as written: the browser shows it as a tooltip, and a
-run of spaces in it is part of the `accTitle` in the Db and, in every version
-that counts, in the SVG (see
+and the runs inside the `accTitle` stay as written: the browser shows it as a
+tooltip, and a run of spaces in it is part of the `accTitle` in the Db and, in
+every version that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1294,9 +1295,9 @@ line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
 a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
 the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
-Whitespace that belongs to an id or an `accTitle` value stays as written, as
-does whitespace before a `%%` comment after the data block of a participant,
-where it is part of the name (see
+Whitespace that belongs to an id and the whitespace inside an `accTitle` value
+stay as written, as does whitespace before a `%%` comment after the data block
+of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: comments/mark-run-one-space] [fixture:

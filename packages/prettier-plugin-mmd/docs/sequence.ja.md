@@ -489,9 +489,12 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept]
 [fixture: whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-`box` のテキストは全体を残します。
+`box` のテキストは、全体を 1 つのテキストとして読みます。
 最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にし、
 接頭辞 `wrap:` と `nowrap:` もそこから読むからです。
+空白の連なりは、
+ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
+`box aqua Team A` になります）。
 タブだけの連なりは、折り返されるテキストで残します。
 折り返されるかどうかは、最初の語が色かどうかで変わります。
 設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
@@ -1197,7 +1200,7 @@ sequenceDiagram
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
 `accDescr` は、どの図でも、その宣言がない図と同じです。
-`accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
+`accTitle` の中の空白の連なりは、ブラウザがツールチップとして表示し、Db にも、
 対象にするどの版の SVG にも入るので、書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -1370,7 +1373,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 mermaid.js は `autonumber 5%% c` を数値 5 なしで読みます。
 詳しくは [文字の直後のコメント](./compatibility.ja.md#文字の直後のコメント)
 を参照してください。
-ID と `accTitle` の値に属する空白は書かれたまま残します。
+ID に属する空白と、`accTitle` の値の中の空白は書かれたまま残します。
 参加者のデータブロックの後の、名前の一部になる、
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。

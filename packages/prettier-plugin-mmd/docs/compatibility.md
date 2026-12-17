@@ -7578,7 +7578,9 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/box-deprecated-system-color-nowrap-prefix-setting-tab-runs-collapsed]
   [test: a color function of CSS Color Module Level 3 is a color in every
-  browser]
+  browser] [test: a color word is a color in every browser] [test: a color word
+  is a color in any case] [test: the color words of the printer are the words of
+  the lists and no other]
 
   Any other run of letters, digits, and `_`, except for the words that the
   paragraph after this one names, is no color in any browser that counts, since
@@ -7597,6 +7599,7 @@ These stay as written:
   sequence/whitespace-between-tokens/box-word-wrap-prefix-tab-runs-collapsed]
   [fixture:
   sequence/whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
+  [test: a word that names no color is no color in any browser]
 
   The browsers differ on some words, which are a color in a browser that has
   them and none in a browser that does not: `rebeccapurple` (Chrome 38, Firefox
@@ -7650,18 +7653,24 @@ These stay as written:
   `rgb(none, 2, 3)`), that has an angle in a channel of an `rgb` or a percentage
   as the hue of an `hsl` (`rgb(120deg 2 3)`, `hsl(120% 50% 50%)`), that has
   whitespace between its name and the `(` (`rgb (1, 2, 3)`), or whose
-  parentheses do not match (`rgb(1, 2, 3) a)`, since the pattern of mermaid.js
-  reads up to the last `)`). `CSS.supports` answers `false` for each of these in
-  Chromium 153, Firefox 155, and the WebKit 26.6 of Playwright 1.63.0. The
-  prefix is then read from the whole text, so that `box rgb(foo) wrap: x` does
-  not wrap where the settings do not make the diagram wrap, and its runs of tabs
-  are printed as one space (see
+  parentheses do not match: an `rgb` or an `rgba` that a `)` closes before the
+  end of the text (`rgb(1, 2, 3) a)`, since the pattern of mermaid.js reads up
+  to the last `)`), an `hsl` or an `hsla` that a `)` closes before the end of
+  the text where the part up to that `)` is none in every browser
+  (`hsl(1, 40%) a)`), and a function with a `(` that no `)` closes
+  (`rgb(1, 2, 3(`). `CSS.supports` answers `false` for each of these in Chromium
+  153, Firefox 155, and the WebKit 26.6 of Playwright 1.63.0. The prefix is then
+  read from the whole text, so that `box rgb(foo) wrap: x` does not wrap where
+  the settings do not make the diagram wrap, and its runs of tabs are printed as
+  one space (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture:
   sequence/whitespace-between-tokens/box-color-function-no-browser-wrap-prefix-tab-runs-collapsed]
   [fixture:
   sequence/whitespace-between-tokens/box-color-function-two-tokens-in-an-argument-wrap-prefix-tab-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/box-rgb-function-closed-early-wrap-prefix-tab-runs-collapsed]
   [test: a color function with an argument that is no number, percentage, angle,
   or none is no color in any browser] [test: a color function with too few or
   too many arguments is no color in any browser] [test: a color function with
@@ -7671,8 +7680,11 @@ These stay as written:
   take is no color in any browser] [test: a color function with an argument that
   its place does not take is no color in any browser] [test: a color function
   with whitespace between its name and the parenthesis is no color in any
-  browser] [test: a color function whose parentheses do not match is no color in
-  any browser]
+  browser] [test: an rgb or an rgba whose parentheses do not match is no color
+  in any browser] [test: an hsl or an hsla with a parenthesis that no closing
+  parenthesis closes is no color in any browser] [test: an hsl or an hsla that a
+  closing parenthesis closes before the end is no color where the part up to it
+  is no color]
 
   A browser reads the second kind from some version on, and an older one does
   not, so that it is a color in some browsers and none in others.
@@ -7702,10 +7714,18 @@ These stay as written:
   It answers so for every function that has another function, a comment, or an
   escape inside (an escape can spell `none` or the unit of an angle, as in
   `rgb(\6eone 2 3)`), or that starts with `from` and whitespace, also for
-  `rgb(foo(1), 2, 3)` and `rgb(from foo r g b)`, which no browser reads. A
-  `from` that no whitespace follows (`rgb(from)`) starts no relative color, and
-  the printer takes that function for none. A text that starts with a function
-  for which the browser decides keeps its runs of tabs alone where it wraps in
+  `rgb(foo(1), 2, 3)` and `rgb(from foo r g b)`, which no browser reads. An
+  `hsl` or an `hsla` that a `)` closes before the end of the text, where the
+  part up to that `)` is a color in a browser (`hsl(1, 40%, 90%) a)` and
+  `hsla(1, 40%, 90%, 0.5))`), is of this kind as well: `CSS.supports` answers
+  `true` for it in the WebKit 26.6 of Playwright 1.63.0, and `false` in Chromium
+  153 and Firefox 155. WebKit answers `false` too where the function has `none`,
+  another function, a comment, or a relative color in it
+  (`hsl(none 40% 90%) a)`), and the printer, which does not evaluate what stands
+  inside a function, answers that the browser decides there as well. A `from`
+  that no whitespace follows (`rgb(from)`) starts no relative color, and the
+  printer takes that function for none. A text that starts with a function for
+  which the browser decides keeps its runs of tabs alone where it wraps in
   either reading, as one that starts with `AccentColor` does, and prints them as
   one space where it wraps in neither (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -7725,6 +7745,8 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/box-color-function-escaped-argument-wrap-prefix-tab-runs-kept]
   [fixture:
+  sequence/whitespace-between-tokens/box-color-function-closed-early-wrap-prefix-tab-runs-kept]
+  [fixture:
   sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
   [test: an alpha value with commas, or whitespace in place of the commas,
   depends on the browser] [test: a fraction in a channel of an rgb depends on
@@ -7738,8 +7760,9 @@ These stay as written:
   comment inside a color function depends on the browser] [test: arguments that
   CSS ends at a sign, a percent sign, or a second dot depend on the browser]
   [test: a color function with an escape depends on the browser] [test: a color
-  function that the printer does not evaluate depends on the browser] [test: a
-  from that no whitespace follows starts no relative color]
+  function that the printer does not evaluate depends on the browser] [test: an
+  hsl or an hsla that a closing parenthesis closes before the end depends on the
+  browser] [test: a from that no whitespace follows starts no relative color]
 
   A text is what mermaid.js reads of the line: a closed directive at its end and
   a `;` after it are no part of it, and the whitespace before the directive is
@@ -11476,20 +11499,20 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 `style A fill: rgb(1, 2, 3)`. The places are the text of a `rect` and the part
 of the text of a `box` that mermaid.js asks the browser about (the
 `color-candidate` of the specification), in a sequence diagram, and the value of
-a property of a `style` of a Venn diagram. The whitespace before a comma and
-inside the parentheses stays as written, in a `rect`, in a `box`, and in a Venn
-`style`. The text is a color function when it is `rgb(`, `rgba(`, `hsl(`, or
-`hsla(` in lower case, with three arguments for `rgb` and `hsl` and four for
-`rgba` and `hsla`, each of digits and at most one dot, with a `%` after it for a
-percentage, and a `)`; the first three arguments of an `rgb` are all numbers or
-all percentages, and the first of an `hsl` is a number and the second and the
-third are percentages. That is a color in every browser, except for three forms
-that the printer prints with the spaces as well: a number that ends in a dot
-(`rgb(5.,2,3)`), which no browser reads; a fraction in a channel of an `rgb`
-(`rgb(1.5,2,3)`), which some browsers read from a version on; and a percentage
-as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the
-current browsers read and for which browser-compat-data records no first version
-(see
+a property of a `style` of a Venn diagram. The whitespace before a comma, just
+after the opening `(`, and just before the closing `)` stays as written, in a
+`rect`, in a `box`, and in a Venn `style`. The text is a color function when it
+is `rgb(`, `rgba(`, `hsl(`, or `hsla(` in lower case, with three arguments for
+`rgb` and `hsl` and four for `rgba` and `hsla`, each of digits and at most one
+dot, with a `%` after it for a percentage, and a `)`; the first three arguments
+of an `rgb` are all numbers or all percentages, and the first of an `hsl` is a
+number and the second and the third are percentages. That is a color in every
+browser, except for three forms that the printer prints with the spaces as well:
+a number that ends in a dot (`rgb(5.,2,3)`), which no browser reads; a fraction
+in a channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers read from a
+version on; and a percentage as the alpha value of an `rgba` or an `hsla`
+(`rgba(1,2,3,50%)`), which the current browsers read and for which
+browser-compat-data records no first version (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A Venn `style` takes no `%` (mermaid.js rejects it), so the third form stands in
 a `rect` and a `box` only. A function in any other form stays as written:
