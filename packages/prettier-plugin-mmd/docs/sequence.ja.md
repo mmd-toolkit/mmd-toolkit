@@ -655,10 +655,28 @@ sequenceDiagram
 ```
 
 文の 2 つのトークンの間で行の規則が無視する `;` は、直前のトークンに付けます。
-隙間に空白が書かれていれば後ろに空白 1 つを置き、なければ接したままにします。
+隙間に、`;` のどちら側でも空白が書かれていれば後ろに空白 1 つを置き、
+書かれていなければ接したままにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+位置と空白を与えます。
+Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
+後ろに空白 1 つを置きます。
+印字は `for (let i = 0; i < 3; i++) {}` です。
+隙間に何も書かれていないときは、空白を足しません。
+対象にする版の一部は、その行を読み、空白があると違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-attached]
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-spaced-after-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-after-as-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-after-spaced]
+[fixture: whitespace-between-tokens/ignored-semicolon-run-after-spaced]
+[test: a `;` that the line rule ignores after a no-break space]
+[test: a `;` that the line rule ignores after a form feed]
 
 ### Keyword case
 

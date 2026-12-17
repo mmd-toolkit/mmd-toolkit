@@ -787,6 +787,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     'sequenceDiagram\n  participant A@{ "type": "queue" }\n  A ->> B: x\n',
   ],
   [
+    "a `;` that the line rule ignores after a no-break space",
+    'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u00a0;as C\n',
+    'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
+  ],
+  [
+    "a `;` that the line rule ignores after a form feed",
+    'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u000c;as C\n',
+    'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
+  ],
+  [
     "byte order mark between the id of a participant and its data block",
     'sequenceDiagram\nparticipant A\ufeff@{"type": "queue"}\nA->>B: x\n',
     'sequenceDiagram\n  participant A@{ "type": "queue" }\n  A ->> B: x\n',
