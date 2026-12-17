@@ -197,8 +197,12 @@ function withWrittenColorFunction(
    * The text as the comparison reads it: without the spaces after the commas,
    * and with each run as one space where the formatter prints it so.
    */
-  const compared = (text: string): string =>
-    withoutSpacesAfterCommas(runsBecomeOneSpace ? withoutRuns(text) : text)
+  function compared(text: string): string {
+    return withoutSpacesAfterCommas(
+      runsBecomeOneSpace ? withoutRuns(text) : text,
+    )
+  }
+
   return isColorFunction(written) && compared(written) === compared(printed)
     ? written
     : printed
