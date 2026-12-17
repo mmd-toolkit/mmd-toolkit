@@ -213,6 +213,7 @@ drawing shows that no version that counts needs the form.
 | [agentflow](./agentflow.md#click-statements)                                                          | `click A "``"href "/u"`, with the `href` touching an empty markdown string                                                                                                | `click A "``" href "/u"`                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 reject the form with a space                                                                                           | [fixture: agentflow/click-statements/empty-markdown-then-href-kept]                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.md#click-statements)                                                          | `click A href """/u"`, with the URL touching an empty string                                                                                                              | `click A href "" "/u"`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 reject the form with a space                                                                                           | [fixture: agentflow/click-statements/empty-string-then-url-kept]                                                                                                                                                                                                                                                                                |
 | [agentflow](./agentflow.md#click-statements)                                                          | `click A cb"tip"`                                                                                                                                                         | `click A cb "tip"`                                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently; also with `dagre`                                                                     | [fixture: agentflow/click-statements/callback-tooltip-touching-kept]                                                                                                                                                                                                                                                                            |
+| [agentflow](./agentflow.md#click-statements)                                                          | `%%{init: {}}%%` at column one, on the line right after a click statement that holds an erased `click` and ends its line, such as `click A href click "/u"`               | the directive indented by two spaces                                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 reject the other form; also with `dagre`                                                                               | [fixture: agentflow/click-statements/erased-click-then-directive-line] [fixture: agentflow/click-statements/erased-click-then-directive-line-at-the-end] [fixture: agentflow/click-statements/erased-click-touching-directive-then-directive-line]                                                                                              |
 | [agentflow](./agentflow.md#names-and-headings)                                                        | `flow style: [#x;]`, and `connector style: [#x;]` before a statement                                                                                                      | the `[` touching the `:`                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently                                                                                        | [fixture: agentflow/names-and-headings/name-heading-title-after-colon-before-hash]                                                                                                                                                                                                                                                              |
 | [agentflow](./agentflow.md#names-and-headings)                                                        | `flow Front#fin ; %%{x}%%`, with a space or a tab before the `;`                                                                                                          | the `;` touching the name                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/names-and-headings/heading-entity-name-end-semicolon-directive-space-kept] [test: agentflow: a tab between an entity-shaped name end and a semicolon that a directive follows]                                                                                                                                              |
 | [agentflow](./agentflow.md#names-and-headings)                                                        | `connector click A ` with a space at its end, before a statement, also one after a `;` that becomes a line break                                                          | `connector click A` without the space                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently                                                                                        | [fixture: agentflow/names-and-headings/name-exit-space-before-statement-kept] [fixture: agentflow/names-and-headings/name-exit-space-before-separator-statement-kept]                                                                                                                                                                           |
@@ -15016,6 +15017,55 @@ agentflow/click-statements/prefix-gaps-before-callback-tooltip-kept] [fixture:
 agentflow/click-statements/prefix-with-directive] [corpus fixture:
 agentflow/lex-flow-name-click-state] [corpus fixture:
 agentflow/gram-click-erased-before-url-tooltip]
+
+The line right after a click statement that holds an erased `click` stands at
+the first column when it holds only a directive, for the reason that
+[Click statements](./agentflow.md#click-statements) gives: whitespace before the
+directive would leave a line of whitespace once mermaid.js removes the
+directive. Only that line is read this way, and only where the statement ends
+its line, a `;` that is dropped and whitespace at the end of the line not
+counting: after an empty line, a comment line, or a line of only a directive,
+and after a comment or a directive that follows a space or a tab on the line of
+the statement, mermaid.js accepts the whitespace that a directive leaves, so a
+line of only a directive there stands at the indentation of the statements, as
+everywhere in a block.
+
+[fixture: agentflow/click-statements/erased-click-then-directive-line] [fixture:
+agentflow/click-statements/erased-click-then-directive-lines] [fixture:
+agentflow/click-statements/erased-click-then-directive-line-then-empty-line]
+[fixture:
+agentflow/click-statements/erased-click-then-empty-line-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-then-comment-line-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-comment-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-touching-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-semicolon-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-semicolon-before-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-trailing-whitespace-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-two-touching-directives-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-touching-and-spaced-directives-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-tab-before-directive-or-comment-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-with-comment-then-directive-line-at-the-end]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-directive-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-semicolon-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-line]
+[fixture:
+agentflow/click-statements/erased-click-in-flow-touching-directive-then-directive-line]
+[fixture: agentflow/click-statements/erased-click-then-comment-line-kept]
 
 Normal-size Agentflow comments continue through LS/PS to LF/EOF; apparent
 comments inside strings, descriptions, callbacks and metadata are value text.
