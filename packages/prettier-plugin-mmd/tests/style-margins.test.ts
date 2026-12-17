@@ -103,6 +103,46 @@ const restored: readonly DbPair[] = [
     },
   },
   {
+    name: "a declaration of a rule that follows a string with a colon in it",
+    diagramType: "block",
+    before: {
+      classes: [
+        {
+          id: "k",
+          styles: ['div[xmlns="http://x"] {background:yellow}'],
+        },
+      ],
+    },
+    after: {
+      classes: [
+        {
+          id: "k",
+          styles: ['div[xmlns="http://x"] {background: yellow}'],
+        },
+      ],
+    },
+  },
+  {
+    name: "the styles of a rule whose string spans the comma that splits them",
+    diagramType: "classDiagram",
+    before: {
+      classes: [
+        {
+          id: "A",
+          styles: ['div:not([x="a', '  b:c"]) {background:yellow}'],
+        },
+      ],
+    },
+    after: {
+      classes: [
+        {
+          id: "A",
+          styles: ['div:not([x="a', ' b:c"]) {background: yellow}'],
+        },
+      ],
+    },
+  },
+  {
     name: "the whitespace at the ends of a style",
     before: { classDefs: [{ id: "c", styles: ["fill:#f00", "color:red "] }] },
     after: { classDefs: [{ id: "c", styles: ["fill:#f00", " color:red"] }] },
@@ -284,6 +324,40 @@ const restored: readonly DbPair[] = [
 ]
 
 const kept: readonly DbPair[] = [
+  {
+    name: "a space added in a string after a colon in a rule",
+    diagramType: "block",
+    before: {
+      classes: [
+        {
+          id: "k",
+          styles: ['div[xmlns="http://x"] {background:yellow}'],
+        },
+      ],
+    },
+    after: {
+      classes: [
+        {
+          id: "k",
+          styles: ['div[xmlns="http: //x"] {background: yellow}'],
+        },
+      ],
+    },
+  },
+  {
+    name: "a space added after a colon in a string that spans the comma that splits the styles",
+    diagramType: "stateDiagram",
+    before: {
+      classDefs: [
+        { id: "k", styles: ['div:not([x="a', 'b:c"]) {background:yellow}'] },
+      ],
+    },
+    after: {
+      classDefs: [
+        { id: "k", styles: ['div:not([x="a', 'b: c"]) {background: yellow}'] },
+      ],
+    },
+  },
   {
     name: "a U+2028 or a U+2029 at the end of a style of a class diagram",
     diagramType: "classDiagram",
