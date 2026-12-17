@@ -1114,9 +1114,8 @@ A `;` after a directive that is not closed is printed as written (see
 After a word argument, as in `%%{wrap foo;`, the next line goes on the
 statement. Where no word follows the name, as in `%%{wrap;`, what follows the
 next word goes on it. At the end of the text, the value that the statement ends
-with (a title, a description, or a style) ends at the directive, without the
-`;`. The text without the `;` is drawn differently, in every version that
-counts, in these forms (see
+with (a `style`) ends at the directive, without the `;`. The text without the
+`;` is drawn differently, in every version that counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
