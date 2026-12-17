@@ -1,0 +1,29 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "docs/db-from-tree/sequence.md: without an `@`, the label is the text without its last two UTF-16 code units, so a surrogate pair at the end is removed whole and the character before it stays."
+  },
+  "accepted": true,
+  "diagramType": "sequence",
+  "db": {
+    "title": "",
+    "accTitle": "",
+    "accDescr": "",
+    "actors": [
+      {
+        "name": "A",
+        "description": "A",
+        "wrap": false,
+        "links": {
+          "a": "a😀"
+        },
+        "properties": {},
+        "type": "participant"
+      }
+    ],
+    "boxes": [],
+    "createdActors": [],
+    "destroyedActors": [],
+    "messages": []
+  }
+}
