@@ -589,6 +589,15 @@ mermaid.js はそう読みません。
 use case のステレオタイプでも、その文字で始まるステレオタイプでも、
 関係の 2 つ目の端点でも、system boundary の中でも、
 最初のコメント行にもう 1 行コメント行が続く場合でも同じです。
+コメント行の次の行の先頭の空白も、書かれたまま残します。
+この空白はステレオタイプのテキストの一部です。
+`%% c` と改行の次の `y >>` は、空白 1 つの ` y >>`、空白 2 つの `  y >>`、
+`y` の前のタブと、対象にする 2 つの版とも違って描きます。
+U+2028 でも U+2029 でも、
+actor のステレオタイプでも use case のステレオタイプでも同じです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 2 つ目のコメント行の前の空白、その文字とコメント行の間の改行、
 その間にあるディレクティブは、書かれたまま残します。
 
@@ -633,6 +642,12 @@ use case のステレオタイプでも、その文字で始まるステレオ�
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a second comment line with whitespace before it]
 [test: usecase: U+2028 in the stereotype of an actor, before a line break and a comment line]
 [test: usecase: U+2028 in the stereotype of an actor, before a directive and a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with no whitespace before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with one space before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with a tab before the text]
+[test: usecase: U+2029 in the stereotype of a use case, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。

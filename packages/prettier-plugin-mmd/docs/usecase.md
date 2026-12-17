@@ -528,9 +528,15 @@ and one space between them reads as the start of a comment; where the character
 is shown as a line break, the space is the indentation of the comment line. The
 same holds for the stereotype of a use case, for a stereotype that starts with
 the character, for the second endpoint of a relationship, in a system boundary,
-and where a second comment line follows the first. The whitespace before that
-second comment line, a line break between the character and the comment line,
-and a directive between them stay as written.
+and where a second comment line follows the first. The whitespace at the start
+of the line after the comment line stays as written too: it is part of the text
+of the stereotype, so `y >>` after `%% c` and a line break draws differently
+from ` y >>`, with one space, from `  y >>`, with two spaces, and from a tab
+before `y`, in both versions that count, for U+2028 and U+2029, in the
+stereotype of an actor and of a use case (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The whitespace before that second comment line, a line break between the
+character and the comment line, and a directive between them stay as written.
 
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
@@ -583,7 +589,16 @@ before a comment line] [test: usecase: U+2028 in the stereotype of an actor,
 before a comment line and a second comment line with whitespace before it]
 [test: usecase: U+2028 in the stereotype of an actor, before a line break and a
 comment line] [test: usecase: U+2028 in the stereotype of an actor, before a
-directive and a comment line]
+directive and a comment line] [test: usecase: U+2028 in the stereotype of an
+actor, before a comment line and a line with no whitespace before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and
+a line with one space before the text] [test: usecase: U+2028 in the stereotype
+of an actor, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and
+a line with a tab before the text] [test: usecase: U+2029 in the stereotype of a
+use case, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of a use case, before a comment line
+and a line with a tab before the text]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
