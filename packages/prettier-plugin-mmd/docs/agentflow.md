@@ -1182,10 +1182,11 @@ holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
 (`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
 Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
-and data suffixes, so those parts stay joined. A style target, a class suffix,
-the second id of a `class` statement and a vertex id that contain commas are
-each one Identifier, and only the grammar's own id lists split at commas. Their
-commas stay without a space after them:
+and data suffixes, so those parts stay joined (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A style target, a class suffix, the second id of a `class` statement and a
+vertex id that contain commas are each one Identifier, and only the grammar's
+own id lists split at commas. Their commas stay without a space after them:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comma one
 space after it, as Prettier prints `f(a,b)` as `f(a, b);`, but every version
 that counts rejects the vertex id `A, B`, the class suffix `A:::c, d` and the

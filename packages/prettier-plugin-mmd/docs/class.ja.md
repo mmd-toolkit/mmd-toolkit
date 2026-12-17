@@ -361,6 +361,13 @@ Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
 [fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
+接している `.` は、両側の名前に接したままです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+メンバーアクセスのドットの横に空白を置かない形を与えます。
+Prettier が `x = a . b;` を `x = a.b;` と印字するのと同じです。
+
+[fixture: whitespace-between-tokens/dot-touching-kept]
+
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。
 mermaid.js はどの書き方も同じクラスとして読むので、形を強いるものはありません。
@@ -1118,10 +1125,14 @@ classDiagram
 [fixture: member-lines/return-type-runs-kept]
 [fixture: member-lines/method-trivia-and-semicolon-kept]
 
-mermaid.js の文書と同じく、属性の分類記号はそのテキストに接します。
+属性の分類記号は、そのテキストを修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+両者の間に空白を置きません。
+Prettier が `i ++` を `i++` と印字するのと同じです。
 `+attr string *` は `+attr string*` と印字します。
 
 [fixture: member-lines/attribute-classifier-touches]
+[fixture: member-lines/attribute-classifier-tab-touches]
 
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、中身を保ちます。
 ただし、属性の中の空白とタブの連なりは、空白 1 つにして印字します。
@@ -1222,11 +1233,12 @@ classDiagram
 前の名前に接します。
 `class A ~T~` は `class A~T~` に、
 `A ~T~ --> B ~U~` は `A~T~ --> B~U~` と印字します。
-名前と `~` の間の空白は Db に入らず、
-mermaid.js の文書ではどのジェネリック型も名前に接して書いています
-([`class Square~Shape~{` と `List~int~ position`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L227-L231))。
+名前と `~` の間の空白は Db に入りません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+型引数を開く印の前に空白を置きません。
+Prettier が `Array <string>` を `Array<string>` と印字するのと同じです。
 
-[fixture: generic-types/touches-name]
+[fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
 [test: U+2029 between a class name and its generic type]
 

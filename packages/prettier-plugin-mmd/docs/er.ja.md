@@ -441,10 +441,14 @@ erDiagram
 その間の空白とタブを、空白 1 つにします。
 Prettier が CSS の `margin: 1px    2px;` を、
 `margin: 1px 2px;` と印字するためです。
-型に接する `?` は、その例の形です。
-省略可能な型の `?` は、どう書かれていても型に接します。
+省略可能な型の `?` は、型を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+型との間に空白を置きません。
+Prettier が `i ++` を `i++` と印字するのと同じです。
+そのため、どう書かれていても型に接します。
 
 [fixture: attribute-spacing/optional-touching]
+[fixture: attribute-spacing/optional-touching-tab]
 
 キーは、前に空白を置かない `,` と空白 1 つで区切ります。
 空白とタブについては、mermaid.js が一覧を同じに読む所では、

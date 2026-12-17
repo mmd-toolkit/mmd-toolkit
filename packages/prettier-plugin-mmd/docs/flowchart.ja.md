@@ -1015,6 +1015,20 @@ mermaid.js には、接しているときだけ読むトークンがあります
 [corpus fixture: flowchart/gram-data-shape-known]
 [corpus fixture: flowchart/gram-data-space-before]
 
+`:::` は、前の頂点にも後ろのクラスにも接します（`A:::c`）。
+`:::` は 2 つの間に立つ印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+両側に空白 1 つの形を与えます。
+しかし、対象にするどの版も、`A ::: c`、`A :::c`、`A::: c` を拒否します。
+swimlane 図も同じです。
+そのため、頂点の `:::` は接したままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: whitespace-between-tokens/class-marker-touching-kept]
+[fixture: whitespace-between-tokens/class-marker-touching-kept-swimlane]
+
 subgraph の名前（タイトルになる）の中の空白とタブの連なりは、
 mermaid.js がタイトルを幅なしで描くときは空白 1 つにして印字し、
 タイトルを折り返すときは書かれたまま残します。

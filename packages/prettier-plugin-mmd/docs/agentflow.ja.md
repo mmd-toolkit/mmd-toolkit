@@ -1257,6 +1257,9 @@ ID、形、:::、データの接触、プロパティのIdentifier、
 詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 スタイルの対象、classの接尾辞、`class` の文の2つ目のID、コンマを含む頂点IDは、
 それぞれ1つのIdentifierで、コンマで分かれるのは文法上のIDリストだけです。
 これらのコンマの後には空白を置きません。

@@ -188,6 +188,19 @@ Contents:
   makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
+- An ER `?` touching its type, "the form of those examples", and a class `~`
+  touching its name, because the documentation writes every generic type
+  touching. Both are gaps; the mark that modifies the one thing beside it and
+  the opening mark of type arguments are rows of rule 1.
+- A kanban class text trimmed because "a space or a tab does not belong to a
+  class name in HTML" and the board is the same. A drawing that is the same
+  makes both forms printable and picks neither.
+- A rule 2 reason for the touching `:::` of a class, ER, kanban, quadrant,
+  requirement, state, treeView, and use case diagram, taken from agentflow,
+  flowchart, and swimlane, which reject every spaced form. The `:::` is a mark
+  between two things, for which rule 1 puts spaces (as the flowchart document
+  says), so rule 2 is not reached; and a precedent's rejection holds only for
+  the types whose versions reject the spaced form.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
   `Make tea : 5` and a block `block:G` left without a kind.
 - A count of examples that kept the frontmatter of a block, and that counted
