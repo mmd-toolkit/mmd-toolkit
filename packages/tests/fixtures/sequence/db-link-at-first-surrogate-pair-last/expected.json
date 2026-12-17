@@ -1,0 +1,29 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "docs/db-from-tree/sequence.md: when the `@` is the first character, the label is the text without its last UTF-16 code unit, so a surrogate pair at the end loses its low surrogate."
+  },
+  "accepted": true,
+  "diagramType": "sequence",
+  "db": {
+    "title": "",
+    "accTitle": "",
+    "accDescr": "",
+    "actors": [
+      {
+        "name": "A",
+        "description": "A",
+        "wrap": false,
+        "links": {
+          "@ https://x.y/\ud83d": "https://x.y/😀"
+        },
+        "properties": {},
+        "type": "participant"
+      }
+    ],
+    "boxes": [],
+    "createdActors": [],
+    "destroyedActors": [],
+    "messages": []
+  }
+}

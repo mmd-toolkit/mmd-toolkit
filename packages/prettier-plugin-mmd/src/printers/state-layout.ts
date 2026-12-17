@@ -63,7 +63,8 @@ import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
-  printStyleWithColon,
+  findEndOfStylesBefore,
+  printStylesTail,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -345,9 +346,26 @@ export function layoutStateStatement(
   ) {
     return layoutNoteOverLines(source, statement, end, noteIndentation)
   }
-  const keptBreaks = findKeptBreaks(source, start, end)
+  // A statement whose last style ends with a `;` that the printer drops is
+  // read as the line without that `;`, which ends before the whitespace and the
+  // directives that stand before it (`withoutDroppedSemicolon`); they are
+  // printed by a stretch of their own.
+  const styled =
+    statement.type === "StateClassDefStatement" ||
+    statement.type === "StateStyleStatement"
+      ? statement
+      : undefined
+  const dropped =
+    styled === undefined ? undefined : findDroppedSemicolon(source, styled)
+  const printedStyled =
+    styled === undefined || dropped === undefined
+      ? styled
+      : withoutDroppedSemicolon(styled, dropped)
+  const printed = printedStyled ?? statement
+  const readEnd = dropped?.stylesEnd ?? end
+  const keptBreaks = findKeptBreaks(source, start, readEnd)
   if (
-    holdsJoiningRegion(source, start, end) ||
+    holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
       statement.type === "StateAliasDefinitionStatement") &&
       hasReadOtherwiseTextBeforeBody(statement))
@@ -359,7 +377,9 @@ export function layoutStateStatement(
     ...findFloatingNoteStretches(source, statement),
     ...findSecondDescriptionStretches(source, statement, end),
     ...findBlankDescriptionStretches(source, statement, end),
-    ...findDroppedSemicolonStretches(source, statement),
+    ...(dropped === undefined
+      ? []
+      : [printDroppedSemicolonTail(source, dropped)]),
   ]
   // Joining a next-line value exposes state's case-insensitive direction
   // rule. Keep the previous continuation layout instead (diagrams/state.md,
@@ -378,7 +398,7 @@ export function layoutStateStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, stateValueNodeTypes).filter(
+    collectValueNodes(printed, stateValueNodeTypes).filter(
       (value) =>
         !kept.some(
           (stretch) =>
@@ -393,24 +413,25 @@ export function layoutStateStatement(
     secondDescriptionEndEdits(source, statement, end),
   )
   if (
-    (statement.type === "StateClassDefStatement" ||
-      statement.type === "StateStyleStatement") &&
-    !spansKeptBreaks(source, keptBreaks, start, end)
+    printedStyled !== undefined &&
+    !spansKeptBreaks(source, keptBreaks, start, readEnd)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // of the styles (docs/state.md, Styles). A statement with a kept line break
-    // keeps its styles as written: printing them changes whether joining its
-    // lines is safe, so a second pass would join them.
-    normalizeStyleList(source, atoms, statement, {
+    // of the styles (docs/state.md, Styles), except in the selector of a rule
+    // of a `classDef` (see `StyleListUse.readsRules`). A statement with a kept
+    // line break keeps its styles as written: printing them changes whether
+    // joining its lines is safe, so a second pass would join them.
+    normalizeStyleList(source, atoms, printedStyled, {
       collapsesWordGaps: true,
-      joinsFormFeeds: statement.type === "StateClassDefStatement",
+      joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
+      readsRules: printedStyled.type === "StateClassDefStatement",
     })
   }
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
-    rules: statementRules(source, statement),
+    rules: statementRules(source, printed),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
   }
@@ -688,33 +709,78 @@ export function findStateStyleEnd(source: Source, style: StateLiteral): number {
   return end
 }
 
+/** The `;` that ends the last style of a statement and that the printer drops. */
+interface DroppedSemicolon {
+  readonly style: StateLiteral
+  /**
+   * Where the styles end as the printer reads them: before the whitespace and
+   * the directives that stand before the `;`.
+   */
+  readonly stylesEnd: number
+  /**
+   * Where the text that the printer keeps ends: before the `;` and the
+   * whitespace before it.
+   */
+  readonly printedEnd: number
+}
+
 /**
- * The last style of a `classDef` or `style` statement, printed without the `;`
- * that ends it, and without the whitespace before it, where the printer drops
- * that `;` (see `isDroppedSemicolon`): the `;` is a character of the style.
+ * The `;` that ends the last style of a `classDef` or a `style` statement and
+ * that the printer drops (see `isDroppedSemicolon`), or undefined. For the
+ * parser the `;` is a character of that style, and so are the whitespace and
+ * the directives before it.
  */
-function findDroppedSemicolonStretches(
+function findDroppedSemicolon(
   source: Source,
-  statement: StateStatement,
-): Atom[] {
-  if (
-    statement.type !== "StateClassDefStatement" &&
-    statement.type !== "StateStyleStatement"
-  ) {
-    return []
-  }
+  statement: StateClassDefStatement | StateStyleStatement,
+): DroppedSemicolon | undefined {
   const style = statement.styles.findLast((item) => item !== null)
-  if (style === undefined || style === null) return []
+  if (style === undefined || style === null) return undefined
   const semicolon = style.range[1] - 1
-  if (!isDroppedSemicolon(source, semicolon)) return []
-  const printedEnd = findStateStyleEnd(source, style)
-  return [
-    {
-      start: style.range[0],
-      end: style.range[1],
-      doc: printStyleWithColon(source, [style.range[0], printedEnd]),
-    },
-  ]
+  if (!isDroppedSemicolon(source, semicolon)) return undefined
+  return {
+    style,
+    stylesEnd: findEndOfStylesBefore(source, style.range[0], semicolon),
+    printedEnd: findStateStyleEnd(source, style),
+  }
+}
+
+/**
+ * The statement as the printer reads it where it drops the `;` that ends it:
+ * ending before the whitespace and the directives that precede that `;`, as
+ * the line without the `;` ends. Its styles are then collected, judged, and
+ * normalized as those of that line are, so that the two lines are printed the
+ * same and a second formatting changes nothing (docs/state.md, Semicolons at
+ * the end of a style statement).
+ */
+function withoutDroppedSemicolon(
+  statement: StateClassDefStatement | StateStyleStatement,
+  { style, stylesEnd }: DroppedSemicolon,
+): StateClassDefStatement | StateStyleStatement {
+  return {
+    ...statement,
+    range: [statement.range[0], stylesEnd],
+    styles: statement.styles.map((item) =>
+      item === style ? { ...item, range: [item.range[0], stylesEnd] } : item,
+    ),
+  }
+}
+
+/**
+ * The stretch from the end of the styles to the end of the statement, where
+ * the `;` stands: the whitespace and the directives before the `;` are printed
+ * as they are where the `;` is not there (`printStylesTail`), and the `;` is
+ * left out.
+ */
+function printDroppedSemicolonTail(
+  source: Source,
+  { style, stylesEnd, printedEnd }: DroppedSemicolon,
+): Atom {
+  return {
+    start: stylesEnd,
+    end: style.range[1],
+    doc: printStylesTail(source, stylesEnd, printedEnd),
+  }
 }
 
 /**

@@ -995,16 +995,32 @@ whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
 flowchart/gram-data-shape-known] [corpus fixture:
 flowchart/gram-data-space-before]
 
-A run of spaces and tabs inside the name of a subgraph, which becomes its title,
-is printed as one space where mermaid.js draws the title without a width, and
-kept where it wraps the title: in a markdown string, a subgraph with a data
-block (the id of a subgraph named by a string is the text between the quotes,
-without the whitespace at its ends, and for a markdown string the text between
-its backquotes: `subgraph "S"` and `subgraph " S "` have the id `S`), and a
-diagram that names `swimlane` (see
+The title of a subgraph, and the name that becomes its title, keep the runs of
+spaces and tabs between their words: some of the versions of mermaid.js that
+count draw the runs when a long title wraps, and the formatter does not know the
+width at which it wraps. This applies to an empty subgraph too, to a markdown
+string, to a subgraph with a data block (the id of a subgraph named by a string
+is the text between the quotes, without the whitespace at its ends, and for a
+markdown string the text between its backquotes: `subgraph "S"` and
+`subgraph " S "` have the id `S`), and to a diagram that draws lanes (a
+`swimlane-beta` diagram, or one whose settings give the layout `swimlane`),
+whose settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+or whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+where the runs between the words are drawn too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A run at an end of a title, which every version that counts draws the same as
+one space in each of them, is printed as one space, and in a markdown string the
+ends are those inside its backquotes (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
+reach no title, whatever they spell.
 
-[fixture: whitespace-between-tokens/subgraph-name-runs-collapsed] [fixture:
+[fixture: subgraph-header/long-title-with-member-runs-kept] [fixture:
+subgraph-header/title-end-runs-collapsed] [fixture:
+subgraph-header/long-empty-title-runs-kept] [fixture:
+whitespace-between-tokens/subgraph-name-runs-kept] [fixture:
 subgraph-header/markdown-title-runs-kept] [fixture:
 subgraph-header/collapsed-title-runs-kept] [fixture:
 flowchart/subgraph-header/id-directive-in-data-target-kept] [fixture:
@@ -1013,7 +1029,26 @@ subgraph-header/collapsed-markdown-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
 subgraph-header/swimlane-title-runs-kept] [fixture:
-subgraph-header/layout-swimlane-title-runs-kept]
+subgraph-header/layout-swimlane-title-runs-kept] [fixture:
+subgraph-header/html-labels-title-runs-kept] [fixture:
+subgraph-header/white-space-theme-css-title-runs-kept] [fixture:
+subgraph-header/markdown-title-end-runs-collapsed] [fixture:
+subgraph-header/markdown-name-end-runs-collapsed] [fixture:
+subgraph-header/data-block-title-end-runs-collapsed] [fixture:
+subgraph-header/data-block-name-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-title-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-name-end-runs-collapsed] [fixture:
+subgraph-header/white-space-classdef-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-style-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-linkstyle-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-collapsed]
+[fixture:
+subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
+[fixture:
+subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
 before the colon of its key and one space after it where the value is not empty.
@@ -1293,7 +1328,7 @@ The text of a `direction` statement before `direction` and after the value is
 the exception, kept as written (see [Direction](#direction)).
 
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced] [fixture:
-whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
+whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
 In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space,
@@ -1354,6 +1389,33 @@ space after the colon before a nonempty value for spaces and tabs.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced] [fixture:
 whitespace-between-tokens/style-escaped-space-run-spaced]
+
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms] [fixture:
+whitespace-between-tokens/swimlane-style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A `linkStyle` prints it so
+too: `linkStyle 0 fill:red,:b` is printed `linkStyle 0 fill: red, : b`. A
+directive between the `,` and the `:` leaves the statement as written, as a
+directive inside any other style does.
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
+whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
+whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
 
 A comment that is not closed runs to the end of the style, and the runs in it
 stay.
@@ -1435,7 +1497,7 @@ flowchart LR
 ```
 
 Input
-([whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-input.mmd)):
 
 ```mmd
 flowchart LR
@@ -1445,11 +1507,11 @@ flowchart LR
 ```
 
 Output
-([whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-output.mmd)):
 
 ```mmd
 flowchart LR
-  subgraph a b
+  subgraph a   b
     A
   end
 ```
@@ -4247,6 +4309,40 @@ and `accDescr`) is not one of those words: `subgraph "class"` is printed
 versions that count draw the name the same in both forms (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
+A longer run of spaces between the words of a name, or of spaces and tabs
+between the words of a title in brackets, counts as one space here and stays as
+written: `subgraph "a  b"` is printed `subgraph a  b`. The versions of
+mermaid.js that count draw both forms the same. A name with a tab between its
+words keeps its quotes, and the tab: no pair of marks stands round the name, so
+without the quotes the tab would look like a gap between two words
+([rule 3](./printed-form.md#3-a-spelling)). A title in brackets has the brackets
+round it, which show where it starts and where it ends, so a tab between its
+words needs no quotes: `subgraph T["a b"]`, with a tab between the letters, is
+printed `subgraph T[a b]`. The versions that count draw both forms the same,
+also in a diagram that draws lanes or whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+and for a subgraph with a data block (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A tab at the start or at the end of a title counts as the space at an end of a
+title, so the tab is printed as one space and the title keeps its quotes, also
+in a diagram whose frontmatter or directives declare `white-space`. A name with
+a run of spaces is printed without its quotes in these diagrams too, where the
+name keeps the runs between its words.
+
+[fixture: quotes/subgraph-names-with-runs-without-quotes] [fixture:
+quotes/subgraph-names-tabs-quotes-kept] [fixture:
+whitespace-between-tokens/subgraph-quoted-name-runs-kept] [fixture:
+quotes/subgraph-names-with-runs-in-swimlane-without-quotes] [fixture:
+quotes/subgraph-names-with-runs-in-white-space-without-quotes] [fixture:
+quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
+quotes/subgraph-names-with-runs-and-data-block-without-quotes] [fixture:
+quotes/bracketed-title-tab-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-white-space-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-white-space-mixed-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-data-block-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-swimlane-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-at-end-white-space-quotes-kept]
+
 The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
 in a swimlane diagram, keep their quotes by the correction of
 [rule 3](./printed-form.md#3-a-spelling). So does a name with a `.` (`"a.b"`,
@@ -4294,7 +4390,6 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
 quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
-quotes/subgraph-names-with-runs-without-quotes] [fixture:
 quotes/subgraph-names-before-a-comment-mark] [fixture:
 quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
