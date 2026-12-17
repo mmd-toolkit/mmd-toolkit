@@ -551,8 +551,10 @@ percent line inside an earlier block may be value text. Common removed regions
 retain swallowed source and continuation columns. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Retained prefixes and protected segments
-override alignment.
+interior of a block comment as written. Where every line of the interior after
+the first starts with `*`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+Retained prefixes and protected segments override alignment.
 
 [fixture: info/comments/comments-align]
 
@@ -606,8 +608,11 @@ inside a block. Keep complete component boundaries and value-internal
 directives, multiline contents, malformed init arguments and EOF-reaching
 endings. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Do not gather, reformat or delete them:
-an init directive can change configuration even though info’s Db remains empty.
+interior of a block comment as written. Where every line of the interior after
+the first starts with `*`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+Do not gather, reformat or delete them: an init directive can change
+configuration even though info’s Db remains empty.
 
 [fixture: info/global-directives/global-colon-brace]
 

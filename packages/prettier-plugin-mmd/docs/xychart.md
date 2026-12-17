@@ -950,7 +950,9 @@ multi-line-statements/axis-trivia-with-multiline-string]
 
 Directive interiors stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
-prints the interior of a block comment as written.
+prints the interior of a block comment as written. Where every line of the
+interior after the first starts with `*`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
 

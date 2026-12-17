@@ -1270,9 +1270,12 @@ protected gaps. Prettier removes such spaces and tabs, and
 form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. The spaces inside a name stay because
-trimming them changes the SVG (`set " A "` is the set whose name has a space
-before and after `A`); the spaces inside a style string stay as written.
+interior of a block comment as written. Where every line of the interior after
+the first starts with `*`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+The spaces inside a name stay because trimming them changes the SVG (`set " A "`
+is the set whose name has a space before and after `A`); the spaces inside a
+style string stay as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form:
 Prettier prints the inside of a string in CSS as written. A run of spaces and
 tabs inside a label other than that of a `text` statement, or inside a title

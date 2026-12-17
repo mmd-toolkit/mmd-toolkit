@@ -522,6 +522,8 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、ブロックコメントの内部を書かれたまま印字します。
+複数行の内部で、最初の行を除く各行がすべて `*` で始まるときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
 
 [fixture: relationship-spacing/over-lines-joined]
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]

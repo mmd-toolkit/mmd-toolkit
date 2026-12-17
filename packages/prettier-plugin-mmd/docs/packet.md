@@ -672,7 +672,9 @@ packet/global-directives/split-with-unclosed-word-directive]
 Ordinary standalone starts align one body step in; multiline interiors and
 EOF-reaching endings stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
-prints the interior of a block comment as written.
+prints the interior of a block comment as written. Where every line of the
+interior after the first starts with `*`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can
