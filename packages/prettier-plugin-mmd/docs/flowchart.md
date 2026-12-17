@@ -846,30 +846,46 @@ A `;` that the line rule ignores, between two tokens of a statement or between
 two statements on a line, is read as not there, so the whitespace around it
 follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
-where spaces or tabs were written around it; where the gap has none, the `;`
-touches both tokens; where the gap lies before an edge id that starts as an
-arrow does, one space follows where whitespace was written anywhere in the gap,
-and none where it was not, as [Arrow spacing](#arrow-spacing) says. After the
-closing bracket of a shape, the gap before an edge id has one space, as
-[Arrow spacing](#arrow-spacing) says: `A[style:#x];e1@-->B` is printed
-`A[style:#x]; e1@--> B`. The whitespace of a gap that lies inside the stretch
-that the rule reads, of a gap that holds a U+2028 or U+2029, and of the gap
-right after the keyword of the diagram stays as written, because diagram
-detection reads the text before the `;` is removed (`cynefin-beta ;complex` is
-detected, `cynefin-beta; complex` is not). The stretch that the rule reads runs
-from the first `:` after `style` to the last `#` before the last `;` of the
-line, so the gaps around the arrow of `A[style]   -->   B[:#x;y]` stand outside
-it and are printed like any other gap. On a line that is printed as written,
-such as one with an ignored `;` before a U+2028 or U+2029, they stay as written
-too. A `;` that stays at the end of a line, before a directive, keeps whether
-whitespace stands before it, as one space.
+where whitespace was written around it (a space, a tab, a no-break space, a form
+feed, U+3000, or another whitespace character that is no U+2028 or U+2029);
+where the gap has none, the `;` touches both tokens; where the gap lies before
+an edge id that starts as an arrow does, one space follows where whitespace was
+written anywhere in the gap, and none where it was not, as
+[Arrow spacing](#arrow-spacing) says. After the closing bracket of a shape, the
+gap before an edge id has one space, as [Arrow spacing](#arrow-spacing) says:
+`A[style:#x];e1@-->B` is printed `A[style:#x]; e1@--> B`. The whitespace of a
+gap that lies inside the stretch that the rule reads, of a gap that holds a
+U+2028 or U+2029, and of the gap right after the keyword of the diagram stays as
+written, because diagram detection reads the text before the `;` is removed
+(`cynefin-beta ;complex` is detected, `cynefin-beta; complex` is not). The
+stretch that the rule reads runs from the first `:` after `style` to the last
+`#` before the last `;` of the line, so the gaps around the arrow of
+`A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
+On a line that is printed as written, such as one with an ignored `;` before a
+U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
+line, before a directive, keeps whether whitespace stands before it, as one
+space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
 semicolons/kept-before-trailing-directive-spaced] [test: U+2028 after a `;`
 before an edge id] [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id] [test: U+2029 after a `;` and a
-space before an edge id]
+space before an edge id] [test: A no-break space before an ignored `;` before an
+edge id after a node] [test: A no-break space after an ignored `;` before an
+edge id after a node] [test: A no-break space on both sides of an ignored `;`
+before an edge id after a node] [test: U+3000 before an ignored `;` before an
+edge id after a node] [test: U+3000 after an ignored `;` before an edge id after
+a node] [test: U+3000 on both sides of an ignored `;` before an edge id after a
+node] [test: A form feed before an ignored `;` before an edge id after a node]
+[test: A form feed after an ignored `;` before an edge id after a node] [test: A
+form feed on both sides of an ignored `;` before an edge id after a node] [test:
+U+2028 before an ignored `;` before an edge id after a node] [test: U+2028 after
+an ignored `;` before an edge id after a node] [test: U+2029 before an ignored
+`;` before an edge id after a node] [test: U+2029 after an ignored `;` before an
+edge id after a node] [test: A no-break space after a `;` before a directive at
+the end of a line] [test: U+3000 after a `;` before a directive at the end of a
+line] [test: A form feed after a `;` before a directive at the end of a line]
 
 A `;` that ends a `style` or `classDef` statement and stands after a U+2028 or
 U+2029 that follows the statement on its line, with only whitespace and line
