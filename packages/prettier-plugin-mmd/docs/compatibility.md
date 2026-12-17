@@ -7291,8 +7291,6 @@ These stay as written:
   [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
   xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
   sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
-  [fixture: ishikawa/node-text/adjacent-semicolons-runs-kept] [fixture:
-  usecase/direction-and-accessibility/description-adjacent-semicolons-runs-kept]
   [fixture: pie/title/title-semicolon-runs-collapsed] [fixture:
   xychart/quotes/title-with-semicolon-runs-collapsed] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-runs-collapsed] [fixture:
@@ -7303,7 +7301,8 @@ These stay as written:
   [fixture: radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
 
   In these texts the run before two such `;` is printed as one space, and the
-  `;` stay: the title of a Venn diagram, the title of a flow of an agentflow
+  `;` stay: the `accDescr:` line of a use case diagram, the title of a Venn
+  diagram, the texts of an ishikawa diagram, the title of a flow of an agentflow
   diagram, and the text of a line that opens a block, a section of a block, or a
   box of a sequence diagram. `loop a  style:#b;;` is printed
   `loop a style:#b;;`. A text that a declared `white-space` reaches stays as
@@ -7311,14 +7310,21 @@ These stay as written:
   in a diagram that draws lanes (see [Containers](./agentflow.md#containers)):
   `box a  style:#b;;` with `"themeCSS": "* { white-space: pre }"` in a
   directive, and `flow F[a  style:#b];;` with it or with `"layout": "swimlane"`,
-  are not changed. The text of a line that opens a block or a section of a block
-  of a sequence diagram is no such text, since no declaration reaches it:
-  `loop a  style:#b;;` is printed `loop a style:#b;;` there too.
+  are not changed. The `accDescr:` line of a use case diagram is no such text,
+  since a declaration reaches no accessibility text, and
+  `accDescr: a  style:#b;;` is printed `accDescr: a style:#b;;` there too.
+  Neither is the text of a line that opens a block or a section of a block of a
+  sequence diagram, which no declaration reaches: `loop a  style:#b;;` is
+  printed `loop a style:#b;;` there too.
 
+  [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
   [fixture: venn/title/title-adjacent-semicolons-runs-collapsed] [fixture:
+  ishikawa/node-text/adjacent-semicolons-runs-collapsed] [fixture:
   agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed] [fixture:
   sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
   [fixture: venn/title/title-adjacent-semicolons-white-space-runs-kept]
+  [fixture: ishikawa/node-text/adjacent-semicolons-white-space-runs-kept]
   [fixture:
   agentflow/containers/flow-title-adjacent-semicolons-white-space-runs-kept]
   [fixture:
@@ -7327,6 +7333,8 @@ These stay as written:
   sequence/whitespace-between-tokens/box-text-adjacent-semicolons-white-space-runs-kept]
   [fixture:
   sequence/whitespace-between-tokens/block-text-adjacent-semicolons-white-space-runs-collapsed]
+  [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
 
 - A text that holds any `;`, in these places: the `accDescr:` line of a
   flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and

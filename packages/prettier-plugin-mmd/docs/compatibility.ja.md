@@ -7385,8 +7385,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: pie/title/title-ignored-semicolon-runs-kept]
   [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
   [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
-  [fixture: ishikawa/node-text/adjacent-semicolons-runs-kept]
-  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-runs-kept]
   [fixture: pie/title/title-semicolon-runs-collapsed]
   [fixture: xychart/quotes/title-with-semicolon-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-runs-collapsed]
@@ -7398,8 +7396,9 @@ railroad 図の文字列と特殊シーケンスです。
 
   次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
   `;` は残します。
-  venn の title、agentflow の flow の title、
-  sequence のブロック、ブロックの区切り、box を始める行のテキストです。
+  usecase の `accDescr:` の行、venn の title、ishikawa のテキスト、
+  agentflow の flow の title、sequence のブロック、ブロックの区切り、
+  box を始める行のテキストです。
   `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
   宣言した `white-space` が届くテキストは、ここでも書かれたまま残します。
   レーンを描く図の flow の title は、語の間の連なりを残します。
@@ -7407,18 +7406,25 @@ railroad 図の文字列と特殊シーケンスです。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
   `box a  style:#b;;` と `flow F[a  style:#b];;` は変えません。
   `flow F[a  style:#b];;` は、`"layout": "swimlane"` があるときも変えません。
-  sequence のブロックとブロックの区切りを始める行のテキストは、
+  usecase の `accDescr:` の行は、そのようなテキストではありません。
+  宣言は、アクセシビリティのテキストに届かないので、
+  そこでも `accDescr: a  style:#b;;` は `accDescr: a style:#b;;` と印字します。
+  sequence のブロックとブロックの区切りを始める行のテキストも、
   宣言が届かないので、そのようなテキストではありません。
   そこでも `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
 
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
   [fixture: venn/title/title-adjacent-semicolons-runs-collapsed]
+  [fixture: ishikawa/node-text/adjacent-semicolons-runs-collapsed]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
   [fixture: venn/title/title-adjacent-semicolons-white-space-runs-kept]
+  [fixture: ishikawa/node-text/adjacent-semicolons-white-space-runs-kept]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-white-space-runs-kept]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-swimlane-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-text-adjacent-semicolons-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-white-space-runs-collapsed]
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
 
 - 次の場所では、どの `;` でも、それを含むテキスト。
   flowchart、swimlane、agentflow の `accDescr:` の行、
