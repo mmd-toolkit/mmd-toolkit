@@ -614,6 +614,7 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: treemap/styles/class-def-colon-in-open-url-kept]
 [fixture: treemap/styles/class-def-colon-in-open-string-after-key-kept]
 [fixture: treemap/styles/class-def-colon-in-open-url-after-key-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-after-value-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 値が空でなければ `:` の後ろに空白を 1 つ置き、
@@ -755,6 +756,15 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 `classDef kk fill:url(a ,  b` は `classDef kk fill: url(a ,  b` と、
 `classDef kk fill:red /* a ,  b` は `classDef kk fill: red /* a ,  b`
 と印字します。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形も与えます。
+Prettier は、
+閉じていないコメントと `url(` を構文エラーにするので（CSS の `a { fill: /*x,y }`
+と `a { fill: url(x,y }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`,` の前後の空白を書かれたまま印字します（`/* x  ,  y */` と `url(a  ,  b)`
+はそのままです）。
+そのため、コメントや `url(` を閉じても、中の `,` の前後の空白は変わりません。
 `classDef` を終わらせる `;` は、ここでも、
 ほかのスタイルの後ろと同じく落とします。
 `classDef kk fill:red /* a ,  b;` は `classDef kk fill: red /* a ,  b`

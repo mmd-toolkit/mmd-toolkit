@@ -864,6 +864,7 @@ Prettier は、CSS の文字列の中の `:` を書かれたまま印字しま�
 [fixture: single-space-gaps/style-colon-in-string-kept]
 [fixture: single-space-gaps/style-colon-in-open-string-kept]
 [fixture: single-space-gaps/class-def-colon-in-open-string-after-key-kept]
+[fixture: single-space-gaps/link-style-colon-in-open-string-after-value-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。

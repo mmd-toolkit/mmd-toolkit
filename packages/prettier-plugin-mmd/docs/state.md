@@ -657,6 +657,8 @@ whitespace-between-tokens/style-colon-in-url-kept] [fixture:
 whitespace-between-tokens/style-colon-in-open-url-kept] [fixture:
 whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-open-url-after-key-kept]
+[fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-value-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a `classDef` and
 before a `%%` that starts no directive on the same line is printed as one space,
@@ -936,8 +938,15 @@ A string or `url(` that is not closed runs to the end of the style, and the runs
 in it stay. So does every `,` after the start of a `url(` or a comment that is
 not closed, with the whitespace around it: `style A fill:url(a ,  b` is printed
 `style A fill: url(a ,  b`, and `classDef k fill:red /* a ,  b` is printed
-`classDef k fill: red /* a ,  b`. A `;` that ends a `classDef` is dropped here
-as after any other style: `classDef k fill:red /* a ,  b;` is printed
+`classDef k fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it. A `;` that ends a `classDef` is dropped here as after any other
+style: `classDef k fill:red /* a ,  b;` is printed
 `classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept] [fixture:

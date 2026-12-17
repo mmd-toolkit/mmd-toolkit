@@ -894,7 +894,11 @@ styles/style-colon-in-comment-kept] [fixture: styles/style-colon-in-string-kept]
 [fixture: styles/style-colon-in-open-string-kept] [fixture:
 styles/style-colon-in-url-kept] [fixture: styles/style-colon-in-open-url-kept]
 [fixture: styles/class-def-colon-in-open-string-after-key-kept] [fixture:
-styles/class-def-colon-in-open-url-after-key-kept]
+styles/class-def-colon-in-open-url-after-key-kept] [fixture:
+styles/style-colon-in-open-string-after-value-kept] [fixture:
+styles/style-colon-in-open-string-without-key-kept] [fixture:
+styles/style-colon-in-open-url-as-first-and-only-style-kept] [fixture:
+styles/class-def-colon-in-open-string-after-value-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a style and before
 a `%%` that starts no directive on the same line is printed as one space, unless
@@ -1200,9 +1204,16 @@ version that counts for a `classDef` (see
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `style A fill:url(a ,  b` is printed `style A fill: url(a ,  b`, and
-`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`. A
-`;` that ends a `classDef` is dropped here as after any other style:
-`classDef k fill:red /* a ,  b;` is printed `classDef k fill: red /* a ,  b`.
+`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it. A `;` that ends a `classDef` is dropped here as after any other
+style: `classDef k fill:red /* a ,  b;` is printed
+`classDef k fill: red /* a ,  b`.
 
 [fixture: styles/style-comma-outside-string-spaced] [fixture:
 styles/style-comma-in-url-or-comment-kept] [fixture:

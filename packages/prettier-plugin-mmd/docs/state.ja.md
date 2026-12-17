@@ -696,6 +696,7 @@ Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれた
 [fixture: whitespace-between-tokens/style-colon-in-open-url-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-open-url-after-key-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-string-after-value-kept]
 
 同じ行で、`classDef` の最後の語の後ろ、
 ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
@@ -1035,6 +1036,15 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 `style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
 `classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
 と印字します。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形も与えます。
+Prettier は、
+閉じていないコメントと `url(` を構文エラーにするので（CSS の `a { fill: /*x,y }`
+と `a { fill: url(x,y }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`,` の前後の空白を書かれたまま印字します（`/* x  ,  y */` と `url(a  ,  b)`
+はそのままです）。
+そのため、コメントや `url(` を閉じても、中の `,` の前後の空白は変わりません。
 `classDef` を終わらせる `;` は、ここでも、
 ほかのスタイルの後ろと同じく落とします。
 `classDef k fill:red /* a ,  b;` は `classDef k fill: red /* a ,  b`

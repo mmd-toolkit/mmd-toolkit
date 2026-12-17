@@ -857,6 +857,15 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 その後ろの `,` は、前後の空白とともに書かれたまま残します。
 `style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
 `style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形も与えます。
+Prettier は、
+閉じていないコメントと `url(` を構文エラーにするので（CSS の `a { fill: /*x,y }`
+と `a { fill: url(x,y }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`,` の前後の空白を書かれたまま印字します（`/* x  ,  y */` と `url(a  ,  b)`
+はそのままです）。
+そのため、コメントや `url(` を閉じても、中の `,` の前後の空白は変わりません。
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
 [fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
@@ -1075,6 +1084,15 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k fill:url(a ,  b` は `classDef k fill: url(a ,  b` と、
 `classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
 と印字します。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形も与えます。
+Prettier は、
+閉じていないコメントと `url(` を構文エラーにするので（CSS の `a { fill: /*x,y }`
+と `a { fill: url(x,y }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`,` の前後の空白を書かれたまま印字します（`/* x  ,  y */` と `url(a  ,  b)`
+はそのままです）。
+そのため、コメントや `url(` を閉じても、中の `,` の前後の空白は変わりません。
 
 [fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
 [fixture: whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]

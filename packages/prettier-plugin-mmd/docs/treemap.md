@@ -593,7 +593,8 @@ treemap/styles/class-def-colon-in-open-string-kept] [fixture:
 treemap/styles/class-def-colon-in-url-kept] [fixture:
 treemap/styles/class-def-colon-in-open-url-kept] [fixture:
 treemap/styles/class-def-colon-in-open-string-after-key-kept] [fixture:
-treemap/styles/class-def-colon-in-open-url-after-key-kept]
+treemap/styles/class-def-colon-in-open-url-after-key-kept] [fixture:
+treemap/styles/class-def-colon-in-open-string-after-value-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` where its value is not empty, and the runs between its words as one space
@@ -705,9 +706,16 @@ drawn, and every version that counts draws them the same (see
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `classDef kk fill:url(a ,  b` is printed `classDef kk fill: url(a ,  b`, and
-`classDef kk fill:red /* a ,  b` is printed `classDef kk fill: red /* a ,  b`. A
-`;` that ends a `classDef` is dropped here as after any other style:
-`classDef kk fill:red /* a ,  b;` is printed `classDef kk fill: red /* a ,  b`.
+`classDef kk fill:red /* a ,  b` is printed `classDef kk fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it. A `;` that ends a `classDef` is dropped here as after any other
+style: `classDef kk fill:red /* a ,  b;` is printed
+`classDef kk fill: red /* a ,  b`.
 
 [fixture: treemap/styles/class-def-comma-in-url-or-comment-kept] [fixture:
 treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept] [test: U+2028

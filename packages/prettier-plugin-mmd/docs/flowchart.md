@@ -1177,6 +1177,12 @@ whitespace-between-tokens/swimlane-style-colon-in-open-string-kept] [fixture:
 whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
 [fixture:
 whitespace-between-tokens/swimlane-class-def-colon-in-open-string-after-key-kept]
+[fixture:
+whitespace-between-tokens/link-style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-without-key-kept]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-colon-in-open-string-after-value-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style

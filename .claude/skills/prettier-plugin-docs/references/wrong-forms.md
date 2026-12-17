@@ -276,6 +276,18 @@ Contents:
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
   without that whitespace draw the same in every version that counts.
+- "Some versions of mermaid.js draw the other form differently", given as the
+  reason to keep the whitespace around a `,` inside a comment or `url(` that is
+  not closed, in the changeset of the style commas. That was drawn for the
+  closed `url(a,b)` and `url(a, b)`. An open comment or `url(`
+  (`fill:red /* a ,  b` and `fill:url(x ,  WHITE-SPACE:pre`, against the same
+  text with one space after the `,`) draws the same in every version that counts
+  and reads the statement, in flowchart, swimlane, agentflow, state, class,
+  block, and treemap diagrams, and differs at most in the whitespace of the CSS.
+  The reason of an open form is
+  [rule 1](../../../../packages/prettier-plugin-mmd/docs/printed-form.md#1-the-whitespace-beside-a-mark):
+  Prettier rejects a CSS comment or `url(` that is not closed, and prints the
+  whitespace around a `,` in a closed one as written.
 
 ## 2. What a sentence states
 

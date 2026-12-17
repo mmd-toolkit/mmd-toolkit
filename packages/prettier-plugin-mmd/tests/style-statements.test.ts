@@ -333,12 +333,12 @@ const lineEndsAfterOpenComment: readonly (readonly [string, string, string])[] =
     [
       "a block classDef that leaves a comment open before the property, on lines that end with CR LF",
       'block-beta\r\nA["  left  right  "]\r\nclassDef k fill:/*x,WHITE-SPACE:pre\r\nclass A k\r\n',
-      'block-beta\n  A[" left right "]\n  classDef k fill: /*x, WHITE-SPACE:pre\n  class A k\n',
+      'block-beta\n  A[" left right "]\n  classDef k fill: /*x,WHITE-SPACE:pre\n  class A k\n',
     ],
     [
       "a block classDef that leaves a comment open before the property, on lines that end with CR",
       'block-beta\rA["  left  right  "]\rclassDef k fill:/*x,WHITE-SPACE:pre\rclass A k\r',
-      'block-beta\n  A[" left right "]\n  classDef k fill: /*x, WHITE-SPACE:pre\n  class A k\n',
+      'block-beta\n  A[" left right "]\n  classDef k fill: /*x,WHITE-SPACE:pre\n  class A k\n',
     ],
     [
       "a block classDef that leaves a comment open after the property, on lines that end with CR LF",

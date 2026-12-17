@@ -844,7 +844,8 @@ the `:` of the string printed as the colon of a key (`linkStyle 0 'a: b`,
 single-space-gaps/class-def-colon-in-comment-kept] [fixture:
 single-space-gaps/style-colon-in-string-kept] [fixture:
 single-space-gaps/style-colon-in-open-string-kept] [fixture:
-single-space-gaps/class-def-colon-in-open-string-after-key-kept]
+single-space-gaps/class-def-colon-in-open-string-after-key-kept] [fixture:
+single-space-gaps/link-style-colon-in-open-string-after-value-kept]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a

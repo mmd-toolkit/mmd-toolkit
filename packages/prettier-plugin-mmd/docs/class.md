@@ -756,6 +756,13 @@ A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `style A fill:url(a ,  b` is printed `style A fill: url(a ,  b`, and
 `style A fill:red /* a ,  b` is printed `style A fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it.
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
 [fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
@@ -940,6 +947,13 @@ A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `classDef k fill:url(a ,  b` is printed `classDef k fill: url(a ,  b`, and
 `classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it.
 
 [fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
 [fixture:
