@@ -1252,11 +1252,12 @@ and tabs. A statement stays as written where a directive stands inside it,
 before the end of its last style, where a style is all whitespace, or where a
 style holds a line break or its line holds a kept `;`. A directive after the
 last style is no part of the statement, which is formatted as usual. In
-flowchart and swimlane, a `%%` that starts no directive is part of the style
-that holds it, and the whitespace inside that style is printed as in any other
-style: `style B fill:green   %%   note` is printed
-`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
-is printed `style B fill: red %% note, stroke: blue` (see
+flowchart and swimlane, a `%%` that starts no directive and stands before any
+U+2028 or U+2029 is part of the style that holds it, and the whitespace inside
+that style is printed as in any other style: `style B fill:green   %%   note` is
+printed `style B fill: green %% note`, and
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:

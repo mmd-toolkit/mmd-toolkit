@@ -521,7 +521,11 @@ mermaid.js は余白と語の間の空白の連続を Db に残しますが、�
 スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字する形です。
-`%%` とその後ろのテキストは、それを含むスタイルの語です。
+`:` を持つスタイルでは、`%%` とその後ろのテキストは、
+それを含むスタイルの語です。
+`:` のないスタイルの後ろの `%%` はコメントで、規則 1 が、
+ほかのコメントの前と同じに、
+その前の空白を 1 つにします（[コメント](#コメント) を参照）。
 
 [test: prints a form feed before a comment as one space]
 [test: keeps a form feed before a comment where a version that counts reads the text as words]
@@ -612,6 +616,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたままにします。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+`:` を持つスタイルでは、U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は、それを含むスタイルの一部で、
 そのスタイルの中の空白は、
 ほかのスタイルと同じに印字します（`style B fill:green   %%   note` は
@@ -620,6 +625,9 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 `style B fill: red %% note, stroke: blue` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
+`:` のないスタイルの後ろの `%%` はコメントで、その前の空白は空白 1 つで印字し、
+その後ろのテキストは書かれたままにします（`style A fill  %%  c  #f00` は
+`style A fill %%  c  #f00` になります）。
 `style A fill:#f00 %%{x}%% ,color:white` は、書かれたまま残します。
 `style A fill: #f00 %%{x}%%, color: white` では、
 対象にする版の mermaid.js のうちいくつかが、スタイルを違って描くからです。
@@ -632,6 +640,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-percent-text-spaced]
+[fixture: whitespace-between-tokens/style-no-colon-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]

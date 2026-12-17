@@ -908,11 +908,11 @@ in a statement of one line as well (`classDef c fill: #F00;`, and
 separates from it is in lower case (`#f00 ;`), and one that any other character
 separates from it stays; the first character after the color decides. A
 directive after the last style is no part of the statement, which is formatted
-as usual. A `%%` that starts no directive is part of the style that holds it,
-and the whitespace inside that style is printed as in any other style:
-`style B fill:green   %%   note` is printed `style B fill: green %% note`, and
-`style B fill:red %%   note,   stroke:blue` is printed
-`style B fill: red %% note, stroke: blue` (see
+as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
+is part of the style that holds it, and the whitespace inside that style is
+printed as in any other style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
@@ -1836,8 +1836,8 @@ whatever stands between the second `;` and the U+2028 (a space, a tab, a
 vertical tab, or a character). Where one `;` follows the color, what follows the
 `;` on the line decides, a directive left out. Where a space, a tab, or a form
 feed follows it, the color is in lower case, whatever follows the comment line.
-Where a character or a comment follows it, directly or after a vertical tab, a
-no-break space, or another whitespace character but a space, a tab, and a form
+Where a character follows it, a `%%` included, directly or after a vertical tab,
+a no-break space, or another whitespace character but a space, a tab, and a form
 feed, the line rule keeps the `;`, and the color stays as written, whatever
 follows (`style a fill:#F00;x`, `style a fill:#F00;%% x`,
 `style a fill:#F00;%%{y}%%%% x`, and `style a fill:#F00;`, a vertical tab, and

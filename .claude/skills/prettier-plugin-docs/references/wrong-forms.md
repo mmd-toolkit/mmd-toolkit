@@ -491,23 +491,24 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
-- A sentence that calls a `%%` a comment where the tree reads it as text: the
-  `%% note` after the last style of a `style` or `classDef` statement of a
-  flowchart, a block, a class, a state, a use case, and a treemap diagram, the
-  `%% c` after the `{` of an `accDescr` block, the `%%` in the title of a Gantt
-  chart, a user journey, a timeline, a quadrant chart, a sequence diagram, a
-  Venn diagram, and a C4 diagram, in the data of a Gantt task and of a journey
-  task, in a name of an agentflow diagram (`flow F%% c`), in a class member
-  (``+x(`B`) %% c``), and in a block diagram, where a `%%` that does not start a
-  line is the text of an id (`b %% x`). Such a sentence gives the reason of a
-  comment ("is no part of the statement") for text that is part of the last
-  style, and a form that it keeps as written ("a name that holds a comment") is
-  printed as an ordinary one (`flow F%% c` followed by spaces loses them). The
-  sentence names what the `%%` is (part of the last style, the name, the title,
-  the description, the data), and says comment only for the `Comment` node of
-  the tree, which stands where a `%%` is no text of the unit: after a space
-  beside an agentflow name, right after the `}` of the description block on the
-  header line of a timeline, and after a U+2028 or U+2029.
+- A sentence that calls a `%%` a comment where the tree reads it as text. Which
+  node holds a `%%` is read from the tree of that input (a `RawText` token of
+  the unit, an `Identifier` in a block diagram, or a `Comment` node), never from
+  the kind of the statement or the place, since one kind holds both: the `%% c`
+  after the last style of a `style` statement is the text of the style in a
+  flowchart, and in a class diagram where the style has a `:`, but a `Comment`
+  where a class style has no `:` (`style A fill  %%  c  #f00`); in a block
+  diagram a `%%` inside a style is style text, after a class name it is the
+  class name (`class A k %% c`), in a string it is part of the string, and after
+  a node id it is an id (`b %% x`); in an agentflow name a `%%` that touches the
+  name is part of it (`flow F%% c`), and one after a space is a `Comment`. Such
+  a sentence gives the reason of a comment ("is no part of the statement") for
+  text that is part of the unit, and a form that it keeps as written ("a name
+  that holds a comment") is printed as an ordinary one (`flow F%% c` followed by
+  spaces loses them). The sentence names what the `%%` is (part of the last
+  style, the name, the title, the description, the data) after the input was
+  parsed, says comment only for the `Comment` node, and holds no list of the
+  places where a `Comment` stands.
 - A list of the places where a `%%` after the text starts a comment ("in a pie,
   …, and info diagram, and in the title of a journey diagram"), and of the
   places where it is part of the text, that names the title of a user journey

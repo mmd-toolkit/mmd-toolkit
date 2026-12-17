@@ -473,8 +473,11 @@ feed there (see
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between two words of a style, as Prettier prints CSS
-`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
-words of the style that holds them.
+`margin: 1px    2px;` as `margin: 1px 2px;`; in a style that has a `:`, the `%%`
+and the text after it are words of the style that holds them. A `%%` after a
+style that has no `:` is a comment, before which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space, as
+before any comment (see [Comments](#comments)).
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
@@ -553,13 +556,16 @@ whitespace-between-tokens/class-def-backslash-at-end-kept]
 A statement stays as written where a directive stands inside it, before the end
 of its last style, where a style is all whitespace, or where a style holds a
 line break or its line holds a kept `;`. A directive after the last style is no
-part of the statement, which is formatted as usual. A `%%` that starts no
-directive is part of the style that holds it, and the whitespace inside that
-style is printed as in any other style: `style B fill:green   %%   note` is
-printed `style B fill: green %% note`, and
-`style B fill:red %%   note,   stroke:blue` is printed
-`style B fill: red %% note, stroke: blue` (see
+part of the statement, which is formatted as usual. In a style that has a `:`, a
+`%%` that starts no directive and stands before any U+2028 or U+2029 is part of
+the style that holds it, and the whitespace inside that style is printed as in
+any other style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+A `%%` after a style that has no `:` is a comment, and the run before it is
+printed as one space, with the text after it as written
+(`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`).
 `style A fill:#f00 %%{x}%% ,color:white` stays as written, since some of the
 versions of mermaid.js that count draw different styles for
 `style A fill: #f00 %%{x}%%, color: white` (see
@@ -575,6 +581,7 @@ A line that holds a kept `;` stays as written, since
 [fixture:
 whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
+whitespace-between-tokens/style-no-colon-comment-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 

@@ -385,10 +385,14 @@ Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
 that ends with another word keeps one space before the comment:
 `flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
 `flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow. A name that holds a directive or a
-comment is not changed by this: `flow Front end %%{init: {}}%% ;  %% c` is
-printed `flow Front end %%{init: {}}%%  %% c`. A name that ends with a U+2028 or
-U+2029 after the keyword keeps its `;`. The Db is the same for both forms.
+for a connector, and for a flow in a flow. A name that holds a directive is not
+changed by this: `flow Front end %%{init: {}}%% ;  %% c` is printed
+`flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
+part of the name, which this changes like any other name:
+`flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
+`flow F%% c end ;  %% d` is printed `flow F%% c end%% d`. A name that ends with
+a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
+forms.
 
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
@@ -416,6 +420,10 @@ names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]

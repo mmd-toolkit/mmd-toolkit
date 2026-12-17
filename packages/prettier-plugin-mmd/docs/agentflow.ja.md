@@ -421,9 +421,12 @@ id の連なりの中（`Front-end`、`Front9end`、
 `flow Front fin ;  %% c` は `flow Front fin %% c` と印字し、
 `flow Front-end ;  %% c` も `flow Front-end %% c` と印字します。
 `global`、connector、flow の中の flow も同じです。
-ディレクティブやコメントを含む名前は、これで変わりません。
+ディレクティブを含む名前は、これで変わりません。
 `flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
 と印字します。
+名前の語に接する `%%` は名前の一部で、ほかの名前と同じようにこれで変わります。
+`flow F%% c fin ;  %% d` は `flow F%% c fin %% d` と、
+`flow F%% c end ;  %% d` は `flow F%% c end%% d` と印字します。
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
@@ -449,6 +452,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]

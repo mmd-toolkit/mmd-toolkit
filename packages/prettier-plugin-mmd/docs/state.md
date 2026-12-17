@@ -702,9 +702,9 @@ A statement stays as written where a directive stands inside it, before the end
 of its last style, where a style is all whitespace, or where a style holds a
 line break or its line holds a kept `;`. A directive after the last style is no
 part of the statement, which is formatted as usual. A `%%` that starts no
-directive is part of the style that holds it, and the whitespace inside that
-style is printed as in any other style: `style A fill:green   %%   note` is
-printed `style A fill: green %% note`, and
+directive and stands before any U+2028 or U+2029 is part of the style that holds
+it, and the whitespace inside that style is printed as in any other style:
+`style A fill:green   %%   note` is printed `style A fill: green %% note`, and
 `classDef c fill:blue %%   note,   stroke:red` is printed
 `classDef c fill: blue %% note, stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).

@@ -3629,11 +3629,12 @@ mermaid.js keeps them at the end of the last style, so this changes what
 mermaid.js stores, separately from the permitted eventmodeling body margins in
 [Data blocks](./eventmodeling.md#data-blocks). The tests compare styles without
 the spaces, tabs, and form feeds at their ends, which CSS reads as whitespace,
-with a run of spaces, tabs, and form feeds before a `%%` comment as one space
-where the formatter prints it so (see below). They compare the `style` of an
-agentflow diagram also without the other whitespace at its end, which the
-formatter leaves out (see below), and the styles of an ER diagram also without
-the U+2028 and U+2029 that the formatter drops at the end of a style (see
+with a run of spaces, tabs, and form feeds before a `%%` that starts no
+directive as one space where the formatter prints it so (see below). They
+compare the `style` of an agentflow diagram also without the other whitespace at
+its end, which the formatter leaves out (see below), and the styles of an ER
+diagram also without the U+2028 and U+2029 that the formatter drops at the end
+of a style (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 Any other whitespace at the end of a style is compared as it is: a style of a
 class diagram that ends in a U+2028 is drawn otherwise than the style without
@@ -4420,11 +4421,13 @@ usual: `style A fill:red %%{init: {}}%%` is printed
 `style A fill: red %%{init: {}}%%`, and so are `classDef` and, in a flowchart
 and an agentflow diagram, `linkStyle`. A comment after the last style of an
 agentflow diagram is no part of the statement either. In the other five types a
-`%%` that starts no directive is part of the last style, and the whitespace
-inside it is printed as in any other style: `style A fill:red   %%   c` is
-printed `style A fill: red %% c`. The table records pairs of these statements
-with a directive, with `%%` text, or in an agentflow diagram with a comment,
-after the last style, with the versions and the results in their rows (see
+`%%` that starts no directive and stands before any U+2028 or U+2029 is part of
+the last style (in a class diagram, of a last style that has a `:`; a `%%` after
+one that has no `:` is a comment), and the whitespace inside it is printed as in
+any other style: `style A fill:red   %%   c` is printed
+`style A fill: red %% c`. The table records pairs of these statements with a
+directive, with `%%` text, or in an agentflow diagram with a comment, after the
+last style, with the versions and the results in their rows (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The same holds in a requirement diagram after a directive, and mermaid.js
 rejects a `%% c` there (see
@@ -5054,17 +5057,20 @@ sequence diagram, a Venn diagram, and a C4 diagram the character starts the text
 of the title (the title of the Db is the character and `%% c`), which the
 exception for the spaces and tabs at the start of a title does not cover, and
 each of them draws the title otherwise without it, for a form feed and for a
-no-break space. With spaces around the comment (`\u00a0%%{x}%%  %% c  `), the
+no-break space. With spaces around the `%% c` (`\u00a0%%{x}%%  %% c  `), the
 Langium types, a Venn diagram, and a C4 diagram keep the title as written, a
 quadrant chart prints `%%{x}%%%% c`, and a Gantt chart, a user journey, a
 timeline, and a sequence diagram keep the character and the spaces before the
-comment and leave out the spaces after it. A tab between the directive and the
-comment is left out by a quadrant chart, a Gantt chart, a user journey, a
-timeline, and a sequence diagram, and stays in the other types, with the same
-drawing. A no-break space, U+3000, or U+2003 between them is left out by a
-quadrant chart and stays in the other types: the eleven Langium types draw the
-same with and without it, and a Gantt chart, a user journey, a timeline, a
-sequence diagram, a Venn diagram, and a C4 diagram draw other text without it.
+`%% c` and leave out the spaces after it. A tab between the directive and the
+`%%` is left out by a quadrant chart, by a Gantt chart, a user journey, a
+timeline, and a sequence diagram where that character does not stand before the
+directive, and stays in the other types, with the same drawing. Where it stands
+there (`\u00a0%%{x}%%`, a tab, and `%% c`), a Gantt chart, a user journey, a
+timeline, and a sequence diagram keep the tab as they keep the spaces. A
+no-break space, U+3000, or U+2003 between them is left out by a quadrant chart
+and stays in the other types: the eleven Langium types draw the same with and
+without it, and a Gantt chart, a user journey, a timeline, a sequence diagram, a
+Venn diagram, and a C4 diagram draw other text without it.
 
 After the text, two directives and a comment (`T  %%{x}%%  %%{y}%%  %% c`) are
 printed with one space before each by the Langium types.
@@ -5080,12 +5086,17 @@ before the directives and the `%%` are spaces of the text, and the Db of the
 pinned version holds them: the written title has `T`, six spaces, and `%% c`.
 The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-lists a text with a directive or a `%%` in it among the texts that stay as
-written, and the check of the formatter does not restore the runs of such a
-text. The runs of spaces before the directives and the `%%` are kept as written.
-After the text, a `%%` and then a directive (`T %% c %%{x}%%`), and a no-break
-space between a directive and a `%%` (`T %%{x}%%\u00a0%% c`), stay as written in
-every type, and so does a `%%` that touches the text (`T%% c`).
+lists a text with a directive in it among the texts that stay as written, except
+where only spaces, tabs, and directives follow the directive, and the check of
+the formatter does not restore the runs of such a text. In
+`T  %%{x}%%  %%{y}%%  %% c` the `%% c` follows the directives, so the other
+types keep the runs of spaces before the directives and the `%%` as written.
+Where only a directive follows the `%%` and the text after it
+(`T  %% c  %%{x}%%`), the other types print the runs as one space
+(`T %% c %%{x}%%`) and the Langium types print `T %% c  %%{x}%%`, as the table
+gives. A no-break space between a directive and a `%%` (`T %%{x}%%\u00a0%% c`)
+stays as written in every type, and so does a `%%` that touches the text
+(`T%% c`).
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -5151,13 +5162,15 @@ The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as written in both lines. The
 value holds the spaces before the `%%` (`T`, six spaces, and `%% c`). The
 section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-lists a text with a directive or a `%%` in it among the texts that stay as
-written. The runs are kept as written. The runs of an `accTitle:` line stay as
-written too. A U+3000 before the `%%` stays as written in the last column in
-both lines. With one space, the accessible text differs in every one of these
-types, except in a timeline, which draws neither line, and in the `accTitle:`
-line of a C4 diagram. There, `accTitle:` sets no accessible text: it sets a
-title that is drawn as text in the figure, which differs with one space too (see
+lists a text with a directive in it among the texts that stay as written, except
+where only spaces, tabs, and directives follow the directive. In
+`T  %%{x}%%  %%{y}%%  %% c` the `%% c` follows the directives, so the runs are
+kept as written. The runs of an `accTitle:` line stay as written too. A U+3000
+before the `%%` stays as written in the last column in both lines. With one
+space, the accessible text differs in every one of these types, except in a
+timeline, which draws neither line, and in the `accTitle:` line of a C4 diagram.
+There, `accTitle:` sets no accessible text: it sets a title that is drawn as
+text in the figure, which differs with one space too (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In a quadrant chart, mermaid.js reads `%%` and what follows as part of an
 `accTitle:` or `accDescr:` value. A U+3000 before `%%` in either value stays as
@@ -5357,55 +5370,57 @@ at the end of a title] [test: spaces and U+2028 at the end of a title] [test:
 U+2029 at the end of a title] [test: a no-break space between a directive and a
 comment only as a title] [test: U+3000 between a directive and a comment only as
 a title] [test: U+2003 between a directive and a comment only as a title] [test:
-a tab between a directive and a comment only as a title] [test: U+2028 at the
-start of a title] [test: U+2029 at the start of a title] [test: U+2028 and then
-spaces at the end of a title] [test: U+2028 before the directive of a title of
-directives only] [test: U+2029 before the directive of a title of directives
-only] [test: a vertical tab before the directive of a title of directives only]
-[test: a form feed before the directive of a title of directives only] [test:
-U+FEFF before the directive of a title of directives only] [test: U+2028 before
-a directive that starts a title and text after it] [test: U+2029 before a
-directive that starts a title and text after it] [test: a form feed at the start
-of a title] [test: a form feed at the end of a title] [test: a no-break space
-before the directive of a title of a directive and a comment only] [test: a
-no-break space before the directive of a title of a directive and a comment
-only, with spaces around the comment] [test: a space before a directive and
-spaces around a comment only as a title] [test: a tab before a directive and a
-comment only as a title] [test: a last directive that holds a semicolon, and
-spaces after it] [test: runs and spaces around a directive that ends an
-accessibility line] [test: a comment and spaces after a directive that ends an
-accessibility line] [test: a no-break space after the last directive of an
-accessibility line] [test: U+3000 after the last directive of an accessibility
-line] [test: U+2003 after the last directive of an accessibility line] [test: a
-no-break space after a directive that starts an accessibility line and before
-another directive] [test: a no-break space after a directive that starts an
-accessibility line and after the last directive] [test: a no-break space after a
-directive that starts an accessibility line and text after the last directive]
-[test: spaces after a directive that starts an accessibility line] [test: text
-after a directive and spaces at the end of an accessibility line] [test: a
-no-break space after a directive and spaces at the end of an accessibility line]
-[test: text between two directives and spaces at the end of an accessibility
-line] [test: a no-break space between the text and a directive that ends an
-accessibility line] [test: U+3000 between the text and a directive that ends an
-accessibility line] [test: U+2003 between the text and a directive that ends an
-accessibility line] [test: a tab before and after the last directive of an
-accessibility line] [test: a no-break space before a comment after the text of
-an accessibility line] [test: runs and spaces around a comment after the text of
-an accessibility line] [test: a comment and spaces after a directive that
-follows the text of an accessibility line] [test: a no-break space before a
-directive and a comment after the text of an accessibility line] [test: U+2028
-and spaces after the last directive of an accessibility line] [test: U+2029 and
-spaces after the last directive of an accessibility line] [test: U+2028 between
-the text and a directive that ends an accessibility line] [test: two directives
-after the text of an accessibility line and spaces] [test: two directives after
-the text of an accessibility line] [test: two directives touching after the text
-of an accessibility line and spaces] [test: a comment touching the text of an
-accessibility line] [test: a comment and then a directive after the text of an
-accessibility line] [test: a no-break space between a directive and a comment
-after the text of an accessibility line] [test: two directives and a comment
-after the text of an accessibility line] [test: a tab before a comment after the
-text of an accessibility line] [test: U+3000 before a comment after the text of
-an accessibility line] [test: U+2028 at the end of an accessibility line] [test:
+a tab between a directive and a comment only as a title] [test: a tab between a
+directive and a comment only as a title, after a no-break space] [test: U+2028
+at the start of a title] [test: U+2029 at the start of a title] [test: U+2028
+and then spaces at the end of a title] [test: U+2028 before the directive of a
+title of directives only] [test: U+2029 before the directive of a title of
+directives only] [test: a vertical tab before the directive of a title of
+directives only] [test: a form feed before the directive of a title of
+directives only] [test: U+FEFF before the directive of a title of directives
+only] [test: U+2028 before a directive that starts a title and text after it]
+[test: U+2029 before a directive that starts a title and text after it] [test: a
+form feed at the start of a title] [test: a form feed at the end of a title]
+[test: a no-break space before the directive of a title of a directive and a
+comment only] [test: a no-break space before the directive of a title of a
+directive and a comment only, with spaces around the comment] [test: a space
+before a directive and spaces around a comment only as a title] [test: a tab
+before a directive and a comment only as a title] [test: a last directive that
+holds a semicolon, and spaces after it] [test: runs and spaces around a
+directive that ends an accessibility line] [test: a comment and spaces after a
+directive that ends an accessibility line] [test: a no-break space after the
+last directive of an accessibility line] [test: U+3000 after the last directive
+of an accessibility line] [test: U+2003 after the last directive of an
+accessibility line] [test: a no-break space after a directive that starts an
+accessibility line and before another directive] [test: a no-break space after a
+directive that starts an accessibility line and after the last directive] [test:
+a no-break space after a directive that starts an accessibility line and text
+after the last directive] [test: spaces after a directive that starts an
+accessibility line] [test: text after a directive and spaces at the end of an
+accessibility line] [test: a no-break space after a directive and spaces at the
+end of an accessibility line] [test: text between two directives and spaces at
+the end of an accessibility line] [test: a no-break space between the text and a
+directive that ends an accessibility line] [test: U+3000 between the text and a
+directive that ends an accessibility line] [test: U+2003 between the text and a
+directive that ends an accessibility line] [test: a tab before and after the
+last directive of an accessibility line] [test: a no-break space before a
+comment after the text of an accessibility line] [test: runs and spaces around a
+comment after the text of an accessibility line] [test: a comment and spaces
+after a directive that follows the text of an accessibility line] [test: a
+no-break space before a directive and a comment after the text of an
+accessibility line] [test: U+2028 and spaces after the last directive of an
+accessibility line] [test: U+2029 and spaces after the last directive of an
+accessibility line] [test: U+2028 between the text and a directive that ends an
+accessibility line] [test: two directives after the text of an accessibility
+line and spaces] [test: two directives after the text of an accessibility line]
+[test: two directives touching after the text of an accessibility line and
+spaces] [test: a comment touching the text of an accessibility line] [test: a
+comment and then a directive after the text of an accessibility line] [test: a
+no-break space between a directive and a comment after the text of an
+accessibility line] [test: two directives and a comment after the text of an
+accessibility line] [test: a tab before a comment after the text of an
+accessibility line] [test: U+3000 before a comment after the text of an
+accessibility line] [test: U+2028 at the end of an accessibility line] [test:
 spaces and U+2028 at the end of an accessibility line] [test: U+2029 at the end
 of an accessibility line] [test: a directive and a comment only as an
 accessibility line] [test: a no-break space between a directive and a comment
@@ -6235,7 +6250,7 @@ line break in the directive, and `\u2028` for a U+2028 in it (a U+2029 in its
 place prints the same). The columns are the written forms: the first three have
 two spaces before the directive and nothing after it, the next four have two
 spaces before it and after it, the next three put the directive before the text,
-the next four have a comment after the directive, with two spaces between them
+the next four have a `%% c` after the directive, with two spaces between them
 and touching, and the last two put the directive before the text with no space
 between them. `as without it` is what the same form prints with a directive that
 holds none of them (`%%{x}%%`), as the sections above give;
@@ -6536,14 +6551,14 @@ These stay as written:
   [fixture: cynefin/strings/transition-label-spaces-kept] [fixture:
   cynefin/strings/transition-label-tabs-kept]
 
-- A text over several lines, and a text with a comment, a directive, or a U+2028
-  or U+2029 in it, whose lines and marks mermaid.js reads by their place; a
-  directive that stands only at the end of the text is no such mark, and the
-  text is printed as it is without it (see
+- A text over several lines, and a text with a comment or the text of a `%%`, a
+  directive, or a U+2028 or U+2029 in it, whose lines and marks mermaid.js reads
+  by their place; a directive that stands only at the end of the text is no such
+  mark, and the text is printed as it is without it (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same));
-  nor is a comment that ends the text, for which the first table after this list
-  gives what is printed, nor a directive at the start of the text, for which the
-  second table after this list gives what is printed.
+  nor is a comment or the text of a `%%` that ends the text, for which the first
+  table after this list gives what is printed, nor a directive at the start of
+  the text, for which the second table after this list gives what is printed.
 
   [fixture: pie/directives-and-semicolons/global-value]
 
@@ -14720,10 +14735,10 @@ guarded frontmatter. Complete blank/comment gaps after a line of `%%` alone and
 after a comment that ends the header line, a line that ends in a shape or in a
 data block, or the icon line of a card (`::icon(fa) %% c`), terminal gaps
 included, stay as written under `blank-line-after-header-or-comments`; after a
-comment with text on a line of its own, and after a comment on the line of a
-bare id or on the class line of a card (`:::cls %% c`), where `%%` is text, a
-run of empty lines becomes one, and none stays at the end of the board. A raw
-rejection has no raw Db; the corpus checks the specified reading.
+comment with text on a line of its own, and after the `%%` text on the line of a
+bare id or on the class line of a card (`:::cls %% c`), a run of empty lines
+becomes one, and none stays at the end of the board. A raw rejection has no raw
+Db; the corpus checks the specified reading.
 
 [fixture: kanban/data-blocks/adjacent] [fixture:
 kanban/data-blocks/data-adjacent-directive] [fixture:
@@ -14826,8 +14841,8 @@ c4/accessibility-lines/acc-colon-comment]
 A comment that ends the line of a call, of the header, of the opening line of a
 boundary, of the `}` that closes one, or of the `}` of an `accDescr {` block
 retains its complete following gap, including whitespace-only recovery lines and
-the terminal gap; after a comment on a line of its own, and after the comment of
-a `title`, `accTitle:`, `accDescr:`, or `accDescription` line, the gap is the
+the terminal gap; after a comment on a line of its own, and after the `%%` text
+of a `title`, `accTitle:`, `accDescr:`, or `accDescription` line, the gap is the
 ordinary one. Before a following statement, a whitespace-only recovery line
 after a comment on a call, on the header, on the opening line of a boundary, or
 on the `}` that closes a boundary stays: the comment takes the line break, and
