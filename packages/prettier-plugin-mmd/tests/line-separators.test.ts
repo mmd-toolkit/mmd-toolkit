@@ -39830,6 +39830,56 @@ describe("style semicolons", () => {
       "swimlane-beta LR\n  A --> B\n  class A c\n  classDef c fill:red;\u2029\n",
     ],
     [
+      "style semicolons: flowchart linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2028\nlinkStyle 0 stroke:red;\u2029\nlinkStyle 0 stroke:red;\u2028F\nlinkStyle 0 stroke:red;\u2029G\nlinkStyle 0 stroke:red;\u2028;\nlinkStyle 0 stroke:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n  linkStyle 0 stroke:red;\u2029\n  linkStyle 0 stroke:red;\u2028F\n  linkStyle 0 stroke:red;\u2029G\n  linkStyle 0 stroke:red;\u2028;\n  linkStyle 0 stroke:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart linkStyle, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2028",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart linkStyle, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2029",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2029\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2028\nlinkStyle 0 stroke:red;\u2029\nlinkStyle 0 stroke:red;\u2028F\nlinkStyle 0 stroke:red;\u2029G\nlinkStyle 0 stroke:red;\u2028;\nlinkStyle 0 stroke:red;\u2029;\n",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n  linkStyle 0 stroke:red;\u2029\n  linkStyle 0 stroke:red;\u2028F\n  linkStyle 0 stroke:red;\u2029G\n  linkStyle 0 stroke:red;\u2028;\n  linkStyle 0 stroke:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, U+2028 at the end of the text",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2028",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, U+2029 at the end of the text",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2029",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2029\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `style` at the end of a line and before a `;`",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028\nstyle B fill:red;\u2029\nstyle A fill:red;\u2028;\nstyle B fill:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028\n  style B fill:red;\u2029\n  style A fill:red;\u2028;\n  style B fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart style, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart style, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2029",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`",
+      "block-beta\nA\nstyle A fill:red;\u2028;\nstyle A fill:red;\u2029;\n",
+      "block-beta\n  A\n  style A fill:red;\u2028;\n  style A fill:red;\u2029;\n",
+    ],
+    [
       "style semicolons: state style, U+2028 at the end of the text",
       "stateDiagram-v2\nA\nstyle A fill:red;\u2028",
       "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n",

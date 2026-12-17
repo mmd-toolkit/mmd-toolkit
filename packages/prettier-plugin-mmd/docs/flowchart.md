@@ -839,19 +839,41 @@ fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
 
 A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
-without the `;` is drawn differently in every version that counts, in these
-forms (see
+without the `;` is drawn differently in these forms, in the versions that each
+form names (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
-- `style A fill:red;`, U+2028 or U+2029, and a statement on the same line.
+- `style A fill:red;`, U+2028 or U+2029, and a statement on the same line, in
+  every version that counts.
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a
   statement on the same line] [test: style semicolons: swimlane, a `;` and
   U+2028 or U+2029 before a statement on the same line]
 
+- `style A fill:red;`, U+2028 or U+2029, and then the end of a line, the end of
+  the text, or a `;`, in a flowchart diagram, in 10.9.8.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `style`
+  at the end of a line and before a `;`] [test: style semicolons: flowchart
+  style, U+2028 at the end of the text] [test: style semicolons: flowchart
+  style, U+2029 at the end of the text]
+
+- `linkStyle 0 stroke:red;`, U+2028 or U+2029, and then the end of a line, the
+  end of the text, a statement on the same line, or a `;`, in every version that
+  counts.
+
+  [test: style semicolons: flowchart linkStyle, a `;` and U+2028 or U+2029 at
+  the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: flowchart linkStyle, U+2028 at the end of the text]
+  [test: style semicolons: flowchart linkStyle, U+2029 at the end of the text]
+  [test: style semicolons: swimlane linkStyle, a `;` and U+2028 or U+2029 at the
+  end of a line, before a statement on the same line, and before a `;`] [test:
+  style semicolons: swimlane linkStyle, U+2028 at the end of the text] [test:
+  style semicolons: swimlane linkStyle, U+2029 at the end of the text]
+
 - `classDef c fill:red;`, U+2028 or U+2029, and then the end of a line or the
   end of the text, a statement on the same line, or a `;`, also where a node has
-  the class `c` before the `classDef`.
+  the class `c` before the `classDef`, in every version that counts.
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a
   `classDef` at the end of a line, before a statement on the same line, and

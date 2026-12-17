@@ -833,19 +833,40 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
-次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+次の形では、`;` を除いた文章は、形ごとに書いた版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
 
 - `style A fill:red;`、U+2028 か U+2029、同じ行の文の形です。
+  対象にするすべての版で違って描かれます。
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line]
 
+- `style A fill:red;`、U+2028 か U+2029、その後の行末かテキストの終わり、
+  `;` のいずれかの形です。
+  flowchart 図の 10.9.8 で違って描かれます。
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `style` at the end of a line and before a `;`]
+  [test: style semicolons: flowchart style, U+2028 at the end of the text]
+  [test: style semicolons: flowchart style, U+2029 at the end of the text]
+
+- `linkStyle 0 stroke:red;`、U+2028 か U+2029、その後の行末かテキストの終わり、
+  同じ行の文、`;` のいずれかの形です。
+  対象にするすべての版で違って描かれます。
+
+  [test: style semicolons: flowchart linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: flowchart linkStyle, U+2028 at the end of the text]
+  [test: style semicolons: flowchart linkStyle, U+2029 at the end of the text]
+  [test: style semicolons: swimlane linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: swimlane linkStyle, U+2028 at the end of the text]
+  [test: style semicolons: swimlane linkStyle, U+2029 at the end of the text]
+
 - `classDef c fill:red;`、U+2028 か U+2029、その後の行末かテキストの終わり、
   同じ行の文、`;` のいずれかの形です。
   `classDef` の前にノードがクラス `c` を持つ場合も同じです。
+  対象にするすべての版で違って描かれます。
 
   [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]
   [test: style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`]

@@ -1026,11 +1026,13 @@ style.
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
-`;`, what the statement before the directive takes changes in one of two ways.
+`;`, what the statement before the directive takes changes in one of three ways.
 After a word argument, as in `%%{wrap foo;`, the next line goes on the
 statement. Where no word follows the name, as in `%%{wrap;`, what follows the
-next word goes on it. The text without the `;` is drawn differently, in every
-version that counts, in these forms (see
+next word goes on it. At the end of the text, the value that the statement ends
+with (a title or a description) ends at the directive, without the `;`. The text
+without the `;` is drawn differently, in every version that counts, in these
+forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
@@ -1055,6 +1057,24 @@ version that counts, in these forms (see
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
   [fixture:
   semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
 
 The `;` after a directive that is not closed is printed as written in these
 forms too, where the directive takes the same text with the `;` and without it:

@@ -1176,12 +1176,13 @@ form names (see
   line] [test: style semicolons: block style, U+2028 at the end of the text]
   [test: style semicolons: block style, U+2029 at the end of the text]
 
-- `style A fill:red;`, U+2028 or U+2029, and a statement on the same line, and
-  `classDef c fill:red;`, U+2028 or U+2029, and a `;`, in every version that
-  counts.
+- `style A fill:red;`, U+2028 or U+2029, and a statement or a `;` on the same
+  line, and `classDef c fill:red;`, U+2028 or U+2029, and a `;`, in every
+  version that counts.
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement
-  or a `;` on the same line]
+  or a `;` on the same line] [test: style semicolons: block, a `;` and U+2028 or
+  U+2029 after a `style`, before a `;`]
 
 A `;` before U+2028 and U+2029 is printed as written in any other form too.
 

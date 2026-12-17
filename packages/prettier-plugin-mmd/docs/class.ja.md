@@ -1877,10 +1877,12 @@ mermaid.js は値の文字として読むか、拒否します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 `;` を除くと、ディレクティブの前の文が取るものは、
-次の 2 つのどちらかで変わります。
+次の 3 つのどれかで変わります。
 `%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
 `%%{wrap;` のように名前の後に語がないときは、
 次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文が終わる値（タイトルか説明）が、
+`;` なしでディレクティブのところで終わります。
 次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1904,6 +1906,20 @@ mermaid.js は値の文字として読むか、拒否します。
 
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
   [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` と `accDescr: t %%{wrap foo;`。
+  いずれも、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t ;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` と `accDescr: t%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白がなく、テキストの末尾にある形です。
+  `;` があると、タイトルや説明は `t;` で、`;` がないと `t` です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
 
 対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
 

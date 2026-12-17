@@ -1250,10 +1250,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: block style, U+2028 at the end of the text]
   [test: style semicolons: block style, U+2029 at the end of the text]
 
-- `style A fill:red;`、U+2028 か U+2029、同じ行の文の形と、
+- `style A fill:red;`、U+2028 か U+2029、同じ行の文か `;` の形と、
   `classDef c fill:red;`、U+2028 か U+2029、`;` の形（対象にするすべての版）。
 
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`]
 
 U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 
