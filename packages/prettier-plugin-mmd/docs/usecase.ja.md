@@ -584,6 +584,9 @@ use case のステレオタイプでも、
 [test: usecase: U+2029 with a space on each side in the stereotype of a use case, before a comment line]
 [test: usecase: U+2028 with two spaces before it in the stereotype of an actor, before a comment line]
 [test: usecase: U+2028 with a tab before it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 with two spaces before it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a tab before it in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 with two spaces before it in the stereotype of an actor, before two comment lines]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。

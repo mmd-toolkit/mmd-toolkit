@@ -452,6 +452,27 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: U+2029 with two spaces before it in the stereotype of an actor, before a comment line",
+    id: "usecase/stereotypes/stereotype-u2029-two-spaces-before-comment-actor",
+    input: "usecase-beta\nactor A << x  \u2029%% c\n  y >>\n",
+    output: "usecase-beta\n  actor A << x  \u2029%% c\n  y >>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028 with a tab before it in the stereotype of a use case, before a comment line",
+    id: "usecase/stereotypes/stereotype-u2028-tab-before-comment-use-case",
+    input: "usecase-beta\nTask(Work) << x\t\u2028%% c\n  y >>\n",
+    output: "usecase-beta\n  Task(Work) << x\t\u2028%% c\n  y >>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028 with two spaces before it in the stereotype of an actor, before two comment lines",
+    id: "usecase/stereotypes/stereotype-u2028-two-spaces-before-two-comment-lines",
+    input: "usecase-beta\nactor A << x  \u2028%% c\n%% d\n  y >>\n",
+    output: "usecase-beta\n  actor A << x  \u2028%% c\n%% d\n  y >>\n",
+    options: {},
+  },
+  {
     name: "usecase: U+2028 in the stereotype of an actor, before two comment lines",
     id: "usecase/stereotypes/stereotype-u2028-before-two-comment-lines",
     input: "usecase-beta\nactor A << x\u2028%% c\n%% d\n  y >>\n",

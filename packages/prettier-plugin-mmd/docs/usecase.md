@@ -529,7 +529,11 @@ space on each side in the stereotype of a use case, before a comment line]
 [test: usecase: U+2029 with a space on each side in the stereotype of a use
 case, before a comment line] [test: usecase: U+2028 with two spaces before it in
 the stereotype of an actor, before a comment line] [test: usecase: U+2028 with a
-tab before it in the stereotype of an actor, before a comment line]
+tab before it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2029 with two spaces before it in the stereotype of an actor, before
+a comment line] [test: usecase: U+2028 with a tab before it in the stereotype of
+a use case, before a comment line] [test: usecase: U+2028 with two spaces before
+it in the stereotype of an actor, before two comment lines]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
