@@ -1157,12 +1157,18 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
 閉じていない文字列は、CSS の読み方でスタイルの残りを含みます。
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
-閉じていない文字列を持つ `linkStyle` は、
-文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`）と、
-flowchart でも swimlane 図でも、対象にするどの版でも違って描かれます。
-flowchart では、10.9.8 が `style` を、11.7.0 が `classDef` を、
-同じく `:` をキーのコロンとして印字した形と違って描きます。
-`style A font-family:'a: b` と `classDef k font-family:x,'a: b` が、その形です。
+`classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
+になります。
+flowchart と swimlane 図では、単一引用符で始まる文字列を持つ `linkStyle` と、
+キーの `:` の直後にある単一引用符で始まる文字列を持つ `classDef` は、
+文字列の `:` をキーのコロンとして印字した形と、
+対象にするどの版でも違って描かれます（`linkStyle 0 'a: b`、
+`classDef k font-family:'a: b`）。
+flowchart の単一引用符で始まる文字列を持つ `style` と、
+ほかの値の後ろにある単一引用符で始まる文字列を持つ `classDef` は、
+同じく `:` をキーのコロンとして印字した形と、
+対象にする版の一部が違って描きます（`style A font-family:'a: b`、
+`classDef k font-family:x,'a: b`）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -1174,6 +1180,8 @@ flowchart では、10.9.8 が `style` を、11.7.0 が `classDef` を、
 [fixture: whitespace-between-tokens/style-colon-in-open-string-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-in-string-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/swimlane-class-def-colon-in-open-string-after-key-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。

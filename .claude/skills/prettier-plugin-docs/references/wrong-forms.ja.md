@@ -94,7 +94,9 @@
 - 行や記録が版を持っているのに、文が自分の本文で版を名指した。
   「10.9.8 は、名前の後に `:::` があると、どちらの形も拒否します」（ER）、
   「12.0.0 と 12.3.0 はそのブロックを frontmatter として読む」（architecture）、
-  「11.7.0、11.17.2、12.0.0、12.3.0 では」（kanban の id）と、
+  「11.7.0、11.17.2、12.0.0、12.3.0 では」（kanban の id）、
+  「10.9.8 が `style` を、11.7.0 が `classDef` を、
+  違って描きます」（flowchart で、対象にする版のうちの 2 つ）と、
   固定した版を「12.3.0」と書いたものが当たる。
   文は「対象にするどの版も」か「対象にする版の一部」と書いて、
   それらを名指す行か記録を指し、固定した版は「固定した mermaid.js」と書く。
@@ -623,20 +625,33 @@
   `style A font-family: 'a  :  b` と印字する）を、
   CSS はスタイルの終わりまで読むので、
   中のテキストは閉じているものと同じく書かれたまま残る、という理由で述べ、
-  規則 1 を引いた compatibility の文書と、flowchart、agentflow、state、block、
-  treemap の文書の文。
+  規則 1 を引いた compatibility の文書の文。
   Prettier はその CSS を構文の誤りとして拒否するので、規則 1 に印字がなく、
   CSS の読み方は描画に何も出さない。
-  state 図と treemap の `url(`、block 図の `classDef` の `url(`、
-  swimlane 図と agentflow の `style` と `classDef` の文字列、
-  state 図の `style` の文字列は、
-  `:` をキーのコロンとして印字した同じテキストと、
-  両方の形を読む対象にするどの版でも同じに描かれる（10.9.8 は state 図の `style`
+- 閉じていない文字列と `url(` を持つスタイルを、
+  ほかの値が前にある形（`classDef k font-family:x,"a  :  b`、
+  `style A fill:red,url(http://x  :  y`）から、state 図と treemap の `url(`、
+  block 図の `classDef` の `url(` は、対象にするどの版でも同じに描かれる、
+  と述べた compatibility と、flowchart、agentflow、state、block、
+  treemap の文書の文と、それを引いた一覧の行。
+  描画は、図の種類、文、文字列や `url(` が立つ所、文字列を開く引用符で変わる。
+  flowchart は、
+  ほかの値の後ろにある `"` で始まる文字列を持つ `classDef` と `style`
+  のどちらの形も拒否し、
+  文が「単一引用符で始まる文字列」と書く所の記録は `'` の文字列だけを持つ。
+  キーの `:` の直後にある `'`
+  で始まる文字列（`classDef k font-family:'a  :  b`）は、
+  `:` をキーのコロンとして印字した同じテキストと、flowchart、swimlane 図、
+  agentflow、block 図、state 図、treemap の `classDef` で、
+  対象にするどの版でも違って描かれる。
+  キーの `:` の直後にある `url(`（`classDef k fill:url(http://x  :  y`）は、
+  block 図、state 図、treemap の `classDef` で、対象にする版の一部が違って描く。
+  ほかの値の後ろにある同じ `url(` は、対象にするどの版でも同じに描かれる。
+  `'` で始まる文字列を持つ `style` は、
+  flowchart と block 図では対象にする版の一部が違って描き、swimlane 図、
+  agentflow、state 図では、
+  読むどの版でも同じに描かれる（10.9.8 は state 図の `style`
   のどちらの形も拒否する）。
-  flowchart、swimlane 図、agentflow の `linkStyle` の文字列は、
-  対象にするどの版でも違って描かれ、
-  閉じていない文字列や `url(` を持つほかの文では、
-  対象にする版の一部が違って描く（版は compatibility の記録に名がある）。
 - Prettier が 1 つの CSS として印字する CSS
   （`a{font-family:'a','c  :  d';x:url(http://x)}`）を述べる compatibility
   の文で、

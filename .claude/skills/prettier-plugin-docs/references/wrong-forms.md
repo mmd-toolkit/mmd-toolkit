@@ -93,10 +93,12 @@ Contents:
 - A sentence that names the versions in its own text where a row or a record
   holds them: "except that 10.9.8 rejects both forms where `:::` follows the
   name" (ER), "12.0.0 and 12.3.0 read the block as frontmatter" (architecture),
-  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), and the pinned version
-  written as "12.3.0". The sentence says "every version that counts" or "some of
-  the versions that count" and points to the row or the record that names them,
-  and the pinned version is written as "the pinned mermaid.js".
+  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), "10.9.8 draws a
+  `style` that holds such a string differently, and 11.7.0 does so for a
+  `classDef`, two of the versions that count" (flowchart), and the pinned
+  version written as "12.3.0". The sentence says "every version that counts" or
+  "some of the versions that count" and points to the row or the record that
+  names them, and the pinned version is written as "the pinned mermaid.js".
   `tests/docs.test.ts` finds a sentence only in a section that no row links to;
   in a section that a row links to, the numbers outside its table cells are
   searched for.
@@ -606,24 +608,37 @@ Contents:
   that print the whitespace around a `,` that a string holds like any other
   without the `style` of a state diagram that mermaid.js 10.9.8 reads as a
   description, which keeps whether whitespace stands around each `,`.
+- A sentence of the compatibility document that gives the printed form of a
+  string or a `url(` that is not closed (`style A font-family:'a  :  b` is
+  printed `style A font-family: 'a  :  b`) with the reason that CSS reads it to
+  the end of the style, so that its text stays as written "as in one that is
+  closed", citing rule 1. Prettier rejects that CSS as a syntax error, so rule 1
+  has no print of it, and how CSS reads the text draws nothing.
 - A sentence of the compatibility document and of the flowchart, agentflow,
-  state, block, and treemap documents that gives the printed form of a string or
-  a `url(` that is not closed (`style A font-family:'a  :  b` is printed
-  `style A font-family: 'a  :  b`) with the reason that CSS reads it to the end
-  of the style, so that its text stays as written "as in one that is closed",
-  citing rule 1. Prettier rejects that CSS as a syntax error, so rule 1 has no
-  print of it, and how CSS reads the text draws nothing: the written text and
-  the same text with the `:` printed as the colon of a key are drawn the same by
-  every version that counts that reads both forms (10.9.8 rejects both forms of
-  the `style` of a state diagram) for a `url(` in a state diagram, in a treemap,
-  and in the `classDef` of a block diagram, and for the `style` and the
-  `classDef` that hold a string in a swimlane diagram and in an agentflow
-  diagram, and for the `style` that holds a string in a state diagram. They are
-  drawn differently in every version that counts for the `linkStyle` that holds
-  a string in a flowchart, a swimlane diagram, and an agentflow diagram, and in
-  some of the versions that count for the other statements that hold a string or
-  a `url(` that is not closed (the records of the compatibility document name
-  the versions).
+  state, block, and treemap documents, and the rows of the list that quote it,
+  that say what the versions that count draw for a string or a `url(` that is
+  not closed, from the forms that have another value before it
+  (`classDef k font-family:x,"a  :  b`, `style A fill:red,url(http://x  :  y`),
+  as "drawn the same by every version that counts" for a `url(` in a state
+  diagram, in a treemap, and in the `classDef` of a block diagram. The drawing
+  depends on the diagram type, on the statement, on where the string or the
+  `url(` stands, and on the quote that opens the string: a flowchart rejects
+  both forms of a `classDef` or a `style` that holds a string opened with `"`
+  after another value, and the records hold only the strings opened with `'`
+  where a sentence says "a string opened with `'`". A string opened with `'`
+  directly after the `:` of its key (`classDef k font-family:'a  :  b`) is drawn
+  differently from the same text with the `:` of the string printed as the colon
+  of a key by every version that counts, in the `classDef` of a flowchart, a
+  swimlane diagram, an agentflow diagram, a block diagram, a state diagram, and
+  a treemap. A `url(` directly after the `:` of its key
+  (`classDef k fill:url(http://x  :  y`) is drawn differently by some of the
+  versions that count, in the `classDef` of a block diagram, a state diagram,
+  and a treemap, where the same `url(` after another value is drawn the same by
+  every version that counts. The `style` that holds a string opened with `'` is
+  drawn differently by some of the versions that count in a flowchart and in a
+  block diagram, and the same by every version that reads it in a swimlane
+  diagram, an agentflow diagram, and a state diagram (10.9.8 rejects both forms
+  of the `style` of a state diagram).
 - A sentence of the compatibility document that gives the CSS that Prettier
   prints as one CSS (`a{font-family:'a','c  :  d';x:url(http://x)}`), where its
   Japanese version gives it as two CSS texts (`x:url(http://x)` and

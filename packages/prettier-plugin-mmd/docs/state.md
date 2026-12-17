@@ -635,11 +635,17 @@ printed `style A font-family: 'a', 'c  :  d'`, and
 Prettier prints a `:` inside a string or the parentheses of `url(` in CSS as
 written. A string or `url(` that is not closed holds the rest of its style, as
 CSS reads it: `style A font-family:'a  :  b` is printed
-`style A font-family: 'a  :  b`, and `style A fill:red,url(http://x  :  y` is
-printed `style A fill: red, url(http://x  :  y`. Some of the versions that count
-draw a `classDef` that holds a string that is not closed differently from the
-same text with the `:` of the string printed as the colon of a key
-(`classDef k font-family:x,"a: b`) (see
+`style A font-family: 'a  :  b`, `style A fill:red,url(http://x  :  y` is
+printed `style A fill: red, url(http://x  :  y`,
+`classDef k font-family:'a  :  b` is printed `classDef k font-family: 'a  :  b`,
+and `classDef k fill:url(http://x  :  y` is printed
+`classDef k fill: url(http://x  :  y`. Every version that counts draws a
+`classDef` that holds a string opened with `'` directly after the `:` of its key
+differently from the same text with the `:` of the string printed as the colon
+of a key (`classDef k font-family:'a: b`). Some of the versions that count draw
+a `classDef` that holds a string opened with `'` after another value, or a
+`url(` directly after the `:` of its key, differently
+(`classDef k font-family:x,'a: b`, `classDef k fill:url(http://x: y`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
@@ -648,7 +654,9 @@ whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
 whitespace-between-tokens/style-colon-in-string-kept] [fixture:
 whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
 whitespace-between-tokens/style-colon-in-url-kept] [fixture:
-whitespace-between-tokens/style-colon-in-open-url-kept]
+whitespace-between-tokens/style-colon-in-open-url-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-url-after-key-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a `classDef` and
 before a `%%` that starts no directive on the same line is printed as one space,

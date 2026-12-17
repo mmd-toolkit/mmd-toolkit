@@ -793,9 +793,12 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
 閉じていない文字列は、CSS の読み方でスタイルの残りを含みます。
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
-閉じていない文字列を持つ `linkStyle` は、
-文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`）と、
-対象にするどの版でも違って描かれます。
+`classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
+になります。
+単一引用符で始まる閉じていない文字列を持つ `linkStyle` と、
+キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
+は、文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`、
+`classDef k font-family:'a: b`）と、対象にするどの版でも違って描かれます。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -803,6 +806,7 @@ Prettier は、CSS の文字列の中の `:` を書かれたまま印字しま�
 [fixture: single-space-gaps/class-def-colon-in-comment-kept]
 [fixture: single-space-gaps/style-colon-in-string-kept]
 [fixture: single-space-gaps/style-colon-in-open-string-kept]
+[fixture: single-space-gaps/class-def-colon-in-open-string-after-key-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。

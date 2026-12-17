@@ -569,10 +569,18 @@ string or `url(` that is not closed holds the rest of its style, as CSS reads
 it: `classDef treemapNode font-family:x,"a  :  b` is printed
 `classDef treemapNode font-family: x, "a  :  b`, and
 `classDef treemapNode fill:red,url(http://x  :  y` is printed
-`classDef treemapNode fill: red, url(http://x  :  y`. Some of the versions that
-count draw a `classDef` that holds a string that is not closed differently from
-the same text with the `:` of the string printed as the colon of a key
-(`classDef treemapNode font-family:x,"a: b`) (see
+`classDef treemapNode fill: red, url(http://x  :  y`,
+`classDef treemapNode font-family:'a  :  b` is printed
+`classDef treemapNode font-family: 'a  :  b`, and
+`classDef treemapNode fill:url(http://x  :  y` is printed
+`classDef treemapNode fill: url(http://x  :  y`. Every version that counts draws
+a `classDef` that holds a string opened with `'` directly after the `:` of its
+key differently from the same text with the `:` of the string printed as the
+colon of a key (`classDef treemapNode font-family:'a: b`). Some of the versions
+that count draw a `classDef` that holds a string opened with `'` after another
+value, or a `url(` directly after the `:` of its key, differently
+(`classDef treemapNode font-family:x,'a: b`,
+`classDef treemapNode fill:url(http://x: y`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Every leaf has the class `treemapNode`, so a `classDef` of it reaches every
 leaf.
@@ -583,7 +591,9 @@ treemap/styles/class-def-colon-in-comment-kept] [fixture:
 treemap/styles/class-def-colon-in-string-kept] [fixture:
 treemap/styles/class-def-colon-in-open-string-kept] [fixture:
 treemap/styles/class-def-colon-in-url-kept] [fixture:
-treemap/styles/class-def-colon-in-open-url-kept]
+treemap/styles/class-def-colon-in-open-url-kept] [fixture:
+treemap/styles/class-def-colon-in-open-string-after-key-kept] [fixture:
+treemap/styles/class-def-colon-in-open-url-after-key-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` where its value is not empty, and the runs between its words as one space

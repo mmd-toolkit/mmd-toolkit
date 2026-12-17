@@ -674,10 +674,16 @@ Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれた
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
 `style A fill:red,url(http://x  :  y` は、
 `style A fill: red, url(http://x  :  y` になります。
-閉じていない文字列を持つ `classDef` を、
-`classDef k font-family:x,"a: b` のように、
-文字列の `:` をキーのコロンとして印字した形と比べると、
-対象にする版の一部が違って描きます。
+`classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b` に、
+`classDef k fill:url(http://x  :  y` は `classDef k fill: url(http://x  :  y`
+になります。
+キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
+は、`:` をキーのコロンとして印字した形（`classDef k font-family:'a: b`）と、
+対象にするどの版でも違って描かれます。
+ほかの値の後ろにある単一引用符で始まる閉じていない文字列を持つ `classDef` と、
+キーの `:` の直後にある閉じていない `url(` を持つ `classDef` は、
+同じく `:` をキーのコロンとして印字した形（`classDef k font-family:x,'a: b`、
+`classDef k fill:url(http://x: y`）と、対象にする版の一部が違って描きます。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -688,6 +694,8 @@ Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれた
 [fixture: whitespace-between-tokens/style-colon-in-open-string-kept]
 [fixture: whitespace-between-tokens/style-colon-in-url-kept]
 [fixture: whitespace-between-tokens/style-colon-in-open-url-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-url-after-key-kept]
 
 同じ行で、`classDef` の最後の語の後ろ、
 ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、

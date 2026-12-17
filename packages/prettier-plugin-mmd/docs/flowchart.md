@@ -1120,13 +1120,15 @@ declaration (see
 `classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
 of CSS as written. A string that is not closed holds the rest of its style, as
 CSS reads it (`style A font-family:'a  :  b` is printed
-`style A font-family: 'a  :  b`). Every version that counts draws a `linkStyle`
-that holds such a string differently from the same text with the `:` of the
-string printed as the colon of a key (`linkStyle 0 'a: b`), in a flowchart and
-in a swimlane diagram. In a flowchart, 10.9.8 draws a `style` that holds such a
-string differently from the same text with the `:` printed as the colon of a key
-(`style A font-family:'a: b`), and 11.7.0 does so for a `classDef`
-(`classDef k font-family:x,'a: b`), two of the versions that count (see
+`style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
+printed `classDef k font-family: 'a  :  b`). In a flowchart and in a swimlane
+diagram, every version that counts draws a `linkStyle` that holds such a string
+opened with `'`, and a `classDef` that holds it directly after the `:` of its
+key, differently from the same text with the `:` of the string printed as the
+colon of a key (`linkStyle 0 'a: b`, `classDef k font-family:'a: b`). In a
+flowchart, some of the versions that count draw a `style` that holds such a
+string opened with `'`, and a `classDef` that holds it after another value,
+differently (`style A font-family:'a: b`, `classDef k font-family:x,'a: b`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
@@ -1136,7 +1138,10 @@ whitespace-between-tokens/swimlane-style-colon-in-comment-kept] [fixture:
 whitespace-between-tokens/style-colon-in-string-kept] [fixture:
 whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
 whitespace-between-tokens/swimlane-style-colon-in-string-kept] [fixture:
-whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
+whitespace-between-tokens/swimlane-style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture:
+whitespace-between-tokens/swimlane-class-def-colon-in-open-string-after-key-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style

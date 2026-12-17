@@ -776,15 +776,19 @@ declaration (see
 `classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
 of CSS as written. A string that is not closed holds the rest of its style, as
 CSS reads it (`style A font-family:'a  :  b` is printed
-`style A font-family: 'a  :  b`). Every version that counts draws a `linkStyle`
-that holds such a string differently from the same text with the `:` of the
-string printed as the colon of a key (`linkStyle 0 'a: b`) (see
+`style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
+printed `classDef k font-family: 'a  :  b`). Every version that counts draws a
+`linkStyle` that holds such a string opened with `'`, and a `classDef` that
+holds it directly after the `:` of its key, differently from the same text with
+the `:` of the string printed as the colon of a key (`linkStyle 0 'a: b`,
+`classDef k font-family:'a: b`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
 single-space-gaps/class-def-colon-in-comment-kept] [fixture:
 single-space-gaps/style-colon-in-string-kept] [fixture:
-single-space-gaps/style-colon-in-open-string-kept]
+single-space-gaps/style-colon-in-open-string-kept] [fixture:
+single-space-gaps/class-def-colon-in-open-string-after-key-kept]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a

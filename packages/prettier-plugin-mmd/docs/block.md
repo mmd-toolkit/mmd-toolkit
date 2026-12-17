@@ -790,10 +790,16 @@ added after the `:` of a style whose only `:` is escaped (`a\:b` stays as
 written), and a comment that is not closed holds the rest of its style
 (`classDef k /*a:b fill:red` stays as written), and so does a string or `url(`
 that is not closed, as CSS reads it (`style A font-family:'a  :  b` is printed
-`style A font-family: 'a  :  b`). Some of the versions that count draw a `style`
-or a `classDef` that holds a string that is not closed, and a `style` that holds
-a `url(` that is not closed, differently from the same text with the `:` taken
-as the colon of a key (`style A font-family:'a: b`) (see
+`style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
+printed `classDef k font-family: 'a  :  b`). Every version that counts draws a
+`classDef` that holds a string opened with `'` directly after the `:` of its key
+differently from the same text with the `:` taken as the colon of a key
+(`classDef k font-family:'a: b`). Some of the versions that count draw a `style`
+that holds a string opened with `'` or a `url(`, a `classDef` that holds a
+string opened with `'` after another value, and a `classDef` that holds a `url(`
+directly after the `:` of its key, differently (`style A font-family:'a: b`,
+`style A fill:url(http://x: y`, `classDef k font-family:x,'a: b`,
+`classDef k fill:url(http://x: y`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: styles/class-def-colon-escaped-kept] [fixture:
@@ -809,6 +815,8 @@ styles/class-def-colon-in-open-comment-kept] [fixture:
 styles/style-colon-in-comment-kept] [fixture: styles/style-colon-in-string-kept]
 [fixture: styles/style-colon-in-open-string-kept] [fixture:
 styles/style-colon-in-url-kept] [fixture: styles/style-colon-in-open-url-kept]
+[fixture: styles/class-def-colon-in-open-string-after-key-kept] [fixture:
+styles/class-def-colon-in-open-url-after-key-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a style and before
 a `%%` that starts no directive on the same line is printed as one space, unless

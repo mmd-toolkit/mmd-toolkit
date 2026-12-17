@@ -588,10 +588,18 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode font-family: x, "a  :  b` になります。
 `classDef treemapNode fill:red,url(http://x  :  y` は、
 `classDef treemapNode fill: red, url(http://x  :  y` になります。
-閉じていない文字列を持つ `classDef` を、
-`classDef treemapNode font-family:x,"a: b` のように、
-文字列の `:` をキーのコロンとして印字した形と比べると、
-対象にする版の一部が違って描きます。
+`classDef treemapNode font-family:'a  :  b` は、
+`classDef treemapNode font-family: 'a  :  b` に、
+`classDef treemapNode fill:url(http://x  :  y` は、
+`classDef treemapNode fill: url(http://x  :  y` になります。
+キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
+は、`:` をキーのコロンとして印字した形と、対象にするどの版でも違って描かれます。
+その形は `classDef treemapNode font-family:'a: b` です。
+ほかの値の後ろにある単一引用符で始まる閉じていない文字列を持つ `classDef` と、
+キーの `:` の直後にある閉じていない `url(` を持つ `classDef` は、
+`:` をキーのコロンとして印字した形と、対象にする版の一部が違って描きます。
+その形は `classDef treemapNode font-family:x,'a: b` と
+`classDef treemapNode fill:url(http://x: y` です。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 どの leaf もクラス `treemapNode` を持つので、
@@ -604,6 +612,8 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: treemap/styles/class-def-colon-in-open-string-kept]
 [fixture: treemap/styles/class-def-colon-in-url-kept]
 [fixture: treemap/styles/class-def-colon-in-open-url-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-after-key-kept]
+[fixture: treemap/styles/class-def-colon-in-open-url-after-key-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 値が空でなければ `:` の後ろに空白を 1 つ置き、
