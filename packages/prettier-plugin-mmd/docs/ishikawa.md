@@ -924,25 +924,40 @@ only whitespace and directives between it and another `;`, does not keep the
 line as written, as it does in a diagram type that can drop a `;` (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). The
 directives are removed first, so the two `;` are next to each other for the
-rule, which ignores only the last `;` of a line, and the text ends before it.
-The runs of spaces and tabs of the literal are printed as one space, the
-whitespace between the two `;` is the end of the text, which is left out, and a
-directive between them has one space before it where spaces or tabs stand before
-it, as the directives at the end of a literal have (see
-[Trailing whitespace](#trailing-whitespace)): `title a   b style:#x  ;  ;` is
-printed `title a b style:#x ;;`, `title a   b style:#x  ;  %%{x}%%  ;` is
-printed `title a b style:#x ; %%{x}%%;`, and `c   d style:#x;;` in a node is
-printed `c d style:#x;;`. The `accTitle:` and `accDescr:` lines of the same
-forms, which an ishikawa diagram reads as nodes, are printed so too. Where a
-directive has text before it and anything but spaces, tabs, and directives
-follows it, the runs of the literal stay as written (see
+rule, which ignores only the last `;` of a line, and the text ends before it
+where only spaces, tabs, and directives follow it. The runs of spaces and tabs
+of the literal are printed as one space, the spaces and tabs between the two `;`
+are the end of the text, which is left out, and a directive between them has one
+space before it where spaces or tabs stand before it, as the directives at the
+end of a literal have (see [Trailing whitespace](#trailing-whitespace)):
+`title a   b style:#x  ;  ;` is printed `title a b style:#x ;;`,
+`title a   b style:#x  ;  %%{x}%%  ;` is printed
+`title a b style:#x ; %%{x}%%;`, and `c   d style:#x;;` in a node is printed
+`c d style:#x;;`. The `accTitle:` and `accDescr:` lines of the same forms, which
+an ishikawa diagram reads as nodes, are printed so too. A no-break space between
+the two `;` is a character of the text, which stays: `title a   b style:#x  ;`,
+a no-break space, and `;` is printed `title a b style:#x ;`, the no-break space,
+and `;`. Where a directive has text before it and anything but spaces, tabs, and
+directives follows it, the runs of the literal stay as written (see
 [Inline directives](#inline-directives)): `title a   b style:#x  %%{x}%%  ;  ;`
-is printed `title a   b style:#x  %%{x}%%  ;;`. A directive that is not closed
-is one of these directives where its argument stops before a U+2028 or U+2029,
-which it takes as whitespace, and a `;` follows it: `a   b style:#x ; %%{x A`,
-U+2028, and `;` stays as it is, as a line with a `;` after a directive that is
-not closed does in every diagram type. The spaces and tabs after the last `;`
-are left out, as they are at the end of any literal (see
+is printed `title a   b style:#x  %%{x}%%  ;;`. A directive between the two `;`
+that a space or a tab separates from the directive before it is part of the
+literal, which keeps its runs as written, as the last directive of a literal
+that holds a `;` does (see [Trailing whitespace](#trailing-whitespace)):
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment follows the last
+`;`, or a U+2028 or U+2029 stands in the line, the line stays as written:
+`a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule ignores
+and that stands after a directive that holds a line break or a `;` is printed
+right after the directive, with the spaces and tabs between them left out:
+`title a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
+printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
+`title a   b style:#x  %%{x;}%%  ;` is printed `title a b style:#x %%{x;}%%;`. A
+directive that is not closed is one of these directives where its argument stops
+before a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
+`a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is, as a line with a `;`
+after a directive that is not closed does in every diagram type. The spaces and
+tabs after the last `;` are left out, as they are at the end of any literal (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
@@ -958,6 +973,29 @@ ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semi
 [fixture:
 ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture:
+ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-between-runs-collapsed]
+[test: ishikawa: two-semicolons-no-break-space-between-runs-collapsed] [fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-tab-between-runs-collapsed]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-before-directive-runs-collapsed]
+[fixture:
+ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
+[fixture:
+ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-directive-line-break-before-ignored-semicolon-runs-collapsed]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-directive-semicolon-before-ignored-semicolon-runs-collapsed]
+[test: ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
+two-semicolons-u2029-after-the-last-kept] [test: ishikawa:
+two-semicolons-u2028-between-kept] [test: ishikawa:
+two-semicolons-u2029-between-kept] [test: ishikawa:
+two-semicolons-u2028-before-the-first-kept] [test: ishikawa:
+two-semicolons-u2029-before-the-first-kept] [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]

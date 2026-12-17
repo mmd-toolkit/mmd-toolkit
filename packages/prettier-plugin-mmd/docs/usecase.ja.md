@@ -1464,6 +1464,25 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 後ろには置きません。
 `accDescr: a   b style:#x  ;  %%{x}%%  ;` は、
 `accDescr: a b style:#x ; %%{x}%%;` と印字します。
+間にあるディレクティブが、
+その前のディレクティブとスペースかタブで離れているときは、テキストの一部になり、
+連なりは書かれたまま残ります。
+2 つのディレクティブの間は空白 1 つにします。
+`accDescr: a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
+`accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;` と印字します。
+2 つの `;` の間のノーブレークスペースはテキストの空白なので、
+スペースと同じように除きます。
+`accDescr: a   b style:#x  ;`、ノーブレークスペース、`;` は、
+`accDescr: a b style:#x ;;` と印字します。
+最後の `;` の後ろにコメントが続くときと、
+その前に U+2028 か U+2029 があるときは、行を書かれたまま残します。
+`accDescr: a   b style:#x  ;  ;  %% c` は変わりません。
+規則が無視する `;` が、改行か `;` を含むディレクティブの後ろにあるときは、
+その間のスペースとタブを除いて、ディレクティブの直後に印字します。
+`accDescr: a   b style:#x  %%{x`、改行、`}%%`、スペース 2 つ、`;` は、
+`accDescr: a b style:#x %%{x`、改行、`}%%;` と印字します。
+`accDescr: a   b style:#x  %%{x;}%%  ;` は、
+`accDescr: a b style:#x %%{x;}%%;` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
 `accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
 ディレクティブが前にあると書かれたままにします。
@@ -1496,6 +1515,25 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 [test: U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line]
 [fixture: direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
 [fixture: direction-and-accessibility/acctitle-two-semicolons-runs-kept]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-between-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-spaced-directives-kept]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-spaced-directives-tab-kept]
+[fixture: direction-and-accessibility/accdescr-directive-before-semicolon-tab-between-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-before-directive-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-and-directive-after-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-comment-after-kept]
+[fixture: direction-and-accessibility/accdescr-directive-line-break-before-semicolon-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-directive-semicolon-before-semicolon-runs-collapsed]
+[test: usecase: a no-break space between the two semicolons of an accDescr line]
+[test: usecase: a no-break space between the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accTitle line]
+[test: usecase: U+2028 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2029 between the two semicolons of an accTitle line]
+[test: usecase: U+2029 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accDescr line]
+[test: usecase: U+2028 before the first of the two semicolons of an accDescr line]
+[test: usecase: U+2029 between the two semicolons of an accDescr line]
+[test: usecase: U+2029 before the first of the two semicolons of an accDescr line]
 [fixture: direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture: direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-before-text-end-directives-gap-kept]

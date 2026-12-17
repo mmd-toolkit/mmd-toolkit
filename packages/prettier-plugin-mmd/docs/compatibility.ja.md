@@ -11701,6 +11701,7 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   `style:` に変わります。
   ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   すべての `;` を印字するので、守るものがありません。
+  最後の `;` の後ろに空白とディレクティブしかないとき、
   最後の `;` の前のテキストは、そこで終わるテキストと同じように印字します。
   ishikawa 図の `title a   b style:#x  ;  ;` は、
   `title a b style:#x ;;` と印字します。

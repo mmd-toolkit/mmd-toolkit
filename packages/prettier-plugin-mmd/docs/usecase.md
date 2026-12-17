@@ -1341,7 +1341,21 @@ printed `accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` is
 printed `accDescr: a b style:#x ;;`. A directive between them has one space
 before it where spaces or tabs stand before it, and none after it:
 `accDescr: a   b style:#x  ;  %%{x}%%  ;` is printed
-`accDescr: a b style:#x ; %%{x}%%;`. Directives that precede the text change one
+`accDescr: a b style:#x ; %%{x}%%;`. A directive between them that a space or a
+tab separates from the directive before it is part of the text, which keeps its
+runs as written, with one space between the two directives:
+`accDescr: a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
+`accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;`. A no-break space between the
+two `;` is whitespace of the text, which is left out as the spaces are:
+`accDescr: a   b style:#x  ;`, a no-break space, and `;` is printed
+`accDescr: a b style:#x ;;`. A comment after the last `;`, or a U+2028 or U+2029
+before it, keeps the line as written: `accDescr: a   b style:#x  ;  ;  %% c` is
+not changed. A `;` that the line rule ignores after a directive that holds a
+line break or a `;` is printed right after the directive, with the spaces and
+tabs between them left out: `accDescr: a   b style:#x  %%{x`, a line break,
+`}%%`, two spaces, and `;` is printed `accDescr: a b style:#x %%{x`, a line
+break, and `}%%;`, and `accDescr: a   b style:#x  %%{x;}%%  ;` is printed
+`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
 thing only: the runs of an `accDescr:` text, which are printed as one space,
 stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
@@ -1376,6 +1390,34 @@ ignored semicolon at the end of an accessibility line]
 
 [fixture: direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
 [fixture: direction-and-accessibility/acctitle-two-semicolons-runs-kept]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-between-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-spaced-directives-kept]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-spaced-directives-tab-kept]
+[fixture:
+direction-and-accessibility/accdescr-directive-before-semicolon-tab-between-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-before-directive-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-and-directive-after-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-comment-after-kept]
+[fixture:
+direction-and-accessibility/accdescr-directive-line-break-before-semicolon-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-directive-semicolon-before-semicolon-runs-collapsed]
+[test: usecase: a no-break space between the two semicolons of an accDescr line]
+[test: usecase: a no-break space between the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accTitle line] [test:
+usecase: U+2028 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2029 between the two semicolons of an accTitle line] [test:
+usecase: U+2029 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accDescr line] [test:
+usecase: U+2028 before the first of the two semicolons of an accDescr line]
+[test: usecase: U+2029 between the two semicolons of an accDescr line] [test:
+usecase: U+2029 before the first of the two semicolons of an accDescr line]
 [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture:

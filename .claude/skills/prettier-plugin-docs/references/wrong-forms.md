@@ -267,10 +267,8 @@ Contents:
   `;` does not change which one is last, and the written line and the line
   without that whitespace draw the same in every version that counts. The first
   half protects nothing where the printer never drops a `;`, as in an ishikawa
-  diagram and in the `accTitle:` and `accDescr:` lines of a use case: there the
-  text before the last `;` is printed as the text of any line that ends there
-  is, with the runs of spaces and tabs as one space where no directive stands
-  after text.
+  diagram and in the `accTitle:` and `accDescr:` lines of a use case: a line
+  there is not printed as written for it.
 
 ## 2. What a sentence states
 
@@ -557,6 +555,19 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence for an ishikawa line, or for the `accTitle:` or `accDescr:` line of
+  a use case diagram, that says the text before the last `;` is printed as the
+  text of any line that ends there, whatever stands after the last `;` and
+  between the two `;`. A comment after the last `;`, a U+2028 or U+2029 before
+  it, and in an ishikawa line one after it too, keep the line as written. Two
+  directives between the two `;` with a space or a tab between them keep their
+  runs, with the gap before the first one as written, in an ishikawa line, and
+  in a use case line they keep the runs of the text and print one space between
+  the two directives. The runs of an `accTitle:` of a use case stay whatever
+  follows.
+- "The whitespace between the two `;`" for an ishikawa line, which drops spaces
+  and tabs between them and keeps a no-break space there; a use case line drops
+  every whitespace character between them.
 
 ## 3. How a sentence is backed
 

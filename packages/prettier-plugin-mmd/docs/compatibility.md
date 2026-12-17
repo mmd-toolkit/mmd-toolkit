@@ -11752,7 +11752,8 @@ line that holds
   `style:#x`, with `;;` after a directive, changes into `style:`. An ishikawa
   diagram and the `accTitle:` and `accDescr:` lines of a use case diagram print
   every `;`, so they have nothing to protect, and print the text before the last
-  `;` as any text that ends there is printed (see
+  `;` as any text that ends there is printed where only whitespace and
+  directives follow the last `;` (see
   [Line rule and kept lines](./ishikawa.md#line-rule-and-kept-lines) and
   [Direction and accessibility](./usecase.md#direction-and-accessibility)):
   `title a   b style:#x  ;  ;` in an ishikawa diagram is printed

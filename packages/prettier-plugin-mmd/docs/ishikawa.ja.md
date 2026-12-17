@@ -955,9 +955,11 @@ ishikawa 図はすべての `;` を印字します。
 詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
 規則はディレクティブを先に取り除くので、2 つの `;` は規則から見て隣り合い、
-規則が無視するのは行の最後の `;` だけで、テキストはその手前で終わります。
+規則が無視するのは行の最後の `;` だけです。
+最後の `;` の後ろにスペース、タブ、ディレクティブしかないとき、
+テキストはその手前で終わります。
 リテラルのスペースとタブの連なりは空白 1 つで印字します。
-2 つの `;` の間の空白はテキストの末尾なので、除きます。
+2 つの `;` の間のスペースとタブはテキストの末尾なので、除きます。
 間にあるディレクティブの前には、スペースかタブがあるとき空白 1 つを置きます。
 リテラルの末尾にあるディレクティブと同じです。
 詳しくは、[末尾の空白](#trailing-whitespace)を参照してください。
@@ -967,11 +969,30 @@ ishikawa 図はすべての `;` を印字します。
 ノードの `c   d style:#x;;` は `c d style:#x;;` と印字します。
 同じ形の `accTitle:` と `accDescr:` の行も同じです。
 ishikawa 図はこれらの行を、ノードとして読みます。
+2 つの `;` の間のノーブレークスペースはテキストの文字なので、残ります。
+`title a   b style:#x  ;`、ノーブレークスペース、`;` は、
+`title a b style:#x ;`、ノーブレークスペース、`;` と印字します。
 ディレクティブの前にテキストがあり、その後ろにスペース、タブ、
 ディレクティブ以外が続くときは、リテラルの連なりは書かれたまま残ります。
 詳しくは、[同じ行のディレクティブ](#inline-directives)を参照してください。
 `title a   b style:#x  %%{x}%%  ;  ;` は、
 `title a   b style:#x  %%{x}%%  ;;` と印字します。
+2 つの `;` の間のディレクティブが、
+その前のディレクティブとスペースかタブで離れているときは、リテラルの一部になり、
+連なりは書かれたまま残ります。
+`;` を含むリテラルの最後のディレクティブと同じです。
+詳しくは、[末尾の空白](#trailing-whitespace)を参照してください。
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%;` と印字します。
+最後の `;` の後ろにコメントが続くときと、行に U+2028 か U+2029 があるときは、
+行を書かれたまま残します。
+`a   b style:#x  ;  ;  %% c` は変わりません。
+規則が無視する `;` が、改行か `;` を含むディレクティブの後ろにあるときは、
+その間のスペースとタブを除いて、ディレクティブの直後に印字します。
+`title a   b style:#x  %%{x`、改行、`}%%`、スペース 2 つ、`;` は、
+`title a b style:#x %%{x`、改行、`}%%;` と印字します。
+`title a   b style:#x  %%{x;}%%  ;` は、
+`title a b style:#x %%{x;}%%;` と印字します。
 閉じていないディレクティブも、これらのディレクティブの 1 つになります。
 引数が U+2028 か U+2029 の手前で止まり、その後に `;` が続くときです。
 ディレクティブはその文字を空白として取ります。
@@ -987,6 +1008,22 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 [fixture: ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-between-runs-collapsed]
+[test: ishikawa: two-semicolons-no-break-space-between-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-tab-between-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-before-directive-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
+[test: ishikawa: two-semicolons-u2028-after-the-last-kept]
+[test: ishikawa: two-semicolons-u2029-after-the-last-kept]
+[test: ishikawa: two-semicolons-u2028-between-kept]
+[test: ishikawa: two-semicolons-u2029-between-kept]
+[test: ishikawa: two-semicolons-u2028-before-the-first-kept]
+[test: ishikawa: two-semicolons-u2029-before-the-first-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-line-break-before-ignored-semicolon-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-semicolon-before-ignored-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-blanks-dropped]
 [test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]

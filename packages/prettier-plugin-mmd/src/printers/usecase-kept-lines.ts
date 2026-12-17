@@ -11,8 +11,10 @@ import type { Source } from "./source.ts"
  * Every semicolon stays; only an open directive needs a whole verbatim line,
  * and so does a line of an accessibility statement that a `;` decides the end
  * of, as it does in the other diagram types that have such a statement (see
- * `findLinesWithEndDecidedBySemicolon`), and a line of a one-line block that
- * holds an ignored `;` next to another `;` (see
+ * `findLinesWithEndDecidedBySemicolon`), except a line that
+ * `findAccessibilityLinesBeforeEmptyRegion` finds, which is printed as the text
+ * of any statement is. A line of a one-line block that holds an ignored `;`
+ * next to another `;` is kept too (see
  * `findLinesWithIgnoredSemicolonNextToSemicolon`): the text of an `accTitle:`
  * or an `accDescr:` line has nothing to protect there, as no `;` of it is
  * dropped. Other prefixes protect complete crossing atoms in the layout

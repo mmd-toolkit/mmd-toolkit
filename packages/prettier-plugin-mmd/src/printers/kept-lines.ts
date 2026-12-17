@@ -633,9 +633,11 @@ export function findLinesEndedBySemicolon(
  * The lines of `findLinesEndedBySemicolon` where a `;` decides where the line
  * ends, which the first and the third item of its list name. A printer that
  * never drops a `;`, as those of an ishikawa and a use case diagram, has no
- * other reason to print a line as written: the second item protects a `;` that
+ * reason to print a line as written for the second item: it protects a `;` that
  * dropping would make another `;` the ignored one, and such a printer keeps
- * both of them.
+ * both of them. Such a printer may keep a line as written for another reason,
+ * which is no part of this list (a use case one-line `accDescr { }` block that
+ * holds the second item, see `findUsecaseKeptLines`).
  */
 export function findLinesWithEndDecidedBySemicolon(
   source: Source,
