@@ -379,6 +379,17 @@ The wrong forms of this section are listed in
   the title of a subgraph of a flowchart, a member of a class diagram, and a
   field of a requirement diagram, whose records say that some of the versions
   that count draw a long text differently.
+- A sentence that says both forms are drawn the same "wherever a version that
+  counts accepts them" is written after a run of the accepted forms: each
+  version is run over every context of the mark that the sentence names (a
+  string, a comment, `url(`, a parenthesis, a bracket, a brace, after a string,
+  between declarations), and each accepted form is drawn. A version that has no
+  such statement reads the line as another statement and accepts texts that the
+  others reject: 10.9.8 reads the `classDef` of a class diagram as a class and a
+  member, and accepts a text with one `:` such as `fill:rgb(1 ,  2,3)`, where it
+  rejects every text with a second `:`. Wrong: a `classDef` of a class diagram
+  said to draw both forms of the whitespace around a `,` that no string holds
+  the same, with records of the texts that 10.9.8 rejects only.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal
@@ -387,6 +398,17 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- A record of a `classDef` is drawn with a control: the same text with
+  `fill:red` and with `fill:blue`, drawn in each version of the row. The control
+  is read from the pixels, not from the SVG, since some diagram types write the
+  value of a `classDef` that no node uses into the style sheet of their SVG. A
+  control that draws the same pixels shows that the class is not on the node,
+  and the row shows nothing of the `classDef`. A control that draws other pixels
+  does not show the class in one case: 10.9.8 reads `classDef k fill:red` of a
+  class diagram as a class with a member, so its pixels differ with no class on
+  the node. The control is a step of drawing the record; the table has no column
+  for it. Wrong: a row of the `classDef` of a class diagram whose control draws
+  the same pixels.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
