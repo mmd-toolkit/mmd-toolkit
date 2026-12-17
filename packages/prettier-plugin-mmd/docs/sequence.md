@@ -631,11 +631,24 @@ sequenceDiagram
 
 A `;` that the line rule ignores between two tokens of a statement stands
 against the token before it, with one space after it where whitespace was
-written in the gap and none where it was not.
+written in the gap, on either side of the `;`, and none where none was written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the position
+and the space for spaces and tabs, as Prettier prints
+`for (let i = 0 ;i < 3 ;i++) {}` as `for (let i = 0; i < 3; i++) {}`. Where
+nothing was written in the gap, the space is not added, since some of the
+versions that count read the line and draw it differently with the space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-attached]
 [fixture:
 whitespace-between-tokens/ignored-semicolon-before-of-spaced-after-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-kept] [fixture:
+whitespace-between-tokens/ignored-semicolon-attached-after-as-kept] [fixture:
+whitespace-between-tokens/ignored-semicolon-tab-after-spaced] [fixture:
+whitespace-between-tokens/ignored-semicolon-run-after-spaced] [test: a `;` that
+the line rule ignores after a no-break space] [test: a `;` that the line rule
+ignores after a form feed]
 
 ### Keyword case
 
@@ -807,10 +820,13 @@ spaces and tabs on each side of the arrow, as Prettier prints `x = a+b` as
 
 [fixture: arrow-spacing/spaced]
 
-The `+` or `-` after the arrow touches the target: `A ->> + B` is printed
-`A ->> +B`.
+The `+` or `-` after the arrow is a mark that modifies the target, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `x = - b;` as `x = -b;`:
+`A ->> + B` is printed `A ->> +B`.
 
-[fixture: arrow-spacing/plus-and-minus-touching]
+[fixture: arrow-spacing/plus-and-minus-touching] [fixture:
+arrow-spacing/plus-and-minus-touching-tab]
 
 The whitespace beside a `()` stays as written, touching, one space, or a run,
 and a directive there stays between its whitespace: `A () ->> () B` is printed
@@ -827,18 +843,11 @@ arrow-spacing/parentheses-gap-directive-kept]
 
 mermaid.js reads the spellings of a `+` or `-` with and without the whitespace
 as the same message, except for a `-` before a target that would read as an
-arrow with it (below), so nothing else forces the form. The printer already
-gives `A->>+B` the form `A ->> +B`, and ten of the twelve messages with a `+` or
-`-` in the documentation of mermaid.js write the sign touching the target
-(`->>+John`, `-->>-Alice`;
-[the activation examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L413-L424)
-and
-[the nested ones](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L664-L669)).
-The other two write the sign touching the arrow, `->>+ John`
-([here](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L671-L672)),
-and are printed with the sign on the target as well. The whitespace is dropped
-only where a gap holds nothing but whitespace. A directive in the gap is placed
-as under [Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
+arrow with it (below), so nothing else forces the form. A sign written touching
+the arrow, `->>+ John`, is printed with the sign on the target as well, like
+`A->>+B`, which is printed `A ->> +B`. The whitespace is dropped only where a
+gap holds nothing but whitespace. A directive in the gap is placed as under
+[Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
 `A %%{init: {}}%%->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
 `A ->> +%%{init: {}}%%B: v`, since the `+` touches the target.
 

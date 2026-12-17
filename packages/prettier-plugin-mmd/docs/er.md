@@ -468,10 +468,13 @@ characters, and the examples in the documentation of mermaid.js are not aligned
 either. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
 space for spaces and tabs between the parts of an attribute as values that
 follow one another, as Prettier prints CSS `margin: 1px    2px;` as
-`margin: 1px 2px;`; the `?` touching its type is the form of those examples. The
-`?` of an optional type touches the type, however it was written.
+`margin: 1px 2px;`. The `?` of an optional type is a mark that modifies the
+type, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space between them for spaces and tabs, as Prettier prints `i ++` as `i++`: it
+touches the type, however it was written.
 
-[fixture: attribute-spacing/optional-touching]
+[fixture: attribute-spacing/optional-touching] [fixture:
+attribute-spacing/optional-touching-tab]
 
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same

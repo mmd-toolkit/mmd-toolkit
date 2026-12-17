@@ -655,10 +655,28 @@ sequenceDiagram
 ```
 
 文の 2 つのトークンの間で行の規則が無視する `;` は、直前のトークンに付けます。
-隙間に空白が書かれていれば後ろに空白 1 つを置き、なければ接したままにします。
+隙間に、`;` のどちら側でも空白が書かれていれば後ろに空白 1 つを置き、
+書かれていなければ接したままにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+位置と空白を与えます。
+Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
+後ろに空白 1 つを置きます。
+印字は `for (let i = 0; i < 3; i++) {}` です。
+隙間に何も書かれていないときは、空白を足しません。
+対象にする版の一部は、その行を読み、空白があると違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-attached]
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-spaced-after-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-after-as-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-after-spaced]
+[fixture: whitespace-between-tokens/ignored-semicolon-run-after-spaced]
+[test: a `;` that the line rule ignores after a no-break space]
+[test: a `;` that the line rule ignores after a form feed]
 
 ### Keyword case
 
@@ -833,10 +851,14 @@ Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 
 [fixture: arrow-spacing/spaced]
 
-矢印の後の `+` と `-` は宛先に接します。
+矢印の後の `+` と `-` は、宛先を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+宛先との間に空白を置きません。
+Prettier が `x = - b;` を `x = -b;` と印字するのと同じです。
 `A ->> + B` は `A ->> +B` になります。
 
 [fixture: arrow-spacing/plus-and-minus-touching]
+[fixture: arrow-spacing/plus-and-minus-touching-tab]
 
 `()` の前後の空白は、接していれば接したまま、空いていれば空白の連続も含めて、
 書かれたままにします。
@@ -857,17 +879,8 @@ Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 mermaid.js は同じメッセージとして読みます。
 例外は、矢印として読まれる始まりの宛先の前の `-` だけです（下記）。
 ほかにこの形を強いる条件はありません。
-整形は `A->>+B` をすでに `A ->> +B` にしています。
-mermaid.js の文書で `+` か `-` のあるメッセージ 12 件のうち、
-10 件は記号が宛先に接しています（`->>+John`、
-`-->>-Alice`；
-[有効化の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L413-L424)、
-[入れ子の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L664-L669)）。
-残る 2 件は記号が矢印に接していて（`->>+ John`）、
-これも記号が宛先に接する形に整形します。
-その 2 件は
-[ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L671-L672)
-にあります。
+記号が矢印に接して書かれた `->>+ John` も、
+`A->>+B` を `A ->> +B` にするのと同じく、記号が宛先に接する形に整形します。
 空白を削るのは、隙間が空白だけでできているときに限ります。
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 `A%%{init: {}}%%->>B: v` は `A %%{init: {}}%%->> B: v` に、

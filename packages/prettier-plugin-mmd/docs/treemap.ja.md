@@ -286,7 +286,13 @@ treemap
 印と class 名を第 1 桁の別々の行に置くと、selector が、
 修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
-印の前に空白を足すと、拒否されるためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+両側に空白を 1 つずつ置きますが、
+対象にするどの版も印の前か後ろに空白があると拒否するので、
+葉 `"Leaf": 2:::zz` は接したままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
 
 [corpus fixture: treemap/lex-selector-single-letter]
@@ -298,6 +304,8 @@ treemap
 [fixture: treemap/selectors/one-letter]
 
 [fixture: treemap/selectors/underscore]
+
+[fixture: treemap/selectors/marker-touching-kept]
 
 [fixture: treemap/selectors/keyword]
 

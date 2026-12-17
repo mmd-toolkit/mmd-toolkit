@@ -1217,6 +1217,17 @@ whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
 flowchart/gram-data-shape-known] [corpus fixture:
 flowchart/gram-data-space-before]
 
+A `:::` touches the vertex before it and the class after it (`A:::c`). It is a
+mark between two things, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
+on each side for spaces and tabs, but every version that counts rejects
+`A ::: c`, `A :::c`, and `A::: c`, in a swimlane diagram too, so a vertex keeps
+its `:::` touching (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: whitespace-between-tokens/class-marker-touching-kept] [fixture:
+whitespace-between-tokens/class-marker-touching-kept-swimlane]
+
 The title of a subgraph, and the name that becomes its title, keep the runs of
 spaces and tabs between their words: some of the versions of mermaid.js that
 count draw the runs when a long title wraps, and the formatter does not know the
