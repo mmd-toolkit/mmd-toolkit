@@ -191,8 +191,13 @@ A directive between two statements on a line moves with the statement after it.
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written. So
-`accDescr { style:#x } a : 1d;` is printed as it is.
+between them formatted as anywhere else, and the `;` stays as written. The
+spaces and tabs between two statements of the line become one space, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between
+values that follow one another: Prettier prints `margin: 1px    2px;` as
+`margin: 1px 2px;` in CSS. So `accDescr { style:#x } a : 1d;` is printed as it
+is, and `inclusiveEndDates accDescr { c;d }  weekend friday`, with two spaces,
+is printed with one.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept] [fixture:

@@ -43825,6 +43825,7 @@ describe("a directive that holds a line separator in the text of a shape of a mi
       for (const inside of [
         "t %%{init: {\u2028}}%% u",
         "t %%{init: {\u2028}}%%  ",
+        "  t %%{init: {\u2028}}%% u  ",
       ]) {
         const text = `mindmap\n  root\n    a${open}${inside}${close}\n`
         await expectKept(text, text)
@@ -43837,6 +43838,7 @@ describe("a directive that holds a line separator in the text of a shape of a mi
       for (const inside of [
         "t %%{init: {\u2029}}%% u",
         "t %%{init: {\u2029}}%%  ",
+        "  t %%{init: {\u2029}}%% u  ",
       ]) {
         const text = `mindmap\n  root\n    a${open}${inside}${close}\n`
         await expectKept(text, text)
