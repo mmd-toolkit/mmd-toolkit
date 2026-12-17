@@ -552,6 +552,29 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence of the section "A line that a `;` ends" that gave the title or the
+  description of an `accTitle` or `accDescr` line before a directive that is not
+  closed for one written form only, `accTitle: t %%{wrap foo;` before a
+  statement. The form with no whitespace before the directive
+  (`accTitle: t%%{wrap foo;`, where the title is `tparticipant D` without the
+  `;`), the form with no word after the name before two lines
+  (`accTitle: t %%{wrap;`, where the title is `t D`), and the form at the end of
+  the text (the title `t`) draw otherwise without the `;` in the same versions,
+  and had no sentence, row, or fixture of their own.
+- A paragraph that put block and Venn diagrams among the types of the forms of
+  that section, and gave the Venn `title` line as one of them: block and Venn
+  diagrams reject an `accTitle` line and an `accDescr` line in every version
+  that counts with no directive on the line, and a Venn `title t %%{wrap foo;`
+  before two `set` lines is rejected in every version that counts while the text
+  without the `;` is drawn. Neither has a form to keep, and their cases are
+  records of drawings, not rows of that table.
+- A row that says "draw the other form differently" for types where the other
+  form is rejected for some texts of the row (a packet with two blocks, a
+  cynefin `complex` over a quoted name), and a row for treeView that gives the
+  form for a name in any spelling where 11.14.0 rejects the written form for a
+  name with no quotes. The row says "differently, or reject it" where the other
+  form is rejected for some texts, and names the form of the text (a name in
+  quotes) where a version rejects the written form for another spelling.
 
 ## 3. How a sentence is backed
 
@@ -951,6 +974,14 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that, for a directive with no word after its name, as in
+  `%%{wrap;`, the argument is the next word without the `;`, run with next lines
+  that begin with a word character only. It stood in the section "A line that a
+  `;` ends" and, in the same words, in the rules documents of flowchart, class,
+  state, ER, requirement, block, use case, and Venn. Where the next line begins
+  with a character that is no word character, as the `"` that opens a string in
+  a pie, a treemap, and a treeView diagram, the argument is free text with the
+  `;` and without it, and the two forms draw the same.
 
 ## 4. Reviewing a change of these documents
 

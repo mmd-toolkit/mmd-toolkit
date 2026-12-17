@@ -1540,11 +1540,12 @@ A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, what the statement before the directive takes changes in one of three ways.
 After a word argument, as in `%%{wrap foo;`, the next line goes on the
-statement. Where no word follows the name, as in `%%{wrap;`, what follows the
-next word goes on it. At the end of the text, the value that the statement ends
-with (a title, a description, or a style) ends at the directive, without the
-`;`. The text without the `;` is drawn differently, or is rejected, in some of
-the versions that count (10.9.8 rejects both forms), in these forms (see
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, or is rejected, in some of the versions that count (10.9.8
+rejects both forms), in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style r fill:#f00 %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each

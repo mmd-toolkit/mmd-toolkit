@@ -848,9 +848,10 @@ A following comment on the same line also keeps it.
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
-`;`, where no word follows the name, as in `%%{wrap;`, what follows the next
-word goes on the statement before the directive. The text without the `;` is
-rejected, in every version that counts, in these forms (see
+`;`, where no word follows the name, as in `%%{wrap;`, and a word character
+follows the whitespace, what follows the next word goes on the statement before
+the directive. The text without the `;` is rejected, in every version that
+counts, in these forms (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
 - `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
