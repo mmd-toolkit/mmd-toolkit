@@ -1007,9 +1007,8 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 指令の内部も原文どおりです。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
-Prettier は、ブロックコメントの内部を書かれたまま印字します。
-複数行の内部で、最初の行を除く各行がすべて `*` で始まるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
 [fixture: xychart/multi-line-statements/directive-star-interior-kept]

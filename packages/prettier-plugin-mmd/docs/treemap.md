@@ -1803,10 +1803,9 @@ blank-line gaps. First move any meaningful whitespace-only indentation run to
 its row. Preserve blank lines inside names, descriptions, directives and common
 comment regions as owned text. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
-prints the interior of a block comment as written. Where every line of the
-interior after the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-Blank lines inside a quoted name stay.
+prints the interior of a block comment as written, except where the interior has
+several lines and every line after the first starts with `*`. Blank lines inside
+a quoted name stay.
 
 [corpus fixture: treemap/lex-string-multiline] [fixture:
 treemap/blank-lines/directive-star-interior-kept]
@@ -1840,10 +1839,9 @@ treemap
 Decide by owner rather than trimming every line. Retain tails inside names,
 comments and directives. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-The whitespace at the end of a style is dropped, as
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. The whitespace at the end
+of a style is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common
 line values use their shared exterior trimming. A multiline name keeps the

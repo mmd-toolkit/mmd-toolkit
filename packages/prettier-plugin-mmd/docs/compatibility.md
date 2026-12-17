@@ -4043,12 +4043,11 @@ common/directive-bad-json] [corpus fixture: flowchart/div-data-unknown-shape]
 
 Directives stay as written. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-A data block on one line in flowchart, agentflow, kanban and sequence is printed
-with one space inside each end, and stays as written where
-[Data blocks](./flowchart.md#data-blocks) says so.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. A data block on one line
+in flowchart, agentflow, kanban and sequence is printed with one space inside
+each end, and stays as written where [Data blocks](./flowchart.md#data-blocks)
+says so.
 
 [fixture: flowchart/data-blocks/one-line-padded] [fixture:
 flowchart/data-blocks/one-line-space-only-padded] [fixture:

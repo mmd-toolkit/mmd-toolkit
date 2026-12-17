@@ -1346,11 +1346,9 @@ part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
 period. Preserve each first gap-line tail and complete directive interiors. The
 interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-A line break next to a comment or a directive stays, and so does the whitespace
-before it, as
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. A line break next to a
+comment or a directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1543,9 +1541,8 @@ multi-line-values/description-percent-comment-line]
 A directive keeps its complete contents, including its interior indentation. The
 interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`.
 
 [fixture: multi-line-values/description-directive-lines] [fixture:
 timeline/multi-line-values/directive-star-interior-kept]

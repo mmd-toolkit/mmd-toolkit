@@ -4060,12 +4060,10 @@ of its children, as Prettier prints the lines inside a block; multiline
 interiors and EOF-reaching unfinished endings remain written. The interior of a
 directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-Do not format their JSON or reorder them: common removal joins surrounding text
-and can change acceptance or values. Native hidden directives remain separate
-nodes.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. Do not format their JSON
+or reorder them: common removal joins surrounding text and can change acceptance
+or values. Native hidden directives remain separate nodes.
 
 [fixture: wardley/global-directives/header-to-body] [fixture:
 wardley/global-directives/directive-star-interior-kept]

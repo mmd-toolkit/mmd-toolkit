@@ -676,9 +676,8 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
-Prettier は、ブロックコメントの内部を書かれたまま印字します。
-複数行の内部で、最初の行を除く各行がすべて `*` で始まるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 空ブロック内のコメント・ディレクティブは共有の配置を保ちます。
 値内の図固有の形に見える文字も値のままにします。
 
@@ -760,6 +759,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 [fixture: cynefin/hidden-forms/hidden-item-trailing]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
+
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -1012,9 +1013,8 @@ cynefin-beta
 `Root` ディレクティブの原文と順を保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
-Prettier は、ブロックコメントの内部を書かれたまま印字します。
-複数行の内部で、最初の行を除く各行がすべて `*` で始まるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)はその内部に形を与えません。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、

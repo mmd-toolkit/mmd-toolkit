@@ -648,11 +648,10 @@ stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-Comments/directives inside empty blocks retain their shared layout.
-Native-looking text inside a value remains value text.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. Comments/directives inside
+empty blocks retain their shared layout. Native-looking text inside a value
+remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
 cynefin/description-blocks/directive-star-interior-kept]
@@ -728,6 +727,8 @@ matches and fallback comments.
 [fixture: cynefin/hidden-forms/hidden-item-trailing]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
+
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -970,9 +971,8 @@ cynefin-beta
 
 Keep Root directive source and order. The interior of a directive stays as
 written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written. Where every line of
-the interior after the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first starts with `*`.
 Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its

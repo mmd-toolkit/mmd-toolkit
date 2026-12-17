@@ -181,10 +181,10 @@ The interior of a directive, between `%%{` and `}%%`, stays as written, as the
 interior of a block comment does: Prettier prints `/*init:   {`, an empty line,
 `  "a":  1  `, and `}*/` in JavaScript and in CSS as written, with its line
 breaks, its empty lines, the columns of its lines, and the spaces and tabs at
-the ends of its lines. Where every line after the first starts with `*`,
-JavaScript aligns the lines and CSS prints them as written, so this row gives no
-form for that interior. Prettier prints a comment that another tool reads as
-configuration the same way:
+the ends of its lines. Where an interior has several lines and every line after
+the first starts with `*`, JavaScript aligns the lines and CSS prints them as
+written, so this row gives no form for that interior. Prettier prints a comment
+that another tool reads as configuration the same way:
 `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
 `/* global   a,   b */`, which ESLint reads as settings, stay as written in
 JavaScript. The text inside a template literal of JavaScript stays as written,

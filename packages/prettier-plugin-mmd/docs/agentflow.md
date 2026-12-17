@@ -1709,14 +1709,13 @@ and drops the empty lines at the start and the end of a file or of a block.
 Preserve blanks inside values, metadata and directives. The interior of a
 directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-An empty line inside a quoted label stays as written because removing it changes
-the drawing, with either layout. The empty lines inside a metadata block and
-inside a directive change nothing that is drawn. Agentflow comments leave LF and
-do not consume following blanks; no blank-line-pairing divergence applies.
-Default size branches override ordinary blank layout.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. An empty line inside a
+quoted label stays as written because removing it changes the drawing, with
+either layout. The empty lines inside a metadata block and inside a directive
+change nothing that is drawn. Agentflow comments leave LF and do not consume
+following blanks; no blank-line-pairing divergence applies. Default size
+branches override ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]
@@ -1810,9 +1809,8 @@ Removal supplies no separator. Keep contents, order and continuation columns,
 align standalone directives, and place a directive within a printed line as
 under [Directives](./flowchart.md#directives). The interior of a directive stays
 as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written. Where every line of
-the interior after the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first starts with `*`.
 Standalone directives stand at the depth of the neighbouring statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as

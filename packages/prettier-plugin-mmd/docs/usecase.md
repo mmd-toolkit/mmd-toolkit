@@ -1574,13 +1574,12 @@ standalone directives, and place a directive within a printed line as under
 [flowchart's Directives](./flowchart.md#directives). The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
-A directive on a line of its own stands at the level of the surrounding
-statements. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone directive line inside a block one level deeper than the line that
-opens it, as Prettier prints the lines inside a block.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. A directive on a line of
+its own stands at the level of the surrounding statements.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+directive line inside a block one level deeper than the line that opens it, as
+Prettier prints the lines inside a block.
 
 [fixture: system-boundaries/boundary-id-title-directed-gap] [fixture:
 arrows/semantic-operator-directives] [fixture:

@@ -1286,6 +1286,8 @@ eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
 
 [fixture: eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed]
 
+[fixture: eventmodeling/hidden-forms/body-directive-star-interior-kept]
+
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 
 [fixture: eventmodeling/hidden-forms/hidden-optional-owners]

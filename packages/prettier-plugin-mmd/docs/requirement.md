@@ -498,9 +498,8 @@ whitespace run must start before LF to continue the relationship, and retain
 complete multiline directives and name interiors. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written. Where every line of the interior after
-the first starts with `*`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form for it.
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`.
 
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
