@@ -857,6 +857,12 @@
   `ishikawa`, where that whitespace is indentation, apart from the directives at
   the end of a text.
 
+  > **NOTE:**\
+  > Overturned in the next release: a directive in a gap is printed with a space
+  > on each side, as in `A %%{init: {}}%% --> B`, and touches the unit after it
+  > only before a unit that mermaid.js reads after exactly one whitespace
+  > character.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the directives that end a text in one form, whatever the whitespace at the
   end of the line: `title T  %%{init: {}}%%  %%{init: {}}%%  ` becomes
   `title T %%{init: {}}%% %%{init: {}}%%`. This holds for the `title`, the
