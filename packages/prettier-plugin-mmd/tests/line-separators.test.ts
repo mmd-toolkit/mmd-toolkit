@@ -20665,9 +20665,64 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  title T  \u2028\n  Person(a, "A")\n',
   ],
   [
+    "c4: title-paragraph-separator-spaces",
+    'C4Context\ntitle T  \u2029  \nPerson(a, "A")\n',
+    'C4Context\n  title T  \u2029\n  Person(a, "A")\n',
+  ],
+  [
     "c4: accdescription-line-separator-spaces",
     'C4Context\naccDescription D  \u2029  \nPerson(a, "A")\n',
     'C4Context\n  accDescription D  \u2029\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-separator-then-spaces",
+    'C4Context\ntitle\u2028  T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2028  T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-separator-then-text",
+    'C4Context\ntitle\u2028T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2028T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-paragraph-separator-then-spaces",
+    'C4Context\ntitle\u2029  T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2029  T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-paragraph-separator-then-text",
+    'C4Context\ntitle\u2029T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2029T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: accdescription-separator-then-spaces",
+    'C4Context\naccDescription\u2028  D\nPerson(a, "A")\n',
+    'C4Context\n  accDescription\u2028  D\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: accdescription-paragraph-separator-then-text",
+    'C4Context\naccDescription\u2029D\nPerson(a, "A")\n',
+    'C4Context\n  accDescription\u2029D\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-separator-then-comment",
+    'C4Context\ntitle\u2028%% c\n  T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2028%% c\n  T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: title-paragraph-separator-then-comment",
+    'C4Context\ntitle\u2029%% c\n  T\nPerson(a, "A")\n',
+    'C4Context\n  title\u2029%% c\n  T\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: accdescription-separator-then-comment",
+    'C4Context\naccDescription\u2028%% c\n  D\nPerson(a, "A")\n',
+    'C4Context\n  accDescription\u2028%% c\n  D\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: accdescription-paragraph-separator-then-comment",
+    'C4Context\naccDescription\u2029%% c\n  D\nPerson(a, "A")\n',
+    'C4Context\n  accDescription\u2029%% c\n  D\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-indentation-after-comment",
@@ -29661,6 +29716,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn: title-line-separator-spaces",
     "venn-beta\ntitle T  \u2028  \n",
     "venn-beta\n  title T  \u2028\n",
+  ],
+  [
+    "venn: title-paragraph-separator-spaces",
+    "venn-beta\ntitle T  \u2029  \n",
+    "venn-beta\n  title T  \u2029\n",
   ],
 ]
 

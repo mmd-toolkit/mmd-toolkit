@@ -1002,18 +1002,29 @@ Spaces and tabs after the last title character form the removable margin, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
 without them.
 
-[test: venn: title-line-separator-spaces] [test: Venn: a U+2029 at the end of
-the title] [fixture: venn/title/title-white-space-start-blanks-kept] [fixture:
+[test: venn: title-line-separator-spaces] [test: venn:
+title-paragraph-separator-spaces] [test: Venn: a U+2029 at the end of the title]
+[fixture: venn/title/title-white-space-start-blanks-kept] [fixture:
 venn/title/title-white-space-end-blanks-kept] [fixture:
-venn/title/title-white-space-runs-kept]
+venn/title/title-white-space-runs-kept] [fixture:
+venn/title/title-white-space-frontmatter-start-blanks-kept] [fixture:
+venn/title/title-white-space-frontmatter-end-blanks-kept] [fixture:
+venn/title/title-white-space-frontmatter-runs-kept] [fixture:
+venn/title/title-tab-separator] [fixture: venn/title/title-tabs-collapsed]
+[fixture: venn/title/title-white-space-tabs-kept] [fixture:
+venn/title/title-white-space-frontmatter-tabs-kept] [fixture:
+venn/title/text-padding-dropped] [fixture: venn/title/title-statement-words]
 
 Indentation on the next source line belongs to the value, so `title` LF `  T`
 prints as `title T`, unless the frontmatter or directives of the diagram declare
 `white-space` for the title (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: venn/title/text-padding-dropped] [fixture:
-venn/title/title-white-space-next-line-indent-kept]
+[fixture: venn/title/title-white-space-next-line-indent-kept] [fixture:
+venn/title/title-white-space-frontmatter-next-line-indent-kept] [fixture:
+venn/title/title-next-line] [fixture:
+venn/title/title-white-space-next-line-tab-indent-kept] [fixture:
+venn/title/title-white-space-frontmatter-next-line-tab-indent-kept]
 
 A title of spaces and tabs only stays as written. The title with two spaces, a
 tab and a space after `title` stays, since every version of mermaid.js that
@@ -1038,7 +1049,11 @@ spaces and tabs, which stand at the end of a line.
 
 [fixture: venn/title/title-trailing-directive-blanks-dropped] [fixture:
 venn/title/title-two-directives-trailing-blanks-dropped] [fixture:
-venn/title/title-white-space-directive-blanks-kept]
+venn/title/title-white-space-directive-blanks-kept] [fixture:
+venn/title/title-white-space-frontmatter-directive-blanks-kept] [test: a tab
+before and after the last directive of a title] [fixture:
+venn/title/title-white-space-directive-tab-blanks-kept] [fixture:
+venn/title/title-white-space-frontmatter-directive-tab-blanks-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title with a directive or a `%%` is printed as the Venn and C4
@@ -1074,13 +1089,28 @@ tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 `title T  %% c  ` is not changed.
 
-[test: runs and spaces around a comment after the text of a title] [test: text
-after a directive and spaces at the end of a title] [test: a no-break space
-after a directive and spaces at the end of a title] [test: a comment and spaces
-after a directive that ends a title] [test: spaces after a directive that starts
-a title] [test: a directive and spaces only as a title] [test: U+2028 and spaces
-after the last directive of a title] [fixture:
-venn/title/title-white-space-comment-mark-gap-kept]
+[test: runs and spaces around a comment after the text of a title] [test: a tab
+before a comment after the text of a title] [test: a no-break space before a
+comment after the text of a title] [test: U+3000 before a comment after the text
+of a title] [test: U+2003 before a comment after the text of a title] [test: a
+comment and spaces after a directive that ends a title] [test: a comment and
+spaces at the end of a title after text that follows a directive] [test: a
+comment after U+2028 after the text of a title] [test: a comment after U+2029
+after the text of a title] [test: a comment after U+2028 after a directive that
+follows the text of a title] [test: a comment after U+2029 after a directive
+that follows the text of a title] [test: spaces after a directive that starts a
+title] [test: a directive and spaces only as a title] [test: text after a
+directive and spaces at the end of a title] [test: a no-break space after a
+directive and spaces at the end of a title] [test: U+2028 and spaces after the
+last directive of a title] [fixture:
+venn/title/title-white-space-directive-blanks-kept] [fixture:
+venn/title/title-white-space-frontmatter-directive-blanks-kept] [fixture:
+venn/title/title-white-space-comment-mark-gap-kept] [fixture:
+venn/title/title-white-space-frontmatter-comment-mark-gap-kept] [test: the title
+of a Venn diagram with a directive that holds a line break or a semicolon]
+[fixture: venn/title/title-comment-mark-tab-gap-collapsed] [fixture:
+venn/title/title-white-space-comment-mark-tab-gap-kept] [fixture:
+venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer
@@ -1097,8 +1127,8 @@ fixture: venn/db-title-padding] [corpus fixture: venn/db-title-value-next-line]
 [corpus fixture: venn/lex-gap-title-comment] [fixture:
 venn/title/repeated-title] [fixture: venn/title/title-directive] [fixture:
 venn/title/title-inline-percent] [fixture: venn/title/title-next-line] [fixture:
-venn/title/title-statement-words] [fixture: venn/title/title-tab-separator]
-[fixture: venn/title/title-ends-dropped-at-end-of-input] [fixture:
+venn/title/title-tab-separator] [fixture:
+venn/title/title-ends-dropped-at-end-of-input] [fixture:
 venn/title/title-whitespace-only]
 
 Input (escaped):
