@@ -194,6 +194,26 @@ export function holdsDirectionValueAfter(
   )
 }
 
+/**
+ * Whether the text from `line` to `lineEnd` holds `direction`, in any case and
+ * also inside a word, followed by whitespace and one of the directions that the
+ * direction line of a state diagram reads (see `holdsDirectionValueAfter`).
+ */
+export function holdsDirectionLine(
+  source: Source,
+  line: number,
+  lineEnd: number,
+): boolean {
+  const lower = toAsciiLowerCase(source.text.slice(line, lineEnd))
+  let from = lower.indexOf("direction")
+  while (from !== -1) {
+    if (holdsDirectionValueAfter(source, line + from + "direction".length))
+      return true
+    from = lower.indexOf("direction", from + 1)
+  }
+  return false
+}
+
 /** Whether two characters match the direction values under the selected case rule. */
 function isDirection(text: string, caseSensitive: boolean): boolean {
   const candidate = caseSensitive ? text : toAsciiLowerCase(text)

@@ -2449,6 +2449,9 @@ any other: `A`, U+2028, and `: the direction of travel` is printed
 U+2029, and `:#00f`, and `classDef c fill:`, U+2029, and `#f00`, are drawn
 differently with a space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 before a word stays as written, where one before a mark is
+printed as spaces are: `A -->`, U+2028, and `B` stays, and so does `state`,
+U+2028, and `X {` that opens a body.
 
 In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
 before the first style, and before a style that starts with a word: `style A`,
@@ -2483,21 +2486,25 @@ that no direction value follows] [test: U+2029 before the colon of a transition
 of a state with direction at the end of the text] [test: U+2029 before the colon
 of a style that follows a comma in a style statement of a state] [test: U+2028
 before the colon of a state with direction in a longer word] [test: U+2028
-before the colon of a state with direction and its value on the next line]
-[test: U+2028 before the colon of a state with direction and its value after a
-comment line] [test: U+2028 before the colon of a state with direction in
-capitals] [test: U+2028 before the colon of a state with a tab between direction
-and its value] [test: U+2029 before the colon in a classDef line of a state,
-with a colour after a comma] [test: U+2029 after the colon in a classDef line of
-a state, before a colour] [test: U+2029 after the comma of a style statement of
-a state] [test: U+2029 after the colon of a style statement of a state] [test:
-U+2029 before the colon of the second style of a style statement of a state]
-[test: U+2029 before the colon of the first style of a style statement of a
-state] [test: U+2029 inside the value of a style statement of a state] [test:
-U+2029 before the comma of a style statement of a state] [test: U+2029 before
-the first style of a style statement of a state] [test: U+2029 at the start of a
-line before the bracket of a state] [test: U+2028 before the colon in a classDef
-line of a state stays]
+before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a
+word that no direction value follows] [test: U+2028 before the colon of a state
+with direction and its value on the next line] [test: U+2028 before the colon of
+a state with direction and its value after a comment line] [test: U+2028 before
+the colon of a state with direction in capitals] [test: U+2028 before the colon
+of a state with a tab between direction and its value] [test: U+2029 before the
+colon in a classDef line of a state, with a colour after a comma] [test: U+2029
+after the colon in a classDef line of a state, before a colour] [test: U+2029
+after the comma of a style statement of a state] [test: U+2029 after the colon
+of a style statement of a state] [test: U+2029 before the colon of the second
+style of a style statement of a state] [test: U+2029 before the colon of the
+first style of a style statement of a state] [test: U+2029 inside the value of a
+style statement of a state] [test: U+2029 before the comma of a style statement
+of a state] [test: U+2029 before the first style of a style statement of a
+state] [test: U+2029 at the start of a line before the bracket of a state]
+[test: U+2028 before the colon in a classDef line of a state stays] [test:
+state: U+2028 before a word] [test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and

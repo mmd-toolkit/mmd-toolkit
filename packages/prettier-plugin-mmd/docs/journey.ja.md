@@ -1167,9 +1167,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 
-[test: journey: U+2028 beside the braces of a description block]
+[test: journey: U+2028 after the opening brace of a description block]
 
-[test: journey: U+2029 beside the braces of a description block]
+[test: journey: U+2029 after the opening brace of a description block]
 
 [test: journey: a no-break space beside the braces of a description block]
 
@@ -1486,8 +1486,8 @@ journey
 U+2028 と U+2029 は、journey の単位の間の空白であり、
 テキストの文字でもあります。
 文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
-文の中で、これを含む間隔は、
-記号の前を除いて書かれたまま印字し（[行区切り](./sequence.ja.md#行区切り)）、
+文の中で、これを含む間隔は、書かれたまま印字します。
+ただし、記号か語の前の間隔は除きます（[行区切り](./sequence.ja.md#行区切り)）。
 説明、タイトル、セクション名、無視されるデータ、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
@@ -1528,7 +1528,16 @@ U+2028 を空白に置き換えても、消しても、対象にするどの版�
 なければ空白を置きません。
 Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白かタブが書かれていた所は、空白 1 つにします。
+ディレクティブとコメントの間に書かれていた空白（空白、タブ、
+U+2028 と U+2029 以外の空白文字）を、空白 1 つにします。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+2002、
+U+FEFF も、`/*x*/` と `// c` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment, and a line of whitespace only after it]
 [test: journey: a hash comment line, U+2028, a directive, two spaces, and a comment]
@@ -1536,6 +1545,14 @@ Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、
 [test: journey: a hash comment line, U+2028, a directive touching a comment]
 [test: journey: a percent comment line, U+2028, a directive, a tab, and a comment]
 [test: journey: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, a no-break space, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, U+3000, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, a form feed, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, a vertical tab, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, U+FEFF, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, U+2002, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, two no-break spaces, and a comment]
+[test: journey: a percent comment line, U+2028, a directive, a space and a no-break space, and a comment]
 
 ### 空白の文字
 

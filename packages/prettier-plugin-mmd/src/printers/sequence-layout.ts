@@ -231,13 +231,24 @@ export function layoutSequenceStatement(
       ? findNameGaps(source, statement)
       : []),
   ])
+  const printedAtoms = keepFirstGapLineTails(source, atoms, (from, to) =>
+    gapKeepsLineBreak(source, keptBreaks, from, to),
+  )
+  // The versions before 11.17.2 that count read `as` with nothing after it,
+  // in a participant, differently with a U+2028 or U+2029 before it than with a
+  // space (docs/sequence.md, Line separators).
+  const lastAtom = printedAtoms.at(-1)
+  const endsWithAlias =
+    statement.type === "SequenceParticipantStatement" &&
+    statement.alias === null &&
+    lastAtom !== undefined &&
+    source.text.slice(lastAtom.start, lastAtom.end).toLowerCase() === "as"
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
-    ),
+    atoms: printedAtoms,
     rules: statementRules(source, statement),
     outdented: new Set(),
     lineBreaks: "joined",
+    ...(endsWithAlias ? { keptSeparatorGaps: new Set([lastAtom.start]) } : {}),
   }
 }
 

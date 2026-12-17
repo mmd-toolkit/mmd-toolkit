@@ -1,4 +1,5 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import { holdsDirectionLine } from "./accessibility-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { Source } from "./source.ts"
@@ -15,6 +16,7 @@ import {
   findTriviaBetween,
   isAtLineEnd,
   isCssWhitespace,
+  isSeparatorGapReadAsSpaces,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -2644,6 +2646,115 @@ function cutSegments(
     })
   }
   return cut
+}
+
+/**
+ * The diagram types whose lexer has a direction line (the specification of
+ * each, The direction line): C4, class, ER, flowchart, requirement, and state.
+ */
+const diagramsWithDirectionLine: ReadonlySet<string> = new Set([
+  "C4Diagram",
+  "ClassDiagram",
+  "ErDiagram",
+  "FlowchartDiagram",
+  "RequirementDiagram",
+  "StateDiagram",
+])
+
+/**
+ * Whether the line from `first` to `end` holds a `direction` that its diagram
+ * type reads as a direction line. A state diagram reads it only where a
+ * direction value follows (`holdsDirectionLine`); in the other diagram types
+ * every line that holds `direction` counts.
+ */
+function holdsDirectionWord(
+  source: Source,
+  first: number,
+  end: number,
+): boolean {
+  return source.root.body.type === "StateDiagram"
+    ? holdsDirectionLine(source, first, end)
+    : source.text.slice(first, end).toLowerCase().includes("direction")
+}
+
+/** What `separatorsDecideLineRule` found for each line, of each source. */
+const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
+
+/**
+ * Whether the line of `offset` is read by a rule that a U+2028 or U+2029 on it
+ * decides, so that reading them as spaces could change what mermaid.js reads
+ * (common.md, The `style` and `classDef` lines, and the direction line of the
+ * diagram types that have it):
+ *
+ * - The line of a diagram type that has a direction line holds `direction`
+ *   (in a state diagram, followed by a direction value, see
+ *   `holdsDirectionWord`): the rule reads the characters before `direction` only up to the last U+2028 or
+ *   U+2029 and the characters after its value up to the end of the line, so
+ *   `class A`, U+2028, and `direction LR` is no direction line and the same
+ *   with a space is.
+ * - The line rule reads a segment at a time and a separator that no directive
+ *   or comment holds ends a segment, so `style`, U+2028, and `A fill:#f00;`
+ *   hold no `;` that the rule ignores, and the same line with a space does.
+ *   A line with several segments where the rule ignores a `;`, read as
+ *   segments or with every separator read as a space, is such a line.
+ */
+export function separatorsDecideLineRule(
+  source: Source,
+  offset: number,
+): boolean {
+  const first = lineStartOf(source, offset)
+  let found = separatorLineRulesBySource.get(source)
+  if (found === undefined) {
+    found = new Map()
+    separatorLineRulesBySource.set(source, found)
+  }
+  let decides = found.get(first)
+  if (decides === undefined) {
+    const end = lineEndOf(source, first)
+    const segments = readSegments(source, first, end)
+    decides =
+      (diagramsWithDirectionLine.has(source.root.body.type) &&
+        holdsDirectionWord(source, first, end)) ||
+      (segments.length > 1 &&
+        (ignoredSemicolonsIn(segments).length > 0 ||
+          ignoredSemicolonsIn([joinSegments(segments)]).length > 0))
+    found.set(first, decides)
+  }
+  return decides
+}
+
+/**
+ * Whether the printer prints the gap from `from` to `to`, which holds a U+2028
+ * or U+2029, as the gap of spaces is: `isSeparatorGapReadAsSpaces`, outside a
+ * stretch of the line rule and on a line that no rule reads by its separators
+ * (`separatorsDecideLineRule`).
+ */
+export function printsSeparatorGapAsSpaces(
+  source: Source,
+  from: number,
+  to: number,
+  printedFirst: string = source.text.charAt(to),
+): boolean {
+  return (
+    isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
+    !isInsideStyleRuleStretch(source, from, to) &&
+    !separatorsDecideLineRule(source, to)
+  )
+}
+
+/** The segments as one, with a space, which the source does not hold, between them. */
+function joinSegments(segments: readonly ReadableSegment[]): ReadableSegment {
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, segment] of segments.entries()) {
+    if (index > 0) {
+      text += " "
+      offsets.push(-1)
+    }
+    text += segment.text
+    appendItems(offsets, segment.offsets)
+  }
+  return { text, offsets }
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */

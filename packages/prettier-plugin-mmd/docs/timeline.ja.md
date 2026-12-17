@@ -1636,9 +1636,9 @@ timeline
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 
-[test: timeline: U+2028 beside the braces of a description block]
+[test: timeline: U+2028 after the opening brace of a description block]
 
-[test: timeline: U+2029 beside the braces of a description block]
+[test: timeline: U+2029 after the opening brace of a description block]
 
 [test: timeline: a no-break space beside the braces of a description block]
 
@@ -1970,8 +1970,8 @@ timeline
 
 U+2028 と U+2029 は、timeline の単位の間では空白で、テキストの中では文字です。
 文の間では、ほかの空白と同じく改行として扱い、文を自分の行に移します。
-文の中の隙間にあるものは、
-記号の前を除いて書かれたまま印字し（[行区切り](./sequence.ja.md#行区切り)）、
+文の中の隙間にあるものは、書かれたまま印字します。
+ただし、記号か語の前の隙間は除きます（[行区切り](./sequence.ja.md#行区切り)）。
 テキストも同じです。
 period、event、title、section の名前、アクセシビリティのテキストは、
 それを残します。
@@ -2037,7 +2037,16 @@ period の前でも同じです（詳しくは、
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空白かタブが書かれていた所で、指令とコメントの間を空白 1 つにする形を与えます。
+ディレクティブとコメントの間に書かれていた空白（空白、タブ、
+U+2028 と U+2029 以外の空白文字）を空白 1 つにする形を与えます。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+2002、
+U+FEFF も、`/*x*/` と `// c` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 空行を挟まずに次の行から 2 つのコメント行が続くときは、
 行を書かれたまま残します。
 行を分けると図が変わるため、行を書かれたまま残します。
@@ -2055,6 +2064,14 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [test: timeline: a hash comment line, U+2028, a directive touching a comment]
 [test: timeline: a percent comment line, U+2028, a directive, a tab, and a comment]
 [test: timeline: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a no-break space, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+3000, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a form feed, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a vertical tab, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+FEFF, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2002, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, two no-break spaces, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a space and a no-break space, and a comment]
 
 ### 空白文字
 

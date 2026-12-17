@@ -3967,11 +3967,11 @@ erDiagram
 ### Line separators
 
 Whitespace that holds U+2028 or U+2029 is kept as written between tokens, except
-before a mark (see [Line separators](./sequence.md#line-separators)), and so is
-a name that holds one: in an ER diagram they are characters of a name, except
-where a rule reads whitespace itself. A U+2028 inside the name of an entity of
-an ER diagram stays as written: leaving it out changes the drawing in every
-version that counts (see
+before a mark or a word (see [Line separators](./sequence.md#line-separators)),
+and so is a name that holds one: in an ER diagram they are characters of a name,
+except where a rule reads whitespace itself. A U+2028 inside the name of an
+entity of an ER diagram stays as written: leaving it out changes the drawing in
+every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Replacing it with a space changes the drawing in some of the versions that count
 (see

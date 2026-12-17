@@ -12,7 +12,7 @@ import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
-  isSeparatorGapBeforeMark,
+  isSeparatorGapReadAsSpaces,
   isSpaceOrTab,
 } from "./source.ts"
 
@@ -185,7 +185,7 @@ function textOf(source: Source, token: Token | undefined): string {
 
 /**
  * Whether nothing but spaces and tabs lies between consecutive tokens, or a gap
- * that is printed as spaces (`isSeparatorGapBeforeMark`).
+ * that is printed as spaces (`isSeparatorGapReadAsSpaces`).
  */
 function isOnlyBlanksBetween(
   source: Source,
@@ -196,7 +196,7 @@ function isOnlyBlanksBetween(
     const from = tokens[index - 1].range[1]
     return (
       [...source.text.slice(from, token.range[0])].every(isSpaceOrTab) ||
-      isSeparatorGapBeforeMark(source, from, token.range[0])
+      isSeparatorGapReadAsSpaces(source, from, token.range[0])
     )
   })
 }

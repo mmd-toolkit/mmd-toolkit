@@ -656,7 +656,8 @@ written, as above.
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-A U+2028 or U+2029 in the gap stays where it is.
+A U+2028 or U+2029 in the gap is printed as one space, as one before a word is
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: agentflow: U+2028 after the flow word] [test: agentflow: U+2029 after the
 connector word]

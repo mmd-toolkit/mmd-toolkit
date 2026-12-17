@@ -353,9 +353,8 @@ mermaid.js はどの書き方も同じクラスとして読むので、形を強
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
-`:` の前では空白とタブと同じに印字し（[行区切り](./sequence.ja.md#行区切り)）、
-語の前ではそのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
+空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 before the `:::` of a class]
 [test: U+2029 after the `:::` of a class]
@@ -438,9 +437,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [fixture: whitespace-between-tokens/call-after-generic-touching-spaced]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
-`:` の前では空白とタブと同じに印字し（[行区切り](./sequence.ja.md#行区切り)）、
-語の前ではそのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
+空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [fixture: whitespace-between-tokens/strings-beside-directive]
 [test: U+2028 between the note keyword and its string]
@@ -480,7 +478,8 @@ Prettier はコンマの後ろに空白を置くので、形を決める根拠�
 
 [fixture: whitespace-between-tokens/classdef-names-touching-before-terminator]
 
-`,` の後ろの U+2028 と U+2029 は、そのまま残します。
+`,` の後ろの U+2028 と U+2029 は、空白とタブと同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 after the comma of a classDef statement]
 [test: U+2029 after the comma of a classDef statement]
@@ -1040,7 +1039,7 @@ classDiagram
 
 このトークンの間のディレクティブや無視される `;` は、
 [ディレクティブ](#ディレクティブ)に従います。
-隙間の U+2028 と U+2029 は、記号の前を除いて、
+隙間の U+2028 と U+2029 は、記号か語の前を除いて、
 その場所に残します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [fixture: arrow-spacing/directive-between-arrow-tokens]

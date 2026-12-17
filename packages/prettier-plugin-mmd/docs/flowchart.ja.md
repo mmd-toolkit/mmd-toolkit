@@ -1715,10 +1715,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 各部の間の改行しない空白は空白 1 つにして印字します。
-ツールチップの前の U+2028 と U+2029 は、空白とタブの隙間と同じに、
+ID、コールバック、ツールチップの前の U+2028 と U+2029 は、
+空白とタブの隙間と同じに、
 空白 1 つにして印字します（[行区切り](./sequence.ja.md#行区切り)）。
-ID やコールバックの前の U+2028 と U+2029 は、
-その横の空白も含めて書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]
@@ -1726,6 +1725,7 @@ ID やコールバックの前の U+2028 と U+2029 は、
 [test: flowchart: no-break spaces between the parts of a click without call]
 [test: flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call]
 [test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2028 between the click word and the id]
 [test: flowchart: U+2028 between the id and the callback of a click without call]
 [test: flowchart: spaces beside U+2028 after the click keyword of a click without call]
 
@@ -2688,7 +2688,6 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 文字列の前にある U+2028 と U+2029 は、複数行の文字列の後でも、
 空白とタブの隙間と同じに 1
 つの空白に印字します（[行区切り](./sequence.ja.md#行区切り)）。
-コールバックなどの語の前にあるものは、そのまま残します。
 
 [test: U+2028 between the parts of a flowchart click statement with a string over lines]
 [test: U+2029 between the parts of a flowchart click statement with a string over lines]
@@ -3504,8 +3503,10 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
 空白を重ねてもテキストと波括弧の区切りは変わらず、
 余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
-波括弧に接したテキストは接したまま残し、
-U+2028 か U+2029 を含む隙間は書かれたまま残します。
+波括弧に接したテキストは接したまま残します。
+テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+閉じる波括弧の前にあるものは、書かれたまま残します。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
 [fixture: multi-line-values/accdescr-inline-edges-tabs]
@@ -4115,11 +4116,14 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
 その間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 はそのまま残します。
+文字で書く方向の前にある U+2028 と U+2029 は、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+記号の前にあるものは、書かれたまま残します。
 
 [fixture: direction/header-symbol-touching-spaced]
 [fixture: direction/header-symbol-beside-directive-kept]
 [test: U+2029 between the graph keyword and its direction]
+[test: flowchart: U+2028 between the header and its direction]
 
 入力
 ([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):
