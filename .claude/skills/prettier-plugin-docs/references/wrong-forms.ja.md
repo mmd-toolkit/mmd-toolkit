@@ -621,14 +621,22 @@
   各 `,` の前後に空白があるかどうかを残すのに、そこに挙げていなかった。
 - 閉じていない文字列と `url(` の印字した形（`style A font-family:'a  :  b` は
   `style A font-family: 'a  :  b` と印字する）を、
-  理由なしで述べた compatibility の文書と、flowchart、agentflow、state、block、
+  CSS はスタイルの終わりまで読むので、
+  中のテキストは閉じているものと同じく書かれたまま残る、という理由で述べ、
+  規則 1 を引いた compatibility の文書と、flowchart、agentflow、state、block、
   treemap の文書の文。
-  Prettier はその CSS を構文の誤りとして拒否するので、規則 1 に印字がない。
-  理由は CSS の読み方で、
-  閉じていない文字列と `url(` はスタイルの終わりまで続き、
-  `font-family:'a  :  b;fill:red` の `font-family` を、
-  Chromium は 1 つの文字列 `a  :  b;fill:red` と計算し、
-  その中の空白の連続は値の文字である。
+  Prettier はその CSS を構文の誤りとして拒否するので、規則 1 に印字がなく、
+  CSS の読み方は描画に何も出さない。
+  state 図と treemap の `url(`、block 図の `classDef` の `url(`、
+  swimlane 図と agentflow の `style` と `classDef` の文字列、
+  state 図の `style` の文字列は、
+  `:` をキーのコロンとして印字した同じテキストと、
+  両方の形を読む対象にするどの版でも同じに描かれる（10.9.8 は state 図の `style`
+  のどちらの形も拒否する）。
+  flowchart、swimlane 図、agentflow の `linkStyle` の文字列は、
+  対象にするどの版でも違って描かれ、
+  閉じていない文字列や `url(` を持つほかの文では、
+  対象にする版の一部が違って描く（版は compatibility の記録に名がある）。
 - Prettier が 1 つの CSS として印字する CSS
   （`a{font-family:'a','c  :  d';x:url(http://x)}`）を述べる compatibility
   の文で、
@@ -1121,6 +1129,10 @@
   文が挙げるスタイルの空白の部分（単語の間の連なり、
   文字列が持つ `,` の前後の空白）は、`;` のある行と、
   `;` のない同じスタイルの行を持つ fixture で 1 つずつ裏づける。
+- 1 つの文についての主張を、複数の文を持つ入力で裏づけた、フィクスチャか記録。
+  閉じていない文字列の swimlane 図のフィクスチャの入力は、`style`、`classDef`、
+  `linkStyle` を持ち、違って描かれるのは `linkStyle` だけなので、
+  入力全体が見せる差は、`style` と `classDef` にはない。
 
 ## 4. 文書の変更を確かめる
 

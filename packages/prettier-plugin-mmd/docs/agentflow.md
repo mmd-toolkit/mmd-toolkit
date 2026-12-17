@@ -775,8 +775,11 @@ declaration (see
 `classDef k font-family:'a','c  :  d'` is printed
 `classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
 of CSS as written. A string that is not closed holds the rest of its style, as
-CSS reads it, so its text stays as written, as in a string that is closed
-(`style A font-family:'a  :  b` is printed `style A font-family: 'a  :  b`).
+CSS reads it (`style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`). Every version that counts draws a `linkStyle`
+that holds such a string differently from the same text with the `:` of the
+string printed as the colon of a key (`linkStyle 0 'a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
 single-space-gaps/class-def-colon-in-comment-kept] [fixture:

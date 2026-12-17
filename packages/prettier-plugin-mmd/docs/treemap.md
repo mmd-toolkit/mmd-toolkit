@@ -566,8 +566,16 @@ parentheses of `url(` is printed as written too:
 `classDef treemapNode fill:red,url(http://x)` is printed
 `classDef treemapNode fill: red, url(http://x)`, as Prettier prints CSS. A
 string or `url(` that is not closed holds the rest of its style, as CSS reads
-it, so its text stays as written, as in one that is closed. Every leaf has the
-class `treemapNode`, so a `classDef` of it reaches every leaf.
+it: `classDef treemapNode font-family:x,"a  :  b` is printed
+`classDef treemapNode font-family: x, "a  :  b`, and
+`classDef treemapNode fill:red,url(http://x  :  y` is printed
+`classDef treemapNode fill: red, url(http://x  :  y`. Some of the versions that
+count draw a `classDef` that holds a string that is not closed differently from
+the same text with the `:` of the string printed as the colon of a key
+(`classDef treemapNode font-family:x,"a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+Every leaf has the class `treemapNode`, so a `classDef` of it reaches every
+leaf.
 
 [fixture: treemap/styles/class-def-colon-escaped-kept] [fixture:
 treemap/styles/class-def-treemap-node-colon-escaped-kept] [fixture:

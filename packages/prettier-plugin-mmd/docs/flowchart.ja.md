@@ -1155,9 +1155,16 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef k font-family:'a','c  :  d'` は、
 `classDef k font-family: 'a', 'c  :  d'` になります。
 Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
-閉じていない文字列は、CSS の読み方でスタイルの残りを含むので、中のテキストは、
-閉じた文字列と同じく書かれたまま残ります（`style A font-family:'a  :  b` は
-`style A font-family: 'a  :  b` になります）。
+閉じていない文字列は、CSS の読み方でスタイルの残りを含みます。
+`style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
+閉じていない文字列を持つ `linkStyle` は、
+文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`）と、
+flowchart でも swimlane 図でも、対象にするどの版でも違って描かれます。
+flowchart では、10.9.8 が `style` を、11.7.0 が `classDef` を、
+同じく `:` をキーのコロンとして印字した形と違って描きます。
+`style A font-family:'a: b` と `classDef k font-family:x,'a: b` が、その形です。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]

@@ -860,10 +860,14 @@ Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれた
 その後ろに何も足しません（`a\:b` は書かれたまま）。
 閉じていないコメントは、
 スタイルの残りを含みます（`classDef k /*a:b fill:red` は書かれたまま）。
-閉じていない文字列と `url(` も、CSS の読み方でスタイルの残りを含むので、
-中のテキストは、
-閉じたものと同じく書かれたまま残ります（`style A font-family:'a  :  b` は
-`style A font-family: 'a  :  b` になります）。
+閉じていない文字列と `url(` も、CSS の読み方でスタイルの残りを含みます。
+`style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
+閉じていない文字列を持つ `style` と `classDef`、
+閉じていない `url(` を持つ `style` は、
+`:` をキーのコロンとして印字した形（`style A font-family:'a: b`）と、
+対象にする版の一部が違って描きます。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 
 [fixture: styles/class-def-colon-escaped-kept]
 [fixture: styles/style-colon-escaped-kept]

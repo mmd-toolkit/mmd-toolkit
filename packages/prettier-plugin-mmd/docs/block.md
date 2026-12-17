@@ -789,9 +789,12 @@ written. The `:` after an escaped backslash (`--c\\:red`) is a colon. Nothing is
 added after the `:` of a style whose only `:` is escaped (`a\:b` stays as
 written), and a comment that is not closed holds the rest of its style
 (`classDef k /*a:b fill:red` stays as written), and so does a string or `url(`
-that is not closed, as CSS reads it, so that its text stays as written, as in
-one that is closed (`style A font-family:'a  :  b` is printed
-`style A font-family: 'a  :  b`).
+that is not closed, as CSS reads it (`style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`). Some of the versions that count draw a `style`
+or a `classDef` that holds a string that is not closed, and a `style` that holds
+a `url(` that is not closed, differently from the same text with the `:` taken
+as the colon of a key (`style A font-family:'a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: styles/class-def-colon-escaped-kept] [fixture:
 styles/style-colon-escaped-kept] [fixture:

@@ -583,8 +583,17 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode font-family: 'a', 'c  :  d'` に、
 `classDef treemapNode fill:red,url(http://x)` は、
 `classDef treemapNode fill: red, url(http://x)` になります。
-閉じていない文字列と `url(` は、CSS の読み方でスタイルの残りを含むので、
-中のテキストは、閉じたものと同じく書かれたまま残ります。
+閉じていない文字列と `url(` は、CSS の読み方でスタイルの残りを含みます。
+`classDef treemapNode font-family:x,"a  :  b` は、
+`classDef treemapNode font-family: x, "a  :  b` になります。
+`classDef treemapNode fill:red,url(http://x  :  y` は、
+`classDef treemapNode fill: red, url(http://x  :  y` になります。
+閉じていない文字列を持つ `classDef` を、
+`classDef treemapNode font-family:x,"a: b` のように、
+文字列の `:` をキーのコロンとして印字した形と比べると、
+対象にする版の一部が違って描きます。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 どの leaf もクラス `treemapNode` を持つので、
 その `classDef` はすべての leaf に届きます。
 

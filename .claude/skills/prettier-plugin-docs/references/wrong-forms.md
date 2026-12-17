@@ -609,11 +609,21 @@ Contents:
 - A sentence of the compatibility document and of the flowchart, agentflow,
   state, block, and treemap documents that gives the printed form of a string or
   a `url(` that is not closed (`style A font-family:'a  :  b` is printed
-  `style A font-family: 'a  :  b`) with no reason. Prettier rejects that CSS as
-  a syntax error, so rule 1 has no print of it; the reason is how CSS reads the
-  text: a string and a `url(` that are not closed run to the end of the style,
-  and Chromium computes the `font-family` of `font-family:'a  :  b;fill:red` as
-  the one string `a  :  b;fill:red`, whose runs are characters of its value.
+  `style A font-family: 'a  :  b`) with the reason that CSS reads it to the end
+  of the style, so that its text stays as written "as in one that is closed",
+  citing rule 1. Prettier rejects that CSS as a syntax error, so rule 1 has no
+  print of it, and how CSS reads the text draws nothing: the written text and
+  the same text with the `:` printed as the colon of a key are drawn the same by
+  every version that counts that reads both forms (10.9.8 rejects both forms of
+  the `style` of a state diagram) for a `url(` in a state diagram, in a treemap,
+  and in the `classDef` of a block diagram, and for the `style` and the
+  `classDef` that hold a string in a swimlane diagram and in an agentflow
+  diagram, and for the `style` that holds a string in a state diagram. They are
+  drawn differently in every version that counts for the `linkStyle` that holds
+  a string in a flowchart, a swimlane diagram, and an agentflow diagram, and in
+  some of the versions that count for the other statements that hold a string or
+  a `url(` that is not closed (the records of the compatibility document name
+  the versions).
 - A sentence of the compatibility document that gives the CSS that Prettier
   prints as one CSS (`a{font-family:'a','c  :  d';x:url(http://x)}`), where its
   Japanese version gives it as two CSS texts (`x:url(http://x)` and
@@ -1087,6 +1097,11 @@ Contents:
   the usual spacing that the sentence names (the runs between the words, the
   whitespace around the `,` that a string holds) has a fixture that holds a line
   with the `;` and a line with the same styles without it.
+- A fixture or a record that backs a claim about one statement with an input
+  that holds several of them: the input of the swimlane fixture of a string that
+  is not closed holds a `style`, a `classDef`, and a `linkStyle`, and only its
+  `linkStyle` is drawn differently, so the whole input shows a difference that
+  its `style` and its `classDef` do not have.
 
 ## 4. Reviewing a change of these documents
 
