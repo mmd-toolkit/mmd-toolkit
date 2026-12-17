@@ -999,10 +999,6 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
 `{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-この隙間の形を与えます。
-[Native metadata](#native-metadata)のデータブロックでは、
-`@ {` が拒否されるので、`@` と `{` は接します。
 対象にする版はどれも、json の表の頭の二つの形を同じに描きます。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1013,7 +1009,6 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 [fixture: json-tables/empty-head-padding-dropped]
 [fixture: json-tables/head-beside-directive-kept]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
-[corpus fixture: usecase/gram-metadata-space-before-brace]
 [corpus fixture: usecase/gram-json-space-after-at]
 
 入れ子、重複、整数キーの順序、数とエスケープ、コメント風の文字を保ちます。

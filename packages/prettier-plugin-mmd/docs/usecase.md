@@ -908,10 +908,7 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-the form of this gap: the `@` and the `{` of the data block of
-[Native metadata](#native-metadata) touch, since `@ {` is rejected there. Every
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
 version that counts draws the two forms of the head of a json table the same
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -921,7 +918,6 @@ A head with a directive between the `@` and the `{` stays as written.
 json-tables/empty-head-padding-dropped] [fixture:
 json-tables/head-beside-directive-kept] [fixture:
 json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
-usecase/gram-metadata-space-before-brace] [corpus fixture:
 usecase/gram-json-space-after-at]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
