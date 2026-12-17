@@ -522,11 +522,13 @@ for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The whitespace before a comma, immediately after the opening `(`, and
-immediately before the closing `)` stays as written, and so does a function in
-capitals (`RGB(1,2,3)`) or one that runs over lines.
+immediately before the closing `)` stays as written, a run of spaces and tabs
+too, and so does a function in capitals (`RGB(1,2,3)`) or one that runs over
+lines.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/functions-as-written]
+[fixture: colors/function-padding-runs-kept] [fixture:
+colors/functions-as-written]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):

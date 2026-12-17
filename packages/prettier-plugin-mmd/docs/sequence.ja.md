@@ -458,14 +458,18 @@ sequenceDiagram
 
 メッセージ、ノート、ブロック、`box` のテキストと `as` の後の説明の、
 空白とタブの連なりは空白 1 つで印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+ただし、mermaid.js が折り返すテキストの、2 つの文字の間にある、
+タブだけの連なりは、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
 ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
-ただし、ブロックのテキストと `rect` の色は、
-宣言する図でも空白 1 つで印字します（詳しくは
+ただし、ブロックのテキストと `rect` の色は、宣言する図でも、
+宣言のない図と同じに印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
@@ -479,12 +483,32 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/block-text-tab-runs-kept]
+[fixture: whitespace-between-tokens/message-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/note-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-`box` のテキストは全体を残します。
-最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
+`box` のテキストは、全体を 1 つのテキストとして読みます。
+最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にし、
+接頭辞 `wrap:` と `nowrap:` もそこから読むからです。
+空白の連なりは、
+ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
+`box aqua Team A` になります）。
+タブだけの連なりは、折り返されるテキストで残します。
+折り返されるかどうかは、最初の語が色かどうかで変わります。
+設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
+`Purple` が色なので折り返されず、`box Group nowrap: x` は、
+`Group` が色ではないので折り返されます（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
+[fixture: whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set]
+[fixture: whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture: whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
 BOM が書かれていても同じです。
@@ -711,15 +735,33 @@ mermaid.js の文書は、`rect` の色をこの形で書いています（例�
 空白を足すと題が変わります。
 そのため、整形ツールは、どのブラウザーでも読める形の関数だけを直します。
 `rgb(` は引数 3 個、`rgba(` は 4 個で（`rgb(10%,20,30)` は色ではありません）、
-`hsl(` は 3 個、`hsla(` は 4 個で、`hsl` の 2 個目と 3 個目は百分率です。
+`hsl(` は 3 個、`hsla(` は 4 個で、`hsl` の最初は数、
+2 個目と 3 個目は百分率です。
 どれも小文字です。
+例外は、点で終わる数（`rgb(5.,2,3)`）で、どのブラウザーも読みません。
+もう 1 つの例外は、`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）で、
+読まないブラウザーがあります。
+3 つ目の例外は、`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）で、
+browser-compat-data はその最初の版を記録していません。
+整形ツールは、これらにも手を入れます。
 `box rgb(33,66,99) Team (x)` は、
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
+コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前に空白があるかどうかは、
+書かれたままです。
+そこにある空白とタブの連なりは、トークンの間と同じく、
+空白 1 つにして印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
+[fixture: colors/function-padding-runs-printed-as-one-space]
+[fixture: colors/function-single-tab-printed-as-one-space]
+[fixture: colors/function-comma-runs-printed-as-one-space]
+[fixture: colors/function-open-paren-single-tab-printed-as-one-space]
+[fixture: colors/function-before-comma-single-tab-printed-as-one-space]
+[fixture: colors/function-close-paren-single-tab-printed-as-one-space]
+[fixture: colors/function-after-comma-tab-run-printed-as-one-space]
+[fixture: colors/function-after-comma-space-tab-mix-printed-as-one-space]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]
 [fixture: colors/rect-close-paren-padding-kept]
@@ -1169,8 +1211,9 @@ sequenceDiagram
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
 `accDescr` は、どの図でも、その宣言がない図と同じです。
-`accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
-対象にするどの版の SVG にも入るので、書かれたまま残します。
+ブラウザーは `accTitle` をツールチップとして示します。
+その中の空白の連なりは、Db にも、対象にするどの版の SVG にも入るので、
+書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1342,7 +1385,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 mermaid.js は `autonumber 5%% c` を数値 5 なしで読みます。
 詳しくは [文字の直後のコメント](./compatibility.ja.md#文字の直後のコメント)
 を参照してください。
-ID と `accTitle` の値に属する空白は書かれたまま残します。
+ID に属する空白と、`accTitle` の値の中の空白は書かれたまま残します。
 参加者のデータブロックの後の、名前の一部になる、
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
@@ -1999,9 +2042,8 @@ Prettier がブロックの中の行をそう印字するためです。
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
 `rect` の色関数と `box` の色の隙間では、置き方が違います。
-`(` の直後、コンマの前、`)` の直前では、
-空白を書かれたまま残すので（[色](#色)を参照）、
-ディレクティブの両側の空白を書かれたまま残します。
+`(` の直後、コンマの前、`)` の直前では、ディレクティブの両側の空白を、
+連なりも含めて書かれたまま残します（[色](#色)を参照）。
 コンマの後では、コンマの後を空白 1 つにして、
 ディレクティブの後の空白を書かれたまま残します。
 大文字の関数（`RGB(`）のように書かれたまま残す関数では、

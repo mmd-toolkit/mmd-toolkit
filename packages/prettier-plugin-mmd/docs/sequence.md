@@ -444,14 +444,16 @@ sequenceDiagram
 ```
 
 A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
-a description after `as` is printed as one space (see
+a description after `as` is printed as one space, but for a run of tabs alone
+between two characters of a text that mermaid.js wraps, which stays as written
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the whitespace in the JSON of `links` and `properties` is part of the
 value, and is kept. A text with a `<` stays as written there too, also the text
 of a block. So does a text in a diagram whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-but for the text of a block and the color of a `rect`, which are printed with
-one space there too (see
+but for the text of a block and the color of a `rect`, which are printed there
+as in a diagram without the declaration (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
@@ -465,12 +467,29 @@ whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
 whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/block-text-tab-runs-kept] [fixture:
+whitespace-between-tokens/message-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-The text of a `box` is kept as a whole: when its first word is no colour,
-mermaid.js takes the whole text as the name of the box.
+mermaid.js reads the text of a `box` as a whole: when its first word is no
+color, it takes the whole text as the name of the box, and reads the prefix
+`wrap:` or `nowrap:` from it. The runs of spaces in it are printed as one space,
+as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), and a
+run of tabs alone stays where the text wraps, which depends on whether the first
+word is a color: `box Purple nowrap: x` does not wrap where the settings make
+the diagram wrap, since `Purple` is a color, and `box Group nowrap: x` does,
+since `Group` is none, as defined under
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
-whitespace-between-tokens/box-text-runs-collapsed]
+whitespace-between-tokens/box-text-runs-collapsed] [fixture:
+whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set] [fixture:
+whitespace-between-tokens/box-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture:
+whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
 no-break space, an ideographic space or a byte order mark stood between them:
@@ -686,15 +705,30 @@ browser does not take it for a color, mermaid.js takes the whole text of the box
 for its title, and the spaces would change the title. So the printer touches
 only a function of the form that every browser reads: `rgb(` with three
 arguments and `rgba(` with four (`rgb(10%,20,30)` is no color), `hsl(` with
-three and `hsla(` with four, the second and the third of an `hsl` a percentage,
-all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
-pattern of mermaid.js reads up to the last `)`, and so do
-`box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
-than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written.
+three and `hsla(` with four, the first of an `hsl` a number and the second and
+the third a percentage, all in lower case. The exceptions are a number that ends
+in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a channel of an
+`rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a percentage as the
+alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
+browser-compat-data records no first version; the printer touches these as well.
+`box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
+reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
+`box rgb (33,66,99) Team`, and a `rect` with more text than the function.
+Whether there is whitespace before a comma, immediately after the opening `(`,
+and immediately before the closing `)` stays as written, and a run of spaces and
+tabs there is printed as one space, as between any two tokens (see
+[Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
+[fixture: colors/function-padding-runs-printed-as-one-space] [fixture:
+colors/function-single-tab-printed-as-one-space] [fixture:
+colors/function-comma-runs-printed-as-one-space] [fixture:
+colors/function-open-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-before-comma-single-tab-printed-as-one-space] [fixture:
+colors/function-close-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-after-comma-tab-run-printed-as-one-space] [fixture:
+colors/function-after-comma-space-tab-mix-printed-as-one-space] [fixture:
+colors/rect-leading-and-comma-padding-kept] [fixture:
 colors/rect-open-paren-padding-kept] [fixture:
 colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
@@ -1111,9 +1145,9 @@ it: they stay as written then (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
 follows the form that a diagram with no such declaration gets, in every diagram,
-and the `accTitle` stays as written: the browser shows it as a tooltip, and a
-run of spaces in it is part of the `accTitle` in the Db and, in every version
-that counts, in the SVG (see
+and the runs inside the `accTitle` stay as written: the browser shows it as a
+tooltip, and a run of spaces in it is part of the `accTitle` in the Db and, in
+every version that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1271,9 +1305,9 @@ line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
 a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
 the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
-Whitespace that belongs to an id or an `accTitle` value stays as written, as
-does whitespace before a `%%` comment after the data block of a participant,
-where it is part of the name (see
+Whitespace that belongs to an id and the whitespace inside an `accTitle` value
+stay as written, as does whitespace before a `%%` comment after the data block
+of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: comments/mark-run-one-space] [fixture:
@@ -1954,12 +1988,12 @@ Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
 directive stands after its space and touches the unit that follows it. In the
 gaps of a color function of a `rect` or of the color of a `box`, it is placed
-otherwise: after the `(`, before a comma, and before the `)`, where the
-whitespace stays as written, the whitespace on both sides of the directive stays
-as written, and after a comma, which is printed with one space after it, the
-whitespace after the directive stays as written (see [Colors](#colors)). In a
-function that stays as written, such as one in capitals (`RGB(`), the directive
-stays as written with it.
+otherwise: after the `(`, before a comma, and before the `)`, the whitespace on
+both sides of the directive stays as written, a run too (see [Colors](#colors)),
+and after a comma, which is printed with one space after it, the whitespace
+after the directive stays as written (see [Colors](#colors)). In a function that
+stays as written, such as one in capitals (`RGB(`), the directive stays as
+written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]

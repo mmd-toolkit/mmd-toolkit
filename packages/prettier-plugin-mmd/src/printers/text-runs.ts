@@ -14,6 +14,7 @@ import { canReadClassAttribute } from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
 import { printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
+import { canWrapText } from "./sequence-wrap.ts"
 import {
   agentflowDrawsSwimlanes,
   settingsDeclareWhiteSpace,
@@ -141,6 +142,26 @@ export function collapseRuns(text: string): string {
 }
 
 /**
+ * The text with each run of spaces and tabs replaced by one space, except the
+ * runs of tabs alone between two characters of the text. mermaid.js breaks a
+ * text that wraps at its spaces and reads a run of tabs alone as part of a
+ * word, so that the tabs decide where a long word is cut, while it reads a run
+ * that holds a space as one space and drops the whitespace at the ends of the
+ * text (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+function collapseRunsKeepingTabs(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) =>
+      start > 0 &&
+      end < characters.length &&
+      characters.slice(start, end).every((character) => character === "\t"),
+  )
+}
+
+/**
  * The label of a group, a service, or an edge of an architecture diagram with
  * each run of spaces and tabs replaced by one space, except a run between two
  * words that is not drawn as one space. mermaid.js draws a label word by word,
@@ -202,7 +223,8 @@ function collapseEndRuns(text: string, markdown: boolean): string {
  * text is a markdown string. `endsDrawnTheSame` tells that a declared
  * `white-space` does not keep the text as written: it keeps the runs between the
  * words, which `ends` is then set for, and the runs at the ends are drawn as one
- * space with it too (see `FoundText.endsDrawnTheSame`).
+ * space with it too (see `FoundText.endsDrawnTheSame`). `tabs` tells that the
+ * runs of tabs alone stay (see `collapseRunsKeepingTabs`).
  */
 export function collapsedRunsAtom(
   source: Source,
@@ -213,6 +235,7 @@ export function collapsedRunsAtom(
     readonly ends?: boolean
     readonly markdown?: boolean
     readonly endsDrawnTheSame?: boolean
+    readonly tabs?: boolean
   } = {},
 ): Atom {
   const textEnd = findTextEnd(source, atom.start, atom.end)
@@ -239,7 +262,9 @@ export function collapsedRunsAtom(
       ? (part) => collapseLabelRuns(part, true)
       : options.ends === true
         ? (part) => collapseEndRuns(part, options.markdown === true)
-        : collapseRuns,
+        : options.tabs === true
+          ? collapseRunsKeepingTabs
+          : collapseRuns,
   )
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
 }
@@ -742,6 +767,14 @@ function collapseDoc(doc: Doc, collapse: (text: string) => string): Doc {
  */
 export type TextSlots = Readonly<Record<string, readonly string[]>>
 
+/**
+ * Which runs of a text stay although the text is not written as it is: those
+ * between its words, so that only the runs at the ends are printed as one space
+ * (`"between words"`), the runs of tabs alone, so that every other run is
+ * printed as one space (`"tabs"`), or all of them (`"all"`).
+ */
+type KeptRuns = "between words" | "tabs" | "all"
+
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
   readonly range: Range
@@ -773,12 +806,10 @@ interface FoundText {
    */
   readonly inheriting?: boolean
   /**
-   * Which of its runs stay although the text is not written as it is: those
-   * between its words, so that only the runs at the ends are printed as one
-   * space (`"between words"`), or all of them (`"all"`). Without it, each run
-   * is printed as one space.
+   * Which of its runs stay although the text is not written as it is (see
+   * `KeptRuns`). Without it, each run is printed as one space.
    */
-  readonly keeps?: "between words" | "all"
+  readonly keeps?: KeptRuns
   /**
    * Whether the text is a markdown string, whose runs at the ends are those
    * inside its backquotes (see `collapseEndRuns`).
@@ -821,7 +852,7 @@ interface Texts {
    */
   readonly inheriting: ReadonlySet<number>
   /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
-  readonly keeps: ReadonlyMap<number, "between words" | "all">
+  readonly keeps: ReadonlyMap<number, KeptRuns>
   /** The starts of the ranges of the texts that are markdown strings. */
   readonly markdowns: ReadonlySet<number>
   /** The starts of the ranges of the texts whose ends a `white-space` leaves. */
@@ -851,7 +882,7 @@ function findTexts(source: Source): Texts {
     const unreached = new Set<number>()
     const unreachedOnly: Range[] = []
     const inheriting = new Set<number>()
-    const keeps = new Map<number, "between words" | "all">()
+    const keeps = new Map<number, KeptRuns>()
     const markdowns = new Set<number>()
     const endsDrawnTheSame = new Set<number>()
     for (const {
@@ -1066,8 +1097,18 @@ function findSlots(
   return { all, ends }
 }
 
-/** Records the ranges of the texts below `node` in the fields of the slots. */
-function collectTexts(source: Source, node: Node, found: FoundText[]): void {
+/**
+ * Records the ranges of the texts below `node` in the fields of the slots.
+ * `wrapped` tells that `node` is a text of a sequence diagram that mermaid.js
+ * can wrap, which the statement that holds it decides (see `canWrapText`): the
+ * runs of tabs alone in the text stay.
+ */
+function collectTexts(
+  source: Source,
+  node: Node,
+  found: FoundText[],
+  wrapped = false,
+): void {
   if (
     node.type === "FlowchartSubgraphStatement" ||
     node.type === "AgentflowFlowStatement"
@@ -1099,6 +1140,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
+      const itemWraps = canWrapText(source, node, key, item)
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,
       // since it is the value of an attribute and no text that is drawn.
@@ -1117,6 +1159,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
           unreached:
             accessibilityFields.includes(key) || unreachedFields.includes(key),
           inheriting: inheritingFields.includes(key),
+          ...(wrapped || itemWraps ? { keeps: "tabs" } : {}),
         })
       else if (accessibilityFields.includes(key))
         found.push({ range: item.range, blank: false, unreached: true })
@@ -1138,7 +1181,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
         found.push({ range: item.range, blank: false, keeps: "all" })
       else if (blankFields.includes(key))
         found.push({ range: item.range, blank: true })
-      collectTexts(source, item, found)
+      collectTexts(source, item, found, itemWraps)
     }
   }
 }
@@ -1182,7 +1225,7 @@ function findKeptRuns(
   text: Range,
   start: number,
   end: number,
-): "between words" | "all" | undefined {
+): KeptRuns | undefined {
   const kept = texts.keeps.get(text[0])
   if (kept !== undefined) return kept
   return texts.endsDrawnTheSame.has(text[0]) &&
@@ -1215,6 +1258,7 @@ export function collapseTextAtoms(
           ends: kept === "between words",
           markdown: texts.markdowns.has(text[0]),
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
+          tabs: kept === "tabs",
         })
   })
 }
