@@ -16088,8 +16088,10 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 閉じていないディレクティブは、
 仕様の [ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
 の走査が終わる所で終わり、その後の `;` がそれを変えます。
-行の上の `;` を落とすと、その 2 つのどちらかが変わるときは、すべての図種で、
-行を、行の上にある文ごと、書かれたまま印字します。
+行の上の `;` を落とすと、その 2 つのどちらかが変わるときは、
+`;` を落とせるすべての図種で、行を、行の上にある文ごと、書かれたまま印字します。
+ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
+`;` を決して落とさず、次の項目が述べるときだけ、行を書かれたまま印字します。
 次のものがある行です。
 
 - 閉じていないディレクティブの名前か引数の後に、
@@ -16222,6 +16224,23 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
   最後の `;` を落とすと、その前の `;` が無視されるものになり、
   ディレクティブの後に `;;` があるメッセージのテキスト `style:#x` が、
   `style:` に変わります。
+  ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
+  すべての `;` を印字するので、守るものがありません。
+  最後の `;` の後ろにスペースとタブとディレクティブしかないとき、
+  最後の `;` の前のテキストは、そこで終わるテキストと同じように印字します。
+  ishikawa 図の `title a   b style:#x  ;  ;` は、
+  `title a b style:#x ;;` と印字します。
+  最後の `;` の後ろにノーブレークスペース、U+2028、U+2029 があるときは、
+  そのどれでもないので、ishikawa の行は書かれたまま残ります。
+  use case 図の行は、
+  [方向とアクセシビリティ](./usecase.ja.md#direction-and-accessibility)
+  の述べるとおりに印字します。
+  ishikawa 図については、
+  [行の規則と保つ行](./ishikawa.ja.md#line-rule-and-kept-lines)
+  を参照してください。
+  use case 図については、
+  [方向とアクセシビリティ](./usecase.ja.md#direction-and-accessibility)
+  を参照してください。
   閉じていないディレクティブも、これらのディレクティブの 1 つになります。
   引数が U+2028 か U+2029 の手前で止まり、その後に `;` が続くときです。
   ディレクティブはその文字を空白として取ります。
@@ -16235,8 +16254,14 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
   [fixture: sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
-  [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-kept]
-  [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-kept]
+  [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
+  [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
+  [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept]
+  [test: ishikawa: two-semicolons-u2028-after-the-last-kept]
+  [test: ishikawa: two-semicolons-u2029-after-the-last-kept]
+  [fixture: usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
+  [fixture: usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]
   [fixture: journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
   [fixture: journey/titles-and-sections/title-unclosed-directive-semicolon-tails-kept]
   [test: a directive that is not closed and U+2028 between two semicolons of a journey title]

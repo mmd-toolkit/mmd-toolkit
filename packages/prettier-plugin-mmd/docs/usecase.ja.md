@@ -1513,6 +1513,46 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 またがないディレクティブと同じに印字し、その後ろの空白は印字しません。
 `accDescr: a   b style:#x  ;  %%{x`、改行、`}%%`、
 空白 1 つは `accDescr: a b style:#x; %%{x`、改行、`}%%` と印字します。
+無視される `;` の前の `;` はテキストの文字です。
+そのため、そこで終わるテキストと同じようにテキストを印字し、
+2 つの `;` の間の空白はテキストの末尾なので、除きます。
+`accTitle: a   b style:#x  ;  ;` は `accTitle: a   b style:#x  ;;`
+と印字します。
+`accDescr: a   b style:#x  ;  ;` は `accDescr: a b style:#x ;;` と印字します。
+間にあるディレクティブの前には、スペースかタブがあるとき空白 1 つを置き、
+後ろには置きません。
+`accDescr: a   b style:#x  ;  %%{x}%%  ;` は、
+`accDescr: a b style:#x ; %%{x}%%;` と印字します。
+間にあるディレクティブが、
+その前のディレクティブとスペースかタブで離れているときは、テキストの一部になり、
+連なりは書かれたまま残ります。
+2 つのディレクティブの間は空白 1 つにします。
+`accDescr: a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
+`accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;` と印字します。
+2 つの `;` の間のノーブレークスペースはテキストの空白なので、
+スペースと同じように除きます。
+`accDescr: a   b style:#x  ;`、ノーブレークスペース、`;` は、
+`accDescr: a b style:#x ;;` と印字します。
+最後の `;` の後ろのノーブレークスペースもテキストの空白なので、
+スペースと同じように除きます。
+その横にスペースがあるときも同じです。
+`accTitle: a   b style:#x  ;  ;` とノーブレークスペースは
+`accTitle: a   b style:#x  ;;` と印字し、
+`accDescr: a   b style:#x  ;  ;` とノーブレークスペースは
+`accDescr: a b style:#x ;;` と印字します。
+ディレクティブの前では隙間なので、空白 1 つに印字します。
+`accDescr: a   b style:#x  ;  ;`、ノーブレークスペース、`%%{x}%%` は、
+`accDescr: a b style:#x ;; %%{x}%%` と印字します。
+コメントの前では、行を書かれたまま残します。
+最後の `;` の後ろにコメントが続くときと、
+その前に U+2028 か U+2029 があるときは、行を書かれたまま残します。
+`accDescr: a   b style:#x  ;  ;  %% c` は変わりません。
+規則が無視する `;` が、改行か `;` を含むディレクティブの後ろにあるときは、
+その間のスペースとタブを除いて、ディレクティブの直後に印字します。
+`accDescr: a   b style:#x  %%{x`、改行、`}%%`、スペース 2 つ、`;` は、
+`accDescr: a b style:#x %%{x`、改行、`}%%;` と印字します。
+`accDescr: a   b style:#x  %%{x;}%%  ;` は、
+`accDescr: a b style:#x %%{x;}%%;` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
 `accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
 ディレクティブが前にあると書かれたままにします。
@@ -1543,6 +1583,35 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 [test: U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line]
 [test: spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line]
 [test: U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
+[fixture: direction-and-accessibility/acctitle-two-semicolons-runs-kept]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-between-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-spaced-directives-kept]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-spaced-directives-tab-kept]
+[fixture: direction-and-accessibility/accdescr-directive-before-semicolon-tab-between-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-before-directive-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-tab-and-directive-after-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-two-semicolons-comment-after-kept]
+[fixture: direction-and-accessibility/accdescr-directive-line-break-before-semicolon-runs-collapsed]
+[fixture: direction-and-accessibility/accdescr-directive-semicolon-before-semicolon-runs-collapsed]
+[test: usecase: a no-break space between the two semicolons of an accDescr line]
+[test: usecase: a no-break space between the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accTitle line]
+[test: usecase: U+2028 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2029 between the two semicolons of an accTitle line]
+[test: usecase: U+2029 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accDescr line]
+[test: usecase: U+2028 before the first of the two semicolons of an accDescr line]
+[test: usecase: U+2029 between the two semicolons of an accDescr line]
+[test: usecase: U+2029 before the first of the two semicolons of an accDescr line]
+[test: usecase: a no-break space after the last of the two semicolons of an accTitle line]
+[test: usecase: spaces and a no-break space after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space and a directive after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space and a comment after the last of the two semicolons of an accTitle line]
+[test: usecase: a no-break space after the last of the two semicolons of an accDescr line]
+[test: usecase: spaces and a no-break space after the last of the two semicolons of an accDescr line]
+[test: usecase: a no-break space and a directive after the last of the two semicolons of an accDescr line]
+[test: usecase: a no-break space and a comment after the last of the two semicolons of an accDescr line]
 [fixture: direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture: direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-before-text-end-directives-gap-kept]
@@ -1992,6 +2061,10 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 [test: usecase: U+2028, a comment that ends in a semicolon, and an empty line after an accDescr line whose text holds an ignored semicolon]
 [test: usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds an ignored semicolon]
 [test: usecase: spaces, U+2029, a comment that touches it, and an empty line after an accDescr line whose text holds another semicolon and an ignored semicolon]
+[test: usecase: spaces, U+2028, a comment, and an empty line after an accDescr line whose text holds runs of spaces and an ignored semicolon]
+[test: usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds runs of spaces and an ignored semicolon]
+[test: usecase: spaces, U+2029, a comment, and an empty line after an accDescr line whose text holds runs of spaces, another semicolon, and an ignored semicolon]
+[test: usecase: spaces, U+2029, a comment, and an empty line after an accTitle line whose text holds runs of spaces, another semicolon, and an ignored semicolon]
 [test: usecase: two U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2029, a comment, and a directive line after the text of an accDescr line]
 [test: usecase: U+2029, a comment, and a directive line with a space before it after the text of an accDescr line]

@@ -5606,13 +5606,17 @@ function withoutSpacesAndTabsAtTheEnd(text: string): string {
  * whitespace and directives around them. These two types leave out a
  * U+2028 or U+2029 at the end of such a line, so the `;` ends the text and
  * the line is printed as it is without the character, in the first pass
- * (docs/compatibility.md, Lines that hold a `;`).
+ * (docs/compatibility.md, Lines that hold a `;`). A line with another `;`
+ * before the ignored one stays as written in a C4 diagram, and is printed as
+ * a text that ends with one `;` is in a use case diagram: `usecase` holds the
+ * lines of that type where they differ.
  */
 const semicolonThenSeparatorRows: readonly {
   readonly name: string
   readonly written: string
   readonly accTitle: string
   readonly accDescr: string
+  readonly usecase?: { readonly accTitle: string; readonly accDescr: string }
 }[] = [
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -5661,30 +5665,50 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b style:#x  ;  ;\u2028",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  \u2028  ",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\u2029",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  ",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "a tab after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\t",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
@@ -5709,6 +5733,10 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b style:#x  ;  ;\u2028  %%{x}%%  ",
     accTitle: "a   b style:#x  ;  ; %%{x}%%",
     accDescr: "a   b style:#x  ;  ; %%{x}%%",
+    usecase: {
+      accTitle: "a   b style:#x  ;; %%{x}%%",
+      accDescr: "a b style:#x ;; %%{x}%%",
+    },
   },
   {
     name: "U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line",
@@ -5738,9 +5766,11 @@ describe.each([
   (diagram) => {
     describe.each(accessibilityLines)("%s", (line) => {
       it.each(semicolonThenSeparatorRows)("prints $name", async (row) => {
+        const printed =
+          (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
         await expectKept(
           `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
-          `${diagram.header}\n  ${line} ${line === "accTitle:" ? row.accTitle : row.accDescr}\n  ${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
         )
       })
     })
