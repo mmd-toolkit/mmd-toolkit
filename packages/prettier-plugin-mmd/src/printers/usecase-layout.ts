@@ -35,6 +35,8 @@ import {
   findTriviaAt,
   findTriviaBetween,
   findTokensBetween,
+  isInlineWhitespace,
+  isLineSeparator,
   isStructural,
   isWhitespace,
 } from "./source.ts"
@@ -366,6 +368,37 @@ export function layoutUsecaseStatement(
     keptBreaksBefore,
     lineBreaks: "kept",
   }
+}
+
+/**
+ * The text that stands in place of the whitespace between a U+2028 or U+2029
+ * inside a stereotype of the statement and the comment line that starts after
+ * it: one space, whether whitespace or none stands there. A statement that
+ * holds a comment line after such a character is printed as written, and these
+ * gaps are the only part of it that is not. mermaid.js removes that whitespace
+ * with the comment line, so none and any whitespace draw the same figure. The
+ * character and the whitespace before it stay as written, since the other forms
+ * draw differently (docs/usecase.md, Stereotypes).
+ */
+export function findStereotypeCommentGapReplacements(
+  source: Source,
+  statement: UsecaseStatement,
+): { readonly range: Range; readonly text: string }[] {
+  const replacements: { readonly range: Range; readonly text: string }[] = []
+  walk(statement, (node) => {
+    if (node.type !== "UsecaseActor" && node.type !== "UsecaseEntity") return
+    if (node.stereotype === null) return
+    const [start, end] = node.stereotype.range
+    for (const region of source.joiningRegions) {
+      const comment = region.comment.range[0]
+      if (comment < start || end <= comment) continue
+      let gapStart = comment
+      while (isInlineWhitespace(source.text[gapStart - 1])) gapStart--
+      if (start < gapStart && isLineSeparator(source.text[gapStart - 1]))
+        replacements.push({ range: [gapStart, comment], text: " " })
+    }
+  })
+  return replacements
 }
 
 /**

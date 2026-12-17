@@ -502,7 +502,8 @@ stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
 Protected common comment regions still retain complete crossing values,
-including their padding.
+including their padding, but for the whitespace between a U+2028 or U+2029 and a
+comment line, which is printed as one space (see below).
 
 [test: usecase: stereotype-comment-region-padding-kept]
 
@@ -513,9 +514,23 @@ reads the two lines as one stereotype, and every version that counts rejects the
 text with a space or a line break in place of the character (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Two spaces or a tab before the character are not printed as one space: both
-versions that count draw the text with one space differently. The whitespace
-after the character is printed as written too. The same holds for the stereotype
-of a use case, and where a second comment line follows the first.
+versions that count draw the text with one space differently. One space stands
+between the character and the `%%` of the comment line, where none stands there
+and where spaces, a tab, or another whitespace character that is no U+2028 or
+U+2029 stands there (a no-break space, a form feed, a vertical tab, U+3000,
+U+FEFF, U+1680, U+202F, U+205F, or one of U+2000 to U+200A): mermaid.js removes
+that whitespace with the comment line, so both versions that count draw the
+written and the printed text the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the character is not shown as a line break, a `%%` that touches the text
+before it reads as a part of that text, which mermaid.js does not read it as,
+and one space between them reads as the start of a comment; where the character
+is shown as a line break, the space is the indentation of the comment line. The
+same holds for the stereotype of a use case, for a stereotype that starts with
+the character, for the second endpoint of a relationship, in a system boundary,
+and where a second comment line follows the first. The whitespace before that
+second comment line, a line break between the character and the comment line,
+and a directive between them stay as written.
 
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
@@ -533,7 +548,42 @@ tab before it in the stereotype of an actor, before a comment line] [test:
 usecase: U+2029 with two spaces before it in the stereotype of an actor, before
 a comment line] [test: usecase: U+2028 with a tab before it in the stereotype of
 a use case, before a comment line] [test: usecase: U+2028 with two spaces before
-it in the stereotype of an actor, before two comment lines]
+it in the stereotype of an actor, before two comment lines] [test: usecase:
+U+2028 with two spaces after it in the stereotype of an actor, before a comment
+line] [test: usecase: U+2029 with a tab after it in the stereotype of a use
+case, before a comment line] [test: usecase: U+2028 with a no-break space after
+it in the stereotype of an actor, before a comment line] [test: usecase: U+2028
+with a form feed after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a vertical tab after it in the stereotype of an
+actor, before a comment line] [test: usecase: U+2028 with U+3000 after it in the
+stereotype of an actor, before a comment line] [test: usecase: U+2028 with
+U+FEFF after it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2028 with U+1680 after it in the stereotype of an actor, before a
+comment line] [test: usecase: U+2028 with U+202F after it in the stereotype of
+an actor, before a comment line] [test: usecase: U+2028 with U+205F after it in
+the stereotype of an actor, before a comment line] [test: usecase: U+2028 with
+U+2000 after it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2028 with U+2001 after it in the stereotype of an actor, before a
+comment line] [test: usecase: U+2028 with U+2002 after it in the stereotype of
+an actor, before a comment line] [test: usecase: U+2028 with U+2003 after it in
+the stereotype of an actor, before a comment line] [test: usecase: U+2028 with
+U+2004 after it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2028 with U+2005 after it in the stereotype of an actor, before a
+comment line] [test: usecase: U+2028 with U+2006 after it in the stereotype of
+an actor, before a comment line] [test: usecase: U+2028 with U+2007 after it in
+the stereotype of an actor, before a comment line] [test: usecase: U+2028 with
+U+2008 after it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2028 with U+2009 after it in the stereotype of an actor, before a
+comment line] [test: usecase: U+2028 with U+200A after it in the stereotype of
+an actor, before a comment line] [test: usecase: U+2028 at the start of the
+stereotype of an actor, before a comment line] [test: usecase: U+2028 in the
+stereotype of the second endpoint of a relationship, before a comment line]
+[test: usecase: U+2028 in the stereotype of an actor in a system boundary,
+before a comment line] [test: usecase: U+2028 in the stereotype of an actor,
+before a comment line and a second comment line with whitespace before it]
+[test: usecase: U+2028 in the stereotype of an actor, before a line break and a
+comment line] [test: usecase: U+2028 in the stereotype of an actor, before a
+directive and a comment line]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
