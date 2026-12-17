@@ -51,11 +51,13 @@
   },
   "dependencies": {
     "@mmd-toolkit/parser": "workspace:^",
+    "js-yaml": "^4.3.0",
     "marked": "^18.2.1"
   },
   "devDependencies": {
     "@mmd-toolkit/ast": "workspace:*",
     "@mmd-toolkit/tests": "workspace:*",
+    "@types/js-yaml": "^4.0.9",
     "prettier": "^3.9.0"
   },
   "publishConfig": {
