@@ -496,19 +496,20 @@ Contents:
   the unit, an `Identifier` in a block diagram, or a `Comment` node), never from
   the kind of the statement or the place, since one kind holds both: the `%% c`
   after the last style of a `style` statement is the text of the style in a
-  flowchart, and in a class diagram where the style has a `:`, but a `Comment`
-  where a class style has no `:` (`style A fill  %%  c  #f00`); in a block
-  diagram a `%%` inside a style is style text, after a class name it is the
-  class name (`class A k %% c`), in a string it is part of the string, and after
-  a node id it is an id (`b %% x`); in an agentflow name a `%%` that touches the
-  name is part of it (`flow F%% c`), and one after a space is a `Comment`. Such
-  a sentence gives the reason of a comment ("is no part of the statement") for
-  text that is part of the unit, and a form that it keeps as written ("a name
-  that holds a comment") is printed as an ordinary one (`flow F%% c` followed by
-  spaces loses them). The sentence names what the `%%` is (part of the last
-  style, the name, the title, the description, the data) after the input was
-  parsed, says comment only for the `Comment` node, and holds no list of the
-  places where a `Comment` stands.
+  flowchart, and in a class diagram where a `:` of the statement stands before
+  it (`style A a:b,  fill  %%  c  d`), but a `Comment` where none does
+  (`style A fill  %%  c  #f00`); in a block diagram a `%%` inside a style is
+  style text, after a class name it is the class name (`class A k %% c`), in a
+  string it is part of the string, and after a node id it is an id (`b %% x`);
+  in an agentflow name a `%%` that touches the name is part of it
+  (`flow F%% c`), and one after a space is a `Comment`. Such a sentence gives
+  the reason of a comment ("is no part of the statement") for text that is part
+  of the unit, and a form that it keeps as written ("a name that holds a
+  comment") is printed as an ordinary one (`flow F%% c` followed by spaces loses
+  them). The sentence names what the `%%` is (part of the last style, the name,
+  the title, the description, the data) after the input was parsed, says comment
+  only for the `Comment` node, and holds no list of the places where a `Comment`
+  stands.
 - A list of the places where a `%%` after the text starts a comment ("in a pie,
   …, and info diagram, and in the title of a journey diagram"), and of the
   places where it is part of the text, that names the title of a user journey

@@ -1059,7 +1059,7 @@ multi-line-values/description-block-inner-line-trailing-spaces-kept]
 
 [fixture: multi-line-values/description-block-lines-kept]
 
-A comment inside such a block is part of the text.
+A line that starts with `#` inside such a block is part of the text.
 
 [fixture: multi-line-values/comment-line-inside-block-kept]
 

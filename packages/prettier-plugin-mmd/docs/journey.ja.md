@@ -1081,7 +1081,7 @@ LF 後の字下げを除きます。
 
 [fixture: multi-line-values/description-block-lines-kept]
 
-そのようなブロックの中のコメントは、テキストの一部です。
+そのようなブロックの中の `#` で始まる行は、テキストの一部です。
 
 [fixture: multi-line-values/comment-line-inside-block-kept]
 
