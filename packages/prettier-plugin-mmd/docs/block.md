@@ -969,6 +969,110 @@ printed `style A : red x`.
 
 [fixture: styles/style-colon-first-run-spaced]
 
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: styles/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles/style-colon-after-comma-touching] [fixture:
+styles/style-colon-after-comma-spaced] [fixture:
+styles/style-colon-after-comma-empty-value-and-double-colon] [fixture:
+styles/style-colon-after-comma-directive-kept]
+
+The styles of a `classDef` reach the style sheet of the figure, where mermaid.js
+puts them one after the other, so that CSS reads them as one text. A style whose
+first `:` ends the selector of a rule is a rule, not a name with a value:
+`classDef k a:hover {color:red}` gives the rule `a:hover` with the declaration
+`color:red`, and `classDef k :is(span) {color:red}` the rule `:is(span)`. The
+whitespace before and after that `:` stays as written, and a run of spaces and
+tabs there is printed as one space: `classDef k a :  hover {color:red}` is
+printed `classDef k a : hover {color:red}`. A space before the `:` belongs to
+the selector, and some of the versions that count draw no rule where whitespace
+follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: styles/class-def-rule-colon-touching-kept] [fixture:
+styles/class-def-rule-colon-spaced] [fixture:
+styles/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef k fill:red,a {color  :  red}`
+is printed `classDef k fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector; `classDef k --x : {a:b}` is
+printed `classDef k --x: {a:b}`, since CSS reads the value of a custom property
+as it is; `classDef k content   :   "{"` is printed `classDef k content: "{"`,
+since a string holds the `{`; and `classDef k a:hover,b:hover {color:red}` is
+printed `classDef k a: hover, b:hover {color:red}`, since a `,` ends the text
+between the `:` and the `{`. A string holds a `:` too:
+`classDef k div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` is
+printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: styles/class-def-rule-colon-in-block-spaced] [fixture:
+styles/class-def-rule-comma-in-block-spaced] [fixture:
+styles/class-def-rule-brace-before-colon-and-custom-property-spaced] [fixture:
+styles/class-def-rule-brace-in-string-or-comment-spaced] [fixture:
+styles/class-def-rule-brace-escaped-or-in-url-spaced] [fixture:
+styles/class-def-rule-comma-before-brace-spaced] [fixture:
+styles/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef k :is(div,span)  :  hover {color:red}` is printed
+`classDef k :is(div, span) : hover {color:red}`, with one space after the `,`
+and the whitespace around the `:` of the second style as written, and the `:` of
+`a:hover` in `classDef k :is(div,a:hover) {color:red}` is left as written, since
+a parenthesis is open at it. For a `classDef`, mermaid.js takes the whitespace
+at both ends of each style away, also where a string holds the `,` that ends the
+style, so the whitespace around that `,` is no part of the style sheet: it is
+printed as around any other `,`, with none before it and one space after it, and
+the rest of the string stays as written.
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef k div:not([x="a, b  c"]) {background: yellow}`, and
+`classDef k content:"a ,  b"` is printed `classDef k content: "a, b"`. Both
+forms were drawn, and every version that counts draws them the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/class-def-rule-comma-in-selector-kept] [fixture:
+styles/class-def-string-comma-spaced]
+
+A `;` that ends the statement is dropped, and the style before it is read in the
+same way: `classDef k a:hover {color:red};` is printed
+`classDef k a:hover {color:red}`. A directive inside such a style leaves the
+statement as written, as it does inside any other style.
+
+[fixture: styles/class-def-rule-semicolon-kept] [fixture:
+styles/class-def-rule-directive-kept]
+
+A `style` statement draws both forms the same in every version that counts, so
+its styles are printed as any other (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`style A fill:red,a:hover {color:red}` is printed
+`style A fill: red, a: hover {color:red}`.
+
+[fixture: styles/style-rule-colon-spaced]
+
 A `style` with no styles is printed as `style A`: the id stands after one space
 and nothing follows it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for

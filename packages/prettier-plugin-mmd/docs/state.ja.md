@@ -817,6 +817,134 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 [fixture: whitespace-between-tokens/style-escaped-space-run-spaced]
 
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
+[fixture: whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+
+`classDef` のスタイルは、図のスタイルシートに入ります。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
+`classDef k a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`classDef k :is(span) {color:red}` は、ルール `:is(span)` になります。
+そのようなスタイルでは、`:` の前後の空白の有無を書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`classDef k a :  hover {color:red}` は、
+`classDef k a : hover {color:red}` と印字します。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-touching-kept]
+[fixture: whitespace-between-tokens/class-def-rule-colon-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`classDef k fill:red,a {color  :  red}` は、
+`classDef k fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`classDef k --x : {a:b}` は、`classDef k --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`classDef k content   :   "{"` は、`classDef k content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`classDef k a:hover,b:hover {color:red}` は、
+`classDef k a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`classDef k div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` は、
+文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-block-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-block-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-comma-before-brace-spaced]
+[fixture: whitespace-between-tokens/class-def-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`classDef k :is(div,span)  :  hover {color:red}` は、
+`classDef k :is(div, span) : hover {color:red}` と印字します。
+`,` の後は空白 1 つで、
+2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
+`classDef k :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+`classDef` では、mermaid.js はスタイルごとに両端の空白を取り除きます。
+スタイルを終わらせる `,` を文字列が囲む場合も同じなので、
+その `,` の前後の空白はスタイルシートに入りません。
+そのため、ほかの `,` と同じく、前には置かず、後に空白 1 つを置き、
+文字列の残りは書かれたまま残します。
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` は、
+`classDef k div:not([x="a, b  c"]) {background: yellow}` と、
+`classDef k content:"a ,  b"` は `classDef k content: "a, b"` と印字します。
+どちらの形も描いて確かめ、
+対象にする版のすべてが同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/class-def-string-comma-spaced]
+
+文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
+`classDef k a:hover {color:red};` は、
+`classDef k a:hover {color:red}` と印字します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/class-def-rule-semicolon-kept]
+[fixture: whitespace-between-tokens/class-def-rule-directive-kept]
+
+`style` 文を受理する版は、対象にする版のうち、両方の形を同じに描くので、
+そのスタイルはほかのスタイルと同じ形で印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`style A fill:red,a:hover {color:red}` は、
+`style A fill: red, a: hover {color:red}` と印字します。
+
+[fixture: whitespace-between-tokens/style-rule-colon-spaced]
+
 閉じられていない文字列や `url(` はスタイルの末尾まで続き、
 その中の連続は残します。
 
@@ -2122,8 +2250,27 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 
 その行は、スタイルの空白を含め、その `;` がない行として整形します。
+最後のスタイルの単語の間の空白とタブの連なりは、
+`,` を含む文字列の後に続くスタイルでも、文字列の後ろが空白 1 つのときは、
+それぞれ 1 つの空白にします。
+`classDef c fill:red   x   y;` は `classDef c fill: red x y` に、
+`classDef c content:'a ,  b' x   y;` は `classDef c content: 'a, b' x y`
+になります。
+タブの連なりも、空白の連なりと同じに 1 つの空白にします。
+`;` の前のディレクティブとコメント、`;` の後ろの空白があっても、
+この形は変わりません。
+コメントの中は書かれたままです。
+`classDef c fill:red   x   y /* a   b */;` は、
+`classDef c fill: red x y /* a   b */` になります。
+`;` の前のディレクティブは、改行を含んでいてもかまいません。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/runs-of-tabs-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/comment-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/whitespace-after-terminator]
 
 文の前後の空行とコメント行は、通常の配置に従います。
 

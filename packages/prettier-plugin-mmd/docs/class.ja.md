@@ -676,6 +676,183 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
+[fixture: whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+
+`style` 文のスタイルは、対象にする版の一部で、図のスタイルシートに入ります。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
+`style A a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`style A :is(span) {color:red}` は、ルール `:is(span)` になります。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`,` の後のスタイルでは、`:` の前後の空白の有無を書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`style A fill:red,a   :   hover {color:red}` は、
+`style A fill: red, a : hover {color:red}` と印字します。
+
+[fixture: whitespace-between-tokens/style-rule-colon-touching-kept]
+[fixture: whitespace-between-tokens/style-rule-colon-spaced]
+
+最初のスタイルでは、mermaid.js が `:` の前の空白を取り除くので、
+そこにある空白はセレクターの一部ではありません。
+`style A a :hover {color:red}` と `style A a:hover {color:red}` は、
+対象にする版のすべてで同じに描かれます。
+そのため、`:` の後ろに空白がある最初のスタイルは、ほかのスタイルと同じ形で、
+`:` の前の空白なし、後ろの空白 1 つに印字し、対象にする版のすべてが、
+書かれた形と同じに描きます。
+`style A a :  hover {color:red}` は、
+`style A a: hover {color:red}` と印字します。
+`:` の後ろに空白がないときは、前の空白を残し、
+空白とタブの連続は空白 1 つにします。
+対象にする版の中には、`a: hover` を `a :hover` と違って描く版があるからです。
+`style A a  :hover {color:red}` は、
+`style A a :hover {color:red}` と印字します。
+
+[fixture: whitespace-between-tokens/style-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`style A fill:red,a {color  :  red}` は、
+`style A fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`style A fill:red,--x : {a:b}` は、
+`style A fill: red, --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`style A content   :   "{"` は、`style A content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`style A a:hover,b:hover {color:red}` は、
+`style A a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`style A fill:red,div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}`
+は、文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
+[fixture: whitespace-between-tokens/style-rule-colon-in-block-spaced]
+[fixture: whitespace-between-tokens/style-rule-comma-in-block-spaced]
+[fixture: whitespace-between-tokens/style-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: whitespace-between-tokens/style-rule-brace-in-string-or-comment-spaced]
+[fixture: whitespace-between-tokens/style-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/style-rule-comma-before-brace-spaced]
+[fixture: whitespace-between-tokens/style-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`style A :is(div,span):hover {color:red}` は、
+`style A :is(div, span):hover {color:red}` と印字します。
+`,` の後は空白 1 つで、`:hover` の `:` の前の空白は書かれたまま残ります。
+`style A :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+文字列が囲まない `,` のうち、コメント、`url(`、丸括弧、
+角括弧が囲むものの前後の空白は、ほかの `,` と同じく、前には置かず、
+後に空白 1 つを置きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A :is(div ,  span) {color:red}` は、
+`style A :is(div, span) {color: red}` と印字します。
+文字列が囲む `,` はその文字列の文字です。
+mermaid.js はその前後の空白を、
+そのままスタイルシートに入れ（10.9.8 では図形の `style` 属性に入れ）、
+属性セレクターの値や `content` の一部にします。
+そのため、その空白は `,` の前も後も書かれたまま残します。
+`style A div:not([x="a,  b  c"]) {background:yellow}` は、
+`style A div:not([x="a,  b  c"]) {background: yellow}` と印字します。
+`style A content:"a ,  b"` は `style A content: "a ,  b"` と印字します。
+もう一方の形は、`content` を対象にする版のすべてで違って描き、
+属性セレクターを 11.7.0、11.17.2、12.0.0、
+12.3.0 で違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+10.9.8 は、`style` 属性がルールを持たず、
+ブラウザーがどちらの形のスタイルも捨てるので、
+属性セレクターの両方の形を同じに描きます。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept]
+[fixture: whitespace-between-tokens/style-string-comma-kept]
+[fixture: whitespace-between-tokens/style-comma-outside-string-spaced]
+[fixture: whitespace-between-tokens/style-rule-directive-kept]
+
+文字列は、同じ種類の次の引用符で終わります。
+その引用符は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`style A content:"a\",  b"` と `style A content:"a ,  b ,  c"` が、その例です。
+閉じていない `style A content:"a ,  b` と、
+文字列の中の `/*` がコメントを始めない `style A content:"a /* ,  */ b"` も、
+書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`style A content:"a\\",  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`style A content: "a\\", b: c` と印字します。
+コメントの中の引用符は文字列を始めないので、
+`style A fill:red /* "a ,  b" */,stroke:blue` は、
+`style A fill: red /* "a, b" */, stroke: blue` と印字します。
+
+[fixture: whitespace-between-tokens/style-string-end-kept]
+[fixture: whitespace-between-tokens/style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/style-string-end-spaced]
+
+`classDef` は、スタイルの名前と値の間の `:` のまわりの空白について、
+対象にする版が受理するところでは両方の形を同じに描きます。
+2 つ目の `:` を持つ `classDef` は、文字列、コメント、`url(`、括弧、
+角括弧のどれにも囲まれない `,` のまわりの空白についても同じです。
+対象にする版の一部は、そのような `classDef` をどちらの形も拒否し、
+ほかの版は両方の形を同じに描きます。
+これらはほかのスタイルと同じ形で印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`classDef k fill  :  red,stroke:blue` は、
+`classDef k fill: red, stroke: blue` と印字します。
+
+[fixture: whitespace-between-tokens/style-colon-spaced]
+[fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
+[fixture: whitespace-between-tokens/class-def-colon-tab-spaced]
+
 クラスの本体や namespace を閉じる `}` の後の U+2028 と U+2029 は、
 mermaid.js にとって空白です。
 整形器は、行末の空白と一緒に落とします。

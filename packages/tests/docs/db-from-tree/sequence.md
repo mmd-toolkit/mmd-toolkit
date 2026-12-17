@@ -358,19 +358,32 @@ A statement without text has the empty text, which is not JSON: `links A:` and
 sequence/db-properties-proto-key]
 
 `link` sets one link: its label is the text before the first `@` without the
-character just before the `@`, and its URL the text after that `@`, each without
-whitespace at its ends. When the `@` is the first character, no character comes
-before it, and the label is the text without its last character; when it is the
+UTF-16 code unit just before the `@`, and its URL the text after that `@`, each
+without whitespace at its ends. When the `@` is the first code unit, none comes
+before it, and the label is the text without its last code unit; when it is the
 second, the label is empty. Without an `@`, the label is the text without its
-last two characters, and the URL the whole text: `link A: Dash @ https://x` sets
+last two code units, and the URL the whole text: `link A: Dash @ https://x` sets
 `Dash`, `link A: Dash@https://x` sets `Das`, `link A: @ https://alic` sets
 `@ https://ali` to `https://alic`, `link A: x@https://u` sets the empty label,
-and `link A: no at` sets `no` to `no at`.
+and `link A: no at` sets `no` to `no at`. A character above U+FFFF is two code
+units, a surrogate pair, and the cut can fall inside it: `link A: a`, U+1F600,
+and `@ https://x` sets the label `a` and U+D83D, the high surrogate; U+1F600 and
+`@ https://x` sets U+D83D alone, not the empty label, since the `@` is the third
+code unit; `link A: @ https://x` and U+1F600 sets `@ https://x` and U+D83D to
+the URL `https://x` and U+1F600; `link A:`, U+1F600, and `a` sets U+D83D to
+U+1F600 and `a`, since the last two code units are the low surrogate and the
+`a`; and `link A: a` and U+1F600 sets `a`, since the last two code units are the
+whole pair.
 
 [fixture: sequence/db-link-label] [fixture: sequence/db-link-without-space]
 [fixture: sequence/db-link-at-first] [fixture: sequence/db-link-at-second]
 [fixture: sequence/db-link-at-only] [fixture: sequence/db-link-without-at]
-[fixture: sequence/db-link-without-at-url]
+[fixture: sequence/db-link-without-at-url] [fixture:
+sequence/db-link-label-surrogate-pair-before-at] [fixture:
+sequence/db-link-at-second-surrogate-pair] [fixture:
+sequence/db-link-at-first-surrogate-pair-last] [fixture:
+sequence/db-link-without-at-surrogate-pair-last] [fixture:
+sequence/db-link-without-at-surrogate-pair-cut]
 
 The text is that of a text part, so `link A: wrap: Dash @ https://x.example`
 sets `Dash` to `https://x.example`, and a `#` ends it, so
