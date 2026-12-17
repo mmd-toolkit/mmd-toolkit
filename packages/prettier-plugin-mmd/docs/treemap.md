@@ -1002,18 +1002,22 @@ to the last `#` before its last kept `;`, with no whitespace between the `:` and
 the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
 padding inside that stretch keep whether they hold whitespace, a run becoming
 one space, and the rest of the segment follows the ordinary rules of this
-diagram. Text that no part of the layout holds stays as written. A statement
-over several lines whose lines, joined with one space or with nothing, could
-change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line, with the one-space gap before a non-null style that
+diagram. A name with whitespace between its `:` and its `#`, such as
+`"style:  #red;inside"`, holds no stretch, and the run there becomes one space
+as in any other name (see [Names](#names)). Text that no part of the layout
+holds stays as written. A statement over several lines whose lines, joined with
+one space or with nothing, could change which `;` the line rule ignores keeps
+the text of each segment, up to its last kept `;`, as written; any other
+statement over several lines is formatted like one on a single line, with the
+one-space gap before a non-null style that
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
 from [flowchart](./flowchart.md#whitespace-between-tokens) and
 [ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
-semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
-[fixture: semicolons/style-gap-joined]
+semicolons/no-stretch-formatted] [fixture: semicolons/name-colon-run-hash]
+[fixture: semicolons/protected-class-column] [fixture:
+semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line

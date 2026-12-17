@@ -1991,6 +1991,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 `;` は、単独の行と同じに削除します。
+[1 行に 1 文](#1-行に-1-文)で、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とす形として、
+この削除を与えます。
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of the text]
 [test: sequence: a percent comment line, U+2028, a directive, two spaces, and a comment]
