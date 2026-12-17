@@ -1198,8 +1198,8 @@ direction-and-accessibility/accessibility-lines-runs-collapsed] [fixture:
 direction-and-accessibility/acc-descr-line-trailing-spaces-kept] [test: usecase
 accTitle runs beside U+2028, U+2029, and U+00A0]
 
-In description blocks, align body lines one step inside the statement, including
-a block whose only content is a comment line.
+In description blocks, align body lines one step inside the line that holds the
+`{`, including a block whose only content is a comment line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` aligns

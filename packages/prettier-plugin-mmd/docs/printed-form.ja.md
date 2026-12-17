@@ -821,6 +821,9 @@ AGENTS.md の 4 にある決め方で決めた形である。
   コメントと同じ段の `{` は、
   コメントから `}` までのブロック全体をキーワードより 1 段内側に収める。
   文と同じ段の形は、`{` と `}` を兄弟の文の行の間に置く。
+
+  [fixture: architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+
 - timeline では、period のコロンの桁をそろえる余白を書かれたまま残す。
   `Long : y` の上の `A    : x` は、空白をそのまま持つ。
 - Gantt 図では、

@@ -2131,9 +2131,9 @@ accessibility/block-comment-looking-line-close-column-zero] [fixture:
 accessibility/block-comment-looking-line-close-indented]
 
 A `{` that stands on a line of its own, after the `accDescr` line or a
-directive, stands one level deeper than the statement, at the level of the
-directive. The lines between the braces stand one level deeper than the `{`, and
-the closing `}` stands at the level of the `{`.
+directive, stands one level deeper than the statement, which is the level of a
+directive on a line of its own. The lines between the braces stand one level
+deeper than the `{`, and the closing `}` stands at the level of the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
 Prettier prints the closing line of a block at the level of the line that opens
 it.

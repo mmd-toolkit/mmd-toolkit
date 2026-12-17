@@ -13103,18 +13103,19 @@ without changing its text. Interior contacts and trivia keep their own rules.
 [fixture: info/description-blocks/block-gap-presence] [fixture:
 flowchart/accessibility-lines/empty-block-touching-keyword]
 
-Ordinary closed multiline `accDescr` bodies use the statement's continuation
-indentation, with a separate `}` at the statement's level.
+Ordinary closed multiline `accDescr` bodies stand one level inside the line that
+holds the `{`, with a separate `}` at the level of that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. mermaid.js
-discards the indentation after a line feed from the description. Keep the
-remaining text, line breaks, trailing whitespace and directive contents. In a
-two-line `accDescr` body, mermaid.js stores the line break between the text
-lines in the description value;
+level, as Prettier prints the closing line at the level of the line that opens a
+block. mermaid.js discards the indentation after a line feed from the
+description. Keep the remaining text, line breaks and directive contents. The
+spaces and tabs at the end of a line of text are dropped, as
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
+states. In a two-line `accDescr` body, mermaid.js stores the line break between
+the text lines in the description value;
 [a description after a colon](./compatibility.md#a-description-block-on-one-line)
 occupies one line. The body keeps the line break. Quoted strings and opaque data
 blocks retain their separate value-preservation rules.

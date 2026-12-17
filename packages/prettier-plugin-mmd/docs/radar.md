@@ -3519,7 +3519,8 @@ Prettier prints the statements of a function body. The whitespace at the end of
 the last line of text is dropped where the closer stands on a line of its own,
 and is printed as one space where the closer follows it on that line. Align a
 separate closer with the line that holds the `{`, and a separate opener with the
-comment or the directive before it.
+comment or the directive that stands on a line of its own before it. A directive
+on the `accDescr` line puts the `{` one level inside the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

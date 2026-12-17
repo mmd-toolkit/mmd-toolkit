@@ -740,6 +740,10 @@ and where it does not.
   The `{` at the level of the comment keeps the whole block, from the comment to
   the `}`, one level inside its keyword, where the form at the level of the
   statement puts the `{` and the `}` among the lines of the sibling statements.
+
+  [fixture:
+  architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+
 - In a timeline, the padding that lines the colons of periods up stays as
   written: `A    : x` above `Long : y` keeps its spaces.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,

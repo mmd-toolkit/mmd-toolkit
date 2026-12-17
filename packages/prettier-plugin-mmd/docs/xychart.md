@@ -989,8 +989,8 @@ xychart/multi-line-statements/header-comment-region-ps]
 ### Multi-line values
 
 Strings keep their authored line breaks and whitespace, which are part of their
-values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF.
+values. Description-body lines align one step inside the line that holds the
+`{`; Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the remaining text

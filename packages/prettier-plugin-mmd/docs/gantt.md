@@ -61,7 +61,7 @@ it. A header at the first column is easier to find than an indented one.
 [fixture: indentation/header-leading-whitespace]
 
 Values kept as written retain their columns. Description-body lines instead
-stand one step inside their statement (see
+stand one step inside the line that holds the `{` (see
 [Multi-line values](#multi-line-values)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
@@ -1685,8 +1685,8 @@ T
 
 The arguments and the name of a call and the string of a link are kept as
 written, with the line breaks and the whitespace inside, since they are part of
-the value. Description-body lines instead align one step inside their statement
-under [Accessibility statements](#accessibility-statements).
+the value. Description-body lines instead align one step inside the line that
+holds the `{` under [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The spaces and tabs at

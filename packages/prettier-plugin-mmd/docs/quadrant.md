@@ -973,8 +973,8 @@ inside the name of a class]
 
 A string that holds a line break keeps its line breaks and its whitespace, runs
 of spaces and tabs included, which are part of its value (see
-[Quotes](#quotes)). Description-body lines align one step inside their
-statement; Mermaid discards their indentation after LF.
+[Quotes](#quotes)). Description-body lines align one step inside the line that
+holds the `{`; Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the remaining text

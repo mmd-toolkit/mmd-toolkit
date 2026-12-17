@@ -1309,7 +1309,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
-説明ブロックは、本文行を文より 1 段深くします。
+説明ブロックは、本文行を `{` のある行より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
