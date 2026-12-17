@@ -925,8 +925,9 @@
   `classDef`、`linkStyle` について述べたが、
   fixture は flowchart のものだけで（タブの連なりは flowchart の `style`
   の後だけ）、swimlane 図のものがなく、
-  文字列の `,` で切って読む swimlane 図と agentflow 図の `style`
-  がその連なりを残すのに、すべての `style` を対象にした文にした。
+  すべての `style` を対象にした文にしたのに、整形器は、
+  文字列の `,` で切って読む swimlane 図と agentflow 図の `style` で、
+  その連なりを書かれたまま残していた。
 - 閉じていない文字列の `classDef k` の後ろに `classDef k` の文が続く、
   文字列の後ろのセミコロンとコメントの fixture。
   Db は、クラスの全部の文のスタイルを 1 つの並びにするので、Db の比べ方が、

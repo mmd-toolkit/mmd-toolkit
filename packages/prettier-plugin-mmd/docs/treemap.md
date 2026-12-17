@@ -535,9 +535,10 @@ mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
 reads a run of whitespace as one. A style has no whitespace before the colon of
 its key and one space after it where the value is not empty, a `,` that no
-string holds has none before it and one space after it, a run of spaces and tabs
-between two words of a style is one space, and the style has no whitespace at
-its end. A `,` that a string holds keeps the whitespace around it (see
+string, comment, or `url(` holds has none before it and one space after it, a
+run of spaces and tabs between two words of a style is one space, and the style
+has no whitespace at its end. A `,` that a string, a comment, or `url(` holds
+keeps the whitespace around it (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
 for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
@@ -671,8 +672,13 @@ inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
 `rgb(` with none before it and one space after it. Both forms of `url(a,b)` were
 drawn, and every version that counts draws them the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `url(` or a comment that is not closed runs to the end of the style, so every
+`,` after it stays as written, with the whitespace around it:
+`classDef kk fill:url(a ,  b` is printed `classDef kk fill: url(a ,  b`, and
+`classDef kk fill:red /* a ,  b` is printed `classDef kk fill: red /* a ,  b`.
 
-[fixture: treemap/styles/class-def-comma-in-url-or-comment-kept] [test: U+2028
+[fixture: treemap/styles/class-def-comma-in-url-or-comment-kept] [fixture:
+treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept] [test: U+2028
 before the comma in the parentheses of url( of a treemap classDef statement]
 [test: U+2029 after the comma in the parentheses of url( of a treemap classDef
 statement] [test: U+2028 before the comma in a comment of a treemap classDef

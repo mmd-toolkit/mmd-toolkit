@@ -985,9 +985,16 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 
 閉じられていない文字列や `url(` はスタイルの末尾まで続き、
 その中の連続は残します。
+閉じていない `url(` やコメントの開始より後ろの `,` も、
+前後の空白とともに書かれたまま残します。
+`style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
+`classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
+と印字します。
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept]
 [fixture: whitespace-between-tokens/style-unclosed-url-runs-kept]
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
+[fixture: whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]
 
 `class` 文の id を区切る `,` は、前の id に接して、後ろに空白を 1 つ置きます。
 `class A,B c` は `class A, B c` になります。

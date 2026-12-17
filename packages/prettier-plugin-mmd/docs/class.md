@@ -456,9 +456,12 @@ space stands between values that follow one another (Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`); see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A run inside a
 comment or the parentheses of `url(` stays as written, since CSS reads it as
-part of the value, and so does the whitespace around a `,` there (see below).
-mermaid.js keeps the margins and the runs in the Db and, except for the forms
-that the paragraphs below keep, draws the same figure (see
+part of the value, and so does the whitespace around a `,` that a string, a
+comment, or `url(` holds. A `classDef` whose styles hold one `:` keeps whether
+whitespace stands before and after each `,`, and the whitespace around the `:`
+that ends the selector of a rule stays as written (see below). mermaid.js keeps
+the margins and the runs in the Db and, except for the forms that the paragraphs
+below keep, draws the same figure (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
@@ -728,11 +731,16 @@ inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
 the `,` is no other way of writing `url(a,b)`: `style A fill:url(a,b)` draws
 differently from `style A fill:url(a, b)` in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `url(` or a comment that is not closed runs to the end of the style, so every
+`,` after it stays as written, with the whitespace around it:
+`style A fill:url(a ,  b` is printed `style A fill: url(a ,  b`, and
+`style A fill:red /* a ,  b` is printed `style A fill: red /* a ,  b`.
 
-[fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept] [test:
-U+2028 before the comma in the parentheses of url( of a class style statement]
-[test: U+2029 after the comma in the parentheses of url( of a class style
-statement] [test: U+2028 before the comma in a comment of a class style
+[fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a class style
+statement] [test: U+2029 after the comma in the parentheses of url( of a class
+style statement] [test: U+2028 before the comma in a comment of a class style
 statement] [test: U+2029 after the comma in a comment of a class style
 statement]
 
@@ -907,17 +915,19 @@ spaces and tabs, as for a `style`. The form with one space after the `,` is no
 other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws differently
 from `classDef k fill:url(a, b)` in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `url(` or a comment that is not closed runs to the end of the style, so every
+`,` after it stays as written, with the whitespace around it:
+`classDef k fill:url(a ,  b` is printed `classDef k fill: url(a ,  b`, and
+`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
+[fixture:
+whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]
 [test: U+2028 before the comma in the parentheses of url( of a class classDef
 statement] [test: U+2029 after the comma in the parentheses of url( of a class
 classDef statement] [test: U+2028 before the comma in a comment of a class
 classDef statement] [test: U+2029 after the comma in a comment of a class
-classDef statement] [test: U+2028 before the comma in the parentheses of url( of
-a class classDef statement] [test: U+2029 after the comma in the parentheses of
-url( of a class classDef statement] [test: U+2028 before the comma in a comment
-of a class classDef statement] [test: U+2029 after the comma in a comment of a
-class classDef statement]
+classDef statement]
 
 A `classDef` whose styles hold one `:` keeps whether whitespace stands before
 and after each `,` that no string, comment, or `url(` holds, and a run of spaces

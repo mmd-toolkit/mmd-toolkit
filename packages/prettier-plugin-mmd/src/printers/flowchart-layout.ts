@@ -295,7 +295,8 @@ export function layoutStatement(
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // and the `,` of the styles, except before a style that starts with `fill`
     // in a `linkStyle` with link numbers, in the styles of a `linkStyle` where
-    // mermaid.js reads them as the styles of a link, between `stroke` and the
+    // mermaid.js reads them as the styles of a link, around a `,` that a string
+    // holds (see `StyleListUse.keepsStringGaps`), between `stroke` and the
     // `:` in the styles that can reach a link, and between `fill` and the `:`
     // in a `linkStyle` (docs/flowchart.md, Styles).
     const isLinkStyle =

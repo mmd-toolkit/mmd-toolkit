@@ -547,8 +547,9 @@ mermaid.js は、バックスラッシュでエスケープされていないコ
 CSS は空白の連続を 1 つとして読みます。
 スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
-文字列が囲まない `,` の前には空白を置かず、後に 1 つ置きます。
-文字列が囲む `,` の前後の空白は、
+文字列、コメント、`url(` の括弧が囲まない `,` の前には空白を置かず、
+後に 1 つ置きます。
+文字列、コメント、`url(` の括弧が囲む `,` の前後の空白は、
 書かれたまま残します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照）。
@@ -717,8 +718,14 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 対象にする版のすべてが同じに描きました（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+閉じていない `url(` とコメントは、スタイルの終わりまで続くので、
+その後ろの `,` は、前後の空白とともに書かれたまま残します。
+`classDef kk fill:url(a ,  b` は `classDef kk fill: url(a ,  b` と、
+`classDef kk fill:red /* a ,  b` は `classDef kk fill: red /* a ,  b`
+と印字します。
 
 [fixture: treemap/styles/class-def-comma-in-url-or-comment-kept]
+[fixture: treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept]
 [test: U+2028 before the comma in the parentheses of url( of a treemap classDef statement]
 [test: U+2029 after the comma in the parentheses of url( of a treemap classDef statement]
 [test: U+2028 before the comma in a comment of a treemap classDef statement]

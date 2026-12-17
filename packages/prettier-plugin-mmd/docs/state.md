@@ -894,10 +894,15 @@ state classDef statement] [test: U+2029 after the comma in a comment of a state
 classDef statement]
 
 A string or `url(` that is not closed runs to the end of the style, and the runs
-in it stay.
+in it stay. So does every `,` after the start of a `url(` or a comment that is
+not closed, with the whitespace around it: `style A fill:url(a ,  b` is printed
+`style A fill: url(a ,  b`, and `classDef k fill:red /* a ,  b` is printed
+`classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept] [fixture:
-whitespace-between-tokens/style-unclosed-url-runs-kept]
+whitespace-between-tokens/style-unclosed-url-runs-kept] [fixture:
+whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept] [fixture:
+whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]
 
 The ids of a `class` statement are separated by a `,` that touches the id before
 it and has one space after it: `class A,B c` is printed `class A, B c`, as the

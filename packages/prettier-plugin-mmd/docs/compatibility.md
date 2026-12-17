@@ -4563,17 +4563,17 @@ flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-empty-value
 flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-directive-kept]
 
 The styles of a `classDef` of a block, a state, and a treemap diagram go into
-the style sheet of the figure as they are written, and so do those of a `style`
-of a class diagram in some of the versions that count. mermaid.js splits the
-styles at every `,`, and the style sheet holds them one after the other, so CSS
-reads them as one text, not style by style. A `,` that a string, a comment,
-`url(`, a parenthesis, or a bracket holds ends a style for mermaid.js, but it
-does not end the text that CSS reads: the style after it goes on with the
-selector or the value that the style before it opened. Every other `,` ends the
-text too. A style whose first `:` ends the selector of a rule is a rule, not a
-name with a value: `classDef k a:hover {color:red}` gives the rule `a:hover`
-with the declaration `color:red`, and `classDef k :is(span) {color:red}` the
-rule `:is(span)`.
+the style sheet of the figure as they are written, and so do those of a
+`classDef` and a `style` of a class diagram in some of the versions that count.
+mermaid.js splits the styles at every `,`, and the style sheet holds them one
+after the other, so CSS reads them as one text, not style by style. A `,` that a
+string, a comment, `url(`, a parenthesis, or a bracket holds ends a style for
+mermaid.js, but it does not end the text that CSS reads: the style after it goes
+on with the selector or the value that the style before it opened. Every other
+`,` ends the text too. A style whose first `:` ends the selector of a rule is a
+rule, not a name with a value: `classDef k a:hover {color:red}` gives the rule
+`a:hover` with the declaration `color:red`, and
+`classDef k :is(span) {color:red}` the rule `:is(span)`.
 
 The first `:` of a style is the first one that no backslash escapes and no
 string, comment, or `url(` holds. It ends a selector where all of these hold:
@@ -4613,7 +4613,10 @@ state/whitespace-between-tokens/class-def-rule-colon-spaced] [fixture:
 state/whitespace-between-tokens/class-def-rule-first-style-spaced] [fixture:
 treemap/styles/class-def-rule-colon-touching-kept] [fixture:
 treemap/styles/class-def-rule-colon-spaced] [fixture:
-treemap/styles/class-def-rule-first-style-spaced]
+treemap/styles/class-def-rule-first-style-spaced] [fixture:
+class/whitespace-between-tokens/class-def-rule-colon-touching-kept] [fixture:
+class/whitespace-between-tokens/class-def-rule-colon-spaced] [fixture:
+class/whitespace-between-tokens/class-def-rule-first-style-spaced]
 
 In the first style of the `style` of a class diagram, mermaid.js takes the
 whitespace before the `:` away, so a space there is no part of the selector:
@@ -4702,7 +4705,17 @@ treemap/styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
 [fixture: treemap/styles/class-def-rule-brace-in-string-or-comment-spaced]
 [fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
 [fixture: treemap/styles/class-def-rule-comma-before-brace-spaced] [fixture:
-treemap/styles/class-def-rule-colon-in-string-kept]
+treemap/styles/class-def-rule-colon-in-string-kept] [fixture:
+class/whitespace-between-tokens/class-def-rule-colon-in-block-spaced] [fixture:
+class/whitespace-between-tokens/class-def-rule-comma-in-block-spaced] [fixture:
+class/whitespace-between-tokens/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture:
+class/whitespace-between-tokens/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture:
+class/whitespace-between-tokens/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture:
+class/whitespace-between-tokens/class-def-rule-comma-before-brace-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-colon-in-string-kept]
 
 A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
 not end the text, so a rule can hold it:
@@ -4805,6 +4818,7 @@ only `content` differs there (see
 [fixture: block/styles/class-def-rule-comma-in-selector-kept] [fixture:
 state/whitespace-between-tokens/class-def-rule-comma-in-selector-kept] [fixture:
 class/whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
+class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept] [fixture:
 treemap/styles/class-def-rule-comma-in-selector-kept] [fixture:
 block/styles/class-def-string-comma-spaced] [fixture:
 state/whitespace-between-tokens/class-def-string-comma-spaced] [fixture:

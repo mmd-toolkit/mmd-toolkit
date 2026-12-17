@@ -741,7 +741,9 @@ as `fill: #f00;`. The `,` between styles has no whitespace before it and one
 space after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`. This is the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs
-beside a comma: Prettier prints `f(a,b)` as `f(a, b);`.
+beside a comma: Prettier prints `f(a,b)` as `f(a, b);`. A `,` that a string
+holds in a `classDef` or a `linkStyle` is the exception: the whitespace around
+it stays as written (see below).
 
 [fixture: single-space-gaps/style-colon-spaced] [fixture:
 single-space-gaps/same-property-style-list] [fixture:
@@ -804,15 +806,17 @@ the string, and the style is printed `classDef k content: 'a\\', b: c`; and
 tabs after the end of the string stands between two words of the style, so it is
 printed as one space, as any other run between words:
 `classDef k content:'a ,  b'   x   y` is printed
-`classDef k content: 'a ,  b' x y` (see
+`classDef k content: 'a ,  b' x y`, and `style A content:'a ,  b'   x   y` is
+printed `style A content: 'a, b' x y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `;` that ends the statement, a comment after the last style, and the
 statements after a `;` on its line are no part of the string, and the `;` that
-follows a string that is not closed ends the statement as well:
-`classDef k content:'a ,  b';` is printed `classDef k content: 'a ,  b'`, and
-`classDef k content:'a ,  b' %% c` is printed
-`classDef k content: 'a ,  b' %% c`. A directive inside the string or between
-the styles leaves the statement as written, as it does inside any other style.
+follows a string that is not closed ends the statement as well, in a `style`, a
+`classDef`, and a `linkStyle`: `classDef k content:'a ,  b';` is printed
+`classDef k content: 'a ,  b'`, and `classDef k content:'a ,  b' %% c` is
+printed `classDef k content: 'a ,  b' %% c`. A directive inside the string or
+between the styles leaves the statement as written, as it does inside any other
+style.
 
 [fixture: single-space-gaps/string-end-kept] [fixture:
 single-space-gaps/string-unclosed-kept] [fixture:
@@ -820,7 +824,9 @@ single-space-gaps/string-end-spaced] [fixture:
 single-space-gaps/comma-outside-string-spaced] [fixture:
 single-space-gaps/string-run-after-spaced] [fixture:
 single-space-gaps/string-comma-semicolon-and-comment-kept] [fixture:
-single-space-gaps/string-comma-directive-kept]
+single-space-gaps/string-comma-directive-kept] [fixture:
+single-space-gaps/style-string-run-after-spaced] [fixture:
+single-space-gaps/style-link-style-string-unclosed-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space;
@@ -847,8 +853,9 @@ The other styles of such a statement, and `linkStyle default`, use the one form
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
-spaces and tabs beside the commas between the ordinary link styles. In a
-`linkStyle` or a `classDef`, which can reach a link, a name that ends with
+spaces and tabs beside the commas between the ordinary link styles. A `,` that a
+string holds in a `classDef` or a `linkStyle` is not one of them (see above). In
+a `linkStyle` or a `classDef`, which can reach a link, a name that ends with
 `stroke` keeps whether whitespace stands between it and the `:`, a run of
 whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).

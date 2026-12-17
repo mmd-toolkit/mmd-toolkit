@@ -297,15 +297,15 @@ export interface StyleListUse {
   readonly fillOfLabel?: FillOfLabel | null
   /**
    * A backslash escapes a `,`: `a\,b` is one style, and a space between the
-   * backslash and a `,` decides that. Only the `classDef` of flowchart and
-   * agentflow reads it so; their `style` and `linkStyle` end a style at every
-   * `,`.
+   * backslash and a `,` decides that. Only the `classDef` of flowchart,
+   * swimlane, agentflow, and treemap reads it so; the `style` and `linkStyle`
+   * of the first three end a style at every `,`.
    */
   readonly escapesComma?: boolean
   /**
-   * The statement is a `style` or a `classDef` of a class diagram: a run of
-   * spaces and tabs between the words of a style is printed as one space (see
-   * `addWordGapEdits`).
+   * A run of spaces and tabs between the words of a style is printed as one
+   * space (see `addWordGapEdits`): the `style`, `classDef`, and `linkStyle` of
+   * class, block, state, flowchart, swimlane, agentflow, and treemap.
    */
   readonly collapsesWordGaps?: boolean
   /**
@@ -340,11 +340,14 @@ export interface StyleListUse {
    * after that `,`: all of it stays as written. Where it is not set, the
    * whitespace around such a `,` is printed as around any other, as mermaid.js
    * takes the whitespace at the ends of each style away: the `classDef` of a
-   * block and a state diagram. A statement that reads no rules (see
-   * `readsRules`) is read for its strings, comments, and `url(` only (see
-   * `readStringsOnly`). The whitespace around a `,` that a comment or the
-   * parentheses of `url(` hold stays as written in every statement, whether or
-   * not this is set (docs/class.md, Whitespace between tokens).
+   * block and a state diagram, and the `style` of a swimlane and an agentflow
+   * diagram, which mermaid.js cuts at the `,`. The text after the end of such a
+   * string is outside it, so a run there is printed as one space. A statement
+   * that reads no rules (see `readsRules`) is read for its strings, comments,
+   * and `url(` only (see `readWithoutRules`). The whitespace around a `,` that
+   * a comment or the parentheses of `url(` hold stays as written in every
+   * statement, whether or not this is set (docs/class.md, Whitespace between
+   * tokens).
    */
   readonly keepsStringGaps?: boolean
   /**
@@ -386,7 +389,10 @@ function keepsLabelStyleGap(
  * and one space after it. mermaid.js draws the same figure whatever the
  * whitespace there: it takes the whitespace around the name and the value of a
  * style away before it makes the CSS of the figure (docs/flowchart.md,
- * Styles), except in the selector of a rule (see `readsRules` below). The Db
+ * Styles), except in the selector of a rule (see `readsRules` below), around a
+ * `,` that a string, a comment, or `url(` holds (see `keepsStringGaps`), and
+ * around the `,` of a `classDef` of a class diagram whose styles hold one `:`
+ * (see `readsMemberText`). The Db
  * keeps the whitespace in the styles, so it changes (see
  * `styleDbForFormattingComparison`). The styles lie in the atoms as written,
  * and the edits are made in the atoms that hold them: where the layout makes
@@ -555,7 +561,7 @@ export function normalizeStyleList(
       const reading = readsRules
         ? read
         : (keepsStringGaps && read?.startsInString) || read?.startsInKeptRegion
-          ? readStringsOnly(source, core, read)
+          ? readWithoutRules(source, core, read)
           : undefined
       addColonEdit(source, core, edits, {
         keepsGapAfterStroke,
@@ -569,8 +575,16 @@ export function normalizeStyleList(
         reading,
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
       })
-      if (collapsesWordGaps)
+      if (collapsesWordGaps) {
         addWordGapEdits(source, core, edits, joinsFormFeeds, reading)
+        // A style that starts inside a string, in a statement that prints the
+        // whitespace around the `,` of a string as around any other (see
+        // `StyleListUse.keepsStringGaps`), is read as a style of its own up to
+        // the end of the string, where its first quote closes the string and
+        // opens none: the runs after that end are outside the string.
+        if (reading === undefined && read?.startsInString)
+          addWordGapEdits(source, core, edits, joinsFormFeeds, read)
+      }
     }
     if (trimsEnd && comma === to && core[1] < comma) {
       // A directive right after the whitespace keeps whether whitespace stands
@@ -632,7 +646,7 @@ export function normalizeStyleList(
  * them is read as in a statement that does not keep the whitespace in its
  * strings.
  */
-function readStringsOnly(
+function readWithoutRules(
   source: Source,
   core: Range,
   reading: StyleReading,

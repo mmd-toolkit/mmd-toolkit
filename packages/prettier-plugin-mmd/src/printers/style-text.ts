@@ -215,9 +215,10 @@ export interface StyleReading {
    * Whether the style starts inside a string that the style before it opens: a
    * `"…"` or `'…'`, or the one that `url(` holds, as in `url("a,b")`. The
    * whitespace around the `,` between the two styles is then a character of
-   * the string. A comment, or a `url(` without a string, is no string:
-   * whitespace in it reads the same (docs/compatibility.md, Styles that are
-   * drawn the same).
+   * the string. A comment, or a `url(` without a string, is no string (see
+   * `startsInKeptRegion`): `url(a,b)` and `url(a, b)` draw differently, so the
+   * whitespace around the `,` that it holds stays as written (docs/class.md,
+   * Whitespace between tokens).
    */
   readonly startsInString: boolean
   /**

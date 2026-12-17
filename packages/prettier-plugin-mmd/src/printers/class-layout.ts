@@ -387,8 +387,9 @@ export function layoutClassStatement(
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // and the `,` of the styles (docs/class.md, Styles), except in the selector
     // of a rule of a `style` or a `classDef` (see `StyleListUse.readsRules`),
-    // around a `,` of a `classDef` whose styles hold one `:` (see
-    // `StyleListUse.readsMemberText`),
+    // around a `,` that a string, a comment, or `url(` holds (see
+    // `StyleListUse.keepsStringGaps`), around a `,` of a `classDef` whose styles
+    // hold one `:` (see `StyleListUse.readsMemberText`),
     // and after a backslash that ends a style of a `style` or a `classDef`,
     // whose whitespace the last atom takes up to `end` (see
     // `findClassPrintedEnd`).

@@ -810,9 +810,10 @@ export function layoutStatement(
       // The whitespace around the `:` and the `,` of the styles does not change
       // the figure, except before a style that starts with `fill` in a
       // `linkStyle` with link numbers, in the styles of a `linkStyle` where
-      // mermaid.js reads them as the styles of a link, and between `stroke` and
-      // the `:` in the styles that can reach a link (docs/agentflow.md, Single
-      // space gaps).
+      // mermaid.js reads them as the styles of a link, around a `,` that a
+      // string of a `classDef` or a `linkStyle` holds (see
+      // `StyleListUse.keepsStringGaps`), and between `stroke` and the `:` in the
+      // styles that can reach a link (docs/agentflow.md, Single space gaps).
       const atoms: Atom[] = [{ start, end }]
       const isLinkStyle =
         statement.type === "AgentflowLinkStyleStatement" ||

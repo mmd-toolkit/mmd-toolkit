@@ -902,8 +902,9 @@ Contents:
   `classDef`, and `linkStyle` of a flowchart and a swimlane diagram, with
   fixtures of a flowchart (a tab run only after the `style` of the flowchart)
   and none of a swimlane diagram, and with the sentence worded for every
-  `style`, where the `style` of a swimlane and an agentflow diagram, which
-  mermaid.js cuts at the `,` of the string, keeps that run.
+  `style`, while the formatter left that run as written in the `style` of a
+  swimlane and an agentflow diagram, which mermaid.js cuts at the `,` of the
+  string.
 - A fixture of the semicolon and the comment after a string with an unclosed
   string in `classDef k`, followed by `classDef k` statements: the Db lists the
   styles of all statements of a class together, and the comparison of the Db

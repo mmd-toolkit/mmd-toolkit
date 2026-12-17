@@ -764,8 +764,8 @@ string, a comment, or the parentheses of `url(`, and the escape after a
 backslash, stay as written, since CSS reads them as part of the value: the
 hexadecimal digits and the one space or tab that follows them, or else the next
 character, and so does the whitespace around a `,` in a comment or in the
-parentheses of `url(` (see below). The Db changes, but mermaid.js draws the same
-figure (see
+parentheses of `url(`, and around a `,` that a string of a `style` holds (see
+below). The Db changes, but mermaid.js draws the same figure (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The one space between the words of a style is the space that rule 1 gives for
 spaces and tabs between values that follow one another, as above.
@@ -1088,12 +1088,18 @@ put the text of the `url(` into the `style` attribute as written, so
 the other versions that count draw both forms the same, and so does every
 version that counts for a `classDef` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `url(` or a comment that is not closed runs to the end of the style, so every
+`,` after it stays as written, with the whitespace around it:
+`style A fill:url(a ,  b` is printed `style A fill: url(a ,  b`, and
+`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`.
 
 [fixture: styles/style-comma-outside-string-spaced] [fixture:
 styles/style-comma-in-url-or-comment-kept] [fixture:
-styles/class-def-comma-in-url-or-comment-kept] [test: U+2028 before the comma in
-the parentheses of url( of a block style statement] [test: U+2029 after the
-comma in the parentheses of url( of a block style statement] [test: U+2028
+styles/class-def-comma-in-url-or-comment-kept] [fixture:
+styles/style-comma-in-unclosed-url-or-comment-kept] [fixture:
+styles/class-def-comma-in-unclosed-url-or-comment-kept] [test: U+2028 before the
+comma in the parentheses of url( of a block style statement] [test: U+2029 after
+the comma in the parentheses of url( of a block style statement] [test: U+2028
 before the comma in a comment of a block style statement] [test: U+2029 after
 the comma in a comment of a block style statement] [test: U+2028 before the
 comma in the parentheses of url( of a block classDef statement] [test: U+2029

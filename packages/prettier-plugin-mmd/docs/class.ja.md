@@ -501,7 +501,11 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 を参照してください。
 コメントの中と `url(` の括弧の中の連続は、CSS が値の一部として読むので、
 書かれたまま残します。
-そこにある `,` の前後の空白も同じです（下を参照）。
+文字列、コメント、`url(` の括弧が囲む `,` の前後の空白も同じです。
+`:` を 1 つ持つスタイルの `classDef` は、
+`,` の前と後ろに空白があるかどうかを残し、
+ルールのセレクターを終わらせる `:` の前後の空白も、
+書かれたまま残します（下を参照）。
 mermaid.js は余白と語の間の空白の連続を Db に残します。
 下の段落が残す形を除いて、描かれる図は同じです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -823,8 +827,13 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 対象にする版のすべてで違って描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+閉じていない `url(` とコメントは、スタイルの終わりまで続くので、
+その後ろの `,` は、前後の空白とともに書かれたまま残します。
+`style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
+`style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept]
 [test: U+2028 before the comma in the parentheses of url( of a class style statement]
 [test: U+2029 after the comma in the parentheses of url( of a class style statement]
 [test: U+2028 before the comma in a comment of a class style statement]
@@ -1035,8 +1044,14 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 対象にする版のすべてで違って描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+閉じていない `url(` とコメントは、スタイルの終わりまで続くので、
+その後ろの `,` は、前後の空白とともに書かれたまま残します。
+`classDef k fill:url(a ,  b` は `classDef k fill: url(a ,  b` と、
+`classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
+と印字します。
 
 [fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]
 [test: U+2028 before the comma in the parentheses of url( of a class classDef statement]
 [test: U+2029 after the comma in the parentheses of url( of a class classDef statement]
 [test: U+2028 before the comma in a comment of a class classDef statement]

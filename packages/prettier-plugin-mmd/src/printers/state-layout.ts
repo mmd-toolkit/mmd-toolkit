@@ -1163,9 +1163,11 @@ function statementRules(
 
 /**
  * Adds the rules of the `,` between the styles of a `classDef` or a `style`
- * statement: none before it and one space after it, as in ER and requirement.
- * mermaid.js reads the whitespace around the `,` as nothing in a state diagram,
- * so the Db is the same (docs/state.md, Styles). A statement that
+ * statement: none before it and one space after it, as in ER and requirement,
+ * except around a `,` that a comment or the parentheses of `url(` holds (see
+ * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
+ * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
+ * Styles). A statement that
  * `styleUnitsCanCompact` refuses stays as written, as in ER.
  */
 function addStyleCommaRules(

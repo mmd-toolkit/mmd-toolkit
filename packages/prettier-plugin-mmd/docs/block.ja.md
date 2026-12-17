@@ -829,7 +829,8 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 書かれたまま残します。
 エスケープは、16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
-コメントと `url(` の括弧の中にある `,` の前後の空白も同じです（下を参照）。
+コメントと `url(` の括弧の中にある `,` と、
+`style` で文字列が囲む `,` の前後の空白も、同じです（下を参照）。
 Db は変わりますが、mermaid.js が描く図は同じです。
 スタイルの語と語の間の空白 1 つは、上と同じく、
 続けて並ぶ値の間の空白とタブに規則 1 が与える空白です。
@@ -1188,10 +1189,17 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 `classDef` は対象にする版のすべてで両方の形を同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+閉じていない `url(` とコメントは、スタイルの終わりまで続くので、
+その後ろの `,` は、前後の空白とともに書かれたまま残します。
+`style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
+`classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
+と印字します。
 
 [fixture: styles/style-comma-outside-string-spaced]
 [fixture: styles/style-comma-in-url-or-comment-kept]
 [fixture: styles/class-def-comma-in-url-or-comment-kept]
+[fixture: styles/style-comma-in-unclosed-url-or-comment-kept]
+[fixture: styles/class-def-comma-in-unclosed-url-or-comment-kept]
 [test: U+2028 before the comma in the parentheses of url( of a block style statement]
 [test: U+2029 after the comma in the parentheses of url( of a block style statement]
 [test: U+2028 before the comma in a comment of a block style statement]

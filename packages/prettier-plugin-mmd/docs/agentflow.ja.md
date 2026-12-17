@@ -757,6 +757,8 @@ Prettier は CSS の `fill :#f00` を `fill: #f00;` と印字します。
 これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 コンマの脇の空白とタブに与える形です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
+`classDef` と `linkStyle` で文字列が囲む `,` は例外で、
+前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: single-space-gaps/style-colon-spaced]
 [fixture: single-space-gaps/same-property-style-list]
@@ -831,12 +833,15 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
 空白 1 つで印字します。
 `classDef k content:'a ,  b'   x   y` は、
-`classDef k content: 'a ,  b' x y` と印字します（詳しくは
+`classDef k content: 'a ,  b' x y` と、
+`style A content:'a ,  b'   x   y` は `style A content: 'a, b' x y`
+と印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 文を終わらせる `;`、最後のスタイルの後ろのコメント、
 同じ行で `;` の後ろに続く文は、文字列の一部ではありません。
-閉じていない文字列の後ろの `;` も、文を終わらせます。
+閉じていない文字列の後ろの `;` も、`style`、`classDef`、
+`linkStyle` で文を終わらせます。
 `classDef k content:'a ,  b';` は `classDef k content: 'a ,  b'` と、
 `classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
 と印字します。
@@ -850,6 +855,8 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 [fixture: single-space-gaps/string-run-after-spaced]
 [fixture: single-space-gaps/string-comma-semicolon-and-comment-kept]
 [fixture: single-space-gaps/string-comma-directive-kept]
+[fixture: single-space-gaps/style-string-run-after-spaced]
+[fixture: single-space-gaps/style-link-style-string-unclosed-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
@@ -880,6 +887,8 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 通常のリンクのスタイルの間の `,` も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 脇の空白とタブに同じ形を与えます。
+`classDef` と `linkStyle` で文字列が囲む `,` は、この形ではなく、
+前後の空白を書かれたまま残します（上を参照）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 リンクにも適用される `linkStyle` と `classDef` では、

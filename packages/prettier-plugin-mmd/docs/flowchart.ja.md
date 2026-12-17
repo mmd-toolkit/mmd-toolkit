@@ -1050,6 +1050,7 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
+文字列が囲む `,` は例外で、前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
@@ -1102,14 +1103,17 @@ swimlane の `style` は、対象にする版のすべてで両方の形を同�
 文字列の終わりの後ろにある空白とタブの連なりは、
 スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
 空白 1 つで印字します。
-`style A content:'a ,  b'   x   y` は、
-`style A content: 'a ,  b' x y` と印字します（詳しくは
+`style A content:'a ,  b'   x   y` は、`style A content: 'a ,  b' x y` と、
+swimlane 図の `style` では、
+`style A content:'a ,  b'   x   y` は `style A content: 'a, b' x y`
+と印字します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 文を終わらせる `;` と、同じ行で `;` の後ろに続く文は、
 文字列の一部ではありません。
 最後のスタイルの後ろの `%% c` も、文字列の一部ではなく、そのスタイルの一部です。
-閉じていない文字列の後ろの `;` も、文を終わらせます。
+閉じていない文字列の後ろの `;` も、`style`、`classDef`、
+`linkStyle` で文を終わらせます。
 `style A content:'a ,  b';` は `style A content: 'a ,  b'` と、
 `style A content:'a ,  b' %% c` は `style A content: 'a ,  b' %% c` と、
 `classDef k content: 'a ,  b;` は `classDef k content: 'a ,  b` と印字します。
@@ -1120,12 +1124,15 @@ swimlane の `style` は、対象にする版のすべてで両方の形を同�
 [fixture: whitespace-between-tokens/comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/string-run-after-spaced]
 [fixture: whitespace-between-tokens/string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/style-link-style-string-unclosed-kept]
 [fixture: whitespace-between-tokens/swimlane-string-end-kept]
 [fixture: whitespace-between-tokens/swimlane-string-unclosed-kept]
 [fixture: whitespace-between-tokens/swimlane-string-end-spaced]
 [fixture: whitespace-between-tokens/swimlane-comma-outside-string-spaced]
 [fixture: whitespace-between-tokens/swimlane-string-run-after-spaced]
 [fixture: whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-spaced]
+[fixture: whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
 コメントにも含まれない最初の `:` です。

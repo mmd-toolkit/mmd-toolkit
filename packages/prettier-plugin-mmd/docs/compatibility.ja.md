@@ -4623,7 +4623,7 @@ class、state、ER、requirement では、両方を拒否する版が、
 [fixture: flowchart/whitespace-between-tokens/swimlane-style-colon-after-comma-directive-kept]
 
 block、state、treemap の `classDef` のスタイルと、
-class の `style` のスタイル（対象にする版の一部）は、
+class の `classDef` と `style` のスタイル（対象にする版の一部）は、
 書かれたまま図のスタイルシートに入ります。
 mermaid.js はスタイルを `,` ごとに分け、スタイルシートはそれらを順に並べるので、
 CSS はスタイルごとではなく、1 つのテキストとして読みます。
@@ -4685,6 +4685,9 @@ CSS が読むテキストの終わりではありません。
 [fixture: treemap/styles/class-def-rule-colon-touching-kept]
 [fixture: treemap/styles/class-def-rule-colon-spaced]
 [fixture: treemap/styles/class-def-rule-first-style-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-colon-touching-kept]
+[fixture: class/whitespace-between-tokens/class-def-rule-colon-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-first-style-spaced]
 
 class の `style` の最初のスタイルでは、
 mermaid.js が `:` の前の空白を取り除くので、
@@ -4780,6 +4783,13 @@ CSS はそれを空白のない形と同じに読み、画素も同じです。
 [fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
 [fixture: treemap/styles/class-def-rule-comma-before-brace-spaced]
 [fixture: treemap/styles/class-def-rule-colon-in-string-kept]
+[fixture: class/whitespace-between-tokens/class-def-rule-colon-in-block-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-comma-in-block-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-comma-before-brace-spaced]
+[fixture: class/whitespace-between-tokens/class-def-rule-colon-in-string-kept]
 
 文字列、コメント、`url(`、丸括弧、
 角括弧が囲む `,` はテキストを終わらせないので、ルールはその `,` を含められます。
@@ -4889,6 +4899,7 @@ treemap の `classDef kk content:"a ,  b"` は `classDef kk content: "a ,  b"`
 [fixture: block/styles/class-def-rule-comma-in-selector-kept]
 [fixture: state/whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: class/whitespace-between-tokens/style-rule-comma-in-selector-kept]
+[fixture: class/whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
 [fixture: block/styles/class-def-string-comma-spaced]
 [fixture: state/whitespace-between-tokens/class-def-string-comma-spaced]
