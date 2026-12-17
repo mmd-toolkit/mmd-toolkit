@@ -357,12 +357,15 @@ prints `return  x` as `return x;`.
 [fixture: whitespace-between-tokens/wrap-text-spaced] [fixture:
 whitespace-between-tokens/block-text-touching-spaced]
 
-A directive in the gap is placed as under [Directives](#directives), and a
-U+2028 or U+2029 stays where it is.
+A directive in the gap is placed as under [Directives](#directives). A U+2028 or
+U+2029 in a gap with no directive stays where it is, but for a gap before a
+mark, which is printed as one space (see [Line separators](#line-separators)).
 
 [fixture: whitespace-between-tokens/block-text-beside-directive] [test: U+2028
 between a block keyword and its text] [test: U+2029 between a wrap prefix and
-its text]
+its text] [test: U+2028 before the bracket that starts the text of a block of a
+sequence diagram] [test: U+2029 before the string that starts the text of a box
+of a sequence diagram]
 
 The `,` between the ids of a note over two participants touches the id before it
 and has one space after it, as in `Note over A, B`: `note over A , B` is printed
@@ -1911,11 +1914,20 @@ characters as escapes too (see
   `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
   in a timeline is drawn differently with a space in every version that counts
   that accepts it; see [Semicolons](./flowchart.md#semicolons)). A line of a
-  state diagram that holds `direction` stays as written too, since the line rule
-  of `direction` reads the line only up to the last U+2028 or U+2029 (`state`,
-  U+2028, and `"direction LR" as A` is drawn differently with a space in every
-  version that counts). The `style` and `classDef` lines of a state diagram stay
-  as written, like those of a class diagram and a block diagram.
+  state diagram that reads `direction` as a word stays as written too, since the
+  line rule of `direction` reads the line only up to the last U+2028 or U+2029
+  (`state`, U+2028, and `"direction LR" as A` is drawn differently with a space
+  in every version that counts; a line with `direction` and no value after it is
+  printed as any other, see [Line separators](./state.md#line-separators)). The
+  `classDef` statement of a state diagram stays as written, like the `classDef`
+  and `style` statements of a class diagram and the `style` statement of a block
+  diagram: a space in place of the character draws another figure in every
+  version that counts that accepts both forms, and for the block diagram in
+  10.9.8 and 11.7.0 (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  A `style` statement of a state diagram keeps the character where it stands
+  inside a style, before the first style, and before a style that starts with a
+  word (see [Line separators](./state.md#line-separators)).
 
   [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
   an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing

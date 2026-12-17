@@ -351,16 +351,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\n  classDef c fill:red,\u2029:b\n",
   ],
   [
-    "U+2029 before the colon in a style line of a state stays",
-    "stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n",
-    "stateDiagram-v2\n  A\n  style A fill:red,\u2029:b\n",
-  ],
-  [
-    "U+2029 before the colon of a transition of a state with a word direction after it stays",
-    "stateDiagram-v2\nA\nA --> B\u2029: x direction\n",
-    "stateDiagram-v2\n  A\n  A --> B\u2029: x direction\n",
-  ],
-  [
     "U+2028 before the colon in a classDef line of a state stays",
     "stateDiagram-v2\nA\nclassDef c fill:red,\u2028:b\n",
     "stateDiagram-v2\n  A\n  classDef c fill:red,\u2028:b\n",
@@ -1065,6 +1055,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 between a block keyword and its text",
     "sequenceDiagram\nA->>B: x\nloop\u2028x\nA->>B: y\nend\n",
     "sequenceDiagram\n  A ->> B: x\n  loop\u2028x\n    A ->> B: y\n  end\n",
+  ],
+  [
+    "U+2028 before the bracket that starts the text of a block of a sequence diagram",
+    "sequenceDiagram\nA->>B: x\nloop\u2028[x]\nA->>B: y\nend\n",
+    "sequenceDiagram\n  A ->> B: x\n  loop [x]\n    A ->> B: y\n  end\n",
+  ],
+  [
+    "U+2029 before the string that starts the text of a box of a sequence diagram",
+    'sequenceDiagram\nbox\u2029"x"\nparticipant A\nend\n',
+    'sequenceDiagram\n  box "x"\n    participant A\n  end\n',
   ],
   [
     "U+2029 between a wrap prefix and its text",
@@ -9207,6 +9207,11 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'gantt\n  click zz href "u"\n',
   ],
   [
+    "U+2028 before the string with a text of the title of a quadrant chart",
+    'quadrantChart\ntitle\u2028"T"\n',
+    'quadrantChart\n  title "T"\n',
+  ],
+  [
     "U+2028 before the string of the title of a quadrant chart",
     'quadrantChart\ntitle\u2028""\n',
     'quadrantChart\n  title ""\n',
@@ -9261,12 +9266,59 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "xychart-beta\ntitle\u2028T\nline [1]\n",
     'xychart-beta\n  title "T"\n  line [1]\n',
   ],
+  [
+    "agentflow: U+2029 before the tooltip after the call of a click",
+    'agentflow-beta TB\nA\nclick A call go(1)\u2029"tip"\n',
+    'agentflow-beta TB\n  A\n  click A call go(1) "tip"\n',
+  ],
+  [
+    "spaces beside U+2029 before the colon of a state",
+    "stateDiagram-v2\nA  \u2029  : a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "tabs beside U+2029 before the colon of a state",
+    "stateDiagram-v2\nA\t\u2029\t: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "no-break spaces beside U+2029 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u00a0\u2029\u00a0"b c" as D\n',
+    'stateDiagram-v2\n  state "b c" as D\n',
+  ],
+  [
+    "two U+2028 before the marks of one line of a state",
+    "stateDiagram-v2\nA\u2028:::c\u2028: a\n",
+    "stateDiagram-v2\n  A:::c: a\n",
+  ],
+  [
+    "U+2028 before the colon of a state with a word that ends in direction",
+    "stateDiagram-v2\nA\u2028: redirection\n",
+    "stateDiagram-v2\n  A: redirection\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction as a word that no direction value follows",
+    "stateDiagram-v2\nA\u2028: the direction of travel\n",
+    "stateDiagram-v2\n  A: the direction of travel\n",
+  ],
+  [
+    "U+2029 before the colon of a transition of a state with direction at the end of the text",
+    "stateDiagram-v2\nA --> B\u2029: x direction",
+    "stateDiagram-v2\n  A --> B : x direction\n",
+  ],
+  [
+    "U+2029 before the colon of a style that follows a comma in a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  style A fill: red, : b\n",
+  ],
 ]
 
 /**
  * A U+2028 or U+2029 before a word, before a brace, and before the style
- * rule of a timeline stays as written (docs/sequence.md, Line separators
- * before a mark).
+ * rule of a timeline stays as written, as does one before the mark of a line
+ * of a state diagram that reads `direction` as a word, and one in a
+ * `classDef` or a `style` statement of a state diagram (docs/sequence.md, Line
+ * separators before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
@@ -9663,6 +9715,81 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "spaces beside U+2028 before the bracket of a state after an arrow",
     "stateDiagram-v2\nA -->  \u2028  [*]\n",
     "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction in a longer word",
+    "stateDiagram-v2\nA\u2028: direction TBX\n",
+    "stateDiagram-v2\n  A\u2028: direction TBX\n",
+  ],
+  [
+    "U+2029 at the start of a line before the bracket of a state",
+    "stateDiagram-v2\n\u2029[*] --> A\n",
+    "stateDiagram-v2\n\u2029[*] --> A\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and its value on the next line",
+    "stateDiagram-v2\nA\u2028: x direction\nLR\n",
+    "stateDiagram-v2\n  A\u2028: x direction\nLR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and its value after a comment line",
+    "stateDiagram-v2\nA\u2028: x direction\n%% c\nLR\n",
+    "stateDiagram-v2\n  A\u2028: x direction\n%% c\nLR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction in capitals",
+    "stateDiagram-v2\nA\u2028: DIRECTION lr\n",
+    "stateDiagram-v2\n  A\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with a tab between direction and its value",
+    "stateDiagram-v2\nA\u2028: direction\tRL\n",
+    "stateDiagram-v2\n  A\u2028: direction\tRL\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a state, with a colour after a comma",
+    "stateDiagram-v2\nA\nclassDef c fill:#f00,stroke\u2029:#00f\nclass A c\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:#f00,stroke\u2029:#00f\n  class A c\n",
+  ],
+  [
+    "U+2029 after the colon in a classDef line of a state, before a colour",
+    "stateDiagram-v2\nA\nclassDef c fill:\u2029#f00\nclass A c\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:\u2029#f00\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+  ],
+  [
+    "U+2029 after the colon of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00\n",
+  ],
+  [
+    "U+2029 before the colon of the second style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,stroke\u2029:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,stroke\u2029:#00f\n",
+  ],
+  [
+    "U+2029 before the colon of the first style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill\u2029:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill\u2029:#f00\n",
+  ],
+  [
+    "U+2029 inside the value of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A stroke:#00f,stroke-width:\u20294px\n",
+    "stateDiagram-v2\n  A\n  style A stroke:#00f,stroke-width:\u20294px\n",
+  ],
+  [
+    "U+2029 before the comma of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00\u2029,stroke:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00\u2029,stroke:#00f\n",
+  ],
+  [
+    "U+2029 before the first style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
   ],
 ]
 
@@ -49424,7 +49551,7 @@ const styleColonAfterCommaExamples: readonly (readonly [
   [
     "state U+2029 after a comma",
     "stateDiagram-v2\nA\nclassDef k fill:red,\u2029:b\nstyle A fill:red,\u2029:b\n",
-    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill: red, : b\n",
   ],
   [
     "state U+00A0 after a comma",

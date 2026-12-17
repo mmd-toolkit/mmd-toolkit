@@ -185,6 +185,37 @@ export function isLineSeparator(character: string | undefined): boolean {
 }
 
 /**
+ * Whether a character can stand in a gap that holds a U+2028 or a U+2029: the
+ * two characters themselves, and spaces, tabs, and other whitespace that ends
+ * no line.
+ */
+export function isSeparatorGapCharacter(
+  character: string | undefined,
+): boolean {
+  return isLineSeparator(character) || isInlineWhitespace(character)
+}
+
+/**
+ * The extent of the gap that stands around `from` and `to`: the offset where
+ * the characters of a gap (`isSeparatorGapCharacter`) that end at `from` start,
+ * not before `lowerBound`, and the offset where those that start at `to` end.
+ */
+export function findSeparatorGapAround(
+  source: Source,
+  from: number,
+  to: number,
+  lowerBound: number,
+): { readonly start: number; readonly end: number } {
+  let start = from
+  while (start > lowerBound && isSeparatorGapCharacter(source.text[start - 1]))
+    start--
+  let end = to
+  while (end < source.text.length && isSeparatorGapCharacter(source.text[end]))
+    end++
+  return { start, end }
+}
+
+/**
  * The marks that no word follows in a statement: a bracket, a parenthesis, a
  * bar, a quote, and a colon.
  */
@@ -207,13 +238,7 @@ export function isSeparatorGapBeforeMark(
   if (printedFirst === "" || !marksAfterSeparators.includes(printedFirst))
     return false
   const gap = [...source.text.slice(from, to)]
-  return (
-    gap.some(isLineSeparator) &&
-    gap.every(
-      (character) =>
-        isLineSeparator(character) || isInlineWhitespace(character),
-    )
-  )
+  return gap.some(isLineSeparator) && gap.every(isSeparatorGapCharacter)
 }
 
 /**

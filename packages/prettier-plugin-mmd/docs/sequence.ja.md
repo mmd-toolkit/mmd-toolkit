@@ -365,11 +365,14 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: whitespace-between-tokens/block-text-touching-spaced]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 はそのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、そのまま残します。
+ただし、記号の前の隙間は、空白 1 つに印字します（[行区切り](#行区切り)）。
 
 [fixture: whitespace-between-tokens/block-text-beside-directive]
 [test: U+2028 between a block keyword and its text]
 [test: U+2029 between a wrap prefix and its text]
+[test: U+2028 before the bracket that starts the text of a block of a sequence diagram]
+[test: U+2029 before the string that starts the text of a box of a sequence diagram]
 
 2 人の参加者にまたがるノートの id の間の `,` は、
 `Note over A, B` のように前の id に接して、後ろに空白を 1 つ置きます。
@@ -1956,13 +1959,22 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
-  state の `direction` を含む行も書かれたまま残します。
+  state の `direction` を語として読む行も書かれたまま残します。
   `direction` の行の規則は、
   行の最後の U+2028 か U+2029 までしか読まないためです。
   `state`、U+2028、`"direction LR" as A` は、空白に替えると、
   対象の版すべてで描きが変わります。
-  state の `style` と `classDef` の行も、class と block の同じ行と同じに、
-  書かれたまま残します。
+  `direction` があっても、その後に値が続かない行は、ほかの行と同じに印字します。
+  詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
+  state の `classDef` 文は、class の `classDef` 文と `style` 文、
+  block の `style` 文と同じに、書かれたまま残します。
+  空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
+  block では 10.9.8 と 11.7.0 で変わるからです（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照してください）。
+  state の `style` 文は、スタイルの中、最初のスタイルの前、
+  語で始まるスタイルの前にある文字を残します。
+  詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]

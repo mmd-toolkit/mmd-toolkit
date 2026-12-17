@@ -171,6 +171,29 @@ function isDirectionAfterHead(
   )
 }
 
+/**
+ * Whether the text that follows `offset`, the end of a `direction` that the
+ * lexer reads, starts with whitespace (line feeds included, and the comment
+ * lines and directives that the lexer does not read stand in it) and then one
+ * of the directions `TB`, `BT`, `RL`, and `LR`, in any case and not
+ * necessarily ending at a word boundary: the direction line of the diagram
+ * type, in its specification.
+ */
+export function holdsDirectionValueAfter(
+  source: Source,
+  offset: number,
+): boolean {
+  const next = skipWhitespaceAndRemoved(source, offset)
+  const second = skipRemoved(source, next + 1)
+  return (
+    [...textRead(source, offset, next)].some(isWhitespace) &&
+    isDirection(
+      textRead(source, next, Math.min(second + 1, source.text.length)),
+      false,
+    )
+  )
+}
+
 /** Whether two characters match the direction values under the selected case rule. */
 function isDirection(text: string, caseSensitive: boolean): boolean {
   const candidate = caseSensitive ? text : toAsciiLowerCase(text)

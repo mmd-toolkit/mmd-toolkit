@@ -7,13 +7,17 @@ import {
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
-import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
+import { holdsDirectionValueAfter } from "./accessibility-lines.ts"
+import {
+  layoutCompactEmptyDescriptionBlock,
+  toAsciiLowerCase,
+  walk,
+} from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findSeparatorGapAround,
   findStructuralToken,
   findTokenStartingAt,
-  isInlineWhitespace,
-  isLineSeparator,
   isSeparatorGapBeforeMark,
   isWhitespace,
   skipRemoved,
@@ -79,21 +83,18 @@ export function findStateKeptLines(source: Source): KeptLines {
  * context). Such a line is printed as written (docs/state.md, Line
  * separators), except a line whose every such character stands in a gap that
  * is printed as spaces and tabs are (see `separatorGapBeforeMarkEnd`), and
- * which is no `style` or `classDef` line.
+ * which is no `classDef` line.
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   const compactedInteriors: Range[] = []
-  const styleLines = new Set<number>()
+  const classDefLines = new Set<number>()
   // Empty descriptions have no text whose reading a separator can change.
   // Keep other separators on the same line protected (docs/state.md,
   // Line separators and Multi-line values).
   walk(source.root.body, (node) => {
-    if (
-      node.type === "StateClassDefStatement" ||
-      node.type === "StateStyleStatement"
-    )
-      styleLines.add(lineStartOf(source, node.range[0]))
+    if (node.type === "StateClassDefStatement")
+      classDefLines.add(lineStartOf(source, node.range[0]))
     if (
       node.type !== "StateAccDescrBlockStatement" ||
       node.value !== null ||
@@ -120,7 +121,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     ) {
       const line = lineStartOf(source, offset)
       const gapEnd = separatorGapBeforeMarkEnd(source, line, offset)
-      if (gapEnd === undefined || styleLines.has(line)) lines.add(line)
+      if (gapEnd === undefined || classDefLines.has(line)) lines.add(line)
       else offset = gapEnd
     }
   }
@@ -131,37 +132,47 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
  * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
  * printed as spaces and tabs are (`isSeparatorGapBeforeMark`), and no text of
  * the line can read the character differently: the gap stands after a token of
- * the line, and the line holds no `direction`, whose line rule reads the text
- * before the word up to the last U+2028 or U+2029 (docs/state.md, Line
- * separators).
+ * the line, and the line holds no direction line, whose rule reads the text
+ * before `direction` up to the last U+2028 or U+2029 (see `holdsDirectionLine`;
+ * docs/state.md, Line separators).
  */
 function separatorGapBeforeMarkEnd(
   source: Source,
   line: number,
   offset: number,
 ): number | undefined {
-  let start = offset
-  while (
-    start > line &&
-    (isInlineWhitespace(source.text[start - 1]) ||
-      isLineSeparator(source.text[start - 1]))
+  const { start, end } = findSeparatorGapAround(
+    source,
+    offset,
+    offset + 1,
+    line,
   )
-    start--
-  let end = offset + 1
-  while (
-    end < source.text.length &&
-    (isInlineWhitespace(source.text[end]) || isLineSeparator(source.text[end]))
-  )
-    end++
   return start > line &&
     source.text.slice(line, start).trim() !== "" &&
-    !source.text
-      .slice(line, lineEndOf(source, offset))
-      .toLowerCase()
-      .includes("direction") &&
+    !holdsDirectionLine(source, line, lineEndOf(source, offset)) &&
     isSeparatorGapBeforeMark(source, start, end)
     ? end
     : undefined
+}
+
+/**
+ * Whether the text from `line` to `lineEnd` holds `direction`, in any case and
+ * also inside a word, followed by whitespace and one of the directions that the
+ * direction line of a state diagram reads (see `holdsDirectionValueAfter`).
+ */
+function holdsDirectionLine(
+  source: Source,
+  line: number,
+  lineEnd: number,
+): boolean {
+  const lower = toAsciiLowerCase(source.text.slice(line, lineEnd))
+  let from = lower.indexOf("direction")
+  while (from !== -1) {
+    if (holdsDirectionValueAfter(source, line + from + "direction".length))
+      return true
+    from = lower.indexOf("direction", from + 1)
+  }
+  return false
 }
 
 /**

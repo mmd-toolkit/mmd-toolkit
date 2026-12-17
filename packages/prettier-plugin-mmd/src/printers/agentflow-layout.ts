@@ -44,8 +44,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findFirstIndex,
-  isInlineWhitespace,
-  isLineSeparator,
+  findSeparatorGapAround,
   isSeparatorGapBeforeMark,
 } from "./source.ts"
 import type { Source } from "./source.ts"
@@ -814,13 +813,12 @@ function keepWithSeparatorGaps(
   ) {
     const token = tokens[index]
     if (token.type !== "String") continue
-    let gapStart = token.range[0]
-    while (
-      gapStart > start &&
-      (isInlineWhitespace(source.text[gapStart - 1]) ||
-        isLineSeparator(source.text[gapStart - 1]))
-    )
-      gapStart--
+    const gapStart = findSeparatorGapAround(
+      source,
+      token.range[0],
+      token.range[0],
+      start,
+    ).start
     if (
       gapStart === start ||
       !isSeparatorGapBeforeMark(source, gapStart, token.range[0])
