@@ -7276,7 +7276,6 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-[fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/range-label-runs-kept]
 [fixture: packet/label-content/count-label-runs-kept]
 [fixture: packet/label-content/count-one-label-runs-kept]
