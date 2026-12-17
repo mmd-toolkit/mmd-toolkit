@@ -2529,7 +2529,7 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 Prettier がブロックの開始波括弧の前に置く、空白 1 つに寄せます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 この形を与えます。
-普通の開始記号の前の空白は寄せ、本文行を文より 1 段深くそろえます。
+普通の開始記号の前の空白は寄せ、本文行を`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -2538,17 +2538,21 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
 閉じる行を `{` のある行と同じ段に置く形で、
 Prettier がブロックを閉じる行を印字する形です。
-`{` のある行は、`accDescr` の行か、
-`{` の前にコメントかディレクティブがあるときは、`{` が置かれた自分の行で、
+`{` のある行は、`accDescr` の行か、`{` の前に、
+コメントかディレクティブが独立した行にあるときは、`{` が置かれた自分の行で、
 そのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+ただし罫線モードでは、`{` と `}` を文と同じ段に置きます。
 Mermaid は説明から LF 後の字下げを除きます。
 本文も設定の字下げを使い、タブと幅 0 の正の最小段幅も同じです。
 罫線モードではキーワードと開始記号の普通の前置部分を外し、
 共通文を第 1 列に置きます。
-本文の列は原文どおり保ちます。
+本文のテキスト行は、最初の行も含めて、列と、
+その前と間の空行を原文どおり保ちます。
 普通の物理行を字下げすると、罫線構文として拒否される場合があるためです。
+コメント行とディレクティブ行は、
+罫線モードの外と同じく文より 1 段内側に置きます。
 値内に罫線がある場合は、引き続き波括弧の範囲を丸ごと保ちます。
 最初の有効な `}` が閉じ記号のままです。
 共通値のタブなど、安全に外せない形は枝の前置部分の本文保持に従います。
@@ -2557,6 +2561,12 @@ Mermaid は説明から LF 後の字下げを除きます。
 コメント行の後でも、毎回の整形で `}` を `{` のある行と同じ段にそろえます。
 
 [fixture: treeview/description-blocks/brace-on-a-later-line]
+
+[fixture: treeview/description-blocks/box-body-first-line-kept]
+[fixture: treeview/description-blocks/box-body-empty-line-first-kept]
+[fixture: treeview/description-blocks/box-body-comment-line-before-text]
+[fixture: treeview/description-blocks/box-body-directive-line-before-text]
+[fixture: treeview/description-blocks/box-body-opener-after-comment]
 
 [fixture: treeview/description-blocks/block-comment-line-after-the-text]
 

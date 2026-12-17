@@ -471,7 +471,11 @@ export function layoutTreeviewStatement(
           treeviewValueNodeTypes,
           // Box reading rejects indented plain lines even inside a block
           // (diagrams/treeview.md, Line classification and errors).
-          { preservesBodyColumns: boxMode, keepsOpeningAtStatement: boxMode },
+          {
+            preservesBodyColumns: boxMode,
+            keepsFirstLineColumn: boxMode,
+            keepsOpeningAtStatement: boxMode,
+          },
         )
       const gap = drawing?.keptOpenerGaps.get(item)
       if (gap !== undefined) {

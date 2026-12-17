@@ -1407,14 +1407,14 @@ another description text in the SVG (see
 accessibility-statements/block-then-percent-kept]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+line that holds the `{`: mermaid.js discards indentation after LF from the
+description. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it. A separate
+`}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the `{` stands on the `accDescr` line: it puts the closing line at the level of
+the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]

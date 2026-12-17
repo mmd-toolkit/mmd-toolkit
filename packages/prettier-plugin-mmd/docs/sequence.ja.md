@@ -2197,7 +2197,7 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
-`accDescr { ... }` の本文行は文より 1 段深くそろえます。
+`accDescr { ... }` の本文行は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -2214,7 +2214,10 @@ Prettier が関数本体の文を印字する形です。
 頭にも終わりにも空行を置きません。
 mermaid.js は説明から行送り後の字下げを除きます。
 説明の途中の行末にある空白は、mermaid.js が説明の一部として Db に記録し、
-書かれたまま残します。
+整形器はそれを落とします。
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
 
 [fixture: multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/no-text-blank-lines-at-the-ends-dropped]

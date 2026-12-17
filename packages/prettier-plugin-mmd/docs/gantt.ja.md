@@ -62,7 +62,7 @@ U+2029 のどれかがある行も、同じ字下げで印字し、その文字�
 [fixture: indentation/header-leading-whitespace]
 
 原文を保つ値は行ごとの列を保ちます。
-説明本文の行は[複数行の値](#複数行の値)に従って文より 1 段深くします。
+説明本文の行は[複数行の値](#複数行の値)に従って`{` のある行より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -1464,7 +1464,7 @@ Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
 [fixture: accessibility-statements/block-text-on-opening-line]
 [fixture: accessibility-statements/block-then-percent-kept]
 
-本文が複数行のブロックでは、本文を文より 1 段深くします。
+本文が複数行のブロックでは、本文を`{` のある行より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。

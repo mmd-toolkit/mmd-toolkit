@@ -3388,7 +3388,8 @@ flowchart LR
 
 [fixture: multi-line-values/markdown-string-kept]
 
-トップレベルの `accDescr { ... }` の本文行は、文より 1 段深くそろえます。
+トップレベルの `accDescr { ... }` の本文行は、
+`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。

@@ -493,12 +493,12 @@ pie
 
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
-For blocks that keep their braces, body lines stand one step inside the
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-level: mermaid.js reads these lines without their indentation, so they are lines
-inside a block, one level deeper than the line that opens it. The keyword and
-opener use one ordinary space, even when written touching. Prettier puts one
-space before the opening brace of a block, so
+For blocks that keep their braces, body lines stand one step inside the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it. The
+keyword and opener use one ordinary space, even when written touching. Prettier
+puts one space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
 gap for spaces and tabs between `accDescr` and `{`. A gap made only of
 whitespace has that form even across line breaks. Protected trivia and semicolon
@@ -519,8 +519,8 @@ also on separate lines in the second case, makes every version that counts read
 it as a comment, leaving the description empty or just `D`, respectively (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
-statement. Keep the line breaks. The spaces and tabs at the end of a line of
-text are dropped, as the row The end of a line of
+line that holds the `{`. Keep the line breaks. The spaces and tabs at the end of
+a line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -552,8 +552,9 @@ line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, the line of its own that
-the `{` stands on, which stands at the level of that comment or directive (the
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). Directives and shared removed comment regions keep their complete
 source. Trivia-bearing interiors keep their trivia. The first closing brace

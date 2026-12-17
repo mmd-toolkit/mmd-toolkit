@@ -3868,8 +3868,8 @@ the directive on its line, the line stays as written.
 [test: architecture description: U+2029 before a directive and comment, an empty
 line and an empty block at the end]
 
-The line that holds the `{` after a comment or a directive stands at the level
-of that comment or directive.
+The line that holds the `{` after a comment or a directive on a line of its own
+stands at the level of that comment or directive.
 
 [fixture: architecture/description-blocks/opener-trivia] [test:
 architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -3915,9 +3915,9 @@ holds only comment lines, as lines inside a block whose indentation the Db does
 not hold. A separate `}` stands at the level of the line that holds the `{`. The
 contents and line breaks of a block that holds a directive are kept as written.
 Ordinary description body and standalone comment lines align one level inside
-the statement, since the Db removes indentation after LF. Keep the line breaks;
-a line of whitespace only becomes an empty line. The spaces and tabs at the end
-of a line of text are dropped, as the row The end of a line of
+the line that holds the `{`, since the Db removes indentation after LF. Keep the
+line breaks; a line of whitespace only becomes an empty line. The spaces and
+tabs at the end of a line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -3933,8 +3933,8 @@ The whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
-block and stand one level inside the statement. Rule 1 keeps the line breaks
-between the lines of text.
+block and stand one level inside the line that holds the `{`. Rule 1 keeps the
+line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -3944,10 +3944,10 @@ line that holds the `{`; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, the line of its own that the `{` stands
-on, which stands at the level of that comment or directive (the
-[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level).
+or a directive stands on a line of its own before the `{`, the line of its own
+that the `{` stands on, which stands at the level of that comment or directive
+(the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+give that level).
 
 [fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:

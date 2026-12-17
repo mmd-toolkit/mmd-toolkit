@@ -3799,7 +3799,8 @@ the drawing, and is an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
 defines. The tests compare the description with the spaces and tabs at the end
 of its lines restored from the written text, and restore nothing else: a
-no-break space, a U+3000, and a form feed at the end of a line stay as written.
+no-break space, a U+3000, and a form feed at the end of a line of text other
+than the last stay as written.
 
 [test: a form feed at the end of a line of a description block]
 
@@ -3810,12 +3811,14 @@ so they stay as written. With a no-break space at the end of the last line of
 text, alone or after a space, the figure and the Db are the same in the recorded
 pie pair and in the recorded gitGraph pair (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-and the formatter drops it there. A form feed stays as written, since rule 1
-gives a form for spaces and tabs only. The lines of a description in a
-`subgraph`, a `flow`, or the `global` body, which mermaid.js reads as the name
-of a node or as the text that decides the members of a later flow, with the
-columns of its later lines, stay as written, with the spaces and tabs at their
-ends (see
+and the formatter drops it there. It drops a U+3000 and a form feed at the end
+of the last line of text too, since mermaid.js removes the whitespace at the
+ends of the whole text from the description; at the end of another line of text
+a form feed stays as written, since rule 1 gives a form for spaces and tabs
+only. The lines of a description in a `subgraph`, a `flow`, or the `global`
+body, which mermaid.js reads as the name of a node or as the text that decides
+the members of a later flow, with the columns of its later lines, stay as
+written, with the spaces and tabs at their ends (see
 [Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [fixture:
@@ -13998,8 +14001,10 @@ end of a line, and the space that a colon gets before it. See
   timeline/statements-one-per-line/ignored-semicolon-line-kept]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
-immediately after LF. Its text, line breaks, trailing whitespace and directive
-contents remain as written.
+immediately after LF. Its text, line breaks and directive contents remain as
+written, except that the spaces and tabs at the end of a line of text are
+dropped (see
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)).
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]

@@ -1338,8 +1338,8 @@ accessibility-statements/comment-line-before-colon-kept] [fixture:
 accessibility-statements/description-comment-line-before-colon-kept] [fixture:
 accessibility-statements/description-text-with-comment-line-kept]
 
-Later text lines of an `accDescr { ... }` block stand one level inside its
-statement, replacing only ASCII spaces and tabs immediately after LF.
+Later text lines of an `accDescr { ... }` block stand one level inside the line
+that holds the `{`, replacing only ASCII spaces and tabs immediately after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. mermaid.js discards the

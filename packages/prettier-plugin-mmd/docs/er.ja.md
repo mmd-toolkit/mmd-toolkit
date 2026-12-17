@@ -2240,7 +2240,8 @@ mermaid.js では、
 [corpus fixture: er/lex-acc-title-line-feed-after-colon]
 [fixture: multi-line-statements/acc-colon-and-brace-joined]
 
-通常の `accDescr { ... }` ブロックの後続の本文行は、文の内側に 1 段字下げし、
+通常の `accDescr { ... }` ブロックの後続の本文行は、
+`{` のある行の内側に 1 段字下げし、
 LF 直後の ASCII 空白とタブだけを置き換えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、

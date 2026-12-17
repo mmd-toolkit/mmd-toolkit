@@ -3846,7 +3846,8 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 が定める種類の例外です。
 テストは、説明を、行末の空白とタブを書かれたテキストから戻して比べ、
 ほかは何も戻しません。
-行末の no-break space、U+3000、フォームフィードは書かれたまま残します。
+最後のテキストの行以外の行末にある no-break space、U+3000、
+フォームフィードは書かれたまま残します。
 
 [test: a form feed at the end of a line of a description block]
 
@@ -3859,7 +3860,9 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 pie と gitGraph の記録した対で図と Db が同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 整形器はそこでは落とします。
-フォームフィードは書かれたまま残します。
+U+3000 とフォームフィードも、最後のテキストの行の行末では落とします。
+mermaid.js が説明の両端の空白を取り除くからです。
+ほかの行の行末のフォームフィードは書かれたまま残します。
 規則 1 が形を与えるのは、空白とタブだけだからです。
 `subgraph`、`flow`、`global` の本文の中の説明は、
 mermaid.js がノードの名前として、
@@ -14005,7 +14008,9 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 
 `accDescr` ブロック内の後続のテキスト行は、
 LF 直後の空白とタブだけを置き換えて字下げします。
-テキスト、改行、行末の空白、指令の内容は書かれたまま残します。
+テキスト、改行、指令の内容は書かれたまま残しますが、
+テキストの行の行末の空白とタブは落とします。
+（[説明ブロックの行末の空白](#説明ブロックの行末の空白)を参照）
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]

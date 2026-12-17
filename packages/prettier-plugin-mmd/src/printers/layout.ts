@@ -386,6 +386,11 @@ export type DescriptionBlockStatement = Node & {
 export interface DescriptionBlockOptions {
   /** Raw block text participates in membership or physical column rules. */
   readonly preservesBodyColumns?: boolean
+  /**
+   * With `preservesBodyColumns`, the first line of text keeps its column too:
+   * box reading, where an indented plain line is an error.
+   */
+  readonly keepsFirstLineColumn?: boolean
   readonly keepsTrailingTrivia?: boolean
   /** Formats an empty block's tokens and trivia lines, keeping its breaks. */
   readonly formatsEmptyTrivia?: boolean
@@ -498,6 +503,7 @@ export function layoutDescriptionBlock(
     block,
     layout,
     options.preservesBodyColumns,
+    options.keepsFirstLineColumn,
   )
 }
 
@@ -685,6 +691,7 @@ export function formatDescriptionBlock(
   block: AccDescrBlock,
   layout: AtomLayout,
   preservesBodyColumns = false,
+  keepsFirstLineColumn = false,
 ): AtomLayout {
   return padOneLineDescription(
     source,
@@ -692,7 +699,13 @@ export function formatDescriptionBlock(
     dropOpeningLineWhitespace(
       source,
       block,
-      indentDescriptionLines(source, block, layout, preservesBodyColumns),
+      indentDescriptionLines(
+        source,
+        block,
+        layout,
+        preservesBodyColumns,
+        keepsFirstLineColumn,
+      ),
     ),
   )
 }
@@ -766,13 +779,16 @@ function dropOpeningLineWhitespace(
  * description block inside a `subgraph` or a `flow` (docs/printed-form.md,
  * Lines inside a block). The first line of text, the comment lines, and the
  * directive lines before the first line of text and after the last one are no
- * part of the node, and are aligned.
+ * part of the node, and are aligned. `keepsFirstLineColumn` keeps the first line
+ * of text as written too, where an indented plain line is an error: the box
+ * reading of treeview (docs/treeview.md, Description blocks).
  */
 export function indentDescriptionLines(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
   keepsTextColumns = false,
+  keepsFirstLineColumn = false,
 ): AtomLayout {
   const keyword = expectToken(
     findTokenStartingAt(source, block.range[0]),
@@ -856,7 +872,7 @@ export function indentDescriptionLines(
             ? item.type === "Comment" ||
               !textSeen ||
               !holdsTextBetween(source, lineEnd, bodyEnd)
-            : !textSeen)
+            : !textSeen && !keepsFirstLineColumn)
         if (!onlyTrivia) textSeen = true
         if (!aligned) {
           // The line keeps its column and the empty lines before it: it

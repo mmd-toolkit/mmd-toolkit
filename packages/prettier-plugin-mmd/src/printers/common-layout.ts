@@ -552,6 +552,7 @@ export function layoutCommonDescription(
   valueTypes: ReadonlySet<Node["type"]>,
   options: {
     readonly preservesBodyColumns?: boolean
+    readonly keepsFirstLineColumn?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
   } = {},

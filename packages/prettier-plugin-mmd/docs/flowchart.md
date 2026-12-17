@@ -3216,16 +3216,17 @@ A quoted string written over several lines keeps its columns.
 [fixture: multi-line-values/markdown-string-kept]
 
 At the top level, align the lines of an `accDescr { ... }` body one step inside
-its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this level: mermaid.js reads these lines without their indentation, so they are
-lines inside a block, one level deeper than the line that opens it. mermaid.js
-discards the indentation after a line feed from the description. At the top
-level, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-empty lines among the lines of text, as it does for the statements of a block: a
-run of them is one empty line, and none stands at the start or at the end of the
-block, as Prettier prints the statements of a function body. A block that holds
-no text, only comments and directives, has no empty line at its start or at its
-end either. Inside a subgraph, mermaid.js also reads the text of such a block,
+the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. mermaid.js discards the
+indentation after a line feed from the description. At the top level,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A block that holds no text,
+only comments and directives, has no empty line at its start or at its end
+either. Inside a subgraph, mermaid.js also reads the text of such a block,
 without the whitespace at its ends, as a node of the subgraph, with the columns
 of its later lines, and stores its raw text among the subgraph's members. The
 columns of the later lines, a line of whitespace only and a run of empty lines

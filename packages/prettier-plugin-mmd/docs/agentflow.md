@@ -2077,8 +2077,8 @@ accessibility/block-spaced-text] [fixture: accessibility/block-padded-text]
 accessibility/block-right-padding-only]
 
 At the top level, align the body lines of a closed description block one step
-inside its statement. The body lines of a closed description block stand one
-level inside its top-level statement.
+inside the line that holds the `{`. The body lines of a closed description block
+stand one level inside the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. At the top level,
@@ -2119,16 +2119,26 @@ accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
 accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
 accessibility/flow-description-comment-line-between-text-lines-is-text]
 
-A closed description brace on its own line aligns with `accDescr`, whether
-written at column zero or indented. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+Where the `{` stands on the `accDescr` line, a closed description brace on its
+own line aligns with `accDescr`, whether written at column zero or indented.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility/block-close-column-zero] [fixture:
 accessibility/block-close-indented] [fixture:
 accessibility/block-comment-looking-line-close-column-zero] [fixture:
 accessibility/block-comment-looking-line-close-indented]
+
+A `{` that stands on a line of its own, after the `accDescr` line or a
+directive, stands one level deeper than the statement, at the level of the
+directive. The lines between the braces stand one level deeper than the `{`, and
+the closing `}` stands at the level of the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints the closing line of a block at the level of the line that opens
+it.
+
+[fixture: accessibility/brace-after-a-directive]
 
 The same empty-block and closer rules apply with the minimum body step at
 `tabWidth: 0`.

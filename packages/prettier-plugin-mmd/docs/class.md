@@ -1756,24 +1756,23 @@ classDiagram
 ### Multi-line values
 
 As in [flowchart's top-level descriptions](./flowchart.md#multi-line-values),
-align the lines of an `accDescr { ... }` body one step inside its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the statement stands on a line of its own and the `{`
-stands on its `accDescr` line: it puts the closing line at the level of the
-opening line, as Prettier prints the closing line of a block. A block that holds
-only comments and directives can stand on the header line
-(`classDiagram accDescr {`): its lines are printed at 4 columns and its `}` at
-2, as if the statement stood on a line of its own, which is one level deeper
-than the 2 and 0 that rule 1 gives for a block that opens on the header line.
-Mermaid discards this indentation from the description. In an `accDescr` body,
-spaces and tabs after text and before an interior line break stay as written. A
-string, a backquoted name, and a generic type written over several lines are
-kept as written too. Line feeds inside a note string stay as written because
-joining the lines changes the drawing; indentation inside a backquoted class
-name stays as written.
+align the lines of an `accDescr { ... }` body one step inside the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it. A separate
+`}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the statement stands on a line of its own and the `{` stands on its `accDescr`
+line: it puts the closing line at the level of the opening line, as Prettier
+prints the closing line of a block. A block that holds only comments and
+directives can stand on the header line (`classDiagram accDescr {`): its lines
+are printed at 4 columns and its `}` at 2, as if the statement stood on a line
+of its own, which is one level deeper than the 2 and 0 that rule 1 gives for a
+block that opens on the header line. Mermaid discards this indentation from the
+description. A string, a backquoted name, and a generic type written over
+several lines are kept as written. Line feeds inside a note string stay as
+written because joining the lines changes the drawing; indentation inside a
+backquoted class name stays as written.
 
 [corpus fixture: class/lex-string-multi-line]
 

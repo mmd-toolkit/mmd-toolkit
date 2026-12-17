@@ -3495,7 +3495,7 @@ holds only comment lines, as lines inside a block whose indentation the Db does
 not hold. A separate `}` stands at the level of the line that holds the `{`. The
 contents and line breaks of a block that holds a directive are kept as written.
 Ordinary description body and standalone comment lines align one level inside
-the statement: the Db removes indentation after LF, so
+the line that holds the `{`: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 the line breaks; a line of whitespace only becomes an empty line. The spaces and
@@ -3523,11 +3523,11 @@ comment or the directive before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, the line of its own that the `{` stands
-on, which stands at the level of that comment or directive (the
-[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level). Directives and shared removed comment regions keep their complete
-source. The first closing brace still ends the value.
+or a directive stands on a line of its own before the `{`, the line of its own
+that the `{` stands on, which stands at the level of that comment or directive
+(the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+give that level). Directives and shared removed comment regions keep their
+complete source. The first closing brace still ends the value.
 
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 radar/description-blocks/blank-line-run-collapsed] [fixture:

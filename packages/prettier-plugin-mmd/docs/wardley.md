@@ -3777,8 +3777,9 @@ whitespace. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, the line of its own that
-the `{` stands on, which stands at the level of that comment or directive (the
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level).
 
@@ -3786,24 +3787,25 @@ that level).
 
 [fixture: wardley/accessibility/description-empty]
 
-The line that holds the `{` after a comment or a directive stands at the level
-of that comment or directive.
+The line that holds the `{` after a comment or a directive on a line of its own
+stands at the level of that comment or directive.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
 Protected trivia and semicolon layouts keep their gaps. Ordinary description
-body and standalone comment lines align one level inside the statement: the Db
-removes indentation after LF.
+body and standalone comment lines align one level inside the line that holds the
+`{`: the Db removes indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A directive line among
-the lines of a block with text stands there too, one level inside the statement,
-as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
-body of such a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts a directive line at the level of the lines around it, as Prettier prints
-every line inside a block at one level, whatever it holds. Keep the line breaks;
-a line of whitespace only becomes an empty line. The spaces and tabs at the end
-of a line of text are dropped, as the row The end of a line of
+the lines of a block with text stands there too, one level inside the line that
+holds the `{`, as [quadrant](./quadrant.md#titles-and-accessibility-statements)
+indents the body of such a block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
+at the level of the lines around it, as Prettier prints every line inside a
+block at one level, whatever it holds. Keep the line breaks; a line of
+whitespace only becomes an empty line. The spaces and tabs at the end of a line
+of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -3834,8 +3836,9 @@ does not hold. A separate `}` stands at the level of the line that holds the
 `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer
 that level, as Prettier prints the closing line at the level of the line that
 opens a block: the line that holds the `{` is the statement's line or, where a
-comment or a directive stands before the `{`, the line of its own that the `{`
-stands on, which stands at the level of that comment or directive (the
+comment or a directive stands on a line of its own before the `{`, the line of
+its own that the `{` stands on, which stands at the level of that comment or
+directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). The contents and line breaks of a block that holds a directive are
 kept as written.
@@ -4122,11 +4125,11 @@ comment line at the start or the end of a pipeline at the level of its children,
 as Prettier prints the lines inside a block. In a pipeline the statements are
 the children: a comment before a child stands at the level of the children, and
 so does one after the last child. A comment line between `accDescr` and its `{`
-is the exception: it stands one level inside the statement, deeper than the `{`
-line that follows. Enclosing strings, flows and link labels retain percent text.
-Common comment-region joins keep their source columns, preventing text from
-changing owner. The first column reads better than the written indentation, for
-the reasons that
+is the exception: it stands one level inside the statement, at the level of the
+`{` line that follows. Enclosing strings, flows and link labels retain percent
+text. Common comment-region joins keep their source columns, preventing text
+from changing owner. The first column reads better than the written indentation,
+for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

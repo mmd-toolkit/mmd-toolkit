@@ -2204,7 +2204,7 @@ U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとお�
 [fixture: accessibility/block-left-padding-only]
 [fixture: accessibility/block-right-padding-only]
 
-トップレベルの閉じた説明ブロックの本文は文より 1 段深くそろえます。
+トップレベルの閉じた説明ブロックの本文は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -2251,9 +2251,8 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
 [fixture: accessibility/flow-description-comment-line-between-text-lines-is-text]
 
-単独行の閉じ括弧は、0桁目でも字下げされていても`accDescr`に揃えます。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
+`{` が `accDescr` の行にあるとき、単独行の閉じ括弧は、
+0桁目でも字下げされていても`accDescr`に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
@@ -2261,6 +2260,14 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility/block-close-indented]
 [fixture: accessibility/block-comment-looking-line-close-column-zero]
 [fixture: accessibility/block-comment-looking-line-close-indented]
+
+`{` が、`accDescr` の行かディレクティブの後の単独行にあるときは、
+`{` を文より 1 段内側、ディレクティブと同じ段に置きます。
+括弧の間の行は `{` より 1 段内側に、閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+
+[fixture: accessibility/brace-after-a-directive]
 
 `tabWidth: 0`の本文の最小幅でも同じ空ブロックと閉じ括弧の規則を使います。
 

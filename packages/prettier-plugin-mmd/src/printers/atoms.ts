@@ -207,7 +207,8 @@ export function printAtoms(
   let currentOutdented = false
   let currentDeeper = false
   // `openingOutdented` is whether the `{` of a description block that starts a
-  // line is outdented.
+  // line is outdented; `openingIndentation` is the indentation of such a `{`
+  // that stands after a comment or a directive, which its `}` follows.
   let openingOutdented: boolean | undefined,
     openingIndentation: string | undefined,
     currentWrittenIndentation: string | undefined,
@@ -390,22 +391,26 @@ export function printAtoms(
           gapOffset = line.run.range[1]
         }
         const limit = stretchLimit(blankLimit, gap.lines.length, stretches)
+        // The `{` on a line of its own after a comment or a directive stands
+        // where that comment or directive stands, and the `}` stands under it.
+        let lineIndentation = atom.writtenIndentation ?? alignedIndentation
+        if (
+          lineIndentation === undefined &&
+          atom.start === braces?.opening &&
+          openingOutdented === false &&
+          (gap.trailing !== null || gap.lines.length > 0)
+        ) {
+          lineIndentation = indentation.trivia
+          openingIndentation = lineIndentation
+        }
+        if (atom.start === braces?.closing && openingIndentation !== undefined)
+          lineIndentation = openingIndentation
         breakCurrentLine(
           gap.blankAfter && limit !== 0,
           atom.start === braces?.closing && openingOutdented !== undefined
             ? openingOutdented
             : layout.outdented.has(atom.start),
-          // The `{` on a line of its own after a comment or a directive stands
-          // where that comment or directive stands, and the `}` stands under
-          // it.
-          (atom.start === braces?.closing ? openingIndentation : undefined) ??
-            atom.writtenIndentation ??
-            alignedIndentation ??
-            (atom.start === braces?.opening &&
-            openingOutdented === false &&
-            (gap.trailing !== null || gap.lines.length > 0)
-              ? (openingIndentation = indentation.trivia)
-              : undefined),
+          lineIndentation,
           insideBraces && atom.start !== braces?.closing,
         )
         currentWrittenBreak = keepsBreaks

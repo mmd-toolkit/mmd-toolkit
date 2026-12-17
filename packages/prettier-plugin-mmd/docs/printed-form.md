@@ -728,8 +728,12 @@ and where it does not.
   (`@{ … }`) on one line whose line is wider than `printWidth` prints on several
   lines, one entry on each, where the lines read better than the one line.
 - A `{` that opens an `accDescr` block and stands on a line of its own after a
-  comment or a directive stands at the level of that comment or directive, in
-  every diagram type, and the `}` stands at the level of that `{`. Rule 1 gives
+  comment or a directive that stands on a line of its own stands at the level of
+  that comment or directive, and the `}` stands at the level of that `{`; where
+  only the `accDescr` line holds a directive, the `{` stands one level inside
+  the statement. This holds in every diagram type that has the block except the
+  box reading of treeview, where the `{` and the `}` stand at the level of the
+  statement, since the box syntax rejects an indented plain line. Rule 1 gives
   no form for the `{` there: Prettier keeps a `{` that stands after a comment
   line at the level of the line that it opens (`if (a)`, a comment line, and `{`
   in JavaScript) and joins it to the comment in CSS (`a`, `/* c */`, and `{`).
