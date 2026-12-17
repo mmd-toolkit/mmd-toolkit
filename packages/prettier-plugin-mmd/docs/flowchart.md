@@ -3597,7 +3597,9 @@ the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-The content of a directive is kept as written.
+The content of a directive is kept as written. The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
 directives/content-kept]

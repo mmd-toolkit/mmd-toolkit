@@ -1571,8 +1571,11 @@ U+2029, a directive, two spaces, and a comment]
 Reuse [shared directive attachment](./class.md#directives): removal supplies no
 separator. Keep directive contents, order and multiline columns; align
 standalone directives, and place a directive within a printed line as under
-[flowchart's Directives](./flowchart.md#directives). A directive on a line of
-its own stands at the level of the surrounding statements.
+[flowchart's Directives](./flowchart.md#directives). The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. A directive on a line of its own stands
+at the level of the surrounding statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

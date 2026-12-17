@@ -962,19 +962,21 @@ cynefin-beta
 
 ### Global directives
 
-Keep Root directive source and order. Within a printed line, place a directive
-as under [Directives](./flowchart.md#directives). When formatting splits units
-that were on the same line, a directive in their gap moves with the following
-unit: its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone lines align with their body, including item depth
-between items. Ordinary standalone directives stand at the depth of their
-surrounding body, including the additional body level between domain items.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. Multiline interiors and unfinished EOF
-endings remain written. Reordering directives or editing their JSON can change
-the text that common removal joins; native hidden directives remain separate
-forms.
+Keep Root directive source and order. The interior of a directive stays as
+written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written. Within a printed
+line, place a directive as under [Directives](./flowchart.md#directives). When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken. Ordinary standalone lines align with their
+body, including item depth between items. Ordinary standalone directives stand
+at the depth of their surrounding body, including the additional body level
+between domain items. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a standalone directive line inside a block one level deeper than the line
+that opens it, as Prettier prints the lines inside a block. Multiline interiors
+and unfinished EOF endings remain written. Reordering directives or editing
+their JSON can change the text that common removal joins; native hidden
+directives remain separate forms.
 
 [fixture: cynefin/global-directives/header-to-body]
 

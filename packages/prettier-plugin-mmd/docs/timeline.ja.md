@@ -1333,6 +1333,9 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 コメントの行に後ろの部分を続けると、
 `accDescr %% colon : D` は `accDescr` を期間として描きます。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -1534,6 +1537,9 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 [fixture: multi-line-values/description-percent-comment-line]
 
 指令は、内部の字下げも含め、内容全体を書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: multi-line-values/description-directive-lines]
 

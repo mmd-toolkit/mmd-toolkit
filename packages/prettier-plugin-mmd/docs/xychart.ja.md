@@ -1005,6 +1005,9 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 [fixture: multi-line-statements/axis-trivia-with-multiline-string]
 
 指令の内部も原文どおりです。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
 

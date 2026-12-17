@@ -967,8 +967,10 @@ multi-line-statements/value-on-next-line-joined]
 In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
 later structural parts and standalone trivia one continuation level inside the
 statement, also under a section. Preserve each first gap-line tail and complete
-directive interiors. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+directive interiors. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. A line break next to a comment or a
+directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part

@@ -1302,9 +1302,11 @@ later structural parts and standalone trivia one continuation level inside the
 statement, also under a section. A comment takes the rest of its line, as a line
 comment does in Prettier, so the part after it stands on the next line; with the
 part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
-period. Preserve each first gap-line tail and complete directive interiors. A
-line break next to a comment or a directive stays, and so does the whitespace
-before it, as
+period. Preserve each first gap-line tail and complete directive interiors. The
+interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. A line break next to a comment or a
+directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1493,7 +1495,10 @@ comment line at the level of the lines around it.
 [fixture: multi-line-values/comment-line-inside-block-kept] [fixture:
 multi-line-values/description-percent-comment-line]
 
-A directive keeps its complete contents, including its interior indentation.
+A directive keeps its complete contents, including its interior indentation. The
+interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written.
 
 [fixture: multi-line-values/description-directive-lines]
 

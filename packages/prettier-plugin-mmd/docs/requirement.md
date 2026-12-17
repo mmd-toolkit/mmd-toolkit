@@ -477,7 +477,10 @@ whitespace, is printed on one line unless a comment or directive prevents
 joining. In that case, later structural parts and standalone trivia stand one
 level inside the relationship. Keep each gap's first line tail, since a
 whitespace run must start before LF to continue the relationship, and retain
-complete multiline directives and name interiors.
+complete multiline directives and name interiors. The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written.
 
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:

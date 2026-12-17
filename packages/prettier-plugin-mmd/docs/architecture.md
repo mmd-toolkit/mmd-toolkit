@@ -4091,16 +4091,19 @@ architecture-beta
 
 ### Global directives
 
-Keep Root directive content, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches `architecture-beta` on
-the header line, leaving it there makes it look like part of that keyword. Where
-a space separates the directive from the preceding header word, or the directive
-follows a `}`, the directive moves with the following unit, keeping its
-right-side contact or separation and breaking its left contact.
+Keep Root directive content, order and ownership. The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. Swapping two `init` directives that set
+the same option changes the drawing. Within a printed line, place a directive as
+under [Directives](./flowchart.md#directives). When formatting splits units that
+were on the same line, a directive in their gap moves with the following unit:
+its right boundary stays touching or separated, while its left contact is
+broken; where the written directive touches `architecture-beta` on the header
+line, leaving it there makes it look like part of that keyword. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
 
 [fixture: architecture/global-directives/header-to-body]
 

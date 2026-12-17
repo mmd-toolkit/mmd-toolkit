@@ -1677,7 +1677,10 @@ of blank lines as one and none at the start or the end of a block or of the
 file, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
 blank-line gaps. First move any meaningful whitespace-only indentation run to
 its row. Preserve blank lines inside names, descriptions, directives and common
-comment regions as owned text. Blank lines inside a quoted name stay.
+comment regions as owned text. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written. Blank lines inside a quoted
+name stay.
 
 [corpus fixture: treemap/lex-string-multiline]
 
@@ -1708,13 +1711,15 @@ treemap
 ### Trailing whitespace
 
 Decide by owner rather than trimming every line. Retain tails inside names,
-comments and directives. The whitespace at the end of a style is dropped, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
-tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common
-line values use their shared exterior trimming. A multiline name keeps the
-whitespace at the ends of its lines. Exterior runs after structural text may
-supply the next row’s indent and move there once. Mermaid.js counts this run as
-the following row’s indentation, so
+comments and directives. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. The whitespace at the end of a style is
+dropped, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the
+spaces and tabs at the end of a line, as Prettier prints `a = 1;   ` as
+`a = 1;`; common line values use their shared exterior trimming. A multiline
+name keeps the whitespace at the ends of its lines. Exterior runs after
+structural text may supply the next row’s indent and move there once. Mermaid.js
+counts this run as the following row’s indentation, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints that row one
 level below its parent, as Prettier prints statements inside `if (a) { … }` one
 level in. This keeps authored values and parentage distinct. The fixtures

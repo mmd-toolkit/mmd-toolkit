@@ -3130,6 +3130,9 @@ JSON でない participant のデータブロック、設定の知らないキ�
 [corpus fixture: flowchart/frontmatter-invalid-yaml]
 
 ディレクティブは書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
 flowchart、agentflow、kanban、sequence の 1 行のデータブロックは、
 両端の内側に空白を 1 つずつ置いて印字し、
 [データブロック](./flowchart.ja.md#データブロック)が定める場合は、

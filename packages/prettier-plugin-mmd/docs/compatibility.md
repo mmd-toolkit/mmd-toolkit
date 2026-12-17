@@ -3097,9 +3097,11 @@ flowchart/frontmatter-yaml/compat-unknown-config-formatted] [corpus fixture:
 common/directive-bad-json] [corpus fixture: flowchart/div-data-unknown-shape]
 [corpus fixture: flowchart/frontmatter-invalid-yaml]
 
-Directives stay as written. A data block on one line in flowchart, agentflow,
-kanban and sequence is printed with one space inside each end, and stays as
-written where [Data blocks](./flowchart.md#data-blocks) says so.
+Directives stay as written. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. A data block on one line in flowchart,
+agentflow, kanban and sequence is printed with one space inside each end, and
+stays as written where [Data blocks](./flowchart.md#data-blocks) says so.
 
 [fixture: flowchart/data-blocks/one-line-padded] [fixture:
 flowchart/data-blocks/one-line-space-only-padded] [fixture:

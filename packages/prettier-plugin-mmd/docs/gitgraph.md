@@ -163,16 +163,19 @@ lines of spaces and tabs as blank lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
 to ordinary blank lines, including those beside comments. Quoted values,
 description blocks, directive/hidden interiors and retained prefixes keep their
-authored blanks because those belong to source values or lexical roles. After a
-hidden form consumes LF, keep one spare LF only when a following statement needs
-it: removing it between statements is rejected. At the document end use one
-configured final newline; directly after the header remove blank lines, since
-the header needs no EOL before its first statement. The blank-line and text-end
-rows of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these
-edges: Prettier drops the empty lines at the start and the end of a block and
-ends the text with one line break. Elsewhere apply the ordinary blank-line rules
-after the spare LF: collapse a run to one blank line and clear whitespace-only
-lines. The spare LF meets the grammar.
+authored blanks because those belong to source values or lexical roles. The
+interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written. After a hidden form consumes LF, keep
+one spare LF only when a following statement needs it: removing it between
+statements is rejected. At the document end use one configured final newline;
+directly after the header remove blank lines, since the header needs no EOL
+before its first statement. The blank-line and text-end rows of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
+Prettier drops the empty lines at the start and the end of a block and ends the
+text with one line break. Elsewhere apply the ordinary blank-line rules after
+the spare LF: collapse a run to one blank line and clear whitespace-only lines.
+The spare LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between

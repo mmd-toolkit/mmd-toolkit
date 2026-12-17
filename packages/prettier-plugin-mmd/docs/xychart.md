@@ -948,7 +948,9 @@ multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/axis-trivia-with-multiline-string]
 
-Directive interiors stay written.
+Directive interiors stay written. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written.
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
 

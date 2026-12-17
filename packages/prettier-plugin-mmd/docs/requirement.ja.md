@@ -489,6 +489,9 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 関係文を続ける空白の連続は LF より前から始まる必要があるため、
 各隙間の最初の行の末尾を保ちます。
 複数行のディレクティブ全体と名前の内部も保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: relationship-spacing/over-lines-joined]
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
