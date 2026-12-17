@@ -470,14 +470,20 @@ whitespace-between-tokens/style-value-words-spaced] [fixture:
 whitespace-between-tokens/style-url-runs-kept] [fixture:
 whitespace-between-tokens/style-comment-runs-kept]
 
-A run of spaces, tabs, and form feeds between the last style and a `%%` comment
-on the same line of a `style` is printed as one space, unless the line stays as
-written for another reason; the `classDef` keeps a form feed there (see
+A run of spaces, tabs, and form feeds after the last word of a `style` and
+before a `%%` that starts no directive on the same line is printed as one space,
+unless the line stays as written for another reason; the `classDef` keeps a form
+feed there (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`. Where a `:` of the statement stands
+before a `%%`, the `%%` and the text after it are words of the style that holds
+the first such `:`, which mermaid.js reads to the end of the line. A `%%` that
+no `:` of the statement precedes is a comment, before which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space, as
+before any comment (see [Comments](#comments)).
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
@@ -555,15 +561,25 @@ both orders: `classDef c fill:abc\  ,stroke:green` is printed
 whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-A statement stays as written where a comment or a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A comment or a directive
-after the last style is no part of the statement, which is formatted as usual
-(see
+A statement stays as written where a directive stands inside it, before the end
+of its last style, where a style is all whitespace, or where a style holds a
+line break or its line holds a kept `;`. A directive after the last style is no
+part of the statement, which is formatted as usual. Where a `:` of the statement
+stands before it, a `%%` that starts no directive and stands before any U+2028
+or U+2029 is part of the style that holds the first such `:`, and the whitespace
+inside that style is printed as in any other style:
+`style B fill:green   %%   note` is printed `style B fill: green %% note`,
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue`, and `style A a:b,  fill  %%  c  d` is
+printed `style A a: b, fill %% c d` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`style A fill:#f00 %%{x}%% ,color:white` stays as written, since some of the
-versions of mermaid.js that count draw different styles for
-`style A fill: #f00 %%{x}%%, color: white` (see
+A `%%` that no `:` of the statement precedes is a comment, and the run before it
+is printed as one space, with the text after it as written
+(`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`, and
+`style A fill  %%  c:d  e`, whose `:` follows the `%%`, is printed
+`style A fill %%  c:d  e`). `style A fill:#f00 %%{x}%% ,color:white` stays as
+written, since some of the versions of mermaid.js that count draw different
+styles for `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
@@ -575,7 +591,11 @@ A line that holds a kept `;` stays as written, since
 
 [fixture:
 whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
-[fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
+[fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
+whitespace-between-tokens/style-percent-earlier-colon-spaced] [fixture:
+whitespace-between-tokens/style-no-colon-comment-spaced] [fixture:
+whitespace-between-tokens/style-no-colon-before-comment-spaced] [fixture:
+whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
@@ -1830,7 +1850,7 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment.
+keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written]

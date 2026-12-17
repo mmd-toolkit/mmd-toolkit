@@ -739,12 +739,14 @@ whitespace (a no-break space or a vertical tab, for instance) is among the
 whitespace at the end. That character ends the last style, and the form feeds
 beside it stay: the spaces and tabs after the last such character are dropped as
 at the end of any style, and a run of them before it is one space. Before a `%%`
-comment on the same line, a run of spaces, tabs, and form feeds is printed as
-one space (see
+that starts no directive on the same line, a run of spaces, tabs, and form feeds
+is printed as one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
-for spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them (`classDef zz fill:red   %% c` is printed
+`classDef zz fill: red %% c`).
 
 [test: leaves out a form feed at the end of a style that CSS reads as
 whitespace] [test: keeps a form feed beside a character that CSS does not read
@@ -762,8 +764,9 @@ comment, and the parentheses of `url(` stay, and so does the whitespace around a
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
 or after the last one, stays. A style that holds a `;`, or that has a directive
-on its line, stays too (a comment after the last style does not keep it: it is
-formatted as usual, see
+on its line, stays too (a `%%` that starts no directive, after the last style
+and before any U+2028 or U+2029, does not keep it: it is part of that style, and
+the statement is formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the
@@ -776,8 +779,9 @@ The whitespace that separates the style from the name of the class is not part
 of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
-[fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
-[fixture: treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
+treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
+treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace
