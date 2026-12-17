@@ -10357,8 +10357,9 @@ An attribute selector that compares the whole value or a part of it reads the
 characters: `[class*="c d"]` matches an element whose attribute holds `c d` and
 not one that holds `c   d`. The operators that compare are `=`, `|=`, `^=`,
 `$=`, and `*=`. A diagram whose CSS holds such a selector is drawn differently
-for the two texts, so the sections that print a run as one space do not apply to
-it
+for the two texts when the selector matches an element, and what a selector
+matches is not read, so the sections that print a run as one space do not apply
+to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
 The versions that count draw a block differently for the two texts under
@@ -10713,10 +10714,11 @@ Both texts of each case were drawn with the CSS that the fixture holds, in
 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
 versions in Chromium), leaving out a version that rejects the text. The SVG of
 the two texts differed in the `class` attribute only. The pixels differed where
-the run is kept, and were the same where it is not. The two texts of an icon
-were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of the
-icon into an attribute. When the pinned mermaid.js is updated, draw both texts
-of each kind again.
+the run is kept, except where the selector does not take effect in a version, in
+the forms listed above, and were the same where it is not. The two texts of an
+icon were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of
+the icon into an attribute. When the pinned mermaid.js is updated, draw both
+texts of each kind again.
 
 ## Labels that are drawn the same
 
