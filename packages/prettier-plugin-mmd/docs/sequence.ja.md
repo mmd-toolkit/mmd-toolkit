@@ -581,8 +581,9 @@ U+2028 と U+2029 以外の空白文字）、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) により、
 その前を空白 1 つにします。
 Prettier が `x = a;   /*c*/` を `x = a; /*c*/` と印字する形です。
-Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+2002、
-U+FEFF も、`x = a;` と `/*c*/` の間では、
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、
+U+1680、U+202F、U+205F、U+2000 から U+200A のすべても、
+`x = a;` と `/*c*/` の間では、
 JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
 その多くを拒否します）。
 印字した文を、対象の版はすべて同じに描きます。
@@ -616,6 +617,19 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 [test: sequence: the data block of a participant, U+2002, and a directive that ends the line]
 [test: sequence: the data block of a participant, two no-break spaces, and a directive that ends the line]
 [test: sequence: the data block of a participant, a space and a no-break space, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2000, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2001, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2003, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2004, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2005, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2006, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2007, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2008, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2009, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+200A, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+1680, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+202F, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+205F, and a directive that ends the line]
 [test: sequence: the text of a message, a no-break space, and a directive that ends the line]
 [test: sequence: the text of a message, U+3000, and a directive that ends the line]
 [test: sequence: the text of a message, a form feed, and a directive that ends the line]
@@ -624,6 +638,19 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 [test: sequence: the text of a message, U+2002, and a directive that ends the line]
 [test: sequence: the text of a message, two no-break spaces, and a directive that ends the line]
 [test: sequence: the text of a message, a space and a no-break space, and a directive that ends the line]
+[test: sequence: the text of a message, U+2000, and a directive that ends the line]
+[test: sequence: the text of a message, U+2001, and a directive that ends the line]
+[test: sequence: the text of a message, U+2003, and a directive that ends the line]
+[test: sequence: the text of a message, U+2004, and a directive that ends the line]
+[test: sequence: the text of a message, U+2005, and a directive that ends the line]
+[test: sequence: the text of a message, U+2006, and a directive that ends the line]
+[test: sequence: the text of a message, U+2007, and a directive that ends the line]
+[test: sequence: the text of a message, U+2008, and a directive that ends the line]
+[test: sequence: the text of a message, U+2009, and a directive that ends the line]
+[test: sequence: the text of a message, U+200A, and a directive that ends the line]
+[test: sequence: the text of a message, U+1680, and a directive that ends the line]
+[test: sequence: the text of a message, U+202F, and a directive that ends the line]
+[test: sequence: the text of a message, U+205F, and a directive that ends the line]
 
 行に単独の `)` のように、mermaid.js が何も読まない行は残し、
 周りの文と同じ段に置きます。

@@ -3,9 +3,9 @@
  * stands between a directive and a comment, or before a directive that ends a
  * line (docs/journey.md, docs/gantt.md, docs/timeline.md, docs/usecase.md, and
  * docs/sequence.md): Prettier prints a no-break space, a form feed, a vertical
- * tab, U+3000, U+2002, U+FEFF, and runs of them between a block comment and a
- * line comment, and between a statement and a block comment, as one space in
- * every parser of JavaScript.
+ * tab, U+3000, U+FEFF, U+1680, U+202F, U+205F, each of U+2000 to U+200A, and
+ * runs of them between a block comment and a line comment, and between a
+ * statement and a block comment, as one space in every parser of JavaScript.
  * Each example formats to the text with one space, formatting again changes
  * nothing, and the Db that the tree denotes is the same. The characters are
  * written as escapes, and no file holds them.
@@ -280,6 +280,396 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "sequence: the text of a message, a space and a no-break space, and a directive that ends the line",
     "sequenceDiagram\nA->>B: x \u00a0%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2000, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2000%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2001, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2001%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2003, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2003%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2004, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2004%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2005, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2005%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2006, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2006%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2007, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2007%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2008, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2008%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+2009, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u2009%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+200A, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u200a%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+1680, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u1680%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+202F, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u202f%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "journey: a percent comment line, U+2028, a directive, U+205F, and a comment",
+    "journey\n% c \u2028 %%{x}%%\u205f%% c\n\ntitle T\n",
+    "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2000, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2000%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2001, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2001%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2003, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2003%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2004, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2004%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2005, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2005%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2006, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2006%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2007, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2007%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2008, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2008%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+2009, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u2009%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+200A, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u200a%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+1680, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u1680%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+202F, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u202f%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "gantt: a percent comment line, U+2028, a directive, U+205F, and a comment",
+    "gantt\n% c \u2028 %%{x}%%\u205f%% c\n\ntitle T\n",
+    "gantt\n  % c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2000, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2000%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2001, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2001%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2003, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2003%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2004, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2004%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2005, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2005%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2006, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2006%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2007, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2007%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2008, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2008%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+2009, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u2009%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+200A, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u200a%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+1680, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u1680%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+202F, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u202f%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "timeline: a hash comment line, U+2028, a directive, U+205F, and a comment",
+    "timeline\n# c \u2028 %%{x}%%\u205f%% c\n\ntitle T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2000, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2000%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2001, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2001%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2003, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2003%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2004, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2004%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2005, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2005%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2006, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2006%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2007, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2007%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2008, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2008%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+2009, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u2009%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+200A, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u200a%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+1680, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u1680%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+202F, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u202f%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "usecase: an accTitle line, U+2028, a directive, U+205F, and a comment",
+    "usecase-beta\naccTitle: T \u2028 %%{x}%%\u205f%% c\n\nactor B\n",
+    "usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2000, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2000%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2001, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2001%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2003, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2003%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2004, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2004%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2005, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2005%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2006, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2006%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2007, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2007%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2008, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2008%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+2009, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u2009%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+200A, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u200a%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+1680, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u1680%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+202F, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u202f%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the data block of a participant, U+205F, and a directive that ends the line",
+    "sequenceDiagram\nparticipant E@{z}\u205f%%{init: {}}%%\n",
+    "sequenceDiagram\n  participant E@{z} %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2000, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2000%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2001, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2001%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2003, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2003%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2004, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2004%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2005, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2005%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2006, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2006%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2007, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2007%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2008, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2008%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+2009, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u2009%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+200A, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u200a%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+1680, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u1680%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+202F, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u202f%%{init: {}}%%\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
+  ],
+  [
+    "sequence: the text of a message, U+205F, and a directive that ends the line",
+    "sequenceDiagram\nA->>B: x\u205f%%{init: {}}%%\n",
     "sequenceDiagram\n  A ->> B: x %%{init: {}}%%\n",
   ],
 ]

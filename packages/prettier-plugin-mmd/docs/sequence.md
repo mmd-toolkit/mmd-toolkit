@@ -556,10 +556,10 @@ has one space before it where whitespace was written (spaces, tabs, or another
 whitespace character that is no U+2028 or U+2029), under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `x = a;   /*c*/` as `x = a; /*c*/`. Prettier prints a no-break space, a form
-feed, a vertical tab, U+3000, U+2002, and U+FEFF between `x = a;` and `/*c*/` as
-one space too, in every parser of JavaScript (the stylesheet languages reject
-most of them), and every version that counts draws the printed text the same
-(see
+feed, a vertical tab, U+3000, U+FEFF, U+1680, U+202F, U+205F, and each of U+2000
+to U+200A between `x = a;` and `/*c*/` as one space too, in every parser of
+JavaScript (the stylesheet languages reject most of them), and every version
+that counts draws the printed text the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A block with one of these characters or with a line break is printed as above
 (see
@@ -591,16 +591,46 @@ line] [test: sequence: the data block of a participant, U+2002, and a directive
 that ends the line] [test: sequence: the data block of a participant, two
 no-break spaces, and a directive that ends the line] [test: sequence: the data
 block of a participant, a space and a no-break space, and a directive that ends
-the line] [test: sequence: the text of a message, a no-break space, and a
-directive that ends the line] [test: sequence: the text of a message, U+3000,
-and a directive that ends the line] [test: sequence: the text of a message, a
-form feed, and a directive that ends the line] [test: sequence: the text of a
-message, a vertical tab, and a directive that ends the line] [test: sequence:
-the text of a message, U+FEFF, and a directive that ends the line] [test:
-sequence: the text of a message, U+2002, and a directive that ends the line]
-[test: sequence: the text of a message, two no-break spaces, and a directive
-that ends the line] [test: sequence: the text of a message, a space and a
-no-break space, and a directive that ends the line]
+the line] [test: sequence: the data block of a participant, U+2000, and a
+directive that ends the line] [test: sequence: the data block of a participant,
+U+2001, and a directive that ends the line] [test: sequence: the data block of a
+participant, U+2003, and a directive that ends the line] [test: sequence: the
+data block of a participant, U+2004, and a directive that ends the line] [test:
+sequence: the data block of a participant, U+2005, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+2006, and a directive
+that ends the line] [test: sequence: the data block of a participant, U+2007,
+and a directive that ends the line] [test: sequence: the data block of a
+participant, U+2008, and a directive that ends the line] [test: sequence: the
+data block of a participant, U+2009, and a directive that ends the line] [test:
+sequence: the data block of a participant, U+200A, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+1680, and a directive
+that ends the line] [test: sequence: the data block of a participant, U+202F,
+and a directive that ends the line] [test: sequence: the data block of a
+participant, U+205F, and a directive that ends the line] [test: sequence: the
+text of a message, a no-break space, and a directive that ends the line] [test:
+sequence: the text of a message, U+3000, and a directive that ends the line]
+[test: sequence: the text of a message, a form feed, and a directive that ends
+the line] [test: sequence: the text of a message, a vertical tab, and a
+directive that ends the line] [test: sequence: the text of a message, U+FEFF,
+and a directive that ends the line] [test: sequence: the text of a message,
+U+2002, and a directive that ends the line] [test: sequence: the text of a
+message, two no-break spaces, and a directive that ends the line] [test:
+sequence: the text of a message, a space and a no-break space, and a directive
+that ends the line] [test: sequence: the text of a message, U+2000, and a
+directive that ends the line] [test: sequence: the text of a message, U+2001,
+and a directive that ends the line] [test: sequence: the text of a message,
+U+2003, and a directive that ends the line] [test: sequence: the text of a
+message, U+2004, and a directive that ends the line] [test: sequence: the text
+of a message, U+2005, and a directive that ends the line] [test: sequence: the
+text of a message, U+2006, and a directive that ends the line] [test: sequence:
+the text of a message, U+2007, and a directive that ends the line] [test:
+sequence: the text of a message, U+2008, and a directive that ends the line]
+[test: sequence: the text of a message, U+2009, and a directive that ends the
+line] [test: sequence: the text of a message, U+200A, and a directive that ends
+the line] [test: sequence: the text of a message, U+1680, and a directive that
+ends the line] [test: sequence: the text of a message, U+202F, and a directive
+that ends the line] [test: sequence: the text of a message, U+205F, and a
+directive that ends the line]
 
 A line that mermaid.js reads as nothing, such as `)` alone, is kept and stands
 at the level of the statements around it.
