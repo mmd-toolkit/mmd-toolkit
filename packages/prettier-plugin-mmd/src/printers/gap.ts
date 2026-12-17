@@ -197,21 +197,27 @@ export interface Gap {
   readonly whitespaceLineAfter: boolean
   /**
    * Whether the line right after the line of the thing before the gap starts
-   * with a `;` that separates statements and that the printer drops, and
-   * nothing else that the printer keeps on a line of its own stands on it: the
-   * line holds only `;` and whitespace, or it is the line of the statement or
-   * the closing that follows the gap, which keeps its directives on that line.
-   * The `;` is gone from the output then, while a block that needs the line
-   * (`BlockRules.rejectsLineRightAfter`) prints it again.
+   * with a `;` that separates statements and that the printer drops, whatever
+   * else stands on it. The `;` is gone from the output then, while a block that
+   * needs the line (`BlockRules.rejectsLineRightAfter`) prints it again.
    */
   readonly semicolonLineRightAfter: boolean
   /**
-   * The same gap read with the directives that start the line of the thing
-   * after it, up to a `;` that separates statements, as a line of their own;
-   * the items after the `;` stand with the thing after the gap. Null where the
-   * line does not start so. A block that needs the line right after a
-   * statement to start at the first column prints this gap
-   * (`BlockRules.rejectsLineRightAfter`).
+   * The same gap read with the directives that start the line right after the
+   * line of the thing before it, up to a `;` that separates statements, as a
+   * line of their own: a line of only `;` before that line does not count, and
+   * an empty line before it leaves no such line. The items after the `;` stand
+   * on the next line, which is the line of the thing after the gap where the
+   * line right after is the last line of the gap, and a line of items of its
+   * own otherwise. Null where the line does not start so. Where the line right
+   * after is a line of items of its own, the gap is split only if all three
+   * hold: the line leaves only whitespace once the directives are removed (it
+   * holds only directives, with whitespace between them, a `;` that is dropped
+   * counting as whitespace: `leavesWhitespaceOnly`); the directives before the
+   * `;` touch each other; and something stands after the `;`. The directives
+   * are then an empty line for mermaid.js, which accepts what follows. A block
+   * that needs the line right after a statement to start at the first column
+   * prints this gap (`BlockRules.rejectsLineRightAfter`).
    */
   readonly withDirectivesAsLine: Gap | null
 }
@@ -313,7 +319,11 @@ export function readGap(
   }
   const [first, ...rest] = lines
   const last = rest.pop() as ScannedLine
+  const lineRightAfter =
+    lines.find((line, index) => index > 0 && !isLineOfOnlySeparators(line)) ??
+    last
   const ownLines: ItemLine[] = []
+  let ownLineRightAfter: ItemLine | undefined
   let emptyLineSeen = false
   let whitespaceLineSeen = false
   for (const line of rest) {
@@ -326,6 +336,7 @@ export function readGap(
     ownLines.push(
       toItemLine(source, line, run, emptyLineSeen, whitespaceLineSeen),
     )
+    if (line === lineRightAfter) ownLineRightAfter = ownLines.at(-1)
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
@@ -347,47 +358,101 @@ export function readGap(
     breaksLine: true,
     trailingEndsWithComment: first.parts.at(-1)?.item.type === "Comment",
     whitespaceLineAfter: whitespaceLineSeen,
-    semicolonLineRightAfter:
-      lines[1].parts[0]?.separates === true &&
-      (lines.length === 2 || lines[1].parts.every((part) => part.separates)),
+    semicolonLineRightAfter: lines[1].parts[0]?.separates === true,
     withDirectivesAsLine: null,
   }
-  const afterDirectives = last.parts.findIndex(
+  if (lineRightAfter.canBeEmpty) return gap
+  const afterDirectives = lineRightAfter.parts.findIndex(
     (part) => part.item.type !== "Directive",
   )
-  if (afterDirectives <= 0 || !last.parts[afterDirectives].separates) return gap
-  const directiveParts = last.parts.slice(0, afterDirectives)
-  const afterSemicolon = last.parts.slice(afterDirectives + 1)
+  if (afterDirectives <= 0 || !lineRightAfter.parts[afterDirectives].separates)
+    return gap
+  const directiveParts = lineRightAfter.parts.slice(0, afterDirectives)
+  const directivesRun = toRun(source, directiveParts, false, false)
+  if (directivesRun === null) return gap
+  const afterSemicolon = lineRightAfter.parts.slice(afterDirectives + 1)
+  const directiveLine = toItemLine(
+    source,
+    { ...lineRightAfter, parts: directiveParts, spaceAfter: false },
+    directivesRun,
+    false,
+    false,
+  )
+  if (lineRightAfter === last) {
+    return {
+      ...gap,
+      withDirectivesAsLine: {
+        ...gap,
+        lines: [...ownLines, directiveLine],
+        leading: toRun(source, afterSemicolon, last.spaceAfter, false),
+        leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
+        leadingIndentation: "",
+        leadingStartsWithCommentLine: startsWithCommentLine(
+          source,
+          afterSemicolon,
+        ),
+        leadingPercentBraceGaps: countGapsBeforePercentBrace(
+          source,
+          afterSemicolon,
+        ),
+        blankAfter: false,
+        whitespaceLineAfter: false,
+        semicolonLineRightAfter: false,
+      },
+    }
+  }
+  if (
+    ownLineRightAfter === undefined ||
+    !leavesWhitespaceOnly(ownLineRightAfter) ||
+    leavesWhitespaceOnly({ directivesOnly: true, run: directivesRun })
+  )
+    return gap
+  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter, false)
+  if (run === null) return gap
   return {
     ...gap,
     withDirectivesAsLine: {
       ...gap,
       lines: [
-        ...ownLines,
+        directiveLine,
         toItemLine(
           source,
-          { ...last, parts: directiveParts, spaceAfter: false },
-          toRun(source, directiveParts, false, false) as ItemRun,
-          emptyLineSeen,
-          whitespaceLineSeen,
+          { ...lineRightAfter, parts: afterSemicolon },
+          run,
+          false,
+          false,
         ),
+        ...ownLines.slice(1),
       ],
-      leading: toRun(source, afterSemicolon, last.spaceAfter, false),
-      leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
-      leadingIndentation: "",
-      leadingStartsWithCommentLine: startsWithCommentLine(
-        source,
-        afterSemicolon,
-      ),
-      leadingPercentBraceGaps: countGapsBeforePercentBrace(
-        source,
-        afterSemicolon,
-      ),
-      blankAfter: false,
-      whitespaceLineAfter: false,
       semicolonLineRightAfter: false,
     },
   }
+}
+
+/**
+ * Whether a line of items, as it would be printed on one line, is a line of
+ * only whitespace once mermaid.js removes its directives: it holds only
+ * directives, with whitespace between them. A `;` between two directives that
+ * the printer drops counts as that whitespace, although mermaid.js reads the
+ * `;` of the written line, which is not whitespace: the run of
+ * `%%{init: {}}%%;%%{init: {}}%%` is `%%{init: {}}%% %%{init: {}}%%`, a line of
+ * whitespace for mermaid.js, so the line right after a statement that needs
+ * the first column is split at the `;` instead (`Gap.withDirectivesAsLine`).
+ */
+export function leavesWhitespaceOnly(line: {
+  readonly directivesOnly: boolean
+  readonly run: ItemRun | null
+}): boolean {
+  return line.directivesOnly && line.run?.spaceWithin === true
+}
+
+/**
+ * Whether the line holds `;` that separate statements and nothing else, and is
+ * no empty line: it leaves nothing for the printer, as a line of only
+ * whitespace after a U+2028 or U+2029 does.
+ */
+function isLineOfOnlySeparators(line: ScannedLine): boolean {
+  return !line.canBeEmpty && line.parts.every((part) => part.separates)
 }
 
 /**

@@ -239,6 +239,13 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n',
   },
   {
+    name: "agentflow: a space at the end of an erased click statement, then an empty line, then directives with whitespace between them at the end of the text without a final newline",
+    input:
+      'agentflow-beta TB\nA\nclick A href click "/u" \n\n%%{init: {}}%% %%{init: {}}%%',
+    output:
+      'agentflow-beta TB\n  A\n  click A href click "/u"\n\n  %%{init: {}}%% %%{init: {}}%%\n',
+  },
+  {
     name: "agentflow: a tab between two directives on the line after an erased click statement that ends with a space",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%\t%%{init: {}}%%\nB\n',

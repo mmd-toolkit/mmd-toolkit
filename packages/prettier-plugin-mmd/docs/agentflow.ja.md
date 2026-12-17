@@ -2909,8 +2909,8 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 この文がその行の最後に来る、と言います。
 落とされる `;` と、行の終わりの空白は数えません。
 
-その文の直後の行は、文がその行の最後に来て、その行が、互いに接する指令だけか、
-空の説明ブロックだけのとき、1 列目に置きます。
+文がその行の最後に来て、その直後の行が、互いに接する指令だけか、
+空の説明ブロックだけのとき、直後の行は 1 列目に置きます。
 `click A href click "/u"` の次の行に `%%{init: {}}%%` か `accDescr {}`
 を置く形です。
 mermaid.js は、行を読む前に、指令と、テキストのない説明ブロックを取り除きます。
@@ -2952,11 +2952,13 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
 1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
-落とされる `;` は数えないので、`%%{init: {}}%%;` も指令だけの行です。
+行の初めか終わりで落とされる `;` は数えないので、
+`%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
 そのまま残します。
 空の説明ブロックは、接する指令と一緒に、`%%{init: {}}%%accDescr {}` のように、
 1 列目の 1 行に置き、同じ行の後ろのコメントは、その行に残します。
+`accDescr {}%% c;` のように、`;` で終わるコメントも同じです。
 文と同じ行の、空白の後にある空の説明ブロックは、それだけで 1 つの文なので、
 次の行の 1 列目に印字し、その前の空白は落とします。
 
@@ -2981,6 +2983,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-directive-and-empty-description-block]
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-empty-description-block]
 [fixture: click-statements/erased-click-then-empty-description-block-then-directive-line]
+[fixture: click-statements/erased-click-then-semicolon-and-directive-on-one-line]
+[fixture: click-statements/erased-click-then-empty-description-block-and-comment-ending-with-semicolon]
 
 `click A href click "/u" ;` と、後ろにタブが続く `click A href click "/u"` と、
 `click A href click "/u"%%{init: {}}%% ;` は、その行の最後に文が来ます。
@@ -3048,7 +3052,7 @@ U+2028 と U+2029 は行を終わらせないので、その後の指令は文�
 [test: agentflow: a no-break space at the end of an erased click statement, then a line of only a directive]
 [test: agentflow: a no-break space between an erased click statement and a directive, then a line of only a directive]
 
-消された `click` を持つ click 文の直後の行が、文、コンテナの `end`、
+文がその行の最後に来て、その直後の行が、文、コンテナの `end`、
 間に空白のある指令だけの行のとき、mermaid.js は、その行を拒否します。
 `click A href click "/u"` の次の行が `B` のものは、拒否します。
 文の行の終わりに、空白 1 文字か、空白 1 文字と `;` があれば、
@@ -3132,6 +3136,7 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [test: agentflow: U+2028 at the end of an erased click statement, then a comment line]
 [test: agentflow: U+2028 at the end of an erased click statement, then a line of only an empty description block]
 [test: agentflow: U+2028 at the end of an erased click statement at the end of the text]
+[test: agentflow: a space at the end of an erased click statement, then an empty line, then directives with whitespace between them at the end of the text without a final newline]
 
 文がその行の最後に来て、行の終わりに空白がなく、
 その直後の行が `;` で始まるとき、文かコンテナの `end` が、次の行か、
@@ -3153,8 +3158,26 @@ mermaid.js は指令を取り除いて、その行を `;` で始まる行とし�
 `%%{init: {}}%%;B` は、`%%{init: {}}%%` と、次の行の `B` に印字します。
 `;` の後ろに空の説明ブロックが続くとき（`%%{init: {}}%%;accDescr {}`）も、
 コンテナの `end` が続くときも、同じです。
-`;` の行の次が空行、コメント行、指令だけの行、空の説明ブロックだけの行、
-テキストの終わりのときは、その最初の `;` の行を落とします。
+`;` の後ろに指令が続くときも、同じです。
+`%%{init: {}}%%;%%{init: {}}%%` は、`%%{init: {}}%%` と、次の行の、
+文の字下げに置いた `%%{init: {}}%%` に印字します。
+`;` を落とした `%%{init: {}}%% %%{init: {}}%%` の行は、
+mermaid.js には空白だけの行で、そこでは拒否するからです。
+`;%%{init: {}}%% %%{init: {}}%%` のように、行が `;` で始まるときは、
+`;` だけの行を 1 列目に残し、間に空白のある指令を、
+次の行の文の字下げに置きます。
+その後ろに空行が続くかどうかは、変わりません。
+`;%%{init: {}}%%` のように、指令の後ろに何も続かない行は、
+互いに接する指令だけの行なので、1 列目の `%%{init: {}}%%` に印字します。
+`;` で始まる行が、`;` が終わらせるので書かれたままに残るときも、
+`;;%% c;` のように 1 列目に置きます。
+mermaid.js は、その行を `;` で始まる行として読み、
+字下げした行は拒否するからです。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` の行の次が空行、コメント行、互いに接する指令だけの行、
+空の説明ブロックだけの行、テキストの終わりのときは、
+その最初の `;` の行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
 
 文の行の終わりか、同じ行のコメントや指令の前に空白があって、
@@ -3191,6 +3214,12 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-in-flow-with-comment-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-with-directive-after-a-space-then-semicolon-line-then-end]
 [fixture: click-statements/erased-click-in-global-with-comment-then-semicolon-line-then-end]
+[fixture: click-statements/erased-click-then-directives-around-semicolon-on-one-line]
+[fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-on-one-line]
+[fixture: click-statements/erased-click-then-semicolon-line-then-spaced-directives-line-then-empty-line]
+[fixture: click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
+[fixture: click-statements/erased-click-in-flow-then-directives-around-semicolon-then-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-line-then-empty-line-then-end]
 [test: agentflow: a CRLF line of only a `;` after an erased click statement, then a statement]
 [test: agentflow: a no-break space at the end of an erased click statement, then a line of only a `;`, then a statement]
 [test: agentflow: a CRLF line of a `;` and a statement after an erased click statement]

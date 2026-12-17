@@ -991,6 +991,31 @@ Contents:
   a sentence about a line of directives names a line of two directives with
   whitespace between them, beside one of directives that touch each other.
 
+- A sentence and the description of a function about the line of only directives
+  after an agentflow click statement that holds an erased `click`, which say
+  that mermaid.js is left with the whitespace between the directives, or with a
+  dropped `;`, backed by a `;` at the end of a line and a line of only a `;`,
+  and by none of a `;` between two directives (`%%{init: {}}%%;%%{init: {}}%%`,
+  `;%%{init: {}}%% %%{init: {}}%%`, and a line of only a `;` before a line of
+  two directives and an empty line). mermaid.js reads the `;` of the written
+  line, which it accepts; the printed line has whitespace in its place, and
+  12.0.0 and 12.3.0 rejected it. The printed line is judged, not the written
+  one, and the case table of such a sentence has a `;` in each place that a
+  printed line drops it.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("mermaid.js rejects it unless one whitespace character ends
+  the click statement at the end of its line") without the condition that the
+  statement ends its line, beside a fixture that shows the opposite: a directive
+  after a space on the line of the statement leaves whitespace that ends it, and
+  the next line is accepted.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, backed by the items of a line (a directive, an empty
+  description block, a comment, a `;`) and by none of a comment that ends with a
+  `;` after an empty description block (`accDescr {}%% c;`) or of a line that
+  stays as written and starts with `;;` (`;;%% c;`): the printer indented both,
+  and 12.0.0 and 12.3.0 rejected them. The case table names what the printer
+  keeps as written besides the items of a gap.
+
 ## 4. Reviewing a change of these documents
 
 - A review that read only the diff of the last commit, not the whole change.

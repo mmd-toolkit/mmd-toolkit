@@ -2781,14 +2781,15 @@ stands at the indentation of the statements, as everywhere in a block (see
 [Directives](#directives)). Of two such lines after the statement, the first
 stands at the first column and the second is indented, whichever of a directive
 and an empty description block each is, since the first leaves an empty line. A
-`;` that is dropped does not count, so `%%{init: {}}%%;` is a line of only a
-directive. A comment line, and a directive with a comment after it on its line,
-are read at the indentation of the statements and stay there. A block stands at
-the first column with the directives that touch it, as
-`%%{init: {}}%%accDescr {}` does, on one line, and a comment after it on its
-line stays on that line. A block that stands on the line of the statement, after
-whitespace, is a statement of its own and is printed on the next line, at the
-first column, with the whitespace before it dropped.
+`;` that is dropped at the start or at the end of the line does not count, so
+`%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a directive. A comment
+line, and a directive with a comment after it on its line, are read at the
+indentation of the statements and stay there. A block stands at the first column
+with the directives that touch it, as `%%{init: {}}%%accDescr {}` does, on one
+line, and a comment after it on its line stays on that line, also a comment that
+ends with a `;`, as in `accDescr {}%% c;`. A block that stands on the line of
+the statement, after whitespace, is a statement of its own and is printed on the
+next line, at the first column, with the whitespace before it dropped.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
@@ -2819,6 +2820,10 @@ click-statements/erased-click-then-directive-and-empty-description-block]
 click-statements/erased-click-with-trailing-whitespace-then-empty-description-block]
 [fixture:
 click-statements/erased-click-then-empty-description-block-then-directive-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-directive-on-one-line]
+[fixture:
+click-statements/erased-click-then-empty-description-block-and-comment-ending-with-semicolon]
 
 `click A href click "/u" ;`, `click A href click "/u"` followed by a tab, and
 `click A href click "/u"%%{init: {}}%% ;` end their line, and so does
@@ -2896,16 +2901,16 @@ statements.
 a line of only a directive] [test: agentflow: a no-break space between an erased
 click statement and a directive, then a line of only a directive]
 
-Where the line right after such a statement holds a statement, the `end` of a
-container, or only directives with whitespace between them, mermaid.js rejects
-it unless one whitespace character ends the click statement at the end of its
-line, or one whitespace character and a `;`: it rejects
-`click A href click "/u"` followed by `B` on the next line, and accepts the same
-with a space, a tab, a form feed, a no-break space, U+2028, or U+2029 at the end
-of the line of the statement. Rule 1 prints no spaces or tabs at the end of a
-line, as Prettier prints JavaScript `a = 1; \t\n` as `a = 1;\n`, but every
-version that counts rejects the line without them, with either layout, so they
-stay as written (see
+Where the statement ends its line, and the line right after it holds a
+statement, the `end` of a container, or only directives with whitespace between
+them, mermaid.js rejects it unless one whitespace character ends the click
+statement at the end of its line, or one whitespace character and a `;`: it
+rejects `click A href click "/u"` followed by `B` on the next line, and accepts
+the same with a space, a tab, a form feed, a no-break space, U+2028, or U+2029
+at the end of the line of the statement. Rule 1 prints no spaces or tabs at the
+end of a line, as Prettier prints JavaScript `a = 1; \t\n` as `a = 1;\n`, but
+every version that counts rejects the line without them, with either layout, so
+they stay as written (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -3001,7 +3006,9 @@ empty line, then a statement] [test: agentflow: U+2028 at the end of an erased
 click statement, then a comment line] [test: agentflow: U+2028 at the end of an
 erased click statement, then a line of only an empty description block] [test:
 agentflow: U+2028 at the end of an erased click statement at the end of the
-text]
+text] [test: agentflow: a space at the end of an erased click statement, then an
+empty line, then directives with whitespace between them at the end of the text
+without a final newline]
 
 Where the statement ends its line without whitespace, and the line right after
 it starts with a `;`, a line of only a `;` stays, at the first column, where a
@@ -3025,10 +3032,25 @@ directive and reads the line as starting with the `;`, so the line of the
 directive is an empty line for it, as a line of only a directive is, and the `;`
 is not needed. `%%{init: {}}%%;B` is printed `%%{init: {}}%%` and, on the next
 line, `B`, and the same holds where an empty description block follows the `;`,
-as in `%%{init: {}}%%;accDescr {}`, and where the `end` of a container does.
-Where an empty line, a comment line, a line of directives, an empty description
-block, or the end of the text follows the `;` line, the line of that first `;`
-is dropped, and so is a `;` with a comment after it on its line, as in `;%% c`.
+as in `%%{init: {}}%%;accDescr {}`, and where the `end` of a container does. It
+holds where directives follow the `;` too: `%%{init: {}}%%;%%{init: {}}%%` is
+printed `%%{init: {}}%%` and, on the next line, `%%{init: {}}%%` at the
+indentation of the statements, since the line `%%{init: {}}%% %%{init: {}}%%`
+that dropping the `;` would leave is a line of whitespace for mermaid.js, which
+rejects it there. Where the line starts with the `;`, as
+`;%%{init: {}}%% %%{init: {}}%%` does, a line of only a `;` stays at the first
+column, and the directives with whitespace between them stand on the next line,
+at the indentation of the statements, whether an empty line follows them or not.
+`;%%{init: {}}%%`, with nothing after the directive, is a line of directives
+that touch each other, and is printed `%%{init: {}}%%` at the first column. A
+line that stays as written because a `;` ends it (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) and starts
+with a `;` stands at the first column too, as `;;%% c;` does: mermaid.js reads
+the line as starting with the `;`, which it rejects after the indentation. Where
+an empty line, a comment line, a line of directives that touch each other, an
+empty description block, or the end of the text follows the `;` line, the line
+of that first `;` is dropped, and so is a `;` with a comment after it on its
+line, as in `;%% c`.
 
 Where a whitespace character ends the statement, at the end of its line or
 before a comment or a directive on its line, mermaid.js reads the next line
@@ -3082,6 +3104,18 @@ click-statements/erased-click-in-flow-with-comment-then-semicolon-line-then-stat
 click-statements/erased-click-in-flow-with-directive-after-a-space-then-semicolon-line-then-end]
 [fixture:
 click-statements/erased-click-in-global-with-comment-then-semicolon-line-then-end]
+[fixture:
+click-statements/erased-click-then-directives-around-semicolon-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-on-one-line]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-spaced-directives-line-then-empty-line]
+[fixture:
+click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
+[fixture:
+click-statements/erased-click-in-flow-then-directives-around-semicolon-then-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-line-then-empty-line-then-end]
 [test: agentflow: a CRLF line of only a `;` after an erased click statement,
 then a statement] [test: agentflow: a no-break space at the end of an erased
 click statement, then a line of only a `;`, then a statement] [test: agentflow:
