@@ -2992,38 +2992,15 @@ statement] [test: agentflow: a CRLF after a space and a `;` at the end of an
 erased click statement, then a statement] [test: agentflow: U+2028 after a space
 and a `;` of an erased click statement, then a statement] [test: agentflow: a
 no-break space before a `;` after an erased click statement, then a statement]
-[test: agentflow: a form feed before a `;` after an erased click statement, then
-a statement] [test: agentflow: U+2028 before a `;` after an erased click
-statement, then a statement] [test: agentflow: U+2029 before a `;` after an
-erased click statement, then a statement] [test: agentflow: a no-break space
-between two directives on the line after an erased click statement that ends
-with a space] [test: agentflow: U+2028 between two directives on the line after
-an erased click statement that ends with a space] [test: agentflow: a tab
-between two directives on the line after an erased click statement that ends
-with a space] [test: agentflow: a form feed between two directives on the line
-after an erased click statement that ends with a space] [test: agentflow: U+2029
-between two directives on the line after an erased click statement that ends
-with a space] [test: agentflow: a no-break space at the end of an erased click
-statement, then an empty line, then a statement] [test: agentflow: a no-break
-space at the end of an erased click statement, then a comment line] [test:
-agentflow: a no-break space at the end of an erased click statement, then a line
-of only an empty description block] [test: agentflow: a no-break space at the
-end of an erased click statement at the end of the text] [test: agentflow: a
-form feed at the end of an erased click statement, then an empty line, then a
-statement] [test: agentflow: a form feed at the end of an erased click
-statement, then a comment line] [test: agentflow: a form feed at the end of an
-erased click statement, then a line of only an empty description block] [test:
-agentflow: a form feed at the end of an erased click statement at the end of the
-text] [test: agentflow: U+2028 at the end of an erased click statement, then an
+[test: agentflow: U+2028 before a `;` after an erased click statement, then a
+statement] [test: agentflow: U+2028 between two directives on the line after an
+erased click statement that ends with a space] [test: agentflow: a tab between
+two directives on the line after an erased click statement that ends with a
+space] [test: agentflow: U+2028 at the end of an erased click statement, then an
 empty line, then a statement] [test: agentflow: U+2028 at the end of an erased
 click statement, then a comment line] [test: agentflow: U+2028 at the end of an
 erased click statement, then a line of only an empty description block] [test:
 agentflow: U+2028 at the end of an erased click statement at the end of the
-text] [test: agentflow: U+2029 at the end of an erased click statement, then an
-empty line, then a statement] [test: agentflow: U+2029 at the end of an erased
-click statement, then a comment line] [test: agentflow: U+2029 at the end of an
-erased click statement, then a line of only an empty description block] [test:
-agentflow: U+2029 at the end of an erased click statement at the end of the
 text]
 
 Where the statement ends its line without whitespace, and the line right after

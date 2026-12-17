@@ -989,8 +989,7 @@ Contents:
   at the first column and dropping the space at the end of the statement made
   12.0.0 and 12.3.0 reject a text that they accept as written. The case table of
   a sentence about a line of directives names a line of two directives with
-  whitespace between them (a space, a tab, a no-break space, U+2028), beside one
-  of directives that touch each other.
+  whitespace between them, beside one of directives that touch each other.
 
 ## 4. Reviewing a change of these documents
 
