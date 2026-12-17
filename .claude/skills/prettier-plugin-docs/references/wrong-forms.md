@@ -626,9 +626,13 @@ Contents:
   `;` where it is kept as written" where the English sentence gives "a line that
   starts with a `;` once mermaid.js removes the directives and the empty
   description blocks". The Japanese sentence held a narrower set of lines than
-  the English one, and no fixture of the narrower set told them apart. A
-  sentence in the two languages gives the same condition, checked word by word
-  on each part of it.
+  the English one, and no fixture of the narrower set told them apart.
+- A Japanese sentence on that line that lists what follows a line starting with
+  a `;` as "a line of only an empty description block" where the English
+  sentence says "an empty description block": the `;` line is dropped also where
+  a statement, a space, a comment, a directive, or a `;` follows the empty
+  description block on its line (`accDescr {}B`, `accDescr {} B`,
+  `accDescr {} %% c`).
 
 ## 3. How a sentence is backed
 
@@ -1093,11 +1097,22 @@ Contents:
   a comment (`%%{init: {}}%%;%% c;`, `%%{init: {}}%%; %% c;`) on the line right
   after the statement and after whitespace, and a line that starts with a `;`
   and has two directives, followed by an empty line. U+2028 and U+2029 stood
-  only as escapes in test code, with none in the cases of the sentence. The case
-  table of such a sentence has each case once with whitespace after the
-  statement, once without, once after a `;` line, and once after whitespace and
-  a `;` line, and for each of them what may follow: a statement, an empty line,
-  and the end of the text (each end of the text in a fixture of its own).
+  only as escapes in test code, with none in the cases of the sentence. The
+  table of the cases of that sentence had the cells with whitespace after the
+  statement, without it, and after a `;` line, and lacked the cell after
+  whitespace and a `;` line and the cells of what may follow each of them: a
+  statement, an empty line, and the end of the text.
+- A sentence on a line that starts with a `;` and has two directives with
+  whitespace between them, after an agentflow click statement that holds an
+  erased `click`, that says the line is printed the same whether an empty line
+  follows it or not and lists a comment line, a line of directives that touch
+  each other, a line with a `;` between directives, an empty description block,
+  and a line of only a `;` as what follows a `;` line, with fixtures of a
+  statement, an empty line, and the end of the text after that line and none of
+  the five.
+- Test cases of U+2028 and U+2029 after such lines (36 of them, in the cases of
+  the agentflow tests) that no document cited with `[test: …]`, where the
+  document cites the 16 cases of the same kind.
 
 ## 4. Reviewing a change of these documents
 

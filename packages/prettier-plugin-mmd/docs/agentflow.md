@@ -3202,14 +3202,91 @@ click-statements/erased-click-then-semicolon-line-then-spaced-directives-and-sta
 click-statements/erased-click-then-semicolon-and-comment-ending-with-semicolon-line-then-statement]
 [fixture:
 click-statements/erased-click-then-semicolon-line-then-directives-that-touch-each-other-line]
-[test: agentflow: a CRLF line of only a `;` after an erased click statement,
-then a statement] [test: agentflow: a no-break space at the end of an erased
-click statement, then a line of only a `;`, then a statement] [test: agentflow:
-a CRLF line of a `;` and a statement after an erased click statement] [test:
-agentflow: U+2028 after a `;` on the line after an erased click statement, then
-a statement] [test: agentflow: a no-break space after a `;` on the line after an
-erased click statement, then a statement] [test: agentflow: a CRLF line of a `;`
-and the end of a flow after an erased click statement]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-comment-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-directive-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-directives-with-semicolon-between-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-empty-description-block]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-semicolon-line]
+[test: agentflow: U+2028 after the `;` that follows two spaced directives, after
+an erased click statement and a space, then a statement] [test: agentflow:
+U+2028 after a line of `;` and a comment ending with a `;`, after an erased
+click statement and a space] [test: agentflow: U+2028 after a directive, a `;`,
+and a comment ending with a `;`, after an erased click statement and a space]
+[test: agentflow: U+2028 after a line that starts with a `;` and has spaced
+directives, then an empty line, after an erased click statement] [test:
+agentflow: U+2029 after the `;` that follows two spaced directives, after an
+erased click statement and a space, then a statement] [test: agentflow: U+2029
+after a line of `;` and a comment ending with a `;`, after an erased click
+statement and a space] [test: agentflow: U+2029 after a directive, a `;`, and a
+comment ending with a `;`, after an erased click statement and a space] [test:
+agentflow: U+2029 after a line that starts with a `;` and has spaced directives,
+then an empty line, after an erased click statement] [test: agentflow: U+2028
+after the `;` that follows two spaced directives, then a statement, after an
+erased click statement and a line of only a `;`] [test: agentflow: U+2028 after
+the `;` that follows two spaced directives, then a statement, after an erased
+click statement, a space, and a line of only a `;`] [test: agentflow: U+2028
+after a line of `;` and a comment ending with a `;`, right after an erased click
+statement] [test: agentflow: U+2028 after a line of `;` and a comment ending
+with a `;`, after an erased click statement and a line of only a `;`] [test:
+agentflow: U+2028 after a line of `;` and a comment ending with a `;`, after an
+erased click statement, a space, and a line of only a `;`] [test: agentflow:
+U+2028 after a directive, a `;`, and a comment ending with a `;`, right after an
+erased click statement] [test: agentflow: U+2028 after a directive, a `;`, and a
+comment ending with a `;`, after an erased click statement and a line of only a
+`;`] [test: agentflow: U+2028 after a directive, a `;`, and a comment ending
+with a `;`, after an erased click statement, a space, and a line of only a `;`]
+[test: agentflow: U+2028 after a directive, a `;`, a space, and a comment ending
+with a `;`, right after an erased click statement] [test: agentflow: U+2028
+after a directive, a `;`, a space, and a comment ending with a `;`, after an
+erased click statement and a line of only a `;`] [test: agentflow: U+2028 after
+a directive, a `;`, a space, and a comment ending with a `;`, after an erased
+click statement, a space, and a line of only a `;`] [test: agentflow: U+2028
+after a line that starts with a `;` and has spaced directives, then an empty
+line, after an erased click statement and a space] [test: agentflow: U+2028
+after a line that starts with a `;` and has spaced directives, then an empty
+line, after an erased click statement and a line of only a `;`] [test:
+agentflow: U+2028 after a line that starts with a `;` and has spaced directives,
+then an empty line, after an erased click statement, a space, and a line of only
+a `;`] [test: agentflow: U+2029 after the `;` that follows two spaced
+directives, then a statement, after an erased click statement and a line of only
+a `;`] [test: agentflow: U+2029 after the `;` that follows two spaced
+directives, then a statement, after an erased click statement, a space, and a
+line of only a `;`] [test: agentflow: U+2029 after a line of `;` and a comment
+ending with a `;`, right after an erased click statement] [test: agentflow:
+U+2029 after a line of `;` and a comment ending with a `;`, after an erased
+click statement and a line of only a `;`] [test: agentflow: U+2029 after a line
+of `;` and a comment ending with a `;`, after an erased click statement, a
+space, and a line of only a `;`] [test: agentflow: U+2029 after a directive, a
+`;`, and a comment ending with a `;`, right after an erased click statement]
+[test: agentflow: U+2029 after a directive, a `;`, and a comment ending with a
+`;`, after an erased click statement and a line of only a `;`] [test: agentflow:
+U+2029 after a directive, a `;`, and a comment ending with a `;`, after an
+erased click statement, a space, and a line of only a `;`] [test: agentflow:
+U+2029 after a directive, a `;`, a space, and a comment ending with a `;`, right
+after an erased click statement] [test: agentflow: U+2029 after a directive, a
+`;`, a space, and a comment ending with a `;`, after an erased click statement
+and a line of only a `;`] [test: agentflow: U+2029 after a directive, a `;`, a
+space, and a comment ending with a `;`, after an erased click statement, a
+space, and a line of only a `;`] [test: agentflow: U+2029 after a line that
+starts with a `;` and has spaced directives, then an empty line, after an erased
+click statement and a space] [test: agentflow: U+2029 after a line that starts
+with a `;` and has spaced directives, then an empty line, after an erased click
+statement and a line of only a `;`] [test: agentflow: U+2029 after a line that
+starts with a `;` and has spaced directives, then an empty line, after an erased
+click statement, a space, and a line of only a `;`] [test: agentflow: a CRLF
+line of only a `;` after an erased click statement, then a statement] [test:
+agentflow: a no-break space at the end of an erased click statement, then a line
+of only a `;`, then a statement] [test: agentflow: a CRLF line of a `;` and a
+statement after an erased click statement] [test: agentflow: U+2028 after a `;`
+on the line after an erased click statement, then a statement] [test: agentflow:
+a no-break space after a `;` on the line after an erased click statement, then a
+statement] [test: agentflow: a CRLF line of a `;` and the end of a flow after an
+erased click statement]
 
 Where the statement ends its line without whitespace, and an empty line stands
 before the `end` of a container, after the statement or after its line of only a
