@@ -3159,6 +3159,16 @@ click-statements/erased-click-then-directive-and-semicolon-and-comment-ending-wi
 [fixture:
 click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-empty-line-or-statement-or-end]
 [fixture:
+click-statements/erased-click-then-semicolon-line-then-semicolon-and-spaced-directives-line-then-statement-or-empty-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-semicolon-and-spaced-directives-line-then-statement-or-empty-line]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-at-the-end]
+[fixture:
+click-statements/erased-click-then-semicolon-line-then-semicolon-and-spaced-directives-line-at-the-end]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-line-then-semicolon-and-spaced-directives-line-at-the-end]
+[fixture:
 click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
 [fixture:
 click-statements/erased-click-in-flow-then-directives-around-semicolon-then-end]

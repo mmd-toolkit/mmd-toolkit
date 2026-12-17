@@ -621,6 +621,14 @@ Contents:
   mermaid.js" where the line of whitespace is the one that results from dropping
   the `;`, and that says "such a line" for a line that starts with a `;` and
   stands at the first column, where the Japanese sentence names that line.
+- A Japanese sentence on the line right after an agentflow click statement that
+  holds an erased `click` that gives the condition "a line that starts with a
+  `;` where it is kept as written" where the English sentence gives "a line that
+  starts with a `;` once mermaid.js removes the directives and the empty
+  description blocks". The Japanese sentence held a narrower set of lines than
+  the English one, and no fixture of the narrower set told them apart. A
+  sentence in the two languages gives the same condition, checked word by word
+  on each part of it.
 
 ## 3. How a sentence is backed
 
@@ -1087,7 +1095,9 @@ Contents:
   and has two directives, followed by an empty line. U+2028 and U+2029 stood
   only as escapes in test code, with none in the cases of the sentence. The case
   table of such a sentence has each case once with whitespace after the
-  statement, once without, and once after a `;` line.
+  statement, once without, once after a `;` line, and once after whitespace and
+  a `;` line, and for each of them what may follow: a statement, an empty line,
+  and the end of the text (each end of the text in a fixture of its own).
 
 ## 4. Reviewing a change of these documents
 
