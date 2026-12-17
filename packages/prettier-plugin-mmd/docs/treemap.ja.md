@@ -617,6 +617,9 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 バックスラッシュでエスケープされた `,` はスタイルの一部です。
 文字列の引用符と `%` のテキストは書かれた値の一部で、文字列、コメント、
 `url(` の括弧の中の連続は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
+Prettier は、CSS の文字列、コメント、`url(` の括弧の中を、
+書かれたまま印字します。
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]

@@ -595,6 +595,9 @@ before a comment as one space]
 A `,` that a backslash escapes is part of its style, the quotes of a string and
 percent text are part of the value as written, and the runs inside a string, a
 comment, and the parentheses of `url(` stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms:
+Prettier prints the inside of a string, a comment, and the parentheses of `url(`
+in CSS as written.
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]

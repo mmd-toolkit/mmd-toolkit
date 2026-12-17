@@ -617,6 +617,11 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 引用形式の空白、消される`click`、空の説明・文字列・markdown・call、
 その間の隙間と後続行の桁位置も含みます。
 MermaidがIDから消す場合も、これらは名前の一部です。
+名前の padding は、書かれたまま残します。
+padding だけが違う名前の 2 つの flow は、名前を同じに書いた 2 つとは、
+対象にするどの版でも、どちらの配置でも違うように描かれるからです。
+`flow " F " tail` と `flow "F" tail`、
+`flow "F  G" tail` と `flow "F G" tail` がその例です。
 flowchartとは異なり、この`click`を拒否せず、endの後のLFを名前に取りません。
 connectorにも名前がありますが、閉じる`end`はありません。
 
@@ -2840,6 +2845,9 @@ ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
+tooltip を持つ `title` 属性には連なりがそのまま入ります。
+連なりを空白 1 つに替えると、ブラウザが示す tooltip が、対象にするどの版でも、
+どちらの配置でも変わります。
 callback と tooltip が接しているときは、接したままにします。
 `click A cb"tip"` は名前が `cb"tip"` の callback で、tooltip がありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。

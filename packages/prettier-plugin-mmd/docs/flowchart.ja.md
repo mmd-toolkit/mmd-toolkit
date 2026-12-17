@@ -1420,6 +1420,8 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 [fixture: whitespace-between-tokens/style-escaped-space-run-spaced]
 
 閉じていないコメントはスタイルの終わりまで続き、中の連続は残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、CSS のコメントの中身を、書かれたまま印字します。
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
 

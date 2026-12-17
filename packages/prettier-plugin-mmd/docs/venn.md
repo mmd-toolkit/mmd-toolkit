@@ -1209,10 +1209,12 @@ protected gaps. Prettier removes such spaces and tabs, and
 form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The spaces inside a name stay because trimming them changes the
 SVG (`set " A "` is the set whose name has a space before and after `A`); the
-spaces inside a style string stay as written. A run of spaces and tabs inside a
-label other than that of a `text` statement, or inside a title value, is printed
-as one space, and the spaces at the end of a title are left out (see
-[Title](#title) and
+spaces inside a style string stay as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form:
+Prettier prints the inside of a string in CSS as written. A run of spaces and
+tabs inside a label other than that of a `text` statement, or inside a title
+value, is printed as one space, and the spaces at the end of a title are left
+out (see [Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/trailing-whitespace/continuation-spaces] [corpus fixture:
@@ -1229,9 +1231,14 @@ Input `"venn-beta \nset A \n"` prints `"venn-beta\nset A\n"`; `title T  ` prints
 
 ### Multiline values
 
-Value lines, blank lines and continuation columns stay as written. Statements
-and values do not wrap for `printWidth`, since ordinary token boundaries cannot
-gain newlines; the title separator is the narrow exception above.
+Value lines, blank lines and continuation columns stay as written. The name of a
+set stays as written, with the blank lines inside it, since a `union` refers to
+a set by its name, and two sets whose names differ by whitespace are drawn
+differently from the same two written alike, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Statements and values do not wrap for `printWidth`, since ordinary token
+boundaries cannot gain newlines; the title separator is the narrow exception
+above.
 
 [fixture: venn/multiline-values/comment-in-value] [corpus fixture:
 venn/lex-identifier-blank-line] [corpus fixture:

@@ -370,6 +370,9 @@ names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
+Two names that differ by a run are two requirements, and are drawn as two in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
 headers, as Prettier prints `return  x` as `return x;`, and the space before
@@ -454,7 +457,9 @@ relationship-spacing/relations-case-one-form] [fixture:
 relationship-spacing/every-relation]
 
 The whitespace inside an unquoted name is part of it, and a name that differs by
-a run is another name, so it stays as written.
+a run is another name, so it stays as written. Two names that differ by a run
+are two requirements, and are drawn as two in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: relationship-spacing/multi-word-names]
 

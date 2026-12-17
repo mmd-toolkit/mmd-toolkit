@@ -611,9 +611,13 @@ removing them would remove the required name.
 Otherwise keep all source text from the first name part through the last:
 quoted/markdown padding, erased `click`, empty description/string/markdown/call
 forms, their gaps and continuation columns. These parts belong to the name even
-when Mermaid drops them from its id. Unlike flowchart, Agentflow does not reject
-this use of `click` or read LF after `end` as name text. A connector has a name
-but no closing `end`.
+when Mermaid drops them from its id. The padding of a name stays, since two
+flows whose names differ only by it are drawn differently from the same two
+written alike, in every version that counts, with either layout:
+`flow " F " tail` with `flow "F" tail`, and `flow "F  G" tail` with
+`flow "F G" tail`. Unlike flowchart, Agentflow does not reject this use of
+`click` or read LF after `end` as name text. A connector has a name but no
+closing `end`.
 
 [fixture: names-and-headings/name-collapse-unsafe] [fixture:
 names-and-headings/name-click-reindent-unsafe] [fixture:
@@ -2683,11 +2687,13 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. A callback and a tooltip that touch stay touching:
-`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
-calls the function `cb"tip"` and the SVG has no `title` attribute, where
-`click A cb "tip"` calls `cb` and has `title="tip"` in every version that
-counts, with either layout (see
+runs of whitespace. The `title` attribute that holds the tooltip keeps the run,
+and replacing it with one space changes the tooltip that the browser shows, in
+every version that counts, with either layout. A callback and a tooltip that
+touch stay touching: `click A cb"tip"` is a callback named `cb"tip"` with no
+tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
+attribute, where `click A cb "tip"` calls `cb` and has `title="tip"` in every
+version that counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
 textBeforeUrl/textBeforeTooltip with its exact source gaps. Every one but click
