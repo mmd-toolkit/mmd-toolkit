@@ -1040,8 +1040,10 @@ flowchart LR
 文の 2 つのトークンの間か同じ行の 2 つの文の間で、行の規則が無視する `;` は、
 ないものとして読まれます。
 そのため、その周りの空白は、`;` がないものとして隙間の通常の規則に従います。
-空白 1 つを置く隙間では、書かれた空白とタブによらず、
+空白 1 つを置く隙間では、`;` の周りに空白が書かれていれば、
 `;` を直前のトークンに付け、後ろに空白 1 つを置きます。
+書かれた文字は、空白、タブ、no-break space、フォームフィード、U+3000、
+U+2028 と U+2029 を除くほかの空白のどれでも同じです。
 空白を置かない隙間では、`;` は両側のトークンに接します。
 矢印の始まりと同じ形の辺の id の前の隙間では、
 [矢印の前後の空白](#矢印の前後の空白)のとおり、
@@ -1070,6 +1072,22 @@ flowchart LR
 [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id]
 [test: U+2029 after a `;` and a space before an edge id]
+[test: A no-break space before an ignored `;` before an edge id after a node]
+[test: A no-break space after an ignored `;` before an edge id after a node]
+[test: A no-break space on both sides of an ignored `;` before an edge id after a node]
+[test: U+3000 before an ignored `;` before an edge id after a node]
+[test: U+3000 after an ignored `;` before an edge id after a node]
+[test: U+3000 on both sides of an ignored `;` before an edge id after a node]
+[test: A form feed before an ignored `;` before an edge id after a node]
+[test: A form feed after an ignored `;` before an edge id after a node]
+[test: A form feed on both sides of an ignored `;` before an edge id after a node]
+[test: U+2028 before an ignored `;` before an edge id after a node]
+[test: U+2028 after an ignored `;` before an edge id after a node]
+[test: U+2029 before an ignored `;` before an edge id after a node]
+[test: U+2029 after an ignored `;` before an edge id after a node]
+[test: A no-break space after a `;` before a directive at the end of a line]
+[test: U+3000 after a `;` before a directive at the end of a line]
+[test: A form feed after a `;` before a directive at the end of a line]
 
 文と同じ行でその後ろにある U+2028 または U+2029 の後ろにある、
 `style` や `classDef` の文を終わらせる `;` は、間に空白と改行だけがあり、

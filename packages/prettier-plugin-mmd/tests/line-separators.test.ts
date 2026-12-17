@@ -1158,6 +1158,86 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A[style:#x] ;\u2029 e1@-->B\n",
   ],
   [
+    "A no-break space before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u00a0;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A no-break space after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u00a0e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A no-break space on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u00a0;\u00a0e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u3000;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u3000e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u3000;\u3000e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u000c;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u000ce1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u000c;\u000ce1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+2028 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u2028;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B\u2028;e1@--> C\n",
+  ],
+  [
+    "U+2028 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u2028e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B;\u2028e1@--> C\n",
+  ],
+  [
+    "U+2029 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u2029;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B\u2029;e1@--> C\n",
+  ],
+  [
+    "U+2029 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u2029e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B;\u2029e1@--> C\n",
+  ],
+  [
+    "A no-break space after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u00a0%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
+    "U+3000 after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u3000%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
+    "A form feed after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u000c%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
     "U+2028 at the start of the continuation line that closes a flowchart label",
     'flowchart LR\nA["x"\n\u2028]\n',
     "flowchart LR\n  A[x\n    ]\n",
