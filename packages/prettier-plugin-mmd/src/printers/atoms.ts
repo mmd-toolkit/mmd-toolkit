@@ -49,8 +49,16 @@ export interface Atom {
  * How the whitespace before an atom is printed when the source has no line
  * break and no comment or directive there: one space, or none. Without a
  * rule, one space where the source has whitespace, none where it has none.
+ * `"single"` is one space in all, whatever stands in the gap: where directives
+ * stand in it, the space stands before them and they touch what follows, so
+ * that the gap without them holds that one whitespace character. It is the rule
+ * of a gap whose lexer reads exactly one whitespace character there (the name
+ * of a quadrant `classDef`, the node after the label of a link of an agentflow
+ * diagram), and of a gap that is a margin of a text which the Db holds with its
+ * blanks (the text after a keyword, the end of the period of a timeline before
+ * its colon).
  */
-export type GapRule = "space" | "none"
+export type GapRule = "space" | "none" | "single"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -418,7 +426,7 @@ interface StatementLine extends Line {
 
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
-  if (rule === "space") return " "
+  if (rule === "space" || rule === "single") return " "
   if (rule === "none") return ""
   return next.start > previous.end ? " " : ""
 }

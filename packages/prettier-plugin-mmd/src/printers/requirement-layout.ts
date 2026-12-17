@@ -256,7 +256,7 @@ export function layoutBodyItem(
     ),
     rules: new Map<number, GapRule>([
       [colon.range[0], "none"],
-      [value.range[0], "space"],
+      [value.range[0], "single"],
     ]),
     outdented: new Set(),
     lineBreaks: "joined",

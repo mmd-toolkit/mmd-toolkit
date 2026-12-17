@@ -471,12 +471,12 @@ spaces and tabs between a `]` and the word `label` or the bare `inertia` that
 follows it, and between the `)` of a strategy in parentheses and the bare
 `inertia` that follows it, as Prettier prints CSS `margin: 1px    2px;` as
 `margin: 1px 2px;`. Those descriptions are of a gap in which no directive
-stands. A directive in the gap is printed after one space and touches the unit
-that follows it (`label [1, 2] %%{x}%% (build)` is printed
-`label [1, 2] %%{x}%%(build)`). The gap before a `(` that follows a `]`, which
-holds a strategy or `(inertia)` in parentheses, is printed as one space. Keep
-bare inertia and (inertia) distinct, along with build, buy, outsource and
-market. The inertia forms can share a Db; do not supply defaults.
+stands. A directive in the gap has a space on each side
+(`label [1, 2]%%{x}%%(build)` is printed `label [1, 2] %%{x}%% (build)`). The
+gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
+parentheses, is printed as one space. Keep bare inertia and (inertia) distinct,
+along with build, buy, outsource and market. The inertia forms can share a Db;
+do not supply defaults.
 
 [fixture: wardley/decorations/decorations-all] [fixture:
 wardley/decorations/decorations-spaced] [fixture:
@@ -4093,7 +4093,7 @@ Output
 
 ```mmd
 wardley-beta
-  component %%{wrap}%%Glued [0.3, 0.6]
+  component %%{wrap}%% Glued [0.3, 0.6]
 ```
 
 ### Comments

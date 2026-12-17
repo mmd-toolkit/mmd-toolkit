@@ -495,9 +495,8 @@ Prettier と同じです（[規則 1](./printed-form.ja.md#1-記号の横の空�
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字するのと同じです。
 ここに挙げたのは、ディレクティブのない隙間です。
-隙間にディレクティブがあるときは、その前に空白 1 つを置き、
-後ろの単位に接して印字します。
-`label [1, 2] %%{x}%% (build)` は `label [1, 2] %%{x}%%(build)` になります。
+隙間にディレクティブがあるときは、その両側に空白 1 つずつを置いて印字します。
+`label [1, 2]%%{x}%%(build)` は `label [1, 2] %%{x}%% (build)` になります。
 `]` の後にある `(` の前の隙間（括弧の中の戦略と `(inertia)`）は、
 空白 1 つで印字します。
 括弧なしの `inertia` と `(inertia)`、`build`、`buy`、`outsource`、
@@ -3269,7 +3268,7 @@ JSON 整形や順の入れ替えはしません。
 
 ```mmd
 wardley-beta
-  component %%{wrap}%%Glued [0.3, 0.6]
+  component %%{wrap}%% Glued [0.3, 0.6]
 ```
 
 ### コメント

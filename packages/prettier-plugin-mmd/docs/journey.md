@@ -1267,8 +1267,8 @@ journey # c
 
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
-printed as without the directive, and the directive stands after its space and
-touches the unit that follows it. Within a line,
+printed as without the directive, and the directive has a space on each side
+where the gap has a space. Within a line,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 follows [flowchart directives](./flowchart.md#directives), which use the
 ordinary gap once. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1362,7 +1362,7 @@ Output
 ```mmd
 journey
   A %%{init: {}}%%: 5
-  B: %%{init: {}}%%5
+  B: %%{init: {}}%% 5
   C: 5%%{init: {}}%%: Me
 ```
 

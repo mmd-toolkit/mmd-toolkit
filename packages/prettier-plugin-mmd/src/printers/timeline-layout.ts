@@ -282,9 +282,9 @@ function textStatementRules(
 ): Map<number, GapRule> {
   switch (statement.type) {
     case "TimelineTitleStatement":
-      return new Map<number, GapRule>([[statement.value.range[0], "space"]])
+      return new Map<number, GapRule>([[statement.value.range[0], "single"]])
     case "TimelineSectionStatement":
-      return new Map<number, GapRule>([[statement.name.range[0], "space"]])
+      return new Map<number, GapRule>([[statement.name.range[0], "single"]])
     case "TimelineAccTitleStatement":
     case "TimelineAccDescrStatement":
       return accessibilityRules(source, statement)
@@ -350,7 +350,7 @@ function layoutEvents(
         event === statement.events[0] &&
         isKeywordWord(statement.period.value)
       )
-    if (addsSpace) rules.set(colon.start, "space")
+    if (addsSpace) rules.set(colon.start, "single")
     if (
       event === statement.events[0] &&
       statement.type === "TimelinePeriodStatement"
@@ -392,7 +392,7 @@ function layoutEvents(
     ) {
       lineEnds.push(previous)
     }
-    rules.set(event.range[0], "space")
+    rules.set(event.range[0], "single")
   }
   if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
     return keptAsWritten(start, end)

@@ -470,7 +470,7 @@ Prettier は、括弧の内側に空白を置かないからです。
 この規則はディレクティブを除いた行を読むので、その中の `style`、`:`、`#`、
 `;` は区間を作りません。
 `service%%{style}%% s0(logos:aws)[ #y; ]` は
-`service %%{style}%%s0(logos:aws)[#y;]` に、
+`service %%{style}%% s0(logos:aws)[#y;]` に、
 `service style1(logos:aws)[ #y ]%%{init:{"a":";"}}%%` は `[#y]` になります。
 `;` がディレクティブの外にある `[ #y; ]` は、空白を残します。
 

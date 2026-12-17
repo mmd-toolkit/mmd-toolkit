@@ -1046,7 +1046,7 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ```mmd
 cynefin-beta
-  complex %%{wrap}%%--> %%{wrap}%%clear %%{wrap}%%: %%{wrap}%%"GlobalLabel"
+  complex %%{wrap}%% --> %%{wrap}%% clear %%{wrap}%% : %%{wrap}%% "GlobalLabel"
 ```
 
 ### Comments

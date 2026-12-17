@@ -1135,7 +1135,7 @@ title T
 ([header-and-direction/directive-before-the-direction-output.mmd](../tests/fixtures/timeline/header-and-direction/directive-before-the-direction-output.mmd)):
 
 ```mmd
-timeline %%{init: {}}%%TD
+timeline %%{init: {}}%% TD
   title T
 ```
 
@@ -1755,8 +1755,8 @@ timeline
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]

@@ -1770,7 +1770,7 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive stands after its space and touches the unit that follows it.
+directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-statement] [fixture: directives/whitespace-on-each-side]
@@ -1804,7 +1804,7 @@ stateDiagram-v2
     %%{init: {}}%%
     B
   }
-  Foo %%{init: {}}%%--> B
+  Foo %%{init: {}}%% --> B
 ```
 
 A directive line before the header stands at the first column, which reads

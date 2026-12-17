@@ -1682,7 +1682,7 @@ Output
 
 ```mmd
 eventmodeling
-tf %%{wrap}%%01 evt Alpha %%{wrap}%%->> %%{wrap}%%02
+tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ```
 
 ### Semicolons

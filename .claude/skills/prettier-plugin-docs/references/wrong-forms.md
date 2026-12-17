@@ -590,6 +590,10 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A row of the table of the texts that start after a directive, that lists "the
+  `title` of a block diagram" as such a text: a block diagram reads `title t` as
+  two ids, so the directive after `title` stands in the gap between two ids and
+  has a space on each side.
 
 ## 3. How a sentence is backed
 

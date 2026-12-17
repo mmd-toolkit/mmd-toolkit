@@ -438,7 +438,7 @@ while `service s(logos:aws)[ #y; ]` has no `style` before the `:` and is printed
 `service s(logos:aws)[#y;]`. The rule reads a line without its directives, so a
 `style`, a `:`, a `#`, or a `;` inside one makes no stretch:
 `service%%{style}%% s0(logos:aws)[ #y; ]` is printed
-`service %%{style}%%s0(logos:aws)[#y;]`,
+`service %%{style}%% s0(logos:aws)[#y;]`,
 `service style1(logos:aws)[ #y ]%%{init:{"a":";"}}%%` is printed with `[#y]`,
 and the same line with a `;` outside the directive, `[ #y; ]`, keeps its space.
 

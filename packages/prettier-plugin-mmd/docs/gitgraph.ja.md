@@ -886,7 +886,7 @@ Prettier がブロックの中の行をそう印字するためです。
 ```mmd
 gitGraph
   commit id%%{wrap}%%: "A"
-  commit id: %%{wrap}%%"B"
+  commit id: %%{wrap}%% "B"
 ```
 
 ### Hidden yaml

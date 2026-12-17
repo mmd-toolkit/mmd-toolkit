@@ -390,7 +390,7 @@ function statementRules(
 
 /** The one rule of a statement of a keyword and its value or day: one space. */
 function afterKeywordRules(valueStart: number): Map<number, GapRule> {
-  return new Map<number, GapRule>([[valueStart, "space"]])
+  return new Map<number, GapRule>([[valueStart, "single"]])
 }
 
 /**

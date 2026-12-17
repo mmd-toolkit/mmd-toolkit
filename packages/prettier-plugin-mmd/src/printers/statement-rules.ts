@@ -1615,7 +1615,7 @@ export function accessibilityRules(
   )
   expectValue(colon, ":")
   const rules = new Map<number, GapRule>([[colon.range[0], "none"]])
-  if (statement.value !== null) rules.set(statement.value.range[0], "space")
+  if (statement.value !== null) rules.set(statement.value.range[0], "single")
   return rules
 }
 

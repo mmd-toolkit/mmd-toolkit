@@ -9,6 +9,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findCoveringRange,
@@ -107,6 +108,12 @@ export interface AbsentItem {
   readonly doc: Doc
   /** Whether it is a `;`, which stands against what comes before it. */
   readonly isSemicolon: boolean
+  /**
+   * Whether it is a directive that no `}%%` closes: it ends with its text, so
+   * whitespace written after it is read with it and is not the whitespace of
+   * the gap.
+   */
+  readonly isUnclosed: boolean
 }
 
 /** A line of the source that holds only items, such as a comment line. */
@@ -809,6 +816,11 @@ function toRun(
       ? parts.map((part) => ({
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
+          isUnclosed:
+            part.item.type === "Directive" &&
+            !source.text
+              .slice(part.item.range[0], part.item.range[1])
+              .endsWith("}%%"),
         }))
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
@@ -859,14 +871,17 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
  * removes both from the text (common.md, A directive is a token boundary, and
  * Style and classDef lines), so the whitespace of the gap is that of its
  * ordinary rule as if they were absent: what the text without them reads must
- * be what the ordinary rule prints. `rule` is that rule: one space, none, or,
- * where the gap has no rule, one space where the source has whitespace in the
- * gap and none where it has none. The items stay in the order written: a `;`
- * stands against what comes before it. Where the rule has one space, the space
- * stands before the first directive, or follows the `;` where there is no
- * directive, and the directives touch each other and what follows them, so that
- * they move with the next unit when a line is split (docs/flowchart.md,
- * Directives). Where it has none, the items touch what is on both sides.
+ * be what the ordinary rule prints. `rule` is that rule: `space`, `none`,
+ * `single`, or, where the gap has no rule, one space where the source has
+ * whitespace in the gap and none where it has none. The items stay in the
+ * order written: a `;` stands against what comes before it. Where the rule is
+ * `space`, each directive has a space on each side, except after a directive
+ * that no `}%%` closes. Where it is `single` or has no rule and the gap has a
+ * space, the space stands before the first directive, or follows the `;` where
+ * there is no directive, and the directives touch each other and what follows
+ * them: the unit after the gap reads exactly one whitespace character, so a
+ * space after the directive would leave two (docs/flowchart.md, Directives).
+ * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
  * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
@@ -884,7 +899,7 @@ export function printAbsentItems(
   start: number,
   end: number,
   run: ItemRun,
-  rule: "space" | "none" | undefined,
+  rule: GapRule | undefined,
   place: { readonly atLineStart: boolean; readonly atLineEnd: boolean } = {
     atLineStart: false,
     atLineEnd: false,
@@ -906,17 +921,23 @@ export function printAbsentItems(
       ? (run.spaceBefore && !place.atLineStart) ||
         (run.spaceAfter && !place.atLineEnd) ||
         run.spaceWithin
-      : rule === "space"
+      : rule === "space" || rule === "single"
   const doc: Doc[] = []
+  const spacesEach = rule === "space"
   let spaced = false
   for (const item of items) {
-    if (apart && !spaced && !item.isSemicolon) {
+    if (apart && !item.isSemicolon && (spacesEach || !spaced)) {
       doc.push(" ")
       spaced = true
     }
     doc.push(item.doc)
   }
-  if (apart && !spaced && !place.atLineEnd) doc.push(" ")
+  if (
+    apart &&
+    !place.atLineEnd &&
+    (spacesEach ? !items[items.length - 1].isUnclosed : !spaced)
+  )
+    doc.push(" ")
   return doc
 }
 

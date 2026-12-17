@@ -1638,7 +1638,9 @@ export function printInlineGap(
   )
     return printAsWritten(source, start, end)
   if (start >= end)
-    return ordinaryRule === "space" && !place.atLineStart && !place.atLineEnd
+    return (ordinaryRule === "space" || ordinaryRule === "single") &&
+      !place.atLineStart &&
+      !place.atLineEnd
       ? " "
       : ""
   // The `;` that the line rule ignores at the end of a line is dropped from a
@@ -1664,7 +1666,7 @@ export function printInlineGap(
   const run = gap.leading ?? gap.trailing
   if (run === null) {
     if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
-      return ordinaryRule === "space" ? " " : ""
+      return ordinaryRule === "space" || ordinaryRule === "single" ? " " : ""
     const spaced =
       !place.atLineStart &&
       !place.atLineEnd &&

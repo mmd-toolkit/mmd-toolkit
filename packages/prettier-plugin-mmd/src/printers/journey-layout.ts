@@ -392,7 +392,7 @@ function statementRules(
       return taskRules(statement, atoms, remainder)
     case "JourneyTitleStatement": {
       const rules = new Map<number, GapRule>([
-        [statement.value.range[0], "space"],
+        [statement.value.range[0], "single"],
       ])
       const tail = findTitleTail(source, statement)
       if (tail !== null) {
@@ -402,7 +402,7 @@ function statementRules(
       return rules
     }
     case "JourneySectionStatement":
-      return new Map<number, GapRule>([[statement.name.range[0], "space"]])
+      return new Map<number, GapRule>([[statement.name.range[0], "single"]])
     case "JourneyAccTitleStatement":
     case "JourneyAccDescrStatement":
       return accessibilityRules(source, statement)

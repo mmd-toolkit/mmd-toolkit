@@ -212,6 +212,16 @@ export function layoutVennStatement(
     const afterColon = colonValueStarts.has(atom.start)
     const beforeSizeColon =
       text === ":" && atoms[index + 1]?.start === sizeStart
+    // A directive before the text of a title keeps the form of the text that
+    // starts after a directive: one space before it, none after it
+    // (docs/compatibility.md, A directive at the start of one of the texts).
+    if (
+      statement.type === "VennTitleStatement" &&
+      atom.start === statement.value.range[0]
+    ) {
+      rules.set(atom.start, "single")
+      continue
+    }
     rules.set(
       atom.start,
       afterColon

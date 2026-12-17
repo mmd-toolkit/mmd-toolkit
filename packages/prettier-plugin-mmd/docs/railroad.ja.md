@@ -1884,7 +1884,7 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ```mmd
 railroad-beta
-  r %%{wrap}%%= %%{wrap}%%terminal("a%%{wrap}%%last");
+  r %%{wrap}%% = %%{wrap}%% terminal("a%%{wrap}%%last");
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr = %%{wrap}%% \"global\";"`。
@@ -1894,7 +1894,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r = %%{wrap}%%"global";
+  r = %%{wrap}%% "global";
 ```
 
 入力（エスケープ表記）:

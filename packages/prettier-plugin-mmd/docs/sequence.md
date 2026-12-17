@@ -827,7 +827,7 @@ The other two write the sign touching the arrow, `->>+ John`
 and are printed with the sign on the target as well. The whitespace is dropped
 only where a gap holds nothing but whitespace. A directive in the gap is placed
 as under [Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
-`A %%{init: {}}%%->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
+`A %%{init: {}}%% ->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
 `A ->> +%%{init: {}}%%B: v`, since the `+` touches the target.
 
 [fixture: arrow-spacing/directive-beside-arrow] [fixture:
@@ -1924,14 +1924,14 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive stands after its space and touches the unit that follows it. In the
-gaps of a color function of a `rect` or of the color of a `box`, it is placed
-otherwise: after the `(`, before a comma, and before the `)`, where the
-whitespace stays as written, the whitespace on both sides of the directive stays
-as written, and after a comma, which is printed with one space after it, the
-whitespace after the directive stays as written (see [Colors](#colors)). In a
-function that stays as written, such as one in capitals (`RGB(`), the directive
-stays as written with it.
+directive has a space on each side where the gap has a space. In the gaps of a
+color function of a `rect` or of the color of a `box`, it is placed otherwise:
+after the `(`, before a comma, and before the `)`, where the whitespace stays as
+written, the whitespace on both sides of the directive stays as written, and
+after a comma, which is printed with one space after it, the whitespace after
+the directive stays as written (see [Colors](#colors)). In a function that stays
+as written, such as one in capitals (`RGB(`), the directive stays as written
+with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]

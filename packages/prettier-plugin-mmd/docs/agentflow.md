@@ -1745,10 +1745,15 @@ the depth of the neighbouring statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Where an ordinary gap supplies a
-space, an inline directive follows that space and touches the next unit. A
-directive after a header separator moves into the body with its following
-statement, keeping whether they touch. A line already kept under Kept lines
-stays together.
+space, an inline directive has a space on each side. The node after the closing
+`|` of a link label that stays between two `|` is read after exactly one
+whitespace character, so a directive there stands after the one space and
+touches the node: `A -->|x.y|%%{init: {}}%%B` is printed
+`A -->|x.y| %%{init: {}}%%B`. A label that is printed between two arrows has the
+ordinary gap before its node: `A -->|x|%%{init: {}}%%B` is printed
+`A -- x --> %%{init: {}}%% B`. A directive after a header separator moves into
+the body with its following statement, keeping whether they touch. A line
+already kept under Kept lines stays together.
 
 Moving the following statement to a line of its own follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
@@ -1761,7 +1766,8 @@ directives/header-directive-touching-body] [fixture:
 directives/header-touching-kept-line] [fixture: directives/directive-gap]
 [fixture: directives/directive-header] [fixture: directives/directive-multiline]
 [fixture: directives/directive-touch] [fixture: directives/directive-value]
-[fixture: directives/directives-align]
+[fixture: directives/directives-align] [fixture:
+directives/node-after-link-label-one-space]
 
 Keep unclosed EOF endings and semicolons that stop a directive. Name text,
 first-style whitespace and the padding before a label comment that the label
