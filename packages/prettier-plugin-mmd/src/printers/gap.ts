@@ -205,6 +205,15 @@ export interface Gap {
    * (`BlockRules.rejectsLineRightAfter`) prints it again.
    */
   readonly semicolonLineRightAfter: boolean
+  /**
+   * The same gap read with the directives that start the line of the thing
+   * after it, up to a `;` that separates statements, as a line of their own;
+   * the items after the `;` stand with the thing after the gap. Null where the
+   * line does not start so. A block that needs the line right after a
+   * statement to start at the first column prints this gap
+   * (`BlockRules.rejectsLineRightAfter`).
+   */
+  readonly withDirectivesAsLine: Gap | null
 }
 
 /**
@@ -343,7 +352,7 @@ export function readGap(
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
-  return {
+  const gap: Gap = {
     trailing: toRun(
       source,
       first.parts,
@@ -364,6 +373,48 @@ export function readGap(
     semicolonLineRightAfter:
       lines[1].parts[0]?.separates === true &&
       (lines.length === 2 || lines[1].parts.every((part) => part.separates)),
+    withDirectivesAsLine: null,
+  }
+  const afterDirectives = last.parts.findIndex(
+    (part) => part.item.type !== "Directive",
+  )
+  if (afterDirectives <= 0 || !last.parts[afterDirectives].separates) return gap
+  const directiveParts = last.parts.slice(0, afterDirectives)
+  const afterSemicolon = last.parts.slice(afterDirectives + 1)
+  return {
+    ...gap,
+    withDirectivesAsLine: {
+      ...gap,
+      lines: [
+        ...ownLines,
+        {
+          run: toRun(source, directiveParts, false, false) as ItemRun,
+          blankBefore: emptyLineSeen,
+          whitespaceLineBefore: whitespaceLineSeen,
+          directivesOnly: true,
+          indentation: indentationBefore(source, last),
+          bareMarker: false,
+          percentBraceGaps: null,
+          singlePercent: false,
+          commentLinesOnly: false,
+          startsWithCommentLine: false,
+        },
+      ],
+      leading: toRun(source, afterSemicolon, last.spaceAfter, false),
+      leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
+      leadingIndentation: "",
+      leadingStartsWithCommentLine: startsWithCommentLine(
+        source,
+        afterSemicolon,
+      ),
+      leadingPercentBraceGaps: countGapsBeforePercentBrace(
+        source,
+        afterSemicolon,
+      ),
+      blankAfter: false,
+      whitespaceLineAfter: false,
+      semicolonLineRightAfter: false,
+    },
   }
 }
 
@@ -464,6 +515,7 @@ function readSingleLine(
     trailingEndsWithComment: false,
     whitespaceLineAfter: false,
     semicolonLineRightAfter: false,
+    withDirectivesAsLine: null,
   }
 }
 

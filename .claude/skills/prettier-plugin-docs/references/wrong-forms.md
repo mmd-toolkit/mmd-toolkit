@@ -577,6 +577,15 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` (`click A href click "/u"`) that says the whitespace ends the
+  statement and the line of only a `;` after it is dropped, for a flow and for
+  `global` as for the top level. A line of only a `;` of a flow or of `global`
+  is an element of the container and stays on a line of its own at the
+  indentation of the statements, where whitespace, a comment, or a directive
+  after a space ends the statement; only at the top level it is dropped. A
+  sentence that says "a container" lists the top level, a flow, and `global`
+  apart, each with a fixture.
 
 ## 3. How a sentence is backed
 
@@ -962,6 +971,15 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that a line of only a directive after an agentflow click statement
+  that holds an erased `click` stands at the first column, backed by fixtures of
+  a directive and by none of an empty description block (`accDescr {}`), which
+  mermaid.js removes before it reads the lines in the same way: the block that
+  the printer indented left a line of whitespace, and 12.0.0 and 12.3.0 rejected
+  the printed text. The case table of the sentence names what mermaid.js removes
+  before it reads the lines (a directive, a closed description block with no
+  text), each spelling of it, each thing that follows, and a directive before a
+  `;` and before a block (`%%{init: {}}%%;B`, `%%{init: {}}%%accDescr {}`).
 
 ## 4. Reviewing a change of these documents
 
