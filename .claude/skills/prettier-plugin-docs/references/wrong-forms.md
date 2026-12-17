@@ -594,10 +594,15 @@ Contents:
   a mindmap diagram read as the text of a node, a railroad
   `accTitle: t %%{wrap;` before two lines (the other form is rejected), the
   forms of an info diagram (drawn the same), a treeView name with no quotes
-  (11.14.0 rejects the written form), and a Venn `title t %%{wrap;` before two
-  `set` lines. A narrowing is checked by listing, for each diagram type, each
-  form that falls on the narrowed side and the row, sentence, or record that
-  backs it.
+  (some of the versions that count reject the written form), and a Venn
+  `title t %%{wrap;` before two `set` lines.
+- "A mindmap diagram rejects the text at the end of the text, with the `;` and
+  without it" for the `accTitle:` and `accDescr:` lines that a mindmap diagram
+  reads as the text of a node. It holds only where the line stands as far left
+  as the root or farther, where mermaid.js rejects every line; a line deeper
+  than the root is a node of its own, accepted, and drawn differently with the
+  `;` and without it, as the last line and before a line that holds a node. The
+  sentence named no position of the line in the tree.
 - A row that says "draw the other form differently" for types where the other
   form is rejected for some texts of the row (a packet with two blocks, a
   cynefin `complex` over a quoted name), and a row for treeView that gives the
