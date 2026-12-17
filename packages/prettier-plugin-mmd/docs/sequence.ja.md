@@ -463,7 +463,14 @@ sequenceDiagram
 書かれたまま残します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-`links` と `properties` の JSON の中の空白は、値の一部なので残します。
+`link` の名前と URL の中と、`links` の JSON の文字列の中にある連なりも、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+`properties` の JSON の文字列の中にある連なりも、
+書かれたまま残します（詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白)
+を参照）。
+`link` の `@` の隣と、JSON の文字列の外にある連なりは、空白 1 つで印字します。
 ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -483,6 +490,39 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/link-name-and-url-runs-kept]
+[fixture: whitespace-between-tokens/link-url-tab-runs-kept]
+[fixture: whitespace-between-tokens/link-name-tab-runs-kept]
+[fixture: whitespace-between-tokens/link-at-tab-runs-collapsed]
+[fixture: whitespace-between-tokens/link-names-differing-by-runs-kept]
+[fixture: whitespace-between-tokens/link-without-at-runs-kept]
+[fixture: whitespace-between-tokens/link-at-first-runs-kept]
+[fixture: whitespace-between-tokens/link-at-second-runs-collapsed]
+[fixture: whitespace-between-tokens/link-character-before-at-dropped-runs-collapsed]
+[fixture: whitespace-between-tokens/link-astral-character-before-at-runs-kept]
+[fixture: whitespace-between-tokens/link-second-at-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/link-semicolon-runs-kept]
+[fixture: whitespace-between-tokens/link-percent-signs-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/link-entity-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-directive-in-url-runs-kept]
+[fixture: whitespace-between-tokens/links-string-runs-kept]
+[fixture: whitespace-between-tokens/links-keys-differing-by-runs-kept]
+[fixture: whitespace-between-tokens/links-escaped-quote-and-backslash-runs-kept]
+[fixture: whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+[fixture: whitespace-between-tokens/links-tab-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-top-level-string-runs-kept]
+[fixture: whitespace-between-tokens/links-array-runs-kept]
+[fixture: whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept]
+[fixture: whitespace-between-tokens/links-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/links-semicolon-runs-kept]
+[fixture: whitespace-between-tokens/links-percent-signs-runs-collapsed]
+[fixture: whitespace-between-tokens/links-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/links-directive-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-entity-in-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-string-runs-kept]
 [fixture: whitespace-between-tokens/block-text-tab-runs-kept]
 [fixture: whitespace-between-tokens/message-wrap-prefix-tab-runs-kept]
 [fixture: whitespace-between-tokens/note-wrap-prefix-tab-runs-kept]

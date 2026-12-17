@@ -448,9 +448,14 @@ a description after `as` is printed as one space, but for a run of tabs alone
 between two characters of a text that mermaid.js wraps, which stays as written
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the whitespace in the JSON of `links` and `properties` is part of the
-value, and is kept. A text with a `<` stays as written there too, also the text
-of a block. So does a text in a diagram whose frontmatter or directives declare
+while a run inside the name and the URL of a `link`, and inside a string of the
+JSON of `links`, stays as written (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and so does a run inside a string of the JSON of `properties` (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). A run beside the
+`@` of a `link`, and a run outside the strings of the JSON, is printed as one
+space. A text with a `<` stays as written there too, also the text of a block.
+So does a text in a diagram whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 but for the text of a block and the color of a `rect`, which are printed there
 as in a diagram without the declaration (see
@@ -467,7 +472,40 @@ whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
 whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
-[fixture: whitespace-between-tokens/block-text-tab-runs-kept] [fixture:
+[fixture: whitespace-between-tokens/link-name-and-url-runs-kept] [fixture:
+whitespace-between-tokens/link-url-tab-runs-kept] [fixture:
+whitespace-between-tokens/link-name-tab-runs-kept] [fixture:
+whitespace-between-tokens/link-at-tab-runs-collapsed] [fixture:
+whitespace-between-tokens/link-names-differing-by-runs-kept] [fixture:
+whitespace-between-tokens/link-without-at-runs-kept] [fixture:
+whitespace-between-tokens/link-at-first-runs-kept] [fixture:
+whitespace-between-tokens/link-at-second-runs-collapsed] [fixture:
+whitespace-between-tokens/link-character-before-at-dropped-runs-collapsed]
+[fixture: whitespace-between-tokens/link-astral-character-before-at-runs-kept]
+[fixture: whitespace-between-tokens/link-second-at-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/link-semicolon-runs-kept] [fixture:
+whitespace-between-tokens/link-percent-signs-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/link-entity-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-directive-in-url-runs-kept] [fixture:
+whitespace-between-tokens/links-string-runs-kept] [fixture:
+whitespace-between-tokens/links-keys-differing-by-runs-kept] [fixture:
+whitespace-between-tokens/links-escaped-quote-and-backslash-runs-kept] [fixture:
+whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+[fixture: whitespace-between-tokens/links-tab-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-top-level-string-runs-kept] [fixture:
+whitespace-between-tokens/links-array-runs-kept] [fixture:
+whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept] [fixture:
+whitespace-between-tokens/links-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/links-semicolon-runs-kept] [fixture:
+whitespace-between-tokens/links-percent-signs-runs-collapsed] [fixture:
+whitespace-between-tokens/links-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/links-directive-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-entity-in-string-runs-kept] [fixture:
+whitespace-between-tokens/properties-string-runs-kept] [fixture:
+whitespace-between-tokens/block-text-tab-runs-kept] [fixture:
 whitespace-between-tokens/message-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
 whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
