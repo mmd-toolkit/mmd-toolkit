@@ -3455,8 +3455,8 @@ tails are not shown in code blocks.
 ### Long lines
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
-keep authored line breaks. A line break inside a quoted name stays, since
-11.17.2 and later versions draw it as spaces that the name keeps, where the name
+keep authored line breaks. A line break inside a quoted name stays, since some
+of the versions that count draw it as spaces that the name keeps, where the name
 with one space in its place is drawn narrower (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Breaking a bare node name onto two lines changes the drawing.
