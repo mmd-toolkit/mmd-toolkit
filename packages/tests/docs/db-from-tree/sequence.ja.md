@@ -420,6 +420,9 @@ U+1F600 と `@ https://x` は、`@` が 3 番目のコード単位なので、
 空のラベルでなく U+D83D だけを設定します。
 `link A: @ https://x` と U+1F600 は、ラベル `@ https://x` と U+D83D に、
 URL `https://x` と U+1F600 を設定します。
+`link A:` と U+1F600 と `a` は、
+最後の 2 つのコード単位が下位サロゲートと `a` なので、
+ラベル U+D83D に URL U+1F600 と `a` を設定します。
 `link A: a` と U+1F600 は、最後の 2 つのコード単位がペア全体なので、
 `a` を設定します。
 
@@ -431,6 +434,7 @@ URL `https://x` と U+1F600 を設定します。
 [fixture: sequence/db-link-at-second-surrogate-pair]
 [fixture: sequence/db-link-at-first-surrogate-pair-last]
 [fixture: sequence/db-link-without-at-surrogate-pair-last]
+[fixture: sequence/db-link-without-at-surrogate-pair-cut]
 
 テキストはテキスト部分のものなので、
 `link A: wrap: Dash @ https://x.example` は `Dash` に `https://x.example`
