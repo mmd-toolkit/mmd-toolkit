@@ -346,8 +346,10 @@ flowchart と同じです。
 
 折り返しの接頭辞 `wrap:` と `nowrap:` は、テキストに接していても、
 間に空白を 1 つ置きます。
-`A->>B:wrap:x` は `A ->> B: wrap: x` と印字し、
-ノートや参加者の別名のテキストも同じにします。
+`A->>B:wrap:x` は `A ->> B: wrap: x` と印字し、ノート、参加者の別名、`details`、
+`link`、`links`、`properties` のテキストも同じにします。
+連なりを書かれたまま残す場所は、残したままにします。
+`details A: wrap:x   y` は `details A: wrap: x   y` と印字します。
 Prettier は値の前のコロンの後に、空白を 1 つ置きます。
 折り返しの接頭辞 `wrap:` と `nowrap:` の後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -363,6 +365,14 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 [fixture: whitespace-between-tokens/wrap-text-spaced]
 [fixture: whitespace-between-tokens/block-text-touching-spaced]
+[fixture: whitespace-between-tokens/details-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/details-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/link-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/link-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/links-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/links-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/properties-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 U+2028 と U+2029 はそのまま残します。
@@ -511,6 +521,9 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/details-entity-runs-kept]
 [fixture: whitespace-between-tokens/details-directive-after-text-runs-kept]
 [fixture: whitespace-between-tokens/details-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/link-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/links-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/properties-nowrap-prefix-runs-kept]
 [fixture: whitespace-between-tokens/details-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-details-runs-kept]
 [fixture: whitespace-between-tokens/link-name-and-url-runs-kept]

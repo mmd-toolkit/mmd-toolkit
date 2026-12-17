@@ -342,8 +342,10 @@ whitespace-between-tokens/tabs-collapsed]
 
 A wrap prefix, `wrap:` or `nowrap:`, is separated from its text by one space,
 also where they touched: `A->>B:wrap:x` is printed `A ->> B: wrap: x`, and so is
-the text of a note or of the alias of a participant. Prettier puts one space
-after a colon before a value, so
+the text of a note, of the alias of a participant, and of a `details`, `link`,
+`links`, or `properties` statement, where the runs that stay as written stay:
+`details A: wrap:x   y` is printed `details A: wrap: x   y`. Prettier puts one
+space after a colon before a value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same space
 for spaces and tabs after `wrap:` and `nowrap:`. The text after the keyword of a
 block or a section (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
@@ -355,7 +357,15 @@ spaces and tabs between a block or section keyword and its text, as Prettier
 prints `return  x` as `return x;`.
 
 [fixture: whitespace-between-tokens/wrap-text-spaced] [fixture:
-whitespace-between-tokens/block-text-touching-spaced]
+whitespace-between-tokens/block-text-touching-spaced] [fixture:
+whitespace-between-tokens/details-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/details-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/links-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/links-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/properties-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept]
 
 A directive in the gap is placed as under [Directives](#directives), and a
 U+2028 or U+2029 stays where it is.
@@ -495,6 +505,9 @@ whitespace-between-tokens/details-directive-in-text-runs-kept] [fixture:
 whitespace-between-tokens/details-entity-runs-kept] [fixture:
 whitespace-between-tokens/details-directive-after-text-runs-kept] [fixture:
 whitespace-between-tokens/details-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/link-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/links-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/properties-nowrap-prefix-runs-kept] [fixture:
 whitespace-between-tokens/details-html-tag-runs-kept] [fixture:
 whitespace-between-tokens/white-space-theme-css-details-runs-kept] [fixture:
 whitespace-between-tokens/link-name-and-url-runs-kept] [fixture:

@@ -643,6 +643,16 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence for a sequence `link` that says a run beside the `@` is printed as
+  one space, where the `@` can stand first in the text
+  (`link A: @   https://x.y` has no name before it, and the run after it is
+  inside the name, which is the text without its last UTF-16 code unit): the
+  sentence names the runs outside the name and the URL, such as
+  `link A: Docs   @   https://x.y`, and gives the `@` of
+  `link A: @   https://x.y/a   b` as a case of its own.
+- A sentence for the end of a string of JSON that says "a `"` that no `\` takes"
+  without saying what the `\` does: a `\` takes the one character after it, so
+  the `"` of `\"` does not close the string, and the `"` of `\\"` does.
 
 ## 3. How a sentence is backed
 
