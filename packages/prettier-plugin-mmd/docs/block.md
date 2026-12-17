@@ -1002,8 +1002,8 @@ styles/class-spaces] [fixture: styles/style-commas-spaced] [fixture:
 styles/class-definition-commas-spaced] [fixture:
 styles/class-definition-comma-spaced] [fixture:
 styles/class-definition-comma-beside-directive-kept] [fixture:
-styles/style-statement-commas-spaced] [test: U+2029 before the comma of a block
-classDef statement] [test: block:
+styles/style-statement-commas-spaced] [fixture: styles/styles-with-a-directive]
+[test: U+2029 before the comma of a block classDef statement] [test: block:
 a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors] [test: block:
 a-color-that-a-directive-and-a-character-follow-stays] [test: block:
@@ -1038,11 +1038,30 @@ version of mermaid.js that counts draws the same figure (see
 The run is printed as one space also where the settings declare `white-space`
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The exception is a diagram whose CSS can read the value of a `class` attribute:
+mermaid.js writes the run into the attribute, a selector such as
+`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
+the `}` that closes the rule of a `classDef`, tells the two texts apart, and the
+run stays as written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+The spaces and tabs at the ends of the class name are dropped in every case,
+since mermaid.js does not write them into the attribute.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
 styles/class-name-runs-collapsed] [fixture:
 styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
-styles/trailing-whitespace-dropped] [fixture: styles/styles-with-a-directive]
+styles/trailing-whitespace-dropped] [fixture:
+styles/class-name-runs-kept-selector-contains] [fixture:
+styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
+styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
+styles/class-name-runs-kept-selector-after-comment-start-in-line-comment]
+[fixture: styles/class-name-runs-kept-escape-in-directive] [fixture:
+styles/class-name-runs-kept-escape-in-selector-name] [fixture:
+styles/class-name-runs-kept-with-tabs] [fixture:
+styles/class-name-runs-collapsed-selector-words] [fixture:
+styles/class-name-runs-collapsed-style-element-in-label] [fixture:
+styles/class-name-with-a-comma-runs-kept] [fixture:
+styles/class-name-ends-dropped-where-runs-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` (rule 1, for spaces and tabs, as above), and the runs between its words as

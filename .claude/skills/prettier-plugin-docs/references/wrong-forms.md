@@ -299,6 +299,14 @@ Contents:
   What puts the row under rule 4 is a fact: the header is written once, so no
   other line with its name adds anything, and no text follows the colon, so
   neither case of step 3 holds.
+- "The browsers read some forms of its arguments from different versions on",
+  given for every color function that is not in the form of CSS Color Module
+  Level 3, as the reason that a sequence `box` keeps the runs of tabs of its
+  text where either reading wraps. The reason holds only for a function that
+  some browser reads. `rgb(foo)`, `rgb(1, 2)`, and `rgb()` are read by no
+  browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
+  WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
+  `Group`. A form that no browser reads shows no difference between versions.
 
 ## 2. What a sentence states
 
@@ -440,6 +448,17 @@ Contents:
   single-quoted, and a block scalar too, which have none, and each of those
   scalars is a string. The sentence says what the formatter reads and the
   declarations that it keeps though the figure is the same.
+- "The Db of the printed text is the Db of the written text" for the class texts
+  that stay as written, beside the sentence that drops the padding of the text
+  of a mindmap node in the same diagram: the Db of such a node differs by the
+  padding, which the formatting check allows. The sentence names the Db it means
+  (the classes), and the other sentence its difference.
+- "Neither the SVG nor the pixels differed" for a node text whose trailing
+  spaces were dropped: the SVG differed in the spaces at the end of the text,
+  which the drawing ignores, and the pixels were the same.
+- A sentence that prints the runs of a class list or of a blank class as one
+  space, with the exception that another section states left out of the sentence
+  itself (the requirement list of rules, the mindmap blank icon and class).
 - "The first `:` of a style" as the colon of a key, where the name holds an
   escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
   (`--c\: d:red`), which cuts the custom property and draws another figure in a
@@ -711,6 +730,16 @@ Contents:
   name with no quotes. The row says "differently, or reject it" where the other
   form is rejected for some texts, and names the form of the text (a name in
   quotes) where a version rejects the written form for another spelling.
+- A sentence for a sequence `link` that says a run beside the `@` is printed as
+  one space, where the `@` can stand first in the text
+  (`link A: @   https://x.y` has no name before it, and the run after it is
+  inside the name, which is the text without its last UTF-16 code unit): the
+  sentence names the runs outside the name and the URL, such as
+  `link A: Docs   @   https://x.y`, and gives the `@` of
+  `link A: @   https://x.y/a   b` as a case of its own.
+- A sentence for the end of a string of JSON that says "a `"` that no `\` takes"
+  without saying what the `\` does: a `\` takes the one character after it, so
+  the `"` of `\"` does not close the string, and the `"` of `\\"` does.
 
 ## 3. How a sentence is backed
 
@@ -818,6 +847,28 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A block `class A c   d` and a requirement `r:::c   d` printed with the run
+  collapsed, as drawn the same, where the drawing tool had collapsed the runs of
+  the `class` attribute before it compared. mermaid.js writes the class text
+  whole into the attribute, and a rule `[class*="c d"]` in `themeCSS` colors the
+  element for one text and not for the other. The same holds for the mindmap
+  `:::` class and, in 10.9.8 and 11.7.0, the mindmap `::icon(`. Kanban cards and
+  the text of a node are drawn the same.
+- A selector after the `}` of a block `classDef`
+  (`classDef k fill:red}[class*="c d"] * {fill:blue`), a `style` statement, and
+  a `fontFamily` reported as having no effect on the `class` attribute, where
+  the control wrote its own `!important` after the last declaration, which
+  mermaid.js adds itself, and the rule was invalid. With a control that works,
+  the `classDef` acts in 11.7.0, where the other versions reject the value or do
+  not read the selector, the `fontFamily` acts in every version after a `;`, and
+  the `style` statement acts in none.
+- A mark that a condition names, drawn only where it does what the sentence
+  says. A selector after the `}` of a `classDef` was drawn where the `}` closes
+  the rule, and not where it stands in a string, in a comment, or in a `url(…)`
+  (`content:"}"}[class*="c d"] * {fill:blue`), and a `[` in a style sheet was
+  not drawn in the value of a property (`--x: [class*="c d"]`). Draw the mark
+  also where the language reads it as something else, and written as an escape
+  and as an entity.
 - A condition on the lines of the written text (a line that holds `style` and a
   `\`) run on inputs whose statements stand on lines of their own. Where a `;`
   joined them, formatting printed them on lines of their own, the condition
@@ -896,6 +947,40 @@ Contents:
   composite block is not reached, where the shape that is not reached is the
   composite block itself (`class C k` for `block:C`) and the shapes inside it
   are reached by their own ids and classes.
+- A keep added to the path of the printer that prints a line of plain text,
+  checked on such lines only. A mindmap class followed by a directive that ends
+  the line (`:::cls   %%{init: {}}%%  `) is printed by the path of lines with a
+  directive, which collapsed the runs the new sentence keeps. For each statement
+  kind that a sentence names, run the line with a directive after it, with a
+  comment, with a `;`, with a U+2028 and a U+2029, and with a directive inside.
+- A sentence that names the statements that hold a text, with a printer that
+  follows the sentence, and leaves out a statement that holds the same field in
+  the tree. The class list of a requirement diagram was named for a requirement
+  and for a statement of names and classes, and an element has the same
+  `cssClasses`: `element e:::c   d {` kept its runs where the other two printed
+  one space. The statements are listed from the node types that have the field
+  in the tree, not from the sentence, and each is run.
+- A claim that a text reaches the style sheet, drawn against a control that
+  differs from the case by more than the claim: a rule carried by
+  `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against
+  `nodeBorder: "#333"`. The figures differed because the value changed the style
+  sheet, and the rule was not in it. The control has the same value without the
+  part in question, or the style text of the SVG is read. The `themeCSS` and the
+  `fontFamily` at the top level of the settings carry a selector; no value of
+  `themeVariables` did in the drawings that were made.
+- A kept text drawn against a control that is the kept text itself. For the
+  mindmap `:::cls   %% x`, `:::c  %%{init: {}}%%  d`, `:::cls   ;`, and the
+  block and requirement classes with a directive inside, the "collapsed" text
+  was the printed text, which keeps the runs, so written and "collapsed" were
+  drawn the same and showed nothing. The control is the text with the runs the
+  sentence keeps collapsed (`:::cls %% x`, `:::c %%{init: {}}%% d`), and it is
+  drawn to differ before the keep is written.
+- A selector that cannot differ for the element it is drawn on: the mindmap icon
+  is the `class` of an `<i>` that has no descendants, so `[class*="c d"] * {…}`
+  colors nothing in any form. The selector for the icon is `[class*="c d"] {…}`
+  with a visible declaration (`display: inline-block`, a width, a height, a
+  background), and the control shows a difference in 10.9.8 and 11.7.0, the
+  versions that write the icon into the attribute.
 - A kept form limited to the texts that the styles of a statement reach, backed
   by the statements that the document names and by the word written plainly. A
   style gets to a text in two ways, as the `style` attribute of the element and
@@ -1206,6 +1291,15 @@ Contents:
   long title differ and the fixture that the row cites, with a short title,
   draws the same in every version. A row names the condition that its records
   show.
+- Fixtures named for a comment and a `;` after a class
+  (`class-name-runs-kept-comment-after` for `class A c   d %% x` of a block
+  diagram, `class-comment-after-kept-where-css-reads-class` for `:::cls   %% x`
+  of a mindmap node), and the sentence that called the `%% x` a comment after
+  the class. The tree has the `%% x` and the `;` inside the class text
+  (`BlockLiteral` `c   d %% x`, `MindmapLiteral` `cls   %% x`), and a selector
+  that holds `%% x` or `d;` styles the node in every version that counts, so
+  they are characters of the class, not a comment and not the end of a
+  statement.
 - A test named for a comment after a class
   (`continued-semicolon-class-comment-…`) whose input is `:::c;  %% c` in a
   requirement diagram, with the expected output `:::c; %% c`: the name and the
@@ -1319,6 +1413,38 @@ Contents:
   the usual spacing that the sentence names (the runs between the words, the
   whitespace around the `,` that a string holds) has a fixture that holds a line
   with the `;` and a line with the same styles without it.
+
+- The first versions of a `calc()` as an argument of a color function, taken
+  from the row `css.types.calc.color_component` of browser-compat-data (Chrome
+  119, Firefox 128, Safari 16.4). The row is a `calc()` in a component of a
+  relative color, and a note of `css.types.calc` gives Firefox 59 for a `calc()`
+  in `rgb()`, so the numbers are false for `rgb(calc(1 + 2), 2, 3)`. A row of
+  that file is read for its scope, its `spec_url`, and its tags, and a version
+  is stated for the scope that the row has.
+- The first versions of a relative color taken as the versions of its full
+  support. The rows `rgb.relative_syntax` and `hsl.relative_syntax` have full
+  support from Chrome 122 and 125 and from Safari 18, and an earlier entry with
+  `partial_implementation` (Chrome 119, Safari 16.4) that reads the form and
+  computes the channels wrongly. A sentence that gives the first version of a
+  form reads every entry of its row, and names the partial one.
+- Two kinds of color function that no browser or some browser reads, given as
+  all there is, where the printer also answers as for the second kind for a
+  function with another function or a comment inside, or one that starts with
+  `from` and whitespace, such as `rgb(foo(1), 2, 3)`, which no browser reads.
+  The sentence names the third group.
+- A relative color described as any function with `from` inside. The printer
+  answers for `from` followed by whitespace at the start of the arguments
+  (`rgb(from foo r g b)`); `rgb(from)` is no color to it.
+- "The printer touches only a function that every browser reads", given with a
+  definition by digits and at most one dot that takes in `rgb(5.,2,3)` (no
+  browser reads it), `rgb(1.5,2,3)` (browsers read it from Chrome 66, Firefox
+  52, and Safari 12.1), and `rgba(1,2,3,50%)` (the current browsers read it; no
+  first version is recorded). The definition and the answer about the color
+  (`answerAboutColor`) are two readings of one text; where they differ, the
+  sentence names every difference, not two of three.
+- A test row `RGB(1,2,3)` asserted as a color candidate: the pattern of
+  mermaid.js takes the name of a function in lower case only, so the candidate
+  of that text is the word `RGB`.
 
 ## 4. Reviewing a change of these documents
 
