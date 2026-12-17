@@ -1074,10 +1074,20 @@ U+2029 を空白に置き換えても、消しても、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない行末を与えます。
 
 [test: venn: title-line-separator-spaces]
+[test: venn: title-paragraph-separator-spaces]
 [test: Venn: a U+2029 at the end of the title]
 [fixture: venn/title/title-white-space-start-blanks-kept]
 [fixture: venn/title/title-white-space-end-blanks-kept]
 [fixture: venn/title/title-white-space-runs-kept]
+[fixture: venn/title/title-white-space-frontmatter-start-blanks-kept]
+[fixture: venn/title/title-white-space-frontmatter-end-blanks-kept]
+[fixture: venn/title/title-white-space-frontmatter-runs-kept]
+[fixture: venn/title/title-tab-separator]
+[fixture: venn/title/title-tabs-collapsed]
+[fixture: venn/title/title-white-space-tabs-kept]
+[fixture: venn/title/title-white-space-frontmatter-tabs-kept]
+[fixture: venn/title/text-padding-dropped]
+[fixture: venn/title/title-statement-words]
 
 次のソース行の字下げは値の一部なので、
 `title` の LF と `  T` は `title T` と印字されます。
@@ -1087,8 +1097,11 @@ U+2029 を空白に置き換えても、消しても、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
-[fixture: venn/title/text-padding-dropped]
+[fixture: venn/title/title-next-line]
 [fixture: venn/title/title-white-space-next-line-indent-kept]
+[fixture: venn/title/title-white-space-frontmatter-next-line-indent-kept]
+[fixture: venn/title/title-white-space-next-line-tab-indent-kept]
+[fixture: venn/title/title-white-space-frontmatter-next-line-tab-indent-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後に空白 2 個、タブ、空白 1 個が続くタイトルは、
@@ -1121,6 +1134,10 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: venn/title/title-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-two-directives-trailing-blanks-dropped]
 [fixture: venn/title/title-white-space-directive-blanks-kept]
+[fixture: venn/title/title-white-space-frontmatter-directive-blanks-kept]
+[test: a tab before and after the last directive of a title]
+[fixture: venn/title/title-white-space-directive-tab-blanks-kept]
+[fixture: venn/title/title-white-space-frontmatter-directive-tab-blanks-kept]
 
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、
@@ -1166,13 +1183,29 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 を参照）、`title T  %% c  ` は変えません。
 
 [test: runs and spaces around a comment after the text of a title]
-[test: text after a directive and spaces at the end of a title]
-[test: a no-break space after a directive and spaces at the end of a title]
+[test: a tab before a comment after the text of a title]
+[test: a no-break space before a comment after the text of a title]
+[test: U+3000 before a comment after the text of a title]
+[test: U+2003 before a comment after the text of a title]
 [test: a comment and spaces after a directive that ends a title]
+[test: a comment and spaces at the end of a title after text that follows a directive]
+[test: a comment after U+2028 after the text of a title]
+[test: a comment after U+2029 after the text of a title]
+[test: a comment after U+2028 after a directive that follows the text of a title]
+[test: a comment after U+2029 after a directive that follows the text of a title]
 [test: spaces after a directive that starts a title]
 [test: a directive and spaces only as a title]
+[test: text after a directive and spaces at the end of a title]
+[test: a no-break space after a directive and spaces at the end of a title]
 [test: U+2028 and spaces after the last directive of a title]
+[fixture: venn/title/title-white-space-directive-blanks-kept]
+[fixture: venn/title/title-white-space-frontmatter-directive-blanks-kept]
 [fixture: venn/title/title-white-space-comment-mark-gap-kept]
+[fixture: venn/title/title-white-space-frontmatter-comment-mark-gap-kept]
+[test: the title of a Venn diagram with a directive that holds a line break or a semicolon]
+[fixture: venn/title/title-comment-mark-tab-gap-collapsed]
+[fixture: venn/title/title-white-space-comment-mark-tab-gap-kept]
+[fixture: venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
 
 行の規則が無視する `;` の後の行にテキストがあるタイトルは、
 `;` とその行の字下げを含めて、書かれたまま残します。
@@ -1191,7 +1224,6 @@ LF と title で受理する広い種類の区切りは正規化します。
 [corpus fixture: venn/lex-gap-title-comment]
 [fixture: venn/title/repeated-title] [fixture: venn/title/title-directive]
 [fixture: venn/title/title-inline-percent] [fixture: venn/title/title-next-line]
-[fixture: venn/title/title-statement-words]
 [fixture: venn/title/title-tab-separator]
 [fixture: venn/title/title-ends-dropped-at-end-of-input]
 [fixture: venn/title/title-whitespace-only]
