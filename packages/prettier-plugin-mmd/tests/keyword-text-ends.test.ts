@@ -492,6 +492,14 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     },
   },
   {
+    name: "a comment and spaces at the end of a title after text that follows a directive",
+    written: "T %%{x}%% U  %% c  ",
+    printed: {
+      quadrant: "T %%{x}%% U  %% c",
+      gantt: "T %%{x}%% U  %% c",
+    },
+  },
+  {
     name: "runs and spaces around a comment after the text of a title",
     written: "T  %% c  ",
     printed: {
@@ -5527,6 +5535,63 @@ describe.each(radarLines)("a radar chart with the %s line", (line) => {
     },
   )
 })
+
+/**
+ * A comment after a U+2028 or U+2029 in the title of a Venn diagram and of a C4
+ * diagram, by what stands before the separator: the text of the title, or a
+ * directive with spaces around it. The comment is read through and the value of
+ * the title goes on after it, so the title stays as written, with the spaces at
+ * the end of the comment line and with the line after it not indented
+ * (docs/venn.md and docs/c4.md, Title; docs/compatibility.md, A comment line
+ * after U+2028 or U+2029).
+ */
+const titleCommentAfterSeparatorCases = [
+  {
+    name: "a comment after U+2028 after the text of a title",
+    written: "T\u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after the text of a title",
+    written: "T\u2029%% c  ",
+  },
+  {
+    name: "a comment after U+2028 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2029%% c  ",
+  },
+] as const
+
+describe.each(
+  titleStatementTypes.filter(
+    ({ name }) => name === "a Venn diagram" || name === "a C4 diagram",
+  ),
+)(
+  "a comment after U+2028 or U+2029 in the title of $name",
+  ({ header, printedHeader, statement }) => {
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name before a statement",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n${statement}\n`,
+          `${printedHeader}\n  title ${written}\n${statement}\n`,
+        )
+      },
+    )
+
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name at the end of the text",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n`,
+          `${printedHeader}\n  title ${written}\n`,
+        )
+      },
+    )
+  },
+)
 
 /** The text without the spaces and tabs at its end. */
 function withoutSpacesAndTabsAtTheEnd(text: string): string {

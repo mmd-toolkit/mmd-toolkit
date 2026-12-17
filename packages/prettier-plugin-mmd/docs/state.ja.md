@@ -1829,6 +1829,14 @@ stateDiagram-v2
 擬似状態の印は、`<<fork>>`、`<<join>>`、`<<choice>>` と、
 `[[ ]]` で書いた同じ語です。
 その前には、名前に接して書かれていても、空白を 1 つ置きます。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+この空白のほうが読みやすくなります。
+名前がどこで終わり印がどこで始まるかを示し、
+両者がそれぞれ 1 つのまとまりとして読めるからです。
+対象にする版はどれも、接した形と空白のある形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [corpus fixture: state/lex-fork-spaced-id]
 [corpus fixture: state/lex-choice-square-brackets]
@@ -2347,12 +2355,78 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
 
+- `style A fill:red %%{wrap foo;`、`style A fill:#f00 %%{wrap foo;`、
+  `classDef c fill:red %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red%%{wrap foo;` と `classDef c fill:#f00%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` は、`B` と `C` の 2 行の前と、
+  `B --> C` の行の前にある形です。
+  `classDef c fill:#f00%%{wrap;` は、`B` と `C` の 2 行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
+- テキストの末尾の `style A fill:red %%{wrap foo;`。
+  10.9.8 です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `classDef c fill:red %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;`、
+1 語の前の `style A fill:red %%{wrap;` の形です。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、形ごとに書いた版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- 行末かテキストの終わり、または同じ行の文の前の、
+  `style A fill:red;` と U+2028 か U+2029（10.9.8 の形）。
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 at the end of a line or before a statement on the same line]
+  [test: style semicolons: state style, U+2028 at the end of the text]
+  [test: style semicolons: state style, U+2029 at the end of the text]
+
+- `classDef c fill:red;`、U+2028 か U+2029、
+  `;` の形です（対象にするすべての版）。
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 before a `;`]
+
+U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 
 [test: style semicolons: state before U+2028]
 [test: style semicolons: state before U+2029]
