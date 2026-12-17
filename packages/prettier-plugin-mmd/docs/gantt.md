@@ -900,10 +900,18 @@ a line, as Prettier prints `return  x;` and three spaces as `return x;`. Where
 no such declaration stands, a run of spaces and tabs inside the title is printed
 as one space, so `title Plan  of   work` is printed `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
-where one stands, `title    Plan  of   ` is not changed. The name of a `section`
-is printed as written, the whitespace at its start and at its end included:
-every version that counts draws two sections whose names differ by it apart, and
-as one section once it is left out (see
+where one stands, `title    Plan  of   ` is not changed. Where such a
+declaration stands, the spaces and tabs before a `;` that the line rule ignores
+at the end of the title, and after it, stay too: `title Plan style:#x`, three
+spaces, and `;` is not changed, nor is `title Plan style:#x;` followed by three
+spaces, since every version that counts draws the title with them differently
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where none stands, they are not printed (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a
+`section` is printed as written, the whitespace at its start and at its end
+included: every version that counts draws two sections whose names differ by it
+apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `section  A` after `section A` stays so. A title of spaces and tabs only stays
 as written. Every version that counts rejects `title` with nothing after it (see
@@ -919,7 +927,14 @@ titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-space-kept] [fixture:
 titles-and-sections/title-white-space-end-spaces-kept] [fixture:
 titles-and-sections/title-white-space-end-tab-kept] [fixture:
-titles-and-sections/title-white-space-runs-kept]
+titles-and-sections/title-white-space-runs-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-tab-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-tab-kept] [fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
 
 The value holds `:`, `#`, `;`, and `%%` as characters.
 
