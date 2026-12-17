@@ -982,12 +982,13 @@ figure for the form with the colon:
 colon and separate lines are drawn differently in some of the versions that
 count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A `;` that ends the line stays where it is, and so does a comment after the
-block. The block and the `;` stay on the header line because splitting them
-draws another figure: `timeline TD accDescr {alpha}; %% c` with `Phase : done`
-on the next line is drawn differently from `timeline TD`,
-`accDescr: alpha %% c`, and `Phase : done` in some of the versions that count,
-and so is the split form without the `;` (see
+A `;` that ends the line stays where it is, and so does the `%% c` after it,
+which is text that the `;` starts and no comment. The block and the `;` stay on
+the header line because splitting them draws another figure:
+`timeline TD accDescr {alpha}; %% c` with `Phase : done` on the next line is
+drawn differently from `timeline TD`, `accDescr: alpha %% c`, and `Phase : done`
+in some of the versions that count, and so is the split form without the `;`
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A period after the block has its later events at the ordinary continuation
 indentation, as one right after the header does.

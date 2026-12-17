@@ -245,6 +245,14 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- A row of the table of forms kept for versions that count that says "every
+  version that counts" for the other form of an attribute selector in a style of
+  a class diagram, where 10.9.8 draws both forms the same: it puts the styles
+  into the `style` attribute of the shape, where a style that makes a rule is no
+  declaration, and a browser drops it in both forms. The row names the four
+  versions that draw it differently, and the sentences of the diagram document
+  and of the compatibility document that said "another style sheet in every
+  version that counts" name `content` and the attribute selector apart.
 - "The SVG holds the text of a color, so `#FFFFFF` and `#FFF` are drawn
   differently", and the same for a word such as `#ABCDE` or `x#ABC` in the case
   that was written and in lower case, for `fill:#F9F ab` and `fill:#f9f ab` in
@@ -460,12 +468,11 @@ Contents:
   `;` is followed by spaces, worded for every node of a mindmap, where a node
   with a shape or an icon is printed without those spaces, and a class line
   draws the same with them.
-- "Whitespace inside values remains unchanged" (class, multi-line statements)
-  and "Internal characters and whitespace … stay" (use case, accessibility
-  lines), beside the sentences of the same documents that print a run in the
-  text of `accDescr` as one space; "boundary title padding … remain authored"
-  (use case), where the padding inside the brackets is dropped and only the
-  padding inside the quotes stays.
+- "Whitespace inside values remains unchanged" (class, multi-line statements),
+  beside the sentence of the same document that prints a run in the text of
+  `accDescr` as one space; "boundary title padding … remain authored" (use
+  case), where the padding inside the brackets is dropped and only the padding
+  inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
 - "Whitespace after the `;` is not printed", beside the example of the same
@@ -515,6 +522,37 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A sentence that calls a `%%` a comment where the tree reads it as text. Which
+  node holds a `%%` is read from the tree of that input (a `RawText` token of
+  the unit, an `Identifier` in a block diagram, or a `Comment` node), never from
+  the kind of the statement or the place, since one kind holds both: the `%% c`
+  after the last style of a `style` statement is the text of the style in a
+  flowchart, and in a class diagram where a `:` of the statement stands before
+  it (`style A a:b,  fill  %%  c  d`), but a `Comment` where none does
+  (`style A fill  %%  c  #f00`); in a block diagram a `%%` inside a style is
+  style text, after a class name it is the class name (`class A k %% c`), in a
+  string it is part of the string, and after a node id it is an id (`b %% x`);
+  in an agentflow name a `%%` that touches the name is part of it
+  (`flow F%% c`), and one after a space is a `Comment`. Such a sentence gives
+  the reason of a comment ("is no part of the statement") for text that is part
+  of the unit, and a form that it keeps as written ("a name that holds a
+  comment") is printed as an ordinary one (`flow F%% c` followed by spaces loses
+  them). The sentence names what the `%%` is (part of the last style, the name,
+  the title, the description, the data) after the input was parsed, says comment
+  only for the `Comment` node, and holds no list of the places where a `Comment`
+  stands.
+- A sentence of the class diagram document that says "A `classDef` draws both
+  forms the same wherever a version that counts accepts them, so its styles are
+  printed as any other", set right after the paragraph about a `,` that a string
+  holds. "Both forms" are the forms of the whitespace around a `:`, and the
+  sentence reads as covering the whitespace around a `,` that a string holds,
+  which a `classDef` draws differently where the class is attached before it.
+- Two lists that stand side by side and share a member: "a `,` that a comment,
+  `url(`, a parenthesis, or a bracket holds" is printed as any other `,`, and "a
+  `,` that a string holds" stays as written, where the `,` of `url("a ,  b")`
+  and of `[x="a ,  b"]` is held by a string and by `url(` or a bracket. The
+  first list names the `,` that no string holds, but a comment, `url(`, a
+  parenthesis, or a bracket does.
 - A list of the places where a `%%` after the text starts a comment ("in a pie,
   …, and info diagram, and in the title of a journey diagram"), and of the
   places where it is part of the text, that names the title of a user journey
@@ -907,6 +945,46 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A sentence of the block and the state diagram document that says that both
+  forms of `classDef k content:"a ,  b"` were drawn and every version that
+  counts draws them the same, with a row of the table of records for the
+  attribute selector example of the same sentence and none for the `content`
+  example.
+- A sentence of the class and the treemap diagram document that says where a
+  string ends (an escaped quote, a closing quote after two backslashes, a string
+  that is not closed, a `/*` inside a string, a quote inside a comment), with
+  fixtures only for the strings that close and hold nothing else.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` and around a `,` that no string
+  holds the same wherever a version that counts accepts them, with records of
+  texts that 10.9.8 rejects only. 10.9.8 reads the line as a class and a member
+  and accepts a text that holds one `:`, so in `classDef k fill:rgb(1 ,  2,3)`,
+  `classDef k fill:url(a ,  b)`, `classDef k fill:red /* a ,  b */`, and
+  `classDef k fill:red [a ,  b]` the whitespace around the `,` is drawn text,
+  and the printed form draws other text. The sentence covers the `,` that no
+  string, comment, `url(`, parenthesis, or bracket holds, in a `classDef` that
+  holds a second `:`, which 10.9.8 rejects.
+- A sentence of the class diagram document that says that a `classDef` draws
+  both forms of the whitespace around a `:` the same wherever a version that
+  counts accepts them, with no holder named for the `:`, after the sentence was
+  split from the one for a `,`. A string holds a `:` in
+  `classDef k content:"a :  b"`, and `url(` does in `classDef k fill:url(a:b)`:
+  10.9.8 rejects both forms of each, and 11.7.0 and later put another string
+  into the style sheet for `content:"a: b"`; they draw other pixels for
+  `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
+  that CSS drops.
+- The rows of the table of records for the `classDef` of a class diagram that
+  put the class on the node after the `classDef` (`cssClass "A" k` or
+  `class A:::k`) and were drawn without a control: in 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 the class is on the node only where that statement stands before
+  the `classDef`, so `fill:red` and `fill:blue` draw the same pixels after it,
+  and so do `classDef k a:hover {color:red}` and
+  `classDef k a: hover {color:red}`, whose SVG differs in 11.17.2, 12.0.0, and
+  12.3.0 with the class put on the node first.
+- A control read from the SVG: where no node uses a `classDef` of a state,
+  block, flowchart, swimlane, or treemap diagram, `fill:red` and `fill:blue`
+  draw another SVG and the same pixels in every version that counts, so such a
+  control differs with no class on the node.
 - A sentence that adds a condition to a form, "the line after the statement
   stands at the first column only where the statement ends its line: nothing
   stands after it on its line but directives that touch it and each other", with
@@ -960,6 +1038,14 @@ Contents:
   space, which is printed `accTitle: a   b style:#x  ;;`). The table of the
   cases of that sentence had no cell for the use case lines with a no-break
   space.
+- A sentence that a state `classDef` whose final `;` is dropped "formats as a
+  line without that `;`, including its usual style spacing", backed by fixtures
+  whose styles have one word or one run each: `classDef c fill:red   x   y;` was
+  printed `classDef c fill: red   x   y`, with the runs that the line without
+  the `;` prints as one space, so a second formatting changed it. Each part of
+  the usual spacing that the sentence names (the runs between the words, the
+  whitespace around the `,` that a string holds) has a fixture that holds a line
+  with the `;` and a line with the same styles without it.
 
 ## 4. Reviewing a change of these documents
 

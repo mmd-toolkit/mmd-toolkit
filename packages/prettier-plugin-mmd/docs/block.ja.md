@@ -866,14 +866,17 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: styles/class-def-colon-in-open-comment-kept]
 [fixture: styles/style-colon-in-comment-kept]
 
-最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、改ページの連続は、
+同じ行で、スタイルの最後の語の後ろ、
+ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
 別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` とその後ろのテキストは、それを含むスタイルの語です。
 
 [test: prints a form feed before a comment as one space]
 
@@ -963,7 +966,7 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a space and a character follow in a class definition that a line break joins]
 [test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
 
-最後のスタイルの終わりより前にコメントやディレクティブがある文、
+最後のスタイルの終わりより前にディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 空白を書かれたままにし、色は[色](#色)と同じに印字します。
 ただし、改行のある文では、
@@ -982,8 +985,13 @@ block arrow がそれを書かれたまま使うからです。
 空白、タブ、フォームフィードがその `;` から離す色は小文字になり（`#f00 ;`）、
 ほかの文字が離す色は書かれたままです。
 色の後の最初の文字が決めます。
-最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
+最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
+それを含むスタイルの一部で、そのスタイルの中の空白は、
+ほかのスタイルと同じに印字します（`style B fill:green   %%   note` は
+`style B fill: green %% note` に、
+`style B fill:red %%   note,   stroke:blue` は
+`style B fill: red %% note, stroke: blue` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 文の最後の空白は、
@@ -991,6 +999,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 と同じに落とします。
 
 [fixture: styles/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: styles/style-percent-text-spaced]
 [fixture: styles/class-definition-spaces] [fixture: styles/style-spaces]
 [fixture: styles/class-spaces] [fixture: styles/style-commas-spaced]
 [fixture: styles/class-definition-commas-spaced]
@@ -1035,6 +1044,134 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles/style-colon-first-run-spaced]
+
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: styles/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles/style-colon-after-comma-touching]
+[fixture: styles/style-colon-after-comma-spaced]
+[fixture: styles/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: styles/style-colon-after-comma-directive-kept]
+
+`classDef` のスタイルは、図のスタイルシートに入ります。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
+`classDef k a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`classDef k :is(span) {color:red}` は、ルール `:is(span)` になります。
+そのようなスタイルでは、`:` の前後の空白の有無を書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`classDef k a :  hover {color:red}` は、
+`classDef k a : hover {color:red}` と印字します。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: styles/class-def-rule-colon-touching-kept]
+[fixture: styles/class-def-rule-colon-spaced]
+[fixture: styles/class-def-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`classDef k fill:red,a {color  :  red}` は、
+`classDef k fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`classDef k --x : {a:b}` は、`classDef k --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`classDef k content   :   "{"` は、`classDef k content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`classDef k a:hover,b:hover {color:red}` は、
+`classDef k a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`classDef k div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` は、
+文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
+[fixture: styles/class-def-rule-colon-in-block-spaced]
+[fixture: styles/class-def-rule-comma-in-block-spaced]
+[fixture: styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: styles/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: styles/class-def-rule-comma-before-brace-spaced]
+[fixture: styles/class-def-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`classDef k :is(div,span)  :  hover {color:red}` は、
+`classDef k :is(div, span) : hover {color:red}` と印字します。
+`,` の後は空白 1 つで、
+2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
+`classDef k :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+`classDef` では、mermaid.js はスタイルごとに両端の空白を取り除きます。
+スタイルを終わらせる `,` を文字列が囲む場合も同じなので、
+その `,` の前後の空白はスタイルシートに入りません。
+そのため、ほかの `,` と同じく、前には置かず、後に空白 1 つを置き、
+文字列の残りは書かれたまま残します。
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` は、
+`classDef k div:not([x="a, b  c"]) {background: yellow}` と、
+`classDef k content:"a ,  b"` は `classDef k content: "a, b"` と印字します。
+どちらの形も描いて確かめ、
+対象にする版のすべてが同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: styles/class-def-rule-comma-in-selector-kept]
+[fixture: styles/class-def-string-comma-spaced]
+
+文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
+`classDef k a:hover {color:red};` は、
+`classDef k a:hover {color:red}` と印字します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles/class-def-rule-semicolon-kept]
+[fixture: styles/class-def-rule-directive-kept]
+
+`style` 文は、対象にする版のすべてで両方の形を同じに描くので、
+そのスタイルはほかのスタイルと同じ形で印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`style A fill:red,a:hover {color:red}` は、
+`style A fill: red, a: hover {color:red}` と印字します。
+
+[fixture: styles/style-rule-colon-spaced]
 
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
 その後ろには何も置きません。
@@ -1787,22 +1924,22 @@ U+2028 や U+2029 は、文が続かず、
 `b`、`b["x"]`、`b-->c`、`columns 2` は、
 テキストの末尾のコメント行の前の U+2028 や U+2029 を落とし、`b;`、`b["x;y"]`、
 `b-->c;`、`columns 2;` は残します。
-`;` は、行のどこにあっても数え、ラベル、ディレクティブ、
-コメントの中でも同じです（`style a fill:#F00 %%{x;y}%%` と
+`;` は、行のどこにあっても数え、ラベルやディレクティブの中でも、
+スタイルの `%%` のテキストの後ろでも同じです（`style a fill:#F00 %%{x;y}%%` と
 `style a fill:#F00 %% x;`、U+2028、`%% c` は、
 U+2028 を残して `#f00` と印字します）。
 `style`、`classDef`、`class` の文は、文と U+2028 の間に何があっても（何もない、
-コメント、ディレクティブ、その両方。`style a fill:#F00 %% x`、
+`%%` のテキスト、ディレクティブ、その両方。`style a fill:#F00 %% x`、
 `classDef k fill:#F00%% x`、`class a k %%{x}%% %% x`）、
 行に `;` がなければ U+2028 や U+2029 を落とします。
 それ以外の文は、間に何もないか、ディレクティブだけがあるとき（`b`、
 `b-->c %%{x}%%`、`b-->c%%{x}%%`）は落とし、空白、空白の連なり、
-[空白文字](#空白文字)のどれかを挟んでコメントが続くとき（`b %% x`、
+[空白文字](#空白文字)のどれかを挟んで `%%` が続くとき（`b %% x`、
 `columns 2 %% x`、`b:2 %% x`、`b`、タブ、`%% x`）は残します。
 ディレクティブの後でも、
-そのディレクティブにコメントが接するときも同じです（`b %%{x}%% %% x`、
+そのディレクティブに `%%` が接するときも同じです（`b %%{x}%% %% x`、
 `b %%{x}%%%% x`）。
-コメントが文に接するときは、文の最後の単位が決めます。
+`%%` が文に接するときは、文の最後の単位が決めます。
 後ろに何も続かないノードの id が最後なら落とし（`b%% x`、`b-->c%% x`、
 `b:2-->c%% x`、`b["x"]-->c%% x`、`b -- "x" --> c%% x`、`b e%% x`、
 `columns%% x`）、ラベルか形、幅、`columns` の文、`space` の文、ブロックの矢印、
@@ -1816,7 +1953,7 @@ U+2028 を残して `#f00` と印字します）。
 頭も本体も字下げしません（`block:G`、`  b`、`end;`、U+2028、`%% c`）。
 落とすとき（`end`、`end %%{x}%%`）は、複合ブロックを通常どおり整形します。
 複合ブロックの頭は、後ろに必ず文（少なくとも `end`）が続くので、
-前にコメントがあるときも、コメントが頭に接するときも空白を挟んで続くときも、
+前に `%%` があるときも、`%%` が頭に接するときも空白を挟んで続くときも、
 U+2028 や U+2029 を残し、通常どおり整形します（`block:G%% x`、U+2028、
 `%% c` は `block: G%% x`、U+2028、`%% c` になり、
 `block:G %% x` は `block: G %% x` になります）。
@@ -1881,9 +2018,8 @@ U+2028 とコメント行は残り、色は小文字になります。`style a f
 ディレクティブは数えません。
 空白、タブ、フォームフィードが続くときは、
 色はコメント行の後に何が続いても小文字になります。
-コメントを含む文字かコメントが、直後か、垂直タブ、ノーブレークスペース、空白、
-タブ、フォームフィード以外の空白文字の後に続くときは、
-行の規則がその `;` を残し、
+`%%` を含む文字が、直後か、垂直タブ、ノーブレークスペース、空白、タブ、
+フォームフィード以外の空白文字の後に続くときは、行の規則がその `;` を残し、
 色は何が続いても書かれたまま残ります（`style a fill:#F00;x`、
 `style a fill:#F00;%% x`、`style a fill:#F00;%%{y}%%%% x`、
 `style a fill:#F00;`、垂直タブ、`%% x` の後の U+2028 と `%% c`）。

@@ -291,9 +291,13 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 mermaid.js の文書ではデータブロックの `@{` を、
 前の id やタイトルに接して書いています
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290))。
-ディレクティブやコメントを含む名前は、上に書いたとおり書かれたまま残します。
+ディレクティブを含む名前は、上に書いたとおり書かれたまま残します。
+名前に接する `%%` は名前の一部でコメントではないので、
+`@{` はその名前にも接します（`connector C%% c  @{ a: 1 }` は
+`connector C%% c@{ a: 1 }` と印字します）。
 
 [fixture: names-and-headings/heading-data-touches-name]
+[fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [test: agentflow: U+2029 between a connector name and its data block]
 
 タイトルの前の空白は、行の規則が無視する `;` を挟んでいても除きます。
@@ -310,8 +314,11 @@ Prettier は、
 末尾の空白も同じように落とします。
 `flow F` の後ろに空白が 2 つあれば `flow F` と印字し、
 `flow F ;` の後ろに行が続いて `;` が改行になる場合も同じです。
-ディレクティブやコメントを含む名前、複数の部分からなる名前、空白だけの名前は、
+ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前は、
 上に書いたとおり書かれたまま残します。
+名前に接する `%%` は名前の一部でコメントではないので、
+その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
+`flow F%% c` と印字します）。
 名前の末尾では、U+2028 と U+2029 は空白やタブではなく名前の文字なので、
 その後の空白は落とし、前の空白は残します。
 名前の末尾の U+2028 や U+2029 の後では、空白やタブが行末にあるので、
@@ -333,6 +340,7 @@ Prettier は、
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
+[fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
 [fixture: names-and-headings/name-directive-trailing-kept]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
@@ -413,9 +421,12 @@ id の連なりの中（`Front-end`、`Front9end`、
 `flow Front fin ;  %% c` は `flow Front fin %% c` と印字し、
 `flow Front-end ;  %% c` も `flow Front-end %% c` と印字します。
 `global`、connector、flow の中の flow も同じです。
-ディレクティブやコメントを含む名前は、これで変わりません。
+ディレクティブを含む名前は、これで変わりません。
 `flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
 と印字します。
+名前の語に接する `%%` は名前の一部で、ほかの名前と同じようにこれで変わります。
+`flow F%% c fin ;  %% d` は `flow F%% c fin %% d` と、
+`flow F%% c end ;  %% d` は `flow F%% c end%% d` と印字します。
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
@@ -441,6 +452,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]
@@ -927,6 +940,34 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: single-space-gaps/style-colon-first-run-spaced]
+
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: single-space-gaps/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`linkStyle` も同じで、
+`linkStyle 0 fill:red,:b` は `linkStyle 0 fill: red, : b` と印字します。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: single-space-gaps/style-colon-after-comma-touching]
+[fixture: single-space-gaps/style-colon-after-comma-spaced]
+[fixture: single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: single-space-gaps/style-colon-after-comma-directive-kept]
 
 linkStyleの後とinterpolate名の前のタブは、
 それぞれ文法が要求する空白1文字なので、両方とも保ちます。
