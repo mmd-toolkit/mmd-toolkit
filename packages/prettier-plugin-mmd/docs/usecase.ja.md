@@ -567,6 +567,36 @@ LS、PS、NBSP は内部の内容になれます。
 
 [test: usecase: stereotype-comment-region-padding-kept]
 
+コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、その文字と、
+その前の空白を書かれたまま残します。
+`actor A << x`、U+2028、`%% c`、改行、`  y >>` がその例です。
+mermaid.js はコメント行を取り除いて、
+2 つの行を 1 つのステレオタイプとして読みます。
+その文字の代わりに空白か改行を置いた形は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+文字の前の空白 2 つやタブは、空白 1 つに印字しません。
+対象にする 2 つの版とも、空白 1 つにした形は違って描くためです。
+文字の後ろの空白も、書かれたまま印字します。
+use case のステレオタイプでも、
+最初のコメント行にもう 1 行コメント行が続く場合でも同じです。
+
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before two comment lines]
+[test: usecase: U+2028 with a space on each side in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 with a space on each side in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 with a space on each side in the stereotype of a use case, before a comment line]
+[test: usecase: U+2029 with a space on each side in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 with two spaces before it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a tab before it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 with two spaces before it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a tab before it in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 with two spaces before it in the stereotype of an actor, before two comment lines]
+
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。
 
