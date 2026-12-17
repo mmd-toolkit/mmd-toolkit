@@ -748,9 +748,13 @@ browser-compat-data はその最初の版を記録していません。
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
+コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前に空白があるかどうかは、
+書かれたままです。
+そこにある空白とタブの連なりは、トークンの間と同じく、
+空白 1 つにして印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
+[fixture: colors/function-padding-runs-printed-as-one-space]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]
 [fixture: colors/rect-close-paren-padding-kept]
@@ -1200,8 +1204,9 @@ sequenceDiagram
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
 `accDescr` は、どの図でも、その宣言がない図と同じです。
-`accTitle` の中の空白の連なりは、ブラウザがツールチップとして表示し、Db にも、
-対象にするどの版の SVG にも入るので、書かれたまま残します。
+ブラウザーは `accTitle` をツールチップとして示します。
+その中の空白の連なりは、Db にも、対象にするどの版の SVG にも入るので、
+書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2030,9 +2035,8 @@ Prettier がブロックの中の行をそう印字するためです。
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
 `rect` の色関数と `box` の色の隙間では、置き方が違います。
-`(` の直後、コンマの前、`)` の直前では、
-空白を書かれたまま残すので（[色](#色)を参照）、
-ディレクティブの両側の空白を書かれたまま残します。
+`(` の直後、コンマの前、`)` の直前では、ディレクティブの両側の空白を、
+連なりも含めて書かれたまま残します（[色](#色)を参照）。
 コンマの後では、コンマの後を空白 1 つにして、
 ディレクティブの後の空白を書かれたまま残します。
 大文字の関数（`RGB(`）のように書かれたまま残す関数では、

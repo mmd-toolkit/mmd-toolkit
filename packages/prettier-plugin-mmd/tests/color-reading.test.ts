@@ -457,14 +457,35 @@ const colorFunctionCases: readonly ColorFunctionCase[] = [
   },
   {
     name: "an hsl or an hsla that a closing parenthesis closes before the end depends on the browser",
-    // WebKit reads the function and ignores the rest; Chromium and Firefox
-    // answer false, so the stand-in of the tests is not asked.
+    // WebKit answers true for these and Chromium and Firefox answer false, so
+    // the stand-in of the tests is not asked.
     candidates: [
       "hsl(1,40%,90%) a)",
       "hsla(1,40%,90%,.5))",
       "hsl(1,40%,90%) a) b)",
       "hsl(1 40% 90%) a)",
       "hsl(1,40%,90%) Team (x)",
+    ],
+    answer: "depends on the browser",
+  },
+  {
+    name: "an hsl or an hsla that a closing parenthesis closes before the end depends on the browser also where WebKit rejects it",
+    // WebKit reads the function by itself, and rejects it with the rest;
+    // Chromium and Firefox answer false, so the stand-in of the tests is not
+    // asked.
+    candidates: [
+      "hsl(none 40% 90%) a)",
+      "hsl(1,+40%,90%) a)",
+      "hsl(1,-40%,90%) a)",
+      "hsl(1,40%,9e1%) a)",
+      "hsl(1turn,40%,90%) a)",
+      "hsl( 1 , 40% , 90% ) a)",
+      "hsl(1+2%+3%) a)",
+      "hsl(1 2%+3%) a)",
+      "hsla(1,2%,3%,+.5) a)",
+      "hsl(calc(1),40%,90%) a)",
+      "hsl(1 40% 90% /*c*/) a)",
+      "hsl(from red h s l) a)",
     ],
     answer: "depends on the browser",
   },

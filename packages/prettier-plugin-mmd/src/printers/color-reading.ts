@@ -219,10 +219,10 @@ function readColorTokens(inner: string, offset: number): ColorToken[] | null {
  *   parentheses do not match, since the printer reads neither of them;
  * - `followed`: a `)` closes an `hsl` or an `hsla` before the end of the text,
  *   and more text follows (`hsl(1,40%,90%) a)`). Chromium and Firefox reject
- *   the text. WebKit reads the function and ignores the rest where it reads
- *   the function by itself, and rejects the text where it does not
- *   (`hsl(1,40%) a)`, `hsl(none 40% 90%) a)`). `function` is the text up to
- *   that `)`;
+ *   the text. WebKit accepts it for most of the functions that it reads by
+ *   themselves, and rejects it for some of them (`hsl(none 40% 90%) a)`,
+ *   `hsl(1,+40%,90%) a)`) and where the function is no color by itself
+ *   (`hsl(1,40%) a)`). `function` is the text up to that `)`;
  * - `read`: the arguments, and the offsets in the text of the commas between
  *   them.
  */
@@ -406,11 +406,12 @@ export function findColorFunctionCommas(text: string): number[] | null {
  *   function (`rgb(foo(1),2,3)`), and also where the parentheses do not match
  *   (`rgb(1,2,3) /* a)`). An `hsl` or an `hsla` that a `)` closes before the
  *   end of the text (`hsl(1,40%,90%) a)`) is read by WebKit alone, which
- *   ignores the text after the `)` where it reads the function by itself. The
- *   answer is "not a color" where the function up to that `)` is none in any
- *   browser, and "depends on the browser" otherwise, also for a form that
- *   WebKit does not read either (`hsl(none 40% 90%) a)`), as for any function
- *   that the printer does not evaluate.
+ *   accepts the text after the `)` for most of the functions that it reads by
+ *   themselves. The answer is "not a color" where the function up to that `)`
+ *   is none in any browser, and "depends on the browser" otherwise, also for a
+ *   form that WebKit rejects with the text after the `)` although it reads the
+ *   function by itself (`hsl(none 40% 90%) a)`, `hsl(1,+40%,90%) a)`), as for
+ *   any function that the printer does not evaluate.
  */
 function answerAboutColorFunction(text: string): ColorAnswer {
   const reading = readColorFunction(text)
