@@ -607,6 +607,16 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 `%%{init: {}}%% A b c` と、
 `%%{init: {}}%% A  b  %% c` は `%%{init: {}}%% A b %% c` と、
 `A  b %%{init: {}}%%` は `A b %%{init: {}}%%` と印字します。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図では、
+ディレクティブの周りがどうであっても連なりを書かれたまま残します。
+対象にするどの版も、
+そこでは連なりを描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`%%{init: {}}%% A  b  c` と `A  b %%{init: {}}%%` は変えません。
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe]
 [fixture: ishikawa/inline-directives/directive-single-space-gaps]
@@ -632,6 +642,8 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 [test: ishikawa: directive-then-nbsp-and-text-runs-kept]
 [test: ishikawa: directive-start-then-nbsp-runs-collapsed]
 [fixture: ishikawa/inline-directives/joined-line-spaces]
+[fixture: ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
+[fixture: ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 先頭のディレクティブの隙間は、節点の深さによる字下げに数えます。
 ディレクティブの文字自体と、取り除かれる共通コメント領域は数えません。
@@ -787,8 +799,9 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 `A;b  %%{x}%%  %%{z}%%  ` は `A;b  %%{x}%%  %%{z}%%` と印字します。
 `;` を含むリテラルが書かれたままになるとき、
 つまり HTML タグが空白を保つかもしれない `<` も含むときと、
-図が `white-space` を含むときは、
-最後のディレクティブの前の空白とタブも書かれたままにします。
+図のフロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言するときは、最後のディレクティブの前の空白とタブも書かれたままにします。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ディレクティブの後に空白とタブがない同じ行と同じ形です。
 `A;  <b  %%{z}%%  ` は `A;  <b  %%{z}%%` と印字します。
@@ -814,9 +827,11 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [test: ishikawa: U+2029 in the literal before the last directive]
 
 `;` を含まず書かれたままになるリテラル、つまり `<` を含むか、
-図が `white-space` を含むリテラルは、
-最後のディレクティブの後に空白が続かないとき、その前の隙間を書かれたままにし、
-空白が続くとき、その前の隙間を空白 1 つにします。
+図のフロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言するリテラルは、最後のディレクティブの後に空白が続かないとき、
+その前の隙間を書かれたままにし、空白が続くとき、
+その前の隙間を空白 1 つにします。
 `A  <b  %%{z}%%` はそのままで、
 `A  <b  %%{z}%%  ` は `A  <b %%{z}%%` と印字します。
 リテラルの前にディレクティブがあるときも同じです。
@@ -941,10 +956,15 @@ ishikawa
 コメント、ディレクティブは全体を含めます。
 末尾を二重に印字しません。
 外側の字下げは印字処理の空白ですが、テキストの文字は、
-末尾の空白とタブを除いて書かれたまま保ちます。
-（[末尾の空白](#trailing-whitespace)を参照）。
+末尾の空白とタブ（[末尾の空白](#trailing-whitespace)を参照）と、
+テキストの中の空白とタブの連続を除いて書かれたまま保ちます。
+連続は、ほかのテキストと同じく、
+空白 1 つにします（[ノードのテキスト](#node-text)を参照）。
+`style`、空白 3 つ、`A`、空白 3 つ、`fill:#abc;` は、
+語の間を空白 1 つにして印字します。
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept-run]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-double-pass]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger]
 [test: ishikawa: crossing-region-semicolon]

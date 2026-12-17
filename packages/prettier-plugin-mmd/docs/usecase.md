@@ -135,6 +135,7 @@ like one on a single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
+statements-and-semicolons/multiline-string-segments-kept] [fixture:
 json-tables/kept-body-line] [fixture:
 native-metadata/metadata-selected-semicolon-between-properties]
 
@@ -465,8 +466,14 @@ usecase-beta
 
 One space stands before the `<<`, and nothing stands inside the delimiters. Thus
 `A[a]<<R>>` and `A[a] <<  R  >>` are printed `A[a] <<R>>`. mermaid.js trims the
-text, so every spelling gives the same Db, and the five examples of its
-documentation write `<<...>>` after a space and touching its text
+text, so every spelling gives the same Db. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the shape or the name ends and where the stereotype begins, and
+keeps a `]` and the `<<` from piling up as one run of marks. Every version that
+counts draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The five examples of its documentation write `<<...>>` after a space and
+touching its text
 ([the examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L141-L144),
 [two more](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L546-L549)).
 Beside a directive, the whitespace is printed as the table of
@@ -931,15 +938,17 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`, since
-the documentation of mermaid.js writes `@{`
-([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334)).
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
+version that counts draws the two forms of the head of a json table the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A head with a directive between the `@` and the `{` stays as written.
 
 [fixture: json-tables/head-padding-dropped] [fixture:
 json-tables/empty-head-padding-dropped] [fixture:
 json-tables/head-beside-directive-kept] [fixture:
-json-tables/json-prefix-id-at-multiline-directive]
+json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
+usecase/gram-json-space-after-at]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
 comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
@@ -1053,17 +1062,68 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays. In `style A fill:red %%{wrap;` before
-the line `actor B`, removing it changes the drawing in every version that
-counts, since the directive then ends after `actor` instead of taking the rest
-of the text, and `B` is read as a part of the style (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title or a
+description) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
+  before a line that holds a statement, and `classDef e fill:#f00 %%{wrap foo;`
+  after `class A e`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `actor B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:#f00 %%{wrap;` before the lines `actor B` and `actor C`, and
+  before the line `actor B` after `class A c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00 %%{wrap;` at the end of the text, and before the line
+`actor B` where no `class` statement gave a node the class before.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 [fixture:
-semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: usecase before U+2028] [test: style semicolons: usecase

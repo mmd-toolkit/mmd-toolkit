@@ -378,9 +378,13 @@ spaces, stay (`"A<tab>B"` is printed `A<tab>B`). The words are what mermaid.js
 keeps of the title: it takes the brackets off, trims, takes one pair of outer
 quotes off, and trims again. A quote inside the words, or beside a bracket
 inside them, is a character of a word like any other, so a tab beside it stays
-too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written).
+too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written). A run in the
+label of a group or a service that is no word of its own is printed as one space
+also where the settings declare `white-space` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: quotes/labels-without-quotes] [fixture:
+[fixture: quotes/white-space-theme-css-label-runs-collapsed] [fixture:
+quotes/labels-without-quotes] [fixture:
 quotes/labels-with-punctuation-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
 quotes/labels-with-runs-without-quotes] [fixture:
@@ -473,9 +477,12 @@ architecture/label-content/title-with-semicolon-u2029]
 A run of spaces and tabs inside the title of a group or a service is printed as
 one space, since the figure is the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
-`group labels[A  B]` is printed `group labels[A B]`.
+`group labels[A  B]` is printed `group labels[A B]`, also where the settings
+declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
-[fixture: label-content/bare-padding]
+[fixture: label-content/bare-padding] [fixture:
+label-content/white-space-theme-css-bare-padding-runs-collapsed]
 
 Quoted-empty content, escapes, HTML, entities and hidden-looking text stay.
 mermaid.js keeps an escape, HTML, an entity, a U+2028 or U+2029, and
@@ -483,9 +490,10 @@ hidden-looking text in the value that it reads, apart from the escape of a quote
 and the quotes of an HTML attribute (`["A\"B\q\n"]` has the title `A"B\q\n`,
 `[<b>Service</b>]` the title `<b>Service</b>`, and `[%%{}%%]` the title
 `%%{}%%`), so another spelling changes that value. A group or service label of
-whitespace only is printed with one space, and an empty label in quotes keeps
-its quotes. Neither is printed empty, since versions of mermaid.js that count
-reject an empty label without quotes (see
+whitespace only is printed with one space, also where the settings declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+and an empty label in quotes keeps its quotes. Neither is printed empty, since
+versions of mermaid.js that count reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A title with a comment or a directive stays as written. Physical CR/CRLF alone
 follow the shared host policy.
@@ -503,6 +511,12 @@ follow the shared host policy.
 [fixture: architecture/label-content/quoted-padding]
 
 [fixture: architecture/label-content/whitespace-only]
+
+[fixture:
+architecture/label-content/white-space-theme-css-whitespace-only-collapsed]
+
+[fixture:
+architecture/label-content/white-space-theme-css-quoted-whitespace-only-collapsed]
 
 [corpus fixture: architecture/lex-title-conversion]
 

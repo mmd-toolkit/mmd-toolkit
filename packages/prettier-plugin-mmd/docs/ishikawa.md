@@ -584,7 +584,14 @@ space, and a directive at the start does not keep them (`D A  b E  %% c`, with
 text `%% c` after it): `%%{init: {}}%% A  b  c` is printed
 `%%{init: {}}%% A b c`, `%%{init: {}}%% A  b  %% c` is printed
 `%%{init: {}}%% A b %% c`, and `A  b %%{init: {}}%%` is printed
-`A b %%{init: {}}%%`.
+`A b %%{init: {}}%%`. A diagram that declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives keeps the runs as written, whatever stands
+beside the directives, since every version that counts draws them there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed.
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
@@ -611,7 +618,10 @@ directive-last-then-u2028-runs-kept] [test: ishikawa:
 directive-last-then-u2029-runs-kept] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
 directive-start-then-nbsp-runs-collapsed] [fixture:
-ishikawa/inline-directives/joined-line-spaces]
+ishikawa/inline-directives/joined-line-spaces] [fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
+[fixture:
+ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 Leading directive gaps instead count toward the node's chosen depth indentation,
 excluding directive characters and removed common comment regions: retain the
@@ -755,7 +765,9 @@ spaces and tabs after the last directive left out, as does one whose last
 directive a space or a tab separates from the directive before it:
 `A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
 that holds a `;` stays as written, because it holds a `<` too, which may start
-an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
+an HTML tag that keeps whitespace, or the diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
@@ -787,12 +799,14 @@ ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept
 ishikawa: U+2029 in the literal before the last directive]
 
 Without a `;`, a literal that stays as written, because it holds a `<` or the
-diagram holds `white-space`, prints the gap before its last directive as written
-where no whitespace follows that directive, and as one space where whitespace
-follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  ` is printed
-`A  <b %%{z}%%`. The same holds after a directive that precedes the literal:
-`%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is printed
-`%%{x}%% A  <b %%{z}%%`.
+diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives, prints the gap before its last directive as
+written where no whitespace follows that directive, and as one space where
+whitespace follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  `
+is printed `A  <b %%{z}%%`. The same holds after a directive that precedes the
+literal: `%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is
+printed `%%{x}%% A  <b %%{z}%%`.
 
 [fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
 [fixture:
@@ -913,9 +927,13 @@ The shared kept-stretch mechanism protects the prefix through the last
 semicolon, extending through whole crossing literals, comments and directives
 without duplicate tails; exterior indentation is printer whitespace, while the
 literal characters stay written, apart from the spaces and tabs at the end of a
-literal (see [Trailing whitespace](#trailing-whitespace)).
+literal (see [Trailing whitespace](#trailing-whitespace)) and a run of spaces
+and tabs inside a literal, which is printed as one space as in any other literal
+(see [Node text](#node-text)): `style`, three spaces, `A`, three spaces, and
+`fill:#abc;` are printed with one space between the words.
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept] [fixture:
+ishikawa/line-rule-and-kept-lines/line-rule-kept-run] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-double-pass] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
