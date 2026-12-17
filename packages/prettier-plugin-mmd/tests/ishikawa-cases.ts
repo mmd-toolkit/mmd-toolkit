@@ -593,6 +593,14 @@ export const ishikawaCases: readonly IshikawaCase[] = [
   },
   {
     rule: "line-rule-and-kept-lines",
+    name: "ishikawa: two-semicolons-no-break-space-after-the-last-kept",
+    input: "ishikawa\n  a   b style:#x  ;  ;\u00a0\n",
+    output: "ishikawa\n  a   b style:#x  ;  ;\u00a0\n",
+    options: {},
+    rejected: false,
+  },
+  {
+    rule: "line-rule-and-kept-lines",
     name: "ishikawa: two-semicolons-no-break-space-between-runs-collapsed",
     input: "ishikawa\ntitle a   b style:#x  ;\u00a0;\n",
     output: "ishikawa\n  title a b style:#x ;\u00a0;\n",

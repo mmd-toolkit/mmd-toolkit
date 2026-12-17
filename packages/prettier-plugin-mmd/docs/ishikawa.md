@@ -945,13 +945,13 @@ that a space or a tab separates from the directive before it is part of the
 literal, which keeps its runs as written, as the last directive of a literal
 that holds a `;` does (see [Trailing whitespace](#trailing-whitespace)):
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
-`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment follows the last
-`;`, or a U+2028 or U+2029 stands in the line, the line stays as written:
-`a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule ignores
-and that stands after a directive that holds a line break or a `;` is printed
-right after the directive, with the spaces and tabs between them left out:
-`title a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
-printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment or a no-break
+space follows the last `;`, or a U+2028 or U+2029 stands in the line, the line
+stays as written: `a   b style:#x  ;  ;  %% c` is not changed. A `;` that the
+line rule ignores and that stands after a directive that holds a line break or a
+`;` is printed right after the directive, with the spaces and tabs between them
+left out: `title a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;`
+is printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
 `title a   b style:#x  %%{x;}%%  ;` is printed `title a b style:#x %%{x;}%%;`. A
 directive that is not closed is one of these directives where its argument stops
 before a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
@@ -987,10 +987,15 @@ ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-a
 [fixture:
 ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
 [fixture:
+ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-comment-tab-spaced-directives-and-directive-line-break]
+[fixture:
+ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-next-to-semicolon-comment-tab-spaced-directives-and-directive-line-break]
+[fixture:
 ishikawa/line-rule-and-kept-lines/title-directive-line-break-before-ignored-semicolon-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-directive-semicolon-before-ignored-semicolon-runs-collapsed]
-[test: ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
+[test: ishikawa: two-semicolons-no-break-space-after-the-last-kept] [test:
+ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
 two-semicolons-u2029-after-the-last-kept] [test: ishikawa:
 two-semicolons-u2028-between-kept] [test: ishikawa:
 two-semicolons-u2029-between-kept] [test: ishikawa:

@@ -11701,10 +11701,12 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   `style:` に変わります。
   ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   すべての `;` を印字するので、守るものがありません。
-  最後の `;` の後ろに空白とディレクティブしかないとき、
+  最後の `;` の後ろにスペースとタブとディレクティブしかないとき、
   最後の `;` の前のテキストは、そこで終わるテキストと同じように印字します。
   ishikawa 図の `title a   b style:#x  ;  ;` は、
   `title a b style:#x ;;` と印字します。
+  最後の `;` の後ろにノーブレークスペース、U+2028、U+2029 があるときは、
+  そのどれでもないので、ishikawa の行は書かれたまま残ります。
   ishikawa 図については、
   [行の規則と保つ行](./ishikawa.ja.md#line-rule-and-kept-lines)
   を参照してください。
@@ -11727,6 +11729,9 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept]
+  [test: ishikawa: two-semicolons-u2028-after-the-last-kept]
+  [test: ishikawa: two-semicolons-u2029-after-the-last-kept]
   [fixture: usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
   [fixture: usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]
   [fixture: journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]

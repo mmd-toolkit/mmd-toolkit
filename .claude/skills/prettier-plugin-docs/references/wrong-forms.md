@@ -567,7 +567,13 @@ Contents:
   follows.
 - "The whitespace between the two `;`" for an ishikawa line, which drops spaces
   and tabs between them and keeps a no-break space there; a use case line drops
-  every whitespace character between them.
+  the spaces, tabs, and no-break spaces between them, and keeps a line with a
+  U+2028 or U+2029 between them as written.
+- "Whitespace" for what follows the last `;` of an ishikawa line or a use case
+  `accTitle:` or `accDescr:` line ("where only whitespace and directives follow
+  the last `;`"): a no-break space, a U+2028, or a U+2029 after the last `;`
+  keeps an ishikawa line as written, runs included. The sentence names the
+  characters that the printer collapses: spaces, tabs, and directives.
 
 ## 3. How a sentence is backed
 

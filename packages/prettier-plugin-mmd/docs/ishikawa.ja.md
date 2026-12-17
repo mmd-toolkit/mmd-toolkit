@@ -984,8 +984,8 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 詳しくは、[末尾の空白](#trailing-whitespace)を参照してください。
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%;` と印字します。
-最後の `;` の後ろにコメントが続くときと、行に U+2028 か U+2029 があるときは、
-行を書かれたまま残します。
+最後の `;` の後ろにコメントかノーブレークスペースが続くときと、
+行に U+2028 か U+2029 があるときは、行を書かれたまま残します。
 `a   b style:#x  ;  ;  %% c` は変わりません。
 規則が無視する `;` が、改行か `;` を含むディレクティブの後ろにあるときは、
 その間のスペースとタブを除いて、ディレクティブの直後に印字します。
@@ -1016,12 +1016,15 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-before-directive-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
+[test: ishikawa: two-semicolons-no-break-space-after-the-last-kept]
 [test: ishikawa: two-semicolons-u2028-after-the-last-kept]
 [test: ishikawa: two-semicolons-u2029-after-the-last-kept]
 [test: ishikawa: two-semicolons-u2028-between-kept]
 [test: ishikawa: two-semicolons-u2029-between-kept]
 [test: ishikawa: two-semicolons-u2028-before-the-first-kept]
 [test: ishikawa: two-semicolons-u2029-before-the-first-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-comment-tab-spaced-directives-and-directive-line-break]
+[fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-next-to-semicolon-comment-tab-spaced-directives-and-directive-line-break]
 [fixture: ishikawa/line-rule-and-kept-lines/title-directive-line-break-before-ignored-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-directive-semicolon-before-ignored-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-blanks-dropped]
