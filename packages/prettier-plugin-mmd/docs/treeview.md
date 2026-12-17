@@ -1859,8 +1859,8 @@ name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
 Empty quoted names, literal backslashes, HTML and entity spellings remain in
 node names because removing or rewriting them changes the drawing, and
 whitespace inside quotes remains because some of the versions that count draw
-the form without it differently (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+the form with a run as one space differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A bare name's final slash selects a directory, so dropping it selects a file.
 Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and
 tabs at the end of a bare name's line are removed, where mermaid.js already

@@ -1356,8 +1356,7 @@ space after the colon before a nonempty value for spaces and tabs.
 whitespace-between-tokens/style-escaped-space-run-spaced]
 
 A comment that is not closed runs to the end of the style, and the runs in it
-stay. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form:
-Prettier prints the inside of a comment in CSS as written.
+stay.
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
 
