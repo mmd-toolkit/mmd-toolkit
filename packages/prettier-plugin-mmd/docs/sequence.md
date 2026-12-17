@@ -365,7 +365,14 @@ whitespace-between-tokens/link-nowrap-prefix-touching-runs-kept] [fixture:
 whitespace-between-tokens/links-wrap-prefix-touching-runs-kept] [fixture:
 whitespace-between-tokens/links-nowrap-prefix-touching-runs-kept] [fixture:
 whitespace-between-tokens/properties-wrap-prefix-touching-runs-kept] [fixture:
-whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept]
+whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/links-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/properties-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/note-nowrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/alias-wrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/details-wrap-prefix-one-space]
 
 A directive in the gap is placed as under [Directives](#directives), and a
 U+2028 or U+2029 stays where it is.
