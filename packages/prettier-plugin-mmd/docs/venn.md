@@ -816,6 +816,10 @@ venn-beta
 A line-ending `;` of a `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
 ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -847,11 +851,29 @@ A following comment on the same line also keeps it.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, where no word follows the name, as in `%%{wrap;`, and a word character
+follows the whitespace, what follows the next word goes on the statement before
+the directive. The text without the `;` is rejected, in every version that
+counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `set B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-hex-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in this form
+too, where the directive takes the same text with the `;` and without it:
+`style A fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: venn before U+2028] [test: style semicolons: venn

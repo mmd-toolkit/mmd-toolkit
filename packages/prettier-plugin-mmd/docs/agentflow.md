@@ -1758,10 +1758,11 @@ comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Agentflow recognizes real
-comments after semicolons and description closers; ordinary separator semicolons
-before them can drop. At normal size comments continue through LS/PS until
-LF/EOF, and a percent pair inside an already-started id is id text. Label-side
-padding stays under Labels.
+comments after semicolons and description closers. An ordinary separator
+semicolon before one is dropped, as under [Semicolons](#semicolons), and the
+comment then stands after the one space that rule 1 gives. At normal size
+comments continue through LS/PS until LF/EOF, and a percent pair inside an
+already-started id is id text. Label-side padding stays under Labels.
 
 [fixture: comments/comment-label] [fixture:
 comments/comment-label-spaces-unsafe]

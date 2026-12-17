@@ -1966,11 +1966,81 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title or a
+description) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
+- `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
+  before a line that holds a statement, and `classDef e fill:#f00 %%{wrap foo;`
+  after `cssClass "A" e`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `class B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:red %%{wrap;` before the lines `class B` and `class C`, and
+  `classDef c fill:red %%{wrap;` before the line `class B` after
+  `cssClass "A" c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, in this form:
+
+- `classDef c fill:red %%{wrap;` and `classDef c fill:#f00 %%{wrap;`, each
+  before the line `class B`, where no `cssClass` gave a node the class before,
+  in 10.9.8.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap;` at the end
+of the text.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: class before U+2028] [test: style semicolons: class
