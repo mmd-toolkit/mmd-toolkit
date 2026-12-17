@@ -18,7 +18,7 @@
     "clean": "rimraf lib test-results playwright-report"
   },
   "dependencies": {
-    "@mermaid-js/examples": "^2.0.0",
+    "@mermaid-js/examples": "^13.0.0",
     "@mmd-toolkit/parser": "workspace:*",
     "@mmd-toolkit/textmate-grammar": "workspace:*",
     "@shikijs/monaco": "^4.5.0",
