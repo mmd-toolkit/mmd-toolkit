@@ -669,16 +669,18 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
 
-`classDef` の最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、
-改ページの連続は、別の理由で行を書かれたまま残す場合を除き、
-空白 1 つで印字します。
+同じ行で、`classDef` の最後の語の後ろ、
+ディレクティブを始めない `%%` の前にある空白、タブ、改ページの連続は、
+別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 `style` は改ページを残します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを、空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` とその後ろのテキストは、それを含むスタイルの語です。
 
 [test: prints a form feed before a comment as one space]
 [test: keeps a form feed before a comment where a version that counts reads the text as words]
@@ -749,15 +751,21 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-最後のスタイルの終わりより前にコメントやディレクティブがある文、
+最後のスタイルの終わりより前にディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたままにします。
-最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
+最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
+U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
+それを含むスタイルの一部で、そのスタイルの中の空白は、
+ほかのスタイルと同じに印字します（`style A fill:green   %%   note` は
+`style A fill: green %% note` に、
+`classDef c fill:blue %%   note,   stroke:red` は
+`classDef c fill: blue %% note, stroke: red` になります）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
 [fixture: whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: whitespace-between-tokens/style-percent-text-spaced]
 [fixture: whitespace-between-tokens/comma-kept]
 [fixture: whitespace-between-tokens/style-comma-spaced]
 [fixture: whitespace-between-tokens/style-comma-beside-directive]

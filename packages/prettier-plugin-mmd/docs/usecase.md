@@ -1103,8 +1103,8 @@ classes-and-styles/declaration-order-and-repetition] [fixture:
 classes-and-styles/same-property-classdef-declarations]
 
 Only exterior HWS after the last component can disappear; prefixes with kept
-semicolons, a comment or a directive inside the statement, before the end of its
-last style, and a declaration over lines override ordinary list layout.
+semicolons, a directive inside the statement, before the end of its last style,
+and a declaration over lines override ordinary list layout.
 
 [fixture: classes-and-styles/class-lists] [fixture:
 classes-and-styles/css-colon-padding] [fixture:

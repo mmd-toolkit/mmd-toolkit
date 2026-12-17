@@ -470,12 +470,11 @@ Contents:
   `;` is followed by spaces, worded for every node of a mindmap, where a node
   with a shape or an icon is printed without those spaces, and a class line
   draws the same with them.
-- "Whitespace inside values remains unchanged" (class, multi-line statements)
-  and "Internal characters and whitespace … stay" (use case, accessibility
-  lines), beside the sentences of the same documents that print a run in the
-  text of `accDescr` as one space; "boundary title padding … remain authored"
-  (use case), where the padding inside the brackets is dropped and only the
-  padding inside the quotes stays.
+- "Whitespace inside values remains unchanged" (class, multi-line statements),
+  beside the sentence of the same document that prints a run in the text of
+  `accDescr` as one space; "boundary title padding … remain authored" (use
+  case), where the padding inside the brackets is dropped and only the padding
+  inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
 - "Whitespace after the `;` is not printed", beside the example of the same
@@ -525,6 +524,25 @@ Contents:
   Japanese of the printed-form document says 「つながって」. A reason that two
   documents state is compared between their Japanese texts, not only with the
   English of each.
+- A sentence that calls a `%%` a comment where the tree reads it as text. Which
+  node holds a `%%` is read from the tree of that input (a `RawText` token of
+  the unit, an `Identifier` in a block diagram, or a `Comment` node), never from
+  the kind of the statement or the place, since one kind holds both: the `%% c`
+  after the last style of a `style` statement is the text of the style in a
+  flowchart, and in a class diagram where a `:` of the statement stands before
+  it (`style A a:b,  fill  %%  c  d`), but a `Comment` where none does
+  (`style A fill  %%  c  #f00`); in a block diagram a `%%` inside a style is
+  style text, after a class name it is the class name (`class A k %% c`), in a
+  string it is part of the string, and after a node id it is an id (`b %% x`);
+  in an agentflow name a `%%` that touches the name is part of it
+  (`flow F%% c`), and one after a space is a `Comment`. Such a sentence gives
+  the reason of a comment ("is no part of the statement") for text that is part
+  of the unit, and a form that it keeps as written ("a name that holds a
+  comment") is printed as an ordinary one (`flow F%% c` followed by spaces loses
+  them). The sentence names what the `%%` is (part of the last style, the name,
+  the title, the description, the data) after the input was parsed, says comment
+  only for the `Comment` node, and holds no list of the places where a `Comment`
+  stands.
 - A list of the places where a `%%` after the text starts a comment ("in a pie,
   …, and info diagram, and in the title of a journey diagram"), and of the
   places where it is part of the text, that names the title of a user journey
