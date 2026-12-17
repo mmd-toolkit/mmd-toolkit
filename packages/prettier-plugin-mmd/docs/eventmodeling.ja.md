@@ -521,8 +521,37 @@ entity Root.Child
 短形・長形のフレームキーワード、全 9 種の実体の種類、
 数字の名前の綴りを保ちます。
 フレームキーワードの別名は、変えても比較 Db が等しい場合にも保ちます。
+`01` から `09` のフレーム番号は、書かれたまま印字します。
+[規則 3](./printed-form.ja.md#3-綴り) が、
+mermaid.js の文書の例が使う形を与えるためです。
+例が `tf`、`timeframe`、`rf`、`resetframe` の後ろに書く 50 個の番号は、
+すべて `01` から `07` と数字の前に 0 を付けた形で、
+ほかの形のものは 1 つもありません。
+数字の前に 0 のないフレーム番号（`tf 1`）は、書かれたまま印字します。
+同じ数を別の個数のゼロで書く、別のフレーム番号か参照元（`->> 02`）が、
+テキストにあるときも、フレーム番号は書かれたまま残します。
+mermaid.js は 2 つの綴りを 2 つの名前として読むからです。
+`tf 01` と `tf 1` は、同じ名前の 2 つのフレームになり、
+数える版のすべてが拒否するか違って描きます。
+`tf 2` と `->> 02`、または `tf 02` と `->> 2` は、
+参照元がそのフレームを見つけるようになり、
+参照元を持つのが `tf` のフレームのときは数える版のすべてが、
+`rf` のフレームのときは固定した mermaid.js が、違って描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: eventmodeling/authored-spellings/alias-retained]
+
+[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+
+[fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
+
+[fixture: eventmodeling/authored-spellings/source-writes-frame-number-with-zeros-kept]
+
+[fixture: eventmodeling/authored-spellings/source-writes-frame-number-without-zeros-kept]
+
+[fixture: eventmodeling/authored-spellings/reset-frame-source-with-zeros-kept]
 
 [fixture: eventmodeling/authored-spellings/frame-aliases-db-equal]
 
