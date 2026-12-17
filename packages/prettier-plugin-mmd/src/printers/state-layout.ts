@@ -760,9 +760,10 @@ function findDroppedSemicolon(
  * same and a second formatting changes nothing (docs/state.md, Semicolons at
  * the end of a style statement).
  */
-function withoutDroppedSemicolon<
-  Statement extends StateClassDefStatement | StateStyleStatement,
->(statement: Statement, { style, stylesEnd }: DroppedSemicolon): Statement {
+function withoutDroppedSemicolon(
+  statement: StateClassDefStatement | StateStyleStatement,
+  { style, stylesEnd }: DroppedSemicolon,
+): StateClassDefStatement | StateStyleStatement {
   return {
     ...statement,
     range: [statement.range[0], stylesEnd],

@@ -2127,11 +2127,15 @@ where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 The line then formats as a line without that `;`, including its usual style
 spacing: each run of spaces and tabs between the words of the last style is one
-space, also in a style that follows a string that holds a `,`.
-`classDef c fill:red   x   y;` is printed `classDef c fill: red x y`, and
-`classDef c content:'a ,  b' x   y;` is printed
-`classDef c content: 'a, b' x y`. A directive before the `;` changes nothing of
-this, also one that holds a line break.
+space, also in a style that follows a string that holds a `,`, where one space
+follows the string. `classDef c fill:red   x   y;` is printed
+`classDef c fill: red x y`, and `classDef c content:'a ,  b' x   y;` is printed
+`classDef c content: 'a, b' x y`. A run of tabs is one space as a run of spaces
+is. A directive before the `;`, a comment before it, and whitespace after it
+change nothing of this, and a comment keeps what is inside it:
+`classDef c fill:red   x   y /* a   b */;` is printed
+`classDef c fill: red x y /* a   b */`. A directive before the `;` may hold a
+line break.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators] [fixture:
 semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminator]
@@ -2139,6 +2143,11 @@ semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminato
 semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/runs-of-tabs-before-terminator]
+[fixture: semicolons-at-the-end-of-a-style-statement/comment-before-terminator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/whitespace-after-terminator]
 
 Blank lines and comment lines keep their usual layout around the statement.
 
