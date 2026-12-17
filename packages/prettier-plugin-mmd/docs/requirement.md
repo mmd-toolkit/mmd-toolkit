@@ -2206,8 +2206,9 @@ class, a value, and an accessibility text keep them. Rule 1 names no mark for a
 gap that holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
-[state](./state.md#line-separators) print such a gap as written. The examples
-are written as strings, in which `\u2028` is U+2028 and `\n` is a line break.
+[state](./state.md#line-separators) print such a gap as written, except before a
+mark. The examples are written as strings, in which `\u2028` is U+2028 and `\n`
+is a line break.
 
 [test: U+2028 after the closing brace of a body] [test: U+2029 after the closing
 brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]

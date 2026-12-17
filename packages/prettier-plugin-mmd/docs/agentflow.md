@@ -2733,6 +2733,21 @@ click-statements/tooltip-required-tab] [fixture: click-statements/url-form-kept]
 click-statements/prefix-gaps-before-url-tooltip-kept] [fixture:
 click-statements/prefix-gaps-before-callback-tooltip-kept]
 
+A U+2028 or U+2029 before a string of a click statement (the URL after `href`, a
+string after the id, and a tooltip) is printed as one space, as the character
+before a `"` is in the other diagram types (see
+[Line separators](./sequence.md#line-separators)): `click A href`, U+2028, and
+`"/u"` is printed `click A href "/u"`. Both forms are drawn the same in every
+version that counts.
+
+[test: agentflow: U+2028 before the string of a click href] [test: agentflow:
+U+2028 before the string after the id of a click] [test: agentflow: U+2028
+before the tooltip after the string of a click] [test: agentflow: U+2028 before
+the tooltip after the call of a click] [test: agentflow: U+2029 before the
+string of a click href] [test: agentflow: U+2029 before the string after the id
+of a click] [test: agentflow: U+2029 before the tooltip after the string of a
+click]
+
 A tab before a fixed link target also stays written, and directives inside a
 retained click prefix keep their touching gaps.
 

@@ -2256,7 +2256,7 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 規則 1 の表に、これを含む間隔の印はないので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が決めます。
 [sequence](./sequence.ja.md#行区切り) と [state](./state.ja.md#行区切り文字)
-も、これを含む間隔を書かれたまま印字します。
+も、これを含む間隔を、記号の前を除いて書かれたまま印字します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
 [test: U+2028 after the closing brace of a body]

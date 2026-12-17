@@ -610,9 +610,12 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 は、そのまま残します。
+状態参照の `:::` の前の U+2028 と U+2029 は、空白とタブと同じに、
+前の状態に接して印字します。
+`:::` の後のものは、そのまま残します。
 
 [test: U+2028 before the `:::` of a state]
+[test: U+2029 before the `:::` of a state]
 [test: U+2029 after the `:::` of a state]
 
 mermaid.js が読まない `""` も同じです。
@@ -2620,11 +2623,45 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 [test: state exterior separator keeps the line]
 [test: state separator with comment stays written]
 
-`state` 文の `"` と `[` の前にある U+2028 と U+2029 は、もう 1 つの例外で、
+行の中のトークンの後で、`:`、`:::`、`[`、`"` の前にある U+2028 と U+2029 は、
+もう 1 つの例外です。
+その隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
+行のそのような文字がすべてそうなら、
 空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+`A`、U+2028、`: a` は `A: a` に印字します。
+`A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
+`state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
+`direction` を含む行は、書かれたまま残します。
+`state`、U+2028、`"direction LR" as A` は、空白に替えると描きが変わります。
+対象の版すべてで変わります。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`style` 文と `classDef` 文も、書かれたまま残します。
 
 [test: U+2028 before the string of a state statement]
 [test: U+2028 before the bracket of a state statement]
+[test: U+2028 before the colon of a state]
+[test: U+2029 before the colon of a state]
+[test: U+2028 before the colon of a state after an arrow]
+[test: U+2028 before the bracket of a state after an arrow]
+[test: U+2028 before the string after the state keyword]
+[test: U+2029 before the string after the state keyword]
+[test: U+2028 before the colon of a line of a state that holds direction stays]
+[test: U+2028 before the string of a state statement that holds direction stays]
+[test: U+2029 before the colon of a transition of a state with a word direction after it stays]
+[test: U+2029 before the colon in a classDef line of a state stays]
+[test: U+2029 before the colon in a style line of a state stays]
+[test: U+2029 before the bracket of a state after an arrow]
+[test: spaces beside U+2028 before the colon of a state]
+[test: tabs beside U+2028 before the colon of a state]
+[test: two U+2028 before marks on a line of a state]
+[test: U+2028 at the start of a line before the bracket of a state stays]
+[test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: tabs beside U+2028 before the bracket of a state after an arrow]
+[test: no-break spaces beside U+2028 before the bracket of a state after an arrow]
+[test: U+3000 beside U+2028 before the bracket of a state after an arrow]
+[test: spaces beside U+2028 before the bracket of a state after an arrow]
 
 それを開く行に持つ composite の文は、その文字を残し、
 本体はほかの本体と同じように印字します。

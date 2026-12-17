@@ -1855,20 +1855,23 @@ characters as escapes too (see
   which goes to a line of its own]
 
 - Between two parts of a statement, in every diagram type: a gap that holds a
-  U+2028 or U+2029, with spaces, tabs, or other whitespace that ends no line, is
-  printed as the gap of spaces and tabs is where the part after it starts with
-  `[`, `]`, `(`, `)`, `|`, `"`, or `:` as the printer prints it (`A["x"`,
-  U+2028, and `]` in a flowchart is printed `A[x]`, and `A ->> B`, U+2028, and
-  `: x` in a sequence diagram is printed `A ->> B: x`). mermaid.js reads the
-  character there as it reads a space, and every version that counts that
-  accepts the written text draws the printed text the same, in each layout it
-  can select; a flowchart `click` with a tooltip after a U+2028 or U+2029 is
-  rejected as written by the versions before 12, which draw the printed form, so
-  those versions give no reason to keep the written form. The character is
-  invisible in an editor, and shows as no space or as a line break, so that two
-  parts look joined or a line looks broken, while the spaces read as the gap
-  that they are, which is the form that reads better where no rule gives one
-  (see
+  U+2028 or U+2029, with spaces, tabs, or other whitespace that ends no line
+  beside it, is printed as the gap of spaces and tabs is where the part after it
+  starts with `[`, `]`, `(`, `)`, `|`, `"`, or `:` as the printer prints it
+  (`A["x"`, U+2028, and `]` in a flowchart is printed `A[x]`, and `A ->> B`,
+  U+2028, and `: x` in a sequence diagram is printed `A ->> B: x`). mermaid.js
+  reads the character there as it reads a space, and every version that counts
+  that accepts the written text draws the printed text the same, in each layout
+  it can select, whether none, a space, a tab, a no-break space, U+3000, or
+  another whitespace character stands beside the character. A flowchart `click`
+  with a tooltip after a U+2028 or U+2029 that has spaces, tabs, or other
+  whitespace beside it is rejected as written by the versions before 12, which
+  draw the printed form, so those versions give no reason to keep the written
+  form; with nothing beside the character they accept the written form and draw
+  it the same as the printed form. The character is invisible in an editor, and
+  shows as no space or as a line break, so that two parts look joined or a line
+  looks broken, while the spaces read as the gap that they are, which is the
+  form that reads better where no rule gives one (see
   [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
   Elsewhere the gap stays as written, since the character is not whitespace to
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
@@ -1879,7 +1882,12 @@ characters as escapes too (see
   where a directive stands in the gap, and where the line rule that ignores a
   `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
   in a timeline is drawn differently with a space in every version that counts
-  that accepts it; see [Semicolons](./flowchart.md#semicolons)).
+  that accepts it; see [Semicolons](./flowchart.md#semicolons)). A line of a
+  state diagram that holds `direction` stays as written too, since the line rule
+  of `direction` reads the line only up to the last U+2028 or U+2029 (`state`,
+  U+2028, and `"direction LR" as A` is drawn differently with a space in every
+  version that counts). The `style` and `classDef` lines of a state diagram stay
+  as written, like those of a class diagram and a block diagram.
 
   [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
   an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
@@ -1901,7 +1909,52 @@ characters as escapes too (see
   [test: U+2029 before a brace of an accDescr block of a requirement diagram
   stays] [test: U+2028 before a word after a class name stays] [test: U+2028
   before the data block of a participant of a sequence diagram stays] [test:
-  U+2028 between the flow word and the name of an agentflow stays]
+  U+2028 between the flow word and the name of an agentflow stays] [test: a tab
+  before U+2028 before the bracket of a flowchart label] [test: a no-break space
+  before U+2028 before the bracket of a flowchart label] [test: U+3000 before
+  U+2028 before the bracket of a flowchart label] [test: a vertical tab before
+  U+2028 before the bracket of a flowchart label] [test: a form feed before
+  U+2028 before the bracket of a flowchart label] [test: U+FEFF before U+2028
+  before the bracket of a flowchart label] [test: U+2002 before U+2028 before
+  the bracket of a flowchart label] [test: a tab after U+2028 before the bracket
+  of a flowchart label] [test: a no-break space after U+2028 before the bracket
+  of a flowchart label] [test: U+3000 after U+2028 before the bracket of a
+  flowchart label] [test: a vertical tab after U+2028 before the bracket of a
+  flowchart label] [test: a form feed after U+2028 before the bracket of a
+  flowchart label] [test: U+FEFF after U+2028 before the bracket of a flowchart
+  label] [test: U+2002 after U+2028 before the bracket of a flowchart label]
+  [test: a tab before U+2028 before the colon of a message of a sequence
+  diagram] [test: a no-break space before U+2028 before the colon of a message
+  of a sequence diagram] [test: U+3000 before U+2028 before the colon of a
+  message of a sequence diagram] [test: a vertical tab before U+2028 before the
+  colon of a message of a sequence diagram] [test: a form feed before U+2028
+  before the colon of a message of a sequence diagram] [test: U+FEFF before
+  U+2028 before the colon of a message of a sequence diagram] [test: U+2002
+  before U+2028 before the colon of a message of a sequence diagram] [test: a
+  tab after U+2028 before the colon of a message of a sequence diagram] [test: a
+  no-break space after U+2028 before the colon of a message of a sequence
+  diagram] [test: U+3000 after U+2028 before the colon of a message of a
+  sequence diagram] [test: a vertical tab after U+2028 before the colon of a
+  message of a sequence diagram] [test: a form feed after U+2028 before the
+  colon of a message of a sequence diagram] [test: U+FEFF after U+2028 before
+  the colon of a message of a sequence diagram] [test: U+2002 after U+2028
+  before the colon of a message of a sequence diagram] [test: U+2029 between an
+  id and its shape of a block diagram] [test: U+2029 before the bar of the label
+  of a flowchart edge] [test: U+2029 before the colon of a width of a block
+  diagram] [test: U+2029 before the colon of an item of a requirement] [test:
+  U+2028 before the tooltip of a click] [test: tabs beside U+2028 before the
+  tooltip of a click] [test: no-break spaces beside U+2028 before the tooltip of
+  a click] [test: U+2028 and a space between an id and its shape of a block
+  diagram] [test: U+2028 and a space before the bar of the label of a flowchart
+  edge] [test: U+2028 and spaces between the parentheses of a blank flowchart
+  callback] [test: U+2029 and a space before the bracket of a flowchart label]
+  [test: U+2029 and a space before the colon of a message of a sequence diagram]
+  [test: a tab beside U+2029 before the tooltip of a click] [test: no-break
+  spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
+  U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
+  classDef line of a state stays] [test: U+2029 before the colon in a classDef
+  line of a class diagram stays] [test: U+2029 before the colon in a classDef
+  line of a block diagram stays]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so

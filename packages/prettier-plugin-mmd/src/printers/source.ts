@@ -204,7 +204,8 @@ export function isSeparatorGapBeforeMark(
   to: number,
   printedFirst: string = source.text.charAt(to),
 ): boolean {
-  if (!marksAfterSeparators.includes(printedFirst)) return false
+  if (printedFirst === "" || !marksAfterSeparators.includes(printedFirst))
+    return false
   const gap = [...source.text.slice(from, to)]
   return (
     gap.some(isLineSeparator) &&

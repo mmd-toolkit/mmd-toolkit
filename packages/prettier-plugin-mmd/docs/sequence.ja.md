@@ -1886,17 +1886,22 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
 
 - 文の 2 つの部分の間（すべての図種）。
-  U+2028 か U+2029 を含み、ほかは空白、タブ、行を終わらせない空白だけの隙間は、
-  後ろの部分が印字される形で `[`、`]`、`(`、`)`、`|`、`"`、
-  `:` のどれかで始まるとき、空白とタブの隙間と同じに印字し、
+  U+2028 か U+2029 を含み、その隣は空白、タブ、
+  行を終わらせない空白だけの隙間は、後ろの部分が印字される形で `[`、`]`、`(`、
+  `)`、`|`、`"`、`:` のどれかで始まるとき、空白とタブの隙間と同じに印字し、
   その文字は残しません（flowchart の `A["x"`、U+2028、`]` は `A[x]` に、
   sequence の `A ->> B`、U+2028、`: x` は `A ->> B: x` に印字します）。
   mermaid.js はこの位置の文字を空白と同じに読み、
   書かれた文を受け付ける対象の版はすべて、
   印字した文を同じに描くからです（選べるレイアウトのどれでも）。
-  flowchart の `click` で、U+2028 か U+2029 の後にツールチップがあるものは、
+  文字の隣が何もなくても、空白、タブ、no-break space、U+3000、
+  ほかの空白文字でも同じです。
+  flowchart の `click` で、U+2028 か U+2029 の後にツールチップがあり、
+  その文字の隣に空白、タブ、ほかの空白があるものは、
   12 より前の版が書かれた形を拒否し、印字した形を描くので、
   それらの版は書かれた形を残す理由になりません。
+  文字の隣に何もない形は、それらの版も書かれた形を受け付け、
+  印字した形と同じに描きます。
   この文字は編集画面で見えず、空白にも行の区切りにも見えるので、
   2 つの部分がくっついたり行が切れたりして見えますが、
   空白の隙間はそのとおりに読めます。
@@ -1915,6 +1920,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
+  state の `direction` を含む行も書かれたまま残します。
+  `direction` の行の規則は、
+  行の最後の U+2028 か U+2029 までしか読まないためです。
+  `state`、U+2028、`"direction LR" as A` は、空白に替えると、
+  対象の版すべてで描きが変わります。
+  state の `style` と `classDef` の行も、class と block の同じ行と同じに、
+  書かれたまま残します。
 
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
@@ -1941,6 +1953,52 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before a word after a class name stays]
   [test: U+2028 before the data block of a participant of a sequence diagram stays]
   [test: U+2028 between the flow word and the name of an agentflow stays]
+  [test: a tab before U+2028 before the bracket of a flowchart label]
+  [test: a no-break space before U+2028 before the bracket of a flowchart label]
+  [test: U+3000 before U+2028 before the bracket of a flowchart label]
+  [test: a vertical tab before U+2028 before the bracket of a flowchart label]
+  [test: a form feed before U+2028 before the bracket of a flowchart label]
+  [test: U+FEFF before U+2028 before the bracket of a flowchart label]
+  [test: U+2002 before U+2028 before the bracket of a flowchart label]
+  [test: a tab after U+2028 before the bracket of a flowchart label]
+  [test: a no-break space after U+2028 before the bracket of a flowchart label]
+  [test: U+3000 after U+2028 before the bracket of a flowchart label]
+  [test: a vertical tab after U+2028 before the bracket of a flowchart label]
+  [test: a form feed after U+2028 before the bracket of a flowchart label]
+  [test: U+FEFF after U+2028 before the bracket of a flowchart label]
+  [test: U+2002 after U+2028 before the bracket of a flowchart label]
+  [test: a tab before U+2028 before the colon of a message of a sequence diagram]
+  [test: a no-break space before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+3000 before U+2028 before the colon of a message of a sequence diagram]
+  [test: a vertical tab before U+2028 before the colon of a message of a sequence diagram]
+  [test: a form feed before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2002 before U+2028 before the colon of a message of a sequence diagram]
+  [test: a tab after U+2028 before the colon of a message of a sequence diagram]
+  [test: a no-break space after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+3000 after U+2028 before the colon of a message of a sequence diagram]
+  [test: a vertical tab after U+2028 before the colon of a message of a sequence diagram]
+  [test: a form feed after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2002 after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2029 between an id and its shape of a block diagram]
+  [test: U+2029 before the bar of the label of a flowchart edge]
+  [test: U+2029 before the colon of a width of a block diagram]
+  [test: U+2029 before the colon of an item of a requirement]
+  [test: U+2028 before the tooltip of a click]
+  [test: tabs beside U+2028 before the tooltip of a click]
+  [test: no-break spaces beside U+2028 before the tooltip of a click]
+  [test: U+2028 and a space between an id and its shape of a block diagram]
+  [test: U+2028 and a space before the bar of the label of a flowchart edge]
+  [test: U+2028 and spaces between the parentheses of a blank flowchart callback]
+  [test: U+2029 and a space before the bracket of a flowchart label]
+  [test: U+2029 and a space before the colon of a message of a sequence diagram]
+  [test: a tab beside U+2029 before the tooltip of a click]
+  [test: no-break spaces beside U+2029 before the tooltip of a click]
+  [test: U+3000 beside U+2028 before the tooltip of a click]
+  [test: U+2028 before the colon in a classDef line of a state stays]
+  [test: U+2029 before the colon in a classDef line of a class diagram stays]
+  [test: U+2029 before the colon in a classDef line of a block diagram stays]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

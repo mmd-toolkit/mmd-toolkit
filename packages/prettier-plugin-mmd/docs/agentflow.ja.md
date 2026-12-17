@@ -2897,6 +2897,20 @@ agentflowには当てません。
 [fixture: click-statements/prefix-gaps-before-url-tooltip-kept]
 [fixture: click-statements/prefix-gaps-before-callback-tooltip-kept]
 
+click 文の文字列（`href` の後の URL、id の後の文字列、
+ツールチップ）の前の U+2028 と U+2029 は、ほかの図種の `"` の前の文字と同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+`click A href`、U+2028、`"/u"` は `click A href "/u"` に印字します。
+どちらの形も、対象の版すべてで同じに描きます。
+
+[test: agentflow: U+2028 before the string of a click href]
+[test: agentflow: U+2028 before the string after the id of a click]
+[test: agentflow: U+2028 before the tooltip after the string of a click]
+[test: agentflow: U+2028 before the tooltip after the call of a click]
+[test: agentflow: U+2029 before the string of a click href]
+[test: agentflow: U+2029 before the string after the id of a click]
+[test: agentflow: U+2029 before the tooltip after the string of a click]
+
 固定のリンクtarget前のタブも保ちます。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。
 

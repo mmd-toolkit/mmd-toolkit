@@ -271,11 +271,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  style A fill: red%%{x y\n",
   ],
   [
-    "U+2028 before the `:::` of a state",
-    "stateDiagram-v2\nA\u2028:::c\n",
-    "stateDiagram-v2\n  A\u2028:::c\n",
-  ],
-  [
     "U+2029 after the `:::` of a state",
     "stateDiagram-v2\nA:::\u2029c\n",
     "stateDiagram-v2\n  A:::\u2029c\n",
@@ -339,6 +334,56 @@ const examples: readonly (readonly [string, string, string])[] = [
     "a second name before a brace that U+2028 separates from it",
     "stateDiagram-v2\nstate   a   b\u2028{}\n",
     "stateDiagram-v2\n  state   a   b\u2028{}\n",
+  ],
+  [
+    "U+2028 before the colon of a line of a state that holds direction stays",
+    "stateDiagram-v2\nA\u2028: direction LR\n",
+    "stateDiagram-v2\n  A\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the string of a state statement that holds direction stays",
+    'stateDiagram-v2\nstate\u2028"direction LR" as A\n',
+    'stateDiagram-v2\n  state\u2028"direction LR" as A\n',
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a state stays",
+    "stateDiagram-v2\nA\nclassDef c fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2029 before the colon in a style line of a state stays",
+    "stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  style A fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2029 before the colon of a transition of a state with a word direction after it stays",
+    "stateDiagram-v2\nA\nA --> B\u2029: x direction\n",
+    "stateDiagram-v2\n  A\n  A --> B\u2029: x direction\n",
+  ],
+  [
+    "U+2028 before the colon in a classDef line of a state stays",
+    "stateDiagram-v2\nA\nclassDef c fill:red,\u2028:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a class diagram stays",
+    "classDiagram\nclass A\nclassDef c fill:red,\u2029:b\n",
+    "classDiagram\n  class A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a block diagram stays",
+    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
+    "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2028 at the start of a line before the bracket of a state stays",
+    "stateDiagram-v2\n\u2028[*] --> A\n",
+    "stateDiagram-v2\n\u2028[*] --> A\n",
+  ],
+  [
+    "U+2028 before a mark and U+2028 before a word on a line of a state stays",
+    "stateDiagram-v2\nA\u2028: a\u2028 b\n",
+    "stateDiagram-v2\n  A\u2028: a\u2028 b\n",
   ],
   [
     "U+2028 before the brace of a composite statement",
@@ -9288,6 +9333,336 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 after the opening parenthesis of the directions of a block arrow stays",
     'block-beta\nA<["x"]>(\u2028right, down)\n',
     'block-beta\n  A<["x"]>(\u2028right, down)\n',
+  ],
+  [
+    "U+2028 before the `:::` of a state",
+    "stateDiagram-v2\nA\u2028:::c\nclassDef c fill:#f00\n",
+    "stateDiagram-v2\n  A:::c\n  classDef c fill: #f00\n",
+  ],
+  [
+    "U+2029 before the `:::` of a state",
+    "stateDiagram-v2\nA\u2029:::c\nclassDef c fill:#f00\n",
+    "stateDiagram-v2\n  A:::c\n  classDef c fill: #f00\n",
+  ],
+  [
+    "a tab before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\t\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a no-break space before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u00a0\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+3000 before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u3000\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a vertical tab before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u000b\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a form feed before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u000c\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+FEFF before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\ufeff\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2002 before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2002\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a tab after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\t]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a no-break space after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u00a0]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+3000 after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u3000]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a vertical tab after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u000b]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a form feed after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u000c]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+FEFF after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\ufeff]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2002 after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u2002]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a tab before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\t\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a no-break space before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u00a0\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+3000 before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u3000\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a vertical tab before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u000b\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a form feed before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u000c\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+FEFF before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\ufeff\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+2002 before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2002\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a tab after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\t: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a no-break space after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u00a0: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+3000 after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u3000: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a vertical tab after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u000b: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a form feed after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u000c: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+FEFF after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\ufeff: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+2002 after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u2002: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "agentflow: U+2028 before the string of a click href",
+    'agentflow-beta TB\nA\nclick A href\u2028"/u"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u"\n',
+  ],
+  [
+    "agentflow: U+2028 before the string after the id of a click",
+    'agentflow-beta TB\nA\nclick A\u2028"/u"\n',
+    'agentflow-beta TB\n  A\n  click A "/u"\n',
+  ],
+  [
+    "agentflow: U+2028 before the tooltip after the string of a click",
+    'agentflow-beta TB\nA\nclick A href "/u"\u2028"tip"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u" "tip"\n',
+  ],
+  [
+    "agentflow: U+2028 before the tooltip after the call of a click",
+    'agentflow-beta TB\nA\nclick A call go(1)\u2028"tip"\n',
+    'agentflow-beta TB\n  A\n  click A call go(1) "tip"\n',
+  ],
+  [
+    "agentflow: U+2029 before the string of a click href",
+    'agentflow-beta TB\nA\nclick A href\u2029"/u"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u"\n',
+  ],
+  [
+    "U+2028 before the colon of a state",
+    "stateDiagram-v2\nA\u2028: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "U+2029 before the colon of a state",
+    "stateDiagram-v2\nA\u2029: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "U+2028 before the colon of a state after an arrow",
+    "stateDiagram-v2\nA --> B\nB\u2028: a\n",
+    "stateDiagram-v2\n  A --> B\n  B: a\n",
+  ],
+  [
+    "U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u2028[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+2028 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u2028"a b" as A\n',
+    'stateDiagram-v2\n  state "a b" as A\n',
+  ],
+  [
+    "U+2029 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u2029"a b" as A\n',
+    'stateDiagram-v2\n  state "a b" as A\n',
+  ],
+  [
+    "U+2029 between an id and its shape of a block diagram",
+    'block-beta\nA\u2029("x")\n',
+    'block-beta\n  A("x")\n',
+  ],
+  [
+    "U+2029 before the bar of the label of a flowchart edge",
+    'flowchart TD\nA-->|"x"\u2029|B\n',
+    "flowchart TD\n  A -->|x| B\n",
+  ],
+  [
+    "U+2029 before the colon of a width of a block diagram",
+    "block-beta\nA\u2029:3\n",
+    "block-beta\n  A:3\n",
+  ],
+  [
+    "U+2029 before the colon of an item of a requirement",
+    "requirementDiagram\nrequirement r {\nid\u2029: 1\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u2028"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "tabs beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\t\u2028\t"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "no-break spaces beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u00a0\u2028\u00a0"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+2028 and a space between an id and its shape of a block diagram",
+    'block-beta\nA \u2028("x")\n',
+    'block-beta\n  A("x")\n',
+  ],
+  [
+    "U+2028 and a space before the bar of the label of a flowchart edge",
+    'flowchart LR\nA-->|"x"\u2028 |B\n',
+    "flowchart LR\n  A -->|x| B\n",
+  ],
+  [
+    "U+2028 and spaces between the parentheses of a blank flowchart callback",
+    "flowchart TD\nA\nclick A call f( \u2028 )\n",
+    "flowchart TD\n  A\n  click A call f()\n",
+  ],
+  [
+    "U+2029 and a space before the bracket of a flowchart label",
+    'flowchart LR\nA["x" \u2029 ]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2029 and a space before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B \u2029 : x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a tab beside U+2029 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\t\u2029\t"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "no-break spaces beside U+2029 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u00a0\u2029\u00a0"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+3000 beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u3000\u2028\u3000"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+2029 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u2029[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "spaces beside U+2028 before the colon of a state",
+    "stateDiagram-v2\nA  \u2028  : a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "tabs beside U+2028 before the colon of a state",
+    "stateDiagram-v2\nA\t\u2028\t: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "two U+2028 before marks on a line of a state",
+    'stateDiagram-v2\nA \u2028: a\nstate \u2028"b c" as D\n',
+    'stateDiagram-v2\n  A: a\n  state "b c" as D\n',
+  ],
+  [
+    "agentflow: U+2029 before the string after the id of a click",
+    'agentflow-beta TB\nA\nclick A\u2029"/u"\n',
+    'agentflow-beta TB\n  A\n  click A "/u"\n',
+  ],
+  [
+    "agentflow: U+2029 before the tooltip after the string of a click",
+    'agentflow-beta TB\nA\nclick A href "/u"\u2029"tip"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u" "tip"\n',
+  ],
+  [
+    "tabs beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\t\u2028\t[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "no-break spaces beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u00a0\u2028\u00a0[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+3000 beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u3000\u2028\u3000[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "spaces beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->  \u2028  [*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
   ],
 ]
 

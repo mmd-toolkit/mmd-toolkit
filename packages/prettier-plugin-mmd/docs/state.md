@@ -584,10 +584,11 @@ Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
 A directive in the gap is placed as under [Directives](#directives), and a
-U+2028 or U+2029 stays where it is.
+U+2028 or U+2029 before the `:::` of a state reference is printed as the spaces
+and tabs are, touching the state. One after the `:::` stays where it is.
 
-[test: U+2028 before the `:::` of a state] [test: U+2029 after the `:::` of a
-state]
+[test: U+2028 before the `:::` of a state] [test: U+2029 before the `:::` of a
+state] [test: U+2029 after the `:::` of a state]
 
 This holds for the `""` that mermaid.js does not read; the quotes of a floating
 note (`note "..." as ...`) are kept as written because the pinned mermaid.js
@@ -2424,12 +2425,37 @@ as written.
 [test: state exterior separator keeps the line] [test: state separator with
 comment stays written]
 
-A U+2028 or U+2029 before the `"` or the `[` of a `state` statement is the other
-exception: it is printed as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 that follows a token of the line, with spaces, tabs, or other
+whitespace that ends no line beside it, and stands before a `:`, a `:::`, a `[`,
+or a `"` is the other exception: it is printed as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)), where every such character of
+the line stands so. `A`, U+2028, and `: a` is printed `A: a`, `A -->`, U+2028,
+and `[*]` is printed `A --> [*]`, and `state`, U+2028, and `"a b" as A` is
+printed `state "a b" as A`. A line that holds `direction`, a `style` statement,
+or a `classDef` statement stays as written: `state`, U+2028, and
+`"direction LR" as A` is drawn differently with a space in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+2028 before the string of a state statement] [test: U+2028 before the
-bracket of a state statement]
+bracket of a state statement] [test: U+2028 before the colon of a state] [test:
+U+2029 before the colon of a state] [test: U+2028 before the colon of a state
+after an arrow] [test: U+2028 before the bracket of a state after an arrow]
+[test: U+2028 before the string after the state keyword] [test: U+2029 before
+the string after the state keyword] [test: U+2028 before the colon of a line of
+a state that holds direction stays] [test: U+2028 before the string of a state
+statement that holds direction stays] [test: U+2029 before the colon of a
+transition of a state with a word direction after it stays] [test: U+2029 before
+the colon in a classDef line of a state stays] [test: U+2029 before the colon in
+a style line of a state stays] [test: U+2029 before the bracket of a state after
+an arrow] [test: spaces beside U+2028 before the colon of a state] [test: tabs
+beside U+2028 before the colon of a state] [test: two U+2028 before marks on a
+line of a state] [test: U+2028 at the start of a line before the bracket of a
+state stays] [test: U+2028 before a mark and U+2028 before a word on a line of a
+state stays] [test: tabs beside U+2028 before the bracket of a state after an
+arrow] [test: no-break spaces beside U+2028 before the bracket of a state after
+an arrow] [test: U+3000 beside U+2028 before the bracket of a state after an
+arrow] [test: spaces beside U+2028 before the bracket of a state after an arrow]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and

@@ -507,7 +507,7 @@ block arrow] [test: U+2029 before the comma between the directions of a block
 arrow]
 
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
-where it is, as it does in a gap inside a statement (see
+where it is, as the character of the direction beside it (see
 [Line separators](#line-separators)). A line break next to a comment or a
 directive stays: mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)`
 on the next line, where the comment has moved onto the direction's line. Before
