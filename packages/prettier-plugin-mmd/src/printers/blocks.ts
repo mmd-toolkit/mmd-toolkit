@@ -405,7 +405,11 @@ export interface BlockRules<Statement extends Positioned> {
    *   (`Gap.withDirectivesAsLine`). The line of the directives is empty for
    *   mermaid.js, which reads a statement after an empty line, so the `;` is
    *   not needed. Where what follows the `;` is a statement or the closing of
-   *   the block, this holds whatever the directives are. Where it is
+   *   the block, this holds for the directives that touch each other, which the
+   *   condition names. Directives with whitespace between them, as in
+   *   `D D;B`, are not written right after the statement, since mermaid.js
+   *   rejects them there, and where whitespace or a line of only a `;` comes
+   *   first they stand at the indentation of the gap (see above). Where it is
    *   directives only, it holds if the line that results from dropping the `;`
    *   would hold directives with whitespace between them, which mermaid.js
    *   reads as a line of whitespace (`leavesWhitespaceOnly`), and the

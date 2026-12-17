@@ -2948,7 +2948,7 @@ stays on a line of its own at the indentation of the statements, the first one
 as well as the later ones, whatever follows it. Where an empty line before a
 statement, a comment line, a line of only a directive, a line of only an empty
 description block, a line that stands at the first column because it starts with
-a `;` or has a `;` between directives (see above), or the end of the text
+a `;` or has a `;` between directives (see below), or the end of the text
 follows, nothing needs the whitespace and none is printed: rule 1 removes spaces
 and tabs there. Where the statement ends with whitespace, an empty line before
 the `end` of a container is dropped, so the whitespace stays.
@@ -3073,23 +3073,24 @@ line that stays as written because a `;` ends it (see
 with a `;` once mermaid.js removes the directives and the empty description
 blocks stands at the first column too, as `;;%% c;`, `%%{init: {}}%%;;%% c;`,
 and `accDescr {};;%% c;` do: mermaid.js reads the line as starting with the `;`,
-which it rejects after the indentation. Where a line of only a `;` or the
-whitespace that ends the statement stands before such a line and is dropped, the
-line stands right after the statement as printed, and so at the first column
-too. A `;` that only a comment follows on its line makes no such line, as in
-`;%% c;`, which stands at the indentation of the statements where it stays as
-written. Where such a line, an empty line, a comment line, a line of directives
-that touch each other, a line with a `;` between directives, an empty
+which it rejects after the indentation. Where a line of only a `;`, or the
+whitespace that ends the statement, is dropped before a line that stands at the
+first column for that reason, that line stands right after the statement as
+printed, and so at the first column too. A `;` that only a comment follows on
+its line makes no such line, as in `;%% c;`, which stands at the indentation of
+the statements where it stays as written. Where a line that starts with a `;`
+and stands at the first column, an empty line, a comment line, a line of
+directives that touch each other, a line with a `;` between directives, an empty
 description block, or the end of the text follows the `;` line, the line of that
 first `;` is dropped, and so is a `;` with a comment after it on its line, as in
 `;%% c`. A line with a `;` between directives is one where the directives before
 the `;` touch each other, as `%%{init: {}}%%;%%{init: {}}%%` does. Where they
 have whitespace between them, as in
-`%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%`, the line is a line of whitespace
-for mermaid.js: it is printed as one line, at the indentation of the statements,
-and the `;` line or the whitespace that ends the statement stays before it. A
-statement after the `;`, as in `%%{init: {}}%% %%{init: {}}%%;B`, is printed on
-the next line.
+`%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%`, the line that dropping the `;`
+leaves is a line of whitespace for mermaid.js: it is printed as one line, at the
+indentation of the statements, and the `;` line or the whitespace that ends the
+statement stays before it. A statement after the `;`, as in
+`%%{init: {}}%% %%{init: {}}%%;B`, is printed on the next line.
 
 Where a whitespace character ends the statement, at the end of its line or
 before a comment or a directive on its line, mermaid.js reads the next line
@@ -3149,6 +3150,14 @@ click-statements/erased-click-then-directives-around-semicolon-on-one-line]
 click-statements/erased-click-then-semicolon-and-spaced-directives-on-one-line]
 [fixture:
 click-statements/erased-click-then-semicolon-line-then-spaced-directives-line-then-empty-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-spaced-directives-and-semicolon-and-statement-on-one-line]
+[fixture:
+click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon-line-then-statement]
+[fixture:
+click-statements/erased-click-then-directive-and-semicolon-and-comment-ending-with-semicolon-line-then-statement]
+[fixture:
+click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-empty-line-or-statement-or-end]
 [fixture:
 click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
 [fixture:

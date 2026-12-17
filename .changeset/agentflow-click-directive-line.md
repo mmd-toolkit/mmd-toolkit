@@ -2,11 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix an `agentflow` text being rejected by mermaid.js after formatting, where a
-`click` statement that holds an erased `click`, such as
-`click A href click "/u"`, is followed by a line that starts with a directive or
-an empty description block (`accDescr {}`), by a statement, or by the `end` of a
-flow. What the formatter dropped before, the space at the end of the statement,
-a `;` at the start of the next line, or an empty line before an `end`, is kept:
-`click A href click "/u" ;B` is printed with the space at the end of the first
-line and `B` on the next line.
+Fix an `agentflow` text that mermaid.js rejects after formatting:
+`click A href click "/u" ;B` is now printed with the space kept at the end of
+the first line and `B` on the next line.

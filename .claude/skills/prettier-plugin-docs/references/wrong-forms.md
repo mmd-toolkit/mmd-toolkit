@@ -610,6 +610,17 @@ Contents:
   statement ends its line, beside a fixture that shows the opposite: a directive
   after a space on the line of the statement leaves whitespace that ends it once
   mermaid.js removes the directive, and the next line is accepted.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that points with "(see above)" to an explanation that stands
+  below it, and a comment of the function that decides the line that says
+  "whatever the directives are" where directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`) are printed on one line at the indentation
+  of the statements. A pointer names the direction of what it points to, and a
+  claim of every directive names the case that it leaves out.
+- A sentence on that line that calls the written form "a line of whitespace for
+  mermaid.js" where the line of whitespace is the one that results from dropping
+  the `;`, and that says "such a line" for a line that starts with a `;` and
+  stands at the first column, where the Japanese sentence names that line.
 
 ## 3. How a sentence is backed
 
@@ -1065,6 +1076,18 @@ Contents:
   directives that touch each other and dropped the `;` line before it, so that
   12.0.0 and 12.3.0 rejected the printed text. The case table of such a sentence
   has the next statement on the line of the directives and on the next line.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that splits on whether whitespace ends the statement, backed by
+  fixtures of one side for some of its cases: a statement after the `;` that
+  follows two directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`), a `;` that only a comment follows
+  (`;%% c;`) after the whitespace and after a `;` line, a directive, a `;`, and
+  a comment (`%%{init: {}}%%;%% c;`, `%%{init: {}}%%; %% c;`) on the line right
+  after the statement and after whitespace, and a line that starts with a `;`
+  and has two directives, followed by an empty line. U+2028 and U+2029 stood
+  only as escapes in test code, with none in the cases of the sentence. The case
+  table of such a sentence has each case once with whitespace after the
+  statement, once without, and once after a `;` line.
 
 ## 4. Reviewing a change of these documents
 

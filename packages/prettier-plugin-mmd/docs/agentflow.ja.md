@@ -3104,7 +3104,7 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 文の字下げに置いた自分の行に残します。
 最初の `;` も、後ろの `;` も同じで、後ろに何が続いても変わりません。
 文の前の空行、コメント行、指令だけの行、空の説明ブロックだけの行、
-`;` で始まるか指令の間に `;` があるので 1 列目に置く行（前の段落）、
+`;` で始まるか指令の間に `;` があるので 1 列目に置く行（後の段落）、
 テキストの終わりが続くときは、空白を必要とするものがないので、印字しません。
 空白とタブは、規則 1 が取り除きます。
 文が空白で終わるとき、コンテナの `end` の前の空行は落とすので、空白は残します。
@@ -3188,8 +3188,8 @@ mermaid.js には空白だけの行で、そこでは拒否するからです。
 後ろに空行が続いても、同じに置きます。
 `;%%{init: {}}%%` のように、指令の後ろに何も続かない行は、
 互いに接する指令だけの行なので、1 列目の `%%{init: {}}%%` に印字します。
-`;` で始まる行が、`;` が終わらせるので書かれたままに残るときも、
-mermaid.js が指令と空の説明ブロックを取り除いた後に `;` で始まるなら、
+`;` が終わらせるので書かれたままに残る行が、
+mermaid.js が指令と空の説明ブロックを取り除いた後に `;` で始まるときも、
 `;;%% c;`、`%%{init: {}}%%;;%% c;`、`accDescr {};;%% c;` のように、
 1 列目に置きます。
 mermaid.js は、その行を `;` で始まる行として読み、
@@ -3209,9 +3209,9 @@ mermaid.js は、その行を `;` で始まる行として読み、
 指令の間に `;` がある行とは、`%%{init: {}}%%;%%{init: {}}%%` のように、
 `;` の前の指令が互いに接する行です。
 `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%` のように、
-その指令の間に空白があるときは、mermaid.js には空白だけの行なので、
-文の字下げに置いた 1 行に印字し、前にある `;` の行か、文を終わらせる空白は、
-その前に残します。
+その指令の間に空白があるときは、`;` を落とした行が、
+mermaid.js には空白だけの行なので、文の字下げに置いた 1 行に印字し、
+前にある `;` の行か、文を終わらせる空白は、その前に残します。
 `%%{init: {}}%% %%{init: {}}%%;B` のように、`;` の後ろに文が続くときは、
 その文を次の行に印字します。
 
@@ -3252,6 +3252,10 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-then-directives-around-semicolon-on-one-line]
 [fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-on-one-line]
 [fixture: click-statements/erased-click-then-semicolon-line-then-spaced-directives-line-then-empty-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-spaced-directives-and-semicolon-and-statement-on-one-line]
+[fixture: click-statements/erased-click-with-trailing-whitespace-then-semicolon-and-comment-ending-with-semicolon-line-then-statement]
+[fixture: click-statements/erased-click-then-directive-and-semicolon-and-comment-ending-with-semicolon-line-then-statement]
+[fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-empty-line-or-statement-or-end]
 [fixture: click-statements/erased-click-then-semicolons-and-comment-ending-with-semicolon]
 [fixture: click-statements/erased-click-in-flow-then-directives-around-semicolon-then-end]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-line-then-empty-line-then-end]
