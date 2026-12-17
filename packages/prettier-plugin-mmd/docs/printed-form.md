@@ -223,29 +223,29 @@ Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 must allow the change; where none does, as for the three kinds of lines above,
 the line is kept as written. So do the lines between the `{` and the `}` of a
-description block: its text lines, which mermaid.js reads without their
-indentation but for the later lines inside such a `subgraph` or `flow`, the
-second of the three kinds above; its comment lines, which it removes with their
-indentation (in an agentflow diagram, a line there that starts with `%%` is a
-line of text); and its directive lines, which it removes, but for those between
-two lines of text inside such a `subgraph` or `flow`, whose indentation stays in
-the node, as lines of the second kind. So do the lines of a description block in
-the `global` body of an agentflow diagram, whose text decides the members of a
-later flow with the columns of its later lines, as lines of the second kind; the
-first line of the body of a note of a state diagram, which mermaid.js reads
-without its indentation; the lines of the body of an eventmodeling note and of a
-`data` block that no frame reads, which no field of the Db holds; and a comment
-line among the arguments of a `click` call written over lines, which mermaid.js
+description block, each because mermaid.js reads it without its indentation or
+removes it: its text lines; its comment lines (in an agentflow diagram, a line
+there that starts with `%%` is a line of text); and its directive lines. The
+exceptions are lines of the second kind above, which stay as written: inside a
+`subgraph` of a flowchart, a swimlane diagram, or an ER diagram, inside a
+`flow`, and in the `global` body of an agentflow diagram, the later lines of
+text, and a directive line between two lines of text. So do the first line of
+the body of a note of a state diagram, which mermaid.js reads without its
+indentation; the lines of the body of an eventmodeling note and of a `data`
+block that no frame reads, which no field of the Db holds; and a comment line
+among the arguments of a `click` call written over lines, which mermaid.js
 removes with its indentation. The line breaks between the lines of text of a
 description block stay, since mermaid.js keeps them in the value, and the empty
 lines among its lines follow the row Blank lines: a run of them becomes one, and
 none stands at the start or the end of the block, as Prettier prints the
-statements of a function body. Inside such a `subgraph` or `flow`, a run of
-empty lines and a line of whitespace only between two lines of text stay as
-written, as lines of the second kind, while the indentation of its first line of
-text, and the empty lines, the lines of whitespace only, and the directive lines
-at the start and the end of the block, are no part of the node. The closing `}`
-of a description block stands at the level of the line that opens it.
+statements of a function body. In those places, a run of empty lines and a line
+of whitespace only between two lines of text stay as written, as lines of the
+second kind, while the indentation of its first line of text, and the empty
+lines, the lines of whitespace only, and the directive lines at the start and
+the end of the block, are no part of the node. The closing `}` of a description
+block stands at the level of the line of its `{`, and the lines between the
+braces stand one level deeper than that line, also where the `{` stands on a
+line of its own after the line of the keyword.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects

@@ -1579,6 +1579,17 @@ timeline
   }
 ```
 
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
+
 ### トークンの間の空白
 
 1 行の説明ブロックは、

@@ -653,7 +653,10 @@ follows it on that line. Directives and shared removed comment regions keep
 their complete source. Comments/directives inside empty blocks retain their
 shared layout. Native-looking text inside a value remains value text.
 
-[fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
+description-blocks/blank-line-run-collapsed] [fixture:
+description-blocks/blank-lines-at-the-start-dropped] [fixture:
+description-blocks/blank-lines-at-the-end-dropped]
 
 [corpus fixture: cynefin/line-block-values]
 

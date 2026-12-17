@@ -2723,6 +2723,16 @@ treeView-beta
 [test: accessibility blocks: treeview no-break-space-at-line-ends]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
 
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+
+[fixture: description-blocks/blank-line-run-collapsed]
+[fixture: description-blocks/blank-lines-at-the-start-dropped]
+[fixture: description-blocks/blank-lines-at-the-end-dropped]
+
 ### Comments
 
 字下げモードの独立したコメント行は次の文の桁にそろえ、

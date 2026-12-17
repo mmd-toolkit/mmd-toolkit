@@ -81,6 +81,16 @@ export interface AtomLayout {
    */
   readonly outdented: ReadonlySet<number>
   /**
+   * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
+   * its own stands at the level of its line, and the `}` stands at that level
+   * too, with the lines between one level deeper (docs/printed-form.md, Lines
+   * inside a block).
+   */
+  readonly descriptionBraces?: {
+    readonly opening: number
+    readonly closing: number
+  }
+  /**
    * How the line breaks between atoms are printed. A layout whose line
    * breaks are joined has none in a gap that holds a comment or a
    * directive: such a statement is laid out as one atom, kept as written.
@@ -190,10 +200,16 @@ export function printAtoms(
 ): PrintedAtoms {
   const lines: StatementLine[] = []
   let current: Doc[] = []
+  /** One level of indentation. */
+  const unit = indentation.continuation.slice(indentation.statement.length)
   let currentBlank = false
   let currentEndsWithWhitespace = false
   let currentOutdented = false
-  let currentWrittenIndentation: string | undefined,
+  let currentDeeper = false
+  // `openingOutdented` is whether the `{` of a description block that starts a
+  // line is outdented.
+  let openingOutdented: boolean | undefined,
+    currentWrittenIndentation: string | undefined,
     currentWrittenBreak: Doc | undefined,
     previous: Atom | undefined
 
@@ -202,12 +218,14 @@ export function printAtoms(
     blankBefore: boolean,
     outdented: boolean,
     writtenIndentation?: string,
+    deeper = false,
   ): void {
     lines.push({
       doc: current,
       blankBefore: currentBlank,
       endsWithWhitespace: currentEndsWithWhitespace,
       outdented: currentOutdented,
+      ...(currentDeeper ? { extraIndentation: unit } : {}),
       ...(currentWrittenIndentation === undefined
         ? {}
         : { writtenIndentation: currentWrittenIndentation }),
@@ -219,6 +237,7 @@ export function printAtoms(
     currentBlank = blankBefore
     currentEndsWithWhitespace = false
     currentOutdented = outdented
+    currentDeeper = deeper
     currentWrittenIndentation = writtenIndentation
     currentWrittenBreak = undefined
   }
@@ -329,6 +348,16 @@ export function printAtoms(
         current.push(spaceFor(layout.rules.get(atom.start), previous, atom))
       } else if (gap.breaksLine) {
         let gapOffset = previous.end
+        const braces = layout.descriptionBraces
+        if (braces !== undefined && atom.start === braces.opening)
+          openingOutdented = layout.outdented.has(atom.start)
+        // The lines before this atom stand one level deeper when they are
+        // inside the braces and the `{` is not outdented.
+        const insideBraces =
+          braces !== undefined &&
+          openingOutdented === false &&
+          braces.opening < atom.start &&
+          atom.start <= braces.closing
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
         const blankLimit = layout.blankLineLimits?.get(atom.start)
         const stretches = gap.lines.length + 1
@@ -350,6 +379,7 @@ export function printAtoms(
               joinsLineBefore(source, line.run.range[0])
               ? ""
               : (alignedIndentation ?? indentation.trivia),
+            insideBraces,
           )
           currentWrittenBreak = keepsBreaks
             ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
@@ -361,8 +391,11 @@ export function printAtoms(
         const limit = stretchLimit(blankLimit, gap.lines.length, stretches)
         breakCurrentLine(
           gap.blankAfter && limit !== 0,
-          layout.outdented.has(atom.start),
+          atom.start === braces?.closing && openingOutdented !== undefined
+            ? openingOutdented
+            : layout.outdented.has(atom.start),
           atom.writtenIndentation ?? alignedIndentation,
+          insideBraces && atom.start !== braces?.closing,
         )
         currentWrittenBreak = keepsBreaks
           ? literalBreaksBetween(

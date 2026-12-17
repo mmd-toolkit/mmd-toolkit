@@ -2091,14 +2091,14 @@ reads the text of such a block, without the whitespace at its ends, as a node of
 the flow, with the columns of its later lines. The indentation of the later
 lines, a run of empty lines, a line of whitespace only, and a directive line
 between two lines of text are kept as written there; a line that starts with
-`%%` there is a line of text of the node. The first line of text, the comment
-lines, and the directive lines at the start and the end of the block are no part
-of the node, so they stand one level inside the block, as every line inside a
-block does ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this level, as above), and the empty lines and the lines of whitespace only at
-the start and at the end of the block are dropped, as rule 1 gives it: Prettier
-prints no empty line at the start or at the end of the statements of a function
-body. A directive that is not closed is read and printed as in
+`%%` there is a line of text of the node. The first line of text and the
+directive lines at the start and the end of the block are no part of the node,
+so they stand one level inside the block, as every line inside a block does
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
+above), and the empty lines and the lines of whitespace only at the start and at
+the end of the block are dropped, as rule 1 gives it: Prettier prints no empty
+line at the start or at the end of the statements of a function body. A
+directive that is not closed is read and printed as in
 [Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
 it goes on its line and stays as written, the line of the directive is printed
 as any other directive line of the block, and in a flow it stands where the
@@ -2114,7 +2114,10 @@ the members does not hold.
 accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
 accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
 accessibility/flow-description-unclosed-directive-line-kept] [fixture:
-accessibility/global-description-blank-lines-kept]
+accessibility/global-description-blank-lines-kept] [fixture:
+accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
+accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
+accessibility/flow-description-comment-line-between-text-lines-is-text]
 
 A closed description brace on its own line aligns with `accDescr`, whether
 written at column zero or indented. A separate `}` aligns with its statement.

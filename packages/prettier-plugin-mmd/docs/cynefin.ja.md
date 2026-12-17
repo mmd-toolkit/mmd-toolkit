@@ -683,6 +683,9 @@ Prettier が関数本体の文を印字する形です。
 値内の図固有の形に見える文字も値のままにします。
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: description-blocks/blank-line-run-collapsed]
+[fixture: description-blocks/blank-lines-at-the-start-dropped]
+[fixture: description-blocks/blank-lines-at-the-end-dropped]
 
 [corpus fixture: cynefin/line-block-values]
 

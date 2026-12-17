@@ -2315,7 +2315,7 @@ mermaid.js が字下げごと取り除くからです。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、ブロックの頭や終わりでも、その行を書かれた所に残します。
+ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2560,6 +2560,17 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: er no-break-space-at-line-ends]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: accessibility-statements/brace-on-a-later-line]
+[fixture: accessibility-statements/brace-on-the-next-line]
+[fixture: accessibility-statements/brace-after-a-directive]
 
 ### コメント
 

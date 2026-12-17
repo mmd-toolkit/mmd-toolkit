@@ -2709,6 +2709,15 @@ description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treeview no-break-space-at-line-ends] [test: accessibility blocks:
 treeview whitespace-before-line-separators-kept]
 
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body.
+
+[fixture: description-blocks/blank-line-run-collapsed] [fixture:
+description-blocks/blank-lines-at-the-start-dropped] [fixture:
+description-blocks/blank-lines-at-the-end-dropped]
+
 ### Comments
 
 In indentation mode, align standalone comment lines with the next statement, or

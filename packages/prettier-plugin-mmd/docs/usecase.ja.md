@@ -1588,6 +1588,16 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: accessibility blocks: usecase no-break-space-at-line-ends]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+
+[fixture: direction-and-accessibility/blank-line-run-collapsed]
+[fixture: direction-and-accessibility/blank-lines-at-the-start-dropped]
+[fixture: direction-and-accessibility/blank-lines-at-the-end-dropped]
+
 ### Blank lines
 
 class の[空行](./class.ja.md#空行)を再利用し、通常の空行の連続を 1 行にし、

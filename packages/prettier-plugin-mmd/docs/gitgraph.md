@@ -162,10 +162,10 @@ between items and none at the start or end of a block or the text, treating
 lines of spaces and tabs as blank lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
 to ordinary blank lines, including those beside comments. Quoted values,
-description blocks, directive/hidden interiors and retained prefixes keep their
-authored blanks because those belong to source values or lexical roles. After a
-hidden form consumes LF, keep one spare LF only when a following statement needs
-it: removing it between statements is rejected. At the document end use one
+directive/hidden interiors and retained prefixes keep their authored blanks
+because those belong to source values or lexical roles. After a hidden form
+consumes LF, keep one spare LF only when a following statement needs it:
+removing it between statements is rejected. At the document end use one
 configured final newline; directly after the header remove blank lines, since
 the header needs no EOL before its first statement. The blank-line and text-end
 rows of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these

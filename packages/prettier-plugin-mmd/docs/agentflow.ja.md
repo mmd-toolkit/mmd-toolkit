@@ -2219,7 +2219,7 @@ flow の中では、mermaid.js はそのブロックのテキストを、端の�
 2 行目以降の字下げ、2 つのテキストの行の間の空行の連なり、空白だけの行、
 ディレクティブの行は、そこで書かれたまま残します。
 そこで `%%` で始まる行は、ノードのテキストの行です。
-テキストの 1 行目と、ブロックの頭と終わりのコメント行とディレクティブの行は、
+テキストの 1 行目と、ブロックの頭と終わりのディレクティブの行は、
 ノードにありません。
 それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
 この段は、
@@ -2247,6 +2247,9 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
 [fixture: accessibility/flow-description-unclosed-directive-line-kept]
 [fixture: accessibility/global-description-blank-lines-kept]
+[fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
+[fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
+[fixture: accessibility/flow-description-comment-line-between-text-lines-is-text]
 
 単独行の閉じ括弧は、0桁目でも字下げされていても`accDescr`に揃えます。
 独立した行の `}` は文と同じ段に置きます。

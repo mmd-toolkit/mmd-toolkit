@@ -1031,6 +1031,8 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/markdown-string-with-line-break-runs-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/quadrant/multi-line-values/string-with-line-breaks-kept-input.mmd)):
@@ -1103,6 +1105,17 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: quadrant no-break-space-at-line-ends]
 [test: accessibility blocks: quadrant whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
 
 ### キーワードの大文字小文字
 

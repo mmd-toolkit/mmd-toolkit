@@ -2288,8 +2288,9 @@ A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
 which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
-any other directive line of the block, as above. The formatter keeps it where it
-is written, also at the start or the end of the block.
+any other directive line of the block, as above. At the start of the block it
+stands one level inside the block, and among the lines of text it stays as
+written.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2532,6 +2533,17 @@ accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
 whitespace-before-line-separators-kept]
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: accessibility-statements/brace-on-a-later-line] [fixture:
+accessibility-statements/brace-on-the-next-line] [fixture:
+accessibility-statements/brace-after-a-directive]
 
 ### Comments
 

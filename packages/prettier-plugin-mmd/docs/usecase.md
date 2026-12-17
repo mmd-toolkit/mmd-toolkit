@@ -1479,6 +1479,15 @@ direction-and-accessibility/block-trailing-text-on-brace-line] [test:
 accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
 blocks: usecase whitespace-before-line-separators-kept]
 
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body.
+
+[fixture: direction-and-accessibility/blank-line-run-collapsed] [fixture:
+direction-and-accessibility/blank-lines-at-the-start-dropped] [fixture:
+direction-and-accessibility/blank-lines-at-the-end-dropped]
+
 ### Blank lines
 
 Reuse [class blank grouping](./class.md#blank-lines): collapse ordinary blank

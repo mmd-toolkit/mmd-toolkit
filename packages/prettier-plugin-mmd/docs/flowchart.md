@@ -2442,6 +2442,17 @@ accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
 accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
 blocks: swimlane whitespace-before-line-separators-kept]
 
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-the-next-line] [fixture:
+multi-line-values/brace-after-a-directive]
+
 ### Multi-line statements
 
 A statement written over several lines keeps its line breaks, except ordinary
@@ -3212,24 +3223,25 @@ discards the indentation after a line feed from the description. At the top
 level, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 empty lines among the lines of text, as it does for the statements of a block: a
 run of them is one empty line, and none stands at the start or at the end of the
-block, as Prettier prints the statements of a function body. Inside a subgraph,
-mermaid.js also reads the text of such a block, without the whitespace at its
-ends, as a node of the subgraph, with the columns of its later lines, and stores
-its raw text among the subgraph's members. The columns of the later lines, a
-line of whitespace only and a run of empty lines among them, and the indentation
-of a directive line among them, which stays in the node when mermaid.js removes
-the directive, stay as written. The first line of text, the comment lines, and
-the directive lines at the start and the end of such a block are no part of the
-node, which mermaid.js reads without the whitespace at its ends, so they stand
-one level inside the block, as every line inside a block does
-([Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
-above). The empty lines and the lines of whitespace only at the start and at the
-end of the block are no part of the node either, and they are dropped, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
-prints no empty line at the start or at the end of the statements of a function
-body. A directive that is not closed and whose argument starts with a word
-character, also on the next line, takes the whitespace after that word, line
-breaks included (the specification's
+block, as Prettier prints the statements of a function body. A block that holds
+no text, only comments and directives, has no empty line at its start or at its
+end either. Inside a subgraph, mermaid.js also reads the text of such a block,
+without the whitespace at its ends, as a node of the subgraph, with the columns
+of its later lines, and stores its raw text among the subgraph's members. The
+columns of the later lines, a line of whitespace only and a run of empty lines
+among them, and the indentation of a directive line among them, which stays in
+the node when mermaid.js removes the directive, stay as written. The first line
+of text, the comment lines, and the directive lines at the start and the end of
+such a block are no part of the node, which mermaid.js reads without the
+whitespace at its ends, so they stand one level inside the block, as every line
+inside a block does ([Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level, as above). The empty lines and the lines of whitespace only at
+the start and at the end of the block are no part of the node either, and they
+are dropped, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+it: Prettier prints no empty line at the start or at the end of the statements
+of a function body. A directive that is not closed and whose argument starts
+with a word character, also on the next line, takes the whitespace after that
+word, line breaks included (the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so what
 follows it goes on the line of the directive and is printed as written, as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins).
@@ -3260,6 +3272,11 @@ multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-a
 multi-line-values/accdescr-block-unclosed-directive-free-text-argument] [corpus
 fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines] [corpus
 fixture: flowchart/db-swimlane-subgraph-member-acc-descr-block-blank-lines]
+[fixture: multi-line-values/no-text-blank-lines-at-the-ends-dropped] [fixture:
+multi-line-values/swimlane-blank-line-run-collapsed] [fixture:
+multi-line-values/swimlane-blank-lines-at-the-start-dropped] [fixture:
+multi-line-values/swimlane-blank-lines-at-the-end-dropped] [fixture:
+multi-line-values/swimlane-no-text-blank-lines-at-the-ends-dropped]
 
 A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when

@@ -790,12 +790,17 @@ export function indentDescriptionLines(
   const blankLineLimits = new Map<number, BlankLineLimit>(
     layout.blankLineLimits,
   )
+  const textOnOpeningLine = holdsTextOnOpeningLine(source, opening.range[1])
   if (closing !== null) {
     outdented.add(closing)
-    blankLineLimits.set(closing, { first: 1, last: 0 })
+    // A block with no text has no empty line at its start either, as Prettier
+    // prints a function body that holds only a comment.
+    blankLineLimits.set(closing, {
+      first: holdsTextBetween(source, opening.range[1], closing) ? 1 : 0,
+      last: 0,
+    })
   }
-  const splitStarts = new Set<number>()
-  const textOnOpeningLine = holdsTextOnOpeningLine(source, opening.range[1])
+  let textSeen = textOnOpeningLine
   let atBodyStart = !textOnOpeningLine
   for (const atom of layout.atoms) {
     if (atom.end <= opening.range[1] || atom.start >= bodyEnd) {
@@ -834,82 +839,71 @@ export function indentDescriptionLines(
       )
         start++
       if (start < atom.end && source.text[start] !== "\n") {
+        const lineEnd = endOfLine(source, trivia, start, atom.end, bodyEnd)
+        const item = findTriviaAt(source, start)
+        const onlyTrivia =
+          item !== undefined &&
+          item.range[0] === start &&
+          source.text.slice(item.range[1], lineEnd).trim() === ""
+        const aligned =
+          !keepsTextColumns ||
+          (onlyTrivia
+            ? item.type === "Comment" ||
+              !textSeen ||
+              !holdsTextBetween(source, lineEnd, bodyEnd)
+            : !textSeen)
+        if (!onlyTrivia) textSeen = true
+        if (!aligned) {
+          // The line keeps its column and the empty lines before it: it
+          // stays in the text that the line before it ends.
+          atoms[atoms.length - 1] = { ...atoms[atoms.length - 1], end: lineEnd }
+          start = lineEnd
+          offset = lineEnd - 1
+          continue
+        }
         keptBreaksBefore.add(start)
-        splitStarts.add(start)
-        blankLineLimits.set(start, {
-          first: atBodyStart ? 0 : 1,
-          last: 1,
-        })
+        if (!keepsTextColumns || atBodyStart)
+          blankLineLimits.set(start, { first: atBodyStart ? 0 : 1, last: 1 })
         atBodyStart = false
       }
       offset = start - 1
     }
     if (start < atom.end) atoms.push({ ...atom, start })
   }
-  const result = {
+  const result: AtomLayout = {
     ...layout,
     atoms,
     keptBreaksBefore,
     outdented,
     blankLineLimits,
+    ...(closing === null
+      ? {}
+      : { descriptionBraces: { opening: opening.range[0], closing } }),
   }
-  return keepsTextColumns
-    ? joinLinesThatKeepTheirColumns(
-        source,
-        result,
-        splitStarts,
-        bodyEnd,
-        textOnOpeningLine,
-      )
-    : result
+  return result
 }
 
 /**
- * Joins again the lines of a description block that `indentDescriptionLines`
- * split and that keep their columns (`keepsTextColumns`): a line of text but
- * the first, and a directive line between two lines of text. The lines that
- * stay apart are aligned, and the empty lines before them stay as written but
- * for those at the start of the block.
+ * The end of the line that starts at `from` in an atom that ends at `atomEnd`:
+ * the next line feed that no trivia holds and no comment region removes, or
+ * the end of the atom.
  */
-function joinLinesThatKeepTheirColumns(
+function endOfLine(
   source: Source,
-  layout: AtomLayout,
-  splitStarts: ReadonlySet<number>,
+  trivia: readonly { range: Range }[],
+  from: number,
+  atomEnd: number,
   bodyEnd: number,
-  textOnOpeningLine: boolean,
-): AtomLayout {
-  const atoms: Atom[] = []
-  const keptBreaksBefore = new Set(layout.keptBreaksBefore)
-  const blankLineLimits = new Map(layout.blankLineLimits)
-  let textSeen = textOnOpeningLine
-  let atBodyStart = !textOnOpeningLine
-  for (const atom of layout.atoms) {
-    if (!splitStarts.has(atom.start)) {
-      atoms.push(atom)
-      continue
-    }
-    const item = findTriviaAt(source, atom.start)
-    const onlyTrivia =
-      item !== undefined &&
-      item.range[0] === atom.start &&
-      source.text.slice(item.range[1], atom.end).trim() === ""
-    const aligned = onlyTrivia
-      ? item.type === "Comment" ||
-        !textSeen ||
-        !holdsTextBetween(source, atom.end, bodyEnd)
-      : !textSeen
-    if (!onlyTrivia) textSeen = true
-    if (aligned) {
-      if (!atBodyStart) blankLineLimits.delete(atom.start)
-      atBodyStart = false
-      atoms.push(atom)
-      continue
-    }
-    keptBreaksBefore.delete(atom.start)
-    blankLineLimits.delete(atom.start)
-    atoms[atoms.length - 1] = { ...atoms[atoms.length - 1], end: atom.end }
+): number {
+  for (let offset = from; offset < Math.min(atomEnd, bodyEnd); offset++) {
+    if (
+      source.text[offset] === "\n" &&
+      !source.removedLineFeeds.has(offset) &&
+      !trivia.some((item) => item.range[0] <= offset && offset < item.range[1])
+    )
+      return offset
   }
-  return { ...layout, atoms, keptBreaksBefore, blankLineLimits }
+  return atomEnd
 }
 
 /** Whether text, and not only whitespace and trivia, stands in the range. */

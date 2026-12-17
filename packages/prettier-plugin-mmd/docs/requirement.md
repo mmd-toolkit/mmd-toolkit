@@ -1381,7 +1381,8 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
-requirement whitespace-before-line-separators-kept]
+requirement whitespace-before-line-separators-kept] [fixture:
+accessibility-statements/blank-line-run-collapsed]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -1511,6 +1512,17 @@ accDescr: direction RL
     direction BT
   }
 ```
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: accessibility-statements/brace-on-a-later-line] [fixture:
+accessibility-statements/brace-on-the-next-line] [fixture:
+accessibility-statements/brace-after-a-directive]
 
 ### Semicolons at the end of a style statement
 

@@ -2882,6 +2882,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 [fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
+[fixture: description-blocks/blank-lines-at-the-start-dropped]
+[fixture: description-blocks/blank-lines-at-the-end-dropped]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]

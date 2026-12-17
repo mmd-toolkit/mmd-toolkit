@@ -2562,6 +2562,17 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: accessibility blocks: swimlane no-break-space-at-line-ends]
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
 
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
+
 ### 複数行の文
 
 通常のアクセシビリティのコロン行と、注釈類のない閉じた空の説明ブロックは、
@@ -3387,6 +3398,8 @@ mermaid.js は説明から行送り後の字下げを除きます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
+テキストがなく、コメントとディレクティブだけのブロックも、
+頭にも終わりにも空行を置きません。
 subgraph の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
 2 行目以降の列とともに subgraph のノードとして読み、原文もメンバーに入れます。
 2 行目以降の列、その間の空白だけの行と空行の連なり、
@@ -3439,6 +3452,11 @@ subgraph の中では、その行はほかの同じ種類の行と同じ所に�
 [fixture: multi-line-values/accdescr-block-unclosed-directive-free-text-argument]
 [corpus fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines]
 [corpus fixture: flowchart/db-swimlane-subgraph-member-acc-descr-block-blank-lines]
+[fixture: multi-line-values/no-text-blank-lines-at-the-ends-dropped]
+[fixture: multi-line-values/swimlane-blank-line-run-collapsed]
+[fixture: multi-line-values/swimlane-blank-lines-at-the-start-dropped]
+[fixture: multi-line-values/swimlane-blank-lines-at-the-end-dropped]
+[fixture: multi-line-values/swimlane-no-text-blank-lines-at-the-ends-dropped]
 
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
