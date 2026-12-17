@@ -598,11 +598,13 @@ Contents:
   `title t %%{wrap;` before two `set` lines.
 - "A mindmap diagram rejects the text at the end of the text, with the `;` and
   without it" for the `accTitle:` and `accDescr:` lines that a mindmap diagram
-  reads as the text of a node. It holds only where the line stands as far left
-  as the root or farther, where mermaid.js rejects every line; a line deeper
-  than the root is a node of its own, accepted, and drawn differently with the
-  `;` and without it, as the last line and before a line that holds a node. The
-  sentence named no position of the line in the tree.
+  reads as the text of a node. It holds only where a root already stands and the
+  line stands as far left as the root or farther, where mermaid.js rejects every
+  line; the first line that holds a node is the root itself, accepted; a line
+  deeper than the root is a node of its own, accepted, and drawn differently
+  with the `;` and without it, as the last line and before a line that holds a
+  node. The sentence named no position of the line in the tree and no root
+  before it.
 - A row that says "draw the other form differently" for types where the other
   form is rejected for some texts of the row (a packet with two blocks, a
   cynefin `complex` over a quoted name), and a row for treeView that gives the
