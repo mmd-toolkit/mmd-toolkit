@@ -197,10 +197,9 @@ Contents:
   makes both forms printable and picks neither.
 - A rule 2 reason for the touching `:::` of a class, ER, kanban, quadrant,
   requirement, state, treeView, and use case diagram, taken from agentflow,
-  flowchart, and swimlane, which reject every spaced form. The `:::` is a mark
-  between two things, for which rule 1 puts spaces (as the flowchart document
-  says), so rule 2 is not reached; and a precedent's rejection holds only for
-  the types whose versions reject the spaced form.
+  flowchart, and swimlane, which reject every spaced form. The rejection of the
+  spaced form holds only for the versions that count of the types that reject
+  it, so it gives no reason for the other types.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
   `Make tea : 5` and a block `block:G` left without a kind.
 - A count of examples that kept the frontmatter of a block, and that counted

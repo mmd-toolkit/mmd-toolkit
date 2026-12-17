@@ -1180,9 +1180,9 @@ two vertices `A` and `B` instead of one vertex `A&B` (see
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
 holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
-(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
-Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
-and data suffixes, so those parts stay joined (see
+(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. In every
+version that counts, the Agentflow grammar rejects whitespace around the `:::`
+that joins an id and its class, so the `:::` stays joined (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A style target, a class suffix, the second id of a `class` statement and a
 vertex id that contain commas are each one Identifier, and only the grammar's

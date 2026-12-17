@@ -422,9 +422,9 @@ comma has no space before it and one after it. For spaces and tabs, the brackets
 and comma follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. The `:::` of a
 class touches the name before it, whatever whitespace was written there, and the
-class name touches the `:::` (`A:::c1: [0.3, 0.6]`): every version that counts
-rejects `A::: c1: [0.3, 0.6]`, with a space after the `:::`, so none is written.
-See
+class name touches the `:::` (`A:::c1: [0.3, 0.6]`): some of the versions that
+count read `A:::c1: [0.3, 0.6]` and reject `A::: c1: [0.3, 0.6]`, with a space
+after the `:::`, so none is written. See
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count).
 The `:` touches the class name, whatever whitespace was written before it, as
 the following sentences say. The coordinates are kept as written (`0.30` stays
