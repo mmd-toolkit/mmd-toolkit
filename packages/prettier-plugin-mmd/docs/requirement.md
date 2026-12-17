@@ -459,9 +459,9 @@ relationship-spacing/every-relation]
 The whitespace inside an unquoted name is part of it, and a name that differs by
 a run is another name, so it stays as written. Two declarations whose names
 differ by a run are two requirements, and are drawn as two in every version that
-counts. A relationship line whose name has a run is drawn as written by some of
-the versions that count, and the others reject the same line with the run as one
-space (see
+counts. Every version that counts draws a relationship line whose name has a run
+as written. Some of the versions that count reject the same line with the run as
+one space, and the others draw it the same as the written line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: relationship-spacing/multi-word-names]
