@@ -649,9 +649,9 @@ Contents:
   the English one, and no fixture of the narrower set told them apart.
 - A Japanese sentence on that line that lists what follows a line starting with
   a `;` as "a line of only an empty description block" where the English
-  sentence says "an empty description block": the `;` line is dropped also where
-  a statement, a space, a comment, a directive, or a `;` follows the empty
-  description block on its line (`accDescr {}B`, `accDescr {} B`,
+  sentence says "an empty description block": a line of only a `;` is dropped
+  also where a statement, a space, a comment, a directive, or a `;` follows the
+  empty description block on its line (`accDescr {}B`, `accDescr {} B`,
   `accDescr {} %% c`).
 - A sentence on the lines that follow a line that starts with a `;` after an
   agentflow click statement that holds an erased `click`, which says "the `;`
