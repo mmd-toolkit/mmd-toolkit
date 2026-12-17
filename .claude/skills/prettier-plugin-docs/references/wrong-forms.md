@@ -257,6 +257,20 @@ Contents:
   form for the other characters, so the sentence and the row of the table of
   kept forms name spaces and tabs, and a sentence about the other characters
   states what is printed and what mermaid.js does.
+- "The SVG holds the text of a color, so `#FFFFFF` and `#FFF` are drawn
+  differently", and the same for a word such as `#ABCDE` or `x#ABC` in the case
+  that was written and in lower case, for `fill:#F9F ab` and `fill:#f9f ab` in
+  an ER or a requirement diagram, and for `stroke-width: 002px` and
+  `stroke-width: 2px` (quadrant): the SVG differs only inside a value of CSS
+  that the browser reads the same, and the pixels are equal. Item 4 of AGENTS.md
+  leaves out CSS that is read the same, not only the case of the hexadecimal
+  digits of a color and the order of declarations. Each such pair is compared as
+  the computed style of each element, in every version that counts, before it is
+  called a difference.
+- "The formatter does not replace a number by another", given as the reason a
+  number of more than 15 digits stays as written (the Numbers section of the
+  compatibility document): it says again what is printed, and no rule or fact of
+  drawing follows from it.
 - "Printing the line without the last `;`, or with the whitespace and the
   directives moved, makes the other `;` the ignored one" (ishikawa), given as
   the reason to print a line that holds another `;` as written. Only the first
