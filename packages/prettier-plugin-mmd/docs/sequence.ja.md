@@ -755,6 +755,8 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/function-padding-runs-printed-as-one-space]
+[fixture: colors/function-single-tab-printed-as-one-space]
+[fixture: colors/function-comma-runs-printed-as-one-space]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]
 [fixture: colors/rect-close-paren-padding-kept]

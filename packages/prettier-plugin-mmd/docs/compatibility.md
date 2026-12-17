@@ -11610,6 +11610,8 @@ sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced] [fixture:
 venn/colors/functions-that-some-or-no-browser-reads-spaced] [fixture:
 sequence/colors/function-padding-kept] [fixture:
 sequence/colors/function-padding-runs-printed-as-one-space] [fixture:
+sequence/colors/function-single-tab-printed-as-one-space] [fixture:
+sequence/colors/function-comma-runs-printed-as-one-space] [fixture:
 sequence/colors/rect-leading-and-comma-padding-kept] [fixture:
 sequence/colors/rect-open-paren-padding-kept] [fixture:
 sequence/colors/rect-close-paren-padding-kept] [fixture:

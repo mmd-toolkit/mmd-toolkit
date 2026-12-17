@@ -208,7 +208,8 @@ function withWrittenColorFunction(
  * The Db of a sequence diagram with the color of each box (`fill`) and the text
  * of each `rect` (the message of the start of the rectangle) in the form of the
  * written Db, where the two differ in the spaces after the commas of a color
- * function. A list of another length stays as it is.
+ * function, and in the runs of spaces and tabs that the formatter prints as one
+ * space. A list of another length stays as it is.
  */
 function withWrittenSequenceColors(
   before: DbSummary,
