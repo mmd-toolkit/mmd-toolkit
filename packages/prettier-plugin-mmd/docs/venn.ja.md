@@ -572,10 +572,12 @@ Venn 図の `style` 文のプロパティの色が対象です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 詳しくは、
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照してください。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
+コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、
+空白とタブの連なりも含めて、書かれたままです。
 大文字の関数（`RGB(1,2,3)`）と、複数行にわたる関数も、書かれたままです。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
+[fixture: colors/function-padding-runs-kept]
 [fixture: colors/functions-as-written]
 
 入力

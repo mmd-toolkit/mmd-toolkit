@@ -751,12 +751,15 @@ alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
 browser-compat-data records no first version; the printer touches these as well.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
-`box rgb (33,66,99) Team`, and a `rect` with more text than the function. The
-whitespace before a comma, immediately after the opening `(`, and immediately
-before the closing `)` stays as written.
+`box rgb (33,66,99) Team`, and a `rect` with more text than the function.
+Whether there is whitespace before a comma, immediately after the opening `(`,
+and immediately before the closing `)` stays as written, and a run of spaces and
+tabs there is printed as one space, as between any two tokens (see
+[Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
+[fixture: colors/function-padding-runs-printed-as-one-space] [fixture:
+colors/rect-leading-and-comma-padding-kept] [fixture:
 colors/rect-open-paren-padding-kept] [fixture:
 colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
@@ -2016,12 +2019,12 @@ Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
 directive stands after its space and touches the unit that follows it. In the
 gaps of a color function of a `rect` or of the color of a `box`, it is placed
-otherwise: after the `(`, before a comma, and before the `)`, where the
-whitespace stays as written, the whitespace on both sides of the directive stays
-as written, and after a comma, which is printed with one space after it, the
-whitespace after the directive stays as written (see [Colors](#colors)). In a
-function that stays as written, such as one in capitals (`RGB(`), the directive
-stays as written with it.
+otherwise: after the `(`, before a comma, and before the `)`, the whitespace on
+both sides of the directive stays as written, a run too (see [Colors](#colors)),
+and after a comma, which is printed with one space after it, the whitespace
+after the directive stays as written (see [Colors](#colors)). In a function that
+stays as written, such as one in capitals (`RGB(`), the directive stays as
+written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
