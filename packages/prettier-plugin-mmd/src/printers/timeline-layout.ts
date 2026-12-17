@@ -288,7 +288,7 @@ function textStatementRules(
 ): Map<number, GapRule> {
   switch (statement.type) {
     case "TimelineTitleStatement":
-      return new Map<number, GapRule>([[statement.value.range[0], "single"]])
+      return new Map<number, GapRule>([[statement.value.range[0], "space"]])
     case "TimelineSectionStatement":
       return new Map<number, GapRule>([[statement.name.range[0], "single"]])
     case "TimelineAccTitleStatement":

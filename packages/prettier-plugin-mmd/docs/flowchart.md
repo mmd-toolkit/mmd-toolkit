@@ -3597,11 +3597,11 @@ block comment between two operators (`x = a/*c*/+b` is printed
 `x = a /*c*/ + b;`): `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
 `A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`.
 
-A unit such as `note for` or the `href` of `click A href`, and the text after
-`title`, reads exactly one whitespace character, and a space on each side of a
-directive would leave two. The directive then stands after the one space and
-touches the unit that follows it: `note%%{init: {}}%% for A "t"` is printed
-`note %%{init: {}}%%for A "t"`, and `click A%%{init: {}}%% href "u"` is printed
+A unit such as `note for` or the `href` of `click A href` reads exactly one
+whitespace character, and a space on each side of a directive would leave two.
+The directive then stands after the one space and touches the unit that follows
+it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
+and `click A%%{init: {}}%% href "u"` is printed
 `click A %%{init: {}}%%href "u"`.
 
 [fixture: directives/count-sensitive-click-href] [fixture:
@@ -3876,7 +3876,8 @@ change the diagram. The header of a swimlane diagram is printed with `TB` for
 two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
-too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
+too (`swimlane-beta%%{init: {}}%% TD` becomes
+`swimlane-beta %%{init: {}}%% TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive]

@@ -997,7 +997,7 @@ function addLabelRules(
   rules.set(colon.range[0], spaceAfterName(source, name, colon.range[0]))
   const semicolonLines = findClassSemicolonLines(source)
   if (semicolonLines.has(lineStartOf(source, colon.range[0]))) return
-  rules.set(text.range[0], "single")
+  rules.set(text.range[0], "space")
 }
 
 /**
@@ -1022,5 +1022,5 @@ function addAccessibilityColonRules(
   )
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "single")
+  rules.set(statement.value.range[0], "space")
 }

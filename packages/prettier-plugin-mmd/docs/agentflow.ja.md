@@ -71,7 +71,7 @@ agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
-`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%%TB`
+`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%% TB`
 になります。
 通常の後続文は本文へ移し、ディレクティブの付着はディレクティブの節に従います。
 見出しの末尾に接し、後ろに方向がないディレクティブは、接したまま保ちます。

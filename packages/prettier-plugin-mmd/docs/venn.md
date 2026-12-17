@@ -1063,8 +1063,8 @@ venn/title/title-white-space-directive-tab-blanks-kept] [fixture:
 venn/title/title-white-space-frontmatter-directive-tab-blanks-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
-the title, a title with a directive or `%%` text is printed as the Venn and C4
-column of the first table of
+the title, a title with a directive or `%%` text is printed as the Venn column
+of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
 directive are left out, unless a directive of the line holds a U+2028 or a
@@ -1080,13 +1080,15 @@ printed `title A b %% c d`. For an eligible title ending in `%%` text, the
 exception for title margins permits dropping the final spaces and tabs;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
 without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
-U+2003, U+2028, U+2029, or text after the last directive, spaces after a
-directive that starts the title, and a title of directives only stay as written
-(`title T %%{x}%% U` and two spaces is not changed). A `%%` after U+2028 or
-U+2029 starts a comment, since these two start one although they end no line
-(see [Comment lines](../../spec/docs/common.md#comment-lines)). Where the
-frontmatter or directives of the diagram declare `white-space` for the title,
-the spaces and tabs before a directive or a `%%` stay as written too (see
+U+2003, U+2028, U+2029, or text after the last directive, and a title of
+directives only stay as written (`title T %%{x}%% U` and two spaces is not
+changed). The spaces after a directive that starts the title are printed as one
+space (`title %%{x}%%  T  ` is printed `title %%{x}%% T  `), as the Venn column
+of the first table gives. A `%%` after U+2028 or U+2029 starts a comment, since
+these two start one although they end no line (see
+[Comment lines](../../spec/docs/common.md#comment-lines)). Where the frontmatter
+or directives of the diagram declare `white-space` for the title, the spaces and
+tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 `title T  %% c  ` is not changed.
 

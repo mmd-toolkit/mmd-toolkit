@@ -375,7 +375,7 @@ export function layoutCommonLine(
         value: printedValue,
       })
   if (printedValue !== null)
-    lineRules.set(valueStart, holdsTrivia ? "none" : "single")
+    lineRules.set(valueStart, holdsTrivia ? "none" : "space")
   if (tail !== null) lineRules.set(tail.semicolon, "none")
   // Collect only the keyword/delimiter and the trimmed value. The original
   // RawText token includes padding and must not be collected a second time.

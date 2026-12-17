@@ -1197,16 +1197,22 @@ sequenceDiagram
 キーワードに接したまま残します。
 `title%%{init: {}}%% U` と `title:%%{init: {}}%% V` は変えません。
 その 1 文字の後のディレクティブはテキストの一部で、
-テキストの先頭の空白とタブは、ディレクティブの前後のものも除きます。
+テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
+ディレクティブとそれ以外のテキストの間の空白とタブは、空白 1 つで印字します。
 ただし、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 をタイトルについて宣言する図は、
-それらを描くので除きません（詳しくは
+それらを描くので変えません（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`title %%{init: {}}%% T` は `title %%{init: {}}%%T` と印字し、
+`title %%{init: {}}%%  T` は `title %%{init: {}}%% T` と印字し、
 そのような図では変えません。
+ディレクティブは、キーワードとテキストの間のブロックコメントで、Prettier は、
+2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
+詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください。
 
 [fixture: title/directive-after-keyword-kept]
 [fixture: title/title-white-space-directive-start-blanks-kept]

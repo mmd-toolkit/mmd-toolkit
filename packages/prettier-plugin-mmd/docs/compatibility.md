@@ -5988,84 +5988,84 @@ likewise: the form that they keep is stated with the pie rules. The nine rows
 `\u2029%%{x}%%`, `T\u2028%%{x}%%`, `T %%{x}%%\u2028  `, and `T %%{x}%%\u2029  `
 are for a title that a statement follows directly or after which the text ends.
 
-| Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn, C4              |
-| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | --------------------- |
-| `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`           |
-| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c  `              | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written            |
-| `T %%{x}%%\u00a0`              | as written                      | `T %%{x}%%`            | as written                         | as written            |
-| `T %%{x}%%\u3000`              | as written                      | `T %%{x}%%`            | as written                         | as written            |
-| `T %%{x}%%\u2003`              | as written                      | `T %%{x}%%`            | as written                         | as written            |
-| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%%T %%{y}%%`              | `%%{x}%%T %%{y}%%`     | as written                         | as written            |
-| `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%%T %%{y}%%`     | as written                         | as written            |
-| `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%%T %%{y}%% U`   | as written                         | as written            |
-| `%%{x}%%  T  `                 | `%%{x}%%T`                      | `%%{x}%%T`             | `%%{x}%%T`                         | as written            |
-| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written            |
-| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written            |
-| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written            |
-| `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written            |
-| `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written            |
-| `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written            |
-| `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`           |
-| `T\u00a0%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T  %% c  `                    | `T %% c  `                      | `T %% c`               | `T %% c`                           | `T %% c`              |
-| `T %%{x}%% %% c  `             | as written                      | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written            |
-| `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written            |
-| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written            |
-| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written            |
-| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written            |
-| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`   |
-| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`   |
-| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`     |
-| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written            |
-| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written            |
-| `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written            |
-| `T%% c`                        | as written                      | as written             | as written                         | as written            |
-| `%%{x}%%  %% c  `              | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `%%{x}%%  %%{y}%%  %% c  `     | as written                      | `%%{x}%%%%{y}%%%% c`   | `%%{x}%%%%{y}%%%% c`               | as written            |
-| `T %% c %%{x}%%`               | as written                      | as written             | as written                         | as written            |
-| `T %%{x}%%\u00a0%% c`          | as written                      | as written             | as written                         | as written            |
-| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | as written             | as written                         | as written            |
-| `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`              |
-| ` %%{x}%% T`                   | as written                      | `%%{x}%%T`             | `%%{x}%%T`                         | as written            |
-| `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`       |
-| `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `  %% c  `                     | `%% c  `                        | `%% c`                 | `%% c`                             | `%% c`                |
-| `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written            |
-| ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| a space and `%%{x}%%  %% c  `  | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`      |
-| `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T\u2003%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T\u000b%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T\u000c%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T\ufeff%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written            |
-| `T\u2028`                      | `T`                             | `T`                    | as written                         | as written            |
-| `T  \u2028`                    | `T`                             | `T`                    | as written                         | as written            |
-| `T\u2029`                      | `T`                             | `T`                    | as written                         | as written            |
-| `%%{x}%%\u00a0%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written            |
-| `%%{x}%%\u3000%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written            |
-| `%%{x}%%\u2003%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written            |
-| `%%{x}%%\t%% c`                | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `\u2028T`                      | `T`                             | as written             | as written                         | as written            |
-| `\u2029T`                      | `T`                             | as written             | as written                         | as written            |
-| `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`             |
-| `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u000b%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u000c%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\ufeff%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
-| `\u2028%%{x}%% T`              | as written                      | as written             | as written                         | as written            |
-| `\u2029%%{x}%% T`              | as written                      | as written             | as written                         | as written            |
-| `\u000cT`                      | `T`                             | `T`                    | as written                         | as written            |
-| `T\u000c`                      | `T`                             | `T`                    | as written                         | as written            |
-| `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | as written                         | as written            |
-| `\u00a0%%{x}%%  %% c  `        | as written                      | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | as written            |
-| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%` |
+| Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn                     | C4                    |
+| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | --------------------- |
+| `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`           |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c  `              | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written               | as written            |
+| `T %%{x}%%\u00a0`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T %%{x}%%\u3000`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T %%{x}%%\u2003`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written            |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written            |
+| `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written            |
+| `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | as written            |
+| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written            |
+| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written            |
+| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written            |
+| `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`           |
+| `T\u00a0%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T  %% c  `                    | `T %% c  `                      | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`              |
+| `T %%{x}%% %% c  `             | as written                      | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written            |
+| `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written            |
+| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written            |
+| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written            |
+| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written            |
+| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`   |
+| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`   |
+| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`     |
+| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written            |
+| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written            |
+| `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written            |
+| `T%% c`                        | as written                      | as written             | as written                         | as written               | as written            |
+| `%%{x}%%  %% c  `              | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | as written            |
+| `%%{x}%%  %%{y}%%  %% c  `     | as written                      | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c  ` | as written            |
+| `T %% c %%{x}%%`               | as written                      | as written             | as written                         | as written               | as written            |
+| `T %%{x}%%\u00a0%% c`          | as written                      | as written             | as written                         | as written               | as written            |
+| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | as written             | as written                         | as written               | as written            |
+| `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`              |
+| ` %%{x}%% T`                   | as written                      | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | as written            |
+| `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`       |
+| `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `  %% c  `                     | `%% c  `                        | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                |
+| `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written               | as written            |
+| ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | as written            |
+| a space and `%%{x}%%  %% c  `  | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | as written            |
+| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | as written            |
+| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`      |
+| `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T\u2003%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T\u000b%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T\u000c%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T\ufeff%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written            |
+| `T\u2028`                      | `T`                             | `T`                    | as written                         | as written               | as written            |
+| `T  \u2028`                    | `T`                             | `T`                    | as written                         | as written               | as written            |
+| `T\u2029`                      | `T`                             | `T`                    | as written                         | as written               | as written            |
+| `%%{x}%%\u00a0%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written            |
+| `%%{x}%%\u3000%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written            |
+| `%%{x}%%\u2003%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written            |
+| `%%{x}%%\t%% c`                | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | as written            |
+| `\u2028T`                      | `T`                             | as written             | as written                         | as written               | as written            |
+| `\u2029T`                      | `T`                             | as written             | as written                         | as written               | as written            |
+| `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`             |
+| `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u000b%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u000c%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\ufeff%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written            |
+| `\u2028%%{x}%% T`              | as written                      | as written             | as written                         | as written               | as written            |
+| `\u2029%%{x}%% T`              | as written                      | as written             | as written                         | as written               | as written            |
+| `\u000cT`                      | `T`                             | `T`                    | as written                         | as written               | as written            |
+| `T\u000c`                      | `T`                             | `T`                    | as written                         | as written               | as written            |
+| `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | as written                         | as written               | as written            |
+| `\u00a0%%{x}%%  %% c  `        | as written                      | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | as written               | as written            |
+| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | as written            |
+| `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | as written            |
+| `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%` |
 
 [test: Langium types: a U+2028 between the text and a directive that ends a
 title, in each type] [test: a radar chart: a U+2028 between the text and a
@@ -6111,11 +6111,11 @@ U+2028 or a U+2029 before the directive and nothing after it are not stated.
 Where text follows that directive, every type but a quadrant chart keeps the
 title as written, and a quadrant chart leaves out the character and the space
 after the directive, but for a U+2028 and a U+2029, which stay
-(`\u00a0%%{x}%% T` is printed `%%{x}%%T`, and `\u2028%%{x}%% T` is not changed).
-With spaces after the directive (`\u00a0%%{x}%%  `), a quadrant chart leaves out
-the character and the spaces, a Gantt chart, a user journey, a timeline, a
-sequence diagram, a Venn diagram, and a C4 diagram leave out the spaces and keep
-the character, and the Langium types keep both.
+(`\u00a0%%{x}%% T` is printed `%%{x}%% T`, and `\u2028%%{x}%% T` is not
+changed). With spaces after the directive (`\u00a0%%{x}%%  `), a quadrant chart
+leaves out the character and the spaces, a Gantt chart, a user journey, a
+timeline, a sequence diagram, a Venn diagram, and a C4 diagram leave out the
+spaces and keep the character, and the Langium types keep both.
 
 A title of `%%` text only (`  %% c  `) is printed `%% c  ` by the Langium types,
 which keep the spaces after the comment that they read there, and `%% c` by the
@@ -6124,15 +6124,16 @@ and a quadrant chart and stays in the other types.
 
 A title of directives and `%%` text only (`%%{x}%%  %% c  `, and the same with
 two directives) is printed `%%{x}%%%% c` in a quadrant chart, a Gantt chart, a
-user journey, a timeline, and a sequence diagram, and stays as written in the
-other types: the two forms are drawn the same in every version that counts (see
+user journey, a timeline, and a sequence diagram, as `%%{x}%% %% c  ` in a Venn
+diagram, which keeps the spaces after the comment, and stays as written in the
+other types: the forms are drawn the same in every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Where the `%%` touches the directive, spaces and tabs before the directive of
-such a title (` %%{x}%%%% c`) are left out by every type but a Venn diagram and
-a C4 diagram; with spaces between the directive and the `%%` (`%%{x}%%  %% c `),
-the Langium types, a Venn diagram, and a C4 diagram keep the title as written,
-and the other types print `%%{x}%%%% c`. A U+2028 or a U+2029 before the
-directive of such a title (`title`, a space, a U+2028, a space, and
+such a title (` %%{x}%%%% c`) are left out by every type but a C4 diagram; with
+spaces between the directive and the `%%` (`%%{x}%%  %% c `), the Langium types
+and a C4 diagram keep the title as written, a Venn diagram prints
+`%%{x}%% %% c `, and the other types print `%%{x}%%%% c`. A U+2028 or a U+2029
+before the directive of such a title (`title`, a space, a U+2028, a space, and
 `%%{x}%%%% c`), with the comment touching the directive or with spaces between
 them, keeps the title as written or moves the directive and the comment to a
 line of their own, by what follows the title: the table below gives it for the
@@ -6529,10 +6530,10 @@ an accDescr: line]
 | `T %%{x}%%\u00a0`                          | as written                                                           | `T %%{x}%%`                                         |
 | `T %%{x}%%\u3000`                          | as written                                                           | `T %%{x}%%`                                         |
 | `T %%{x}%%\u2003`                          | as written                                                           | `T %%{x}%%`                                         |
-| `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                           | `%%{x}%%T %%{y}%%`                                  |
-| `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                           | `%%{x}%%T %%{y}%%`                                  |
-| `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                           | `%%{x}%%T %%{y}%% U`                                |
-| `%%{x}%%  T  `                             | as written                                                           | `%%{x}%%T`                                          |
+| `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
+| `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                           | `%%{x}%% T %%{y}%% U`                               |
+| `%%{x}%%  T  `                             | as written                                                           | `%%{x}%% T`                                         |
 | `T %%{x}%% U  `                            | as written                                                           | `T %%{x}%% U`                                       |
 | `T %%{x}%%\u00a0U  `                       | as written                                                           | `T %%{x}%%\u00a0U`                                  |
 | `T %%{x}%%  U  %%{y}%%  `                  | as written                                                           | `T %%{x}%%  U %%{y}%%`                              |
@@ -6905,9 +6906,9 @@ or U+2029 in the text: every line named here but the ishikawa literal. In the
 title of a sequence diagram, a directive that precedes the text is in the text,
 since mermaid.js reads that title from the keyword on, and the text after it
 does not stay as written by itself: `title %%{x}%%  A  b  %%{z}%%` is printed
-`title %%{x}%%A  b  %%{z}%%`, and where whitespace follows the last directive,
+`title %%{x}%% A  b  %%{z}%%`, and where whitespace follows the last directive,
 the runs of spaces and tabs before it are printed as one space too,
-`title %%{x}%%  A  b  %%{z}%%  ` being printed `title %%{x}%%A b %%{z}%%`. A
+`title %%{x}%%  A  b  %%{z}%%  ` being printed `title %%{x}%% A b %%{z}%%`. A
 directive that holds a line break and ends the text is part of the text only
 where whitespace follows it, and keeps the text as written only then:
 `title A  b  %%{init: {`, a line break, and `}}%%` is printed
@@ -7372,10 +7373,13 @@ gantt/task-data/colon-touching-name-escaped-white-space-kept] [fixture:
 gantt/task-data/colon-column-white-space-comment-aligned]
 
 In the title of a Gantt chart, a user journey, and a timeline, the directives
-between the keyword and the text are printed touching each other and the text,
-whatever spaces and tabs separate them, since mermaid.js removes them before it
-reads the title: `title %%{x}%% %%{y}%% A  b` is printed
-`title %%{x}%%%%{y}%%A b`. A directive that holds a line break among the
+between the keyword and the text are printed with one space between each other
+and the text, whatever spaces and tabs separate them, since mermaid.js removes
+them before it reads the title and every version that counts draws the same
+title from the written forms and the printed one: `title %%{x}%%%%{y}%%A  b` is
+printed `title %%{x}%% %%{y}%% A b`. A directive is a block comment between the
+keyword and the text, and Prettier prints one space on each side of a block
+comment between two things. A directive that holds a line break among the
 directives that precede the text keeps the title as written. One that ends the
 title, with no directive before the text, does not, unless whitespace follows
 it, which makes the directive part of the text. The runs of spaces and tabs
@@ -7388,11 +7392,11 @@ printed the same way, and so are the forms with more than one space, or a tab,
 between the keyword and the first directive, `title  %%{x}%%A  b`. A title that
 holds a directive between its words keeps its runs, as does a title of
 whitespace and directives only, and a title in which a `%% c` follows a
-directive: `title %%{x}%% %%{y}%% A  b  %%{z}%%  %% c` is printed
-`title %%{x}%%%%{y}%%A  b  %%{z}%%  %% c`. A no-break space between two
+directive: `title %%{x}%%%%{y}%%A  b  %%{z}%%  %% c` is printed
+`title %%{x}%% %%{y}%% A  b  %%{z}%%  %% c`. A no-break space between two
 directives is a character of the title, not whitespace. A U+2028 or U+2029 in
 the text keeps the text as written, and the directives before it are still
-printed touching.
+printed with one space between them and before the text.
 
 [fixture: gantt/titles-and-sections/title-directives-gap-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-run-runs-collapsed]
@@ -7474,14 +7478,15 @@ Venn, and C4 diagrams, and in the `accDescription` of a C4 diagram.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gap after
 the keyword: Prettier prints `return  x;` as `return x;`. Where directives
 precede the text, all the spaces and tabs between the last of them and the text
-are left out in Gantt, user journey, timeline, and sequence diagrams:
-`title %%{x}%%   A b  %%{z}%%  ` is printed `title %%{x}%%A b %%{z}%%`. A Venn
-diagram and a C4 diagram keep a title that directives precede as written, and
-the `accDescription` of a C4 diagram too: `title %%{x}%%   A b  %%{z}%%  ` is
-printed as it is. In a usecase diagram, the directives at the end of an
-`accTitle:` line are printed the same where directives precede the text:
-`accTitle: %%{x}%% T  %%{y}%%  ` is printed `accTitle: %%{x}%% T %%{y}%%`. The
-trailing directive follows
+are printed as one space in Gantt, user journey, timeline, and sequence
+diagrams: `title %%{x}%%   A b  %%{z}%%  ` is printed
+`title %%{x}%% A b %%{z}%%`. A Venn diagram prints one space there and keeps the
+rest of the title as written (`title %%{x}%% A b  %%{z}%%  `), and a C4 diagram
+keeps a title that directives precede as written, and the `accDescription` of a
+C4 diagram too: `title %%{x}%%   A b  %%{z}%%  ` is printed as it is. In a
+usecase diagram, the directives at the end of an `accTitle:` line are printed
+the same where directives precede the text: `accTitle: %%{x}%% T  %%{y}%%  ` is
+printed `accTitle: %%{x}%% T %%{y}%%`. The trailing directive follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs:
 Prettier prints `x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one
 space before each trailing comment and no spaces or tabs after the last.
@@ -7554,7 +7559,7 @@ without `T` and the spaces before the directive.
 | the `title`, `accTitle:`, and `accDescr:` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram | as without it         | as without it          | as written                | as written              | as written               | as written                 | as written                  | as without it            | as without it            | as without it              | as written                    | as written                     | as without it             | as without it              | as without it          | as without it            |
 | the `title` of a Wardley map and of a railroad diagram                                                                                                                                        | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | `%%{init: {a;b}}%% T`    | `%%{init: {a;\nb}}%% T`    | as written                    | as written                     | as without it             | as written                 | `%%{init: {a;b}}%% T`  | `%%{init: {a;\nb}}%% T`  |
 | the `accTitle:` and `accDescr:` of a Wardley map and of a railroad diagram                                                                                                                    | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | as without it            | as without it              | as written                    | as written                     | as without it             | as written                 | as without it          | as without it            |
-| the `title` of a quadrant chart                                                                                                                                                               | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | spaces after it left out    | spaces after it left out | as without it            | spaces after it left out   | as without it                 | as without it                  | as without it             | as without it              | as without it          | as without it            |
+| the `title` of a quadrant chart                                                                                                                                                               | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | spaces after it left out    | spaces after it left out | as without it            | spaces after it left out   | as without it                 | as without it                  | as without it             | as without it              | as without it          | `%%{init: {a;\nb}}%%T`   |
 | the `accTitle:` and `accDescr:` of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram; the last event of a line of a timeline                  | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | spaces after it left out    | as without it            | as without it            | as without it              | as without it                 | as without it                  | as without it             | as without it              | as without it          | as without it            |
 | the `title` of a Gantt chart, a user journey, a timeline, and a sequence diagram; the date format and the axis format of a Gantt chart                                                        | as without it         | as without it          | as written                | as written              | as without it            | as written                 | spaces after it left out    | as written               | as without it            | as written                 | as written                    | as without it                  | as without it             | as without it              | as without it          | as written               |
 | the `title` of a Venn diagram                                                                                                                                                                 | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | as written                  | as without it            | as without it            | as without it              | as without it                 | as without it                  | as without it             | as without it              | as without it          | as without it            |
@@ -9843,24 +9848,25 @@ vertical tab, and a form feed after a directive at the start of the label of a
 quadrant, of an axis, or of the right end of an axis of a quadrant chart, and
 formatting reports a syntax error there.
 
-| Texts                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A  b`  | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%% %%{y}%% A  b`  | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%% A  b`  | `%%{init: {a;b}}%% A  b` |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | --------------- | --------------- | ------------------- | -------------------- | -------------- | ----------------------- | --------------------- | ------------------------ | ------------------------ |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | as written              | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
-| the `title` of a Wardley map and a railroad diagram                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | as written              | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%% A b`  |
-| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
-| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | as written           | `%%{x}%%A b`   | –                       | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
-| the `title` of a sequence diagram                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | as written          | as written           | as written     | `%%{x}%%%%{y}%%A  b`    | as written            | as written               | `%%{init: {a;b}}%%A  b`  |
-| the `title` of a Venn diagram and a C4 diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, an ishikawa diagram, and a use case diagram; the link text of a Wardley map; the text of a mindmap node                                                                                                   | as written      | as written      | as written      | as written          | as written           | as written     | as written              | as written            | as written               | as written               |
-| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`   | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`        | `%%{x}%%A b`   | `%%{x}%% %%{y}%% A b`   | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%% A b`   | `%%{init: {a;b}}%% A b`  |
-| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                               | as written      | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`       | as written     | as written              | as written            | as written               | as written               |
-| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                                                                                                   | as written      | as written      | `%%{x}%% A  b`  | as written          | as written           | as written     | as written              | as written            | as written               | as written               |
-| the `accDescr:` line of a flowchart, a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, a C4 diagram, and an agentflow diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box`, and the name after `as` of a participant of a sequence diagram | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
-| the `text:`, `type:`, and `docRef:` fields of a requirement diagram; the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%%%%{y}%%A  b`    | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
-| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | as written           | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
-| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%%A b`    | `%%{x}%%A b`    | rejected        | `%%{x}%%\u00a0A b`  | as written           | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
-| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`      | `%%{x}%%+x  y` | `%%{x}%% %%{y}%% +x  y` | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%% +x  y` | as written               |
-| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`      | `%%{x}%%\u2028+x  y` | `%%{x}%%+x  y` | `%%{x}%%%%{y}%%+x  y`   | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%%+x  y`  | `%%{init: {a;b}}%%+x  y` |
-| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written           | as written     | `%%{x}%%%%{y}%%A  b`    | as written            | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
+| Texts                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | as written             | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| the `title` of a sequence diagram and a Venn diagram                                                                                                                                                                                                                                                                                                                                  | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | as written          | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
+| the `title` of a C4 diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, an ishikawa diagram, and a use case diagram; the link text of a Wardley map; the text of a mindmap node                                         | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                  | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | as written              | as written              | as written               |
+| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                      | as written     | as written      | `%%{x}%% A  b`  | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the `accDescr:` line of a flowchart and an agentflow diagram; the name after `as` of a participant of a sequence diagram                                                                                                                                                                                                                                                              | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
+| the `accDescr:` line of a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, and a C4 diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box` of a sequence diagram | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `text:`, `type:`, and `docRef:` fields of a requirement diagram                                                                                                                                                                                                                                                                                                                   | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
+| the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written      | `%%{x}%%%%{y}%%A  b`   | as written              | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                               | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | as written      | as written             | as written              | as written              | as written               |
+| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                      | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | as written          | `%%{x}%% +x  y` | as written             | `%%{x}%% %%{y}%% +x  y` | as written              | `%%{init: {a;b}}%%+x  y` |
+| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                            | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart] [test:
 runs after a directive at the start of the text of a radar chart] [test: runs
@@ -9973,172 +9979,171 @@ start of the text of a Gantt chart] [test: a no-break space after a directive at
 the start of the text of a Gantt chart] [test: a U+2028 after a directive at the
 start of the text of a Gantt chart] [test: a U+2029 after a directive at the
 start of the text of a Gantt chart] [test: no whitespace after a directive at
-the start of the text of a Gantt chart] [test: two directives that touch at the
-start of the text of a Gantt chart] [test: a directive that holds a line break
-at the start of the text of a Gantt chart] [test: a directive that holds a
-semicolon at the start of the text of a Gantt chart] [test: two spaces after a
-directive at the start of the text of a sequence diagram] [test: a tab after a
-directive at the start of the text of a sequence diagram] [test: a no-break
-space after a directive at the start of the text of a sequence diagram] [test: a
-U+2028 after a directive at the start of the text of a sequence diagram] [test:
-a U+2029 after a directive at the start of the text of a sequence diagram]
-[test: no whitespace after a directive at the start of the text of a sequence
+the start of the text of a Gantt chart] [test: two directives with a space
+between them at the start of the text of a Gantt chart] [test: two directives
+that touch at the start of the text of a Gantt chart] [test: a directive that
+holds a line break at the start of the text of a Gantt chart] [test: a directive
+that holds a semicolon at the start of the text of a Gantt chart] [test: two
+spaces after a directive at the start of the text of a sequence diagram] [test:
+a tab after a directive at the start of the text of a sequence diagram] [test: a
+no-break space after a directive at the start of the text of a sequence diagram]
+[test: a U+2028 after a directive at the start of the text of a sequence
+diagram] [test: a U+2029 after a directive at the start of the text of a
+sequence diagram] [test: no whitespace after a directive at the start of the
+text of a sequence diagram] [test: two directives with a space between them at
+the start of the text of a sequence diagram] [test: two directives that touch at
+the start of the text of a sequence diagram] [test: a directive that holds a
+line break at the start of the text of a sequence diagram] [test: a directive
+that holds a semicolon at the start of the text of a sequence diagram] [test:
+two spaces after a directive at the start of the text of a Venn diagram] [test:
+a tab after a directive at the start of the text of a Venn diagram] [test: a
+no-break space after a directive at the start of the text of a Venn diagram]
+[test: a U+2028 after a directive at the start of the text of a Venn diagram]
+[test: a U+2029 after a directive at the start of the text of a Venn diagram]
+[test: no whitespace after a directive at the start of the text of a Venn
 diagram] [test: two directives with a space between them at the start of the
-text of a sequence diagram] [test: two directives that touch at the start of the
-text of a sequence diagram] [test: a directive that holds a line break at the
-start of the text of a sequence diagram] [test: a directive that holds a
-semicolon at the start of the text of a sequence diagram] [test: two spaces
-after a directive at the start of the text of a Venn diagram] [test: a tab after
-a directive at the start of the text of a Venn diagram] [test: a no-break space
-after a directive at the start of the text of a Venn diagram] [test: a U+2028
-after a directive at the start of the text of a Venn diagram] [test: a U+2029
-after a directive at the start of the text of a Venn diagram] [test: no
-whitespace after a directive at the start of the text of a Venn diagram] [test:
-two directives with a space between them at the start of the text of a Venn
-diagram] [test: two directives that touch at the start of the text of a Venn
-diagram] [test: a directive that holds a line break at the start of the text of
-a Venn diagram] [test: a directive that holds a semicolon at the start of the
-text of a Venn diagram] [test: two spaces after a directive at the start of the
-text of an ishikawa literal] [test: a tab after a directive at the start of the
-text of an ishikawa literal] [test: a no-break space after a directive at the
-start of the text of an ishikawa literal] [test: a U+2028 after a directive at
-the start of the text of an ishikawa literal] [test: a U+2029 after a directive
-at the start of the text of an ishikawa literal] [test: no whitespace after a
-directive at the start of the text of an ishikawa literal] [test: two directives
-with a space between them at the start of the text of an ishikawa literal]
-[test: two directives that touch at the start of the text of an ishikawa
-literal] [test: a directive that holds a line break at the start of the text of
-an ishikawa literal] [test: a directive that holds a semicolon at the start of
-the text of an ishikawa literal] [test: two spaces after a directive at the
-start of the text of a kanban card] [test: a tab after a directive at the start
-of the text of a kanban card] [test: a no-break space after a directive at the
-start of the text of a kanban card] [test: a U+2028 after a directive at the
-start of the text of a kanban card] [test: a U+2029 after a directive at the
-start of the text of a kanban card] [test: no whitespace after a directive at
-the start of the text of a kanban card] [test: two directives with a space
-between them at the start of the text of a kanban card] [test: two directives
-that touch at the start of the text of a kanban card] [test: a directive that
-holds a line break at the start of the text of a kanban card] [test: a directive
-that holds a semicolon at the start of the text of a kanban card] [test: two
-spaces after a directive at the start of the text of a treeView node] [test: a
-tab after a directive at the start of the text of a treeView node] [test: a
-no-break space after a directive at the start of the text of a treeView node]
-[test: a U+2028 after a directive at the start of the text of a treeView node]
-[test: a U+2029 after a directive at the start of the text of a treeView node]
-[test: no whitespace after a directive at the start of the text of a treeView
-node] [test: two directives with a space between them at the start of the text
-of a treeView node] [test: two directives that touch at the start of the text of
-a treeView node] [test: a directive that holds a line break at the start of the
-text of a treeView node] [test: a directive that holds a semicolon at the start
-of the text of a treeView node] [test: two spaces after a directive at the start
-of the accDescr line of a flowchart] [test: a tab after a directive at the start
-of the accDescr line of a flowchart] [test: a no-break space after a directive
-at the start of the accDescr line of a flowchart] [test: a U+2028 after a
-directive at the start of the accDescr line of a flowchart] [test: a U+2029
-after a directive at the start of the accDescr line of a flowchart] [test: no
-whitespace after a directive at the start of the accDescr line of a flowchart]
-[test: two directives with a space between them at the start of the accDescr
-line of a flowchart] [test: two directives that touch at the start of the
-accDescr line of a flowchart] [test: a directive that holds a line break at the
-start of the accDescr line of a flowchart] [test: a directive that holds a
-semicolon at the start of the accDescr line of a flowchart] [test: two spaces
-after a directive at the start of the accDescr line of a state diagram] [test: a
-tab after a directive at the start of the accDescr line of a state diagram]
-[test: a no-break space after a directive at the start of the accDescr line of a
-state diagram] [test: a U+2028 after a directive at the start of the accDescr
-line of a state diagram] [test: a U+2029 after a directive at the start of the
-accDescr line of a state diagram] [test: no whitespace after a directive at the
-start of the accDescr line of a state diagram] [test: two directives with a
-space between them at the start of the accDescr line of a state diagram] [test:
-two directives that touch at the start of the accDescr line of a state diagram]
-[test: a directive that holds a line break at the start of the accDescr line of
-a state diagram] [test: a directive that holds a semicolon at the start of the
-accDescr line of a state diagram] [test: two spaces after a directive at the
-start of the label of a quadrant of a quadrant chart] [test: a no-break space
-after a directive at the start of the label of a quadrant of a quadrant chart]
-[test: a U+2028 after a directive at the start of the label of a quadrant of a
-quadrant chart] [test: a U+2029 after a directive at the start of the label of a
-quadrant of a quadrant chart] [test: no whitespace after a directive at the
-start of the label of a quadrant of a quadrant chart] [test: two directives with
-a space between them at the start of the label of a quadrant of a quadrant
-chart] [test: two directives that touch at the start of the label of a quadrant
-of a quadrant chart] [test: a directive that holds a line break at the start of
-the label of a quadrant of a quadrant chart] [test: a directive that holds a
-semicolon at the start of the label of a quadrant of a quadrant chart] [test:
-two spaces after a directive at the start of a member of a class diagram] [test:
-a tab after a directive at the start of a member of a class diagram] [test: a
-no-break space after a directive at the start of a member of a class diagram]
-[test: a U+2028 after a directive at the start of a member of a class diagram]
-[test: a U+2029 after a directive at the start of a member of a class diagram]
-[test: no whitespace after a directive at the start of a member of a class
-diagram] [test: two directives with a space between them at the start of a
-member of a class diagram] [test: two directives that touch at the start of a
-member of a class diagram] [test: a directive that holds a line break at the
-start of a member of a class diagram] [test: a directive that holds a semicolon
-at the start of a member of a class diagram] [test: two spaces after a directive
-at the start of a member line of a class diagram] [test: a tab after a directive
-at the start of a member line of a class diagram] [test: a no-break space after
-a directive at the start of a member line of a class diagram] [test: a U+2028
-after a directive at the start of a member line of a class diagram] [test: a
-U+2029 after a directive at the start of a member line of a class diagram]
-[test: no whitespace after a directive at the start of a member line of a class
-diagram] [test: two directives with a space between them at the start of a
-member line of a class diagram] [test: two directives that touch at the start of
-a member line of a class diagram] [test: a directive that holds a line break at
-the start of a member line of a class diagram] [test: a directive that holds a
-semicolon at the start of a member line of a class diagram] [test: two spaces
+text of a Venn diagram] [test: two directives that touch at the start of the
+text of a Venn diagram] [test: a directive that holds a line break at the start
+of the text of a Venn diagram] [test: a directive that holds a semicolon at the
+start of the text of a Venn diagram] [test: two spaces after a directive at the
+start of the text of an ishikawa literal] [test: a tab after a directive at the
+start of the text of an ishikawa literal] [test: a no-break space after a
+directive at the start of the text of an ishikawa literal] [test: a U+2028 after
+a directive at the start of the text of an ishikawa literal] [test: a U+2029
+after a directive at the start of the text of an ishikawa literal] [test: no
+whitespace after a directive at the start of the text of an ishikawa literal]
+[test: two directives with a space between them at the start of the text of an
+ishikawa literal] [test: two directives that touch at the start of the text of
+an ishikawa literal] [test: a directive that holds a line break at the start of
+the text of an ishikawa literal] [test: a directive that holds a semicolon at
+the start of the text of an ishikawa literal] [test: two spaces after a
+directive at the start of the text of a kanban card] [test: a tab after a
+directive at the start of the text of a kanban card] [test: a no-break space
+after a directive at the start of the text of a kanban card] [test: a U+2028
+after a directive at the start of the text of a kanban card] [test: a U+2029
+after a directive at the start of the text of a kanban card] [test: no
+whitespace after a directive at the start of the text of a kanban card] [test:
+two directives with a space between them at the start of the text of a kanban
+card] [test: two directives that touch at the start of the text of a kanban
+card] [test: a directive that holds a line break at the start of the text of a
+kanban card] [test: a directive that holds a semicolon at the start of the text
+of a kanban card] [test: two spaces after a directive at the start of the text
+of a treeView node] [test: a tab after a directive at the start of the text of a
+treeView node] [test: a no-break space after a directive at the start of the
+text of a treeView node] [test: a U+2028 after a directive at the start of the
+text of a treeView node] [test: a U+2029 after a directive at the start of the
+text of a treeView node] [test: no whitespace after a directive at the start of
+the text of a treeView node] [test: two directives with a space between them at
+the start of the text of a treeView node] [test: two directives that touch at
+the start of the text of a treeView node] [test: a directive that holds a line
+break at the start of the text of a treeView node] [test: a directive that holds
+a semicolon at the start of the text of a treeView node] [test: two spaces after
+a directive at the start of the accDescr line of a flowchart] [test: a tab after
+a directive at the start of the accDescr line of a flowchart] [test: a no-break
+space after a directive at the start of the accDescr line of a flowchart] [test:
+a U+2028 after a directive at the start of the accDescr line of a flowchart]
+[test: a U+2029 after a directive at the start of the accDescr line of a
+flowchart] [test: no whitespace after a directive at the start of the accDescr
+line of a flowchart] [test: two directives with a space between them at the
+start of the accDescr line of a flowchart] [test: two directives that touch at
+the start of the accDescr line of a flowchart] [test: a directive that holds a
+line break at the start of the accDescr line of a flowchart] [test: a directive
+that holds a semicolon at the start of the accDescr line of a flowchart] [test:
+two spaces after a directive at the start of the accDescr line of a state
+diagram] [test: a tab after a directive at the start of the accDescr line of a
+state diagram] [test: a no-break space after a directive at the start of the
+accDescr line of a state diagram] [test: a U+2028 after a directive at the start
+of the accDescr line of a state diagram] [test: a U+2029 after a directive at
+the start of the accDescr line of a state diagram] [test: no whitespace after a
+directive at the start of the accDescr line of a state diagram] [test: two
+directives with a space between them at the start of the accDescr line of a
+state diagram] [test: two directives that touch at the start of the accDescr
+line of a state diagram] [test: a directive that holds a line break at the start
+of the accDescr line of a state diagram] [test: a directive that holds a
+semicolon at the start of the accDescr line of a state diagram] [test: two
+spaces after a directive at the start of the label of a quadrant of a quadrant
+chart] [test: a no-break space after a directive at the start of the label of a
+quadrant of a quadrant chart] [test: a U+2028 after a directive at the start of
+the label of a quadrant of a quadrant chart] [test: a U+2029 after a directive
+at the start of the label of a quadrant of a quadrant chart] [test: no
+whitespace after a directive at the start of the label of a quadrant of a
+quadrant chart] [test: two directives with a space between them at the start of
+the label of a quadrant of a quadrant chart] [test: two directives that touch at
+the start of the label of a quadrant of a quadrant chart] [test: a directive
+that holds a line break at the start of the label of a quadrant of a quadrant
+chart] [test: a directive that holds a semicolon at the start of the label of a
+quadrant of a quadrant chart] [test: two spaces after a directive at the start
+of a member of a class diagram] [test: a tab after a directive at the start of a
+member of a class diagram] [test: a no-break space after a directive at the
+start of a member of a class diagram] [test: a U+2028 after a directive at the
+start of a member of a class diagram] [test: a U+2029 after a directive at the
+start of a member of a class diagram] [test: no whitespace after a directive at
+the start of a member of a class diagram] [test: two directives with a space
+between them at the start of a member of a class diagram] [test: two directives
+that touch at the start of a member of a class diagram] [test: a directive that
+holds a line break at the start of a member of a class diagram] [test: a
+directive that holds a semicolon at the start of a member of a class diagram]
+[test: two spaces after a directive at the start of a member line of a class
+diagram] [test: a tab after a directive at the start of a member line of a class
+diagram] [test: a no-break space after a directive at the start of a member line
+of a class diagram] [test: a U+2028 after a directive at the start of a member
+line of a class diagram] [test: a U+2029 after a directive at the start of a
+member line of a class diagram] [test: no whitespace after a directive at the
+start of a member line of a class diagram] [test: two directives with a space
+between them at the start of a member line of a class diagram] [test: two
+directives that touch at the start of a member line of a class diagram] [test: a
+directive that holds a line break at the start of a member line of a class
+diagram] [test: a directive that holds a semicolon at the start of a member line
+of a class diagram] [test: two spaces after a directive at the start of the
+label of a relation of a class diagram] [test: a tab after a directive at the
+start of the label of a relation of a class diagram] [test: a no-break space
 after a directive at the start of the label of a relation of a class diagram]
-[test: a tab after a directive at the start of the label of a relation of a
-class diagram] [test: a no-break space after a directive at the start of the
-label of a relation of a class diagram] [test: a U+2028 after a directive at the
-start of the label of a relation of a class diagram] [test: a U+2029 after a
-directive at the start of the label of a relation of a class diagram] [test: no
-whitespace after a directive at the start of the label of a relation of a class
-diagram] [test: two directives with a space between them at the start of the
-label of a relation of a class diagram] [test: two directives that touch at the
-start of the label of a relation of a class diagram] [test: a directive that
-holds a line break at the start of the label of a relation of a class diagram]
-[test: a directive that holds a semicolon at the start of the label of a
-relation of a class diagram] [test: the other whitespace characters that are
-like a no-break space after a directive at the start of the text of a pie chart]
-[test: the other whitespace characters that are like a no-break space after a
-directive at the start of the text of a Wardley map] [test: the other whitespace
-characters that are like a no-break space after a directive at the start of the
-text of a quadrant chart] [test: the other whitespace characters that are like a
-no-break space after a directive at the start of the text of a Gantt chart]
-[test: the other whitespace characters that are like a no-break space after a
-directive at the start of the text of a sequence diagram] [test: the other
-whitespace characters that are like a no-break space after a directive at the
-start of the text of a Venn diagram] [test: the other whitespace characters that
-are like a no-break space after a directive at the start of the text of an
-ishikawa literal] [test: the other whitespace characters that are like a
-no-break space after a directive at the start of the text of a kanban card]
-[test: the other whitespace characters that are like a no-break space after a
-directive at the start of the text of a treeView node] [test: the other
-whitespace characters that are like a no-break space after a directive at the
-start of the accDescr line of a flowchart] [test: the other whitespace
-characters that are like a no-break space after a directive at the start of the
-accDescr line of a state diagram] [test: the other whitespace characters that
-are like a no-break space after a directive at the start of the label of a
-quadrant of a quadrant chart] [test: the other whitespace characters that are
-like a no-break space after a directive at the start of a member of a class
-diagram] [test: the other whitespace characters that are like a no-break space
-after a directive at the start of a member line of a class diagram] [test: the
+[test: a U+2028 after a directive at the start of the label of a relation of a
+class diagram] [test: a U+2029 after a directive at the start of the label of a
+relation of a class diagram] [test: no whitespace after a directive at the start
+of the label of a relation of a class diagram] [test: two directives with a
+space between them at the start of the label of a relation of a class diagram]
+[test: two directives that touch at the start of the label of a relation of a
+class diagram] [test: a directive that holds a line break at the start of the
+label of a relation of a class diagram] [test: a directive that holds a
+semicolon at the start of the label of a relation of a class diagram] [test: the
 other whitespace characters that are like a no-break space after a directive at
-the start of the label of a relation of a class diagram] [test: rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the label of a
-quadrant of a quadrant chart, as mermaid.js does] [test: rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the left label
-of the x axis of a quadrant chart, as mermaid.js does] [test: rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the right label
-of the x axis of a quadrant chart, as mermaid.js does] [test: rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the left label
-of the y axis of a quadrant chart, as mermaid.js does] [test: rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the right label
-of the y axis of a quadrant chart, as mermaid.js does]
-
-The `title` of a Gantt chart, a user journey, and a timeline has no form for two
-directives with a space between them, which the table marks with a dash.
+the start of the text of a pie chart] [test: the other whitespace characters
+that are like a no-break space after a directive at the start of the text of a
+Wardley map] [test: the other whitespace characters that are like a no-break
+space after a directive at the start of the text of a quadrant chart] [test: the
+other whitespace characters that are like a no-break space after a directive at
+the start of the text of a Gantt chart] [test: the other whitespace characters
+that are like a no-break space after a directive at the start of the text of a
+sequence diagram] [test: the other whitespace characters that are like a
+no-break space after a directive at the start of the text of a Venn diagram]
+[test: the other whitespace characters that are like a no-break space after a
+directive at the start of the text of an ishikawa literal] [test: the other
+whitespace characters that are like a no-break space after a directive at the
+start of the text of a kanban card] [test: the other whitespace characters that
+are like a no-break space after a directive at the start of the text of a
+treeView node] [test: the other whitespace characters that are like a no-break
+space after a directive at the start of the accDescr line of a flowchart] [test:
+the other whitespace characters that are like a no-break space after a directive
+at the start of the accDescr line of a state diagram] [test: the other
+whitespace characters that are like a no-break space after a directive at the
+start of the label of a quadrant of a quadrant chart] [test: the other
+whitespace characters that are like a no-break space after a directive at the
+start of a member of a class diagram] [test: the other whitespace characters
+that are like a no-break space after a directive at the start of a member line
+of a class diagram] [test: the other whitespace characters that are like a
+no-break space after a directive at the start of the label of a relation of a
+class diagram] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the label of a quadrant of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the left label of the x axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the right label of the x axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the left label of the y axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the right label of the y axis of a quadrant chart, as
+mermaid.js does]
 
 A member of a class diagram that stands after a directive that holds a `;`, in
 the body of a class and in a line of its own, keeps the runs inside its text:
@@ -10148,17 +10153,19 @@ with one space, and the others draw both forms the same (see
 
 [fixture: class/directives/long-member-run-after-semicolon-directive-kept]
 
-Where taking the directive out of a line that the table gives leaves the line
-that the same text prints without the directive, this is the reason: mermaid.js
-takes the directive out before it reads the text, so it reads the same text from
-both lines, and the formatter prints a text that mermaid.js reads the same in
-one form, whether a directive stands at its start or not. The directive stands
-after the whitespace that the line has before the text and touches the text, as
-a directive in a gap does (see [Directives](./flowchart.md#directives)). In an
-ishikawa literal, a mindmap node, a kanban card, and a treeView node, the
-directive stands inside the indentation of the line instead: mermaid.js reads
-the whitespace on its two sides together as that indentation, and together they
-are as wide as the indentation of the line without the directive.
+Where taking the directive, and the space after it, out of a line that the table
+gives leaves the line that the same text prints without the directive, this is
+the reason: mermaid.js takes the directive out before it reads the text, so it
+reads the same text from both lines, and the formatter prints a text that
+mermaid.js reads the same in one form, whether a directive stands at its start
+or not. The directive is a block comment between the keyword and the text, and
+Prettier prints one space on each side of a block comment between two things: it
+prints `x = a/* c */+b` as `x = a /* c */ + b;` (see
+[Directives](./flowchart.md#directives)). In an ishikawa literal, a mindmap
+node, a kanban card, and a treeView node, the directive stands inside the
+indentation of the line instead: mermaid.js reads the whitespace on its two
+sides together as that indentation, and together they are as wide as the
+indentation of the line without the directive.
 
 [test: the title of a pie chart without the directive at its start] [test: the
 title of a Wardley map without the directive at its start] [test: the title of a
@@ -10174,24 +10181,20 @@ directive at its start] [test: the member line of a class diagram without the
 directive at its start] [test: the label of a relation of a class diagram
 without the directive at its start]
 
-Taking the directive out does not leave the line of the text without the
-directive in the cells that the table below names, and the reason above does not
-give their form: the line printed there keeps the whitespace after the
-directive, a no-break space or a U+2028 after it, or a run inside the text, and
-the line of the text without the directive does not.
+Taking the directive and the space after it out does not leave the line of the
+text without the directive in the cells that the table below names, and the
+reason above does not give their form: the line printed there keeps the
+whitespace after the directive, a no-break space or a U+2028 after it, or a run
+inside the text, and the line of the text without the directive does not.
 
-| Texts                                                                                                                                                                                                                           | Columns                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram                                                                 | a U+2028; two directives with a space between them                               |
-| the `title` of a Wardley map and a railroad diagram                                                                                                                                                                             | a U+2028; two directives with a space between them; a directive that holds a `;` |
-| the `title` of a quadrant chart, a Gantt chart, a user journey, and a timeline; the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                        | a directive that holds a line break                                              |
-| the `title` of a sequence diagram                                                                                                                                                                                               | every column but a U+2028                                                        |
-| the `title` of a Venn diagram and a C4 diagram; the `accDescr:` line of an ishikawa diagram; the link text of a Wardley map                                                                                                     | every column but a U+2028                                                        |
-| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a use case diagram | every column                                                                     |
-| the text of a mindmap node                                                                                                                                                                                                      | a tab; a no-break space; a U+2028                                                |
-| the `accDescr:` line of a flowchart and an agentflow diagram                                                                                                                                                                    | a U+2028                                                                         |
-| a member in the body of a class diagram                                                                                                                                                                                         | every column but nothing and two directives that touch                           |
-| a member line of a class diagram                                                                                                                                                                                                | a directive that holds a `;`                                                     |
+| Texts                                                                                                                                                                                                                           | Columns                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                              | a U+2028; two directives with a space between them |
+| the `title` of a quadrant chart, a Gantt chart, a user journey, and a timeline; the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                        | a directive that holds a line break                |
+| the `title` of a sequence diagram, a Venn diagram, and a C4 diagram; the `accDescr:` line of an ishikawa diagram; the link text of a Wardley map                                                                                | every column but a U+2028                          |
+| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a use case diagram | every column                                       |
+| the text of a mindmap node                                                                                                                                                                                                      | a tab; a no-break space; a U+2028                  |
+| the `accDescr:` line of a flowchart and an agentflow diagram                                                                                                                                                                    | a U+2028                                           |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and
 the same text without the directive] [test: the title of a pie chart that starts
@@ -11783,7 +11786,7 @@ The direction `TD` of an agentflow or swimlane header is printed `TB`, which the
 examples use 10 times in agentflow and once in swimlane, and `TD` never; the
 swimlane count is a single example. A direction that stands after a directive
 which follows the header is printed `TB` too (`agentflow-beta%%{x}%% TD` becomes
-`agentflow-beta %%{x}%%TB`) (see
+`agentflow-beta %%{x}%% TB`) (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A `direction` statement stays as written in all of them.
 
@@ -12275,11 +12278,8 @@ has whitespace there. A directive before the `{` or between the `{` and the text
 of a block that is printed in the form with the colon gets the whitespace that
 the form with the colon of the diagram type prints next to a directive, which
 differs by diagram type: `accDescr { %%{init: {}}%% a }` is printed
-`accDescr: %%{init: {}}%%a` in an agentflow, C4, class, ER, flowchart, Gantt,
-user journey, quadrant, requirement, sequence, state, swimlane, timeline, and XY
-chart diagram (14 diagram types), and `accDescr: %%{init: {}}%% a` in an
-architecture, cynefin, gitGraph, info, packet, pie, radar, railroad, treemap,
-treeView, use case, and wardley diagram (the other 12);
+`accDescr: %%{init: {}}%%a` in an agentflow, flowchart, and swimlane diagram (3
+diagram types), and `accDescr: %%{init: {}}%% a` in the other 23 diagram types;
 `accDescr %%{init: {}}%% {c}` is printed `accDescr %%{init: {}}%%: c` in a
 flowchart, an agentflow, and a swimlane diagram and `accDescr%%{init: {}}%%: c`
 in the other 23. Each of these is the output of the same text written with the
@@ -14016,12 +14016,31 @@ the whitespace that remains is that of the two sides together. Within a printed
 line, formatting prints the gap as its ordinary rule prints it without the
 directive, and where the rule is one space, the directive stands between two
 spaces. Where the rule has no space, the directive touches both units. A unit
-such as `note for` or the `href` of `click A href`, and the text after `title`,
-reads exactly one whitespace character, and a space on each side of a directive
-would leave two: the directive then stands after the one space and touches the
-unit after it. For example, `A  %%{init: {}}%%  --> B` is printed
-`A %%{init: {}}%% --> B`, and `note%%{init: {}}%% for A "t"` is printed
-`note %%{init: {}}%%for A "t"`.
+such as `note for` or the `href` of `click A href` reads exactly one whitespace
+character, and a space on each side of a directive would leave two: the
+directive then stands after the one space and touches the unit after it. For
+example, `A  %%{init: {}}%%  --> B` is printed `A %%{init: {}}%% --> B`, and
+`note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`.
+
+The name of a section of a Gantt chart, a user journey, and a timeline, the
+value of the `tickInterval` of a Gantt chart, and the `off` of its `todayMarker`
+are such places too: the space after the directive is read into the name or the
+value and draws otherwise (see the first rows of the table of
+[Directives at the end of a line](#directives-at-the-end-of-a-line)), so the
+directive stands after the one space there: `section %%{init: {}}%%S` is not
+changed. Before the colon of an event of a timeline the directive stands after
+one space and touches the colon, as Prettier prints a comment before the colon
+of a key: `x = { a/* c */: 1 }` is printed `x = { a /* c */: 1 };`. After the
+colon, the text of an event is read with the space that the form with the space
+would add, so that the Db of the event differs, and none of the kinds of
+exception for a text that the formatting permits covers that difference: the
+directive touches the event, `b:%%{init: {}}%% e` is printed
+`b : %%{init: {}}%%e`.
+
+[fixture: gantt/titles-and-sections/directive-between-keyword-and-value]
+[fixture: journey/titles-and-sections/directive-between-keyword-and-value]
+[fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
+[fixture: timeline/directives/between-units]
 
 [fixture: flowchart/directives/count-sensitive-click-href] [fixture:
 class/directives/count-sensitive-unit-several-directives] [fixture:
@@ -18386,27 +18405,27 @@ case diagram draws a long stereotype with the run otherwise than with one space
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Mermaid trims the text, so the Db is the same. Beside a directive (`%%{x}%%`),
 the whitespace is printed as the table below gives. A directive before the `<<`
-has one space before it and none after it. After the `<<`, a run before the
-directive becomes one space, and the whitespace after the directive is left out
-where none stood before the directive, and stays where some stood. Before the
-`>>`, a run after the directive becomes one space, and the whitespace before the
-directive is left out where none stood after the directive, and stays where some
-stood. Inside the text, the whitespace beside a directive stays. The versions
-that count draw the written and the printed forms the same (see
+has a space on each side. After the `<<`, a run before the directive becomes one
+space, and the whitespace after the directive is left out where none stood
+before the directive, and stays where some stood. Before the `>>`, a run after
+the directive becomes one space, and the whitespace before the directive is left
+out where none stood after the directive, and stays where some stood. Inside the
+text, the whitespace beside a directive stays. The versions that count draw the
+written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Protected common comment regions retain their complete values.
 
 | Written after `actor ` | Printed               |
 | ---------------------- | --------------------- |
-| `U%%{x}%%<<s>>`        | `U %%{x}%%<<s>>`      |
-| `U%%{x}%% <<s>>`       | `U %%{x}%%<<s>>`      |
-| `U%%{x}%%  <<s>>`      | `U %%{x}%%<<s>>`      |
-| `U %%{x}%%<<s>>`       | `U %%{x}%%<<s>>`      |
-| `U %%{x}%% <<s>>`      | `U %%{x}%%<<s>>`      |
-| `U %%{x}%%  <<s>>`     | `U %%{x}%%<<s>>`      |
-| `U  %%{x}%%<<s>>`      | `U %%{x}%%<<s>>`      |
-| `U  %%{x}%% <<s>>`     | `U %%{x}%%<<s>>`      |
-| `U  %%{x}%%  <<s>>`    | `U %%{x}%%<<s>>`      |
+| `U%%{x}%%<<s>>`        | `U %%{x}%% <<s>>`     |
+| `U%%{x}%% <<s>>`       | `U %%{x}%% <<s>>`     |
+| `U%%{x}%%  <<s>>`      | `U %%{x}%% <<s>>`     |
+| `U %%{x}%%<<s>>`       | `U %%{x}%% <<s>>`     |
+| `U %%{x}%% <<s>>`      | `U %%{x}%% <<s>>`     |
+| `U %%{x}%%  <<s>>`     | `U %%{x}%% <<s>>`     |
+| `U  %%{x}%%<<s>>`      | `U %%{x}%% <<s>>`     |
+| `U  %%{x}%% <<s>>`     | `U %%{x}%% <<s>>`     |
+| `U  %%{x}%%  <<s>>`    | `U %%{x}%% <<s>>`     |
 | `U <<%%{x}%%s>>`       | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%% s>>`      | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%%  s>>`     | `U <<%%{x}%%s>>`      |
@@ -18436,7 +18455,7 @@ Protected common comment regions retain their complete values.
 | `U <<a  %%{x}%%  b>>`  | `U <<a  %%{x}%%  b>>` |
 | `U <<s\t%%{x}%%\t>>`   | `U <<s\t%%{x}%% >>`   |
 | `U <<\t%%{x}%%\ts>>`   | `U << %%{x}%%\ts>>`   |
-| `U\t%%{x}%%\t<<s>>`    | `U %%{x}%%<<s>>`      |
+| `U\t%%{x}%%\t<<s>>`    | `U %%{x}%% <<s>>`     |
 
 [fixture: usecase/stereotypes/stereotype-padding] [fixture:
 usecase/stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab]
@@ -19934,12 +19953,13 @@ segment that holds a kept `;` is formatted as anywhere else, except where
 formatting could change which `;` the line rule ignores (see
 [Semicolons](./eventmodeling.md#semicolons)); value-owned padding remains
 written. There are no grammatical semicolons, so a style/classDef word alone
-does not freeze the entire line. Directives keep both contacts within a printed
-line; when units split, the directive moves with the following unit.
-Common-value intervals override this ordinary placement. Comments keep their
-marks and contents; native line comments include LS/PS. A block comment `/*…*/`
-between two units of a line is printed as written. When units split, intervening
-inline comments and directives move with the following unit in source order.
+does not freeze the entire line. A directive within a printed line is printed as
+under [Directives](./flowchart.md#directives); when units split, the directive
+moves with the following unit. Common-value intervals override this ordinary
+placement. Comments keep their marks and contents; native line comments include
+LS/PS. A block comment `/*…*/` between two units of a line is printed as
+written. When units split, intervening inline comments and directives move with
+the following unit in source order.
 
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 eventmodeling/comments/slash-comment-before-frame-kept] [fixture:

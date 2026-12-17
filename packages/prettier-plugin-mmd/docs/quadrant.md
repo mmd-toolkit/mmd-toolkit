@@ -1239,8 +1239,8 @@ Output
 
 ```mmd
 quadrantChart
-  quadrant-1 %%{init: {}}%%A
-  x-axis %%{init: {}}%%L
+  quadrant-1 %%{init: {}}%% A
+  x-axis %%{init: {}}%% L
 ```
 
 ### Frontmatter YAML

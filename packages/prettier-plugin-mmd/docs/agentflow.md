@@ -63,8 +63,8 @@ and
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
 printed as absent. Symbol directions stay written, a direction that stands after
 a directive which follows the header is printed like any other (`TD` as `TB`,
-and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%%TB`), and
-next-line LR remains a vertex. Ordinary header followers move into the body;
+and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
+and next-line LR remains a vertex. Ordinary header followers move into the body;
 directive attachment follows Directives. A directive that touches the end of the
 header, with no direction after it, stays touching it.
 

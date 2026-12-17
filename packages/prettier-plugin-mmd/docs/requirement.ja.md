@@ -2227,7 +2227,7 @@ id:%%{init: {}}%% 1
 requirementDiagram
   a - %%{init: {}}%% satisfies -> b
   requirement r %%{init: {}}%% {
-    id: %%{init: {}}%%1
+    id: %%{init: {}}%% 1
   }
 ```
 

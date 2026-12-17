@@ -60,11 +60,18 @@ export interface Atom {
  * `"single"` is one space in all, whatever stands in the gap: where directives
  * stand in it, the space stands before them and they touch what follows, so
  * that the gap without them holds that one whitespace character. It is the rule
- * of a gap whose lexer reads exactly one whitespace character there (the name
- * of a quadrant `classDef`, the node after the label of a link of an agentflow
- * diagram), and of a gap that is a margin of a text which the Db holds with its
- * blanks (the text after a keyword, the end of the period of a timeline before
- * its colon).
+ * of the gaps where the form with a space after the directive is rejected or
+ * is drawn as something else, since mermaid.js removes the directive and reads
+ * the whitespace on both sides together: a unit that the lexer reads with
+ * exactly one whitespace character (the name of a quadrant `classDef`, the node
+ * after the label of a link of an agentflow diagram), the value of a Gantt
+ * `tickInterval` and `todayMarker`, and the name of a section of a Gantt chart,
+ * a user journey, and a timeline, which mermaid.js compares. It is also the
+ * rule of the end of the period of a timeline before its colon, where a colon
+ * takes no space before it, and of the event after that colon, whose text the
+ * Db holds with the space that the form with the space adds, a change that no
+ * kind of exception for texts permits (docs/compatibility.md, Directives
+ * between tokens).
  */
 export type GapRule = "space" | "none" | "single"
 

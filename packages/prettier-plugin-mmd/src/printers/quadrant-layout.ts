@@ -167,11 +167,11 @@ function statementRules(
       // The keyword and its text stand apart by one space, also where they
       // touched (docs/quadrant.md, Keywords and texts).
       if (statement.value !== null) {
-        rules.set(statement.value.range[0], "single")
+        rules.set(statement.value.range[0], "space")
       }
       break
     case "QuadrantQuadrantStatement":
-      rules.set(statement.text.range[0], "single")
+      rules.set(statement.text.range[0], "space")
       break
     case "QuadrantAxisStatement":
       addAxisRules(source, statement, rules)
@@ -204,14 +204,14 @@ function addAxisRules(
   statement: QuadrantAxisStatement,
   rules: Map<number, GapRule>,
 ): void {
-  rules.set(statement.start.range[0], "single")
+  rules.set(statement.start.range[0], "space")
   if (!statement.arrow) return
   const arrow = expectToken(
     findStructuralToken(source, statement.start.range[1]),
     "the arrow of an axis",
   )
   rules.set(arrow.range[0], "space")
-  if (statement.end !== null) rules.set(statement.end.range[0], "single")
+  if (statement.end !== null) rules.set(statement.end.range[0], "space")
 }
 
 /**
@@ -318,7 +318,7 @@ function addAccessibilityRules(
   )
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "single")
+  rules.set(statement.value.range[0], "space")
 }
 
 /** Where the printed text of a statement ends: at its last token. */

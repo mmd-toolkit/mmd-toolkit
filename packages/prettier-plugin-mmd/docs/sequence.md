@@ -1135,13 +1135,17 @@ mermaid.js that counts rejects a line of `title` alone (see
 A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the
-spaces and tabs at the start of the text, around the directive too, are left
-out, but not where the frontmatter or directives of the diagram declare
+spaces and tabs at the start of the text join the one space after the keyword,
+and those between the directive and the rest of the text are printed as one
+space, but not where the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
-`title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`, and is not changed
-there.
+`title %%{init: {}}%%  T` is printed `title %%{init: {}}%% T`, and is not
+changed there. The directive is a block comment between the keyword and the
+text, and Prettier prints one space on each side of a block comment between two
+things (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/directive-after-keyword-kept] [fixture:
 title/title-white-space-directive-start-blanks-kept]

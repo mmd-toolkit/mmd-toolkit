@@ -2167,7 +2167,7 @@ Output
 ```mmd
 gantt
   weekday monday %%{init: {}}%%
-  title %%{init: {}}%%T
+  title %%{init: {}}%% T
 ```
 
 Input
@@ -2186,7 +2186,7 @@ Output
 
 ```mmd
 gantt
-  weekday %%{init: {}}%%monday
+  weekday %%{init: {}}%% monday
   a : id1, 1d
   click %%{init: {}}%% id1 href "u"
   click id1 call f%%{init: {}}%%()

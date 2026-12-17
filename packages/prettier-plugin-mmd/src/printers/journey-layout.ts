@@ -394,7 +394,7 @@ function statementRules(
       return taskRules(statement, atoms, remainder)
     case "JourneyTitleStatement": {
       const rules = new Map<number, GapRule>([
-        [statement.value.range[0], "single"],
+        [statement.value.range[0], "space"],
       ])
       const tail = findTitleTail(source, statement)
       if (tail !== null) {

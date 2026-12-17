@@ -349,7 +349,7 @@ function addAccessibilityRules(
   )
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
-  if (statement.value !== null) rules.set(statement.value.range[0], "single")
+  if (statement.value !== null) rules.set(statement.value.range[0], "space")
 }
 
 /** Where the printed text of a statement ends: at its last token. */

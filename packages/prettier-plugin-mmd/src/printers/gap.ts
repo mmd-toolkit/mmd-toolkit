@@ -24,6 +24,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
+  standsAgainst,
   textRead,
 } from "./source.ts"
 
@@ -818,9 +819,8 @@ function toRun(
           isSemicolon: part.item.type === "IgnoredSemicolon",
           isUnclosed:
             part.item.type === "Directive" &&
-            !source.text
-              .slice(part.item.range[0], part.item.range[1])
-              .endsWith("}%%"),
+            "closed" in part.item &&
+            !part.item.closed,
         }))
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
@@ -932,10 +932,19 @@ export function printAbsentItems(
     }
     doc.push(item.doc)
   }
+  // A text that starts with whitespace has its own after the directives: a
+  // space or a tab becomes the one space, and any other character stays the
+  // first character of the text. A `;` or a comment that starts it stands
+  // against the directive, as it stands against the text (docs/compatibility.md,
+  // Lines that hold a `;`).
   if (
     apart &&
     !place.atLineEnd &&
-    (spacesEach ? !items[items.length - 1].isUnclosed : !spaced)
+    (spacesEach
+      ? !items[items.length - 1].isUnclosed &&
+        !isWhitespace(source.text.charAt(end)) &&
+        !standsAgainst(source, end)
+      : !spaced)
   )
     doc.push(" ")
   return doc

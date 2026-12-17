@@ -1296,8 +1296,8 @@ x-axis%%{init: {}}%%L
 
 ```mmd
 quadrantChart
-  quadrant-1 %%{init: {}}%%A
-  x-axis %%{init: {}}%%L
+  quadrant-1 %%{init: {}}%% A
+  x-axis %%{init: {}}%% L
 ```
 
 ### フロントマターの YAML

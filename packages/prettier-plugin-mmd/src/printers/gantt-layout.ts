@@ -365,12 +365,13 @@ function statementRules(
       return listRules(source, statement, atoms, remainder)
     case "GanttDateFormatStatement":
     case "GanttAxisFormatStatement":
+    case "GanttTitleStatement":
+      return afterKeywordRules(statement.value.range[0], "space")
     case "GanttTickIntervalStatement":
     case "GanttTodayMarkerStatement":
-    case "GanttTitleStatement":
-      return afterKeywordRules(statement.value.range[0])
+      return afterKeywordRules(statement.value.range[0], "single")
     case "GanttSectionStatement":
-      return afterKeywordRules(statement.name.range[0])
+      return afterKeywordRules(statement.name.range[0], "single")
     case "GanttWeekdayStatement":
     case "GanttWeekendStatement":
       // The day is the last token of the statement.
@@ -379,6 +380,7 @@ function statementRules(
           findTokenEndingBefore(source, statement.range[1]),
           "the day of a `weekday` or `weekend` statement",
         ).range[0],
+        "space",
       )
     case "GanttInclusiveEndDatesStatement":
       return new Map()
@@ -393,8 +395,11 @@ function statementRules(
 }
 
 /** The one rule of a statement of a keyword and its value or day: one space. */
-function afterKeywordRules(valueStart: number): Map<number, GapRule> {
-  return new Map<number, GapRule>([[valueStart, "single"]])
+function afterKeywordRules(
+  valueStart: number,
+  rule: GapRule,
+): Map<number, GapRule> {
+  return new Map<number, GapRule>([[valueStart, rule]])
 }
 
 /**

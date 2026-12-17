@@ -2053,24 +2053,24 @@ the other `\u` forms are the characters of that number.
 | `T %%{x}%%  %% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    |
 | `T\t%%{x}%%`              | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
 | `T\t%%{x}%%\t`            | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `%%{x}%%  T  `            | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%% T`               | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\tT`              | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u00a0T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u3000T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u2003T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%  T\u00a0`        | `%%{x}%%T`          | as written          | as written          |
+| `%%{x}%%  T  `            | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%% T`               | as written          | as written          | as written          |
+| `%%{x}%%\tT`              | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%%\u00a0T`          | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%%\u3000T`          | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%%\u2003T`          | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%%  T\u00a0`        | `%%{x}%% T`         | as written          | as written          |
 | `%%{x}%%\u2028T`          | as written          | as written          | as written          |
 | `%%{x}%%\u2029T`          | as written          | as written          | as written          |
-| `%%{x}%%\u0085T`          | as written          | as written          | as written          |
-| `%%{x}%%  T\u2028`        | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%  T\u0085`        | `%%{x}%%T\u0085`    | as written          | as written          |
+| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`   | as written          | as written          |
+| `%%{x}%%  T\u2028`        | `%%{x}%% T`         | as written          | as written          |
+| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`   | as written          | as written          |
 | `%%{x}%%  %%{y}%%  T  `   | as written          | as written          | as written          |
 | `%%{x}%%  %%{y}%%  T`     | as written          | as written          | as written          |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%%%%{y}%%T`   | as written          | as written          |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T` | as written          | as written          |
 | `%%{x}%%  %%{y}%%T  `     | as written          | as written          | as written          |
 | `%%{x}%% %%{y}%%T`        | as written          | as written          | as written          |
-| `%%{x}%%%%{y}%%T`         | as written          | as written          | as written          |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | as written          | as written          |
 | `%%{x}%%  `               | as written          | as written          | as written          |
 | `%%{x}%%\t`               | as written          | as written          | as written          |
 | `%%{x}%%  %%{y}%%  `      | as written          | as written          | as written          |
@@ -2080,13 +2080,18 @@ no-break space, U+3000, U+2003, U+0085, U+2028, U+2029, a `;`, and text after it
 stay (`T %%{x}%%\u00a0`, and text after a directive that follows the text,
 `T %%{x}%%  U  %%{y}%%  `, stay too). The whitespace before the last directive
 is printed as the second table below gives. A title that starts with one
-directive and holds text after it loses the whitespace after the directive and
-at its end, but for a U+2028, a U+2029, and a U+0085 after the directive, which
-stay, and a U+0085 at the end; an `accTitle:` or `accDescr:` line stays as
-written there. A title that starts with two directives and spaces between them
-stays as written, and one whose directives touch loses the whitespace after the
-second and at its end where spaces follow it (`title %%{x}%%%%{y}%%  T  ` is
-printed `title %%{x}%%%%{y}%%T`); the lines stay as written in all these forms.
+directive and holds text after it is printed with one space after the directive,
+and loses the whitespace at its end, but for a U+2028 and a U+2029 after the
+directive, which stay, and a U+0085 at the end, which stays; a U+0085 after the
+directive has the one space before it. An `accTitle:` or `accDescr:` line stays
+as written there. A title that starts with two directives and spaces between
+them stays as written, and one whose directives touch is printed with one space
+between the directives and one after the second, and loses the whitespace at its
+end where spaces follow it (`title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`); the lines stay as written in all these forms. The
+directive is a block comment between the keyword and the text, and Prettier
+prints one space on each side of a block comment between two things (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives and spaces or a tab only stays as written.
 
 [fixture: title/title-directives-end-blanks-dropped] [test:

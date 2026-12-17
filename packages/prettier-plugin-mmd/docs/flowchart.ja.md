@@ -3786,7 +3786,7 @@ Prettier は 2 つの演算子の間のブロックコメントを、
 `A  %%{init: {}}%%  --> B`、`A %%{init: {}}%%--> B`、`A%%{init: {}}%%-->B` は、
 どれも `A %%{init: {}}%% --> B` と印字します。
 
-`note for` のような単位や `click A href` の `href`、`title` の後のテキストは、
+`note for` のような単位や `click A href` の `href` は、
 空白をちょうど 1 文字読みます。
 ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
 そのため、ディレクティブはその 1 つの空白の後ろに置き、後ろの単位に接します。
@@ -4084,7 +4084,7 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 ヘッダーに続くディレクティブの後にある `TD` も、`TB` と印字します。
-`swimlane-beta%%{init: {}}%% TD` は `swimlane-beta %%{init: {}}%%TB`
+`swimlane-beta%%{init: {}}%% TD` は `swimlane-beta %%{init: {}}%% TB`
 になります。
 
 [fixture: direction/swimlane-header-td-one-form]

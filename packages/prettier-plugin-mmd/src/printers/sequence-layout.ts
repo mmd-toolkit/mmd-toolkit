@@ -118,7 +118,7 @@ export function layoutBlockHeader(
   if (text !== null) {
     // The text stands after one space, also where it touched the keyword
     // (docs/sequence.md, Whitespace between tokens).
-    rules.set(text.range[0], "single")
+    rules.set(text.range[0], "space")
     addWrapRules(text, rules)
   }
   return {
@@ -328,7 +328,7 @@ function layoutTitle(
   }
   return {
     atoms,
-    rules: keepsSeparator ? new Map() : new Map([[text.start, "single"]]),
+    rules: keepsSeparator ? new Map() : new Map([[text.start, "space"]]),
     outdented: new Set(),
     lineBreaks: "joined",
   }
@@ -729,7 +729,6 @@ function addColonRules(
   offset: number,
   text: Node | null,
   rules: Map<number, GapRule>,
-  textRule: GapRule = "single",
 ): void {
   const colon: Token = expectToken(
     findStructuralToken(source, offset),
@@ -737,7 +736,7 @@ function addColonRules(
   )
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
-  if (text !== null) rules.set(text.range[0], textRule)
+  if (text !== null) rules.set(text.range[0], "space")
 }
 
 /** The value nodes of a node and below it. */
