@@ -761,13 +761,23 @@ permits the resulting Db changes. `title   History  ` is printed
 `title History`, and a run of spaces and tabs inside it is printed as one space
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
-where such a declaration stands, `title    Long  History  ` is not changed. The
-name of a `section` is printed as written, the whitespace at its start and at
-its end included: two sections whose names differ by it are drawn apart, and
-would not be once it is left out. A title of spaces and tabs only stays as
-written. For `title` followed by two spaces, a tab and a space, that whitespace
-stays, since every version of mermaid.js that counts draws `title` with nothing
-after it differently (see
+where such a declaration stands, `title    Long  History  ` is not changed.
+Where such a declaration stands, the spaces and tabs before a `;` that the line
+rule ignores at the end of the title, and after it, stay too:
+`title Plan style:#x`, three spaces, and `;` is not changed, nor is
+`title Plan style:#x;` followed by three spaces, since some of the versions that
+count draw a long title with them wider than without them; the oldest reads the
+text from the `#` of `style:#x` on as a comment and draws the title the same
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where none stands, they are not printed (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a
+`section` is printed as written, the whitespace at its start and at its end
+included: two sections whose names differ by it are drawn apart, and would not
+be once it is left out. A title of spaces and tabs only stays as written. For
+`title` followed by two spaces, a tab and a space, that whitespace stays, since
+every version of mermaid.js that counts draws `title` with nothing after it
+differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
@@ -778,7 +788,14 @@ titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-directive-end-blanks-kept] [fixture:
-titles-and-sections/title-white-space-runs-kept]
+titles-and-sections/title-white-space-runs-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-tab-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-tab-kept] [fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
