@@ -135,6 +135,7 @@ like one on a single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
+statements-and-semicolons/multiline-string-segments-kept] [fixture:
 json-tables/kept-body-line] [fixture:
 native-metadata/metadata-selected-semicolon-between-properties]
 
