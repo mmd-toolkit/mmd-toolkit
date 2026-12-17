@@ -927,9 +927,13 @@ The shared kept-stretch mechanism protects the prefix through the last
 semicolon, extending through whole crossing literals, comments and directives
 without duplicate tails; exterior indentation is printer whitespace, while the
 literal characters stay written, apart from the spaces and tabs at the end of a
-literal (see [Trailing whitespace](#trailing-whitespace)).
+literal (see [Trailing whitespace](#trailing-whitespace)) and a run of spaces
+and tabs inside a literal, which is printed as one space as in any other literal
+(see [Node text](#node-text)): `style`, three spaces, `A`, three spaces, and
+`fill:#abc;` are printed with one space between the words.
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept] [fixture:
+ishikawa/line-rule-and-kept-lines/line-rule-kept-run] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-double-pass] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]

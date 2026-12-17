@@ -1208,6 +1208,86 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A[style:#x] ;\u2029 e1@-->B\n",
   ],
   [
+    "A no-break space before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u00a0;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A no-break space after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u00a0e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A no-break space on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u00a0;\u00a0e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u3000;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u3000e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+3000 on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u3000;\u3000e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u000c;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u000ce1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "A form feed on both sides of an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u000c;\u000ce1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B; e1@--> C\n",
+  ],
+  [
+    "U+2028 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u2028;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B\u2028;e1@--> C\n",
+  ],
+  [
+    "U+2028 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u2028e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B;\u2028e1@--> C\n",
+  ],
+  [
+    "U+2029 before an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B\u2029;e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B\u2029;e1@--> C\n",
+  ],
+  [
+    "U+2029 after an ignored `;` before an edge id after a node",
+    "flowchart LR\nA[style:#x] --> B;\u2029e1@--> C\n",
+    "flowchart LR\n  A[style:#x] --> B;\u2029e1@--> C\n",
+  ],
+  [
+    "A no-break space after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u00a0%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
+    "U+3000 after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u3000%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
+    "A form feed after a `;` before a directive at the end of a line",
+    "flowchart LR\nA\nclass A c;\u000c%%{init: {}}%%\n",
+    "flowchart LR\n  A\n  class A c; %%{init: {}}%%\n",
+  ],
+  [
     "U+2028 at the start of the continuation line that closes a flowchart label",
     'flowchart LR\nA["x"\n\u2028]\n',
     "flowchart LR\n  A[x\n    ]\n",
@@ -39865,6 +39945,166 @@ describe("style semicolons", () => {
       "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
     ],
     [
+      "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
+      "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
+      "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line",
+      "block-beta\nA\nstyle A fill:red;\u2028B\nstyle A fill:red;\u2029C\nclassDef c fill:red;\u2028;\nclassDef d fill:red;\u2029;\n",
+      "block-beta\n  A\n  style A fill:red;\u2028B\n  style A fill:red;\u2029C\n  classDef c fill:red;\u2028;\n  classDef d fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: state, a `;` and U+2028 or U+2029 at the end of a line or before a statement on the same line",
+      "stateDiagram-v2\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
+      "style semicolons: state, a `;` and U+2028 or U+2029 before a `;`",
+      "stateDiagram-v2\nA\nclassDef c fill:red;\u2028;\nclassDef d fill:red;\u2029;\n",
+      "stateDiagram-v2\n  A\n  classDef c fill:red;\u2028;\n  classDef d fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 before a statement on the same line",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 before a statement on the same line",
+      "swimlane-beta LR\nA-->B\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
+      "swimlane-beta LR\n  A --> B\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`",
+      "flowchart LR\nA-->B\nclassDef c fill:red;\u2028\nclassDef d fill:red;\u2029\nclassDef e fill:red;\u2028F\nclassDef f fill:red;\u2029G\nclassDef g fill:red;\u2028;\nclassDef h fill:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  classDef c fill:red;\u2028\n  classDef d fill:red;\u2029\n  classDef e fill:red;\u2028F\n  classDef f fill:red;\u2029G\n  classDef g fill:red;\u2028;\n  classDef h fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has",
+      "flowchart LR\nA-->B\nA:::c\nB:::e\nC:::g\nclassDef c fill:red;\u2028\nclassDef e fill:red;\u2029E\nclassDef g fill:red;\u2028;\n",
+      "flowchart LR\n  A --> B\n  A:::c\n  B:::e\n  C:::g\n  classDef c fill:red;\u2028\n  classDef e fill:red;\u2029E\n  classDef g fill:red;\u2028;\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` at the end of a line, before a statement on the same line, and before a `;`",
+      "swimlane-beta LR\nA-->B\nclassDef c fill:red;\u2028\nclassDef d fill:red;\u2029\nclassDef e fill:red;\u2028F\nclassDef f fill:red;\u2029G\nclassDef g fill:red;\u2028;\nclassDef h fill:red;\u2029;\n",
+      "swimlane-beta LR\n  A --> B\n  classDef c fill:red;\u2028\n  classDef d fill:red;\u2029\n  classDef e fill:red;\u2028F\n  classDef f fill:red;\u2029G\n  classDef g fill:red;\u2028;\n  classDef h fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node has",
+      "swimlane-beta LR\nA-->B\nclass A c\nclass B e\nclass C g\nclassDef c fill:red;\u2028\nclassDef e fill:red;\u2029E\nclassDef g fill:red;\u2028;\n",
+      "swimlane-beta LR\n  A --> B\n  class A c\n  class B e\n  class C g\n  classDef c fill:red;\u2028\n  classDef e fill:red;\u2029E\n  classDef g fill:red;\u2028;\n",
+    ],
+    [
+      "style semicolons: flowchart classDef, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nclassDef c fill:red;\u2028",
+      "flowchart LR\n  A --> B\n  classDef c fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart classDef, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nclassDef c fill:red;\u2029",
+      "flowchart LR\n  A --> B\n  classDef c fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: flowchart classDef with a class on a node, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nA:::c\nclassDef c fill:red;\u2028",
+      "flowchart LR\n  A --> B\n  A:::c\n  classDef c fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart classDef with a class on a node, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nA:::c\nclassDef c fill:red;\u2029",
+      "flowchart LR\n  A --> B\n  A:::c\n  classDef c fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: swimlane classDef, U+2028 at the end of the text",
+      "swimlane-beta LR\nA-->B\nclassDef c fill:red;\u2028",
+      "swimlane-beta LR\n  A --> B\n  classDef c fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: swimlane classDef, U+2029 at the end of the text",
+      "swimlane-beta LR\nA-->B\nclassDef c fill:red;\u2029",
+      "swimlane-beta LR\n  A --> B\n  classDef c fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: swimlane classDef with a class on a node, U+2028 at the end of the text",
+      "swimlane-beta LR\nA-->B\nclass A c\nclassDef c fill:red;\u2028",
+      "swimlane-beta LR\n  A --> B\n  class A c\n  classDef c fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: swimlane classDef with a class on a node, U+2029 at the end of the text",
+      "swimlane-beta LR\nA-->B\nclass A c\nclassDef c fill:red;\u2029",
+      "swimlane-beta LR\n  A --> B\n  class A c\n  classDef c fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: flowchart linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2028\nlinkStyle 0 stroke:red;\u2029\nlinkStyle 0 stroke:red;\u2028F\nlinkStyle 0 stroke:red;\u2029G\nlinkStyle 0 stroke:red;\u2028;\nlinkStyle 0 stroke:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n  linkStyle 0 stroke:red;\u2029\n  linkStyle 0 stroke:red;\u2028F\n  linkStyle 0 stroke:red;\u2029G\n  linkStyle 0 stroke:red;\u2028;\n  linkStyle 0 stroke:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart linkStyle, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2028",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart linkStyle, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red;\u2029",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red;\u2029\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, a `;` and U+2028 or U+2029 at the end of a line, before a statement on the same line, and before a `;`",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2028\nlinkStyle 0 stroke:red;\u2029\nlinkStyle 0 stroke:red;\u2028F\nlinkStyle 0 stroke:red;\u2029G\nlinkStyle 0 stroke:red;\u2028;\nlinkStyle 0 stroke:red;\u2029;\n",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n  linkStyle 0 stroke:red;\u2029\n  linkStyle 0 stroke:red;\u2028F\n  linkStyle 0 stroke:red;\u2029G\n  linkStyle 0 stroke:red;\u2028;\n  linkStyle 0 stroke:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, U+2028 at the end of the text",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2028",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2028\n",
+    ],
+    [
+      "style semicolons: swimlane linkStyle, U+2029 at the end of the text",
+      "swimlane-beta LR\nA-->B\nlinkStyle 0 stroke:red;\u2029",
+      "swimlane-beta LR\n  A --> B\n  linkStyle 0 stroke:red;\u2029\n",
+    ],
+    [
+      "style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `style` at the end of a line and before a `;`",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028\nstyle B fill:red;\u2029\nstyle A fill:red;\u2028;\nstyle B fill:red;\u2029;\n",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028\n  style B fill:red;\u2029\n  style A fill:red;\u2028;\n  style B fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: flowchart style, U+2028 at the end of the text",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2028",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: flowchart style, U+2029 at the end of the text",
+      "flowchart LR\nA-->B\nstyle A fill:red;\u2029",
+      "flowchart LR\n  A --> B\n  style A fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`",
+      "block-beta\nA\nstyle A fill:red;\u2028;\nstyle A fill:red;\u2029;\n",
+      "block-beta\n  A\n  style A fill:red;\u2028;\n  style A fill:red;\u2029;\n",
+    ],
+    [
+      "style semicolons: state style, U+2028 at the end of the text",
+      "stateDiagram-v2\nA\nstyle A fill:red;\u2028",
+      "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: state style, U+2029 at the end of the text",
+      "stateDiagram-v2\nA\nstyle A fill:red;\u2029",
+      "stateDiagram-v2\n  A\n  style A fill:red;\u2029\n",
+    ],
+    [
+      "style semicolons: block style, U+2028 at the end of the text",
+      "block-beta\nA\nstyle A fill:red;\u2028",
+      "block-beta\n  A\n  style A fill:red;\u2028\n",
+    ],
+    [
+      "style semicolons: block style, U+2029 at the end of the text",
+      "block-beta\nA\nstyle A fill:red;\u2029",
+      "block-beta\n  A\n  style A fill:red;\u2029\n",
+    ],
+    [
       "style semicolons: state CRLF terminator",
       "stateDiagram-v2\r\nstyle A fill:red ;\r\n",
       "stateDiagram-v2\n  style A fill:red ;\n",
@@ -43950,6 +44190,7 @@ describe("a directive that holds a line separator in the text of a shape of a mi
       for (const inside of [
         "t %%{init: {\u2028}}%% u",
         "t %%{init: {\u2028}}%%  ",
+        "  t %%{init: {\u2028}}%% u  ",
       ]) {
         const text = `mindmap\n  root\n    a${open}${inside}${close}\n`
         await expectKept(text, text)
@@ -43962,6 +44203,7 @@ describe("a directive that holds a line separator in the text of a shape of a mi
       for (const inside of [
         "t %%{init: {\u2029}}%% u",
         "t %%{init: {\u2029}}%%  ",
+        "  t %%{init: {\u2029}}%% u  ",
       ]) {
         const text = `mindmap\n  root\n    a${open}${inside}${close}\n`
         await expectKept(text, text)

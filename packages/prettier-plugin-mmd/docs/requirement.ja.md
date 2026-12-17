@@ -1747,12 +1747,48 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれるか、
+拒否されます（10.9.8 は両方の形を拒否します）。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style r fill:#f00 %%{wrap foo;` と `classDef c fill:red %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style r fill:red %%{wrap;` と `classDef c fill:#f00 %%{wrap;`。
+  いずれも、`requirement q {` の行の前にある形です。
+  `class r c` の後の `classDef c fill:#f00 %%{wrap;` も同じです。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-block-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-block-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-attached-class-def-before-block-kept]
+
+- テキストの末尾の `style r fill:red %%{wrap foo;`。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `classDef c fill:#f00 %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 
 [test: style semicolons: requirement before U+2028]
 [test: style semicolons: requirement before U+2029]

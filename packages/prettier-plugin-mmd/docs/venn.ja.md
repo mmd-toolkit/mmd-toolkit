@@ -887,6 +887,9 @@ venn-beta
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -915,12 +918,32 @@ Prettier は行末の外側の空白とタブを除き、
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、`%%{wrap;` のように名前の後に語がなく、
+空白の後に語の文字が続くときは、次の語の後に続くものが、
+ディレクティブの前の文に乗ります。
+次の形では、`;` を除いた文章は、対象にするすべての版で拒否されます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:red %%{wrap;` と `style A fill:#f00 %%{wrap;`。
+  いずれも、`set B` の行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-hex-before-line-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `style A fill:#f00 %%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 
 [test: style semicolons: venn before U+2028]
 [test: style semicolons: venn before U+2029]

@@ -1158,6 +1158,11 @@ block, a comment, or a directive, and it holds whether the rule applies to the
 line or not. A `style` that is in upper case (`aStyle`), a `:` and a `#` with
 whitespace between them (`style: #x;`), no `#`, or a `;` on another line of a
 multi-line label do not make the rule apply, and the text is kept all the same.
+The `;` changes none of what stays: the text of a node stays as written on a
+line with no `;` too (see [Shapes](#shapes), [Labels](#labels), and
+[Quotes](#quotes)), and so does the text after a node on its line, such as
+`A ::icon(x)`, which is part of one node (see
+[Icons and classes](#icons-and-classes)).
 
 [fixture: line-rule-and-kept-lines/style-segment] [fixture:
 line-rule-and-kept-lines/line-rule-kept] [fixture:

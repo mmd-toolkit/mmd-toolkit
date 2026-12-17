@@ -3094,6 +3094,8 @@ Db の名前が変わり（`one\n            style:#x` と `one\n        style:#
 
 [fixture: treeview/semicolons/semicolon-quoted-next-root]
 
+[fixture: treeview/semicolons/box-redraw-protected-name]
+
 [fixture: treeview/semicolons/semicolon-word-no-trigger]
 
 [fixture: treeview/semicolons/semicolon-selected-keep]

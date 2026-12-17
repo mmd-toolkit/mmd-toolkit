@@ -833,15 +833,17 @@ printed `x = 1; /* c */`), so
 before each directive that has spaces or tabs before it, and removes the spaces
 and tabs after the last one. mermaid.js rejects a directive that a U+2028 or a
 U+2029 cuts everywhere in a mindmap but after a character of the text of a shape
-(`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed) and on a class line,
-where the line stays as written, whatever stands before and after the directive
-(spaces, a tab, a no-break space, `%%` text, another directive, or text):
-`:::c`, two spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces are not
-changed. After a shape or an icon, a whitespace character that is no space or
-tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
-U+202F, U+205F, U+3000, or U+FEFF) after the last directive is left out too, and
-before the first directive it is printed as one space (`a[t]`, a no-break space,
-and `%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
+(`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed, and neither are the
+spaces inside `a[  t %%{init: {`, a U+2028, and `}}%% u  ]`, since the text of a
+shape stays as written, see [Shapes](#shapes)) and on a class line, where the
+line stays as written, whatever stands before and after the directive (spaces, a
+tab, a no-break space, `%%` text, another directive, or text): `:::c`, two
+spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces are not changed. After a
+shape or an icon, a whitespace character that is no space or tab (U+000B,
+U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
+U+205F, U+3000, or U+FEFF) after the last directive is left out too, and before
+the first directive it is printed as one space (`a[t]`, a no-break space, and
+`%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
 `%%{x}%%`); a no-break space there is printed as a space because it looks like
 one and a reader cannot see that it is another character. After a class, such a
 character after the last directive, and text after a directive, keep the line as
