@@ -675,7 +675,9 @@ drawn, and every version that counts draws them the same (see
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `classDef kk fill:url(a ,  b` is printed `classDef kk fill: url(a ,  b`, and
-`classDef kk fill:red /* a ,  b` is printed `classDef kk fill: red /* a ,  b`.
+`classDef kk fill:red /* a ,  b` is printed `classDef kk fill: red /* a ,  b`. A
+`;` that ends a `classDef` is dropped here as after any other style:
+`classDef kk fill:red /* a ,  b;` is printed `classDef kk fill: red /* a ,  b`.
 
 [fixture: treemap/styles/class-def-comma-in-url-or-comment-kept] [fixture:
 treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept] [test: U+2028

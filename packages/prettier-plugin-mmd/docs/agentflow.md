@@ -742,8 +742,8 @@ space after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`. This is the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs
 beside a comma: Prettier prints `f(a,b)` as `f(a, b);`. A `,` that a string
-holds in a `classDef` or a `linkStyle` is the exception: the whitespace around
-it stays as written (see below).
+holds in a `classDef` or a `linkStyle`, or that a comment that is not closed
+holds, is the exception: the whitespace around it stays as written (see below).
 
 [fixture: single-space-gaps/style-colon-spaced] [fixture:
 single-space-gaps/same-property-style-list] [fixture:
@@ -773,6 +773,20 @@ prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`.
 [fixture: single-space-gaps/style-words-run-spaced] [fixture:
 single-space-gaps/style-string-runs-kept] [fixture:
 single-space-gaps/style-hex-escape-run-spaced]
+
+A `,` in a comment that is not closed is a character of the comment, so the
+whitespace around it stays as written in a `style`, a `classDef`, and a
+`linkStyle`: `style A fill:red /* a ,  b` is printed
+`style A fill: red /* a ,  b`. A `,` before the comment is printed as around any
+other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
+`style C fill: red, stroke: blue /* a ,  b ,  c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints the text of a CSS comment as written, and CSS
+reads a comment that is not closed up to the end of the style sheet. The `;`
+that ends the statement ends it here as well: `style B fill:red /* a ,  b;` is
+printed `style B fill: red /* a ,  b`.
+
+[fixture: single-space-gaps/style-comma-in-unclosed-comment-kept]
 
 A `,` that a single-quoted string holds is a character of the string, and the
 whitespace around it stays as written, before the `,` and after it, in a
@@ -854,10 +868,10 @@ The other styles of such a statement, and `linkStyle default`, use the one form
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
 spaces and tabs beside the commas between the ordinary link styles. A `,` that a
-string holds in a `classDef` or a `linkStyle` is not one of them (see above). In
-a `linkStyle` or a `classDef`, which can reach a link, a name that ends with
-`stroke` keeps whether whitespace stands between it and the `:`, a run of
-whitespace becoming one space (see
+string holds in a `classDef` or a `linkStyle`, or that a comment that is not
+closed holds, is not one of them (see above). In a `linkStyle` or a `classDef`,
+which can reach a link, a name that ends with `stroke` keeps whether whitespace
+stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The single space before the colon matches the one after it; the longer run in
 `stroke   : red` lines up no column. Where successive lines have the same width

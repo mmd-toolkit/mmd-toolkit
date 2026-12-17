@@ -1194,6 +1194,10 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 `style A fill:url(a ,  b` は `style A fill: url(a ,  b` と、
 `classDef k fill:red /* a ,  b` は `classDef k fill: red /* a ,  b`
 と印字します。
+`classDef` を終わらせる `;` は、ここでも、
+ほかのスタイルの後ろと同じく落とします。
+`classDef k fill:red /* a ,  b;` は `classDef k fill: red /* a ,  b`
+と印字します。
 
 [fixture: styles/style-comma-outside-string-spaced]
 [fixture: styles/style-comma-in-url-or-comment-kept]

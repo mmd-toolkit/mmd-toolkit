@@ -1091,7 +1091,9 @@ version that counts for a `classDef` (see
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
 `style A fill:url(a ,  b` is printed `style A fill: url(a ,  b`, and
-`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`.
+`classDef k fill:red /* a ,  b` is printed `classDef k fill: red /* a ,  b`. A
+`;` that ends a `classDef` is dropped here as after any other style:
+`classDef k fill:red /* a ,  b;` is printed `classDef k fill: red /* a ,  b`.
 
 [fixture: styles/style-comma-outside-string-spaced] [fixture:
 styles/style-comma-in-url-or-comment-kept] [fixture:

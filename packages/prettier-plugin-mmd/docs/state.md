@@ -897,6 +897,8 @@ A string or `url(` that is not closed runs to the end of the style, and the runs
 in it stay. So does every `,` after the start of a `url(` or a comment that is
 not closed, with the whitespace around it: `style A fill:url(a ,  b` is printed
 `style A fill: url(a ,  b`, and `classDef k fill:red /* a ,  b` is printed
+`classDef k fill: red /* a ,  b`. A `;` that ends a `classDef` is dropped here
+as after any other style: `classDef k fill:red /* a ,  b;` is printed
 `classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept] [fixture:

@@ -1050,7 +1050,8 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
-文字列が囲む `,` は例外で、前後の空白を書かれたまま残します（下を参照）。
+文字列と閉じていないコメントが囲む `,` は例外で、
+前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
@@ -1526,6 +1527,22 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 閉じていないコメントはスタイルの終わりまで続き、中の連続は残します。
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
+
+閉じていないコメントの中の `,` はコメントの文字なので、`style`、`classDef`、
+`linkStyle` で、前後の空白を書かれたまま残します。
+`style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
+コメントの前の `,` は、ほかの `,` と同じ形で印字します。
+`style C fill:red,stroke:blue /* a ,  b ,  c` は、
+`style C fill: red, stroke: blue /* a ,  b ,  c` と印字します。
+この形は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて与えます。
+Prettier は CSS のコメントの文字を書かれたまま印字し、
+CSS は閉じていないコメントをスタイルシートの終わりまで読むからです。
+文を終わらせる `;` は、ここでも文を終わらせます。
+`style B fill:red /* a ,  b;` は `style B fill: red /* a ,  b` と印字します。
+
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/swimlane-style-comma-in-unclosed-comment-kept]
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。

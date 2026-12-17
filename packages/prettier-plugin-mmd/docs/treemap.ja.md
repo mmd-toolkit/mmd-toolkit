@@ -723,6 +723,10 @@ Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
 `classDef kk fill:url(a ,  b` は `classDef kk fill: url(a ,  b` と、
 `classDef kk fill:red /* a ,  b` は `classDef kk fill: red /* a ,  b`
 と印字します。
+`classDef` を終わらせる `;` は、ここでも、
+ほかのスタイルの後ろと同じく落とします。
+`classDef kk fill:red /* a ,  b;` は `classDef kk fill: red /* a ,  b`
+と印字します。
 
 [fixture: treemap/styles/class-def-comma-in-url-or-comment-kept]
 [fixture: treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept]
