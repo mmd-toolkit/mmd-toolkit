@@ -447,12 +447,24 @@ A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
 a description after `as` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the whitespace in the JSON of `links` and `properties` is part of the
-value, and is kept. A text with a `<` or a diagram that holds `white-space`
-stays as written there too.
+value, and is kept. A text with a `<` stays as written there too, also the text
+of a block. So does a text in a diagram whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+but for the text of a block and the color of a `rect`, which are printed with
+one space there too (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
-whitespace-between-tokens/html-tag-runs-kept]
+whitespace-between-tokens/html-tag-runs-kept] [fixture:
+whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 
 The text of a `box` is kept as a whole: when its first word is no colour,
 mermaid.js takes the whole text as the name of the box.
@@ -1091,10 +1103,17 @@ as written, except for the spaces and tabs at its start, which join that one
 space, and at its end, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
-tabs inside the text is printed as one space too. The `accDescr` follows, and
-the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
-spaces in it is part of the `accTitle` in the Db and, in every version that
-counts, in the SVG (see
+tabs inside the text is printed as one space too, unless the frontmatter or
+directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws the spaces and tabs at its start and the runs inside
+it: they stay as written then (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
+follows the form that a diagram with no such declaration gets, in every diagram,
+and the `accTitle` stays as written: the browser shows it as a tooltip, and a
+run of spaces in it is part of the `accTitle` in the Db and, in every version
+that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1102,7 +1121,9 @@ and
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 [fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
-U+2029, and U+00A0]
+U+2029, and U+00A0] [fixture: title/title-white-space-start-blanks-kept]
+[fixture: title/title-white-space-end-blanks-dropped] [fixture:
+title/title-white-space-runs-kept]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
@@ -1115,14 +1136,21 @@ A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the
 spaces and tabs at the start of the text, around the directive too, are left
-out: `title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`.
+out, but not where the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`, and is not changed
+there.
 
-[fixture: title/directive-after-keyword-kept]
+[fixture: title/directive-after-keyword-kept] [fixture:
+title/title-white-space-directive-start-blanks-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
 and at its end included, and draws the title without the spaces and tabs at its
-start and at its end (see
+end, and at its start unless the frontmatter or directives of the diagram
+declare `white-space` for the title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 So `title`, a line break, and `A->>B: x` is printed as `title A->>B: x`, which
 shows that the next line is the title: mermaid.js reads it so.
@@ -1263,7 +1291,7 @@ In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
 a character of the text, not a comment, and is kept with it: `A->>B: x %% c` is
-the message `x %% c`. A no-break space (U+00A0) before a comment, in the text of
+the message `x %% c`. A no-break space (U+00A0) before the `%%`, in the text of
 a message of a sequence diagram stays as written: leaving it out changes the
 drawing, and replacing it with a space changes the name of the text in the
 accessibility tree, in every version that counts (see

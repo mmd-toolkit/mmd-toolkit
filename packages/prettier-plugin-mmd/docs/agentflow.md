@@ -163,19 +163,75 @@ containers/same-property-style-statements-in-flow] [fixture:
 containers/same-property-classdef-statements-in-flow]
 
 A run of spaces and tabs in the title of a flow is printed as one space, except
-in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
-the id of a flow named by a string is the text between the quotes, without the
-whitespace at its ends, and for a markdown string the text between its
-backquotes: `flow "F"` and `flow " F "` have the id `F`), and in a diagram that
-names `swimlane`, where mermaid.js wraps the title (see
+between the words of a title that mermaid.js wraps: a markdown string, the title
+of a flow with a data block (`F@{ view: "collapsed" }`; the id of a flow named
+by a string is the text between the quotes, without the whitespace at its ends,
+and for a markdown string the text between its backquotes: `flow "F"` and
+`flow " F "` have the id `F`), and every title of a diagram that draws lanes
+(the setting `layout: swimlane`, in lower case, at the top level or under
+`agentflow`, or in the `config` of a directive that stands alone, which
+mermaid.js moves under `agentflow`). A diagram whose frontmatter or directives
+declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+also keeps the runs between the words of every title, and so does a flow that a
+`classDef` or a `style` that names the property reaches, by its class or by its
+id (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A run at an end of a title is printed as one space in each of them, since every
+version that counts draws it as one space, and in a markdown string the ends are
+those inside its backquotes. A flow named by two words (`flow "F" G[…]`) has the
+id `F G`, and a data block written for `F` or for `G` reaches no flow, so its
+title is printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
 containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-markdown-name-title-collapsed-runs-kept] [fixture:
-containers/flow-two-part-name-title-collapsed-runs-kept]
+containers/flow-two-part-name-title-runs-collapsed] [fixture:
+containers/escaped-swimlane-title-runs-kept] [fixture:
+containers/agentflow-key-layout-swimlane-title-runs-kept] [fixture:
+containers/flowchart-key-layout-swimlane-title-runs-collapsed] [fixture:
+containers/config-key-layout-swimlane-title-runs-kept] [fixture:
+containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
+[fixture:
+containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
+[fixture: containers/config-key-agentflow-layout-swimlane-title-runs-collapsed]
+[fixture: containers/data-block-flow-title-end-runs-collapsed] [fixture:
+containers/markdown-flow-title-end-runs-collapsed] [fixture:
+containers/swimlane-flow-title-end-runs-collapsed] [fixture:
+containers/white-space-theme-css-flow-title-end-runs-collapsed] [fixture:
+containers/white-space-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-class-list-flow-title-runs-kept] [fixture:
+containers/white-space-class-before-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-classdef-list-flow-title-runs-kept] [fixture:
+containers/white-space-redefined-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-second-style-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-uppercase-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-collapse-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+[fixture:
+containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+[fixture:
+containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-style-flow-title-runs-kept] [fixture:
+containers/white-space-second-style-flow-title-runs-kept] [fixture:
+containers/white-space-split-by-directive-style-flow-title-runs-kept] [fixture:
+containers/white-space-class-other-flow-title-runs-collapsed] [fixture:
+containers/white-space-class-with-comma-flow-title-runs-collapsed] [fixture:
+containers/white-space-default-classdef-flow-title-runs-collapsed] [fixture:
+containers/white-space-vertex-class-flow-title-runs-collapsed] [fixture:
+containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-value-classdef-flow-title-runs-collapsed]
+[fixture:
+containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-style-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-normal-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-normal-style-flow-title-runs-kept]
 
 Input (escaped): `"agentflow-beta TB\nglobal\t \nA\nend B"`.
 
@@ -267,10 +323,13 @@ as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
 block touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
-A name that holds a directive or a comment is kept as written, as above.
+A name that holds a directive is kept as written, as above. A `%%` that touches
+the name is part of it and no comment, so the `@{` touches that name as well:
+`connector C%% c  @{ a: 1 }` is printed `connector C%% c@{ a: 1 }`.
 
-[fixture: names-and-headings/heading-data-touches-name] [test: agentflow: U+2029
-between a connector name and its data block]
+[fixture: names-and-headings/heading-data-touches-name] [fixture:
+names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
+U+2029 between a connector name and its data block]
 
 Whitespace before the title is trimmed through a `;` that the line rule ignores:
 `connector style:#x ; [T]` is printed `connector style:#x;[T]`. Prettier prints
@@ -284,11 +343,13 @@ place against the name.
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two
 spaces is printed `flow F`, and so is `flow F ;` followed by a line, where the
-`;` becomes a line break. A name that holds a directive or a comment, a name of
-several parts, and a name of whitespace only are kept as written, as above. At
-the end of the name, U+2028 and U+2029 are characters of the name and no spaces
-or tabs: the spaces after one go, and the spaces before it stay. Spaces and tabs
-after a final U+2028 or U+2029 end the printed line, so
+`;` becomes a line break. A name that holds a directive, a name of several
+parts, and a name of whitespace only are kept as written, as above. A `%%` that
+touches the name is part of it and no comment, so such a name is an ordinary
+one: `flow F%% c` followed by two spaces is printed `flow F%% c`. At the end of
+the name, U+2028 and U+2029 are characters of the name and no spaces or tabs:
+the spaces after one go, and the spaces before it stay. Spaces and tabs after a
+final U+2028 or U+2029 end the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them; spaces
 before either name character remain inside the name. A name that holds a
 directive stays as written up to its end, but a `;` that the line rule ignores
@@ -305,6 +366,7 @@ with a tab, or a space before the `;`, after the `;`.
 U+2029 and spaces at the end of a connector name] [fixture:
 trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
+names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
 names-and-headings/name-directive-trailing-kept] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
@@ -379,10 +441,14 @@ Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
 that ends with another word keeps one space before the comment:
 `flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
 `flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow. A name that holds a directive or a
-comment is not changed by this: `flow Front end %%{init: {}}%% ;  %% c` is
-printed `flow Front end %%{init: {}}%%  %% c`. A name that ends with a U+2028 or
-U+2029 after the keyword keeps its `;`. The Db is the same for both forms.
+for a connector, and for a flow in a flow. A name that holds a directive is not
+changed by this: `flow Front end %%{init: {}}%% ;  %% c` is printed
+`flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
+part of the name, which this changes like any other name:
+`flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
+`flow F%% c end ;  %% d` is printed `flow F%% c end%% d`. A name that ends with
+a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
+forms.
 
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
@@ -410,6 +476,10 @@ names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
+[fixture:
+names-and-headings/heading-percent-in-name-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-closed-directive]
 [fixture: names-and-headings/connector-end-keyword-semicolon-open-directive]
 [fixture: names-and-headings/connector-end-keyword-two-semicolons-comment]
@@ -892,6 +962,30 @@ the one space for spaces and tabs between the words too, as above.
 
 [fixture: single-space-gaps/style-colon-first-run-spaced]
 
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: single-space-gaps/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A `linkStyle` prints it so
+too: `linkStyle 0 fill:red,:b` is printed `linkStyle 0 fill: red, : b`. A
+directive between the `,` and the `:` leaves the statement as written, as a
+directive inside any other style does.
+
+[fixture: single-space-gaps/style-colon-after-comma-touching] [fixture:
+single-space-gaps/style-colon-after-comma-spaced] [fixture:
+single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: single-space-gaps/style-colon-after-comma-directive-kept]
+
 The tab after linkStyle and the tab before an interpolation name each supply the
 grammar's required single whitespace character; both remain written.
 
@@ -1149,13 +1243,15 @@ specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that
 ends the label of a vertex or of an edge] [fixture: labels/entity-kept]
 
-Flow/connector heading titles follow
-[Subgraph header](./flowchart.md#subgraph-header) instead: drop the whitespace
-inside their brackets, including `[ T ]`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
-tabs in parentheses and square brackets (Prettier prints `f( a )` as `f(a);`).
+The padding inside the brackets of a flow/connector heading title follows
+[Subgraph header](./flowchart.md#subgraph-header): drop it, including `[ T ]`,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces
+and tabs in parentheses and square brackets (Prettier prints `f( a )` as
+`f(a);`).
 
 [fixture: names-and-headings/name-heading-touches-title]
+
+Runs inside a flow title follow [Containers](#containers).
 
 Input (escaped): `"agentflow-beta TB\nA[text]"`.
 
