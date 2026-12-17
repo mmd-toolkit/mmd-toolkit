@@ -1094,27 +1094,32 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: venn/title/title-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-two-directives-trailing-blanks-dropped]
 
-Venn 図のディレクティブかコメントのあるタイトルは、
+Venn 図のディレクティブか `%%` のテキストのあるタイトルは、
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 の最初の表の Venn、C4 の列のとおりに印字します。
 テキストの後にディレクティブだけが続くときは、
 最後のディレクティブの後の空白とタブを除きます。
 ただし、行のディレクティブのどれかに U+2028 か U+2029 があるときを除きます。
 （[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
-テキストの後では、コメントの前の空白とタブを 1 つの空白にし、
-コメントの後の空白とタブを除きます。
-`title T  %% c  ` は `title T %% c` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-対象になるタイトルとコメントの行は、
+テキストの後では、
+ディレクティブを始めない `%%` とその後のテキストはタイトルの一部です。
+`%%` の前と `%%` のテキストの中の空白とタブの連続は、テキストの中の連続なので、
+空白 1 つで印字します。
+詳しくは
+[テキスト中の空白の連続](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`%%` のテキストの後の空白とタブは除きます。
+`title T  %% c  ` は `title T %% c` に、
+`title A  b  %% c   d  ` は `title A b %% c d` と印字します。
+対象になるタイトルと `%%` のテキストの行は、
 タイトルの余白の例外で末尾の空白とタブを除けるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない行末を与えます。
-ディレクティブの後のコメント、U+00A0、U+3000、U+2003、U+2028、U+2029、
+ディレクティブの後の `%%`、U+00A0、U+3000、U+2003、U+2028、U+2029、
 最後のディレクティブの後のテキスト、先頭のディレクティブの後の空白、
 ディレクティブだけのタイトルがあるときは、タイトルは書かれたまま残ります。
 `title T %%{x}%% U` と空白 2 つは変えません。
 
+[fixture: venn/title/title-percent-text-runs-collapsed]
 [test: runs and spaces around a comment after the text of a title]
 [test: text after a directive and spaces at the end of a title]
 [test: a no-break space after a directive and spaces at the end of a title]
