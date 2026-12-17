@@ -1,76 +1,18 @@
 import { isSpaceOrTab } from "./source.ts"
 
 /**
- * The number of arguments of each color function that is printed with a space
- * after each comma: the functions with the commas of the older syntax
- * (`rgb(1, 2, 3)`, `hsl(10, 40%, 90%)`).
+ * The color functions of the older syntax, by name in lower case: whether the
+ * function is an `rgb` or an `hsl`, and whether its name (`rgba`, `hsla`) says
+ * that it has an alpha value as its fourth argument.
  */
-const colorFunctionArguments: Readonly<Record<string, number>> = {
-  rgb: 3,
-  rgba: 4,
-  hsl: 3,
-  hsla: 4,
-}
-
-/**
- * Whether a text is a number of digits and at most one dot, with a `%` after
- * it for a percentage, and returns whether it is a percentage, or null.
- */
-function readChannel(text: string): { readonly percentage: boolean } | null {
-  const percentage = text.endsWith("%")
-  const number = percentage ? text.slice(0, -1) : text
-  let dots = 0
-  let digits = 0
-  for (const character of number) {
-    if (character === ".") dots++
-    else if (character >= "0" && character <= "9") digits++
-    else return null
-  }
-  return digits > 0 && dots <= 1 ? { percentage } : null
-}
-
-/**
- * The offsets, in a text that is one color function in the form of
- * `colorFunctionArguments`, of the commas between its arguments; null when the
- * text is anything else. The name is in lower case; the arguments are numbers
- * or percentages with spaces and tabs around them; the first three arguments of
- * an `rgb` are all numbers or all percentages, and the second and the third of
- * an `hsl` are percentages.
- */
-export function findColorFunctionCommas(text: string): number[] | null {
-  const open = text.indexOf("(")
-  if (open === -1 || !text.endsWith(")")) return null
-  const name = text.slice(0, open)
-  const count = colorFunctionArguments[name]
-  if (count === undefined) return null
-  const inner = text.slice(open + 1, -1)
-  if (inner.includes("(") || inner.includes(")")) return null
-  const parts = inner.split(",")
-  if (parts.length !== count) return null
-  const channels = parts.map((part) => {
-    let from = 0
-    let to = part.length
-    while (from < to && isSpaceOrTab(part[from])) from++
-    while (to > from && isSpaceOrTab(part[to - 1])) to--
-    return readChannel(part.slice(from, to))
-  })
-  if (channels.some((channel) => channel === null)) return null
-  const percentages = channels.map((channel) => channel!.percentage)
-  const valid = name.startsWith("rgb")
-    ? percentages[0] === percentages[1] && percentages[1] === percentages[2]
-    : !percentages[0] && percentages[1] && percentages[2]
-  if (!valid) return null
-  const commas: number[] = []
-  for (let index = open + 1; index < text.length - 1; index++)
-    if (text[index] === ",") commas.push(index)
-  return commas
-}
-
-const colorFunctionNames: ReadonlySet<string> = new Set([
-  "rgb",
-  "rgba",
-  "hsl",
-  "hsla",
+const colorFunctions: ReadonlyMap<
+  string,
+  { readonly rgb: boolean; readonly withAlpha: boolean }
+> = new Map([
+  ["rgb", { rgb: true, withAlpha: false }],
+  ["rgba", { rgb: true, withAlpha: true }],
+  ["hsl", { rgb: false, withAlpha: false }],
+  ["hsla", { rgb: false, withAlpha: true }],
 ])
 
 const angleUnits: ReadonlySet<string> = new Set(["deg", "grad", "rad", "turn"])
@@ -91,104 +33,269 @@ function isDigit(character: string | undefined): boolean {
   return character !== undefined && character >= "0" && character <= "9"
 }
 
-/** One argument of a color function: a number, a percentage, an angle, or `none`. */
-interface ColorComponent {
-  readonly kind: "number" | "percentage" | "angle" | "none"
-  readonly signed: boolean
-  readonly exponent: boolean
-  readonly fraction: boolean
+/**
+ * Whether a character can start a CSS identifier: a letter, `_`, or a
+ * character outside ASCII; false past the end.
+ */
+function isIdentStart(character: string | undefined): boolean {
+  return (
+    character !== undefined &&
+    ((character >= "a" && character <= "z") ||
+      (character >= "A" && character <= "Z") ||
+      character === "_" ||
+      character.charCodeAt(0) >= 0x80)
+  )
 }
 
+/** The run of the characters of a CSS identifier from an offset. */
+function readIdent(text: string, from: number): string {
+  let end = from
+  while (
+    end < text.length &&
+    (isIdentStart(text[end]) || isDigit(text[end]) || text[end] === "-")
+  )
+    end++
+  return text.slice(from, end)
+}
+
+/** Whether a CSS identifier starts at an offset (a `-` is followed by `-` or a start). */
+function startsIdent(text: string, from: number): boolean {
+  return text[from] === "-"
+    ? isIdentStart(text[from + 1]) || text[from + 1] === "-"
+    : isIdentStart(text[from])
+}
+
+/** Whether a CSS number starts at an offset: digits, or a sign or a dot before them. */
+function startsNumber(text: string, from: number): boolean {
+  const character = text[from]
+  if (isDigit(character)) return true
+  if (character === ".") return isDigit(text[from + 1])
+  if (character !== "+" && character !== "-") return false
+  return (
+    isDigit(text[from + 1]) ||
+    (text[from + 1] === "." && isDigit(text[from + 2]))
+  )
+}
+
+/** One argument of a color function: a number, a percentage, an angle, or `none`. */
+interface ColorArgument {
+  readonly kind: "number" | "percentage" | "angle" | "none"
+  /** A `+` or a `-` starts the number. */
+  readonly signed: boolean
+  /** The number has an exponent (`1e2`). */
+  readonly exponent: boolean
+  /** The number has a `.` and digits after it (`1.5`, `.5`). */
+  readonly fraction: boolean
+  /**
+   * The number has a `.` and no digit after it (`5.`). CSS reads the dot as a
+   * character of its own, so no browser reads the argument. The printer reads
+   * it as one argument all the same, since the respelling of the commas of a
+   * color function has always taken the form for a number.
+   */
+  readonly trailingDot: boolean
+}
+
+/** What stands between the parentheses of a color function. */
+type ColorToken =
+  | { readonly type: "argument"; readonly argument: ColorArgument }
+  | { readonly type: "comma"; readonly offset: number }
+  | { readonly type: "slash" }
+
 /**
- * Reads one argument of a color function: a CSS number (a sign, digits with a
- * fraction or without one, an exponent) that stands alone, or has `%` or the
- * unit of an angle after it, or the keyword `none`; null for anything else.
+ * Reads one argument that starts at an offset, in the way that CSS splits the
+ * characters into tokens: a number (a sign, digits with a fraction or without
+ * one, an exponent) that ends where the next character cannot go on with it,
+ * so that `1+2` and `10%20%` are two arguments, with `%` or the unit of an
+ * angle right after it, or the keyword `none`. Null for any other token.
  */
-function readColorComponent(text: string): ColorComponent | null {
-  if (text.toLowerCase() === "none")
-    return { kind: "none", signed: false, exponent: false, fraction: false }
-  const signed = text.startsWith("+") || text.startsWith("-")
-  let index = signed ? 1 : 0
+function readColorArgument(
+  text: string,
+  from: number,
+): { readonly argument: ColorArgument; readonly end: number } | null {
+  if (!startsNumber(text, from)) {
+    const word = readIdent(text, from)
+    return word.toLowerCase() === "none"
+      ? {
+          argument: {
+            kind: "none",
+            signed: false,
+            exponent: false,
+            fraction: false,
+            trailingDot: false,
+          },
+          end: from + word.length,
+        }
+      : null
+  }
+  const signed = text[from] === "+" || text[from] === "-"
+  let index = signed ? from + 1 : from
   const integerFrom = index
   while (isDigit(text[index])) index++
   const integer = index > integerFrom
   let fraction = false
+  let trailingDot = false
   if (text[index] === ".") {
-    index++
-    const fractionFrom = index
-    while (isDigit(text[index])) index++
-    if (index === fractionFrom) return null
-    fraction = true
+    if (isDigit(text[index + 1])) {
+      index++
+      while (isDigit(text[index])) index++
+      fraction = true
+    } else if (integer) {
+      index++
+      trailingDot = true
+    }
   }
-  if (!integer && !fraction) return null
   let exponent = false
-  if (text[index] === "e" || text[index] === "E") {
+  if (!trailingDot && (text[index] === "e" || text[index] === "E")) {
     let end = index + 1
     if (text[end] === "+" || text[end] === "-") end++
-    const exponentFrom = end
-    while (isDigit(text[end])) end++
-    if (end > exponentFrom) {
+    if (isDigit(text[end])) {
+      while (isDigit(text[end])) end++
       exponent = true
       index = end
     }
   }
-  const unit = text.slice(index)
-  if (unit === "") return { kind: "number", signed, exponent, fraction }
-  if (unit === "%") return { kind: "percentage", signed, exponent, fraction }
+  const flags = { signed, exponent, fraction, trailingDot }
+  if (text[index] === "%")
+    return { argument: { kind: "percentage", ...flags }, end: index + 1 }
+  if (!startsIdent(text, index))
+    return { argument: { kind: "number", ...flags }, end: index }
+  const unit = readIdent(text, index)
   return angleUnits.has(unit.toLowerCase())
-    ? { kind: "angle", signed, exponent, fraction }
+    ? {
+        argument: { kind: "angle", ...flags },
+        end: index + unit.length,
+      }
     : null
 }
 
 /**
- * The arguments of a color function, in the two ways that the browsers split
- * them: three or four separated by commas (`legacy`), or three separated by
- * whitespace and an alpha value after a `/`. The alpha value is the last
- * component when there are four. Null where no browser splits them so.
+ * The arguments, commas, and slashes between the parentheses of a color
+ * function, in order, with the offset in the whole text of each comma; null
+ * where a token is none of them. `offset` is where `inner` starts in the text.
  */
-function readColorComponents(
-  inner: string,
-): { readonly legacy: boolean; readonly components: ColorComponent[] } | null {
-  const legacy = inner.includes(",")
-  let texts: string[]
-  if (legacy) {
-    if (inner.includes("/")) return null
-    texts = inner.split(",").map((part) => {
-      let from = 0
-      let to = part.length
-      while (from < to && isCssWhitespace(part[from])) from++
-      while (to > from && isCssWhitespace(part[to - 1])) to--
-      return part.slice(from, to)
-    })
-    if (texts.length !== 3 && texts.length !== 4) return null
-  } else {
-    const tokens: string[] = []
-    let start = -1
-    for (let index = 0; index <= inner.length; index++) {
-      const character = index < inner.length ? inner[index] : " "
-      const separator = isCssWhitespace(character) || character === "/"
-      if (start === -1 && !separator) start = index
-      if (start !== -1 && separator) {
-        tokens.push(inner.slice(start, index))
-        start = -1
-      }
-      if (character === "/") tokens.push("/")
+function readColorTokens(inner: string, offset: number): ColorToken[] | null {
+  const tokens: ColorToken[] = []
+  let index = 0
+  while (index < inner.length) {
+    const character = inner[index]
+    if (isCssWhitespace(character)) {
+      index++
+    } else if (character === ",") {
+      tokens.push({ type: "comma", offset: offset + index })
+      index++
+    } else if (character === "/") {
+      tokens.push({ type: "slash" })
+      index++
+    } else {
+      const read = readColorArgument(inner, index)
+      if (read === null) return null
+      tokens.push({ type: "argument", argument: read.argument })
+      index = read.end
     }
-    const hasAlpha = tokens.length === 5 && tokens[3] === "/"
-    if (tokens.length !== 3 && !hasAlpha) return null
-    texts = hasAlpha ? [tokens[0], tokens[1], tokens[2], tokens[4]] : tokens
   }
-  const components: ColorComponent[] = []
-  for (const text of texts) {
-    const component = readColorComponent(text)
-    if (component === null) return null
-    components.push(component)
-  }
-  return { legacy, components }
+  return tokens
 }
 
 /**
- * Whether the components fit the places of a color function. With commas, the
+ * What the printer reads of a text that is a color function of the older
+ * syntax by its name (`readColorFunction`):
+ *
+ * - `rejected`: the text is no color function that a browser reads: it is not
+ *   one of the four names in lower case up to a last `)`, its parentheses do
+ *   not match, or its arguments, commas, and slashes stand in no arrangement
+ *   that CSS takes: three or four arguments with commas between them (`legacy`),
+ *   or three arguments, and a fourth after a `/`, with whitespace between
+ *   them;
+ * - `unevaluated`: the printer does not evaluate it, since it has a comment, an
+ *   escape (which can spell `none` or a unit), another function or a
+ *   parenthesis, or starts with `from` and whitespace (a relative color);
+ * - `read`: the arguments, and the offsets in the text of the commas between
+ *   them.
+ */
+type ColorFunctionReading =
+  | { readonly state: "rejected" }
+  | { readonly state: "unevaluated" }
+  | {
+      readonly state: "read"
+      readonly rgb: boolean
+      readonly withAlpha: boolean
+      readonly legacy: boolean
+      readonly arguments: readonly ColorArgument[]
+      readonly commas: readonly number[]
+    }
+
+/** Whether the parentheses of a text match, each `(` with a `)` after it. */
+function parenthesesMatch(text: string): boolean {
+  let depth = 0
+  for (const character of text) {
+    if (character === "(") depth++
+    else if (character === ")" && --depth < 0) return false
+  }
+  return depth === 0
+}
+
+/** Whether a text starts with `from` and CSS whitespace, after the whitespace at its start. */
+function startsRelativeColor(text: string): boolean {
+  let start = 0
+  while (start < text.length && isCssWhitespace(text[start])) start++
+  return (
+    text.slice(start, start + 4).toLowerCase() === "from" &&
+    isCssWhitespace(text.charAt(start + 4))
+  )
+}
+
+/**
+ * The single reading of the arguments of a color function, which both the
+ * respelling of its commas (`findColorFunctionCommas`) and the answer about it
+ * (`answerAboutColor`) use.
+ */
+function readColorFunction(text: string): ColorFunctionReading {
+  const open = text.indexOf("(")
+  const kind = open === -1 ? undefined : colorFunctions.get(text.slice(0, open))
+  if (kind === undefined || !text.endsWith(")")) return { state: "rejected" }
+  const inner = text.slice(open + 1, -1)
+  if (inner.includes("/*") || inner.includes("\\"))
+    return { state: "unevaluated" }
+  if (!parenthesesMatch(inner)) return { state: "rejected" }
+  if (inner.includes("(") || startsRelativeColor(inner))
+    return { state: "unevaluated" }
+  const tokens = readColorTokens(inner, open + 1)
+  if (tokens === null) return { state: "rejected" }
+  const pattern = tokens
+    .map((token) =>
+      token.type === "argument" ? "a" : token.type === "comma" ? "," : "/",
+    )
+    .join("")
+  const legacy = pattern.includes(",")
+  if (!(legacy ? ["a,a,a", "a,a,a,a"] : ["aaa", "aaa/a"]).includes(pattern))
+    return { state: "rejected" }
+  return {
+    state: "read",
+    ...kind,
+    legacy,
+    arguments: tokens.flatMap((token) =>
+      token.type === "argument" ? [token.argument] : [],
+    ),
+    commas: tokens.flatMap((token) =>
+      token.type === "comma" ? [token.offset] : [],
+    ),
+  }
+}
+
+/**
+ * Whether an argument is a number or a percentage, with no sign and no
+ * exponent: the arguments of the older syntax.
+ */
+function isPlainArgument(argument: ColorArgument): boolean {
+  return (
+    !argument.signed &&
+    !argument.exponent &&
+    (argument.kind === "number" || argument.kind === "percentage")
+  )
+}
+
+/**
+ * Whether the arguments fit the places of a color function. With commas, the
  * first three of an `rgb` are all numbers or all percentages, the first of an
  * `hsl` is a number or an angle, and its other two are percentages. With
  * whitespace, numbers and percentages mix, and `none` fits every place. An
@@ -198,10 +305,10 @@ function readColorComponents(
 function fitsColorFunction(
   rgb: boolean,
   legacy: boolean,
-  channels: readonly ColorComponent[],
-  alpha: ColorComponent | null,
+  channels: readonly ColorArgument[],
+  alpha: ColorArgument | null,
 ): boolean {
-  const none: readonly ColorComponent["kind"][] = legacy ? [] : ["none"]
+  const none: readonly ColorArgument["kind"][] = legacy ? [] : ["none"]
   if (alpha !== null && ![...none, "number", "percentage"].includes(alpha.kind))
     return false
   const [first, second, third] = channels.map((channel) => channel.kind)
@@ -220,6 +327,29 @@ function fitsColorFunction(
 }
 
 /**
+ * The offsets, in a text that is one color function in the form of the older
+ * syntax, of the commas between its arguments; null when the text is anything
+ * else. The name is in lower case; there are as many arguments as the name has
+ * (three for `rgb` and `hsl`, four for `rgba` and `hsla`), separated by commas
+ * with spaces and tabs around them and no other whitespace; each is a number or
+ * a percentage, with no sign and no exponent, which may end in a dot; the first
+ * three of an `rgb` are all numbers or all percentages, and the second and the
+ * third of an `hsl` are percentages.
+ */
+export function findColorFunctionCommas(text: string): number[] | null {
+  const reading = readColorFunction(text)
+  if (reading.state !== "read" || !reading.legacy) return null
+  const { arguments: components, rgb, withAlpha, commas } = reading
+  if (components.length !== (withAlpha ? 4 : 3)) return null
+  if (!components.every(isPlainArgument)) return null
+  const alpha = withAlpha ? components[3] : null
+  if (!fitsColorFunction(rgb, true, components.slice(0, 3), alpha)) return null
+  for (const character of text)
+    if (isCssWhitespace(character) && !isSpaceOrTab(character)) return null
+  return [...commas]
+}
+
+/**
  * The answer about a color candidate that is a color function (docs/
  * compatibility.md, Runs of whitespace in a text that are drawn the same). The
  * pattern of mermaid.js takes the name of the function in lower case only, so
@@ -229,7 +359,8 @@ function fitsColorFunction(
  * - "not a color": the text is not one of the four functions with a balanced
  *   pair of parentheses, or its arguments are in no form that any browser
  *   reads (the wrong number of them, an argument that is no number, a
- *   percentage, an angle, or `none` where its place takes none);
+ *   percentage, an angle, or `none` where its place takes none, two numbers in
+ *   one place of the form with commas, a number that ends in a dot);
  * - "color": the forms that every browser reads, those of CSS Color Module
  *   Level 3: with commas, without a sign, an exponent, an angle, or `none`, an
  *   alpha value that is a number and present for `rgba` and `hsla` only, and no
@@ -241,53 +372,28 @@ function fitsColorFunction(
  *   mixed, a `calc()` as an argument (for Firefox only), and a relative color
  *   (`from`). The printer reads the forms with a sign, an angle, `none`, a
  *   percentage as the alpha value, or `rgba` and `hsla` without one, but no
- *   first version is recorded for them. It does not evaluate a function or a
- *   comment inside, or a relative color, so it answers that the browser
- *   decides, also where no browser reads the function (`rgb(foo(1),2,3)`).
+ *   first version is recorded for them. It splits the arguments as CSS does,
+ *   so that a sign, a `%`, or a second dot ends an argument where whitespace
+ *   does not (`rgb(1+2+3)`, `rgb(10%20%30%)`, `rgb(1.5.5.5)`). It does not
+ *   evaluate a function, a comment, or an escape inside, or a relative color,
+ *   so it answers that the browser decides, also where no browser reads the
+ *   function (`rgb(foo(1),2,3)`).
  */
 function answerAboutColorFunction(text: string): ColorAnswer {
-  const open = text.indexOf("(")
-  const name = text.slice(0, open)
-  if (!colorFunctionNames.has(name) || !text.endsWith(")")) return "not a color"
-  const inner = text.slice(open + 1, -1)
-  if (inner.includes("/*")) return "depends on the browser"
-  let depth = 0
-  let nested = false
-  for (const character of inner) {
-    if (character === "(") {
-      depth++
-      nested = true
-    } else if (character === ")") {
-      depth--
-      if (depth < 0) return "not a color"
-    }
-  }
-  if (depth !== 0) return "not a color"
-  const relative = inner.trimStart()
-  if (
-    nested ||
-    (relative.toLowerCase().startsWith("from") &&
-      isCssWhitespace(relative.charAt(4)))
-  )
-    return "depends on the browser"
-  const read = readColorComponents(inner)
-  if (read === null) return "not a color"
-  const { legacy, components } = read
-  const rgb = name.startsWith("rgb")
+  const reading = readColorFunction(text)
+  if (reading.state === "rejected") return "not a color"
+  if (reading.state === "unevaluated") return "depends on the browser"
+  const { arguments: components, rgb, withAlpha, legacy } = reading
+  if (components.some((component) => component.trailingDot))
+    return "not a color"
   const channels = components.slice(0, 3)
   const alpha = components.length === 4 ? components[3] : null
   if (!fitsColorFunction(rgb, legacy, channels, alpha)) return "not a color"
-  const named = name === "rgba" || name === "hsla"
   const everywhere =
     legacy &&
-    named === (alpha !== null) &&
+    withAlpha === (alpha !== null) &&
     alpha?.kind !== "percentage" &&
-    components.every(
-      (component) =>
-        !component.signed &&
-        !component.exponent &&
-        (component.kind === "number" || component.kind === "percentage"),
-    ) &&
+    components.every(isPlainArgument) &&
     !(rgb && channels.some((channel) => channel.fraction))
   return everywhere ? "color" : "depends on the browser"
 }
@@ -533,7 +639,10 @@ export const browserDependentWords: ReadonlySet<string> = new Set([
  * What the printer knows of the question that mermaid.js asks the browser about
  * the first word of the text of a `box` (`parseBoxData`): that it is a color
  * in every browser, that it is none in any browser, or that the answer depends
- * on the browser.
+ * on the browser. The third answer is also what the printer gives for a form
+ * that it does not evaluate: a function that has a comment, an escape, or
+ * another function inside, or that starts with `from` and whitespace, also
+ * where no browser reads it (`rgb(from foo r g b)`).
  */
 export type ColorAnswer = "color" | "not a color" | "depends on the browser"
 

@@ -452,8 +452,8 @@ while the whitespace in the JSON of `links` and `properties` is part of the
 value, and is kept. A text with a `<` stays as written there too, also the text
 of a block. So does a text in a diagram whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-but for the text of a block and the color of a `rect`, which are printed with
-one space there too (see
+but for the text of a block and the color of a `rect`, which are printed there
+as in a diagram without the declaration (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
