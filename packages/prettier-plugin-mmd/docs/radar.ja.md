@@ -525,7 +525,13 @@ Prettier が `return  x` を `return x;` と印字するためです。
 真偽値・`graticule` の固定小文字、数の綴り、カンマ群、反復と順序を保ちます。
 数は [Numbers](#numbers)、カンマは [Groups and commas](#groups-and-commas)、
 順序と反復した代入は [Source order](#source-order) にあります。
-既定値への置換、ticks の 32 への制限、min・max の並べ替えはしません。
+既定値への置換はしません。
+32 を超える `ticks` は、書かれたまま残します。
+`max` を超える `min` も、書かれたまま残します。
+2 つを入れ替えると、
+数える版のすべてで曲線を描く位置が変わるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 radar の描画設定から文の値を補いません。
 
 [fixture: radar/options/option-gaps]
@@ -537,6 +543,8 @@ radar の描画設定から文の値を補いません。
 [fixture: radar/options/option-repetitions]
 
 [fixture: radar/options/min-max-order-kept]
+
+[fixture: radar/options/ticks-above-cap-kept]
 
 [corpus fixture: radar/db-ticks-cap-fraction]
 
