@@ -264,6 +264,42 @@ export const wrappableTextSlots: TextSlots = {
 }
 
 /**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as a link: the name of the link and its URL, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). The runs outside the name and the URL are printed
+ * as one space.
+ */
+export const linkTextSlots: TextSlots = {
+  SequenceLinkStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as JSON: the strings of the JSON are the keys and the values of the
+ * links, and the keys and the values of the properties, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). Every closed string of the text stays as written,
+ * a key as well as a value. The runs outside the strings are printed as one
+ * space.
+ */
+export const jsonTextSlots: TextSlots = {
+  SequenceLinksStatement: ["text"],
+  SequencePropertiesStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as the `id` of an element of the page, which the browser compares as
+ * written: the text of a `details` statement. Every run inside it stays as
+ * written (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export const elementIdTextSlots: TextSlots = {
+  SequenceDetailsStatement: ["text"],
+}
+
+/**
  * The fields where a text of spaces and tabs only is printed as one space: the
  * grammar rejects the empty text there, and mermaid.js reads the same empty
  * text for any number of them (docs/compatibility.md, Runs of whitespace in a

@@ -1025,7 +1025,10 @@
   > diagram that holds the word), and in the classes of a `block` or `mindmap`
   > diagram where the CSS of the diagram holds a selector that compares the whole
   > `class` value, and runs of tabs alone between words stay in the texts of a
-  > `sequence` diagram that mermaid.js wraps.
+  > `sequence` diagram that mermaid.js wraps, and runs of spaces and tabs stay
+  > inside the name and the URL of a `link`, inside the strings of the JSON of
+  > `links` and `properties`, and inside the text of a `details` in a `sequence`
+  > diagram.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between the `##` of a `treeview` description and its text:
   `R ##   note` and `R ##note` become `R ## note`.
