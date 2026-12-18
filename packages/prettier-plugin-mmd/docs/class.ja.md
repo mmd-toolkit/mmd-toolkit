@@ -2009,7 +2009,7 @@ classDiagram
 ### 複数行の値
 
 [flowchart のトップレベルの説明](./flowchart.ja.md#複数行の値)と同じく、
-`accDescr { ... }` の本文行は文より 1 段深くそろえます。
+`accDescr { ... }` の本文行は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -2022,9 +2022,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
 見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
 Mermaid が説明からこの字下げを除くためです。
-`accDescr` の本文の途中の改行前では、テキストに続く空白とタブも、
-書かれたまま残します。
-複数行に書かれた文字列、バッククォートの名前、ジェネリック型も、
+複数行に書かれた文字列、バッククォートの名前、ジェネリック型は、
 書かれたまま残します。
 `note` の文字列の中の改行は、行をつなぐと、描画が変わるため、
 書かれたまま残します。
@@ -2080,20 +2078,20 @@ classDiagram
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2108,6 +2106,27 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: class no-break-space-at-line-ends]
 [test: accessibility blocks: class whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
+
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-start-dropped]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 ### スタイル文の末尾のセミコロン
 

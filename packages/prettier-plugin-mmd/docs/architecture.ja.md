@@ -2829,7 +2829,8 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end]
 
-コメントやディレクティブの後の `{` を持つ行は、文と同じ段に置きます。
+独立した行のコメントやディレクティブの後の `{` を持つ行は、
+そのコメントやディレクティブと同じ段に置きます。
 
 [fixture: architecture/description-blocks/opener-trivia]
 [test: architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -2863,43 +2864,55 @@ Prettier がブロック内の各行をその深さに置くためです。
 コメント行だけのブロックでも、説明ブロックのコメント行を、
 ブロックの内側に 1 段深く置きます。
 Db が字下げを持たない、ブロックの中の行だからです。
-`}` は `accDescr` と同じ段に置きます。
+`}` は `{` のある行と同じ段に置きます。
 ディレクティブのあるブロックの内容と改行を書かれたまま残します。
-通常の説明本文と独立したコメント行は文より1段内側に揃えます。
+通常の説明本文と独立したコメント行は、`{` のある行より 1 段内側に揃えます。
 Db で LF 後の字下げが取り除かれるためです。
-改行と内部の空行は保ちます。
-行末の空白は、テキストの最後の行のものを除いて保ちます。
+改行は保ちます。
 空白だけの行は空行にします。
-整形器はテキストの行末の空白とタブを書かれたまま残します。
-整形器は、その空白とタブを、他の規則と出会う場所でも書かれたまま残します。
-その場所は
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
+詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 整形器は、テキストの行末のほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 説明ブロックの本文の行とコメント行の段は、規則 1 が与えます。
 Db はその字下げを持たないので、それらはブロックの中の行で、
-文より 1 段内側に置きます。
+`{` のある行より 1 段内側に置きます。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
-独立する閉じは文の位置に揃え、最初の閉じ波括弧が値を終える規則も保ちます。
+独立する閉じは `{` のある行の位置に揃え、
+最初の閉じ波括弧が値を終える規則も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
-`{` のある行は、文の行か、`{` の前にコメントかディレクティブがあるときは、
-文と同じ段の後の行です。
+`{` のある行は、文の行か、`{` の前に、
+コメントかディレクティブが独立した行にあるときは、`{` が置かれた自分の行で、
+そのコメントやディレクティブと同じ段に置きます。
+その段は、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 
-[fixture: architecture/description-blocks/blank-line-run-kept]
+[fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
+[fixture: description-blocks/blank-lines-at-the-start-dropped]
+[fixture: description-blocks/blank-lines-at-the-end-dropped]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]

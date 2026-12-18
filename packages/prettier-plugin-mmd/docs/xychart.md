@@ -717,13 +717,17 @@ A block on one line follows
 [fixture: accessibility-statements/block-text-on-the-opening-line]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
+line that holds the `{`: mermaid.js discards indentation after LF from the
+description. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A separate `}` aligns with
+its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this depth when the `{` stands on the `accDescr` line: it puts the closing line
+at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
 `}` because adding it either changes the accessible text or keeps the drawing
 from finishing.
@@ -731,6 +735,8 @@ from finishing.
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture: accessibility-statements/block-then-statement-on-the-closing-line]
+[fixture: multi-line-values/blank-line-run-collapsed] [fixture:
+multi-line-values/blank-lines-at-the-end-dropped]
 
 A comment after the statement that follows the block belongs to that statement,
 which goes to a line of its own, and does not keep the block as it is written.
@@ -741,8 +747,9 @@ on separate lines.
 
 [fixture:
 accessibility-statements/block-then-statement-and-comment-on-the-closing-line]
-[fixture: accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
-accessibility-statements/block-not-closed-kept-as-written] [fixture:
+[fixture:
+accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
+[fixture: accessibility-statements/block-not-closed-kept-as-written] [fixture:
 accessibility-statements/block-not-closed-text-on-the-opening-line] [fixture:
 accessibility-statements/block-not-closed-without-text] [fixture:
 accessibility-statements/block-not-closed-after-a-statement-on-its-line]
@@ -816,16 +823,16 @@ xychart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts that reads it
-are the same without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops the other whitespace at the end of the last line of text,
 such as a no-break space; at the end of another line of text, a no-break space
 and a U+3000 change the accessible text, so they stay as written.
@@ -982,8 +989,8 @@ xychart/multi-line-statements/header-comment-region-ps]
 ### Multi-line values
 
 Strings keep their authored line breaks and whitespace, which are part of their
-values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF.
+values. Description-body lines align one step inside the line that holds the
+`{`; Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the remaining text
@@ -1036,6 +1043,17 @@ xychart
     b
   }
 ```
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-the-next-line] [fixture:
+multi-line-values/brace-after-a-directive]
 
 ### Keyword case
 

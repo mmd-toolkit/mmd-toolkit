@@ -2244,7 +2244,8 @@ mermaid.js では、
 [corpus fixture: er/lex-acc-title-line-feed-after-colon]
 [fixture: multi-line-statements/acc-colon-and-brace-joined]
 
-通常の `accDescr { ... }` ブロックの後続の本文行は、文の内側に 1 段字下げし、
+通常の `accDescr { ... }` ブロックの後続の本文行は、
+`{` のある行の内側に 1 段字下げし、
 LF 直後の ASCII 空白とタブだけを置き換えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -2255,13 +2256,17 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 字下げを置き換えても Db が変わらない理由は
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に書いてあります。
-改行と内部の空行は保ちます。
-行末の空白は、テキストの最後の行のものを除いて保ちます。
+改行は保ちます。
 固定した版の Db はそれを持ちます。
 `x`、空白 2 つ、改行、`y` は、`x`、改行、`y` と accDescr が違います。
 空白だけの行は空行にします。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにします。
+ただし、subgraph のノードがそれを持つ所は、下で述べるとおりです。
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 閉じ括弧の前に空白を重ねても区切りは変わらず、
@@ -2273,23 +2278,28 @@ subgraph の中では、mermaid.js はそのようなブロックのテキスト
 テキストの行の間の空白だけの行と空行の連なり、
 テキストの行の間のディレクティブの行の字下げです。
 mermaid.js がディレクティブを取り除いても、その前の空白はノードに残ります。
-整形器は、テキストの 1 行目と、コメント行と、
-ブロックの頭と終わりのディレクティブの行を書かれた所に残します。
-頭と終わりの空行も残します。
-空白だけの行は、頭では空白ごと残し、終わりでは空行にします。
+テキストの 1 行目と、ブロックの頭と終わりのコメント行とディレクティブの行は、
+ノードにありません。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行もノードにありません。
+それらは落とします。
+テキストの行の間にあるコメント行は、そこに置きます。
+mermaid.js が字下げごと取り除くからです。
 最後のテキスト行の行末の空白は、上と同じく落とすか、
 同じ行に閉じ括弧が続くときは空白 1 つで印字します。
 
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-kept]
-[fixture: er/accessibility-statements/blank-line-run-kept]
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped]
+[fixture: er/accessibility-statements/blank-line-run-collapsed]
 [fixture: er/accessibility-statements/blank-line-run-in-subgraph-kept]
-[fixture: er/accessibility-statements/first-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-kept]
-[fixture: er/accessibility-statements/comment-lines-in-subgraph-kept]
+[fixture: er/accessibility-statements/first-line-in-subgraph-aligned]
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-dropped]
+[fixture: er/accessibility-statements/comment-lines-in-subgraph-aligned]
 [fixture: er/accessibility-statements/directive-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-aligned]
 [fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
-[fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-dropped]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines]
 [corpus fixture: er/lex-subgraph-nodes-acc-descr-block-comment-line]
@@ -2309,12 +2319,12 @@ mermaid.js がディレクティブを取り除いても、その前の空白は
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、ブロックの頭や終わりでも、その行を書かれた所に残します。
+ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
-[fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 
@@ -2526,20 +2536,20 @@ accTitle: direction BT
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2554,6 +2564,17 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: er no-break-space-at-line-ends]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: accessibility-statements/brace-on-a-later-line]
+[fixture: accessibility-statements/brace-on-the-next-line]
+[fixture: accessibility-statements/brace-after-a-directive]
 
 ### コメント
 
