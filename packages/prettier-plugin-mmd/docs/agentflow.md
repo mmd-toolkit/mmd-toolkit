@@ -268,7 +268,8 @@ gap has no space: `flow F[ %%{x}%% T ]` is printed `flow F[%%{x}%%T]`, and
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
 
-A U+2028 or U+2029 on the line of the `]` stays, and one at the start of a
+A U+2028 or U+2029 before the `]` is left out as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)), and one at the start of a
 continuation line is read as its indentation.
 
 [test: agentflow: U+2028 inside the brackets of a flow title] [test: agentflow:
@@ -312,7 +313,8 @@ and
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-A U+2028 or U+2029 in the gap stays where it is.
+A U+2028 or U+2029 in the gap is left out as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)).
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title]
@@ -2810,6 +2812,21 @@ click-statements/tooltip-required-tab] [fixture: click-statements/url-form-kept]
 [fixture: click-statements/prefix-gaps-before-url-kept] [fixture:
 click-statements/prefix-gaps-before-url-tooltip-kept] [fixture:
 click-statements/prefix-gaps-before-callback-tooltip-kept]
+
+A U+2028 or U+2029 before a string of a click statement (the URL after `href`, a
+string after the id, and a tooltip) is printed as one space, as the character
+before a `"` is in the other diagram types (see
+[Line separators](./sequence.md#line-separators)): `click A href`, U+2028, and
+`"/u"` is printed `click A href "/u"`. Both forms are drawn the same in every
+version that counts.
+
+[test: agentflow: U+2028 before the string of a click href] [test: agentflow:
+U+2028 before the string after the id of a click] [test: agentflow: U+2028
+before the tooltip after the string of a click] [test: agentflow: U+2028 before
+the tooltip after the call of a click] [test: agentflow: U+2029 before the
+string of a click href] [test: agentflow: U+2029 before the string after the id
+of a click] [test: agentflow: U+2029 before the tooltip after the string of a
+click]
 
 A tab before a fixed link target also stays written, and directives inside a
 retained click prefix keep their touching gaps.

@@ -584,10 +584,11 @@ Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
 A directive in the gap is placed as under [Directives](#directives), and a
-U+2028 or U+2029 stays where it is.
+U+2028 or U+2029 before the `:::` of a state reference is printed as the spaces
+and tabs are, touching the state. One after the `:::` stays where it is.
 
-[test: U+2028 before the `:::` of a state] [test: U+2029 after the `:::` of a
-state]
+[test: U+2028 before the `:::` of a state] [test: U+2029 before the `:::` of a
+state] [test: U+2029 after the `:::` of a state]
 
 This holds for the `""` that mermaid.js does not read; the quotes of a floating
 note (`note "..." as ...`) are kept as written because the pinned mermaid.js
@@ -716,10 +717,13 @@ whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
-A U+2028 or U+2029 among the styles stays where it is.
+A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
+and a style of a `style` statement that starts with a `:`, which is printed as
+spaces and tabs are (see [Line separators](#line-separators)).
 
 [test: U+2028 before the comma of a state classDef statement] [test: U+2029
-after the comma of a state classDef statement]
+after the comma of a state classDef statement] [test: U+2029 before the colon of
+a style that follows a comma in a style statement of a state]
 
 Whether whitespace is written before a `""` is kept: adding a space before the
 `""` of `state x"" {` changes the drawing in every version that counts (see
@@ -2498,6 +2502,77 @@ as written.
 [test: state exterior separator keeps the line] [test: state separator with
 comment stays written]
 
+A U+2028 or U+2029 that follows a token of the line, with spaces, tabs, or other
+whitespace that ends no line beside it, and stands before a `:`, a `:::`, a `[`,
+or a `"` is the other exception: it is printed as spaces and tabs are (see
+[Line separators](./sequence.md#line-separators)), where every such character of
+the line stands so. `A`, U+2028, and `: a` is printed `A: a`, `A -->`, U+2028,
+and `[*]` is printed `A --> [*]`, and `state`, U+2028, and `"a b" as A` is
+printed `state "a b" as A`. A line that reads `direction` as a word and a
+`classDef` statement stay as written, since a space in place of the character
+draws another figure in every version that counts. mermaid.js reads `direction`
+in any case, followed by whitespace, which a line break or a comment line may
+make, and then by `TB`, `BT`, `RL`, or `LR`, also as the start of a longer word,
+as a direction line, and the line rule of `direction` reads the line only up to
+the last U+2028 or U+2029: `state`, U+2028, and `"direction LR" as A`, and `A`,
+U+2028, `: x direction`, a line break, and `LR` are drawn differently with a
+space. A line that holds `direction` and no such value after it is printed as
+any other: `A`, U+2028, and `: the direction of travel` is printed
+`A: the direction of travel`, and `A`, U+2028, and `: redirection` is printed
+`A: redirection`. In a `classDef` statement, `classDef c fill:#f00,stroke`,
+U+2029, and `:#00f`, and `classDef c fill:`, U+2029, and `#f00`, are drawn
+differently with a space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
+before the first style, and before a style that starts with a word: `style A`,
+U+2029, and `fill:#f00`, and `style A fill:#f00,`, U+2029, and `stroke:#00f`
+stay. One between a `,` and a style that starts with a `:` is printed as spaces
+and tabs are: `style A fill:red,`, U+2029, and `:b` is printed
+`style A fill: red, : b`.
+
+[test: U+2028 before the string of a state statement] [test: U+2028 before the
+bracket of a state statement] [test: U+2028 before the colon of a state] [test:
+U+2029 before the colon of a state] [test: U+2028 before the colon of a state
+after an arrow] [test: U+2028 before the bracket of a state after an arrow]
+[test: U+2028 before the string after the state keyword] [test: U+2029 before
+the string after the state keyword] [test: U+2028 before the colon of a line of
+a state that holds direction stays] [test: U+2028 before the string of a state
+statement that holds direction stays] [test: U+2029 before the colon in a
+classDef line of a state stays] [test: U+2029 before the bracket of a state
+after an arrow] [test: spaces beside U+2028 before the colon of a state] [test:
+tabs beside U+2028 before the colon of a state] [test: two U+2028 before marks
+on a line of a state] [test: U+2028 at the start of a line before the bracket of
+a state stays] [test: U+2028 before a mark and U+2028 before a word on a line of
+a state stays] [test: tabs beside U+2028 before the bracket of a state after an
+arrow] [test: no-break spaces beside U+2028 before the bracket of a state after
+an arrow] [test: U+3000 beside U+2028 before the bracket of a state after an
+arrow] [test: spaces beside U+2028 before the bracket of a state after an arrow]
+[test: spaces beside U+2029 before the colon of a state] [test: tabs beside
+U+2029 before the colon of a state] [test: no-break spaces beside U+2029 before
+the string after the state keyword] [test: two U+2028 before the marks of one
+line of a state] [test: U+2028 before the colon of a state with a word that ends
+in direction] [test: U+2028 before the colon of a state with direction as a word
+that no direction value follows] [test: U+2029 before the colon of a transition
+of a state with direction at the end of the text] [test: U+2029 before the colon
+of a style that follows a comma in a style statement of a state] [test: U+2028
+before the colon of a state with direction in a longer word] [test: U+2028
+before the colon of a state with direction and its value on the next line]
+[test: U+2028 before the colon of a state with direction and its value after a
+comment line] [test: U+2028 before the colon of a state with direction in
+capitals] [test: U+2028 before the colon of a state with a tab between direction
+and its value] [test: U+2029 before the colon in a classDef line of a state,
+with a colour after a comma] [test: U+2029 after the colon in a classDef line of
+a state, before a colour] [test: U+2029 after the comma of a style statement of
+a state] [test: U+2029 after the colon of a style statement of a state] [test:
+U+2029 before the colon of the second style of a style statement of a state]
+[test: U+2029 before the colon of the first style of a style statement of a
+state] [test: U+2029 inside the value of a style statement of a state] [test:
+U+2029 before the comma of a style statement of a state] [test: U+2029 before
+the first style of a style statement of a state] [test: U+2029 at the start of a
+line before the bracket of a state] [test: U+2028 before the colon in a classDef
+line of a state stays]
+
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body, which follow the ordinary indentation rule.
@@ -2614,7 +2689,8 @@ diagram or the input would be rejected:
 
 - an arrow and a `:` touching an id that a space would make a keyword;
 
-- a line that holds U+2028 or U+2029;
+- a line that holds U+2028 or U+2029, but for the gaps that are printed as
+  spaces and tabs are (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region;
 
