@@ -10,7 +10,7 @@
  * printed form depends on them.
  */
 import type { Directive, Range } from "@mmd-toolkit/ast"
-import { CORE_SCHEMA, legacyMapTag, load } from "js-yaml"
+import { CORE_SCHEMA, load } from "js-yaml"
 import {
   type CssStart,
   findWhiteSpaceDeclarations,
@@ -105,10 +105,6 @@ function readFrontmatterBody(
   return withSingleQuotedAttributes(dedented.join("\n"))
 }
 
-// Mermaid uses js-yaml v4's JSON_SCHEMA, which reads core scalars such as
-// `0x0` as numbers and converts sequence keys to strings.
-const frontmatterSchema = CORE_SCHEMA.withTags(legacyMapTag)
-
 /**
  * The `config` that the frontmatter writes, read as YAML as mermaid.js reads
  * it. A frontmatter that is no YAML, or whose YAML has no `config` mapping,
@@ -120,7 +116,8 @@ function readFrontmatterConfig(source: Source): unknown {
   try {
     const loaded = load(
       readFrontmatterBody(source, frontmatter.value, frontmatter.range[0]),
-      { schema: frontmatterSchema },
+      // Like Mermaid's js-yaml v4 JSON_SCHEMA, read `0x0` as a number.
+      { schema: CORE_SCHEMA },
     )
     return isMapping(loaded) ? loaded.config : undefined
   } catch {
