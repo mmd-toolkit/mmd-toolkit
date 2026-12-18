@@ -152,6 +152,24 @@ export function layoutTimelineStatement(
   statement: TimelineStatement,
   end: number,
 ): AtomLayout {
+  const layout = layoutTimelineStatementUnits(source, statement, end)
+  // A version that reads no direction draws the text of a statement on the
+  // line of the header as the text of a period, and reads a U+2028 or U+2029
+  // in it differently from a space (docs/timeline.md, Header and direction).
+  return staysOnTimelineHeaderLine(source, statement)
+    ? {
+        ...layout,
+        keptSeparatorGaps: new Set(layout.atoms.map((atom) => atom.start)),
+      }
+    : layout
+}
+
+/** The layout of the units of a statement of a timeline. */
+function layoutTimelineStatementUnits(
+  source: Source,
+  statement: TimelineStatement,
+  end: number,
+): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
     case "TimelineAccDescrBlockStatement": {

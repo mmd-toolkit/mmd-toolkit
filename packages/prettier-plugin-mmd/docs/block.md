@@ -527,11 +527,12 @@ a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 directive, and the directive stands after its space and touches the unit that
 follows it, as under [Directives](#directives): `(right,  %%{x}%%  down)` and
 `(right,%%{x}%%down)` are printed `(right, %%{x}%%down)`. Where the gap holds a
-U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
-U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
-a `,`, the whitespace before it stays as written and the next line stands one
-level deeper: `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs
-before the directive stays too.
+directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
+` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
+gap is printed as one space (see [Line separators](#line-separators)). Where a
+line break follows a directive after a `,`, the whitespace before it stays as
+written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
+break stay. A run of spaces or tabs before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:
@@ -1992,10 +1993,10 @@ block-beta
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
 space is, and a gap that holds one on a line is printed as written, except
-before a mark (see [Line separators](./sequence.md#line-separators)). Where the
-printer puts a line break instead of the gap, or the gap ends a line, they are
-dropped with it. A comment line after one of them joins the lines of the source
-that mermaid.js reads as one (see
+before a mark or a word (see [Line separators](./sequence.md#line-separators)).
+Where the printer puts a line break instead of the gap, or the gap ends a line,
+they are dropped with it. A comment line after one of them joins the lines of
+the source that mermaid.js reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

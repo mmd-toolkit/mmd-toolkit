@@ -1869,9 +1869,8 @@ calls the function `cb"tip"` and the SVG has no `title` attribute, where
 counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A no-break space between the parts is printed as one space. A U+2028 or U+2029
-before the tooltip is printed as the gap of spaces and tabs is, one space (see
-[Line separators](./sequence.md#line-separators)); one before the id or the
-callback stays where it is, with the whitespace beside it.
+before the id, the callback, or the tooltip is printed as the gap of spaces and
+tabs is, one space (see [Line separators](./sequence.md#line-separators)).
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
@@ -1879,9 +1878,10 @@ whitespace-between-tokens/swimlane-click-without-call-touching-kept] [test:
 flowchart: no-break spaces between the parts of a click without call] [test:
 flowchart: spaces beside U+2029 between the callback and the tooltip of a click
 without call] [test: flowchart: U+2029 between the callback and the tooltip of a
-click without call] [test: flowchart: U+2028 between the id and the callback of
-a click without call] [test: flowchart: spaces beside U+2028 after the click
-keyword of a click without call]
+click without call] [test: flowchart: U+2028 between the click word and the id]
+[test: flowchart: U+2028 between the id and the callback of a click without
+call] [test: flowchart: spaces beside U+2028 after the click keyword of a click
+without call]
 
 Input
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -2791,8 +2791,7 @@ a statement on one line.
 
 A U+2028 or U+2029 before a string among its parts is printed as the gap of
 spaces and tabs is, one space, also after a string that runs over lines (see
-[Line separators](./sequence.md#line-separators)); one before the callback or
-another word stays where it is.
+[Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 between the parts of a flowchart click statement with a string
 over lines] [test: U+2029 between the parts of a flowchart click statement with
@@ -3554,8 +3553,10 @@ column.
 In a multiline block whose text starts on the line of the `{`, one space stands
 inside each brace where spaces or tabs were written there: extra spaces there
 add no information and look accidental, and the width of a tab depends on the
-editor. Text that touches a brace stays touching, and a gap that holds a U+2028
-or a U+2029 stays as written.
+editor. Text that touches a brace stays touching. A gap that holds a U+2028 or a
+U+2029 before the text is printed as one space, as a gap of spaces and tabs is
+(see [Line separators](./sequence.md#line-separators)), and one before the
+closing brace stays as written.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
@@ -4137,12 +4138,15 @@ the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
 mermaid.js rejects the form without it. The header is a keyword before the
 direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts one space for spaces and tabs between them. A directive between them is
-placed as under [Directives](#directives), and a U+2028 or U+2029 stays where it
-is.
+placed as under [Directives](#directives). A U+2028 or U+2029 before a letter
+direction is printed as one space (see
+[Line separators](./sequence.md#line-separators)), and one before a symbol stays
+where it is.
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
 direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
-keyword and its direction]
+keyword and its direction] [test: flowchart: U+2028 between the header and its
+direction]
 
 Input
 ([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):

@@ -7,12 +7,8 @@ import {
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
-import { holdsDirectionValueAfter } from "./accessibility-lines.ts"
-import {
-  layoutCompactEmptyDescriptionBlock,
-  toAsciiLowerCase,
-  walk,
-} from "./layout.ts"
+import { holdsDirectionLine } from "./accessibility-lines.ts"
+import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findSeparatorGapAround,
@@ -153,26 +149,6 @@ function separatorGapBeforeMarkEnd(
     isSeparatorGapBeforeMark(source, start, end)
     ? end
     : undefined
-}
-
-/**
- * Whether the text from `line` to `lineEnd` holds `direction`, in any case and
- * also inside a word, followed by whitespace and one of the directions that the
- * direction line of a state diagram reads (see `holdsDirectionValueAfter`).
- */
-function holdsDirectionLine(
-  source: Source,
-  line: number,
-  lineEnd: number,
-): boolean {
-  const lower = toAsciiLowerCase(source.text.slice(line, lineEnd))
-  let from = lower.indexOf("direction")
-  while (from !== -1) {
-    if (holdsDirectionValueAfter(source, line + from + "direction".length))
-      return true
-    from = lower.indexOf("direction", from + 1)
-  }
-  return false
 }
 
 /**

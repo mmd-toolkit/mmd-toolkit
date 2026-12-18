@@ -1936,9 +1936,9 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 
-[test: gantt: U+2028 beside the braces of a description block]
+[test: gantt: U+2028 after the opening brace of a description block]
 
-[test: gantt: U+2029 beside the braces of a description block]
+[test: gantt: U+2029 after the opening brace of a description block]
 
 [test: gantt: a no-break space beside the braces of a description block]
 
@@ -2355,8 +2355,8 @@ U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 各文にそれぞれの行を与えます。
-文の中で、これを含む間隔は、
-記号の前を除いて書かれたまま印字し（[行区切り](./sequence.ja.md#行区切り)）、
+文の中で、これを含む間隔は、書かれたまま印字します。
+ただし、記号か語の前の間隔は除きます（[行区切り](./sequence.ja.md#行区切り)）。
 説明、タイトル、セクション名、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
@@ -2402,13 +2402,44 @@ U+2028 を空白に置き換えても、消しても、
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ディレクティブとコメントの間に空白かタブが書かれている所を、空白 1 つにします。
+ディレクティブとコメントの間に書かれていた空白（空白、タブ、
+U+2028 と U+2029 以外の空白文字）を、空白 1 つにします。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、
+U+1680、U+202F、U+205F、U+2000 から U+200A のすべても、
+`/*x*/` と `// c` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]
 [test: gantt: a percent comment line, U+2028, a directive touching a comment]
 [test: gantt: a percent comment line, U+2028, a directive, a tab, and a comment]
 [test: gantt: a percent comment line, U+2029, a directive, two spaces, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, a no-break space, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+3000, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, a form feed, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, a vertical tab, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+FEFF, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2002, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, two no-break spaces, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, a space and a no-break space, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2000, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2001, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2003, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2004, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2005, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2006, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2007, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2008, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+2009, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+200A, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+1680, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+202F, and a comment]
+[test: gantt: a percent comment line, U+2028, a directive, U+205F, and a comment]
 
 ### 空白の文字
 

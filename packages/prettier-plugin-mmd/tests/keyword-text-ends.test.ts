@@ -825,6 +825,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u2028T",
     printed: {
       langium: "T",
+      quadrant: "T",
     },
   },
   {
@@ -832,6 +833,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u2029T",
     printed: {
       langium: "T",
+      quadrant: "T",
     },
   },
   {
@@ -2536,11 +2538,15 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     name: "U+2028 at the start of an accessibility line",
     written: "\u2028T",
     langium: "T",
+    otherAccTitle: "T",
+    otherAccDescr: "T",
   },
   {
     name: "U+2029 at the start of an accessibility line",
     written: "\u2029T",
     langium: "T",
+    otherAccTitle: "T",
+    otherAccDescr: "T",
   },
 ]
 
@@ -2918,10 +2924,7 @@ describe("a whitespace character that is no space or tab at the start, at the en
     for (const { group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
         const written = `${character}T`
-        const keptHere =
-          group === "gantt" ||
-          group === "vennAndC4" ||
-          (group === "quadrant" && ["\u2028", "\u2029"].includes(character))
+        const keptHere = group === "gantt" || group === "vennAndC4"
         await expectKept(
           input.replace("{title}", written),
           output.replace("{title}", keptHere ? written : "T"),
@@ -2965,18 +2968,13 @@ describe("a whitespace character that is no space or tab at the start, at the en
         "a Gantt chart",
         "a C4 diagram",
       ]) {
-        const { isLangium, input, output } = accessibilityLineTypes.find(
+        const { input, output } = accessibilityLineTypes.find(
           (type) => type.name === name,
         )!
         for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
-          const atStart = `${character}T`
-          const startKept =
-            !isLangium && ["\u2028", "\u2029"].includes(character)
           await expectKept(
-            input.replace("{line}", line).replace("{title}", atStart),
-            output
-              .replace("{line}", line)
-              .replace("{title}", startKept ? atStart : "T"),
+            input.replace("{line}", line).replace("{title}", `${character}T`),
+            output.replace("{line}", line).replace("{title}", "T"),
           )
           await expectKept(
             input.replace("{line}", line).replace("{title}", `T${character}`),

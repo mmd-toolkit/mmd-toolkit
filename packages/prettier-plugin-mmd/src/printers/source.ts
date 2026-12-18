@@ -216,29 +216,67 @@ export function findSeparatorGapAround(
 }
 
 /**
- * The marks that no word follows in a statement: a bracket, a parenthesis, a
- * bar, a quote, and a colon.
+ * The marks after which mermaid.js reads a U+2028 or U+2029 as it reads spaces
+ * (docs/sequence.md, Line separators): a bracket, a parenthesis, a bar, a
+ * quote, and a colon.
  */
 const marksAfterSeparators = '[]()|":'
+
+/** Whether a character is one of `marksAfterSeparators`. */
+export function startsMark(character: string): boolean {
+  return character !== "" && marksAfterSeparators.includes(character)
+}
+
+/**
+ * Whether a character starts a mark of `marksAfterSeparators` or a word: an
+ * ASCII letter, an ASCII digit, `_`, or a character of another script that is
+ * no whitespace.
+ */
+function startsMarkOrWord(character: string): boolean {
+  return (
+    character !== "" &&
+    (startsMark(character) ||
+      isWordCharacter(character) ||
+      (character.charCodeAt(0) > 127 && !isWhitespace(character)))
+  )
+}
 
 /**
  * Whether the text from `from` to `to` is a gap that holds a U+2028 or a U+2029
  * with spaces, tabs, and other whitespace that does not end a line, before a
- * mark that no word follows. mermaid.js reads such a gap as it reads spaces,
- * so it is printed as the gap of spaces is (docs/sequence.md, Line
- * separators). The mark is the first character that the text after the gap is
- * printed with, which is not the written one where the text is respelled.
+ * mark or a word. mermaid.js reads such a gap as it reads spaces, so it is
+ * printed as the gap of spaces is (docs/sequence.md, Line separators). The
+ * character after the gap is the first that the text is printed with, which is
+ * not the written one where the text is respelled. A caller keeps the gaps of a
+ * line whose U+2028 and U+2029 decide the line rule (see
+ * `separatorsDecideLineRule`), and the gaps in a stretch of that rule.
  */
-export function isSeparatorGapBeforeMark(
+export function isSeparatorGapReadAsSpaces(
   source: Source,
   from: number,
   to: number,
   printedFirst: string = source.text.charAt(to),
 ): boolean {
-  if (printedFirst === "" || !marksAfterSeparators.includes(printedFirst))
-    return false
+  if (!startsMarkOrWord(printedFirst)) return false
   const gap = [...source.text.slice(from, to)]
   return gap.some(isLineSeparator) && gap.every(isSeparatorGapCharacter)
+}
+
+/**
+ * Whether the gap from `from` to `to` is one that `isSeparatorGapReadAsSpaces`
+ * accepts, and the text after it starts with a mark and not with a word: for a
+ * line that a printer keeps as written except before a mark (a state line, the
+ * strings of an agentflow click statement).
+ */
+export function isSeparatorGapBeforeMark(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const first = source.text.charAt(to)
+  return (
+    startsMark(first) && isSeparatorGapReadAsSpaces(source, from, to, first)
+  )
 }
 
 /**
