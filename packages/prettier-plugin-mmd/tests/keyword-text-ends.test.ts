@@ -492,6 +492,14 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     },
   },
   {
+    name: "a comment and spaces at the end of a title after text that follows a directive",
+    written: "T %%{x}%% U  %% c  ",
+    printed: {
+      quadrant: "T %%{x}%% U  %% c",
+      gantt: "T %%{x}%% U  %% c",
+    },
+  },
+  {
     name: "runs and spaces around a comment after the text of a title",
     written: "T  %% c  ",
     printed: {
@@ -5528,6 +5536,63 @@ describe.each(radarLines)("a radar chart with the %s line", (line) => {
   )
 })
 
+/**
+ * A comment after a U+2028 or U+2029 in the title of a Venn diagram and of a C4
+ * diagram, by what stands before the separator: the text of the title, or a
+ * directive with spaces around it. The comment is read through and the value of
+ * the title goes on after it, so the title stays as written, with the spaces at
+ * the end of the comment line and with the line after it not indented
+ * (docs/venn.md and docs/c4.md, Title; docs/compatibility.md, A comment line
+ * after U+2028 or U+2029).
+ */
+const titleCommentAfterSeparatorCases = [
+  {
+    name: "a comment after U+2028 after the text of a title",
+    written: "T\u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after the text of a title",
+    written: "T\u2029%% c  ",
+  },
+  {
+    name: "a comment after U+2028 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2029%% c  ",
+  },
+] as const
+
+describe.each(
+  titleStatementTypes.filter(
+    ({ name }) => name === "a Venn diagram" || name === "a C4 diagram",
+  ),
+)(
+  "a comment after U+2028 or U+2029 in the title of $name",
+  ({ header, printedHeader, statement }) => {
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name before a statement",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n${statement}\n`,
+          `${printedHeader}\n  title ${written}\n${statement}\n`,
+        )
+      },
+    )
+
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name at the end of the text",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n`,
+          `${printedHeader}\n  title ${written}\n`,
+        )
+      },
+    )
+  },
+)
+
 /** The text without the spaces and tabs at its end. */
 function withoutSpacesAndTabsAtTheEnd(text: string): string {
   let end = text.length
@@ -5541,13 +5606,17 @@ function withoutSpacesAndTabsAtTheEnd(text: string): string {
  * whitespace and directives around them. These two types leave out a
  * U+2028 or U+2029 at the end of such a line, so the `;` ends the text and
  * the line is printed as it is without the character, in the first pass
- * (docs/compatibility.md, Lines that hold a `;`).
+ * (docs/compatibility.md, Lines that hold a `;`). A line with another `;`
+ * before the ignored one stays as written in a C4 diagram, and is printed as
+ * a text that ends with one `;` is in a use case diagram: `usecase` holds the
+ * lines of that type where they differ.
  */
 const semicolonThenSeparatorRows: readonly {
   readonly name: string
   readonly written: string
   readonly accTitle: string
   readonly accDescr: string
+  readonly usecase?: { readonly accTitle: string; readonly accDescr: string }
 }[] = [
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -5596,30 +5665,50 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b style:#x  ;  ;\u2028",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  \u2028  ",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\u2029",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  ",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "a tab after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\t",
     accTitle: "a   b style:#x  ;  ;",
     accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
   },
   {
     name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
@@ -5644,6 +5733,10 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b style:#x  ;  ;\u2028  %%{x}%%  ",
     accTitle: "a   b style:#x  ;  ; %%{x}%%",
     accDescr: "a   b style:#x  ;  ; %%{x}%%",
+    usecase: {
+      accTitle: "a   b style:#x  ;; %%{x}%%",
+      accDescr: "a b style:#x ;; %%{x}%%",
+    },
   },
   {
     name: "U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line",
@@ -5673,9 +5766,11 @@ describe.each([
   (diagram) => {
     describe.each(accessibilityLines)("%s", (line) => {
       it.each(semicolonThenSeparatorRows)("prints $name", async (row) => {
+        const printed =
+          (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
         await expectKept(
           `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
-          `${diagram.header}\n  ${line} ${line === "accTitle:" ? row.accTitle : row.accDescr}\n  ${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
         )
       })
     })

@@ -600,11 +600,98 @@ mermaid.js は、
 [fixture: shapes/block-arrow-with-a-width]
 
 ラベルは文字列で、文法の引用符の間にあり、
-中の改行を含めて書かれたまま印字します。
-ただし、ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
-空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+中の改行を含めて書かれたまま印字しますが、
+ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
+図の設定が
+[`flowchart.htmlLabels` を false にせず](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)、
+フロントマターかディレクティブで
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言せず、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでもない限り、空白 1 つにして印字します。
+`classDef k white\-space:pre` と `class A k`、
+または `style A white-space:pre` で届くラベルは、連なりを残します。
 ブロック矢印のラベルの中の連なりは、書かれたまま残します。
+設定が `flowchart.htmlLabels` を false にする図、`white-space` を宣言する図、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでは、
+対象にする版の mermaid.js の一部が語の間の連なりを描くので、
+空白 1 つにすると図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/block-arrow-label-runs-kept]
+[fixture: shapes/html-labels-directive-runs-kept]
+[fixture: shapes/html-labels-frontmatter-runs-kept]
+[fixture: shapes/html-labels-long-label-runs-kept]
+[fixture: shapes/html-labels-composite-label-runs-kept]
+[fixture: shapes/html-labels-initialize-runs-kept]
+[fixture: shapes/html-labels-comment-runs-collapsed]
+[fixture: shapes/escaped-html-labels-directive-runs-kept]
+[fixture: shapes/escaped-html-labels-frontmatter-runs-kept]
+[fixture: shapes/uppercase-html-labels-runs-collapsed]
+[fixture: shapes/html-labels-zero-runs-kept]
+[fixture: shapes/html-labels-string-false-runs-kept]
+[fixture: shapes/html-labels-string-null-runs-kept]
+[fixture: shapes/html-labels-string-zero-runs-kept]
+[fixture: shapes/html-labels-spaced-uppercase-false-runs-kept]
+[fixture: shapes/html-labels-true-runs-collapsed]
+[fixture: shapes/html-labels-other-string-runs-collapsed]
+[fixture: shapes/html-labels-top-level-false-runs-collapsed]
+[fixture: shapes/html-labels-block-key-false-runs-collapsed]
+[fixture: shapes/quote-only-escape-runs-collapsed]
+[fixture: shapes/label-backslash-runs-collapsed]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-other-shape-classdef-runs-collapsed]
+[fixture: shapes/escaped-unused-classdef-runs-collapsed]
+[fixture: shapes/escaped-composite-classdef-runs-collapsed]
+[fixture: shapes/white-space-later-directive-theme-css-runs-kept]
+[fixture: shapes/white-space-classdef-runs-kept]
+[fixture: shapes/white-space-default-classdef-runs-kept]
+[fixture: shapes/white-space-second-style-classdef-runs-kept]
+[fixture: shapes/white-space-uppercase-classdef-runs-kept]
+[fixture: shapes/white-space-collapse-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-directive-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept]
+[fixture: shapes/white-space-semicolon-second-classdef-runs-collapsed]
+[fixture: shapes/white-space-comment-in-name-classdef-runs-kept]
+[fixture: shapes/white-space-value-classdef-runs-collapsed]
+[fixture: shapes/white-space-longer-property-classdef-runs-collapsed]
+[fixture: shapes/white-space-style-runs-kept]
+[fixture: shapes/white-space-second-style-runs-kept]
+[fixture: shapes/white-space-space-before-colon-style-runs-kept]
+[fixture: shapes/white-space-split-by-directive-style-runs-kept]
+[fixture: shapes/white-space-style-in-composite-runs-kept]
+[fixture: shapes/white-space-classdef-in-composite-runs-kept]
+[fixture: shapes/white-space-style-other-shape-runs-collapsed]
+[fixture: shapes/white-space-style-composite-runs-collapsed]
+[fixture: shapes/white-space-uppercase-style-runs-collapsed]
+[fixture: shapes/white-space-collapse-style-runs-collapsed]
+[fixture: shapes/white-space-semicolon-second-style-runs-collapsed]
+[fixture: shapes/white-space-normal-classdef-runs-kept]
+[fixture: shapes/white-space-normal-style-runs-kept]
+[fixture: shapes/white-space-class-two-words-runs-kept]
+[fixture: shapes/white-space-class-id-after-space-runs-collapsed]
+[fixture: shapes/white-space-class-id-before-comma-runs-kept]
+[fixture: shapes/white-space-class-ids-comma-runs-kept]
+[fixture: shapes/white-space-redefined-classdef-runs-kept]
+[fixture: shapes/white-space-class-before-classdef-runs-kept]
+[fixture: shapes/white-space-class-case-runs-collapsed]
+
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図と、`classDef` か `style` が届くラベルでは、
+ブロック矢印を除く形のラベルの端の連なりも書かれたまま残します。
+それ以外では、対象にするどの版も端の連なりを描かないので、
+空白 1 つで印字します。
+
+[fixture: shapes/html-labels-label-end-runs-collapsed]
+[fixture: shapes/html-labels-label-tabs]
+[fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-style-runs-collapsed]
+
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。
 固定した版は、前者を 2 行に、後者を 1 行に描きます。
@@ -613,7 +700,6 @@ mermaid.js は、
 mermaid.js は引用符のないラベルを拒否します。
 
 [fixture: shapes/label-runs-collapsed]
-[fixture: shapes/block-arrow-label-runs-kept]
 
 入力
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
@@ -1006,6 +1092,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/class-definition-comma-spaced]
 [fixture: styles/class-definition-comma-beside-directive-kept]
 [fixture: styles/style-statement-commas-spaced]
+[fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement]
 [test: block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors]
@@ -1032,11 +1119,37 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+連なりは、設定が `white-space` を宣言する図でも、
+空白 1 つにして印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+例外は、図の CSS が `class` 属性の値を読める図です。
+mermaid.js は連なりを属性に書きます。
+設定の `themeCSS` か `fontFamily`、
+または `classDef` の規則を閉じる `}` の後ろにある `[class*="c d"]`
+のようなセレクターが、2 つのテキストを区別するので、
+連なりは書かれたまま残します。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+クラス名の両端の空白とタブは、mermaid.js が属性に書かないので、
+どの場合でも落とします。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
+[fixture: styles/white-space-theme-css-class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+[fixture: styles/class-name-runs-kept-selector-contains]
+[fixture: styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: styles/class-name-runs-kept-selector-after-comment-start-in-line-comment]
+[fixture: styles/class-name-runs-kept-escape-in-directive]
+[fixture: styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: styles/class-name-runs-kept-with-tabs]
+[fixture: styles/class-name-runs-collapsed-selector-words]
+[fixture: styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: styles/class-name-with-a-comma-runs-kept]
+[fixture: styles/class-name-ends-dropped-where-runs-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 `:` の後ろに空白を 1 つ置き（空白とタブについては上の規則 1）、
@@ -1321,12 +1434,79 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（`style`）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
 
+- `style A fill:red %%{wrap foo;`、`style A fill:#f00 %%{wrap foo;`、
+  `classDef c fill:red %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red%%{wrap foo;` と `classDef c fill:#f00%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` は、`B` と `C` の 2 行の前と、
+  `B["x"]` の行の前にある形です。
+  `classDef c fill:#f00%%{wrap;` は、`B` と `C` の 2 行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
+- テキストの末尾の `style A fill:red %%{wrap foo;`。
+  11.17.2、12.0.0、12.3.0 です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `classDef c fill:red %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;`、
+1 語の前の `style A fill:red %%{wrap;` の形です。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、形ごとに書いた版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- 行末かテキストの終わりの `style A fill:red;` と、U+2028 か U+2029（11.17.2、
+  12.0.0、12.3.0 の形）。
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line]
+  [test: style semicolons: block style, U+2028 at the end of the text]
+  [test: style semicolons: block style, U+2029 at the end of the text]
+
+- `style A fill:red;`、U+2028 か U+2029、同じ行の文か `;` の形と、
+  `classDef c fill:red;`、U+2028 か U+2029、`;` の形（対象にするすべての版）。
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`]
+
+U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]

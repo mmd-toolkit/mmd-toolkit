@@ -188,6 +188,18 @@ Contents:
   makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
+- An ER `?` touching its type, "the form of those examples", and a class `~`
+  touching its name, because the documentation writes every generic type
+  touching. Both are gaps; the mark that modifies the one thing beside it and
+  the opening mark of type arguments are rows of rule 1.
+- A kanban class text trimmed because "a space or a tab does not belong to a
+  class name in HTML" and the board is the same. A drawing that is the same
+  makes both forms printable and picks neither.
+- A rule 2 reason for the touching `:::` of a class, ER, kanban, quadrant,
+  requirement, state, treeView, and use case diagram, taken from agentflow,
+  flowchart, and swimlane, which reject every spaced form. The rejection of the
+  spaced form holds only for the versions that count of the types that reject
+  it, so it gives no reason for the other types.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
   `Make tea : 5` and a block `block:G` left without a kind.
 - A count of examples that kept the frontmatter of a block, and that counted
@@ -245,6 +257,18 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "No rule gives the form" of a space and a `;` after an agentflow click
+  statement that holds an erased `click` (`click A href click "/u" ;B`),
+  proposed as a choice between keeping the `;` and keeping the space. The
+  sentences on names and headings of the same document already keep the
+  whitespace that ends a click id before a `;` that becomes a line break, and
+  drop the `;`.
+- "Rule 1 prints no whitespace at the end of a line", and "rule 1 removes it",
+  for a form feed, a no-break space, U+2028, and U+2029 after an agentflow click
+  statement. Rule 1 gives the whitespace of spaces and tabs there, and gives no
+  form for the other characters, so the sentence and the row of the table of
+  kept forms name spaces and tabs, and a sentence about the other characters
+  states what is printed and what mermaid.js does.
 - A row of the table of forms kept for versions that count that says "every
   version that counts" for the other form of an attribute selector in a style of
   a class diagram, where 10.9.8 draws both forms the same: it puts the styles
@@ -273,7 +297,31 @@ Contents:
   half holds: the line rule ignores the last `;` of the line, so dropping it
   changes which `;` is ignored. Dropping or moving the whitespace between two
   `;` does not change which one is last, and the written line and the line
-  without that whitespace draw the same in every version that counts.
+  without that whitespace draw the same in every version that counts. The first
+  half protects nothing where the printer never drops a `;`, as in an ishikawa
+  diagram and in the `accTitle:` and `accDescr:` lines of a use case: a line
+  there is not printed as written for it.
+- "Rule 2 gives the form of this gap: the `@` and the `{` of the data block of
+  Native metadata touch, since `@ {` is rejected there" (use case), given as the
+  reason for the gap between the `@` and the `{` of the head of a json table.
+  The precedent is a section of the document of the same diagram type, and rule
+  2 takes the form that the other diagram types print. The documents of the
+  other types state the gap before an `@{` and the gap between two blocks, and
+  none states the gap between the `@` and the `{`.
+- "The colon belongs to none of the three kinds" (the table of the kinds of a
+  colon, the colon after a gitGraph direction). Step 3 is "any other colon", so
+  the sentence says that the colon fits no step where the section gives it one.
+  What puts the row under rule 4 is a fact: the header is written once, so no
+  other line with its name adds anything, and no text follows the colon, so
+  neither case of step 3 holds.
+- "The browsers read some forms of its arguments from different versions on",
+  given for every color function that is not in the form of CSS Color Module
+  Level 3, as the reason that a sequence `box` keeps the runs of tabs of its
+  text where either reading wraps. The reason holds only for a function that
+  some browser reads. `rgb(foo)`, `rgb(1, 2)`, and `rgb()` are read by no
+  browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
+  WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
+  `Group`. A form that no browser reads shows no difference between versions.
 
 ## 2. What a sentence states
 
@@ -367,6 +415,65 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- "Where `style` stands is not asked" for a test of the text without its
+  comments and directives: `%% style A fill:red` and a label with a `\` print
+  the runs collapsed.
+- `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
+  example was written as `white\u002dspace` through a tool parameter, which
+  turned it into a hyphen.
+- "The frontmatter counts only as the last clause says", beside the clause that
+  makes the word `white-space` itself count wherever it stands, in a comment, in
+  a label, and in the title of the frontmatter. A sentence that names one place
+  as the only one is false where another clause counts it too.
+- A keep given to every text of a diagram because one of its statements (a
+  `classDef`, a `linkStyle`) spells a property. The statement reaches some texts
+  only: the label of a shape of a block diagram, the title of a flow of an
+  agentflow diagram, the type of an attribute of an ER diagram, and the name of
+  a section or a leaf of a treemap, in the shapes, flows, entities, and nodes
+  that it is written for; the statements of the other diagram types reach no
+  text that formatting collapses. The sentence names, for each statement, the
+  text it reaches, in a table.
+- "A diagram that can set `white-space`" as the condition that keeps every text
+  of a diagram, read from the word anywhere in it: a title, a label, or a
+  comment that mentions the word kept the runs of every other text, though only
+  a declaration in the frontmatter or a directive reaches every text, a
+  `classDef` or a `style` reaches the node that it is written for, and the word
+  elsewhere reaches none.
+- "A `;` ends no style: `fill:red;white-space:pre` is one style, wherever
+  mermaid.js accepts it", cited with a fixture of an agentflow diagram, where
+  the `;` ends the statement and the text after it is a statement of its own. A
+  sentence that says "wherever", "every", or "in all" is read against each
+  fixture it cites and each diagram type it covers; the statement is written for
+  the block diagram, and the others are named one by one.
+- "A `;` ends no style in a block diagram", stated from the one input
+  `fill:red;white-space:pre`, which is drawn the same. A block diagram takes the
+  first `;` of each style out and keeps the others, which end a declaration, so
+  `fill:red;;white-space:pre`, `fill:red;stroke:blue;white-space:pre`, and
+  `;;white-space:pre` declare the property. A sentence about how a character is
+  read is run with the character in each place it can stand (first, second,
+  leading), not with its first form.
+- "Each of these statements was also drawn with the word written plainly as a
+  control", after a list that names statements (`linkStyle`, `state`,
+  `requirement`, `Venn`) for which no such drawing was made. A sentence about
+  the controls names the statements whose control was drawn, and the others are
+  said to reach no text.
+- "The formatter reads a string as mermaid.js reads it", for the escapes of a
+  frontmatter, and "a block scalar is no string". The formatter reads no kind of
+  scalar, so it reads the escapes of a double-quoted scalar in a plain, a
+  single-quoted, and a block scalar too, which have none, and each of those
+  scalars is a string. The sentence says what the formatter reads and the
+  declarations that it keeps though the figure is the same.
+- "The Db of the printed text is the Db of the written text" for the class texts
+  that stay as written, beside the sentence that drops the padding of the text
+  of a mindmap node in the same diagram: the Db of such a node differs by the
+  padding, which the formatting check allows. The sentence names the Db it means
+  (the classes), and the other sentence its difference.
+- "Neither the SVG nor the pixels differed" for a node text whose trailing
+  spaces were dropped: the SVG differed in the spaces at the end of the text,
+  which the drawing ignores, and the pixels were the same.
+- A sentence that prints the runs of a class list or of a blank class as one
+  space, with the exception that another section states left out of the sentence
+  itself (the requirement list of rules, the mindmap blank icon and class).
 - "The first `:` of a style" as the colon of a key, where the name holds an
   escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
   (`--c\: d:red`), which cuts the custom property and draws another figure in a
@@ -538,6 +645,25 @@ Contents:
   the title, the description, the data) after the input was parsed, says comment
   only for the `Comment` node, and holds no list of the places where a `Comment`
   stands.
+- A row of the table of kept forms whose cell "The rules would print" holds the
+  form that the formatter prints: for the `;` that starts the line after an
+  agentflow click statement, the row gave as the form that both versions reject
+  a `;` on a line of its own at column one with the statement on the next line,
+  which is the printed form. The cell was not compared with a run of the case.
+- A sentence whose condition is wider than what the printer does: "where an
+  empty line, a comment line, a line of directives, or the end of the text
+  follows, no whitespace is printed" held for the empty line before the `end` of
+  a flow too, where the printer drops that empty line and keeps the whitespace,
+  and "a `;` line followed by an empty line is dropped" held where the closing
+  of the block follows, where the printer kept the `;` line and dropped the
+  empty line. Each condition of such a sentence is run with each kind of line
+  that it names, also with the closing of a block after it.
+- A rule of the skill that states for every diagram type that after an unquoted
+  name, value, or class the `%%` and the text after it are characters of the
+  text. The tree of a state diagram holds the name `A` and the comment `%% c`
+  for `A %% c`. A rule that names a case after the nodes of the tree states the
+  nodes, and leaves what each diagram type holds to its own sentences and
+  fixtures.
 - A sentence of the class diagram document that says "A `classDef` draws both
   forms the same wherever a version that counts accepts them, so its styles are
   printed as any other", set right after the paragraph about a `,` that a string
@@ -590,6 +716,121 @@ Contents:
   whitespace, so a `;` can follow it, and a journey title with it between two
   `;` stays as written whatever follows the last `;`, as does an ishikawa line,
   the spaces and tabs at its end aside.
+- A sentence for an ishikawa line, or for the `accTitle:` or `accDescr:` line of
+  a use case diagram, that says the text before the last `;` is printed as the
+  text of any line that ends there, whatever stands after the last `;` and
+  between the two `;`. A comment after the last `;`, a U+2028 or U+2029 before
+  it, and in an ishikawa line one after it too, keep the line as written. Two
+  directives between the two `;` with a space or a tab between them keep their
+  runs, with the gap before the first one as written, in an ishikawa line, and
+  in a use case line they keep the runs of the text and print one space between
+  the two directives. The runs of an `accTitle:` of a use case stay whatever
+  follows.
+- "The whitespace between the two `;`" for an ishikawa line, which drops spaces
+  and tabs between them and keeps a no-break space there; a use case line drops
+  the spaces, tabs, and no-break spaces between them, and keeps a line with a
+  U+2028 or U+2029 between them as written.
+- "Whitespace" for what follows the last `;` of an ishikawa line or a use case
+  `accTitle:` or `accDescr:` line ("where only whitespace and directives follow
+  the last `;`"): a no-break space, a U+2028, or a U+2029 after the last `;`
+  keeps an ishikawa line as written, runs included. The sentence names the
+  characters that the printer collapses: spaces, tabs, and directives.
+- A sentence of the section "A line that a `;` ends" that gave the title or the
+  description of an `accTitle` or `accDescr` line before a directive that is not
+  closed for one written form only, `accTitle: t %%{wrap foo;` before a
+  statement. The form with no whitespace before the directive
+  (`accTitle: t%%{wrap foo;`, where the title is `tparticipant D` without the
+  `;`), the form with no word after the name before two lines
+  (`accTitle: t %%{wrap;`, where the title is `t D`), and the form at the end of
+  the text (the title `t`) draw otherwise without the `;` in the same versions,
+  and, except for the form at the end of the text in a class and a use case
+  diagram, had no sentence, row, or fixture of their own.
+- A paragraph that put block and Venn diagrams among the types of the forms of
+  that section, and gave the Venn `title` line as one of them: block and Venn
+  diagrams reject an `accTitle` line and an `accDescr` line in every version
+  that counts with no directive on the line, and a Venn `title t %%{wrap foo;`
+  before two `set` lines is rejected in every version that counts while the text
+  without the `;` is drawn. The paragraph said that a Venn `title` is rejected
+  with the `;` and without it. Neither has a form to keep, and their cases are
+  records of drawings, not rows of that table.
+- A change that narrowed a sentence and its table to the types of their rows,
+  and left forms that fall on the narrowed side with no row, sentence, or
+  record: the `accTitle:` and `accDescr:` lines that a kanban, an ishikawa, and
+  a mindmap diagram read as the text of a node, a railroad
+  `accTitle: t %%{wrap;` before two lines (the other form is rejected), the
+  forms of an info diagram (drawn the same), a treeView name with no quotes
+  (some of the versions that count reject the written form), and a Venn
+  `title t %%{wrap;` before two `set` lines.
+- "A mindmap diagram rejects the text at the end of the text, with the `;` and
+  without it" for the `accTitle:` and `accDescr:` lines that a mindmap diagram
+  reads as the text of a node. It holds only where a root already stands and the
+  line stands as far left as the root or farther, where mermaid.js rejects every
+  line; the first line that holds a node is the root itself, accepted; a line
+  deeper than the root is a node of its own, accepted, and drawn differently
+  with the `;` and without it, as the last line and before a line that holds a
+  node. The sentence named no position of the line in the tree and no root
+  before it.
+- A row that says "draw the other form differently" for types where the other
+  form is rejected for some texts of the row (a packet with two blocks, a
+  cynefin `complex` over a quoted name), and a row for treeView that gives the
+  form for a name in any spelling where 11.14.0 rejects the written form for a
+  name with no quotes. The row says "differently, or reject it" where the other
+  form is rejected for some texts, and names the form of the text (a name in
+  quotes) where a version rejects the written form for another spelling.
+- A sentence for a sequence `link` that says a run beside the `@` is printed as
+  one space, where the `@` can stand first in the text
+  (`link A: @   https://x.y` has no name before it, and the run after it is
+  inside the name, which is the text without its last UTF-16 code unit): the
+  sentence names the runs outside the name and the URL, such as
+  `link A: Docs   @   https://x.y`, and gives the `@` of
+  `link A: @   https://x.y/a   b` as a case of its own.
+- A sentence for the end of a string of JSON that says "a `"` that no `\` takes"
+  without saying what the `\` does: a `\` takes the one character after it, so
+  the `"` of `\"` does not close the string, and the `"` of `\\"` does.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` (`click A href click "/u"`) that says the whitespace ends the
+  statement and the line of only a `;` after it is dropped, for a flow and for
+  `global` as for the top level. A line of only a `;` of a flow or of `global`
+  is an element of the container and stays on a line of its own at the
+  indentation of the statements, where whitespace, a comment, or a directive
+  after a space ends the statement; only at the top level it is dropped. A
+  sentence that says "a container" lists the top level, a flow, and `global`
+  apart, each with a fixture.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("mermaid.js rejects it unless one whitespace character ends
+  the click statement at the end of its line") without the condition that the
+  statement ends its line, beside a fixture that shows the opposite: a directive
+  after a space on the line of the statement leaves whitespace that ends it once
+  mermaid.js removes the directive, and the next line is accepted.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that points with "(see above)" to an explanation that stands
+  below it, and a comment of the function that decides the line that says
+  "whatever the directives are" where directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`) are printed on one line at the indentation
+  of the statements. A pointer names the direction of what it points to, and a
+  claim of every directive names the case that it leaves out.
+- A sentence on that line that calls the written form "a line of whitespace for
+  mermaid.js" where the line of whitespace is the one that results from dropping
+  the `;`, and that says "such a line" for a line that starts with a `;` and
+  stands at the first column, where the Japanese sentence names that line.
+- A Japanese sentence on the line right after an agentflow click statement that
+  holds an erased `click` that gives the condition "a line that starts with a
+  `;` where it is kept as written" where the English sentence gives "a line that
+  starts with a `;` once mermaid.js removes the directives and the empty
+  description blocks". The Japanese sentence held a narrower set of lines than
+  the English one, and no fixture of the narrower set told them apart.
+- A Japanese sentence on that line that lists what follows a line starting with
+  a `;` as "a line of only an empty description block" where the English
+  sentence says "an empty description block": a line of only a `;` is dropped
+  also where a statement, a space, a comment, a directive, or a `;` follows the
+  empty description block on its line (`accDescr {}B`, `accDescr {} B`,
+  `accDescr {} %% c`).
+- A sentence on the lines that follow a line that starts with a `;` after an
+  agentflow click statement that holds an erased `click`, which says "the `;`
+  line" is dropped where one of a list of lines follows it. "The `;` line" fits
+  a line of only a `;` and a line that starts with a `;` and holds two
+  directives with whitespace between them, and the second is not dropped: its
+  `;` stays at the first column.
 
 ## 3. How a sentence is backed
 
@@ -697,6 +938,33 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A block `class A c   d` and a requirement `r:::c   d` printed with the run
+  collapsed, as drawn the same, where the drawing tool had collapsed the runs of
+  the `class` attribute before it compared. mermaid.js writes the class text
+  whole into the attribute, and a rule `[class*="c d"]` in `themeCSS` colors the
+  element for one text and not for the other. The same holds for the mindmap
+  `:::` class and, in 10.9.8 and 11.7.0, the mindmap `::icon(`. Kanban cards and
+  the text of a node are drawn the same.
+- A selector after the `}` of a block `classDef`
+  (`classDef k fill:red}[class*="c d"] * {fill:blue`), a `style` statement, and
+  a `fontFamily` reported as having no effect on the `class` attribute, where
+  the control wrote its own `!important` after the last declaration, which
+  mermaid.js adds itself, and the rule was invalid. With a control that works,
+  the `classDef` acts in 11.7.0, where the other versions reject the value or do
+  not read the selector, the `fontFamily` acts in every version after a `;`, and
+  the `style` statement acts in none.
+- A mark that a condition names, drawn only where it does what the sentence
+  says. A selector after the `}` of a `classDef` was drawn where the `}` closes
+  the rule, and not where it stands in a string, in a comment, or in a `url(…)`
+  (`content:"}"}[class*="c d"] * {fill:blue`), and a `[` in a style sheet was
+  not drawn in the value of a property (`--x: [class*="c d"]`). Draw the mark
+  also where the language reads it as something else, and written as an escape
+  and as an entity.
+- A condition on the lines of the written text (a line that holds `style` and a
+  `\`) run on inputs whose statements stand on lines of their own. Where a `;`
+  joined them, formatting printed them on lines of their own, the condition
+  answered otherwise for the printed text, and the second formatting collapsed
+  the runs that the first kept (flowchart `style A fill:red;B["x\\y"]`).
 - A drawing pair whose other form is not the form that rule 1 prints:
   `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` in agentflow.
   Prettier's YAML formatter prints the flow mapping `{x:1}` as `{ x:1 }`, with
@@ -710,6 +978,117 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A comparison of the SVG with the runs of its text normalized, taken for "drawn
+  the same" about whether runs are drawn: it hides the difference in question.
+  The pixels of the figure decide it (flowchart `A["x  y"]:::c` with
+  `classDef c white\-space:pre`, against `A["x y"]:::c`: the SVG is the same
+  after the normalization in 12.0.0, and the pixels differ).
+- A condition that keeps the runs, judged on a unit larger than what the drawing
+  reads: the lines of the text, or the whole diagram, with a word `style` or
+  `classDef` anywhere and a `\` anywhere. It kept the runs of a diagram with a
+  label `lifestyle` or a node `Style` and a `\` in a label or in another
+  statement, and of a `classDef` with `stroke\-width`, `fill:red\,x`, or `\31 `,
+  which are drawn the same. The unit is the value of the statement in the tree,
+  read as the style sheet reads it, after the entities and the `\` are replaced
+  by the characters they write.
+- A sentence that gives the range a decoder takes ("one to six hexadecimal
+  digits and one whitespace") with fixtures for the examples only: the largest
+  count (six digits), the first count over it (seven), a tab as the whitespace,
+  and a second whitespace had none.
+- A fixture of one sentence (a `\` in a label does not count) cited in the
+  paragraph of citations of the next sentence (the frontmatter and the
+  directives), so that the sentence it shows had no citation.
+- A "no" (a statement keeps no run) backed by a pair in which the statement was
+  not shown to act: the `white\-space` of a flowchart `style` was drawn the same
+  with any text of a subgraph title, where the plain `white-space` changed the
+  runs between its words in 11.7.0 and later. The control is the statement
+  written plainly, drawn beside it, which changes the runs between the words of
+  a text of the same kind (a node of a flowchart, the title of a flow, a member
+  of a class, a name of a treemap, the type of an ER attribute).
+- An `accDescr` or an `accTitle` used to probe whether a style or a setting
+  keeps runs. The browser computes the description of the figure from the
+  `<desc>` with the runs collapsed whatever CSS the figure has (`A b` for `A  b`
+  and for `A b` under `* { white-space: pre !important }` in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0), so the probe shows nothing about a style, and
+  the keeps that it seemed to support reached texts that no style reaches.
+- A sentence that names the escapes `\u0041`, `\t`, and `\u0074hemeCSS` as not
+  spelling the word, with no fixture for each of them.
+- A condition widened one input at a time, from the diagram to the statement to
+  the value, each time with a new sentence. The unit is decided first, from the
+  texts that each statement reaches, and the cases are listed from that unit.
+- A sentence that says a diagram type rejects a spelling (an ER diagram rejects
+  a `\` in its styles, a use case diagram rejects an entity) and cites only
+  formatting fixtures. The rejection of each input is a record of the corpus,
+  taken from the pinned mermaid.js, and is cited as `[corpus fixture: …]`; a
+  result that was only run once for the work is no record.
+- A sentence that defines which characters an escape takes (one to six
+  hexadecimal digits, then one whitespace) with fixtures for digits alone. The
+  letters `a` to `f` (`white\2dspace`), a letter that is no code of the word
+  (`whit\e-space`), and a character beside the class that is not in it (a
+  no-break space after `\77`) are cases of the same sentence. A character that
+  no fixture file may hold is written as an escape in a test, and the document
+  cites the test as `[test: …]`.
+- A sentence that says how a statement finds the node it reaches (the words
+  after the ids of a block `class`, a second `classDef` of a class, an id after
+  a space in `class A, B k`, a `class` statement before its `classDef`, the
+  class `default`, a class written in another case), taken from the code that
+  was written for it, with no drawing and no fixture. Each is drawn in every
+  version that counts, with the plain word beside it, and has a fixture.
+- A sentence about composite blocks that says the label of a shape inside a
+  composite block is not reached, where the shape that is not reached is the
+  composite block itself (`class C k` for `block:C`) and the shapes inside it
+  are reached by their own ids and classes.
+- A keep added to the path of the printer that prints a line of plain text,
+  checked on such lines only. A mindmap class followed by a directive that ends
+  the line (`:::cls   %%{init: {}}%%  `) is printed by the path of lines with a
+  directive, which collapsed the runs the new sentence keeps. For each statement
+  kind that a sentence names, run the line with a directive after it, with a
+  comment, with a `;`, with a U+2028 and a U+2029, and with a directive inside.
+- A sentence that names the statements that hold a text, with a printer that
+  follows the sentence, and leaves out a statement that holds the same field in
+  the tree. The class list of a requirement diagram was named for a requirement
+  and for a statement of names and classes, and an element has the same
+  `cssClasses`: `element e:::c   d {` kept its runs where the other two printed
+  one space. The statements are listed from the node types that have the field
+  in the tree, not from the sentence, and each is run.
+- A claim that a text reaches the style sheet, drawn against a control that
+  differs from the case by more than the claim: a rule carried by
+  `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against
+  `nodeBorder: "#333"`. The figures differed because the value changed the style
+  sheet, and the rule was not in it. The control has the same value without the
+  part in question, or the style text of the SVG is read. The `themeCSS` and the
+  `fontFamily` at the top level of the settings carry a selector; no value of
+  `themeVariables` did in the drawings that were made.
+- A kept text drawn against a control that is the kept text itself. For the
+  mindmap `:::cls   %% x`, `:::c  %%{init: {}}%%  d`, `:::cls   ;`, and the
+  block and requirement classes with a directive inside, the "collapsed" text
+  was the printed text, which keeps the runs, so written and "collapsed" were
+  drawn the same and showed nothing. The control is the text with the runs the
+  sentence keeps collapsed (`:::cls %% x`, `:::c %%{init: {}}%% d`), and it is
+  drawn to differ before the keep is written.
+- A selector that cannot differ for the element it is drawn on: the mindmap icon
+  is the `class` of an `<i>` that has no descendants, so `[class*="c d"] * {…}`
+  colors nothing in any form. The selector for the icon is `[class*="c d"] {…}`
+  with a visible declaration (`display: inline-block`, a width, a height, a
+  background), and the control shows a difference in 10.9.8 and 11.7.0, the
+  versions that write the icon into the attribute.
+- A kept form limited to the texts that the styles of a statement reach, backed
+  by the statements that the document names and by the word written plainly. A
+  style gets to a text in two ways, as the `style` attribute of the element and
+  as a rule of the style sheet that CSS reads, and the element has classes that
+  mermaid.js gives it, besides the class that the author writes (`node`,
+  `label`, and `block` of a block diagram, `cluster` and `root` of an agentflow
+  diagram, `treemapNode` and `treemapSection` of a treemap). A `classDef` of one
+  of them reaches every text, an agentflow flow gets a class from `:::` after
+  its id, and the escape, the comment, and the second `;` of a block diagram
+  name the property in the rule. The ways to reach a text, the classes of each
+  element read from the rendered SVG of each version, and the places a class can
+  be written are listed first, and each is drawn with each spelling that
+  mermaid.js accepts.
+- "10.9.8 rejects the `classDef` of a class diagram", run with two styles only.
+  10.9.8 accepts a `classDef` with one style and draws it the same, and rejects
+  one with two or more. A sentence about the rejection of a version is run with
+  one form of each size that the grammar distinguishes.
 - A fixture cited by a row of the table of kept forms that cannot show the
   difference the row states. A requirement relationship between names that no
   `requirement` or `element` defines is rejected by every version, the written
@@ -923,6 +1302,108 @@ Contents:
   differently (the title of a subgraph of a flowchart, a member of a class
   diagram, a field of a requirement diagram), and that named the label of a
   `union` of a Venn diagram, which had no record and no fixture.
+- A list of the forms kept for a `;` after a directive that is not closed that
+  gave "before a line that holds a statement" as the condition of
+  `style A fill:red %%{wrap;`, where the result depends on how many words
+  follow: with no word after the directive, or one, the text without the `;`
+  draws the same; with two words, or two statements, it draws otherwise. A
+  condition of a text that follows a directive is run with nothing, one word,
+  two words, and two statements after it.
+- A closing sentence "printed as written in any other form too" after a list
+  that left out forms drawn differently, or rejected, in some of the versions
+  that count: `%%{wrap foo;` touching a value in every kind of statement,
+  `accTitle: t %%{wrap foo;` at the end of the text, and `classDef c fill:red;`
+  with U+2028 or U+2029 in a flowchart. A form that has a version reason stood
+  among the forms that have none.
+- A row of the table of kept forms that gave 10.9.8 alone for
+  `classDef c fill:red %%{wrap;` before `class B` in a class diagram, where the
+  fixture gave no node the class: with the class given before the `classDef`
+  (`cssClass "A" c`), every version that counts draws the other form
+  differently.
+- A sentence that says "in the versions that count" about forms that some
+  versions draw alike and others differently, where the sentence says "every
+  version that counts" or "some of the versions that count" as the versions in
+  the rows of the table of kept forms show.
+- Rows of the table of records among the rows of another table. Four rows of
+  requirement field values with a long text (`text: alpha  beta …`) stood after
+  the last row of the table of the diagram types whose Db holds the whitespace
+  at the end of a line of a description block, a table of five columns, so that
+  their texts stood under the headings of that table, and the section of the
+  fields that they link to had no row of the table of records. A row goes in the
+  table that its cells belong to.
+- A sentence that the versions draw a value "the same with and without quotes"
+  with no row that compares a value in quotes with the value without them. The
+  requirement fields `text`, `id`, `type`, and `docRef` hold a row each, with a
+  run inside the value, and `text` and `type` hold a row for a long text too.
+- Sentences that keep a text as written because some of the versions that count
+  draw its runs or its end blanks (a title, an argument of a C4 statement, a
+  class member, a requirement field, a Venn label, a block label, a timeline or
+  journey title, a Gantt section, an agentflow flow title) with no row of the
+  table of forms kept whose first column links to the section that holds the
+  sentence: the section held the sentence and a fixture, and the table held no
+  row. A sentence that names the versions that count is checked against the
+  first columns of that table, and against the table of records where it says
+  "drawn the same".
+- A sentence that keeps the label of a C4 `System_Boundary(s, "S  1")` where
+  `white-space` is declared, with no fixture, and a sentence that keeps the
+  title of a flowchart subgraph where the settings set `flowchart.htmlLabels` to
+  false, with no record of the drawing.
+- A class of a requirement diagram printed with one space where it holds a run
+  (`requirement r:::c   d` and the statement of a name and its classes,
+  `r:::c   d`), on a drawing of the class against a figure with no `classDef` of
+  that name, where the figure draws the same. mermaid.js compares a class with
+  the names of the `classDef` statements by characters, so a class `c   d` takes
+  the style of `classDef "c   d"` and not that of `classDef "c d"`, and with the
+  run as one space it is the other way round; 11.7.0 and later draw the two
+  texts differently, and 10.9.8 rejects both. The same holds for a class of an
+  element, of a `class` statement, and the name of a `classDef`: a sentence that
+  names where a class is printed is made from every node type that holds
+  `cssClasses` in the tree, and each is drawn with a `classDef` that differs
+  from the class only in the count of spaces. A class and a `classDef` named
+  with the same run, compared with both printed with one space, which is the
+  form that the rules print, draw the same in 11.7.0 and later and show no
+  reason.
+- Two cells of the table of records, the text of a swimlane subgraph with a
+  markdown title (``C["`alpha beta`"]``), written between single backticks: the
+  first backtick of the text ended the code span, Prettier collapsed the runs of
+  the prose after it, and both cells held the same text, so that the row said
+  "draw them differently" for two texts that draw the same. A cell whose text
+  holds a backtick is written between double backticks, and each cell of the
+  table is compared with the text that was drawn.
+- Rows of the table of forms kept for a requirement value that name an unquoted
+  value, and the start and the end of a value in quotes, for a sentence that
+  keeps the runs of every value of `id`, `text`, `type`, and `docRef`: a value
+  in quotes whose first word is a keyword (`text: "risk  high"`) and a value in
+  quotes with a tab between its words were drawn differently by 10.9.8, 11.7.0,
+  and 11.17.2, and by 11.7.0 and 11.17.2, and had no row.
+- Rows of the table of forms kept for the title of a flow or of a subgraph (a
+  markdown string, a data block, the layout `swimlane`, a swimlane diagram) that
+  say that versions draw the other form differently, where only the records of a
+  long title differ and the fixture that the row cites, with a short title,
+  draws the same in every version. A row names the condition that its records
+  show.
+- Fixtures named for a comment and a `;` after a class
+  (`class-name-runs-kept-comment-after` for `class A c   d %% x` of a block
+  diagram, `class-comment-after-kept-where-css-reads-class` for `:::cls   %% x`
+  of a mindmap node), and the sentence that called the `%% x` a comment after
+  the class. The tree has the `%% x` and the `;` inside the class text
+  (`BlockLiteral` `c   d %% x`, `MindmapLiteral` `cls   %% x`), and a selector
+  that holds `%% x` or `d;` styles the node in every version that counts, so
+  they are characters of the class, not a comment and not the end of a
+  statement.
+- A test named for a comment after a class
+  (`continued-semicolon-class-comment-…`) whose input is `:::c;  %% c` in a
+  requirement diagram, with the expected output `:::c; %% c`: the name and the
+  output read the `%% c` as a comment, and the tree has the one class `c;  %% c`
+  there. `classDef "c; %% c"` styles the node of `c; %% c` and not that of
+  `c;  %% c`, so the output with one space draws another figure. A case is named
+  after the node types that its input has in the tree.
+- A sentence that keeps a class of a requirement diagram as written, with
+  fixtures for the runs inside the class and none for the whitespace at the ends
+  of a string. The whitespace at the ends of an unquoted class is no part of the
+  class and is dropped, and at the ends of a string it is inside the quotes, so
+  the ends of a string are a case of their own: `classDef " c "` styles the node
+  of `r:::" c "` and not that of `r:::"  c  "`.
 - A sentence of the block and the state diagram document that says that both
   forms of `classDef k content:"a ,  b"` were drawn and every version that
   counts draws them the same, with a row of the table of records for the
@@ -985,6 +1466,14 @@ Contents:
   as an element of the flow and is printed on a line of its own, where at the
   end of the text both are dropped. Each condition that the sentence extends to
   a place has a fixture at that place.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, with fixtures for a line of only a `;` before a statement or
+  an `end`, and for none of: the `;` on the line of the statement or the `end`
+  (`;B`, `;end`), a directive on that line after the `;` (`;%%{init: {}}%%B`),
+  and an empty line between the statement and the `end` of a flow, which the
+  closing of a block drops. The case table named the line kinds of the gap and
+  not what stands on the line of the next statement or of the closing, and not
+  the rule of the closing that drops the empty lines before it.
 - A list of the types for which a form holds ("This holds for the texts that the
   formatter trims at their end: those of a timeline, journey, treeView, …"),
   where the printer of a listed type printed another form: the title of a user
@@ -1007,6 +1496,118 @@ Contents:
   last `;` that the sentences of the other types name are run with each form of
   the sentence: the `;` that ends the directive in place of the U+2028 or
   U+2029, and each follower.
+- A sentence that narrows the condition after the last `;` of an ishikawa line
+  and of the `accTitle:` and `accDescr:` lines of a use case diagram to spaces,
+  tabs, and directives, and that states the cases outside it (a no-break space,
+  U+2028, U+2029) for the ishikawa line only. The use case lines had a sentence
+  and test cases for U+2028 and U+2029 after the two `;`, and none for a
+  no-break space after them (`accTitle: a   b style:#x  ;  ;` and a no-break
+  space, which is printed `accTitle: a   b style:#x  ;;`). The table of the
+  cases of that sentence had no cell for the use case lines with a no-break
+  space.
+- A sentence that, for a directive with no word after its name, as in
+  `%%{wrap;`, the argument is the next word without the `;`, run with next lines
+  that begin with a word character only. It stood in the section "A line that a
+  `;` ends" and, in the same words, in the rules documents of flowchart, class,
+  state, ER, requirement, block, use case, and Venn. Where the next line begins
+  with a character that is no word character, as the `"` that opens a string in
+  a pie, a treemap, and a treeView diagram, the argument is free text with the
+  `;` and without it, and the two forms draw the same.
+- A sentence that a line of only a directive after an agentflow click statement
+  that holds an erased `click` stands at the first column, backed by fixtures of
+  a directive and by none of an empty description block (`accDescr {}`), which
+  mermaid.js removes before it reads the lines in the same way: the block that
+  the printer indented left a line of whitespace, and 12.0.0 and 12.3.0 rejected
+  the printed text. The case table of the sentence names what mermaid.js removes
+  before it reads the lines (a directive, a closed description block with no
+  text), each spelling of it, each thing that follows, and a directive before a
+  `;` and before a block (`%%{init: {}}%%;B`, `%%{init: {}}%%accDescr {}`).
+- A sentence that a line of only directives after an agentflow click statement
+  that holds an erased `click` stands at the first column, written and backed
+  with one directive on the line, and applied to a line of two directives with a
+  space between them (`%%{init: {}}%% %%{init: {}}%%`): mermaid.js removes both
+  and reads the space between them as a line of whitespace, which it rejects
+  after the statement unless whitespace ends the statement, so printing the line
+  at the first column and dropping the space at the end of the statement made
+  12.0.0 and 12.3.0 reject a text that they accept as written. The case table of
+  a sentence about a line of directives names a line of two directives with
+  whitespace between them, beside one of directives that touch each other.
+
+- A sentence and the description of a function about the line of only directives
+  after an agentflow click statement that holds an erased `click`, which say
+  that mermaid.js is left with the whitespace between the directives, or with a
+  dropped `;`, backed by a `;` at the end of a line and a line of only a `;`,
+  and by none of a `;` between two directives (`%%{init: {}}%%;%%{init: {}}%%`,
+  `;%%{init: {}}%% %%{init: {}}%%`, and a line of only a `;` before a line of
+  two directives and an empty line). mermaid.js reads the `;` of the written
+  line, which it accepts; the printed line has whitespace in its place, and
+  12.0.0 and 12.3.0 rejected it. The printed line is judged, not the written
+  one, and the case table of such a sentence has a `;` in each place that a
+  printed line drops it.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, backed by the items of a line (a directive, an empty
+  description block, a comment, a `;`) and by none of a comment that ends with a
+  `;` after an empty description block (`accDescr {}%% c;`) or of a line that
+  stays as written and starts with `;;` (`;;%% c;`): the printer indented both,
+  and 12.0.0 and 12.3.0 rejected them. The case table names what the printer
+  keeps as written besides the items of a gap.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("a line that stays as written and starts with a `;` stands at
+  the first column"), decided by the first character of the written line and
+  backed by `;;%% c;` and by none of the lines that mermaid.js reads as starting
+  with a `;` once it removes what stands before it (`%%{init: {}}%%;;%% c;`,
+  `%%{init: {}}%%; ;%% c;`, `%%{init: {}}%%%%{init: {}}%%;;%% c;`): the printer
+  indented them, and 12.0.0 and 12.3.0 rejected them. The case table of such a
+  sentence has each thing that mermaid.js removes before it reads the first
+  character of a line, and the lines that the sentence says are dropped.
+- A sentence that a line that starts with a `;` stands at the first column,
+  applied to a `;` that only a comment follows on its line (`;%% c;`). Where the
+  line is not kept as written, the printer drops that `;` as a separator before
+  a comment; where whitespace after the statement or a line of only a `;` keeps
+  the line, it stays, so that printing the line without that whitespace or `;`
+  line made the second formatting read another line and print it differently.
+  The case table of such a sentence has a `;` that only a comment follows, with
+  and without whitespace after the statement and a `;` line before it.
+- A reason for a form ("mermaid.js rejects the line indented") given for the
+  line after a line of only a `;` or after the whitespace that ends the
+  statement, where mermaid.js accepts the indentation. The reason holds only for
+  the line that stands right after the statement as printed, which that `;` line
+  or whitespace is dropped to make it; a sentence that gives the form for such a
+  line says that they are dropped.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` about a line of two directives with whitespace between them
+  (the line is printed as one line, and the `;` line stays before it), backed by
+  fixtures where the next statement stands on the line after the directives, and
+  by none where it stands on their line after the `;`
+  (`%%{init: {}}%% %%{init: {}}%%;B`). The printer split that line as it splits
+  directives that touch each other and dropped the `;` line before it, so that
+  12.0.0 and 12.3.0 rejected the printed text. The case table of such a sentence
+  has the next statement on the line of the directives and on the next line.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that splits on whether whitespace ends the statement, backed by
+  fixtures of one side for some of its cases: a statement after the `;` that
+  follows two directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`), a `;` that only a comment follows
+  (`;%% c;`) after the whitespace and after a `;` line, a directive, a `;`, and
+  a comment (`%%{init: {}}%%;%% c;`, `%%{init: {}}%%; %% c;`) on the line right
+  after the statement and after whitespace, and a line that starts with a `;`
+  and has two directives, followed by an empty line. U+2028 and U+2029 stood
+  only as escapes in test code, with none in the cases of the sentence. The
+  table of the cases of that sentence had the cells with whitespace after the
+  statement, without it, and after a `;` line, and lacked the cell after
+  whitespace and a `;` line and the cells of what may follow each of them: a
+  statement, an empty line, and the end of the text.
+- A sentence on a line that starts with a `;` and has two directives with
+  whitespace between them, after an agentflow click statement that holds an
+  erased `click`, that says the line is printed the same whether an empty line
+  follows it or not and lists a comment line, a line of directives that touch
+  each other, a line with a `;` between directives, an empty description block,
+  and a line of only a `;` as what follows a `;` line, with fixtures of a
+  statement, an empty line, and the end of the text after that line and none of
+  the five.
+- Test cases of U+2028 and U+2029 after such lines (36 of them, in the cases of
+  the agentflow tests) that no document cited with `[test: …]`, where the
+  document cites the 16 cases of the same kind.
 - A sentence that a state `classDef` whose final `;` is dropped "formats as a
   line without that `;`, including its usual style spacing", backed by fixtures
   whose styles have one word or one run each: `classDef c fill:red   x   y;` was
@@ -1015,6 +1616,38 @@ Contents:
   the usual spacing that the sentence names (the runs between the words, the
   whitespace around the `,` that a string holds) has a fixture that holds a line
   with the `;` and a line with the same styles without it.
+
+- The first versions of a `calc()` as an argument of a color function, taken
+  from the row `css.types.calc.color_component` of browser-compat-data (Chrome
+  119, Firefox 128, Safari 16.4). The row is a `calc()` in a component of a
+  relative color, and a note of `css.types.calc` gives Firefox 59 for a `calc()`
+  in `rgb()`, so the numbers are false for `rgb(calc(1 + 2), 2, 3)`. A row of
+  that file is read for its scope, its `spec_url`, and its tags, and a version
+  is stated for the scope that the row has.
+- The first versions of a relative color taken as the versions of its full
+  support. The rows `rgb.relative_syntax` and `hsl.relative_syntax` have full
+  support from Chrome 122 and 125 and from Safari 18, and an earlier entry with
+  `partial_implementation` (Chrome 119, Safari 16.4) that reads the form and
+  computes the channels wrongly. A sentence that gives the first version of a
+  form reads every entry of its row, and names the partial one.
+- Two kinds of color function that no browser or some browser reads, given as
+  all there is, where the printer also answers as for the second kind for a
+  function with another function or a comment inside, or one that starts with
+  `from` and whitespace, such as `rgb(foo(1), 2, 3)`, which no browser reads.
+  The sentence names the third group.
+- A relative color described as any function with `from` inside. The printer
+  answers for `from` followed by whitespace at the start of the arguments
+  (`rgb(from foo r g b)`); `rgb(from)` is no color to it.
+- "The printer touches only a function that every browser reads", given with a
+  definition by digits and at most one dot that takes in `rgb(5.,2,3)` (no
+  browser reads it), `rgb(1.5,2,3)` (browsers read it from Chrome 66, Firefox
+  52, and Safari 12.1), and `rgba(1,2,3,50%)` (the current browsers read it; no
+  first version is recorded). The definition and the answer about the color
+  (`answerAboutColor`) are two readings of one text; where they differ, the
+  sentence names every difference, not two of three.
+- A test row `RGB(1,2,3)` asserted as a color candidate: the pattern of
+  mermaid.js takes the name of a function in lower case only, so the candidate
+  of that text is the word `RGB`.
 
 ## 4. Reviewing a change of these documents
 
@@ -1049,6 +1682,12 @@ Contents:
 - Japanese quotes flagged as wrong against the head of a pull request, where the
   list holds the row as it is.
 - Japanese quotes without the space of a line break (「…、 値の終わりの」).
+- Quotes of added rows that keep the backticks of the sentence (`;` in the
+  quote), in 90 English and 88 Japanese rows of one destination, and Japanese
+  quotes without the space of a line break in 87 of its rows: the check that
+  found the quotes in the documents removed all whitespace and backticks first.
+  A check of a quote strips only the backticks and links, collapses each run of
+  whitespace to one space, and compares the rest exactly.
 - Quotes with `[rule 2](…)` inside; two quotes of one cell read as one.
 - `end`, U+2028, and a line feed written as `end`; `A->>B:`, a tab, a space, and
   a line feed written as `A->>B:`.

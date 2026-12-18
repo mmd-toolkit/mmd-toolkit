@@ -1,0 +1,29 @@
+sequenceDiagram
+  participant A
+  loop a  <b>c</b>   d
+    A ->> A: x
+  end
+  opt e  <pre>f   g</pre>
+    A ->> A: x
+  end
+  break h  <i>j</i>   k
+    A ->> A: x
+  end
+  alt l  <b>m</b>   n
+    A ->> A: x
+  else o  <b>p</b>   q
+    A ->> A: y
+  end
+  par r  <b>s</b>   t
+    A ->> A: x
+  and u  <b>v</b>   w
+    A ->> A: y
+  end
+  critical x  <b>y</b>   z
+    A ->> A: x
+  option a  <b>b</b>   c
+    A ->> A: y
+  end
+  rect red  <b>x</b>   y
+    A ->> A: x
+  end

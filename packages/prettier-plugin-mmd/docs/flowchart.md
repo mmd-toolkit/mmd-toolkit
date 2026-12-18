@@ -683,13 +683,219 @@ part of the statement.
 
 [fixture: semicolons/kept-before-trailing-directive]
 
-A line that dropping a `;` would change the end of, or the `;` that the line
-rule ignores in, is printed as written: a `;` after a directive that is not
-closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+A `;` after a directive that is not closed is printed as written, in a flowchart
+and in a swimlane diagram (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text is drawn
+differently, or is rejected, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
-[corpus fixture: flowchart/ignored-semicolon-after-directive-1abc682b] [corpus
-fixture: flowchart/style-line-separator-semicolon-2a0f3253]
+- `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
+  `classDef c fill:red %%{wrap foo;`, and `classDef c fill:#f00 %%{wrap foo;`,
+  each before a line that holds a statement.
+
+  [fixture: semicolons/unclosed-directive-argument-style-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-style-before-line-kept]
+
+- `accTitle: t %%{wrap foo;`, `subgraph S %%{wrap foo;`, and
+  `direction LR %%{wrap foo;` in a subgraph, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-title-subgraph-direction-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-title-subgraph-direction-kept]
+
+- `linkStyle 0 stroke:red %%{wrap foo;` and
+  `linkStyle default stroke:red %%{wrap foo;`, each before a line that holds a
+  statement.
+
+  [fixture: semicolons/unclosed-directive-link-style-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-link-style-kept]
+
+- `N %%{wrap foo;` and `N-->M %%{wrap foo;`, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-node-and-edge-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-node-and-edge-before-line-kept]
+
+- `N[x] %%{wrap foo;`, `N & M %%{wrap foo;`, `N-->|x|M %%{wrap foo;`, and
+  `accDescr: t %%{wrap foo;`, each before a line that holds a statement, and
+  `class A c%%{wrap foo;`, `click A call cb()%%{wrap foo;`, and
+  `click A "http://x"%%{wrap foo;`, with no whitespace before the directive,
+  each before a line that holds a statement.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-other-statements-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-other-statements-before-line-kept]
+
+- `style A fill:red%%{wrap foo;`, `classDef c fill:#f00%%{wrap foo;`,
+  `linkStyle 0 stroke:red%%{wrap foo;`, `accTitle: t%%{wrap foo;`,
+  `subgraph S%%{wrap foo;`, `direction LR%%{wrap foo;`, `N%%{wrap foo;`, and
+  `N-->M%%{wrap foo;`, with no whitespace before the directive, each before a
+  line that holds a statement.
+
+  [fixture: semicolons/unclosed-directive-argument-touching-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-touching-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture: semicolons/unclosed-directive-argument-title-at-end-kept] [fixture:
+  semicolons/unclosed-directive-argument-description-at-end-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-argument-title-at-end-kept] [fixture:
+  semicolons/swimlane-unclosed-directive-argument-description-at-end-kept]
+
+- `style A fill:red %%{wrap;`, `classDef c fill:#f00%%{wrap;`,
+  `linkStyle 0 stroke:red %%{wrap;`, `accTitle: t %%{wrap;`, `N %%{wrap;`, and
+  `N-->M %%{wrap;`, each before the lines `C` and `D`, and
+  `style A fill:red %%{wrap;` before the line `C-->D`.
+
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons/unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture:
+  semicolons/unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-title-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-node-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture: semicolons/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-class-def-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-link-style-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-title-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-node-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-edge-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-style-before-words-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, or is rejected, in these forms of a node with a data block (a
+version that rejects both forms shows no difference):
+
+- `N@{ shape: rect }%%{wrap foo;`, with no whitespace before the directive,
+  before a line that holds a statement, in every version that counts for a
+  swimlane diagram and in every version that counts for a flowchart except
+  10.9.8, which rejects both forms.
+
+  [fixture:
+  semicolons/unclosed-directive-argument-data-block-touching-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-data-block-touching-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap foo;`, before a line that holds a statement, in
+  12.3.0.
+
+  [fixture: semicolons/unclosed-directive-argument-data-block-before-line-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-argument-data-block-before-line-kept]
+
+- `N@{ shape: rect } %%{wrap;`, before the lines `C` and `D`, in every version
+  that counts for a swimlane diagram and in every version that counts for a
+  flowchart except 10.9.8, which rejects both forms.
+
+  [fixture:
+  semicolons/unclosed-directive-no-argument-data-block-before-text-kept]
+  [fixture:
+  semicolons/swimlane-unclosed-directive-no-argument-data-block-before-text-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`style A fill:red %%{wrap foo;` at the end of the text,
+`style A fill:red %%{wrap;` at the end of the text or before one word, and a
+directive with a free-text argument: `linkStyle 0 stroke:red %%{init: {}  ;` at
+the end of the text and `A %%{init: {}  ;` before a line that holds a statement.
+An ignored `;` next to another `;` is printed as written too.
+
+[fixture: semicolons/unclosed-directive-argument-style-at-end-kept] [fixture:
+semicolons/unclosed-directive-no-argument-at-end-kept] [fixture:
+semicolons/unclosed-directive-no-argument-before-word-kept] [fixture:
+semicolons/unclosed-free-text-directive-kept] [fixture:
+semicolons/unclosed-free-text-directive-before-line-kept] [fixture:
+semicolons/swimlane-unclosed-directive-argument-style-at-end-kept] [fixture:
+semicolons/swimlane-unclosed-directive-no-argument-at-end-kept] [fixture:
+semicolons/swimlane-unclosed-directive-no-argument-before-word-kept] [fixture:
+semicolons/swimlane-unclosed-free-text-directive-kept] [fixture:
+semicolons/swimlane-unclosed-free-text-directive-before-line-kept] [fixture:
+statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept] [corpus
+fixture: flowchart/ignored-semicolon-after-directive-1abc682b]
+
+A `;` before U+2028 and U+2029 is printed as written too; see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
+without the `;` is drawn differently in these forms, in the versions that each
+form names (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red;`, U+2028 or U+2029, and a statement on the same line, in
+  every version that counts.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 before a
+  statement on the same line] [test: style semicolons: swimlane, a `;` and
+  U+2028 or U+2029 before a statement on the same line]
+
+- `style A fill:red;`, U+2028 or U+2029, and then the end of a line, the end of
+  the text, or a `;`, in a flowchart diagram, in 10.9.8.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a `style`
+  at the end of a line and before a `;`] [test: style semicolons: flowchart
+  style, U+2028 at the end of the text] [test: style semicolons: flowchart
+  style, U+2029 at the end of the text]
+
+- `linkStyle 0 stroke:red;`, U+2028 or U+2029, and then the end of a line, the
+  end of the text, a statement on the same line, or a `;`, in every version that
+  counts.
+
+  [test: style semicolons: flowchart linkStyle, a `;` and U+2028 or U+2029 at
+  the end of a line, before a statement on the same line, and before a `;`]
+  [test: style semicolons: flowchart linkStyle, U+2028 at the end of the text]
+  [test: style semicolons: flowchart linkStyle, U+2029 at the end of the text]
+  [test: style semicolons: swimlane linkStyle, a `;` and U+2028 or U+2029 at the
+  end of a line, before a statement on the same line, and before a `;`] [test:
+  style semicolons: swimlane linkStyle, U+2028 at the end of the text] [test:
+  style semicolons: swimlane linkStyle, U+2029 at the end of the text]
+
+- `classDef c fill:red;`, U+2028 or U+2029, and then the end of a line or the
+  end of the text, a statement on the same line, or a `;`, also where a node has
+  the class `c` before the `classDef`, in every version that counts.
+
+  [test: style semicolons: flowchart, a `;` and U+2028 or U+2029 after a
+  `classDef` at the end of a line, before a statement on the same line, and
+  before a `;`] [test: style semicolons: swimlane, a `;` and U+2028 or U+2029
+  after a `classDef` at the end of a line, before a statement on the same line,
+  and before a `;`] [test: style semicolons: flowchart, a `;` and U+2028 or
+  U+2029 after a `classDef` of a class that a node has] [test: style semicolons:
+  swimlane, a `;` and U+2028 or U+2029 after a `classDef` of a class that a node
+  has] [test: style semicolons: flowchart classDef, U+2028 at the end of the
+  text] [test: style semicolons: flowchart classDef, U+2029 at the end of the
+  text] [test: style semicolons: flowchart classDef with a class on a node,
+  U+2028 at the end of the text] [test: style semicolons: flowchart classDef
+  with a class on a node, U+2029 at the end of the text] [test: style
+  semicolons: swimlane classDef, U+2028 at the end of the text] [test: style
+  semicolons: swimlane classDef, U+2029 at the end of the text] [test: style
+  semicolons: swimlane classDef with a class on a node, U+2028 at the end of the
+  text] [test: style semicolons: swimlane classDef with a class on a node,
+  U+2029 at the end of the text]
+
+A `;` before U+2028 and U+2029 is printed as written in any other form too.
+
+[corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 
 A `style` or `classDef` line of this kind is printed as written from the start
 of its statement, so only the indentation before the statement changes.
@@ -846,30 +1052,46 @@ A `;` that the line rule ignores, between two tokens of a statement or between
 two statements on a line, is read as not there, so the whitespace around it
 follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
-where spaces or tabs were written around it; where the gap has none, the `;`
-touches both tokens; where the gap lies before an edge id that starts as an
-arrow does, one space follows where whitespace was written anywhere in the gap,
-and none where it was not, as [Arrow spacing](#arrow-spacing) says. After the
-closing bracket of a shape, the gap before an edge id has one space, as
-[Arrow spacing](#arrow-spacing) says: `A[style:#x];e1@-->B` is printed
-`A[style:#x]; e1@--> B`. The whitespace of a gap that lies inside the stretch
-that the rule reads, of a gap that holds a U+2028 or U+2029, and of the gap
-right after the keyword of the diagram stays as written, because diagram
-detection reads the text before the `;` is removed (`cynefin-beta ;complex` is
-detected, `cynefin-beta; complex` is not). The stretch that the rule reads runs
-from the first `:` after `style` to the last `#` before the last `;` of the
-line, so the gaps around the arrow of `A[style]   -->   B[:#x;y]` stand outside
-it and are printed like any other gap. On a line that is printed as written,
-such as one with an ignored `;` before a U+2028 or U+2029, they stay as written
-too. A `;` that stays at the end of a line, before a directive, keeps whether
-whitespace stands before it, as one space.
+where whitespace was written around it (a space, a tab, a no-break space, a form
+feed, U+3000, or another whitespace character that is no U+2028 or U+2029);
+where the gap has none, the `;` touches both tokens; where the gap lies before
+an edge id that starts as an arrow does, one space follows where whitespace was
+written anywhere in the gap, and none where it was not, as
+[Arrow spacing](#arrow-spacing) says. After the closing bracket of a shape, the
+gap before an edge id has one space, as [Arrow spacing](#arrow-spacing) says:
+`A[style:#x];e1@-->B` is printed `A[style:#x]; e1@--> B`. The whitespace of a
+gap that lies inside the stretch that the rule reads, of a gap that holds a
+U+2028 or U+2029, and of the gap right after the keyword of the diagram stays as
+written, because diagram detection reads the text before the `;` is removed
+(`cynefin-beta ;complex` is detected, `cynefin-beta; complex` is not). The
+stretch that the rule reads runs from the first `:` after `style` to the last
+`#` before the last `;` of the line, so the gaps around the arrow of
+`A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
+On a line that is printed as written, such as one with an ignored `;` before a
+U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
+line, before a directive, keeps whether whitespace stands before it, as one
+space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
 semicolons/kept-before-trailing-directive-spaced] [test: U+2028 after a `;`
 before an edge id] [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id] [test: U+2029 after a `;` and a
-space before an edge id]
+space before an edge id] [test: A no-break space before an ignored `;` before an
+edge id after a node] [test: A no-break space after an ignored `;` before an
+edge id after a node] [test: A no-break space on both sides of an ignored `;`
+before an edge id after a node] [test: U+3000 before an ignored `;` before an
+edge id after a node] [test: U+3000 after an ignored `;` before an edge id after
+a node] [test: U+3000 on both sides of an ignored `;` before an edge id after a
+node] [test: A form feed before an ignored `;` before an edge id after a node]
+[test: A form feed after an ignored `;` before an edge id after a node] [test: A
+form feed on both sides of an ignored `;` before an edge id after a node] [test:
+U+2028 before an ignored `;` before an edge id after a node] [test: U+2028 after
+an ignored `;` before an edge id after a node] [test: U+2029 before an ignored
+`;` before an edge id after a node] [test: U+2029 after an ignored `;` before an
+edge id after a node] [test: A no-break space after a `;` before a directive at
+the end of a line] [test: U+3000 after a `;` before a directive at the end of a
+line] [test: A form feed after a `;` before a directive at the end of a line]
 
 A `;` that ends a `style` or `classDef` statement and stands after a U+2028 or
 U+2029 that follows the statement on its line, with only whitespace and line
@@ -995,16 +1217,43 @@ whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
 flowchart/gram-data-shape-known] [corpus fixture:
 flowchart/gram-data-space-before]
 
-A run of spaces and tabs inside the name of a subgraph, which becomes its title,
-is printed as one space where mermaid.js draws the title without a width, and
-kept where it wraps the title: in a markdown string, a subgraph with a data
-block (the id of a subgraph named by a string is the text between the quotes,
-without the whitespace at its ends, and for a markdown string the text between
-its backquotes: `subgraph "S"` and `subgraph " S "` have the id `S`), and a
-diagram that names `swimlane` (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A `:::` touches the vertex before it and the class after it (`A:::c`). It is a
+mark between two things, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
+on each side for spaces and tabs, but every version that counts rejects
+`A ::: c`, `A :::c`, and `A::: c`, in a swimlane diagram too, so a vertex keeps
+its `:::` touching (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: whitespace-between-tokens/subgraph-name-runs-collapsed] [fixture:
+[fixture: whitespace-between-tokens/class-marker-touching-kept] [fixture:
+whitespace-between-tokens/class-marker-touching-kept-swimlane]
+
+The title of a subgraph, and the name that becomes its title, keep the runs of
+spaces and tabs between their words: some of the versions of mermaid.js that
+count draw the runs when a long title wraps, and the formatter does not know the
+width at which it wraps. This applies to an empty subgraph too, to a markdown
+string, to a subgraph with a data block (the id of a subgraph named by a string
+is the text between the quotes, without the whitespace at its ends, and for a
+markdown string the text between its backquotes: `subgraph "S"` and
+`subgraph " S "` have the id `S`), and to a diagram that draws lanes (a
+`swimlane-beta` diagram, or one whose settings give the layout `swimlane`),
+whose settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+or whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+where the runs between the words are drawn too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A run at an end of a title, which every version that counts draws the same as
+one space in each of them, is printed as one space, and in a markdown string the
+ends are those inside its backquotes (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
+reach no title, whatever they spell.
+
+[fixture: subgraph-header/long-title-with-member-runs-kept] [fixture:
+subgraph-header/title-end-runs-collapsed] [fixture:
+subgraph-header/long-empty-title-runs-kept] [fixture:
+whitespace-between-tokens/subgraph-name-runs-kept] [fixture:
 subgraph-header/markdown-title-runs-kept] [fixture:
 subgraph-header/collapsed-title-runs-kept] [fixture:
 flowchart/subgraph-header/id-directive-in-data-target-kept] [fixture:
@@ -1013,7 +1262,26 @@ subgraph-header/collapsed-markdown-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
 subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
 subgraph-header/swimlane-title-runs-kept] [fixture:
-subgraph-header/layout-swimlane-title-runs-kept]
+subgraph-header/layout-swimlane-title-runs-kept] [fixture:
+subgraph-header/html-labels-title-runs-kept] [fixture:
+subgraph-header/white-space-theme-css-title-runs-kept] [fixture:
+subgraph-header/markdown-title-end-runs-collapsed] [fixture:
+subgraph-header/markdown-name-end-runs-collapsed] [fixture:
+subgraph-header/data-block-title-end-runs-collapsed] [fixture:
+subgraph-header/data-block-name-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-title-end-runs-collapsed] [fixture:
+subgraph-header/swimlane-name-end-runs-collapsed] [fixture:
+subgraph-header/white-space-classdef-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-style-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-linkstyle-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-collapsed]
+[fixture:
+subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
+[fixture:
+subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
 before the colon of its key and one space after it where the value is not empty.
@@ -1293,7 +1561,7 @@ The text of a `direction` statement before `direction` and after the value is
 the exception, kept as written (see [Direction](#direction)).
 
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced] [fixture:
-whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
+whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
 In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space,
@@ -1462,7 +1730,7 @@ flowchart LR
 ```
 
 Input
-([whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-input.mmd)):
 
 ```mmd
 flowchart LR
@@ -1472,11 +1740,11 @@ flowchart LR
 ```
 
 Output
-([whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-output.mmd)):
 
 ```mmd
 flowchart LR
-  subgraph a b
+  subgraph a   b
     A
   end
 ```
@@ -4272,6 +4540,40 @@ and `accDescr`) is not one of those words: `subgraph "class"` is printed
 versions that count draw the name the same in both forms (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
+A longer run of spaces between the words of a name, or of spaces and tabs
+between the words of a title in brackets, counts as one space here and stays as
+written: `subgraph "a  b"` is printed `subgraph a  b`. The versions of
+mermaid.js that count draw both forms the same. A name with a tab between its
+words keeps its quotes, and the tab: no pair of marks stands round the name, so
+without the quotes the tab would look like a gap between two words
+([rule 3](./printed-form.md#3-a-spelling)). A title in brackets has the brackets
+round it, which show where it starts and where it ends, so a tab between its
+words needs no quotes: `subgraph T["a b"]`, with a tab between the letters, is
+printed `subgraph T[a b]`. The versions that count draw both forms the same,
+also in a diagram that draws lanes or whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+and for a subgraph with a data block (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A tab at the start or at the end of a title counts as the space at an end of a
+title, so the tab is printed as one space and the title keeps its quotes, also
+in a diagram whose frontmatter or directives declare `white-space`. A name with
+a run of spaces is printed without its quotes in these diagrams too, where the
+name keeps the runs between its words.
+
+[fixture: quotes/subgraph-names-with-runs-without-quotes] [fixture:
+quotes/subgraph-names-tabs-quotes-kept] [fixture:
+whitespace-between-tokens/subgraph-quoted-name-runs-kept] [fixture:
+quotes/subgraph-names-with-runs-in-swimlane-without-quotes] [fixture:
+quotes/subgraph-names-with-runs-in-white-space-without-quotes] [fixture:
+quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
+quotes/subgraph-names-with-runs-and-data-block-without-quotes] [fixture:
+quotes/bracketed-title-tab-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-white-space-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-white-space-mixed-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-data-block-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-swimlane-quotes-dropped] [fixture:
+quotes/bracketed-title-tab-at-end-white-space-quotes-kept]
+
 The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
 in a swimlane diagram, keep their quotes by the correction of
 [rule 3](./printed-form.md#3-a-spelling). So does a name with a `.` (`"a.b"`,
@@ -4319,7 +4621,6 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
 quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
-quotes/subgraph-names-with-runs-without-quotes] [fixture:
 quotes/subgraph-names-before-a-comment-mark] [fixture:
 quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]

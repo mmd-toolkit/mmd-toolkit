@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "The property white-space of a classDef is rejected: the chart supports no style of that name."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "style named white-space is not supported."
+  }
+}

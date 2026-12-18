@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@mmd-toolkit/parser": "workspace:^",
+    "js-yaml": "^5.0.0",
     "marked": "^18.2.1"
   },
   "devDependencies": {
