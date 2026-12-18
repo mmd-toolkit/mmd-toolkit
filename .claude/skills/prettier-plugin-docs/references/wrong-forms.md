@@ -257,6 +257,18 @@ Contents:
   width that the text itself writes is read by the formatter. The conclusion
   stands on the font alone: the browser chooses the font, and the formatter does
   not know it.
+- "No rule gives the form" of a space and a `;` after an agentflow click
+  statement that holds an erased `click` (`click A href click "/u" ;B`),
+  proposed as a choice between keeping the `;` and keeping the space. The
+  sentences on names and headings of the same document already keep the
+  whitespace that ends a click id before a `;` that becomes a line break, and
+  drop the `;`.
+- "Rule 1 prints no whitespace at the end of a line", and "rule 1 removes it",
+  for a form feed, a no-break space, U+2028, and U+2029 after an agentflow click
+  statement. Rule 1 gives the whitespace of spaces and tabs there, and gives no
+  form for the other characters, so the sentence and the row of the table of
+  kept forms name spaces and tabs, and a sentence about the other characters
+  states what is printed and what mermaid.js does.
 - A row of the table of forms kept for versions that count that says "every
   version that counts" for the other form of an attribute selector in a style of
   a class diagram, where 10.9.8 draws both forms the same: it puts the styles
@@ -633,6 +645,19 @@ Contents:
   the title, the description, the data) after the input was parsed, says comment
   only for the `Comment` node, and holds no list of the places where a `Comment`
   stands.
+- A row of the table of kept forms whose cell "The rules would print" holds the
+  form that the formatter prints: for the `;` that starts the line after an
+  agentflow click statement, the row gave as the form that both versions reject
+  a `;` on a line of its own at column one with the statement on the next line,
+  which is the printed form. The cell was not compared with a run of the case.
+- A sentence whose condition is wider than what the printer does: "where an
+  empty line, a comment line, a line of directives, or the end of the text
+  follows, no whitespace is printed" held for the empty line before the `end` of
+  a flow too, where the printer drops that empty line and keeps the whitespace,
+  and "a `;` line followed by an empty line is dropped" held where the closing
+  of the block follows, where the printer kept the `;` line and dropped the
+  empty line. Each condition of such a sentence is run with each kind of line
+  that it names, also with the closing of a block after it.
 - A rule of the skill that states for every diagram type that after an unquoted
   name, value, or class the `%%` and the text after it are characters of the
   text. The tree of a state diagram holds the name `A` and the comment `%% c`
@@ -762,6 +787,50 @@ Contents:
 - A sentence for the end of a string of JSON that says "a `"` that no `\` takes"
   without saying what the `\` does: a `\` takes the one character after it, so
   the `"` of `\"` does not close the string, and the `"` of `\\"` does.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` (`click A href click "/u"`) that says the whitespace ends the
+  statement and the line of only a `;` after it is dropped, for a flow and for
+  `global` as for the top level. A line of only a `;` of a flow or of `global`
+  is an element of the container and stays on a line of its own at the
+  indentation of the statements, where whitespace, a comment, or a directive
+  after a space ends the statement; only at the top level it is dropped. A
+  sentence that says "a container" lists the top level, a flow, and `global`
+  apart, each with a fixture.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("mermaid.js rejects it unless one whitespace character ends
+  the click statement at the end of its line") without the condition that the
+  statement ends its line, beside a fixture that shows the opposite: a directive
+  after a space on the line of the statement leaves whitespace that ends it once
+  mermaid.js removes the directive, and the next line is accepted.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that points with "(see above)" to an explanation that stands
+  below it, and a comment of the function that decides the line that says
+  "whatever the directives are" where directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`) are printed on one line at the indentation
+  of the statements. A pointer names the direction of what it points to, and a
+  claim of every directive names the case that it leaves out.
+- A sentence on that line that calls the written form "a line of whitespace for
+  mermaid.js" where the line of whitespace is the one that results from dropping
+  the `;`, and that says "such a line" for a line that starts with a `;` and
+  stands at the first column, where the Japanese sentence names that line.
+- A Japanese sentence on the line right after an agentflow click statement that
+  holds an erased `click` that gives the condition "a line that starts with a
+  `;` where it is kept as written" where the English sentence gives "a line that
+  starts with a `;` once mermaid.js removes the directives and the empty
+  description blocks". The Japanese sentence held a narrower set of lines than
+  the English one, and no fixture of the narrower set told them apart.
+- A Japanese sentence on that line that lists what follows a line starting with
+  a `;` as "a line of only an empty description block" where the English
+  sentence says "an empty description block": a line of only a `;` is dropped
+  also where a statement, a space, a comment, a directive, or a `;` follows the
+  empty description block on its line (`accDescr {}B`, `accDescr {} B`,
+  `accDescr {} %% c`).
+- A sentence on the lines that follow a line that starts with a `;` after an
+  agentflow click statement that holds an erased `click`, which says "the `;`
+  line" is dropped where one of a list of lines follows it. "The `;` line" fits
+  a line of only a `;` and a line that starts with a `;` and holds two
+  directives with whitespace between them, and the second is not dropped: its
+  `;` stays at the first column.
 
 ## 3. How a sentence is backed
 
@@ -1397,6 +1466,14 @@ Contents:
   as an element of the flow and is printed on a line of its own, where at the
   end of the text both are dropped. Each condition that the sentence extends to
   a place has a fixture at that place.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, with fixtures for a line of only a `;` before a statement or
+  an `end`, and for none of: the `;` on the line of the statement or the `end`
+  (`;B`, `;end`), a directive on that line after the `;` (`;%%{init: {}}%%B`),
+  and an empty line between the statement and the `end` of a flow, which the
+  closing of a block drops. The case table named the line kinds of the gap and
+  not what stands on the line of the next statement or of the closing, and not
+  the rule of the closing that drops the empty lines before it.
 - A list of the types for which a form holds ("This holds for the texts that the
   formatter trims at their end: those of a timeline, journey, treeView, …"),
   where the printer of a listed type printed another form: the title of a user
@@ -1436,6 +1513,101 @@ Contents:
   with a character that is no word character, as the `"` that opens a string in
   a pie, a treemap, and a treeView diagram, the argument is free text with the
   `;` and without it, and the two forms draw the same.
+- A sentence that a line of only a directive after an agentflow click statement
+  that holds an erased `click` stands at the first column, backed by fixtures of
+  a directive and by none of an empty description block (`accDescr {}`), which
+  mermaid.js removes before it reads the lines in the same way: the block that
+  the printer indented left a line of whitespace, and 12.0.0 and 12.3.0 rejected
+  the printed text. The case table of the sentence names what mermaid.js removes
+  before it reads the lines (a directive, a closed description block with no
+  text), each spelling of it, each thing that follows, and a directive before a
+  `;` and before a block (`%%{init: {}}%%;B`, `%%{init: {}}%%accDescr {}`).
+- A sentence that a line of only directives after an agentflow click statement
+  that holds an erased `click` stands at the first column, written and backed
+  with one directive on the line, and applied to a line of two directives with a
+  space between them (`%%{init: {}}%% %%{init: {}}%%`): mermaid.js removes both
+  and reads the space between them as a line of whitespace, which it rejects
+  after the statement unless whitespace ends the statement, so printing the line
+  at the first column and dropping the space at the end of the statement made
+  12.0.0 and 12.3.0 reject a text that they accept as written. The case table of
+  a sentence about a line of directives names a line of two directives with
+  whitespace between them, beside one of directives that touch each other.
+
+- A sentence and the description of a function about the line of only directives
+  after an agentflow click statement that holds an erased `click`, which say
+  that mermaid.js is left with the whitespace between the directives, or with a
+  dropped `;`, backed by a `;` at the end of a line and a line of only a `;`,
+  and by none of a `;` between two directives (`%%{init: {}}%%;%%{init: {}}%%`,
+  `;%%{init: {}}%% %%{init: {}}%%`, and a line of only a `;` before a line of
+  two directives and an empty line). mermaid.js reads the `;` of the written
+  line, which it accepts; the printed line has whitespace in its place, and
+  12.0.0 and 12.3.0 rejected it. The printed line is judged, not the written
+  one, and the case table of such a sentence has a `;` in each place that a
+  printed line drops it.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click`, backed by the items of a line (a directive, an empty
+  description block, a comment, a `;`) and by none of a comment that ends with a
+  `;` after an empty description block (`accDescr {}%% c;`) or of a line that
+  stays as written and starts with `;;` (`;;%% c;`): the printer indented both,
+  and 12.0.0 and 12.3.0 rejected them. The case table names what the printer
+  keeps as written besides the items of a gap.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` ("a line that stays as written and starts with a `;` stands at
+  the first column"), decided by the first character of the written line and
+  backed by `;;%% c;` and by none of the lines that mermaid.js reads as starting
+  with a `;` once it removes what stands before it (`%%{init: {}}%%;;%% c;`,
+  `%%{init: {}}%%; ;%% c;`, `%%{init: {}}%%%%{init: {}}%%;;%% c;`): the printer
+  indented them, and 12.0.0 and 12.3.0 rejected them. The case table of such a
+  sentence has each thing that mermaid.js removes before it reads the first
+  character of a line, and the lines that the sentence says are dropped.
+- A sentence that a line that starts with a `;` stands at the first column,
+  applied to a `;` that only a comment follows on its line (`;%% c;`). Where the
+  line is not kept as written, the printer drops that `;` as a separator before
+  a comment; where whitespace after the statement or a line of only a `;` keeps
+  the line, it stays, so that printing the line without that whitespace or `;`
+  line made the second formatting read another line and print it differently.
+  The case table of such a sentence has a `;` that only a comment follows, with
+  and without whitespace after the statement and a `;` line before it.
+- A reason for a form ("mermaid.js rejects the line indented") given for the
+  line after a line of only a `;` or after the whitespace that ends the
+  statement, where mermaid.js accepts the indentation. The reason holds only for
+  the line that stands right after the statement as printed, which that `;` line
+  or whitespace is dropped to make it; a sentence that gives the form for such a
+  line says that they are dropped.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` about a line of two directives with whitespace between them
+  (the line is printed as one line, and the `;` line stays before it), backed by
+  fixtures where the next statement stands on the line after the directives, and
+  by none where it stands on their line after the `;`
+  (`%%{init: {}}%% %%{init: {}}%%;B`). The printer split that line as it splits
+  directives that touch each other and dropped the `;` line before it, so that
+  12.0.0 and 12.3.0 rejected the printed text. The case table of such a sentence
+  has the next statement on the line of the directives and on the next line.
+- A sentence on the line right after an agentflow click statement that holds an
+  erased `click` that splits on whether whitespace ends the statement, backed by
+  fixtures of one side for some of its cases: a statement after the `;` that
+  follows two directives with whitespace between them
+  (`%%{init: {}}%% %%{init: {}}%%;B`), a `;` that only a comment follows
+  (`;%% c;`) after the whitespace and after a `;` line, a directive, a `;`, and
+  a comment (`%%{init: {}}%%;%% c;`, `%%{init: {}}%%; %% c;`) on the line right
+  after the statement and after whitespace, and a line that starts with a `;`
+  and has two directives, followed by an empty line. U+2028 and U+2029 stood
+  only as escapes in test code, with none in the cases of the sentence. The
+  table of the cases of that sentence had the cells with whitespace after the
+  statement, without it, and after a `;` line, and lacked the cell after
+  whitespace and a `;` line and the cells of what may follow each of them: a
+  statement, an empty line, and the end of the text.
+- A sentence on a line that starts with a `;` and has two directives with
+  whitespace between them, after an agentflow click statement that holds an
+  erased `click`, that says the line is printed the same whether an empty line
+  follows it or not and lists a comment line, a line of directives that touch
+  each other, a line with a `;` between directives, an empty description block,
+  and a line of only a `;` as what follows a `;` line, with fixtures of a
+  statement, an empty line, and the end of the text after that line and none of
+  the five.
+- Test cases of U+2028 and U+2029 after such lines (36 of them, in the cases of
+  the agentflow tests) that no document cited with `[test: …]`, where the
+  document cites the 16 cases of the same kind.
 - A sentence that a state `classDef` whose final `;` is dropped "formats as a
   line without that `;`, including its usual style spacing", backed by fixtures
   whose styles have one word or one run each: `classDef c fill:red   x   y;` was
