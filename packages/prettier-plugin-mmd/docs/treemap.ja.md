@@ -286,7 +286,13 @@ treemap
 印と class 名を第 1 桁の別々の行に置くと、selector が、
 修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
-印の前に空白を足すと、拒否されるためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+両側に空白を 1 つずつ置きますが、
+対象にするどの版も印の前か後ろに空白があると拒否するので、
+葉 `"Leaf": 2:::zz` は接したままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
 
 [corpus fixture: treemap/lex-selector-single-letter]
@@ -298,6 +304,8 @@ treemap
 [fixture: treemap/selectors/one-letter]
 
 [fixture: treemap/selectors/underscore]
+
+[fixture: treemap/selectors/marker-touching-kept]
 
 [fixture: treemap/selectors/keyword]
 
@@ -1095,6 +1103,9 @@ style のない `classDef` でも同じです。
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
+`:` と `#` の間に空白がある名前（`"style:  #red;inside"` など）は範囲を持たず、
+そこの空白の連続は、ほかの名前と同じく、
+空白 1 つにします（[Names](#names)を参照）。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
@@ -1107,6 +1118,7 @@ style のない `classDef` でも同じです。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
+[fixture: semicolons/name-colon-run-hash]
 [fixture: semicolons/protected-class-column]
 [fixture: semicolons/style-gap-joined]
 

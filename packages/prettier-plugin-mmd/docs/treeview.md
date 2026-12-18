@@ -3064,6 +3064,8 @@ to discard a semicolon or partially redraw an unsafe body.
 
 [fixture: treeview/semicolons/semicolon-quoted-next-root]
 
+[fixture: treeview/semicolons/box-redraw-protected-name]
+
 [fixture: treeview/semicolons/semicolon-word-no-trigger]
 
 [fixture: treeview/semicolons/semicolon-selected-keep]

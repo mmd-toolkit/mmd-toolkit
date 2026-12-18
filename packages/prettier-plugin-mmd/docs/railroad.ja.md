@@ -514,6 +514,10 @@ railroad-peg-beta
 ### 後置演算子
 
 EBNF と PEG の AST 上の後置演算子 `?`、`*`、`+` を適用先に付けます。
+後置演算子は適用先を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+両者の間に空白を置きません。
+Prettier が `a !` を `a!` と印字するのと同じです。
 EBNF の連鎖順と PEG の一つの後置部分を保ちます。
 EBNF で連続する 2 つの後置演算子を入れ替えると、図が変わります。
 EBNF の special sequence の優先は AST に表れているため、
@@ -528,6 +532,7 @@ EBNF の後置演算子 `?` も書かれたまま印字します。
 [fixture: railroad/postfixes/ebnf-special-priority]
 
 [fixture: railroad/postfixes/peg-suffixes]
+[fixture: railroad/postfixes/peg-suffixes-tab]
 
 入力（エスケープ表記）:
 `"railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;"`。
@@ -554,6 +559,10 @@ railroad-peg-beta
 ### 前置 predicate
 
 PEG の先読み条件は `&expr`、`!expr` と詰め、後続の式全体を保ちます。
+先読み条件は後続の式を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+両者の間に空白を置きません。
+Prettier が `! a` を `!a` と印字するのと同じです。
 グループ、後置演算子、グループ内の入れ子の先読み条件も残します。
 前置記号の間隔を詰めて適用先を示します。
 Db のラベルは式の代わりにはなりません。
@@ -561,6 +570,7 @@ Db のラベルは式の代わりにはなりません。
 [fixture: railroad/predicates/peg-nested]
 
 [fixture: railroad/predicates/peg-operands]
+[fixture: railroad/predicates/peg-operands-tab]
 
 入力（エスケープ表記）: `"railroad-peg-beta\nr<- & ( ! \"inner\" ) \"tail\";"`。
 
