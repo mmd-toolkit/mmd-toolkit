@@ -10,7 +10,7 @@
  * printed form depends on them.
  */
 import type { Directive, Range } from "@mmd-toolkit/ast"
-import yaml from "js-yaml"
+import { CORE_SCHEMA, load } from "js-yaml"
 import {
   type CssStart,
   findWhiteSpaceDeclarations,
@@ -114,9 +114,10 @@ function readFrontmatterConfig(source: Source): unknown {
   const { frontmatter } = source.root
   if (frontmatter === null) return undefined
   try {
-    const loaded = yaml.load(
+    const loaded = load(
       readFrontmatterBody(source, frontmatter.value, frontmatter.range[0]),
-      { schema: yaml.JSON_SCHEMA },
+      // Like Mermaid's js-yaml v4 JSON_SCHEMA, read `0x0` as a number.
+      { schema: CORE_SCHEMA },
     )
     return isMapping(loaded) ? loaded.config : undefined
   } catch {
