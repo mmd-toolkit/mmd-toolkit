@@ -57,7 +57,6 @@
   "devDependencies": {
     "@mmd-toolkit/ast": "workspace:*",
     "@mmd-toolkit/tests": "workspace:*",
-    "@types/js-yaml": "^4.0.9",
     "prettier": "^3.9.0"
   },
   "publishConfig": {
