@@ -876,7 +876,8 @@ call の後の名前は空白と改行を許すので Literal、
 [fixture: agentflow/lex-empty-markdown-before-callback-tooltip]
 [fixture: agentflow/lex-mixed-empty-forms-before-url-tooltip]
 
-textBeforeUrl は href の前後の形を保持し、
+textBeforeUrl は href の前後の形を保持し（消される click は、
+href の後か href のない URL の前だけに立つ）、
 href 自身は親のキーワードの単位とする。
 URL と tooltip の StringLiteral は閉じており空ではない。
 空白だけの文字列も含む。
@@ -891,6 +892,7 @@ target の前のブロックに前置の欄はなく、後続の文にできな�
 [fixture: agentflow/gram-empty-description-before-href]
 [fixture: agentflow/gram-url-tooltip-whitespace-only]
 [fixture: agentflow/gram-empty-description-after-url-glued]
+[fixture: agentflow/gram-click-erased-before-href]
 
 URL とコールバックの tooltip の前の閉じた空のブロックは、
 kind を empty-description-block とし、
