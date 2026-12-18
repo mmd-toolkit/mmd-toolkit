@@ -475,19 +475,35 @@ The text of a decoration stays as written: the case of the marker (`::ICON(y)`),
 the whitespace inside an icon and a class, and a second icon or class after the
 first. The spaces and tabs at the ends of an icon and of a class are dropped:
 `::icon( x )` is printed `::icon(x)`, and `::: hot ` is printed `:::hot`.
-mermaid.js keeps the text after `:::` as the class of the node
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the icon no
+space inside its parentheses, as Prettier prints `f( a )` as `f(a);`. mermaid.js
+keeps the text after `:::` as the class of the node
 ([`decorateNode`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L202-L214))
 and passes no class on to what it draws
 ([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)),
 so the board is the same, and a space or a tab does not belong to a class name
-in HTML. A class or an icon of only whitespace is printed as one space, which is
-the least that keeps it (the parser rejects an empty one, a known divergence,
+in HTML. Every version that counts draws the padded and the printed form the
+same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A class or an icon of only whitespace is printed as one space, which is the
+least that keeps it (the parser rejects an empty one, a known divergence,
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md)),
 so `::icon(  )` is printed `::icon( )` and `:::` followed by two spaces is
 printed `:::` followed by one.
 
-[fixture: icons-and-classes/gram-whitespace-icon] [fixture:
+[fixture: icons-and-classes/padding-dropped] [fixture:
+icons-and-classes/gram-whitespace-icon] [fixture:
 icons-and-classes/gram-whitespace-class]
+
+The spaces and tabs at the ends of an icon and of a class are dropped where the
+CSS of the diagram can read the value of a `class` attribute too: neither a
+class nor an icon reaches the SVG of a card, so there is no attribute for a
+selector to read (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture:
+icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
@@ -1147,6 +1163,11 @@ block, a comment, or a directive, and it holds whether the rule applies to the
 line or not. A `style` that is in upper case (`aStyle`), a `:` and a `#` with
 whitespace between them (`style: #x;`), no `#`, or a `;` on another line of a
 multi-line label do not make the rule apply, and the text is kept all the same.
+The `;` changes none of what stays: the text of a node stays as written on a
+line with no `;` too (see [Shapes](#shapes), [Labels](#labels), and
+[Quotes](#quotes)), and so does the text after a node on its line, such as
+`A ::icon(x)`, which is part of one node (see
+[Icons and classes](#icons-and-classes)).
 
 [fixture: line-rule-and-kept-lines/style-segment] [fixture:
 line-rule-and-kept-lines/line-rule-kept] [fixture:

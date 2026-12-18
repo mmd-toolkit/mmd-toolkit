@@ -578,11 +578,18 @@ class-lists/class-statement-class-runs-kept] [fixture:
 class-lists/class-statement-class-tabs-kept] [fixture:
 class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
 [fixture: class-lists/classes-with-spaces] [fixture:
+class-lists/element-classes-with-spaces] [fixture:
+class-lists/element-classes-with-tabs] [fixture:
+class-lists/element-string-classes-with-spaces] [fixture:
 class-lists/white-space-classdef-runs-kept] [fixture:
 class-lists/white-space-style-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
 class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
-class-lists/white-space-theme-css-shorthand-class-runs-kept]
+class-lists/white-space-theme-css-shorthand-class-runs-kept] [fixture:
+class-lists/white-space-classdef-element-class-runs-kept] [fixture:
+class-lists/white-space-style-element-class-runs-kept] [fixture:
+class-lists/white-space-font-family-direct-element-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
@@ -604,6 +611,8 @@ part of the class like a run inside it, and stay as written:
 from `classDef " c " fill:red`, and printed `requirement r:::" c " {` it takes
 it (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A selector of the settings that compares the characters of the `class`
+attribute, such as `[class*="c d"]`, changes none of this.
 
 [fixture: class-lists/requirement-string-class-ends-kept] [fixture:
 class-lists/element-string-class-ends-kept] [fixture:
@@ -614,7 +623,25 @@ class-lists/requirement-string-class-end-tabs-kept] [fixture:
 class-lists/element-string-class-end-tabs-kept] [fixture:
 class-lists/shorthand-string-class-end-tabs-kept] [fixture:
 class-lists/class-statement-string-class-end-tabs-kept] [fixture:
-class-lists/classdef-name-string-end-tabs-kept]
+class-lists/classdef-name-string-end-tabs-kept] [fixture:
+class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
+class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
+class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+
+The spaces and tabs between a class and a directive after it are one space, and
+the runs in the class stay: `r ::: c   d  %%{init: {}}%%  ` is printed
+`r:::c   d %%{init: {}}%%`. A directive inside the class
+(`c  %%{init: {}}%%  d`) leaves the class as written, and so does a `;` that
+ends it (`c   d;`). A U+2028 or a U+2029 after a class is whitespace to
+mermaid.js, which no class holds: it is dropped with the whitespace at the end
+of the line, and the runs of the class stay.
+
+[fixture: class-lists/shorthand-class-ends-dropped-before-directive] [fixture:
+class-lists/shorthand-class-directive-inside-kept] [fixture:
+class-lists/shorthand-class-ends-with-semicolon-kept] [fixture:
+class-lists/element-class-ends-dropped-before-directive] [fixture:
+class-lists/element-class-directive-inside-kept] [test: U+2028 after the class
+of a requirement] [test: U+2029 after the class of a requirement]
 
 A directive between the parts stays where it is.
 
@@ -1665,11 +1692,47 @@ A directive after the semicolon on the same line keeps the `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, or is rejected, in some of the versions that count (10.9.8
+rejects both forms), in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style r fill:#f00 %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style r fill:red %%{wrap;` and `classDef c fill:#f00 %%{wrap;`, each before
+  the line `requirement q {`, and `classDef c fill:#f00 %%{wrap;` before that
+  line after `class r c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-block-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-block-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-attached-class-def-before-block-kept]
+
+- `style r fill:red %%{wrap foo;` at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in this form
+too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: requirement before U+2028] [test: style semicolons:
