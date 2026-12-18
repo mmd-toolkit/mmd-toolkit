@@ -1107,6 +1107,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/class-definition-comma-spaced]
 [fixture: styles/class-definition-comma-beside-directive-kept]
 [fixture: styles/style-statement-commas-spaced]
+[fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement]
 [test: block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors]
@@ -1137,12 +1138,33 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 空白 1 つにして印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
+例外は、図の CSS が `class` 属性の値を読める図です。
+mermaid.js は連なりを属性に書きます。
+設定の `themeCSS` か `fontFamily`、
+または `classDef` の規則を閉じる `}` の後ろにある `[class*="c d"]`
+のようなセレクターが、2 つのテキストを区別するので、
+連なりは書かれたまま残します。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+クラス名の両端の空白とタブは、mermaid.js が属性に書かないので、
+どの場合でも落とします。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
 [fixture: styles/white-space-theme-css-class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+[fixture: styles/class-name-runs-kept-selector-contains]
+[fixture: styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: styles/class-name-runs-kept-selector-after-comment-start-in-line-comment]
+[fixture: styles/class-name-runs-kept-escape-in-directive]
+[fixture: styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: styles/class-name-runs-kept-with-tabs]
+[fixture: styles/class-name-runs-collapsed-selector-words]
+[fixture: styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: styles/class-name-with-a-comma-runs-kept]
+[fixture: styles/class-name-ends-dropped-where-runs-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 `:` の後ろに空白を 1 つ置き（空白とタブについては上の規則 1）、
@@ -1427,12 +1449,79 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（`style`）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にするすべての版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
 
+- `style A fill:red %%{wrap foo;`、`style A fill:#f00 %%{wrap foo;`、
+  `classDef c fill:red %%{wrap foo;`、`classDef c fill:#f00 %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red%%{wrap foo;` と `classDef c fill:#f00%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` は、`B` と `C` の 2 行の前と、
+  `B["x"]` の行の前にある形です。
+  `classDef c fill:#f00%%{wrap;` は、`B` と `C` の 2 行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+対象にする版の一部では、`;` を除いた文章は、次の形で違って描かれます。
+
+- テキストの末尾の `style A fill:red %%{wrap foo;`。
+  11.17.2、12.0.0、12.3.0 です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+テキストの末尾の `classDef c fill:red %%{wrap foo;` と
+`classDef c fill:#f00 %%{wrap;`、
+1 語の前の `style A fill:red %%{wrap;` の形です。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+次の形では、`;` を除いた文章は、形ごとに書いた版で違って描かれます。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- 行末かテキストの終わりの `style A fill:red;` と、U+2028 か U+2029（11.17.2、
+  12.0.0、12.3.0 の形）。
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line]
+  [test: style semicolons: block style, U+2028 at the end of the text]
+  [test: style semicolons: block style, U+2029 at the end of the text]
+
+- `style A fill:red;`、U+2028 か U+2029、同じ行の文か `;` の形と、
+  `classDef c fill:red;`、U+2028 か U+2029、`;` の形（対象にするすべての版）。
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`]
+
+U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
 
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]

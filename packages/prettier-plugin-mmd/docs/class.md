@@ -314,13 +314,31 @@ empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/inner-whitespace-collapsed] [fixture:
 generic-types/whitespace-before-collapsed-inside-kept]
 
-This holds between the name parts of a class name: `class Foo Bar` declares the
-class `FooBar`, and it is printed as `class Foo Bar`, as written; joining the
-parts could make a keyword, as in `class no te`, which declares `note`, while
-`class note` is rejected.
+This holds between the name parts of a class name, where no `.` stands beside
+the gap: `class Foo   Bar` declares the class `FooBar` and is printed
+`class Foo Bar`, and ``class A   `B C` `` is printed ``class A `B C` ``. It
+holds wherever the name stands: in a member line, a relationship, an annotation,
+a note, a callback, a link, and a namespace. The name parts are values that
+follow one another, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between them, as Prettier prints CSS `font-family: Foo   Bar;`
+as `font-family: Foo Bar;`. Every version that counts that accepts the text
+draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The parts are not joined, since joining could make a keyword, as in
+`class no te`, which declares `note`, while `class note` is rejected by every
+version that counts (see the same section).
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
+whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
+
+A `.` that touches the names beside it stays touching:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
+member access with no whitespace beside it, as Prettier prints `x = a . b;` as
+`x = a.b;`.
+
+[fixture: whitespace-between-tokens/dot-touching-kept]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -341,8 +359,14 @@ delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
 `<<interface>> Class01`. The annotation is printed with one space outside its
 delimiters and nothing inside them. mermaid.js trims the text of an annotation
-outside a body, so every spelling gives the same Db. The documentation of
-mermaid.js writes both placements with this spacing:
+outside a body, so every spelling gives the same Db. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the name ends and where the annotation begins, so that the two read
+as units of their own, where `Shape<<interface>>` and `<<interface>>Shape` run
+the name into the delimiters. Every version that counts that accepts the text
+draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes both placements with this spacing:
 [`class Shape <<interface>>`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)
 and
 [`<<interface>> Shape`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L552).
@@ -1174,10 +1198,13 @@ protected semicolon line retain their complete source.
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
-The classifier of an attribute touches its text, as in the documentation of
-mermaid.js: `+attr string *` is printed `+attr string*`.
+The classifier of an attribute is a mark that modifies its text, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
+`+attr string *` is printed `+attr string*`.
 
-[fixture: member-lines/attribute-classifier-touches]
+[fixture: member-lines/attribute-classifier-touches] [fixture:
+member-lines/attribute-classifier-tab-touches]
 
 An attribute line, and the name and the parameters of a method, keep the runs of
 spaces and tabs between their words: some of the versions of mermaid.js that
@@ -1314,13 +1341,13 @@ generic-types/empty-kept]
 The first `~` of a generic type touches the name before it, whatever whitespace
 was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
 is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db, and the documentation of mermaid.js writes every generic type
-touching its name
-([`class Square~Shape~{` and `List~int~ position`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L227-L231)).
+in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space before the opening mark of type arguments for spaces and tabs, as Prettier
+prints `Array <string>` as `Array<string>`.
 
-[fixture: generic-types/touches-name] [fixture:
-generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029 between a
-class name and its generic type]
+[fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
+between a class name and its generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -1973,11 +2000,81 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title or a
+description) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
+- `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
+  before a line that holds a statement, and `classDef e fill:#f00 %%{wrap foo;`
+  after `cssClass "A" e`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `class B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:red %%{wrap;` before the lines `class B` and `class C`, and
+  `classDef c fill:red %%{wrap;` before the line `class B` after
+  `cssClass "A" c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, in this form:
+
+- `classDef c fill:red %%{wrap;` and `classDef c fill:#f00 %%{wrap;`, each
+  before the line `class B`, where no `cssClass` gave a node the class before,
+  in 10.9.8.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap;` at the end
+of the text.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: class before U+2028] [test: style semicolons: class

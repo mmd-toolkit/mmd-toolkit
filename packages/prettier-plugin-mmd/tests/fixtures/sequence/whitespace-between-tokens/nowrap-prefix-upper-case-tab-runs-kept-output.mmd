@@ -1,0 +1,7 @@
+%%{init: {"wrap": true}}%%
+sequenceDiagram
+  participant A
+  participant B
+  A ->> B: NoWrap: verifyAuthenticationCredentials	againstDirectory
+  Note over A: NOWRAP: verifyAuthenticationCredentials		againstDirectory
+  participant C as NoWrap: verifyAuthenticationCredentials	againstDirectory
