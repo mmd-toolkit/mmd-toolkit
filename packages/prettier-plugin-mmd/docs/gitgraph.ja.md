@@ -188,6 +188,10 @@ Prettier は、空白とタブだけの行を空行として扱い、項目の�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用値・説明ブロック・ディレクティブと隠れた形の内部と、
 保持する前置部分の空行は、値や字句上の役割に属するため保持します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 隠れた形が LF を消費した後は、次の文に必要なときだけ予備の LF 1 つを保ちます。
 文と文の間の予備の LF を除いた形は、拒否されます。
 文書の終わりは設定の終端改行1つにし、見出しの直後の空行は削除します。
@@ -203,6 +207,7 @@ Prettier はブロックの先頭と末尾の空行を除き、本文の終わ�
 その文の後置隠れた形の後は文と文の間として扱います。
 
 [fixture: gitgraph/blank-lines/hidden-following-blanks]
+[fixture: gitgraph/blank-lines/directive-star-interior-kept]
 
 [fixture: gitgraph/blank-lines/header-statement-hidden]
 
@@ -994,6 +999,8 @@ opaque
 必須部品が欠けた入力は拒否します。
 
 [fixture: gitgraph/hidden-directives/hidden-directive-body]
+
+[fixture: gitgraph/hidden-directives/body-star-interior-kept]
 [corpus fixture: gitgraph/lex-option-before-type-value-hidden]
 [corpus fixture: gitgraph/lex-hidden-directive-commit-closing-space]
 [corpus fixture: gitgraph/lex-hidden-directive-commit-spare-lf]

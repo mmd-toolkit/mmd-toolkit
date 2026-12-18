@@ -322,6 +322,19 @@ Contents:
   browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
   WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
   `Group`. A form that no browser reads shows no difference between versions.
+- "Rule 1 gives the form: Prettier prints the inside of a comment in CSS as
+  written", given as the reason for the runs in a CSS comment that is not closed
+  (the `style` of a flowchart, `style A fill:red /* Alpha  Beta`). Prettier
+  stops on that text with `Unclosed comment`, so it prints nothing there; only a
+  comment that is closed is printed as written. The two forms of the unclosed
+  comment differ only in the text of the `style` attribute, and every version
+  that counts draws the same pixels.
+- "Two names that differ by a run are two requirements, and are drawn as two in
+  every version that counts", given for the names of a relationship line
+  (requirement). It holds for two declarations. For the name in a relationship
+  line, the line with the run as one space is drawn the same by 10.9.8 and is
+  rejected by the others, so the sentence says "some of the versions that
+  count".
 
 ## 2. What a sentence states
 

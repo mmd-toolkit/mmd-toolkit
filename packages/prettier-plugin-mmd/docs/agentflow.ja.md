@@ -674,6 +674,11 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 引用形式の空白、消される`click`、空の説明・文字列・markdown・call、
 その間の隙間と後続行の桁位置も含みます。
 MermaidがIDから消す場合も、これらは名前の一部です。
+名前の padding は、書かれたまま残します。
+padding だけが違う名前の 2 つの flow は、名前を同じに書いた 2 つとは、
+対象にするどの版でも、どちらの配置でも違うように描かれるからです。
+`flow " F " tail` と `flow "F" tail`、
+`flow "F  G" tail` と `flow "F G" tail` がその例です。
 flowchartとは異なり、この`click`を拒否せず、endの後のLFを名前に取りません。
 connectorにも名前がありますが、閉じる`end`はありません。
 
@@ -1814,6 +1819,10 @@ agentflow-beta TB
 Prettier は、空行の連なりを 1 行にし、
 ファイルやブロックの初めと終わりの空行を除きます。
 値、データ、ディレクティブの内部の空行を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 引用符付きのラベルの内部の空行は、取り除くと、どちらの配置でも図が変わるため、
 書かれたまま残します。
 データブロックとディレクティブの内部の空行は、描かれるものを変えません。
@@ -1822,6 +1831,7 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 既定のサイズによる分岐が通常の空行規則に優先します。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
+[fixture: agentflow/blank-lines/directive-star-interior-kept]
 
 [fixture: blank-lines/blank-comment-looking-content]
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -1918,6 +1928,10 @@ agentflow-beta TB
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 独立したディレクティブを揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
@@ -1946,6 +1960,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]
+[fixture: agentflow/directives/directive-star-interior-kept]
 
 EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字、最初のstyleの空白、
@@ -2952,6 +2967,9 @@ ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
+tooltip を持つ `title` 属性には連なりがそのまま入ります。
+連なりを空白 1 つに替えると、ブラウザが示す tooltip が、対象にするどの版でも、
+どちらの配置でも変わります。
 callback と tooltip が接しているときは、接したままにします。
 `click A cb"tip"` は名前が `cb"tip"` の callback で、tooltip がありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。

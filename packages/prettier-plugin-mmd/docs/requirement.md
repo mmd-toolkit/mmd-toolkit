@@ -388,6 +388,9 @@ names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
+Two names that differ by a run are two requirements, and are drawn as two in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
 headers, as Prettier prints `return  x` as `return x;`, and the space before
@@ -472,7 +475,12 @@ relationship-spacing/relations-case-one-form] [fixture:
 relationship-spacing/every-relation]
 
 The whitespace inside an unquoted name is part of it, and a name that differs by
-a run is another name, so it stays as written.
+a run is another name, so it stays as written. Two declarations whose names
+differ by a run are two requirements, and are drawn as two in every version that
+counts. Every version that counts draws a relationship line whose name has a run
+as written. Some of the versions that count reject the same line with the run as
+one space, and the others draw it the same as the written line (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: relationship-spacing/multi-word-names]
 
@@ -487,12 +495,17 @@ whitespace, is printed on one line unless a comment or directive prevents
 joining. In that case, later structural parts and standalone trivia stand one
 level inside the relationship. Keep each gap's first line tail, since a
 whitespace run must start before LF to continue the relationship, and retain
-complete multiline directives and name interiors.
+complete multiline directives and name interiors. The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`.
 
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
-relationship-spacing/multiline-directive-line-tail]
+relationship-spacing/multiline-directive-line-tail] [fixture:
+requirement/relationship-spacing/directive-star-interior-kept]
 
 A line break stays where joining it changes the drawing in some of the versions
 that count (see

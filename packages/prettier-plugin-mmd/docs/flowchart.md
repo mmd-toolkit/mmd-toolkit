@@ -3892,10 +3892,14 @@ the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-The content of a directive is kept as written.
+The content of a directive is kept as written. The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first starts with `*`.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
-directives/content-kept]
+directives/content-kept] [fixture:
+flowchart/directives/directive-star-interior-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

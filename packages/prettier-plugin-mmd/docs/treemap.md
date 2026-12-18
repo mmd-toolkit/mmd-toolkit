@@ -725,6 +725,9 @@ before a comment as one space]
 A `,` that a backslash escapes is part of its style, the quotes of a string and
 percent text are part of the value as written, and the runs inside a string, a
 comment, and the parentheses of `url(` stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms:
+Prettier prints the inside of a string, a comment, and the parentheses of `url(`
+in CSS as written.
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]
@@ -1808,9 +1811,14 @@ of blank lines as one and none at the start or the end of a block or of the
 file, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
 blank-line gaps. First move any meaningful whitespace-only indentation run to
 its row. Preserve blank lines inside names, descriptions, directives and common
-comment regions as owned text. Blank lines inside a quoted name stay.
+comment regions as owned text. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written, except where the interior has
+several lines and every line after the first starts with `*`. Blank lines inside
+a quoted name stay.
 
-[corpus fixture: treemap/lex-string-multiline]
+[corpus fixture: treemap/lex-string-multiline] [fixture:
+treemap/blank-lines/directive-star-interior-kept]
 
 Blank lines between a comment line and its following statement do not change the
 comment's target column.
@@ -1839,7 +1847,11 @@ treemap
 ### Trailing whitespace
 
 Decide by owner rather than trimming every line. Retain tails inside names,
-comments and directives. The whitespace at the end of a style is dropped, as
+comments and directives. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. The whitespace at the end
+of a style is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common
 line values use their shared exterior trimming. A multiline name keeps the
@@ -1852,7 +1864,8 @@ level in. This keeps authored values and parentage distinct. The fixtures
 contain significant trailing whitespace that code blocks cannot display
 reliably.
 
-[corpus fixture: treemap/lex-string-multiline]
+[corpus fixture: treemap/lex-string-multiline] [fixture:
+treemap/trailing-whitespace/directive-star-interior-kept]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

@@ -4076,9 +4076,14 @@ Db も描画も同じです。
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
 ディレクティブの中身は書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
+[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

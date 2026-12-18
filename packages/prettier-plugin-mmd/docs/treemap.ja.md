@@ -782,6 +782,9 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 バックスラッシュでエスケープされた `,` はスタイルの一部です。
 文字列の引用符と `%` のテキストは書かれた値の一部で、文字列、コメント、
 `url(` の括弧の中の連続は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
+Prettier は、CSS の文字列、コメント、`url(` の括弧の中を、
+書かれたまま印字します。
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]
@@ -1923,9 +1926,14 @@ Prettier は、空行の連続を 1 行にし、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空行の形を与えます。
 空白だけの行が意味のある字下げなら、先に次の行へ移します。
 名前、説明、ディレクティブ、共通コメント領域が所有する空行は保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 引用符で囲んだ名前の中の空行は保ちます。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/blank-lines/directive-star-interior-kept]
 
 コメント行と次の文の間に空行があっても、コメントをそろえる桁は変わりません。
 
@@ -1955,6 +1963,10 @@ treemap
 
 全行の末尾を一括で削らず、所有者で決めます。
 名前、コメント、ディレクティブの末尾は保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行がすべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 style の末尾の空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末の空白とタブを落とすので、
 落とします。
@@ -1971,6 +1983,7 @@ Prettier が `if (a) { … }` の中の文を 1 段下げて印字するのと�
 fixture の意味のある行末空白は、コードブロックでは正確に表示できません。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/trailing-whitespace/directive-star-interior-kept]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

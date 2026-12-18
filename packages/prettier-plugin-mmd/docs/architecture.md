@@ -3955,8 +3955,12 @@ comment lines: the Db holds no indentation of them, so they are lines inside a
 block and stand one level inside the statement. Rule 1 keeps the line breaks
 between the lines of text. The formatter keeps a run of empty lines and the
 empty lines at the start and the end of the block as written. Directives and
-shared removed comment regions keep their complete source. A separate closer
-aligns with the statement; the first closing brace still ends the value.
+shared removed comment regions keep their complete source. The interior of a
+directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. A separate closer aligns
+with the statement; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3964,7 +3968,8 @@ or a directive stands before the `{`, a later line at the level of the
 statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
-architecture/description-blocks/brace-on-a-later-line]
+architecture/description-blocks/brace-on-a-later-line] [fixture:
+architecture/description-blocks/directive-star-interior-kept]
 
 [fixture: architecture/description-blocks/asymmetric] [fixture:
 architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -4110,18 +4115,24 @@ architecture-beta
 
 ### Global directives
 
-Keep Root directive content, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches `architecture-beta` on
-the header line, leaving it there makes it look like part of that keyword. Where
-a space separates the directive from the preceding header word, or the directive
-follows a `}`, the directive moves with the following unit, keeping its
-right-side contact or separation and breaking its left contact.
+Keep Root directive content, order and ownership. The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. Swapping two `init`
+directives that set the same option changes the drawing. Within a printed line,
+place a directive as under [Directives](./flowchart.md#directives). When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken; where the written directive touches
+`architecture-beta` on the header line, leaving it there makes it look like part
+of that keyword. Where a space separates the directive from the preceding header
+word, or the directive follows a `}`, the directive moves with the following
+unit, keeping its right-side contact or separation and breaking its left
+contact.
 
-[fixture: architecture/global-directives/header-to-body]
+[fixture: architecture/global-directives/header-to-body] [fixture:
+architecture/global-directives/directive-star-interior-kept]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]
@@ -4197,6 +4208,8 @@ ownership of hidden-looking text; no native gap is invented inside icons or
 modifiers.
 
 [fixture: architecture/hidden-forms/body-directive]
+
+[fixture: architecture/hidden-forms/body-directive-star-interior-kept]
 
 [fixture: architecture/hidden-forms/body-yaml]
 

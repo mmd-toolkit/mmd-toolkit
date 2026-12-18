@@ -548,10 +548,15 @@ gives.
 A comment that touches what precedes it stays touching. Preserve marks, contents
 and trailing spaces. Native comments end at physical LF, keeping LS/PS. A bare
 percent line inside an earlier block may be value text. Common removed regions
-retain swallowed source and continuation columns. Retained prefixes and
+retain swallowed source and continuation columns. The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. Retained prefixes and
 protected segments override alignment.
 
-[fixture: info/comments/comments-align]
+[fixture: info/comments/comments-align] [fixture:
+info/comments/directive-star-interior-kept]
 
 [fixture: info/comments/comments-inline] [fixture:
 info/comments/inline-gap-run-before-comment]
@@ -601,10 +606,15 @@ Align only an ordinary standalone start one body step in.
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Keep complete component boundaries and value-internal
 directives, multiline contents, malformed init arguments and EOF-reaching
-endings. Do not gather, reformat or delete them: an init directive can change
-configuration even though info’s Db remains empty.
+endings. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first starts with `*`. Do not gather, reformat or
+delete them: an init directive can change configuration even though info’s Db
+remains empty.
 
-[fixture: info/global-directives/global-colon-brace]
+[fixture: info/global-directives/global-colon-brace] [fixture:
+info/global-directives/directive-star-interior-kept]
 
 [fixture: info/global-directives/global-inside-values]
 
