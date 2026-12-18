@@ -1213,8 +1213,7 @@ tabs after the `;` stay: `A[x  %% c;` and two spaces, a line break, and `]`
 print `A[x %% c;`, the two spaces, and `]` one level deeper. Where the label
 goes on after the line break of such a comment, both spaces before it stay.
 Tildes remain content. Shape spellings, entities and HTML remain authored. For
-example, `&amp;` is not printed `&` (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
+example, `&amp;` is not printed `&`.
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
 [fixture: labels/labels-leading-at-sign] [fixture: labels/labels-padding]
