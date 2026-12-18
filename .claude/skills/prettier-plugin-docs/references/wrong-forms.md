@@ -1510,6 +1510,12 @@ Contents:
 - Japanese quotes flagged as wrong against the head of a pull request, where the
   list holds the row as it is.
 - Japanese quotes without the space of a line break (「…、 値の終わりの」).
+- Quotes of added rows that keep the backticks of the sentence (`;` in the
+  quote), in 90 English and 88 Japanese rows of one destination, and Japanese
+  quotes without the space of a line break in 87 of its rows: the check that
+  found the quotes in the documents removed all whitespace and backticks first.
+  A check of a quote strips only the backticks and links, collapses each run of
+  whitespace to one space, and compares the rest exactly.
 - Quotes with `[rule 2](…)` inside; two quotes of one cell read as one.
 - `end`, U+2028, and a line feed written as `end`; `A->>B:`, a tab, a space, and
   a line feed written as `A->>B:`.
