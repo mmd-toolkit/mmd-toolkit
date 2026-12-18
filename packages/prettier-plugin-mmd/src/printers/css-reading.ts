@@ -1,11 +1,17 @@
 /**
  * How the formatter reads the CSS that a setting or a statement gives to a
- * diagram, to know whether it declares `white-space` or `white-space-collapse`,
- * the two properties that keep the runs of a text (docs/compatibility.md, Runs
- * of whitespace in a text that are drawn the same). One reading serves the
- * theme CSS of the settings and the rules that a `classDef` adds to the style
- * sheet (see `styled-texts.ts`).
+ * diagram. One reading serves the style sheets of the settings (see
+ * `settings.ts`) and the rules that a `classDef` adds to the style sheet (see
+ * `styled-texts.ts`), and answers two questions:
+ *
+ * - whether the CSS declares `white-space` or `white-space-collapse`, the two
+ *   properties that keep the runs of a text (docs/compatibility.md, Runs of
+ *   whitespace in a text that are drawn the same);
+ * - where the selectors of its rules hold a `[`, which can compare the text of a
+ *   class (docs/compatibility.md, Class texts that CSS can read; see
+ *   `class-attribute.ts`).
  */
+import { appendItems } from "./collections.ts"
 import { isWordCharacter } from "./source.ts"
 
 /** The properties of CSS that keep the runs of a text. */
@@ -122,6 +128,47 @@ function findDeclarations(
   return places
 }
 
+/**
+ * Where each `[` stands in the selector of a rule, that is, in the text before
+ * its `{`: outside a comment, a string, and the text of a `url(` that holds no
+ * string, and not written by an escape. A `[` in the value of a declaration, and
+ * in a text that no `{` follows, is in no selector. Of a text that starts inside
+ * a rule (`rule`), only the selectors after that rule has closed count: a rule
+ * nested in the rule of a class selects among the elements inside the element
+ * that has the class, where mermaid.js writes no class of the diagram. The
+ * comments are read as `reading` says (`CssReading.readsStylisComments`), and a
+ * `[` that both readings find is listed twice.
+ */
+export function findSelectorBrackets(
+  css: string,
+  reading: CssReading,
+): readonly number[] {
+  return (reading.readsStylisComments ? [false, true] : [false]).flatMap(
+    (stylis) => findBracketsOfSelectors(css, reading.startsIn, stylis),
+  )
+}
+
+/**
+ * Where each `[` stands in the selector of a rule, with the comments read as the
+ * stylis of 11.7.0 to 11.14.0 reads them or as CSS does (`stylis`, see
+ * `CssReading.readsStylisComments`).
+ */
+function findBracketsOfSelectors(
+  css: string,
+  startsIn: CssStart,
+  stylis: boolean,
+): readonly number[] {
+  const found: number[] = []
+  scanCss(css, startsIn, stylis, {
+    selector(brackets, place) {
+      if (startsIn !== "rule" || !place.includes(ruleOfText)) {
+        appendItems(found, brackets)
+      }
+    },
+  })
+  return found
+}
+
 /** Whether a declaration is one of a property that keeps the runs of a text. */
 function keepsRuns(name: string, value: string): boolean {
   return propertiesOfWhiteSpace.has(name.toLowerCase()) && !collapsesRuns(value)
@@ -222,6 +269,11 @@ interface CssVisitor {
    * stands in.
    */
   declaration?(name: string, value: string, place: DeclarationPlace): void
+  /**
+   * The index of each `[` that opens a pair in the text before the `{` of a
+   * rule, and the blocks that the rule stands in.
+   */
+  selector?(brackets: readonly number[], place: DeclarationPlace): void
   /** A `}` that ends a block, with the number of blocks that it stands in after it. */
   blockEnd?(depth: number): void
 }
@@ -254,24 +306,32 @@ function scanCss(
       index++
       continue
     }
+    const brackets: number[] = []
     if (openings.length === 0) {
-      index = readComponentValues(css, index, "", stylis)[1]
-      continue
-    }
-    const start = index
-    const [name, nameEnd] = readName(css, index, stylis)
-    index = skipSpaceAndComments(css, nameEnd, stylis)
-    if (name !== "" && css[index] === ":") {
-      const [value, valueEnd] = readComponentValues(css, index + 1, "", stylis)
-      index = valueEnd
-      // A `{` after the value starts a rule that the name began, as in
-      // `a:hover { … }`: the text is no declaration, and its block is read.
-      if (css[index] !== "{") visitor.declaration?.(name, value, openings)
+      index = readComponentValues(css, index, "", stylis, brackets)[1]
     } else {
-      // The text is no declaration. It is read again from its start, so that
-      // a name that a `(` follows, as `url(`, is the function that it is.
-      index = readComponentValues(css, start, "", stylis)[1]
+      const start = index
+      const [name, nameEnd] = readName(css, index, stylis)
+      index = skipSpaceAndComments(css, nameEnd, stylis)
+      if (name !== "" && css[index] === ":") {
+        const [value, valueEnd] = readComponentValues(
+          css,
+          index + 1,
+          "",
+          stylis,
+          brackets,
+        )
+        index = valueEnd
+        // A `{` after the value starts a rule that the name began, as in
+        // `a:hover { … }`: the text is no declaration, and its block is read.
+        if (css[index] !== "{") visitor.declaration?.(name, value, openings)
+      } else {
+        // The text is no declaration. It is read again from its start, so that
+        // a name that a `(` follows, as `url(`, is the function that it is.
+        index = readComponentValues(css, start, "", stylis, brackets)[1]
+      }
     }
+    if (css[index] === "{") visitor.selector?.(brackets, openings)
   }
 }
 
@@ -280,8 +340,8 @@ function scanCss(
  * block, if it has one.
  */
 function skipStartOfValue(css: string, stylis: boolean): number {
-  const end = readComponentValues(css, 0, "", stylis)[1]
-  return css[end] === "{" ? readPair(css, end, "", stylis)[1] : end
+  const end = readComponentValues(css, 0, "", stylis, [])[1]
+  return css[end] === "{" ? readPair(css, end, "", stylis, [])[1] : end
 }
 
 /** The index after the whitespace, the comments, and the `;` that stand there. */
@@ -299,7 +359,7 @@ function skipSpaceCommentsAndSemicolons(
 }
 
 /** The index after the whitespace and the comments. An unclosed one runs to the end. */
-function skipSpaceAndComments(
+export function skipSpaceAndComments(
   css: string,
   from: number,
   stylis: boolean,
@@ -366,13 +426,15 @@ function readName(css: string, from: number, stylis: boolean): Read {
  * string, a comment, and a parenthesis, bracket, or brace pair (`closer` is
  * empty), or before the character `closer` that ends such a pair. A comment is
  * whitespace in it, or nothing where comments join. A `//` is a comment only
- * outside a pair, where stylis reads it.
+ * outside a pair, where stylis reads it. The index of each `[` that opens a pair
+ * is added to `brackets`.
  */
 function readComponentValues(
   css: string,
   from: number,
   closer: string,
   stylis: boolean,
+  brackets: number[],
 ): Read {
   let index = from
   let text = ""
@@ -392,7 +454,8 @@ function readComponentValues(
       text += written
       index = end
     } else if ("([{".includes(character)) {
-      const [pair, end] = readPair(css, index, text, stylis)
+      if (character === "[") brackets.push(index)
+      const [pair, end] = readPair(css, index, text, stylis, brackets)
       text += pair
       index = end
     } else {
@@ -413,24 +476,38 @@ function readPair(
   from: number,
   before: string,
   stylis: boolean,
+  brackets: number[],
 ): Read {
   const opening = css.charAt(from)
   const closing = { "(": ")", "[": "]", "{": "}" }[opening] ?? ""
   const start = from + 1
-  if (opening === "(" && endsWithUrlFunction(before)) {
-    let index = start
-    while (isWhitespaceOfCss(css.charAt(index))) index++
-    if (css[index] !== '"' && css[index] !== "'") {
-      const [url, end] = readUnquotedUrl(css, start)
-      return [opening + url, end]
-    }
+  if (startsUnquotedUrl(css, from, before)) {
+    const [url, end] = readUnquotedUrl(css, start)
+    return [opening + url, end]
   }
-  const [inner, innerEnd] = readComponentValues(css, start, closing, stylis)
+  const [inner, innerEnd] = readComponentValues(
+    css,
+    start,
+    closing,
+    stylis,
+    brackets,
+  )
   const closed = css[innerEnd] === closing
   return [
     opening + inner + (closed ? closing : ""),
     closed ? innerEnd + 1 : innerEnd,
   ]
+}
+
+/**
+ * Whether the character at `from` is the `(` of a `url(` that holds no string;
+ * `before` is the text before it.
+ */
+function startsUnquotedUrl(css: string, from: number, before: string): boolean {
+  if (css[from] !== "(" || !endsWithUrlFunction(before)) return false
+  let index = from + 1
+  while (isWhitespaceOfCss(css.charAt(index))) index++
+  return css[index] !== '"' && css[index] !== "'"
 }
 
 /** The characters of an unquoted URL from `start`, and its `)`. */
@@ -574,7 +651,7 @@ function characterOfEntity(name: string): string | undefined {
  * code of a character, and any other character after a `\` is itself. A `\`
  * before a line break, or at the end of the text, writes nothing and stays.
  */
-function readCssEscape(
+export function readCssEscape(
   text: string,
   index: number,
 ): readonly [character: string, end: number] {

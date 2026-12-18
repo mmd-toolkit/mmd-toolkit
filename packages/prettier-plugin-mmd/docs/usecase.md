@@ -135,6 +135,7 @@ like one on a single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
+statements-and-semicolons/multiline-string-segments-kept] [fixture:
 json-tables/kept-body-line] [fixture:
 native-metadata/metadata-selected-semicolon-between-properties]
 
@@ -465,8 +466,14 @@ usecase-beta
 
 One space stands before the `<<`, and nothing stands inside the delimiters. Thus
 `A[a]<<R>>` and `A[a] <<  R  >>` are printed `A[a] <<R>>`. mermaid.js trims the
-text, so every spelling gives the same Db, and the five examples of its
-documentation write `<<...>>` after a space and touching its text
+text, so every spelling gives the same Db. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the shape or the name ends and where the stereotype begins, and
+keeps a `]` and the `<<` from piling up as one run of marks. Every version that
+counts draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The five examples of its documentation write `<<...>>` after a space and
+touching its text
 ([the examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L141-L144),
 [two more](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L546-L549)).
 Beside a directive, the whitespace is printed as the table of
@@ -505,6 +512,35 @@ Protected common comment regions still retain complete crossing values,
 including their padding.
 
 [test: usecase: stereotype-comment-region-padding-kept]
+
+A stereotype that a comment line after a U+2028 or U+2029 crosses keeps the
+character, and the whitespace before it, as written, as `actor A << x`, U+2028,
+`%% c`, a line break, and `  y >>` does. mermaid.js removes the comment line and
+reads the two lines as one stereotype, and every version that counts rejects the
+text with a space or a line break in place of the character (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Two spaces or a tab before the character are not printed as one space: both
+versions that count draw the text with one space differently. The whitespace
+after the character is printed as written too. The same holds for the stereotype
+of a use case, and where a second comment line follows the first.
+
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before two comment lines]
+[test: usecase: U+2028 with a space on each side in the stereotype of an actor,
+before a comment line] [test: usecase: U+2029 with a space on each side in the
+stereotype of an actor, before a comment line] [test: usecase: U+2029 in the
+stereotype of a use case, before a comment line] [test: usecase: U+2028 with a
+space on each side in the stereotype of a use case, before a comment line]
+[test: usecase: U+2029 with a space on each side in the stereotype of a use
+case, before a comment line] [test: usecase: U+2028 with two spaces before it in
+the stereotype of an actor, before a comment line] [test: usecase: U+2028 with a
+tab before it in the stereotype of an actor, before a comment line] [test:
+usecase: U+2029 with two spaces before it in the stereotype of an actor, before
+a comment line] [test: usecase: U+2028 with a tab before it in the stereotype of
+a use case, before a comment line] [test: usecase: U+2028 with two spaces before
+it in the stereotype of an actor, before two comment lines]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
@@ -902,15 +938,17 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`, since
-the documentation of mermaid.js writes `@{`
-([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334)).
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
+version that counts draws the two forms of the head of a json table the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A head with a directive between the `@` and the `{` stays as written.
 
 [fixture: json-tables/head-padding-dropped] [fixture:
 json-tables/empty-head-padding-dropped] [fixture:
 json-tables/head-beside-directive-kept] [fixture:
-json-tables/json-prefix-id-at-multiline-directive]
+json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
+usecase/gram-json-space-after-at]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
 comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
@@ -1024,17 +1062,68 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays. In `style A fill:red %%{wrap;` before
-the line `actor B`, removing it changes the drawing in every version that
-counts, since the directive then ends after `actor` instead of taking the rest
-of the text, and `B` is read as a part of the style (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title or a
+description) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
+  before a line that holds a statement, and `classDef e fill:#f00 %%{wrap foo;`
+  after `class A e`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `actor B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:#f00 %%{wrap;` before the lines `actor B` and `actor C`, and
+  before the line `actor B` after `class A c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00 %%{wrap;` at the end of the text, and before the line
+`actor B` where no `class` statement gave a node the class before.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 [fixture:
-semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: usecase before U+2028] [test: style semicolons: usecase
@@ -1333,10 +1422,39 @@ is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
 `%%{y}%%` is printed `accTitle: a   b style:#x; %%{y}%%`. A directive after that
 `;` that holds a line break is printed as one that does not, with the whitespace
 after it left out: `accDescr: a   b style:#x  ;  %%{x`, a line break, `}%%`, and
-a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`.
-Directives that precede the text change one thing only: the runs of an
-`accDescr:` text, which are printed as one space, stay.
-`accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`. A
+`;` before the ignored one is a character of the text, so the text is printed as
+the text of any line that ends there is, and the whitespace between the two `;`
+is the end of the text, which is left out: `accTitle: a   b style:#x  ;  ;` is
+printed `accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` is
+printed `accDescr: a b style:#x ;;`. A directive between them has one space
+before it where spaces or tabs stand before it, and none after it:
+`accDescr: a   b style:#x  ;  %%{x}%%  ;` is printed
+`accDescr: a b style:#x ; %%{x}%%;`. A directive between them that a space or a
+tab separates from the directive before it is part of the text, which keeps its
+runs as written, with one space between the two directives:
+`accDescr: a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
+`accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;`. A no-break space between the
+two `;` is whitespace of the text, which is left out as the spaces are:
+`accDescr: a   b style:#x  ;`, a no-break space, and `;` is printed
+`accDescr: a b style:#x ;;`. A no-break space after the last `;` is whitespace
+of the text too, which is left out as the spaces are, also with spaces beside
+it: `accTitle: a   b style:#x  ;  ;` and a no-break space is printed
+`accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` and a
+no-break space is printed `accDescr: a b style:#x ;;`. Before a directive it is
+the gap, which is printed as one space: `accDescr: a   b style:#x  ;  ;`, a
+no-break space, and `%%{x}%%` is printed `accDescr: a b style:#x ;; %%{x}%%`.
+Before a comment it keeps the line as written. A comment after the last `;`, or
+a U+2028 or U+2029 before it, keeps the line as written:
+`accDescr: a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule
+ignores after a directive that holds a line break or a `;` is printed right
+after the directive, with the spaces and tabs between them left out:
+`accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
+printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
+`accDescr: a   b style:#x  %%{x;}%%  ;` is printed
+`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
+thing only: the runs of an `accDescr:` text, which are printed as one space,
+stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
@@ -1367,7 +1485,47 @@ directives, and spaces after an ignored semicolon at the end of an accessibility
 line] [test: U+2028, a directive, and spaces after another semicolon and an
 ignored semicolon at the end of an accessibility line]
 
+[fixture: direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
+[fixture: direction-and-accessibility/acctitle-two-semicolons-runs-kept]
 [fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-between-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-spaced-directives-kept]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-spaced-directives-tab-kept]
+[fixture:
+direction-and-accessibility/accdescr-directive-before-semicolon-tab-between-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-before-directive-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-tab-and-directive-after-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-two-semicolons-comment-after-kept]
+[fixture:
+direction-and-accessibility/accdescr-directive-line-break-before-semicolon-runs-collapsed]
+[fixture:
+direction-and-accessibility/accdescr-directive-semicolon-before-semicolon-runs-collapsed]
+[test: usecase: a no-break space between the two semicolons of an accDescr line]
+[test: usecase: a no-break space between the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accTitle line] [test:
+usecase: U+2028 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2029 between the two semicolons of an accTitle line] [test:
+usecase: U+2029 before the first of the two semicolons of an accTitle line]
+[test: usecase: U+2028 between the two semicolons of an accDescr line] [test:
+usecase: U+2028 before the first of the two semicolons of an accDescr line]
+[test: usecase: U+2029 between the two semicolons of an accDescr line] [test:
+usecase: U+2029 before the first of the two semicolons of an accDescr line]
+[test: usecase: a no-break space after the last of the two semicolons of an
+accTitle line] [test: usecase: spaces and a no-break space after the last of the
+two semicolons of an accTitle line] [test: usecase: a no-break space and a
+directive after the last of the two semicolons of an accTitle line] [test:
+usecase: a no-break space and a comment after the last of the two semicolons of
+an accTitle line] [test: usecase: a no-break space after the last of the two
+semicolons of an accDescr line] [test: usecase: spaces and a no-break space
+after the last of the two semicolons of an accDescr line] [test: usecase: a
+no-break space and a directive after the last of the two semicolons of an
+accDescr line] [test: usecase: a no-break space and a comment after the last of
+the two semicolons of an accDescr line] [fixture:
 direction-and-accessibility/accdescr-directive-end-two-comment-lines-blanks-dropped]
 [fixture:
 direction-and-accessibility/accdescr-trailing-directive-blanks-dropped]
@@ -1811,8 +1969,16 @@ line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
 comment, and an empty line after an accTitle line whose text holds an ignored
 semicolon] [test: usecase: spaces, U+2029, a comment that touches it, and an
 empty line after an accDescr line whose text holds another semicolon and an
-ignored semicolon] [test: usecase: U+2028, two comments that touch, and a line
-of whitespace after the text of an accTitle line]
+ignored semicolon] [test: usecase: spaces, U+2028, a comment, and an empty line
+after an accDescr line whose text holds runs of spaces and an ignored semicolon]
+[test: usecase: spaces, U+2028, a comment, and an empty line after an accTitle
+line whose text holds runs of spaces and an ignored semicolon] [test: usecase:
+spaces, U+2029, a comment, and an empty line after an accDescr line whose text
+holds runs of spaces, another semicolon, and an ignored semicolon] [test:
+usecase: spaces, U+2029, a comment, and an empty line after an accTitle line
+whose text holds runs of spaces, another semicolon, and an ignored semicolon]
+[test: usecase: U+2028, two comments that touch, and a line of whitespace after
+the text of an accTitle line]
 
 ### Frontmatter YAML
 

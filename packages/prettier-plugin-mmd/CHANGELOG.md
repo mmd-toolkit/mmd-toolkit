@@ -935,6 +935,11 @@
   > Overturned in the next release: the spaces and tabs at the ends of the text
   > of a `mindmap` node and of its shape, and of a `kanban` label, stay, as in
   > `a[  long text  ]`.
+  >
+  > **NOTE:**\
+  > Overturned in the next release: the spaces and tabs around the icon and the
+  > class of a `mindmap` node stay, as in `::icon( fa )`, where the CSS of the
+  > diagram holds a selector that compares the whole `class` value.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between a keyword and the text or string after it in `quadrant`,
   `sequence`, `state`, and `class`: `x-axisUrgent --> Not Urgent` becomes
@@ -1022,8 +1027,14 @@
   > `class` members, `requirement` field values and classes (with the spaces and
   > tabs at the ends of one in quotes), `flowchart` subgraph titles, and `block`
   > labels where the settings of the diagram set `flowchart.htmlLabels` to false,
-  > and in the texts that a declared `white-space` reaches, not in every text of
-  > a diagram that holds the word.
+  > in the texts that a declared `white-space` reaches (not in every text of a
+  > diagram that holds the word), and in the classes of a `block` or `mindmap`
+  > diagram where the CSS of the diagram holds a selector that compares the whole
+  > `class` value, and runs of tabs alone between words stay in the texts of a
+  > `sequence` diagram that mermaid.js wraps, and runs of spaces and tabs stay
+  > inside the name and the URL of a `link`, inside the strings of the JSON of
+  > `links` and `properties`, and inside the text of a `details` in a `sequence`
+  > diagram.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between the `##` of a `treeview` description and its text:
   `R ##   note` and `R ##note` become `R ## note`.

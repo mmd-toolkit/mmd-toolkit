@@ -2,12 +2,13 @@ import type { Doc, ParserOptions } from "prettier"
 import { builders, utils } from "prettier/doc"
 import type { Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import type { Gap, ItemRun } from "./gap.ts"
+import type { Gap, ItemLine, ItemRun } from "./gap.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
+  leavesWhitespaceOnly,
   printAbsentItems,
   readGap,
   readGapElement,
@@ -40,10 +41,12 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findFirstIndex,
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -367,22 +370,76 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
-   * Whether mermaid.js rejects the whitespace before a directive on the line
-   * right after the statement, and on no other line: the line is empty once it
-   * removes the directive, and it rejects a line of whitespace there where the
-   * statement ends its line, with nothing after it but directives that touch
-   * it and each other (a `;` that is dropped and whitespace at the end of the
-   * line do not count). The whitespace is read after an empty line, a comment
-   * line, or a line of directives, and after a comment or a directive after a
-   * space or a tab on the line of the statement, so those lines keep the
-   * indentation of the gap. In an agentflow, a click statement that holds an
-   * erased `click` is such a statement (docs/agentflow.md, Click statements). A
-   * line of only directives that is the line right after it stands at the first
-   * column.
+   * Whether mermaid.js rejects the line right after the statement where that
+   * line holds a statement, the closing of a block, or whitespace only, unless
+   * whitespace or a `;` after the statement ends it on its line. In an
+   * agentflow, a click statement that holds an erased `click` is such a
+   * statement (docs/agentflow.md, Click statements). Four things follow where
+   * the statement ends its line, with nothing after it but directives that
+   * touch it and each other (a `;` that is dropped and whitespace at the end of
+   * the line do not count):
+   *
+   * - A line of only directives that touch each other, which is the line right
+   *   after it, stands at the first column: mermaid.js removes the directives
+   *   and rejects the whitespace of the indentation that is left. A line of
+   *   directives with whitespace between them stands at the indentation of the
+   *   gap, as that whitespace is left whatever the indentation is, and the
+   *   whitespace that ends the statement stays before it (see
+   *   `holdsTouchingDirectivesOnly` and `leavesWhitespaceOnly`). The
+   *   whitespace is read after an empty line, a comment line, or a line of
+   *   directives, and after a comment or a directive after a space or a tab on
+   *   the line of the statement, so those lines keep the indentation of the
+   *   gap.
+   * - A line that mermaid.js reads as an empty line or as starting with a `;`
+   *   once it removes the directives and the empty description blocks stands
+   *   at the first column where it is the line right after it, for the same
+   *   reason (see `startsAtFirstColumnRightAfter`): a statement that
+   *   `removedBeforeLines` names, and a kept line that starts, after
+   *   directives that touch each other, with a `;` that stays on it. The
+   *   statement needs no whitespace after it, as it needs none before a line
+   *   of directives, and a line of only a `;` or whitespace between the two
+   *   lines is not printed.
+   * - A line that starts with directives and then a `;` that separates
+   *   statements is two lines where it is the line right after it: the
+   *   directives at the first column, and what follows the `;` on the next line
+   *   (`Gap.withDirectivesAsLine`). The line of the directives is empty for
+   *   mermaid.js, which reads a statement after an empty line, so the `;` is
+   *   not needed. Where what follows the `;` is a statement or the closing of
+   *   the block, this holds for the directives that touch each other, which the
+   *   condition names. Directives with whitespace between them, as in
+   *   `D D;B`, are not written right after the statement, since mermaid.js
+   *   rejects them there, and where whitespace or a line of only a `;` comes
+   *   first they stand at the indentation of the gap (see above). Where it is
+   *   directives only, it holds if the line that results from dropping the `;`
+   *   would hold directives with whitespace between them, which mermaid.js
+   *   reads as a line of whitespace (`leavesWhitespaceOnly`), and the
+   *   directives before the `;` touch each other: whitespace between them
+   *   leaves the line as one line, which needs the whitespace that ends the
+   *   statement. A line of directives that starts with the `;` has no
+   *   directives to put on a line of its own: where dropping the `;` would
+   *   leave only whitespace, a line of only a `;` stays at the first column in
+   *   its place, and directives that touch each other stand at the first column
+   *   without it.
+   * - Where the line right after it would hold another statement or the
+   *   closing of the block, the whitespace that the source has after the
+   *   statement stays as written, in place of a line of only a `;` or an empty
+   *   line before the closing of the block, which the source may have there
+   *   instead: the printer drops the `;` that separates statements, and the
+   *   empty lines at the end of a block, and puts the next statement on a line
+   *   of its own. Where the source has no whitespace there, a line of only a
+   *   `;` stays at the first column, and so does an empty line before the
+   *   closing of the block.
    */
-  readonly readsDirectiveLineWhitespaceRightAfter?: (
-    statement: Statement,
-  ) => boolean
+  readonly rejectsLineRightAfter?: (statement: Statement) => boolean
+  /**
+   * Whether mermaid.js removes the statement before it reads the lines, as it
+   * removes a directive, so that the line that holds it is empty when the
+   * statement stands at the first column, and a line of whitespace otherwise.
+   * In an agentflow, a closed empty description block is such a statement
+   * (docs/agentflow.md, Click statements). See
+   * `BlockRules.rejectsLineRightAfter`.
+   */
+  readonly removedBeforeLines?: (statement: Statement) => boolean
   /**
    * Whether only a line that starts with a comment line stands at the
    * indentation of the gap (`extraIndentationOf` of the statement after it),
@@ -427,6 +484,14 @@ export interface PrintedBlock {
   readonly endLeadingIndentation: string | undefined
   /** Whether the source has an empty line before `endLeading`. */
   readonly endBlank: boolean
+  /**
+   * Whether an empty line stays before what closes the block, where the block
+   * drops one (see `printClosedBlock`): the statement before it needs the line
+   * right after it not to be the closing (see
+   * `BlockRules.rejectsLineRightAfter`), which an empty line gives, and the
+   * source has nothing there but empty lines and lines of only a `;`.
+   */
+  readonly keepsBlankBeforeClosing: boolean
   /**
    * What stands between the last line of the block and what closes it, when
    * the closing `}` or `end` stays on that line: a line of the block that is
@@ -540,6 +605,7 @@ export function printBlock<Statement extends Positioned>(
   let continuesOpeningLine = false
   let spaceLinePending = false
   let blankLinePending = false
+  let keepsBlankBeforeClosing = false
   let stretchEndsWithComment = false
   let endsAfterBareMarker = false
   let endsAfterTakingComment = false
@@ -607,17 +673,168 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether the whitespace before a directive on the line right after the
-   * statement is read as its text (see
-   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   * Whether mermaid.js rejects the line right after the statement where it
+   * holds a statement, the closing of a block, or whitespace only (see
+   * `BlockRules.rejectsLineRightAfter`).
    */
-  function readsWhitespaceRightAfter(
-    statement: Statement | undefined,
-  ): boolean {
+  function rejectsLineRightAfter(statement: Statement | undefined): boolean {
     return (
       statement !== undefined &&
-      rules.readsDirectiveLineWhitespaceRightAfter?.(statement) === true
+      rules.rejectsLineRightAfter?.(statement) === true
     )
+  }
+
+  /**
+   * Whether the statement before the gap before the statement `nextIndex` (or
+   * before the closing of the block, when `nextIndex` is the number of
+   * statements) is one that `BlockRules.rejectsLineRightAfter` names, and ends
+   * its line (see `endsLineWithStatement`).
+   */
+  function endsRejectingStatement(gap: Gap, nextIndex: number): boolean {
+    return (
+      rejectsLineRightAfter(printedBefore(nextIndex)) &&
+      endsLineWithStatement(gap.trailing)
+    )
+  }
+
+  /**
+   * Whether what follows the gap stands on the line right after such a
+   * statement (see `endsRejectingStatement`): no line of items and no empty
+   * line stands between the two lines.
+   */
+  function startsLineRightAfterRejecting(gap: Gap, nextIndex: number): boolean {
+    return (
+      endsRejectingStatement(gap, nextIndex) &&
+      gap.lines.length === 0 &&
+      !gap.blankAfter
+    )
+  }
+
+  /**
+   * The gap before the statement `nextIndex`, or before the closing of the
+   * block when `nextIndex` is the number of statements, with the line right
+   * after a statement that `BlockRules.rejectsLineRightAfter` names split at
+   * its first `;` that is dropped (`Gap.withDirectivesAsLine`): the directives
+   * before the `;` on a line of their own, and what follows it on the next
+   * line. mermaid.js removes the directives and reads the line as starting with
+   * the `;`, which it accepts. A line of directives that touch each other, at
+   * the first column, leaves an empty line for it, after which it accepts what
+   * follows, where the printed line without the `;` would start with
+   * whitespace, or hold only whitespace between directives.
+   */
+  function directivesAsLineAfterRejecting(gap: Gap, nextIndex: number): Gap {
+    return gap.withDirectivesAsLine !== null &&
+      endsRejectingStatement(gap, nextIndex)
+      ? gap.withDirectivesAsLine
+      : gap
+  }
+
+  /**
+   * Whether the line that starts with the statement `nextIndex`, at `start`,
+   * stands at the first column. mermaid.js removes the directives and the
+   * empty description blocks before it reads the lines, and accepts a line
+   * right after a statement that `BlockRules.rejectsLineRightAfter` names at
+   * the first column, where what is left of it is an empty line or starts with
+   * a `;`, and rejects it after the indentation of the statements. The line
+   * is right after such a statement as the printer prints it (see
+   * `startsLineRightAfterRejecting`): no empty line, comment line, or line of
+   * directives stands between the two, and a line of only a `;` or whitespace
+   * in the source may, which `addItemLines` does not print before a line at the
+   * first column. It is one of these:
+   *
+   * - A statement that `BlockRules.removedBeforeLines` names, with nothing but
+   *   directives that touch it and each other before it on its line: what is
+   *   left of the line once the block is removed is empty, or starts with what
+   *   follows the block, as `accDescr {};;%% c;` does.
+   * - A kept line (`startsStretch`) that starts with directives that touch
+   *   each other, or with none, and then a `;` that stays on it, as `;;%% c;`
+   *   and `%%{init: {}}%%;;%% c;` do: the line starts with that `;` once the
+   *   directives are removed. Whitespace between a directive and the `;`
+   *   would be left in front of it. A `;` that only whitespace and a comment
+   *   follow does not count, as in `;%% c`: where the line is not kept, the
+   *   printer drops that `;`, so a second formatting of the line printed
+   *   without the whitespace after the statement would read another line.
+   */
+  function startsAtFirstColumnRightAfter(
+    gap: Gap,
+    nextIndex: number,
+    start: number,
+    startsStretch: boolean,
+  ): boolean {
+    const statement = statements[nextIndex]
+    if (
+      statement === undefined ||
+      !startsLineRightAfterRejecting(gap, nextIndex)
+    )
+      return false
+    if (
+      rules.removedBeforeLines?.(statement) === true &&
+      (gap.leading === null ||
+        (gap.leadingDirectivesOnly &&
+          !gap.leading.spaceAfter &&
+          !gap.leading.spaceWithin))
+    )
+      return true
+    if (!startsStretch) return false
+    const semicolon = skipTouchingDirectives(source, start)
+    return (
+      source.text[semicolon] === ";" &&
+      findTriviaAt(source, skipSpacesAndTabs(source, semicolon + 1))?.type !==
+        "Comment"
+    )
+  }
+
+  /**
+   * Whether the line right after the statement before the gap is a line of
+   * something other than a statement or the closing of the block that follows
+   * the gap: an empty line before a statement, a comment line, a line of
+   * directives, a line that stands at the first column (`atFirstColumn`, see
+   * `startsAtFirstColumnRightAfter`), or the end of the text, which mermaid.js
+   * reads after a statement that it reads to the end of its line (see
+   * `BlockRules.rejectsLineRightAfter`). An
+   * empty line before the closing of the block is no such line: the printer
+   * drops it, and the one that stays is what
+   * `PrintedBlock.keepsBlankBeforeClosing` keeps for the statement. A line of
+   * only directives with whitespace between them is no such line either: it is
+   * a line of whitespace once mermaid.js removes them, as the line of a
+   * statement is.
+   */
+  function hasLineOfItsOwn(
+    gap: Gap,
+    nextIndex: number,
+    atFirstColumn: boolean,
+  ): boolean {
+    const [first] = gap.lines
+    if (first !== undefined)
+      return first.blankBefore || !leavesWhitespaceOnly(first)
+    return (
+      (nextIndex < statements.length
+        ? gap.blankAfter
+        : bounds.isTopLevel &&
+          (gap.blankAfter ||
+            !leavesWhitespaceOnly({
+              directivesOnly: gap.leadingDirectivesOnly,
+              run: gap.leading,
+            }))) || atFirstColumn
+    )
+  }
+
+  /**
+   * The whitespace character that the source has after the printed end of the
+   * statement before a gap, and after the directives that touch it, when it is
+   * no line terminator: the one that ends the statement for mermaid.js, which
+   * rejects the text where two whitespace characters follow it (see
+   * `BlockRules.rejectsLineRightAfter`), or an empty string.
+   */
+  function writtenWhitespaceAfter(trailing: ItemRun | null): string {
+    const from = trailing?.range[1] ?? offset
+    const character = source.text[from]
+    return character !== undefined &&
+      isWhitespace(character) &&
+      character !== "\n" &&
+      character !== "\r"
+      ? character
+      : ""
   }
 
   /**
@@ -625,7 +842,7 @@ export function printBlock<Statement extends Positioned>(
    * once mermaid.js removes the directives: nothing stands after it on its
    * line but directives that touch it and each other, and a `;` that is
    * dropped and whitespace at the end of the line do not count (see
-   * `BlockRules.readsDirectiveLineWhitespaceRightAfter`).
+   * `BlockRules.rejectsLineRightAfter`).
    */
   function endsLineWithStatement(trailing: ItemRun | null): boolean {
     return (
@@ -718,19 +935,41 @@ export function printBlock<Statement extends Positioned>(
   /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
-   * statement after the gap, or the number of statements for the last gap.
+   * statement after the gap, or the number of statements for the last gap, and
+   * `atFirstColumn` says whether the line that it starts stands at the first
+   * column (see `startsAtFirstColumnRightAfter`).
    */
-  function addItemLines(gap: Gap, nextIndex: number): void {
+  function addItemLines(
+    gap: Gap,
+    nextIndex: number,
+    atFirstColumn: boolean,
+  ): void {
     const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
     const printedPrevious = printedBefore(nextIndex)
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
-    const readsWhitespaceRightAfterIt =
-      readsWhitespaceRightAfter(printedPrevious) &&
-      endsLineWithStatement(gap.trailing)
+    const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
     if (lines.length === 0) headerTrailing = gap.trailing
     else appendTrailing(lines, gap.trailing)
+    if (
+      rejectsLineRightAfterIt &&
+      lines.length > 0 &&
+      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn)
+    ) {
+      const whitespace = writtenWhitespaceAfter(gap.trailing)
+      if (whitespace !== "") appendWhitespace(lines, whitespace)
+      else if (gap.blankAfter && gap.lines.length === 0)
+        keepsBlankBeforeClosing = true
+      else if (gap.semicolonLineRightAfter) {
+        pushLine({
+          doc: ";",
+          blankBefore: false,
+          endsWithWhitespace: false,
+          writtenIndentation: "",
+        })
+      }
+    }
     const keepsWhitespaceLines =
       rules.keepsWhitespaceLineAfterComment &&
       (gap.trailingEndsWithComment || stretchEndsWithComment)
@@ -748,11 +987,11 @@ export function printBlock<Statement extends Positioned>(
           : undefined) ??
         keptIndentation(
           unindented ||
-            ((readsWhitespace ||
-              (readsWhitespaceRightAfterIt &&
-                index === 0 &&
-                !line.blankBefore)) &&
-              line.directivesOnly),
+            (readsWhitespace && line.directivesOnly) ||
+            (rejectsLineRightAfterIt &&
+              index === 0 &&
+              !line.blankBefore &&
+              holdsTouchingDirectivesOnly(line)),
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
@@ -1318,22 +1557,27 @@ export function printBlock<Statement extends Positioned>(
           ? {}
           : { writtenBreakBefore: triviaBreak }
         : { writtenBreakBefore: printAsWritten(source, offset, keptEnd) }
-    const gap = readGap(
-      source,
-      keptEnd === undefined ? offset : start,
-      start,
-      false,
-      {
+    const gap = directivesAsLineAfterRejecting(
+      readGap(source, keptEnd === undefined ? offset : start, start, false, {
         keepsInlineDirectivesWithPrevious:
           rules.keepsInlineDirectivesWithPrevious,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
         relocatedWhitespace: rules.relocatedWhitespace,
         omitted: rules.omittedRanges,
-      },
+      }),
+      index,
     )
-    addItemLines(gap, index)
+    const atFirstColumn = startsAtFirstColumnRightAfter(
+      gap,
+      index,
+      start,
+      startsStretch,
+    )
+    addItemLines(gap, index, atFirstColumn)
     if (!startsStretch) {
-      const writtenIndentation = rules.writtenIndentationOf?.(statement)
+      const writtenIndentation = atFirstColumn
+        ? ""
+        : rules.writtenIndentationOf?.(statement)
       pushLine({
         doc: withLeading(
           gap.leading,
@@ -1371,13 +1615,15 @@ export function printBlock<Statement extends Positioned>(
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
         (hasBodyLines() && gap.blankAfter),
-      ...(keepsIndentation
-        ? {
-            writtenIndentation:
-              rules.keptIndentationOf?.(statement) ??
-              source.text.slice(lineStart, start),
-          }
-        : {}),
+      ...(atFirstColumn
+        ? { writtenIndentation: "" }
+        : keepsIndentation
+          ? {
+              writtenIndentation:
+                rules.keptIndentationOf?.(statement) ??
+                source.text.slice(lineStart, start),
+            }
+          : {}),
     })
     stretchEndsWithComment = endsWithComment(stretch.end)
     next = nextAfter(stretch)
@@ -1392,19 +1638,16 @@ export function printBlock<Statement extends Positioned>(
       : (rules.extraIndentationOf?.(lastStatement) ?? "")
   const keptEnd = rules.keptGapEnd?.(offset, bounds.end, !bounds.isTopLevel)
   const keepsEnd = keptEnd !== undefined
-  const gap = readGap(
-    source,
-    keepsEnd ? bounds.end : offset,
-    bounds.end,
-    false,
-    {
+  const gap = directivesAsLineAfterRejecting(
+    readGap(source, keepsEnd ? bounds.end : offset, bounds.end, false, {
       endsText: bounds.isTopLevel,
       dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
       relocatedWhitespace: rules.relocatedWhitespace,
       omitted: rules.omittedRanges,
-    },
+    }),
+    statements.length,
   )
-  addItemLines(gap, statements.length)
+  addItemLines(gap, statements.length, false)
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
   const endsInsideValue = rules.endsInsideValue?.() ?? false
@@ -1454,16 +1697,13 @@ export function printBlock<Statement extends Positioned>(
               gap.leadingDirectivesOnly &&
                 ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
                   readsWhitespaceAfter(printedBefore(statements.length)) ||
-                  (readsWhitespaceRightAfter(
-                    printedBefore(statements.length),
-                  ) &&
-                    endsLineWithStatement(gap.trailing) &&
-                    gap.lines.length === 0 &&
-                    !gap.blankAfter)),
+                  (startsLineRightAfterRejecting(gap, statements.length) &&
+                    gap.leading?.spaceWithin !== true)),
               endsAfterTakingComment && gap.leadingDirectivesOnly,
               gap.leadingIndentation,
             ),
     endBlank: gap.blankAfter,
+    keepsBlankBeforeClosing,
     closingJoin,
     endExtraIndentation: extra,
   }
@@ -1536,7 +1776,8 @@ export function printDiagramBlock(
  * Prints a block that something closes, such as `end`: its opening line,
  * its statements one level deeper than the line, and `closing` on a line of
  * its own at the level of the opening line, after the items that stand
- * before it on its line. Empty lines before `closing` are dropped.
+ * before it on its line. Empty lines before `closing` are dropped, except the
+ * one that `PrintedBlock.keepsBlankBeforeClosing` keeps.
  */
 export function printClosedBlock(
   header: Line,
@@ -1561,7 +1802,14 @@ export function printClosedBlock(
     header.doc,
     body,
     block.writtenEnd === undefined
-      ? (block.closingJoin ?? breakAfter(last, indentationOf(options, depth)))
+      ? (block.closingJoin ??
+        (block.keepsBlankBeforeClosing
+          ? lineBreakBetween(
+              last,
+              { blankBefore: true },
+              indentationOf(options, depth),
+            )
+          : breakAfter(last, indentationOf(options, depth))))
       : [block.writtenEnd, indentationOf(options, depth)],
     withLeading(block.endLeading, closing),
   ]
@@ -1743,6 +1991,37 @@ function holdsVerbatimLine(
   return false
 }
 
+/**
+ * Whether the line holds only directives that touch each other: mermaid.js
+ * removes them and reads an empty line.
+ */
+function holdsTouchingDirectivesOnly(line: ItemLine): boolean {
+  return line.directivesOnly && !line.run.spaceWithin
+}
+
+/** The offset of the first character from `offset` on that is no space or tab. */
+function skipSpacesAndTabs(source: Source, offset: number): number {
+  let position = offset
+  while (isSpaceOrTab(source.text[position])) position++
+  return position
+}
+
+/**
+ * The offset of the first character from `offset` on that is no part of the
+ * directives that start at `offset` and touch each other, which mermaid.js
+ * removes before it reads the lines; `offset` itself where none starts there.
+ */
+function skipTouchingDirectives(source: Source, offset: number): number {
+  let position = offset
+  for (
+    let directive = findClosedDirectiveRangeStartingAt(source, position);
+    directive !== undefined;
+    directive = findClosedDirectiveRangeStartingAt(source, position)
+  )
+    position = directive[1]
+  return position
+}
+
 /** Whether the line that starts at `line` holds nothing but a `}` or an `end`. */
 function isCloserLine(source: Source, line: number): boolean {
   const text = source.text.slice(line, lineEndOf(source, line)).trim()
@@ -1754,6 +2033,16 @@ function findContentStart(source: Source, offset: number): number {
   let start = lineStartOf(source, offset)
   while (start < offset && isWhitespace(source.text[start])) start++
   return start
+}
+
+/** Adds whitespace that stays as written to the end of the last line. */
+function appendWhitespace(lines: Line[], whitespace: string): void {
+  const last = lines.pop() as Line
+  lines.push({
+    ...last,
+    doc: [last.doc, whitespace],
+    endsWithWhitespace: true,
+  })
 }
 
 /** Adds items to the end of the last line. */

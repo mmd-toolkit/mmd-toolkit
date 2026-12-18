@@ -146,13 +146,15 @@ export const accessibilityTextSlots: TextSlots = {
  * label of a `set` and of a `union` of a Venn diagram, and the class name of a
  * block diagram, which mermaid.js only writes into the `class` attribute of an
  * element. So are the texts of the blocks of a sequence diagram (`loop`, `opt`,
- * `break`, `alt` and `else`, `par` and `and`, `critical` and `option`) and the
- * color of a `rect`, which mermaid.js writes into the `fill` attribute of its
- * rectangle, while its messages, notes, boxes, and aliases are not, and the
- * text of its `link` and `links` statements is not either, since mermaid.js
- * writes it into the `href` of a link. The title of a pie chart is no such
- * text, since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
- * collapse of its runs, and a field that it does not list has no other effect.
+ * `break`, `alt` and `else`, `par` and `and`, `critical` and `option`), but for
+ * a run of tabs alone between two characters, which the printer keeps because
+ * the text wraps (see `wrappedTextSlots`), and the color of a `rect`, which
+ * mermaid.js writes into the `fill` attribute of its rectangle, while its
+ * messages, notes, boxes, and aliases are not, and the text of its `link` and
+ * `links` statements is not either, since mermaid.js writes it into the `href`
+ * of a link. The title of a pie chart is no such text, since 10.9.8 draws its
+ * runs. A field that `textSlots` lists keeps the collapse of its runs, and a
+ * field that it does not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
   ArchitectureGroupStatement: ["title"],
@@ -232,6 +234,72 @@ export const keptTextSlots: TextSlots = {
 }
 
 /**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * always wraps: the text of a block and of each of its sections, whatever a
+ * `wrap:` or a `nowrap:` and the settings say. mermaid.js breaks a text that
+ * wraps at the spaces and reads a run of tabs alone as part of a word, so that
+ * the tabs decide where a long word is cut: the runs of tabs alone stay as
+ * written, and every other run is printed as one space (docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same).
+ */
+export const wrappedTextSlots: TextSlots = {
+  SequenceBreakStatement: ["text"],
+  SequenceLoopStatement: ["text"],
+  SequenceOptStatement: ["text"],
+  SequenceSection: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * wraps where it starts with `wrap:`, and where it starts with neither prefix
+ * and the settings make it wrap (see `settingsEnableWrap`): the text of a
+ * message and of a note, and the description after `as`. The text of a `box`
+ * is read from its own node (see `canWrapText`). The runs of tabs alone in a
+ * text that can wrap stay, as in `wrappedTextSlots`.
+ */
+export const wrappableTextSlots: TextSlots = {
+  SequenceMessageStatement: ["text"],
+  SequenceNoteStatement: ["text"],
+  SequenceParticipantStatement: ["alias"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as a link: the name of the link and its URL, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). The runs outside the name and the URL are printed
+ * as one space.
+ */
+export const linkTextSlots: TextSlots = {
+  SequenceLinkStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as JSON: the strings of the JSON are the keys and the values of the
+ * links, and the keys and the values of the properties, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). Every closed string of the text stays as written,
+ * a key as well as a value. The runs outside the strings are printed as one
+ * space.
+ */
+export const jsonTextSlots: TextSlots = {
+  SequenceLinksStatement: ["text"],
+  SequencePropertiesStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as the `id` of an element of the page, which the browser compares as
+ * written: the text of a `details` statement. Every run inside it stays as
+ * written (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export const elementIdTextSlots: TextSlots = {
+  SequenceDetailsStatement: ["text"],
+}
+
+/**
  * The fields where a text of spaces and tabs only is printed as one space: the
  * grammar rejects the empty text there, and mermaid.js reads the same empty
  * text for any number of them (docs/compatibility.md, Runs of whitespace in a
@@ -243,6 +311,20 @@ export const blankTextSlots: TextSlots = {
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
   MindmapShape: ["label"],
+}
+
+/**
+ * The fields of `textSlots` and `blankTextSlots` whose text mermaid.js writes
+ * whole into the `class` attribute of an element (the icon of a mindmap node
+ * in 10.9.8 and 11.7.0 only). Where the CSS of the diagram can read that
+ * attribute (`canReadClassAttribute`), the whitespace inside the text stays as
+ * written. The class and the icon of a kanban card are left out: neither
+ * appears in the SVG (docs/compatibility.md, Class texts that CSS can read).
+ */
+export const classAttributeSlots: TextSlots = {
+  BlockClassStatement: ["cssClass"],
+  MindmapClassStatement: ["cssClass"],
+  MindmapIconStatement: ["icon"],
 }
 
 const c4PersonOrSystem = ["alias", "label", "descr"]
