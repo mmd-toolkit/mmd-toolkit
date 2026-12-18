@@ -1149,7 +1149,7 @@ Output
 ([header-and-direction/directive-before-the-direction-output.mmd](../tests/fixtures/timeline/header-and-direction/directive-before-the-direction-output.mmd)):
 
 ```mmd
-timeline %%{init: {}}%%TD
+timeline %%{init: {}}%% TD
   title T
 ```
 
@@ -1748,8 +1748,8 @@ timeline
 
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
-printed as without the directive, and the directive stands after its space and
-touches the unit that follows it.
+printed as without the directive, and the directive has a space on each side
+where the gap has a space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

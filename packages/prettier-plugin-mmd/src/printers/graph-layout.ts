@@ -35,6 +35,7 @@ import {
 } from "./statement-rules.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -102,7 +103,10 @@ export function addLinkRules(
   rules: Map<number, GapRule>,
 ): void {
   rules.set(link.range[0], "space")
-  rules.set(link.target.range[0], "space")
+  rules.set(
+    link.target.range[0],
+    keepsLabelBetweenBars(source, link) ? "single" : "space",
+  )
   if (link.id !== null) {
     const at = expectToken(
       findStructuralToken(source, link.id.range[1]),
@@ -141,6 +145,23 @@ export function addLinkRules(
   const edge = labelEdgeRule(source, link.label)
   rules.set(link.label.range[0], edge)
   rules.set(closing.range[0], edge)
+}
+
+/**
+ * Whether an agentflow link is printed with its label between two `|`: the
+ * node after the second `|` is then read after exactly one whitespace
+ * character. A label that the printer respells between two arrows (`A -- x -->
+ * B`, docs/agentflow.md, Arrows) has the ordinary gap before its node.
+ */
+function keepsLabelBetweenBars(source: Source, link: GraphLink): boolean {
+  if (
+    link.type !== "AgentflowLink" ||
+    link.opening !== null ||
+    link.label === null
+  )
+    return false
+  const respelling = findRespellings(source).get(link.arrow.range[0])
+  return respelling === undefined || respelling.end < link.label.range[1]
 }
 
 /**

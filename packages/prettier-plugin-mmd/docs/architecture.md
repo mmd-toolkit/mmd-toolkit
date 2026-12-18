@@ -442,7 +442,7 @@ while `service s(logos:aws)[ #y; ]` has no `style` before the `:` and is printed
 `service s(logos:aws)[#y;]`. The rule reads a line without its directives, so a
 `style`, a `:`, a `#`, or a `;` inside one makes no stretch:
 `service%%{style}%% s0(logos:aws)[ #y; ]` is printed
-`service %%{style}%%s0(logos:aws)[#y;]`,
+`service %%{style}%% s0(logos:aws)[#y;]`,
 `service style1(logos:aws)[ #y ]%%{init:{"a":";"}}%%` is printed with `[#y]`,
 and the same line with a `;` outside the directive, `[ #y; ]`, keeps its space.
 
@@ -851,10 +851,13 @@ one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
 no directive holds a `;`, a line break, a U+2028, or a U+2029, and no line
 between it and the next statement holds a `;` inside a comment or a directive,
-the spaces and tabs between the directives and the rest of the text are left
-out, with the spaces and tabs at the end of the line: `title %%{x}%%  T  ` is
-printed `title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
+the spaces and tabs between the directives and the rest of the text are printed
+as one space, and the spaces and tabs at the end of the line are left out:
+`title %%{x}%%  T  ` is printed `title %%{x}%% T`, and
+`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`. A directive is
+a block comment between the keyword and the text, and Prettier prints one space
+on each side of a block comment between two things: it prints `x = a/* c */+b`
+as `x = a /* c */ + b;`. mermaid.js removes the directives before it reads the
 text, and it draws the title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 

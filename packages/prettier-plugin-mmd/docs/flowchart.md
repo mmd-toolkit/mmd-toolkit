@@ -2288,7 +2288,7 @@ flowchart LR
   B( -x- )
   C(( -x ))
   D[/ "x /]
-  H[ %%{init: {}}%%/x/ ]
+  H[ %%{init: {}}%% /x/ ]
   I{ -x }
   J> x@ ]
 ```
@@ -3823,15 +3823,22 @@ directives/after-end-on-same-line] [fixture:
 directives/after-last-statement-without-line-break]
 
 mermaid.js removes a directive from the text before it reads it, so the
-whitespace that remains is that of the two sides of the directive together: a
-unit such as `note for`, or the text after `title`, reads exactly one whitespace
-character, and a space on each side of a directive would leave two. The gap
-therefore prints as its ordinary rule prints it without the directive, and the
-directive stands after the space of that rule, touching the unit that follows
-it: `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
-`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%%--> B`.
+whitespace that remains is that of the two sides of the directive together. The
+gap prints as its ordinary rule prints it without the directive, and where that
+rule is one space, the directive stands between two spaces, as Prettier prints a
+block comment between two operators (`x = a/*c*/+b` is printed
+`x = a /*c*/ + b;`): `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
+`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`.
 
-[fixture: directives/whitespace-on-both-sides] [fixture:
+A unit such as `note for` or the `href` of `click A href` reads exactly one
+whitespace character, and a space on each side of a directive would leave two.
+The directive then stands after the one space and touches the unit that follows
+it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
+and `click A%%{init: {}}%% href "u"` is printed
+`click A %%{init: {}}%%href "u"`.
+
+[fixture: directives/count-sensitive-click-href] [fixture:
+directives/whitespace-on-both-sides] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-token]
 [fixture: directives/header-keyword-touching] [fixture:
 directives/meets-empty-description-block] [fixture:
@@ -3845,9 +3852,12 @@ Prettier prints `m( /*x*/  );` as `m(/*x*/);`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-Directives in one gap touch each other.
+Directives in one gap stand one space apart where each has a space on both
+sides, as Prettier prints `x = a /*c*//*d*/ + b;` as `x = a /*c*/ /*d*/ + b;`,
+and touch each other elsewhere.
 
-[fixture: directives/several-in-gap]
+[fixture: directives/several-in-gap] [fixture:
+class/directives/count-sensitive-unit-several-directives]
 
 A gap whose whitespace the line rule of mermaid.js may read (see
 [Semicolons](#semicolons)) keeps the whitespace written on each side of the
@@ -3886,9 +3896,9 @@ a `:` and a `#` of a flowchart]
 A `;` that the line rule ignores (see [Semicolons](#semicolons)) in the gap of a
 directive stays in the order written, and the space of the rule stands before
 the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
-`A[style:#x] --> B; %%{init: {}}%%--> C`, and
+`A[style:#x] --> B; %%{init: {}}%% --> C`, and
 `A[style:#x] --> B %%{init: {}}%% ; --> C` is printed
-`A[style:#x] --> B %%{init: {}}%%;--> C`.
+`A[style:#x] --> B %%{init: {}}%%; --> C`.
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
@@ -3958,7 +3968,7 @@ Output
 
 ```mmd
 flowchart LR
-  A %%{init: {}}%%--> B
+  A %%{init: {}}%% --> B
 ```
 
 Input
@@ -3976,11 +3986,11 @@ Output
 ([directives/whitespace-on-each-side-output.mmd](../tests/fixtures/flowchart/directives/whitespace-on-each-side-output.mmd)):
 
 ```mmd
-flowchart %%{init: {}}%%LR
+flowchart %%{init: {}}%% LR
   A
   style A %%{init: {}}%%fill:red
   click A %%{init: {}}%%href "u"
-  B %%{init: {}}%%--> C
+  B %%{init: {}}%% --> C
 ```
 
 A directive that is not closed is kept as written, with the text that goes on
@@ -4099,7 +4109,8 @@ change the diagram. The header of a swimlane diagram is printed with `TB` for
 two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
-too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
+too (`swimlane-beta%%{init: {}}%% TD` becomes
+`swimlane-beta %%{init: {}}%% TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive]

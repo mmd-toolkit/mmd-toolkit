@@ -1893,7 +1893,7 @@ EOF まで続くディレクティブの末尾と、止めるセミコロンの�
 
 ```mmd
 usecase-beta
-  actor %%{init: {}}%%User
+  actor %%{init: {}}%% User
 ```
 
 ### Multiline values and order

@@ -71,7 +71,7 @@ agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
-`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%%TB`
+`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%% TB`
 になります。
 通常の後続文は本文へ移し、ディレクティブの付着はディレクティブの節に従います。
 見出しの末尾に接し、後ろに方向がないディレクティブは、接したまま保ちます。
@@ -1928,8 +1928,13 @@ Prettier がブロックの中の行をそう印字するためです。
 ただし、消された `click` を持ち、行の最後に来る click 文の直後の、
 互いに接する指令だけの行は、
 1 列目に置きます（[Click statements](#click-statements) を参照）。
-通常の隙間に空白を置く場合は、行内のディレクティブをその空白の後ろに置き、
-次の単位に接します。
+通常の隙間に空白を置く場合は、行内のディレクティブの両側に空白を置きます。
+2 つの `|` の間に残るリンクのラベルを閉じる `|` の後のノードは、
+空白をちょうど 1 文字置いて読むので、
+そこのディレクティブは 1 つの空白の後ろに置き、ノードに接します。
+`A -->|x.y|%%{init: {}}%%B` は `A -->|x.y| %%{init: {}}%%B` と印字します。
+2 つの矢印の間に印字するラベルの後のノードには、通常の隙間があります。
+`A -->|x|%%{init: {}}%%B` は `A -- x --> %%{init: {}}%% B` と印字します。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
 本文へ移します。
 行の保持ですでに保つ行は分けません。
@@ -1943,6 +1948,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
 [fixture: directives/header-touching-kept-line]
+[fixture: directives/node-after-link-label-one-space]
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]

@@ -322,6 +322,20 @@ Contents:
   browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
   WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
   `Group`. A form that no browser reads shows no difference between versions.
+- "The text after `title` reads exactly one whitespace character, and a space on
+  each side of a directive would leave two", and "a margin of a text which the
+  Db holds with its blanks", given as the reason the directive stands after one
+  space and touches the text after it (`title %%{x}%%T`, `accDescr`, `accTitle`,
+  the text of a class, state, requirement, quadrant, sequence, pie, radar,
+  Wardley, architecture, treeView, and C4 line, the weekend and weekday of a
+  Gantt chart, the event of a timeline). Only the reading holds: the Db keeps
+  the margin, and the text is drawn the same with a space after the directive
+  and without it in every version that counts for the type (29 inputs and 26
+  forms, drawn in 12.3.0, 12.0.0, 11.17.2, and 10.9.8). A form is kept as
+  written only where the other form is rejected or drawn otherwise: `note for`,
+  the `href` of `click A href`, the name of a quadrant `classDef`, the node
+  after the label of an agentflow link, the name of a section, the
+  `tickInterval` of a Gantt chart, and its `todayMarker` `off`.
 
 ## 2. What a sentence states
 
@@ -831,6 +845,10 @@ Contents:
   a line of only a `;` and a line that starts with a `;` and holds two
   directives with whitespace between them, and the second is not dropped: its
   `;` stays at the first column.
+- A row of the table of the texts that start after a directive, that lists "the
+  `title` of a block diagram" as such a text: a block diagram reads `title t` as
+  two ids, so the directive after `title` stands in the gap between two ids and
+  has a space on each side.
 
 ## 3. How a sentence is backed
 

@@ -584,6 +584,17 @@ Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: styles/class-definition-with-an-ignored-semicolon]
 [fixture: styles/class-definition-space-before-the-comma-dropped]
 
+mermaid.js は `classDef` の後の名前を、空白をちょうど 1 文字置いて読みます。
+ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
+そのため、`classDef` と名前の間のディレクティブは、その 1 つの空白の後ろに置き、
+名前に接します（`classDef%%{init: {}}%% c1 color:#f00` は
+`classDef %%{init: {}}%%c1 color: #f00` と印字します）。
+名前と最初のスタイルの間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおり、
+両側に空白 1 つずつを置きます。
+
+[fixture: directives/class-def-name-one-space]
+
 入力
 ([styles/styles-after-one-space-input.mmd](../tests/fixtures/quadrant/styles/styles-after-one-space-input.mmd)):
 
@@ -1235,8 +1246,8 @@ quadrantChart
 指令は元の単位の間に残します。
 同じ印字行の中では、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 単独の行にある指令は、後ろの文と同じ段に置き、
 行の中で 2 つの文の間にある指令は、後ろの文と一緒に動きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -1292,8 +1303,8 @@ x-axis%%{init: {}}%%L
 
 ```mmd
 quadrantChart
-  quadrant-1 %%{init: {}}%%A
-  x-axis %%{init: {}}%%L
+  quadrant-1 %%{init: {}}%% A
+  x-axis %%{init: {}}%% L
 ```
 
 ### フロントマターの YAML

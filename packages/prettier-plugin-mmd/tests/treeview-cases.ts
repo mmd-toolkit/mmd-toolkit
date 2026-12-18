@@ -1436,13 +1436,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/title/directive-leading-then-text-spaces",
     input: "treeView-beta\ntitle %%{x}%%  T  \nR\n",
-    output: "treeView-beta\n  title %%{x}%%T\n  R\n",
+    output: "treeView-beta\n  title %%{x}%% T\n  R\n",
     options: {},
   },
   {
     name: "treeview/title/directive-leading-then-text-space",
     input: "treeView-beta\ntitle %%{x}%% T\nR\n",
-    output: "treeView-beta\n  title %%{x}%%T\n  R\n",
+    output: "treeView-beta\n  title %%{x}%% T\n  R\n",
     options: {},
   },
   {

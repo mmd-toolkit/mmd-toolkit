@@ -617,8 +617,8 @@ mermaid.js の行の規則が読む範囲では、コロンの後ろと `,` の�
 mermaid.js は規則を当てる前にディレクティブを取り除くので、
 ディレクティブで割れた `style`（`sty%%{init: {}}%%le a:x#y;b:1d`）も `style`
 です。
-コロンと最初の項目の間のディレクティブは、空白の後ろに置き、項目に接します。
-`a:%%{init: {}}%%1d` は `a : %%{init: {}}%%1d` と印字します。
+コロンと最初の項目の間のディレクティブは、両側に空白 1 つずつを置きます。
+`a:%%{init: {}}%%1d` は `a : %%{init: {}}%% 1d` と印字します。
 
 [fixture: task-data/colon-space-line-rule-kept]
 [fixture: task-data/colon-line-rule-keyword-split-by-directive]
@@ -2138,8 +2138,8 @@ gantt
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 `section`、`todayMarker`、`tickInterval` の行以外では、行の最後の単位の後に、
 空白かタブを挟んで続くディレクティブは、前に空白 1 つを置いて印字し、
 最後のディレクティブの後の空白とタブは除きます。
@@ -2254,7 +2254,7 @@ title%%{init: {}}%% T
 ```mmd
 gantt
   weekday monday %%{init: {}}%%
-  title %%{init: {}}%%T
+  title %%{init: {}}%% T
 ```
 
 入力
@@ -2273,9 +2273,9 @@ click id1 call f%%{init: {}}%%()
 
 ```mmd
 gantt
-  weekday %%{init: {}}%%monday
+  weekday %%{init: {}}%% monday
   a : id1, 1d
-  click %%{init: {}}%%id1 href "u"
+  click %%{init: {}}%% id1 href "u"
   click id1 call f%%{init: {}}%%()
 ```
 

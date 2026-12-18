@@ -471,11 +471,11 @@ spaces and tabs between a `]` and the word `label` or the bare `inertia` that
 follows it, and between the `)` of a strategy in parentheses and the bare
 `inertia` that follows it, as Prettier prints CSS `margin: 1px    2px;` as
 `margin: 1px 2px;`. Those descriptions are of a gap in which no directive
-stands. A directive in the gap is printed after one space and touches the unit
-that follows it (`label [1, 2] %%{x}%% (build)` is printed
-`label [1, 2] %%{x}%%(build)`). The gap before a `(` that follows a `]`, which
-holds a strategy or `(inertia)` in parentheses, is printed as one space, also
-where it was written touching. The space reads better, as
+stands. A directive in the gap has a space on each side
+(`label [1, 2]%%{x}%%(build)` is printed `label [1, 2] %%{x}%% (build)`). The
+gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
+parentheses, is printed as one space, also where it was written touching. The
+space reads better, as
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
 shows the coordinates and the decoration as units of their own, where `](build)`
 runs them together. Every version that counts draws the touching and the spaced
@@ -944,11 +944,14 @@ Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
 the line meets the conditions above for directive layouts, the spaces and tabs
-between the directives and the rest of the text are left out, with the spaces
-and tabs at the end of the line: `title %%{x}%%  T  ` is printed
-`title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
-text, and it draws the title without the whitespace at its start (see
+between the directives and the rest of the text are printed as one space, and
+the spaces and tabs at the end of the line are left out: `title %%{x}%%  T  ` is
+printed `title %%{x}%% T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. A directive is a block comment between the keyword
+and the text, and Prettier prints one space on each side of a block comment
+between two things: it prints `x = a/* c */+b` as `x = a /* c */ + b;`.
+mermaid.js removes the directives before it reads the text, and it draws the
+title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -4099,7 +4102,7 @@ Output
 
 ```mmd
 wardley-beta
-  component %%{wrap}%%Glued [0.3, 0.6]
+  component %%{wrap}%% Glued [0.3, 0.6]
 ```
 
 ### Comments

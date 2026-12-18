@@ -404,7 +404,7 @@ function statementRules(
       return rules
     }
     case "JourneySectionStatement":
-      return new Map<number, GapRule>([[statement.name.range[0], "space"]])
+      return new Map<number, GapRule>([[statement.name.range[0], "single"]])
     case "JourneyAccTitleStatement":
     case "JourneyAccDescrStatement":
       return accessibilityRules(source, statement)

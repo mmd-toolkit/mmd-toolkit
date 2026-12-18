@@ -450,7 +450,7 @@ the form: Prettier prints a space after a comma
 
 A directive in the gap is placed as under [Directives](#directives): the gap
 before the `,` has no space, so the directive touches the name and the `,`, and
-the gap after it has one, which stands before the directive.
+the gap after it has one, so the directive has a space on each side there.
 
 [fixture: whitespace-between-tokens/classdef-names-beside-directive] [fixture:
 whitespace-between-tokens/classdef-names-beside-directive-runs]
@@ -1465,7 +1465,7 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive on the line of a statement
 is placed as in a flowchart: the gap is printed as without the directive, and
-the directive stands after its space and touches the unit that follows it.
+the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/in-namespace] [fixture: directives/after-header-on-same-line]

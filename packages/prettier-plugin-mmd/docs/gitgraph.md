@@ -858,7 +858,7 @@ Output
 ```mmd
 gitGraph
   commit id%%{wrap}%%: "A"
-  commit id: %%{wrap}%%"B"
+  commit id: %%{wrap}%% "B"
 ```
 
 ### Hidden yaml

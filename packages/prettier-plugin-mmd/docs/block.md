@@ -96,11 +96,11 @@ versions that count, so none needs the touching form (see
 mermaid.js rejects a space before the colon (`block : G`), so the printer never
 writes it. Whitespace may stand after `block:`, line feeds included, and a gap
 of spaces, tabs, or a line break is printed as the one space: `block:`, a line
-break, and `G` become `block: G`. A directive in that gap stands after the space
-and touches the node (see [Directives](#directives)). The first statement after
-the head, and the statement after `end`, go to lines of their own, also where
-the composite was written on one line (`block:G a b end`), so that every
-composite is laid out in the same way and the indentation shows its body:
+break, and `G` become `block: G`. A directive in that gap has a space on each
+side (see [Directives](#directives)). The first statement after the head, and
+the statement after `end`, go to lines of their own, also where the composite
+was written on one line (`block:G a b end`), so that every composite is laid out
+in the same way and the indentation shows its body:
 [state diagrams](./state.md#composite-states) split a nonempty body written on
 one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -511,9 +511,9 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 `(right%%{x}%%, down)` stay). After a `,` the gap is printed as without the
-directive, and the directive stands after its space and touches the unit that
-follows it, as under [Directives](#directives): `(right,  %%{x}%%  down)` and
-`(right,%%{x}%%down)` are printed `(right, %%{x}%%down)`. Where the gap holds a
+directive, and the directive has a space on each side where the gap has a space,
+as under [Directives](#directives): `(right,  %%{x}%%  down)` and
+`(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
 U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
 U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
 a `,`, the whitespace before it stays as written and the next line stands one
@@ -1735,14 +1735,19 @@ block-beta
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. mermaid.js removes a directive before it reads the text,
-so the whitespace that remains is that of the two sides together. A directive on
-a line of its own stands at the level of the statement after it, and one before
-the header stands at the first column, as a comment line does.
+without the directive, and the directive has a space on each side where the gap
+has a space. mermaid.js removes a directive before it reads the text, so the
+whitespace that remains is that of the two sides together. A directive on a line
+of its own stands at the level of the statement after it, and one before the
+header stands at the first column, as a comment line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+Prettier prints the lines inside a block. `title` is an id in a block diagram,
+and `title %%{x}%%A b` is printed `title %%{x}%% A b`, as the gap between any
+two ids is.
+
+[test: runs after a directive after the title word of a block diagram, which
+reads it as an id]
 
 [fixture: directives/directive-before-the-header] [fixture:
 directives/directive-line-at-the-level-of-the-next-statement] [fixture:
@@ -1783,7 +1788,7 @@ Output
 
 ```mmd
 block-beta
-  a %%{init: {}}%%b
+  a %%{init: {}}%% b
 ```
 
 Input

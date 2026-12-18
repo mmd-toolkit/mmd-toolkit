@@ -2379,7 +2379,7 @@ flowchart LR
   B( -x- )
   C(( -x ))
   D[/ "x /]
-  H[ %%{init: {}}%%/x/ ]
+  H[ %%{init: {}}%% /x/ ]
   I{ -x }
   J> x@ ]
 ```
@@ -3999,14 +3999,22 @@ Prettier はそのようなキーの後ろのコメントをキーの行に残�
 
 mermaid.js はテキストを読む前にディレクティブを取り除くので、残る空白は、
 ディレクティブの両側の空白を合わせたものです。
-`note for` のような単位や `title` の後のテキストは、
+隙間は、ディレクティブがないものとして、隙間の通常の規則どおりに印字します。
+規則が空白 1 つを置く隙間では、ディレクティブをその空白 2 つの間に置きます。
+Prettier は 2 つの演算子の間のブロックコメントを、
+同じ形で印字します（`x = a/*c*/+b` は `x = a /*c*/ + b;` になります）。
+`A  %%{init: {}}%%  --> B`、`A %%{init: {}}%%--> B`、`A%%{init: {}}%%-->B` は、
+どれも `A %%{init: {}}%% --> B` と印字します。
+
+`note for` のような単位や `click A href` の `href` は、
 空白をちょうど 1 文字読みます。
 ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
-そのため、隙間をディレクティブがないものとして、隙間の通常の規則どおりに印字し、
-ディレクティブをその規則の空白の後ろに置いて、後ろの単位に接します。
-`A  %%{init: {}}%%  --> B`、`A %%{init: {}}%%--> B`、`A%%{init: {}}%%-->B` は、
-どれも `A %%{init: {}}%%--> B` と印字します。
+そのため、ディレクティブはその 1 つの空白の後ろに置き、後ろの単位に接します。
+`note%%{init: {}}%% for A "t"` は `note %%{init: {}}%%for A "t"` に、
+`click A%%{init: {}}%% href "u"` は `click A %%{init: {}}%%href "u"`
+と印字します。
 
+[fixture: directives/count-sensitive-click-href]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/whitespace-on-each-side]
 [fixture: directives/touching-token]
@@ -4022,9 +4030,13 @@ Prettier は `m( /*x*/  );` を `m(/*x*/);` と印字します。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-1 つの隙間のディレクティブどうしは接します。
+1 つの隙間のディレクティブどうしは、
+それぞれが両側に空白を置く隙間では空白 1 つ離れます。
+Prettier は `x = a /*c*//*d*/ + b;` を `x = a /*c*/ /*d*/ + b;` と印字します。
+それ以外では、互いに接します。
 
 [fixture: directives/several-in-gap]
+[fixture: class/directives/count-sensitive-unit-several-directives]
 
 mermaid.js の行の規則が空白を読む可能性のある隙間では、
 ディレクティブの両側に書かれた空白の有無を保ち、
@@ -4069,9 +4081,9 @@ Db も描画も同じです。
 通常の規則の空白を最初のディレクティブの前に置きます。
 [セミコロン](#セミコロン)を参照してください。
 `A[style:#x] --> B ;%%{init: {}}%% --> C` は、
-`A[style:#x] --> B; %%{init: {}}%%--> C` と印字します。
+`A[style:#x] --> B; %%{init: {}}%% --> C` と印字します。
 `A[style:#x] --> B %%{init: {}}%% ; --> C` は、
-`A[style:#x] --> B %%{init: {}}%%;--> C` と印字します。
+`A[style:#x] --> B %%{init: {}}%%; --> C` と印字します。
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
@@ -4142,7 +4154,7 @@ flowchart LR
 
 ```mmd
 flowchart LR
-  A %%{init: {}}%%--> B
+  A %%{init: {}}%% --> B
 ```
 
 入力
@@ -4160,11 +4172,11 @@ B%%{init: {}}%% --> C
 ([directives/whitespace-on-each-side-output.mmd](../tests/fixtures/flowchart/directives/whitespace-on-each-side-output.mmd)):
 
 ```mmd
-flowchart %%{init: {}}%%LR
+flowchart %%{init: {}}%% LR
   A
   style A %%{init: {}}%%fill:red
   click A %%{init: {}}%%href "u"
-  B %%{init: {}}%%--> C
+  B %%{init: {}}%% --> C
 ```
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
@@ -4292,7 +4304,7 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 ヘッダーに続くディレクティブの後にある `TD` も、`TB` と印字します。
-`swimlane-beta%%{init: {}}%% TD` は `swimlane-beta %%{init: {}}%%TB`
+`swimlane-beta%%{init: {}}%% TD` は `swimlane-beta %%{init: {}}%% TB`
 になります。
 
 [fixture: direction/swimlane-header-td-one-form]

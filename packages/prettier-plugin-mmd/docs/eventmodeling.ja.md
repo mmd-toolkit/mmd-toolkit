@@ -1739,7 +1739,7 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 
 ```mmd
 eventmodeling
-tf %%{wrap}%%01 evt Alpha %%{wrap}%%->> %%{wrap}%%02
+tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ```
 
 ### Semicolons
