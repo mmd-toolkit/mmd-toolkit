@@ -270,8 +270,12 @@ treemap
 Print `"section":::class` and `"leaf": value:::class`: putting the marker and
 class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
-add no spaces around `:::`: adding a space before the marker is rejected. Keep
-selector spelling and presence, including one-character and keyword-like
+add no spaces around `:::`:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
+on each side for spaces and tabs, but every version that counts rejects a space
+before or after the marker, so the leaf `"Leaf": 2:::zz` keeps it touching (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep selector spelling and presence, including one-character and keyword-like
 identifiers.
 
 [corpus fixture: treemap/lex-selector-single-letter]
@@ -283,6 +287,8 @@ identifiers.
 [fixture: treemap/selectors/one-letter]
 
 [fixture: treemap/selectors/underscore]
+
+[fixture: treemap/selectors/marker-touching-kept]
 
 [fixture: treemap/selectors/keyword]
 

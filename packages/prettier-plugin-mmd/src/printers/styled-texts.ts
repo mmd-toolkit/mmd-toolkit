@@ -21,6 +21,7 @@
  */
 import type {
   AgentflowName,
+  BlockClassDefStatement,
   ErIdentifier,
   FlowchartLabel,
   Node,
@@ -462,6 +463,21 @@ function readAsRule(
       ),
     )
     .join(" ;")
+}
+
+/**
+ * The styles of a `classDef` of a block diagram as the declarations of the rule
+ * that mermaid.js adds to the style sheet (see `readAsRule`).
+ */
+export function readBlockClassDef(
+  source: Source,
+  statement: BlockClassDefStatement,
+): string {
+  return readAsRule(
+    source,
+    statement.styles,
+    styleReadings[statement.type].rule,
+  )
 }
 
 /** Records the statements and the shapes of a block diagram. */

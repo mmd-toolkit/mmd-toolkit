@@ -1,6 +1,7 @@
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  findLinesEndedBySemicolon,
+  findLinesWithEndDecidedBySemicolon,
+  findLinesWithIgnoredSemicolonNextToSemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
 } from "./kept-lines.ts"
@@ -10,9 +11,15 @@ import type { Source } from "./source.ts"
  * Every semicolon stays; only an open directive needs a whole verbatim line,
  * and so does a line of an accessibility statement that a `;` decides the end
  * of, as it does in the other diagram types that have such a statement (see
- * `findLinesEndedBySemicolon`). Other prefixes protect complete crossing atoms
- * in the layout (common.md, Style and classDef lines; docs/usecase.md,
- * Statements and semicolons).
+ * `findLinesWithEndDecidedBySemicolon`), except a line that
+ * `findAccessibilityLinesBeforeEmptyRegion` finds, which is printed as the text
+ * of any statement is. A line of a one-line block that holds an ignored `;`
+ * next to another `;` is kept too (see
+ * `findLinesWithIgnoredSemicolonNextToSemicolon`): the text of an `accTitle:`
+ * or an `accDescr:` line has nothing to protect there, as no `;` of it is
+ * dropped. Other prefixes protect complete crossing atoms in the layout
+ * (common.md, Style and classDef lines; docs/usecase.md, Statements and
+ * semicolons).
  */
 export function findUsecaseKeptLines(source: Source): KeptLines {
   const diagram = source.root.body
@@ -22,6 +29,7 @@ export function findUsecaseKeptLines(source: Source): KeptLines {
   const accessibilityLines = new Set<number>()
   /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
   const textLines = new Set<number>()
+  const blockLines = new Set<number>()
   for (const statement of diagram.body) {
     if (
       statement.type !== "UsecaseAccTitleStatement" &&
@@ -31,22 +39,27 @@ export function findUsecaseKeptLines(source: Source): KeptLines {
       continue
     const line = lineStartOf(source, statement.range[0])
     accessibilityLines.add(line)
-    if (statement.type !== "UsecaseAccDescrBlockStatement") textLines.add(line)
+    if (statement.type === "UsecaseAccDescrBlockStatement") blockLines.add(line)
+    else textLines.add(line)
   }
+  const unjoined = findAccessibilityLinesBeforeEmptyRegion(source)
   return {
-    unjoined: findAccessibilityLinesBeforeEmptyRegion(source),
+    unjoined,
     joined: findLinesWithOwnSemicolons(source),
-    verbatim: new Set(
-      [...findLinesEndedBySemicolon(source, textLines)].filter(
+    verbatim: new Set([
+      ...[...findLinesWithEndDecidedBySemicolon(source, textLines)].filter(
         (line) =>
-          accessibilityLines.has(line) ||
+          (accessibilityLines.has(line) && !unjoined.has(line)) ||
           source.root.directives.some(
             (directive) =>
               !directive.closed &&
               lineStartOf(source, directive.range[1]) === line,
           ),
       ),
-    ),
+      ...[...findLinesWithIgnoredSemicolonNextToSemicolon(source)].filter(
+        (line) => blockLines.has(line),
+      ),
+    ]),
     ownIndentation: new Set(),
   }
 }

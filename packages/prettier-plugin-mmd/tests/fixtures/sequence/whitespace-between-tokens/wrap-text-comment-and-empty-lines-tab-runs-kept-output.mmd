@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant A
+  participant B
+  A ->> B: wrap: verifyAuthenticationCredentials	againstDirectory
+
+  %% c
+
+  Note over A: wrap: verifyAuthenticationCredentials	againstDirectory
+  %%{init: {}}%%
+  loop verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  end

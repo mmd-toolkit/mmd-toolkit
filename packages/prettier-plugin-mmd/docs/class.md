@@ -333,6 +333,13 @@ version that counts (see the same section).
 whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
+A `.` that touches the names beside it stays touching:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
+member access with no whitespace beside it, as Prettier prints `x = a . b;` as
+`x = a.b;`.
+
+[fixture: whitespace-between-tokens/dot-touching-kept]
+
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
 every spelling as the same class, so nothing forces the form.
@@ -1184,10 +1191,13 @@ protected semicolon line retain their complete source.
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
-The classifier of an attribute touches its text, as in the documentation of
-mermaid.js: `+attr string *` is printed `+attr string*`.
+The classifier of an attribute is a mark that modifies its text, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
+`+attr string *` is printed `+attr string*`.
 
-[fixture: member-lines/attribute-classifier-touches]
+[fixture: member-lines/attribute-classifier-touches] [fixture:
+member-lines/attribute-classifier-tab-touches]
 
 An attribute line, and the name and the parameters of a method, keep the runs of
 spaces and tabs between their words: some of the versions of mermaid.js that
@@ -1324,13 +1334,13 @@ generic-types/empty-kept]
 The first `~` of a generic type touches the name before it, whatever whitespace
 was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
 is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db, and the documentation of mermaid.js writes every generic type
-touching its name
-([`class Square~Shape~{` and `List~int~ position`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L227-L231)).
+in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space before the opening mark of type arguments for spaces and tabs, as Prettier
+prints `Array <string>` as `Array<string>`.
 
-[fixture: generic-types/touches-name] [fixture:
-generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029 between a
-class name and its generic type]
+[fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
+between a class name and its generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):

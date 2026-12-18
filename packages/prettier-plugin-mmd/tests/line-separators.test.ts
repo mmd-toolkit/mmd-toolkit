@@ -592,6 +592,46 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  participant A\n  link A: Doc @ http://x # c\n",
   ],
   [
+    "runs beside the `@` of a link with a U+2028 in its URL",
+    "sequenceDiagram\nparticipant A\nlink A: a   @   https://u/c\u2028d\n",
+    "sequenceDiagram\n  participant A\n  link A: a   @   https://u/c\u2028d\n",
+  ],
+  [
+    "runs beside the `@` of a link with a U+2029 in its URL",
+    "sequenceDiagram\nparticipant A\nlink A: a   @   https://u/c\u2029d\n",
+    "sequenceDiagram\n  participant A\n  link A: a   @   https://u/c\u2029d\n",
+  ],
+  [
+    "runs outside the strings of a links statement with a U+2028 in a string",
+    'sequenceDiagram\nparticipant A\nlinks A: {"a":   "b\u2028c"}\n',
+    'sequenceDiagram\n  participant A\n  links A: {"a":   "b\u2028c"}\n',
+  ],
+  [
+    "runs outside the strings of a properties statement with a U+2029 in a string",
+    'sequenceDiagram\nparticipant A\nproperties A: {"a":   "b\u2029c"}\n',
+    'sequenceDiagram\n  participant A\n  properties A: {"a":   "b\u2029c"}\n',
+  ],
+  [
+    "runs outside the strings of a links statement with a U+2029 in a string",
+    'sequenceDiagram\nparticipant A\nlinks A: {"a":   "b\u2029c"}\n',
+    'sequenceDiagram\n  participant A\n  links A: {"a":   "b\u2029c"}\n',
+  ],
+  [
+    "runs outside the strings of a properties statement with a U+2028 in a string",
+    'sequenceDiagram\nparticipant A\nproperties A: {"a":   "b\u2028c"}\n',
+    'sequenceDiagram\n  participant A\n  properties A: {"a":   "b\u2028c"}\n',
+  ],
+  [
+    "runs inside the text of a details statement with a U+2028 in it",
+    "sequenceDiagram\nparticipant A\ndetails A: x   y\u2028z   w\n",
+    "sequenceDiagram\n  participant A\n  details A: x   y\u2028z   w\n",
+  ],
+  [
+    "runs inside the text of a details statement with a U+2029 in it",
+    "sequenceDiagram\nparticipant A\ndetails A: x   y\u2029z   w\n",
+    "sequenceDiagram\n  participant A\n  details A: x   y\u2029z   w\n",
+  ],
+  [
     "a `#` comment after U+2028 after a participant with an alias",
     "sequenceDiagram\nparticipant A as Alice\u2028# c\n",
     "sequenceDiagram\n  participant A as Alice # c\n",
@@ -785,6 +825,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "no-break space between the id of a participant and its data block",
     'sequenceDiagram\nparticipant A\u00a0@{"type": "queue"}\nA->>B: x\n',
     'sequenceDiagram\n  participant A@{ "type": "queue" }\n  A ->> B: x\n',
+  ],
+  [
+    "a `;` that the line rule ignores after a no-break space",
+    'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u00a0;as C\n',
+    'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
+  ],
+  [
+    "a `;` that the line rule ignores after a form feed",
+    'sequenceDiagram\nparticipant A@{ "alias": "style:#x" };participant B\u000c;as C\n',
+    'sequenceDiagram\n  participant A@{ "alias": "style:#x" };participant B; as C\n',
   ],
   [
     "byte order mark between the id of a participant and its data block",
@@ -1065,6 +1115,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "U+00A0 as the entire text of a message in a block",
     "sequenceDiagram\nalt a\nA->>B:\u00a0\nend\n",
     "sequenceDiagram\n  alt a\n    A->>B:\u00a0\n  end\n",
+  ],
+  [
+    "a run of tabs in a wrapped text before a `#` comment after U+2028 or U+2029",
+    "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028# c\nNote over A: wrap: alpha\tbeta\u2029# c\nloop alpha\tbeta\u2028# c\nA->>B: x\nend\nparticipant C as wrap: alpha\tbeta\u2028# c\n",
+    "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta # c\n  Note over A: wrap: alpha\tbeta # c\n  loop alpha\tbeta # c\n    A ->> B: x\n  end\n  participant C as wrap: alpha\tbeta # c\n",
+  ],
+  [
+    "a run of tabs and a run with a space in a wrapped text that holds U+2028",
+    "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\nloop alpha\t\u2028beta\nA->>B: x\nend\n",
+    "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\n  loop alpha\t\u2028beta\n    A ->> B: x\n  end\n",
   ],
 ]
 
@@ -48877,6 +48937,118 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
 
 describe("the directives on the icon line and the class line of a card or a column of a kanban board", () => {
   it.each(kanbanDecorationDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * The directive that puts a selector comparing the whole value of `class` into
+ * the `themeCSS` of a diagram, so that its class texts stay as written.
+ */
+function themeCssReadingClass(value: string): string {
+  return `%%{init: {"themeCSS": "[class*=\\"${value}\\"] * { fill: blue !important; stroke: blue !important }"}}%%\n`
+}
+
+/**
+ * The directive that puts a selector comparing the whole value of `class` into
+ * the `themeCSS` of a diagram and draws the element that holds it (the icon of
+ * a mindmap node has no descendants, so `themeCssReadingClass` cannot reach
+ * it).
+ */
+function themeCssReadingIcon(value: string): string {
+  return `%%{init: {"themeCSS": "[class*=\\"${value}\\"] { display: inline-block !important; width: 30px !important; height: 30px !important; background: blue !important }"}}%%\n`
+}
+
+/**
+ * Each example is a diagram of a block or a mindmap whose `themeCSS` holds such
+ * a selector. A line separator is whitespace to mermaid.js, so it ends the text
+ * of the class and no attribute holds it; the formatter drops it with the
+ * whitespace at the end of the line and keeps the runs before it.
+ */
+const classTextLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+2028 after the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\u2028\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\n`,
+  ],
+  [
+    "U+2028 between the words of the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
+  ],
+  [
+    "U+2028 after the class of a mindmap node",
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \u2028\n`,
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \n`,
+  ],
+  [
+    "U+2028 after the icon of a mindmap node",
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2028\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+  ],
+  [
+    "U+2029 after the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\u2029\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\n`,
+  ],
+  [
+    "U+2029 between the words of the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2029  d\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2029  d\n`,
+  ],
+  [
+    "U+2029 after the class of a mindmap node",
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \u2029\n`,
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \n`,
+  ],
+  [
+    "U+2029 after the icon of a mindmap node",
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2029\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+  ],
+]
+
+describe("the class texts that stay as written where CSS reads the class, with a line separator", () => {
+  it.each(classTextLineSeparatorExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * A line separator after the class of a requirement diagram is whitespace to
+ * mermaid.js, which no class holds: the formatter drops it with the whitespace
+ * at the end of the line and keeps the runs of the class (docs/requirement.md,
+ * Class lists).
+ */
+const requirementClassLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+2028 after the class of a requirement",
+    "requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2028\n",
+    "requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n",
+  ],
+  [
+    "U+2029 after the class of a requirement",
+    "requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2029\n",
+    "requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n",
+  ],
+]
+
+describe("the class of a requirement, with a line separator", () => {
+  it.each(requirementClassLineSeparatorExamples)(
     "prints %s",
     async (_name, input, output) => {
       await expectKept(input, output)
