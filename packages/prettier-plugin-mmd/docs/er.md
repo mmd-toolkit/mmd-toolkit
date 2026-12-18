@@ -468,10 +468,13 @@ characters, and the examples in the documentation of mermaid.js are not aligned
 either. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
 space for spaces and tabs between the parts of an attribute as values that
 follow one another, as Prettier prints CSS `margin: 1px    2px;` as
-`margin: 1px 2px;`; the `?` touching its type is the form of those examples. The
-`?` of an optional type touches the type, however it was written.
+`margin: 1px 2px;`. The `?` of an optional type is a mark that modifies the
+type, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space between them for spaces and tabs, as Prettier prints `i ++` as `i++`: it
+touches the type, however it was written.
 
-[fixture: attribute-spacing/optional-touching]
+[fixture: attribute-spacing/optional-touching] [fixture:
+attribute-spacing/optional-touching-tab]
 
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
@@ -3207,11 +3210,61 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, or is rejected, in some of the versions that count (10.9.8
+rejects both forms), in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
+
+- `style A fill:red%%{wrap foo;`, `style A fill:#f00%%{wrap foo;`,
+  `classDef c fill:red%%{wrap foo;`, and `classDef c fill:#f00%%{wrap foo;`,
+  with no whitespace before the directive, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red%%{wrap;` before the lines `B` and `C`, and before the line
+  `B ||--|| A : r`, `classDef c fill:red%%{wrap;` before the line
+  `B ||--|| A : r`, and `classDef c fill:red%%{wrap;` before the lines `B` and
+  `C` after `class A c`, each with no whitespace before the directive.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]
+
+The `;` after a directive that is not closed is printed as written in this form
+too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00%%{wrap;` before the line `B`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: er before U+2028] [test: style semicolons: er before

@@ -1673,6 +1673,12 @@ stateDiagram-v2
 
 A pseudostate mark, `<<fork>>`, `<<join>>`, `<<choice>>`, or the same words in
 `[[ ]]`, has one space before it, also where it was written touching its name.
+The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the name ends and where the mark begins, so that the two read as
+units of their own. Every version that counts draws the touching and the spaced
+form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: state/lex-fork-spaced-id] [corpus fixture:
 state/lex-choice-square-brackets] [fixture: pseudostates/mark-spaced] [fixture:
@@ -2166,12 +2172,80 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
+- `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
+  `classDef c fill:red %%{wrap foo;`, and `classDef c fill:#f00 %%{wrap foo;`,
+  each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red%%{wrap foo;` and `classDef c fill:#f00%%{wrap foo;`, with no
+  whitespace before the directive, each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` before the lines `B` and `C`, and before the line
+  `B --> C`, and `classDef c fill:#f00%%{wrap;` before the lines `B` and `C`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, in this form:
+
+- `style A fill:red %%{wrap foo;` at the end of the text, in 10.9.8.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:red %%{wrap foo;` at the end of the text,
+`classDef c fill:#f00 %%{wrap;` at the end of the text, and
+`style A fill:red %%{wrap;` before one word.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
-The same protection applies before U+2028 and U+2029; see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
+A `;` before U+2028 and U+2029 is printed as written too; see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
+without the `;` is drawn differently in these forms, in the versions that each
+form names (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red;` and U+2028 or U+2029, at the end of a line, at the end of
+  the text, or before a statement on the same line, in 10.9.8.
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 at the end of a
+  line or before a statement on the same line] [test: style semicolons: state
+  style, U+2028 at the end of the text] [test: style semicolons: state style,
+  U+2029 at the end of the text]
+
+- `classDef c fill:red;`, U+2028 or U+2029, and a `;`, in every version that
+  counts.
+
+  [test: style semicolons: state, a `;` and U+2028 or U+2029 before a `;`]
+
+A `;` before U+2028 and U+2029 is printed as written in any other form too.
 
 [test: style semicolons: state before U+2028] [test: style semicolons: state
 before U+2029]

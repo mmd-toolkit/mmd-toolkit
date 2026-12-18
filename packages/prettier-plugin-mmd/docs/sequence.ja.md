@@ -346,8 +346,10 @@ flowchart と同じです。
 
 折り返しの接頭辞 `wrap:` と `nowrap:` は、テキストに接していても、
 間に空白を 1 つ置きます。
-`A->>B:wrap:x` は `A ->> B: wrap: x` と印字し、
-ノートや参加者の別名のテキストも同じにします。
+`A->>B:wrap:x` は `A ->> B: wrap: x` と印字し、ノート、参加者の別名、`details`、
+`link`、`links`、`properties` のテキストも同じにします。
+連なりを書かれたまま残す場所は、残したままにします。
+`details A: wrap:x   y` は `details A: wrap: x   y` と印字します。
 Prettier は値の前のコロンの後に、空白を 1 つ置きます。
 折り返しの接頭辞 `wrap:` と `nowrap:` の後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -363,6 +365,21 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 [fixture: whitespace-between-tokens/wrap-text-spaced]
 [fixture: whitespace-between-tokens/block-text-touching-spaced]
+[fixture: whitespace-between-tokens/details-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/details-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/link-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/link-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/links-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/links-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/properties-wrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept]
+[fixture: whitespace-between-tokens/link-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/links-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/properties-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/note-nowrap-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/alias-wrap-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced]
+[fixture: whitespace-between-tokens/details-wrap-prefix-one-space]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、そのまま残します。
@@ -461,20 +478,39 @@ sequenceDiagram
 
 メッセージ、ノート、ブロック、`box` のテキストと `as` の後の説明の、
 空白とタブの連なりは空白 1 つで印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`links` と `properties` の JSON の中の空白は、値の一部なので残します。
+ただし、mermaid.js が折り返すテキストの、2 つの文字の間にある、
+タブだけの連なりは、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+`link` の名前と URL の中と、`links` の JSON の文字列の中にある連なりも、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+`properties` の JSON の文字列の中にある連なりも、
+書かれたまま残します（詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白)
+を参照）。
+`details` のテキストの中にある連なりも、
+書かれたまま残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+`link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
+空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
 ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
-ただし、ブロックのテキストと `rect` の色は、
-宣言する図でも空白 1 つで印字します（詳しくは
+ただし、ブロックのテキストと `rect` の色は、宣言する図でも、
+宣言のない図と同じに印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 [fixture: whitespace-between-tokens/html-tag-runs-kept]
+[fixture: whitespace-between-tokens/link-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/links-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/properties-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
@@ -482,12 +518,101 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-links-outside-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-properties-outside-runs-kept]
+[fixture: whitespace-between-tokens/details-id-runs-kept]
+[fixture: whitespace-between-tokens/details-id-tab-runs-kept]
+[fixture: whitespace-between-tokens/details-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/details-semicolon-runs-kept]
+[fixture: whitespace-between-tokens/details-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/details-percent-signs-runs-kept]
+[fixture: whitespace-between-tokens/details-directive-in-text-runs-kept]
+[fixture: whitespace-between-tokens/details-entity-runs-kept]
+[fixture: whitespace-between-tokens/details-directive-after-text-runs-kept]
+[fixture: whitespace-between-tokens/details-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/link-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/links-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/properties-nowrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/details-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-details-runs-kept]
+[fixture: whitespace-between-tokens/link-name-and-url-runs-kept]
+[fixture: whitespace-between-tokens/link-url-tab-runs-kept]
+[fixture: whitespace-between-tokens/link-name-tab-runs-kept]
+[fixture: whitespace-between-tokens/link-at-tab-runs-collapsed]
+[fixture: whitespace-between-tokens/link-names-differing-by-runs-kept]
+[fixture: whitespace-between-tokens/link-without-at-runs-kept]
+[fixture: whitespace-between-tokens/link-at-first-runs-kept]
+[fixture: whitespace-between-tokens/link-at-second-runs-collapsed]
+[fixture: whitespace-between-tokens/link-character-before-at-dropped-runs-collapsed]
+[fixture: whitespace-between-tokens/link-astral-character-before-at-runs-kept]
+[fixture: whitespace-between-tokens/link-second-at-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/link-semicolon-runs-kept]
+[fixture: whitespace-between-tokens/link-percent-signs-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/link-entity-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-directive-in-url-runs-kept]
+[fixture: whitespace-between-tokens/link-directive-in-url-outside-runs-kept]
+[fixture: whitespace-between-tokens/links-string-runs-kept]
+[fixture: whitespace-between-tokens/links-keys-differing-by-runs-kept]
+[fixture: whitespace-between-tokens/links-escaped-quote-and-backslash-runs-kept]
+[fixture: whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+[fixture: whitespace-between-tokens/links-unclosed-string-backslash-end-runs-collapsed]
+[fixture: whitespace-between-tokens/links-tab-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-key-tab-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-top-level-string-runs-kept]
+[fixture: whitespace-between-tokens/links-array-runs-kept]
+[fixture: whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept]
+[fixture: whitespace-between-tokens/links-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/links-semicolon-runs-kept]
+[fixture: whitespace-between-tokens/links-percent-signs-runs-collapsed]
+[fixture: whitespace-between-tokens/links-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/links-directive-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-entity-in-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-tab-in-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-escaped-quote-and-backslash-runs-kept]
+[fixture: whitespace-between-tokens/properties-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-unclosed-string-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-unclosed-string-backslash-end-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-quoted-text-that-is-no-json-runs-kept]
+[fixture: whitespace-between-tokens/properties-top-level-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-array-runs-kept]
+[fixture: whitespace-between-tokens/properties-wrap-prefix-runs-kept]
+[fixture: whitespace-between-tokens/properties-hash-comment-runs-kept]
+[fixture: whitespace-between-tokens/properties-percent-signs-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-entity-in-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-directive-in-string-runs-kept]
+[fixture: whitespace-between-tokens/links-end-of-text-whitespace-dropped]
+[fixture: whitespace-between-tokens/properties-end-of-text-whitespace-dropped]
+[fixture: whitespace-between-tokens/block-text-tab-runs-kept]
+[fixture: whitespace-between-tokens/message-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/note-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-`box` のテキストは全体を残します。
-最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。
+`box` のテキストは、全体を 1 つのテキストとして読みます。
+最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にし、
+接頭辞 `wrap:` と `nowrap:` もそこから読むからです。
+空白の連なりは、
+ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
+`box aqua Team A` になります）。
+タブだけの連なりは、折り返されるテキストで残します。
+折り返されるかどうかは、最初の語が色かどうかで変わります。
+設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
+`Purple` が色なので折り返されず、`box Group nowrap: x` は、
+`Group` が色ではないので折り返されます（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
+[fixture: whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set]
+[fixture: whitespace-between-tokens/box-wrap-prefix-tab-runs-kept]
+[fixture: whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture: whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
 BOM が書かれていても同じです。
@@ -658,10 +783,28 @@ sequenceDiagram
 ```
 
 文の 2 つのトークンの間で行の規則が無視する `;` は、直前のトークンに付けます。
-隙間に空白が書かれていれば後ろに空白 1 つを置き、なければ接したままにします。
+隙間に、`;` のどちら側でも空白が書かれていれば後ろに空白 1 つを置き、
+書かれていなければ接したままにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+位置と空白を与えます。
+Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
+後ろに空白 1 つを置きます。
+印字は `for (let i = 0; i < 3; i++) {}` です。
+隙間に何も書かれていないときは、空白を足しません。
+対象にする版の一部は、その行を読み、空白があると違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-attached]
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-spaced-after-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-after-as-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-after-spaced]
+[fixture: whitespace-between-tokens/ignored-semicolon-run-after-spaced]
+[test: a `;` that the line rule ignores after a no-break space]
+[test: a `;` that the line rule ignores after a form feed]
 
 ### Keyword case
 
@@ -714,15 +857,33 @@ mermaid.js の文書は、`rect` の色をこの形で書いています（例�
 空白を足すと題が変わります。
 そのため、整形ツールは、どのブラウザーでも読める形の関数だけを直します。
 `rgb(` は引数 3 個、`rgba(` は 4 個で（`rgb(10%,20,30)` は色ではありません）、
-`hsl(` は 3 個、`hsla(` は 4 個で、`hsl` の 2 個目と 3 個目は百分率です。
+`hsl(` は 3 個、`hsla(` は 4 個で、`hsl` の最初は数、
+2 個目と 3 個目は百分率です。
 どれも小文字です。
+例外は、点で終わる数（`rgb(5.,2,3)`）で、どのブラウザーも読みません。
+もう 1 つの例外は、`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）で、
+読まないブラウザーがあります。
+3 つ目の例外は、`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）で、
+browser-compat-data はその最初の版を記録していません。
+整形ツールは、これらにも手を入れます。
 `box rgb(33,66,99) Team (x)` は、
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
+コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前に空白があるかどうかは、
+書かれたままです。
+そこにある空白とタブの連なりは、トークンの間と同じく、
+空白 1 つにして印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
+[fixture: colors/function-padding-runs-printed-as-one-space]
+[fixture: colors/function-single-tab-printed-as-one-space]
+[fixture: colors/function-comma-runs-printed-as-one-space]
+[fixture: colors/function-open-paren-single-tab-printed-as-one-space]
+[fixture: colors/function-before-comma-single-tab-printed-as-one-space]
+[fixture: colors/function-close-paren-single-tab-printed-as-one-space]
+[fixture: colors/function-after-comma-tab-run-printed-as-one-space]
+[fixture: colors/function-after-comma-space-tab-mix-printed-as-one-space]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]
 [fixture: colors/rect-close-paren-padding-kept]
@@ -836,10 +997,14 @@ Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 
 [fixture: arrow-spacing/spaced]
 
-矢印の後の `+` と `-` は宛先に接します。
+矢印の後の `+` と `-` は、宛先を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+宛先との間に空白を置きません。
+Prettier が `x = - b;` を `x = -b;` と印字するのと同じです。
 `A ->> + B` は `A ->> +B` になります。
 
 [fixture: arrow-spacing/plus-and-minus-touching]
+[fixture: arrow-spacing/plus-and-minus-touching-tab]
 
 `()` の前後の空白は、接していれば接したまま、空いていれば空白の連続も含めて、
 書かれたままにします。
@@ -860,17 +1025,8 @@ Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 mermaid.js は同じメッセージとして読みます。
 例外は、矢印として読まれる始まりの宛先の前の `-` だけです（下記）。
 ほかにこの形を強いる条件はありません。
-整形は `A->>+B` をすでに `A ->> +B` にしています。
-mermaid.js の文書で `+` か `-` のあるメッセージ 12 件のうち、
-10 件は記号が宛先に接しています（`->>+John`、
-`-->>-Alice`；
-[有効化の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L413-L424)、
-[入れ子の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L664-L669)）。
-残る 2 件は記号が矢印に接していて（`->>+ John`）、
-これも記号が宛先に接する形に整形します。
-その 2 件は
-[ここ](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L671-L672)
-にあります。
+記号が矢印に接して書かれた `->>+ John` も、
+`A->>+B` を `A ->> +B` にするのと同じく、記号が宛先に接する形に整形します。
 空白を削るのは、隙間が空白だけでできているときに限ります。
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 `A%%{init: {}}%%->>B: v` は `A %%{init: {}}%%->> B: v` に、
@@ -1172,8 +1328,9 @@ sequenceDiagram
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title    My   diagram  ` は `title    My   diagram` と印字します。
 `accDescr` は、どの図でも、その宣言がない図と同じです。
-`accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
-対象にするどの版の SVG にも入るので、書かれたまま残します。
+ブラウザーは `accTitle` をツールチップとして示します。
+その中の空白の連なりは、Db にも、対象にするどの版の SVG にも入るので、
+書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1345,7 +1502,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 mermaid.js は `autonumber 5%% c` を数値 5 なしで読みます。
 詳しくは [文字の直後のコメント](./compatibility.ja.md#文字の直後のコメント)
 を参照してください。
-ID と `accTitle` の値に属する空白は書かれたまま残します。
+ID に属する空白と、`accTitle` の値の中の空白は書かれたまま残します。
 参加者のデータブロックの後の、名前の一部になる、
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
@@ -2094,6 +2251,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 `;` は、単独の行と同じに削除します。
+[1 行に 1 文](#1-行に-1-文)で、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とす形として、
+この削除を与えます。
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of the text]
 [test: sequence: a percent comment line, U+2028, a directive, two spaces, and a comment]
@@ -2115,9 +2276,8 @@ Prettier がブロックの中の行をそう印字するためです。
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
 `rect` の色関数と `box` の色の隙間では、置き方が違います。
-`(` の直後、コンマの前、`)` の直前では、
-空白を書かれたまま残すので（[色](#色)を参照）、
-ディレクティブの両側の空白を書かれたまま残します。
+`(` の直後、コンマの前、`)` の直前では、ディレクティブの両側の空白を、
+連なりも含めて書かれたまま残します（[色](#色)を参照）。
 コンマの後では、コンマの後を空白 1 つにして、
 ディレクティブの後の空白を書かれたまま残します。
 大文字の関数（`RGB(`）のように書かれたまま残す関数では、
