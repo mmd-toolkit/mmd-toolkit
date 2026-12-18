@@ -952,6 +952,26 @@ function holdsOnlyBlanksToLineEnd(
 }
 
 /**
+ * `holdsOnlyBlanksToLineEnd`, also where a `;` that the line rule ignores and
+ * that ends the text follows the blanks: mermaid.js removes that `;` and what
+ * follows it before it reads the text, so the text ends where the line would
+ * end without them (see `findTextEnd`).
+ */
+function endsLineOrAtIgnoredSemicolon(
+  source: Source,
+  to: number,
+  isBlank: (character: string) => boolean,
+): boolean {
+  if (holdsOnlyBlanksToLineEnd(source, to, isBlank)) return true
+  const lineEnd = lineEndOf(source, to, true)
+  const semicolon = skipBlanks(source, to, lineEnd, isBlank)
+  return (
+    source.ignoredSemicolons.has(semicolon) &&
+    findTextEnd(source, to, lineEnd, isBlank).semicolon === semicolon
+  )
+}
+
+/**
  * The place at the end of `[from, to)`: the directives that touch each other
  * after the spaces and tabs at its end. `afterPlace` is where the place ends,
  * `placeStart` where it starts, the same offset where there is none, and
@@ -1025,7 +1045,11 @@ function endsWithBreakingDirectives(
  * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
  * `staysAsWritten`) is not accepted: the line without the blanks after it
  * prints the gap before the place as the rule of the texts reaches it, and that
- * rule does not reach such a text (see `LineEndRules`).
+ * rule does not reach such a text (see `LineEndRules`). The place is the end of
+ * the text where a `;` that the line rule ignores follows it, as it is where
+ * the line ends there (see `endsLineOrAtIgnoredSemicolon`): the tree holds that
+ * `;` in the value where blanks follow the last directive, and leaves it out
+ * where none do.
  */
 function endsWithPlaceAfterText(
   source: Source,
@@ -1033,7 +1057,7 @@ function endsWithPlaceAfterText(
   isBlank: (character: string) => boolean,
   gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
-  if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
+  if (!endsLineOrAtIgnoredSemicolon(source, to, isBlank)) return false
   const { placeStart, afterPlace, headEnd } = findPlace(
     source,
     [from, to],

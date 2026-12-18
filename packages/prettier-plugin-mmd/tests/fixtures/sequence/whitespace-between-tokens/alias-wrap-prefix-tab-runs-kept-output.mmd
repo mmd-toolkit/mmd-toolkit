@@ -1,0 +1,7 @@
+sequenceDiagram
+  participant A as wrap: verifyAuthenticationCredentials	againstDirectory
+  actor B as wrap: verifyAuthenticationCredentials		againstDirectory
+  create participant C as wrap: verifyAuthenticationCredentials	againstDirectory
+  A ->> C: x
+  create actor D as wrap: verifyAuthenticationCredentials	againstDirectory
+  A ->> D: x

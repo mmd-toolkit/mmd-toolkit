@@ -91,15 +91,17 @@ The wrong forms of this section are listed in
 - Where no rule gives a form, a reason that the printed form reads better stands
   where
   [section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
-  says, and only there. Check it with two or three readers on different models
-  who are not told which form is printed, and have the reasons of a reader who
-  picks the other form assessed before calling the question one where readers
-  differ. Where readers differ, or pick the other form, no reason is written,
-  and a form that seems to read better is proposed to the user as item 4 of
-  AGENTS.md says. The point agrees with how mermaid.js reads the text: a point
-  that the other form looks like something that mermaid.js does not read it as
-  can stand, and a point that states a reading that mermaid.js does not have
-  fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
+  says, and only there. That no rule gives the form is stated only after the
+  rules document of the same diagram type was searched for the same mechanism,
+  then the other diagram types. Check it with two or three readers on different
+  models who are not told which form is printed, and have the reasons of a
+  reader who picks the other form assessed before calling the question one where
+  readers differ. Where readers differ, or pick the other form, no reason is
+  written, and a form that seems to read better is proposed to the user as item
+  4 of AGENTS.md says. The point agrees with how mermaid.js reads the text: a
+  point that the other form looks like something that mermaid.js does not read
+  it as can stand, and a point that states a reading that mermaid.js does not
+  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
   given as what mermaid.js reads (it gives `A` the class `c` in both forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
@@ -398,6 +400,13 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- The runs that a comparison normalizes are those of the text that the kind of
+  exception names, and no other. A value that CSS can read whole (the `class`
+  attribute of an element, which a selector such as `[class*="c d"]` compares
+  character by character) is compared as it is, and a form that changes it is
+  drawn with a rule that reads it, in each version and layout. Wrong: a class
+  name `c   d` printed `c d` because the comparison collapsed the runs in the
+  `class` attribute before it compared the SVG.
 - A result cell of a record that says where the SVG differs holds in each
   version of its row. A version that reads the text as another statement draws
   the difference elsewhere. Wrong: the rows of `classDef k content:"a ,  b"`
@@ -420,8 +429,13 @@ The wrong forms of this section are listed in
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
   configurations is written only after the same tool drew a pair that must
-  differ and showed the difference. Wrong: two theme directives reported as
-  drawn the same in 10.9.8.
+  differ and showed the difference. A text that mermaid.js completes before it
+  reaches the drawing is written without that completion: a `classDef` gets
+  `!important` after its last declaration, and one written by hand makes the
+  value invalid. Wrong: two theme directives reported as drawn the same in
+  10.9.8; a selector after the `}` of a `classDef` reported as having no effect,
+  where the control's own `!important` had made the rule invalid (the rule acts
+  in 11.7.0).
 - The printed side of a drawing pair comes from running the formatter on the
   written input, never from typing it by analogy.
 - A cell of the table of records holds the text that was drawn, byte for byte. A
