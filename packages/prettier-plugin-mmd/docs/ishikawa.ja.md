@@ -956,10 +956,15 @@ ishikawa
 コメント、ディレクティブは全体を含めます。
 末尾を二重に印字しません。
 外側の字下げは印字処理の空白ですが、テキストの文字は、
-末尾の空白とタブを除いて書かれたまま保ちます。
-（[末尾の空白](#trailing-whitespace)を参照）。
+末尾の空白とタブ（[末尾の空白](#trailing-whitespace)を参照）と、
+テキストの中の空白とタブの連続を除いて書かれたまま保ちます。
+連続は、ほかのテキストと同じく、
+空白 1 つにします（[ノードのテキスト](#node-text)を参照）。
+`style`、空白 3 つ、`A`、空白 3 つ、`fill:#abc;` は、
+語の間を空白 1 つにして印字します。
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/line-rule-kept-run]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-double-pass]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger]
 [test: ishikawa: crossing-region-semicolon]
