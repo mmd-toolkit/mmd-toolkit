@@ -564,6 +564,8 @@ LS、PS、NBSP は内部の内容になれます。
 [test: usecase: stereotype-unicode-gap-sides]
 
 保護した共通コメント領域は、交差する値を余白も含めて全体のまま保ちます。
+ただし、U+2028 か U+2029 とコメント行の間の空白は、
+空白 1 つに印字します（下を参照）。
 
 [test: usecase: stereotype-comment-region-padding-kept]
 
@@ -578,9 +580,35 @@ mermaid.js はコメント行を取り除いて、
 を参照してください。
 文字の前の空白 2 つやタブは、空白 1 つに印字しません。
 対象にする 2 つの版とも、空白 1 つにした形は違って描くためです。
-文字の後ろの空白も、書かれたまま印字します。
-use case のステレオタイプでも、
+その文字と、コメント行の `%%` の間には、空白 1 つを置きます。
+そこに何もないときも、空白、タブ、
+U+2028 と U+2029 以外の空白文字があるときも同じです。
+空白文字は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、U+1680、
+U+202F、U+205F、U+2000 から U+200A です。
+mermaid.js はその空白をコメント行と一緒に取り除くので、対象にする 2 つの版とも、
+書かれた形と印字した形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+その文字が改行として表示されないときは、
+前のテキストに触れた `%%` はそのテキストの一部に見えますが、
+mermaid.js はそう読みません。
+間に空白が 1 つあれば、コメントの始まりに見えます。
+その文字が改行として表示されるときは、空白はコメント行のインデントです。
+use case のステレオタイプでも、その文字で始まるステレオタイプでも、
+関係の 2 つ目の端点でも、system boundary の中でも、
 最初のコメント行にもう 1 行コメント行が続く場合でも同じです。
+コメント行の次の行の先頭の空白も、書かれたまま残します。
+この空白はステレオタイプのテキストの一部です。
+`%% c` と改行の次の `y >>` は、空白 1 つの ` y >>`、空白 2 つの `  y >>`、
+`y` の前のタブと、対象にする 2 つの版とも違って描きます。
+U+2028 でも U+2029 でも、
+actor のステレオタイプでも use case のステレオタイプでも同じです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+2 つ目のコメント行の前の空白、その文字とコメント行の間の改行、
+その間にあるディレクティブは、書かれたまま残します。
 
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
@@ -596,6 +624,39 @@ use case のステレオタイプでも、
 [test: usecase: U+2029 with two spaces before it in the stereotype of an actor, before a comment line]
 [test: usecase: U+2028 with a tab before it in the stereotype of a use case, before a comment line]
 [test: usecase: U+2028 with two spaces before it in the stereotype of an actor, before two comment lines]
+[test: usecase: U+2028 with two spaces after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2029 with a tab after it in the stereotype of a use case, before a comment line]
+[test: usecase: U+2028 with a no-break space after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a form feed after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with a vertical tab after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+3000 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+FEFF after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+1680 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+202F after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+205F after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2000 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2001 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2002 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2003 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2004 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2005 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2006 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2007 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2008 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+2009 after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 with U+200A after it in the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 at the start of the stereotype of an actor, before a comment line]
+[test: usecase: U+2028 in the stereotype of the second endpoint of a relationship, before a comment line]
+[test: usecase: U+2028 in the stereotype of an actor in a system boundary, before a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a second comment line with whitespace before it]
+[test: usecase: U+2028 in the stereotype of an actor, before a line break and a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before a directive and a comment line]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with no whitespace before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with one space before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with a tab before the text]
+[test: usecase: U+2029 in the stereotype of a use case, before a comment line and a line with two spaces before the text]
+[test: usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。

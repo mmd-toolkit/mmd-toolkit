@@ -22,6 +22,7 @@ import {
   findUsecaseLineEnd,
   findUsecasePrintedEnd,
   findUsecaseTextEnds,
+  findStereotypeCommentGapReplacements,
   layoutUsecaseStatement,
   usecaseBoundaryHeaderEnd,
 } from "./usecase-layout.ts"
@@ -109,6 +110,8 @@ function printStatements(
   const rules: BlockRules<UsecaseStatement> = {
     kept: findUsecaseKeptLines(source),
     printedEnd: (statement) => findUsecasePrintedEnd(source, statement),
+    writtenReplacements: (statement) =>
+      findStereotypeCommentGapReplacements(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,
