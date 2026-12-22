@@ -67,7 +67,7 @@ import {
   printStylesTail,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
-import { readsStyleAsDescription } from "./style-text.ts"
+import { readsStyleAsDescription, readStyles } from "./style-text.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -417,10 +417,11 @@ export function layoutStateStatement(
     !spansKeptBreaks(source, keptBreaks, start, readEnd)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // of the styles (docs/state.md, Styles), except in the selector of a rule
-    // of a `classDef` (see `StyleListUse.readsRules`). A statement with a kept
-    // line break keeps its styles as written: printing them changes whether
-    // joining its lines is safe, so a second pass would join them.
+    // of the styles (docs/state.md, Whitespace between tokens), except in the
+    // selector of a rule of a `classDef` (see `StyleListUse.readsRules`). A
+    // statement with a kept line break keeps its styles as written: printing
+    // them changes whether joining its lines is safe, so a second pass would
+    // join them.
     normalizeStyleList(source, atoms, printedStyled, {
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
@@ -432,6 +433,11 @@ export function layoutStateStatement(
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
     rules: statementRules(source, printed),
+    writtenGapsBefore: new Set(
+      findCommasInKeptRegions(source, printed).flatMap(
+        ({ comma, styleStart }) => [comma.range[0], styleStart],
+      ),
+    ),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
   }
@@ -701,7 +707,8 @@ function secondDescriptionEndEdits(
 /**
  * Where the text before a style's final semicolon ends, without the whitespace
  * that the Db trims there. The printer uses this end when it drops that
- * semicolon (docs/state.md, Styles; Semicolons).
+ * semicolon (docs/state.md, Whitespace between tokens; Semicolons at the end
+ * of a style statement).
  */
 export function findStateStyleEnd(source: Source, style: StateLiteral): number {
   let end = style.range[1] - 1
@@ -1213,10 +1220,12 @@ function statementRules(
 
 /**
  * Adds the rules of the `,` between the styles of a `classDef` or a `style`
- * statement: none before it and one space after it, as in ER and requirement.
- * mermaid.js reads the whitespace around the `,` as nothing in a state diagram,
- * so the Db is the same (docs/state.md, Styles). A statement that
- * `styleUnitsCanCompact` refuses stays as written, as in ER.
+ * statement: none before it and one space after it, as in ER and requirement,
+ * except around a `,` that a comment or the parentheses of `url(` holds (see
+ * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
+ * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
+ * Whitespace between tokens). A statement that `styleUnitsCanCompact` refuses
+ * stays as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1239,7 +1248,13 @@ function addStyleCommaRules(
   ) {
     return
   }
+  const kept = new Set(
+    findCommasInKeptRegions(source, statement).map(
+      ({ styleStart }) => styleStart,
+    ),
+  )
   for (let index = 1; index < styles.length; index++) {
+    if (kept.has(styles[index].range[0])) continue
     const comma = expectToken(
       findStructuralToken(source, styles[index - 1].range[1]),
       "the comma between styles",
@@ -1248,6 +1263,55 @@ function addStyleCommaRules(
     rules.set(comma.range[0], "none")
     rules.set(styles[index].range[0], "space")
   }
+}
+
+/**
+ * The `,` of a `classDef` or `style` statement that a comment or the
+ * parentheses of `url(` hold, with the offset where the style after it starts:
+ * mermaid.js splits the styles at it, but it is a character of the comment or
+ * of the URL, so the whitespace on both sides of it stays as written
+ * (docs/state.md, Whitespace between tokens). A gap that holds a line break is
+ * no gap of the line, and stays with the rules of the statement.
+ */
+function findCommasInKeptRegions(
+  source: Source,
+  statement: StateStatement,
+): readonly { readonly comma: Token; readonly styleStart: number }[] {
+  if (
+    statement.type !== "StateClassDefStatement" &&
+    statement.type !== "StateStyleStatement"
+  ) {
+    return []
+  }
+  const styles = statement.styles.filter((style) => style !== null)
+  if (styles.length !== statement.styles.length || styles.length < 2) return []
+  const readings = readStyles(
+    source,
+    styles[0].range[0],
+    styles[styles.length - 1].range[1],
+  )
+  if (readings.length !== styles.length) return []
+  const found: { comma: Token; styleStart: number }[] = []
+  for (let index = 1; index < styles.length; index++) {
+    if (!readings[index].startsInKeptRegion) continue
+    const comma = expectToken(
+      findStructuralToken(source, styles[index - 1].range[1]),
+      "the comma between styles",
+    )
+    expectValue(comma, ",")
+    const gaps = [
+      source.text.slice(styles[index - 1].range[1], comma.range[0]),
+      source.text.slice(comma.range[1], styles[index].range[0]),
+    ]
+    if (
+      gaps.every(
+        (gap) =>
+          ![...gap].some((character) => "\n\r\u2028\u2029".includes(character)),
+      )
+    )
+      found.push({ comma, styleStart: styles[index].range[0] })
+  }
+  return found
 }
 
 /**
