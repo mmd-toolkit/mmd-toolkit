@@ -16336,8 +16336,11 @@ xychart/multi-line-statements/axis-trivia-with-multiline-string]
 C4 call padding also formats around inline directives, which are placed as under
 [Directives](./flowchart.md#directives), while retaining their contents and
 required breaks; a boundary opener kept below a directive aligns with its call.
+The whitespace beside a directive that holds a line break between the arguments
+of a call stays as written (see [Directives](./c4.md#directives)).
 
 [fixture: c4/directives/directive-inline] [fixture:
+c4/directives/directive-multiline-between-arguments] [fixture:
 c4/boundary-bodies/opener-directive] [fixture:
 c4/named-attributes/named-exterior-directive-lines] [fixture:
 c4/argument-spacing/directive-semicolon-prefix] [fixture:

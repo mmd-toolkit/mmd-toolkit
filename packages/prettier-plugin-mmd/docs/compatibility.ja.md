@@ -16310,8 +16310,11 @@ C4 の呼び出しも、インラインディレクティブの内容と必要�
 インラインディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 ディレクティブの下に残る境界の開き波括弧は呼び出しにそろえます。
+呼び出しの引数の間にある、改行を持つディレクティブの横の空白は、
+書かれたまま残します（[directive](./c4.ja.md#directive)）。
 
 [fixture: c4/directives/directive-inline]
+[fixture: c4/directives/directive-multiline-between-arguments]
 [fixture: c4/boundary-bodies/opener-directive]
 [fixture: c4/named-attributes/named-exterior-directive-lines]
 [fixture: c4/argument-spacing/directive-semicolon-prefix]
