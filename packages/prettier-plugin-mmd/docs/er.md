@@ -2635,36 +2635,36 @@ U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF; mermaid.js rejects a
 vertical tab and a form feed there, which are `invalid` units of the
 [statement context](../../spec/docs/diagrams/er.md#units-and-contexts)); where a
 space or tab comes before it, the gap stays as written. In an attribute (`int`,
-U+2029, `%%{x}%%`, a space, and `a` are printed `int`, U+2029, a space, and
-`%%{x}%%a`), the gap stays as written where a space, a tab, a vertical tab, a
-form feed, or a no-break space comes before the character, and is printed as in
-a relationship where another whitespace character does. In the label of a
-relationship, a directive that follows a U+2028 or U+2029 that follows the text
-at once, and is followed by text, moves to the next line with that text, and the
-U+2028 or U+2029 ends the line before it (`A ||--o{ B : y`, U+2028, and
-`%%{x}%% z` are printed with `%%{x}%% z` on a line of its own). Where a space or
-a tab comes before the U+2028 or U+2029, it starts a line of its own: `B : y`, a
-space, U+2028, and `z` are printed with the U+2028 and `z` on the second line,
-and `B : y`, a space, U+2028, `%%{x}%%`, and `z` with the U+2028 alone on the
-second line and `%%{x}%% z` on the third. Where nothing but directives and a
-comment follow the U+2028 or U+2029, the line stays as written. At the other
-places of a statement, where no whitespace comes before the U+2028 or U+2029 and
-spaces follow the directive, four forms are printed; rule 2 gives the fourth.
-Between an entity and the `{` of its attributes, between the name of a `style`,
-a `classDef`, or a `class` statement and what follows it, between the name of a
-relationship and its colon, and between the name of an attribute and its key or
-its comment, the character stays and the directive has a space on each side, as
-in a relationship. Between an entity and its alias, between an entity and its
-CSS class, and between the name of a subgraph and its title, the character
-stays, the spaces after the directive are left out, and the directive touches
-the unit that follows it. Between two entities on a line, after the colons of a
-CSS class, between `title` and its text, and between the colon of a relationship
-and its label, the character ends the line, and the directive and the text after
-it stand on the next line. The fourth form is after `direction`, after the colon
-of `accTitle`, and after the keyword of a `style` or a `classDef` statement,
-where the gap stays as written: rule 2 gives that form, since
-[flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or U+2029
-at these places as written. The other places are not stated here.
+U+2029, `%%{x}%%`, a space, and `a` are printed `int`, U+2029, a space,
+`%%{x}%%`, a space, and `a`), the gap stays as written where a space, a tab, a
+vertical tab, a form feed, or a no-break space comes before the character, and
+is printed as in a relationship where another whitespace character does. In the
+label of a relationship, a directive that follows a U+2028 or U+2029 that
+follows the text at once, and is followed by text, moves to the next line with
+that text, and the U+2028 or U+2029 ends the line before it (`A ||--o{ B : y`,
+U+2028, and `%%{x}%% z` are printed with `%%{x}%% z` on a line of its own).
+Where a space or a tab comes before the U+2028 or U+2029, it starts a line of
+its own: `B : y`, a space, U+2028, and `z` are printed with the U+2028 and `z`
+on the second line, and `B : y`, a space, U+2028, `%%{x}%%`, and `z` with the
+U+2028 alone on the second line and `%%{x}%% z` on the third. Where nothing but
+directives and a comment follow the U+2028 or U+2029, the line stays as written.
+At the other places of a statement, where no whitespace comes before the U+2028
+or U+2029 and spaces follow the directive, four forms are printed; rule 2 gives
+the fourth. Between an entity and the `{` of its attributes, between the name of
+a `style`, a `classDef`, or a `class` statement and what follows it, between the
+name of a relationship and its colon, and between the name of an attribute and
+its key or its comment, the character stays and the directive has a space on
+each side, as in a relationship. Between an entity and its alias, between an
+entity and its CSS class, and between the name of a subgraph and its title, the
+character stays, the spaces after the directive are left out, and the directive
+touches the unit that follows it. Between two entities on a line, after the
+colons of a CSS class, between `title` and its text, and between the colon of a
+relationship and its label, the character ends the line, and the directive and
+the text after it stand on the next line. The fourth form is after `direction`,
+after the colon of `accTitle`, and after the keyword of a `style` or a
+`classDef` statement, where the gap stays as written: rule 2 gives that form,
+since [flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or
+U+2029 at these places as written. The other places are not stated here.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
