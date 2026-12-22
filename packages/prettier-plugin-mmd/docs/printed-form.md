@@ -723,9 +723,10 @@ place, this reason does not give the form.
 [test: kanban: lex-nbsp-whitespace-first]
 
 Another such reason holds for every diagram type, for items of one kind that are
-drawn the same in another order. Two statements, or two items of a list, are of
-one kind where both begin with the same keyword, or both with none. Such items
-are:
+drawn the same in another order. Two statements, or two names of a list, are of
+one kind where both begin with the same keyword, or both with none. The
+declarations of one style are of one kind too, whatever properties they set: the
+name of a property is not a keyword of the diagram. Such items are:
 
 - statements of one kind, as the definitions of two classes or the `click`
   statements of two nodes;
