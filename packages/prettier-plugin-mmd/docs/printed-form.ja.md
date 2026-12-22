@@ -346,6 +346,18 @@ XY チャートでは、mermaid.js は、
 1 文字の単位に接する `%%` をその文字と一緒に読むので、
 `title A B%% c` の title は `A` で、`title A B %% c` の title は `AB` になる。
 
+文の部分と部分の間の、自分の行に書かれたコメントやディレクティブは、
+自分の行に残し、その前後の改行も残す。
+Prettier は、そこでコメント行を自分の行に保つ。
+JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`、
+`b` を 3 行で印字する。
+`%%` のコメントには、前後の改行がどちらも必要である。
+mermaid.js は、行の頭にあるものだけを取り除き、
+同じ行の後ろのテキストも一緒に取り除くからである。
+
+[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+sequence/multi-line-statements/autonumber-directive-continuation]
+
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
 書かれたまま印字する。
 Prettier は、JavaScript の `//no space` と `//    spaced   text`、
@@ -407,10 +419,11 @@ Prettier は、`<pre>a   b</pre>` と ``x `a   b` y`` を書かれたまま印�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 が述べる。
 
-引用符かバッククォートで囲んだテキストの、そのほかの空白も、
-書かれたまま印字する。
-mermaid.js が空白 1 つと違うように描く連なり、描かないテキストの連なり、
-両端の空白、改行と空行である。
+テキストの中の、そのほかの空白も、書かれたまま印字する。
+引用符のあるなしを問わず、どのテキストでも、
+mermaid.js が空白 1 つと違うように描く連なりがそうである。
+引用符かバッククォートで囲んだテキストでは、描かないテキストの連なり、
+両端の空白、改行と空行も含まれる。
 Prettier は、JavaScript、JSON、CSS、YAML の文字列の中身を、
 書かれたまま印字する（`x = "  a  ";`、`content: "  a  ";`）。
 JavaScript のテンプレートリテラルと YAML のブロックスカラーでは、
