@@ -2068,8 +2068,9 @@ the Db.
 [fixture: multi-line-values/empty-description-interiors] [test: accessibility
 revisions: state empty-description-nbsp]
 
-Blocks with comments or directives keep their contents and line breaks, and
-unclosed blocks stay open.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Unclosed blocks stay open.
 
 [fixture: multi-line-values/empty-description-trivia-kept] [corpus fixture:
 state/lex-acc-descr-block-unclosed]

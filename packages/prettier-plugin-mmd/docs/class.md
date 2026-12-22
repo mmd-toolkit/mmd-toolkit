@@ -2588,8 +2588,9 @@ printed `{}` too.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: class
 Unicode and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks, with
-body indentation under [Multi-line values](#multi-line-values).
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines.
 
 An empty description block, `accDescr {}`, is a statement when it shares its
 line with another statement or with the header, before it or after it:

@@ -2312,10 +2312,11 @@ printed `{}` too.
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment line
-inside the block aligns with the description text, as Prettier prints a comment
-line at the level of the lines around it.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a
+comment line inside the block aligns with the description text, as Prettier
+prints a comment line at the level of the lines around it.
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

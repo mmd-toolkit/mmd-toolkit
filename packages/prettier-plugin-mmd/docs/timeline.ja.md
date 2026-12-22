@@ -1519,8 +1519,9 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 [fixture: multi-line-values/description-tabs]
 [fixture: multi-line-values/description-zero-width]
 
-改行は保ちます。
-空白だけの行は空行にします。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 テキストの行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
 この形を与えます。

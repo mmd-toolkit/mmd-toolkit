@@ -935,10 +935,9 @@ Prettier は中身のない `{}` の内側に、空白を置きません。
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: xychart Unicode and tab interiors]
 
-指令かコメント行を持つブロックは内容を保ちます。
-空行の形は、共通の節に従います。
-詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
-を参照してください。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 ブロックは、独立した注釈を 1 段内側に置き、
 閉じ括弧は `{` のある行と同じ段に置きます。
 ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
@@ -1087,7 +1086,9 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
-それ以外の文字と改行は保ちます。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 
 [fixture: multi-line-values/string-with-line-breaks-kept]
 [fixture: multi-line-values/string-label-with-line-breaks-kept]

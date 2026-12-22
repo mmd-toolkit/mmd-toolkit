@@ -17743,6 +17743,15 @@ timeline/header-and-direction/description-block-over-lines-on-the-header-line-fo
 [fixture:
 timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
+In a class diagram, a block that holds only comments and directives can stand on
+the header line (`classDiagram accDescr {`): its lines are printed at 4 columns
+and its `}` at 2, as if the statement stood on a line of its own. This is one
+level deeper than the 2 and 0 that rule 1 gives for a block that opens on the
+header line (see [Multi-line values](./class.md#multi-line-values)).
+
+[fixture: class/multi-line-values/block-on-header-line-comment-indented]
+[fixture: class/multi-line-values/block-on-header-line-directive-indented]
+
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
 [fixture: flowchart/multi-line-values/accdescr-block-kept]
@@ -20517,11 +20526,10 @@ usecase/gram-metadata-property-comma-two-newlines] [corpus fixture:
 usecase/gram-metadata-property-comma-three-newlines]
 
 Accessibility lines reuse class/C4 spacing: one space precedes the trimmed
-value. Description bodies follow
-[Description block indentation](#description-block-indentation), retaining
-contents and line breaks while aligning ordinary body prefixes and a separate
-closing brace. Comment-only bodies use the same body and closer alignment. A
-separate closing brace stands at the level of the line that holds the `{`.
+value. Print the lines of an `accDescr` block as
+[Description block indentation](#description-block-indentation) defines.
+Comment-only bodies use the same body and closer alignment. A separate closing
+brace stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that closing
 depth when the `{` is on the statement's line: the closing line stands at the
 level of the opening line, as Prettier prints the lines inside a block. See the

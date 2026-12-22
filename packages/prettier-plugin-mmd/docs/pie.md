@@ -519,8 +519,10 @@ also on separate lines in the second case, makes every version that counts read
 it as a comment, leaving the description empty or just `D`, respectively (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
-line that holds the `{`. Keep the line breaks. The spaces and tabs at the end of
-a line of text are dropped, as the row The end of a line of
+line that holds the `{`. Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

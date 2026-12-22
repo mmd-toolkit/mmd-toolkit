@@ -855,17 +855,13 @@ printed `{}` too.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: quadrant
 Unicode and tab interiors]
 
-A block with a directive or a comment line keeps its contents, with its empty
-lines as
+Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-states, with body indentation under
-[Titles and accessibility statements](#titles-and-accessibility-statements). A
-directive that touches both braces of such a block stays touching them. The
-lines between the `{` and the `}` of a description block are outside the "Lines
-inside a block" row of rule 1. It stands on a line of its own, also after the
-header and after another statement, where the grammar takes it: mermaid.js reads
-it as nothing wherever it stands, and the grammar takes it where a statement
-starts and after the last unit of a statement.
+defines. A directive that touches both braces of such a block stays touching
+them. It stands on a line of its own, also after the header and after another
+statement, where the grammar takes it: mermaid.js reads it as nothing wherever
+it stands, and the grammar takes it where a statement starts and after the last
+unit of a statement.
 
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
@@ -983,9 +979,11 @@ of spaces and tabs included, which are part of its value (see
 holds the `{`; Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep the remaining text
-and line breaks. The spaces and tabs at the end of an inner line of an
-`accDescr` block are dropped (see
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of an inner line of an `accDescr` block
+are dropped (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]

@@ -2234,11 +2234,13 @@ level: mermaid.js reads these lines without their indentation, so they are lines
 inside a block, one level deeper than the line that opens it. The description
 setter drops that indentation; directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
-which states the level and why replacing the indentation keeps the Db). Keep the
-line breaks. The spaces and tabs at the end of each line of text are dropped
-outside a `subgraph` (the Db of the pinned version holds them: `x`, two spaces,
-a line break, and `y` give another accDescr than `x`, a line break, and `y`,
-which is an exception of the kind that
+which states the level and why replacing the indentation keeps the Db). Print
+the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of each line of text are dropped outside
+a `subgraph` (the Db of the pinned version holds them: `x`, two spaces, a line
+break, and `y` give another accDescr than `x`, a line break, and `y`, which is
+an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 defines). A line of whitespace only becomes an empty line. Rule 1 keeps the line
 breaks between the lines of text.
@@ -2338,10 +2340,9 @@ and usecase.
 
 [test: accessibility revisions: er empty-description-nbsp]
 
-Blocks with comments or directives keep their complete contents, with their
-empty lines as
+Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-states, while ordinary standalone trivia aligns inside the block.
+defines. Ordinary standalone trivia aligns inside the block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level inside the block, as lines inside a block whose indentation the
 Db does not hold, also in a block without text, as

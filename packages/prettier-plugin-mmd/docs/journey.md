@@ -908,14 +908,11 @@ empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside]
 
-A block with a directive or a comment line keeps its contents, with its empty
-lines as
+Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-states, with body indentation under
-[Accessibility statements](#accessibility-statements).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line in a description block one level deeper than the line that opens
-it, as Prettier prints the lines inside a block.
+defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line in a description block one level deeper than the line
+that opens it, as Prettier prints the lines inside a block.
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
@@ -1062,15 +1059,14 @@ T
 
 ### Multi-line values
 
-Keep the text and line breaks of an `accDescr` block, and align its body lines
-one step inside the line that holds the `{`, as described in
-[Accessibility statements](#accessibility-statements).
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Align its body lines one step inside the line that holds the `{`, as
+described in [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
-these lines, since mermaid.js reads them without their indentation, and keeps
-the line breaks between the lines of text, since mermaid.js keeps them in the
-value. Spaces before an internal LF in an `accDescr` block remain in the Db,
-while mermaid.js discards indentation after LF. The formatter drops those spaces
-and tabs (see
+these lines, since mermaid.js reads them without their indentation. Spaces
+before an internal LF in an `accDescr` block remain in the Db, while mermaid.js
+discards indentation after LF. The formatter drops those spaces and tabs (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:

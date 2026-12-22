@@ -632,12 +632,13 @@ that level). Ordinary description body and standalone comment lines align one
 level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
-Keep the line breaks; a line of whitespace only becomes an empty line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The spaces and tabs at the
-end of a line of text are dropped, as the row The end of a line of
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+empty lines among the lines of text, as it does for the statements of a block: a
+run of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The spaces and tabs
+at the end of a line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
