@@ -1125,6 +1125,10 @@
   of a style, one space after it, and one space after each `,`, as the other
   diagram types do: `classDef zz fill : #f00   ,stroke:#00f` becomes
   `classDef zz fill: #f00, stroke: #00f`.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the whitespace around a `,` inside `url(`
+  > and a comment stays as written, as in `classDef zz fill: url(a,b)`.
 
 - [#72](https://github.com/mmd-toolkit/mmd-toolkit/pull/72) [`a8d4172`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a8d4172fb7f48e1d9c6eb5ff6703a4484c05c58a) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the styles of a usecase `classDef` and `style` with no space before the
   first `:` and one space after it, as in the other diagram types:
@@ -1341,6 +1345,13 @@
   > **NOTE:**\
   > Overturned in 0.9.0: in a `stateDiagram`, the commas of a `style`
   > with one style stay as written, as in `style A fill: rgb(1,2,3)`.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the whitespace around a `,` stays where it
+  > was written inside `url(` and comments, inside a quoted string of a
+  > `linkStyle`, of a `flowchart` or `block` `style`, and of a `flowchart`,
+  > `swimlane`, `agentflow`, or `class` `classDef`, and in a `class` `classDef`
+  > whose styles hold one `:`, as in `classDef k fill: rgb(1,2,3)`.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a run of spaces and tabs inside a title, an `accDescr`, and the labels
   that mermaid.js draws as SVG text (the texts of a C4 statement, the strings of a
