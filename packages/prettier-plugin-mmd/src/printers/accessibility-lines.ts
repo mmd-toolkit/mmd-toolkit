@@ -171,49 +171,6 @@ function isDirectionAfterHead(
   )
 }
 
-/**
- * Whether the text that follows `offset`, the end of a `direction` that the
- * lexer reads, starts with whitespace (line feeds included, and the comment
- * lines and directives that the lexer does not read stand in it) and then one
- * of the directions `TB`, `BT`, `RL`, and `LR`, in any case and not
- * necessarily ending at a word boundary: the direction line of the diagram
- * type, in its specification.
- */
-export function holdsDirectionValueAfter(
-  source: Source,
-  offset: number,
-): boolean {
-  const next = skipWhitespaceAndRemoved(source, offset)
-  const second = skipRemoved(source, next + 1)
-  return (
-    [...textRead(source, offset, next)].some(isWhitespace) &&
-    isDirection(
-      textRead(source, next, Math.min(second + 1, source.text.length)),
-      false,
-    )
-  )
-}
-
-/**
- * Whether the text from `line` to `lineEnd` holds `direction`, in any case and
- * also inside a word, followed by whitespace and one of the directions that the
- * direction line of a state diagram reads (see `holdsDirectionValueAfter`).
- */
-export function holdsDirectionLine(
-  source: Source,
-  line: number,
-  lineEnd: number,
-): boolean {
-  const lower = toAsciiLowerCase(source.text.slice(line, lineEnd))
-  let from = lower.indexOf("direction")
-  while (from !== -1) {
-    if (holdsDirectionValueAfter(source, line + from + "direction".length))
-      return true
-    from = lower.indexOf("direction", from + 1)
-  }
-  return false
-}
-
 /** Whether two characters match the direction values under the selected case rule. */
 function isDirection(text: string, caseSensitive: boolean): boolean {
   const candidate = caseSensitive ? text : toAsciiLowerCase(text)

@@ -35,7 +35,6 @@ import {
   isInlineWhitespace,
   isLineSeparator,
   isStructural,
-  isSeparatorGapReadAsSpaces,
   isSpaceOrTab,
   isWordCharacter,
   isWhitespace,
@@ -1735,7 +1734,7 @@ function respell(
         closing < 1 ||
         !(
           [...tail].every(isSpaceOrTab) ||
-          isSeparatorGapReadAsSpaces(source, start + closing + 1, end)
+          printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== written.slice(1, closing) + tail
       )

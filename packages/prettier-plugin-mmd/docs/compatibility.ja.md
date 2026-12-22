@@ -17493,7 +17493,9 @@ mermaid.js は擬似状態の印、方向の行、`{` の前の 2 つ目の名�
 これらの文字で止まりますが、プラグインはこれらを空白として読むからです。
 `"`、`[`、`:`、`:::` の前にある U+2028 と U+2029 は、
 空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-ただし、`direction` を語として読む行と `classDef` 文は除きます。
+ただし、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と方向の値が続く所、
+行の規則が `;` を無視する行、`classDef` 文は除きます。
 [行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]

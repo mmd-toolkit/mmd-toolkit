@@ -3858,6 +3858,10 @@ U+2028 を空白に置き換えると、
 を参照）。
 文字が見えないので、例は文字列で書き、`\u2028` を U+2028、`\n` を改行とします。
 
+[test: U+2028 before the comment of an ER attribute that has no key]
+[test: U+2028 before the comment of an ER attribute]
+[test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
+[test: U+2028 before the comment of an ER attribute that holds direction and a value]
 [test: U+2028 inside an entity name] [test: U+2029 inside a role name]
 [test: U+2028 before the colon of a role]
 [test: U+2028 between direction and its value]

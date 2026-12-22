@@ -377,6 +377,7 @@ mermaid.js はどの書き方も同じクラスとして読むので、形を強
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
 空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+ただし、行の `direction` のために、書かれたまま残す隙間があります。
 
 [test: U+2028 before the `:::` of a class]
 [test: U+2029 after the `:::` of a class]
@@ -472,6 +473,7 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
 空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+ただし、行の `direction` のために、書かれたまま残す隙間があります。
 
 [fixture: whitespace-between-tokens/strings-beside-directive]
 [test: U+2028 between the note keyword and its string]
@@ -2445,6 +2447,25 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [fixture: direction-lines/comment-mark-after-value-kept]
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
+
+記号の前の U+2028 と U+2029 は、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と値が続くときは、
+書かれたまま残します。
+空白に替えると、方向の行が、区切り文字の前の文字も取るようになるからです。
+namespace の本体でも残します。
+詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+
+[test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+[test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
+[test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
+[test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
+[test: U+2028 before the label of a class namespace with a direction stays]
+[test: U+2028 before the bracket of a class label with a direction stays]
+[test: U+2028 before the bracket of a class label that is a direction stays]
+[test: U+2028 before the bracket of a class label with a direction that a directive splits stays]
+[test: U+2028 before the colon of a class accTitle line with a direction stays]
+[test: U+2029 before the colon of a class accDescr line with a direction stays]
+[test: U+2028 before the bracket of a class label with a lower-case direction value]
 
 `directionLR` のように `direction` で始まり値に接している語は、
 方向の行ではなくクラスの名前です。

@@ -9,12 +9,9 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { childrenOf, walk } from "./layout.ts"
+import { printsSeparatorGapAsSpaces } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findFirstIndex,
-  isSeparatorGapReadAsSpaces,
-  isSpaceOrTab,
-} from "./source.ts"
+import { findFirstIndex, isSpaceOrTab } from "./source.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -185,7 +182,7 @@ function textOf(source: Source, token: Token | undefined): string {
 
 /**
  * Whether nothing but spaces and tabs lies between consecutive tokens, or a gap
- * that is printed as spaces (`isSeparatorGapReadAsSpaces`).
+ * that is printed as spaces (`printsSeparatorGapAsSpaces`).
  */
 function isOnlyBlanksBetween(
   source: Source,
@@ -196,7 +193,7 @@ function isOnlyBlanksBetween(
     const from = tokens[index - 1].range[1]
     return (
       [...source.text.slice(from, token.range[0])].every(isSpaceOrTab) ||
-      isSeparatorGapReadAsSpaces(source, from, token.range[0])
+      printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })
 }

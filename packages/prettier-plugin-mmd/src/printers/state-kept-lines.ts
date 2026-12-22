@@ -4,10 +4,10 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  lineEndOf,
+  holdsDirectionLine,
   lineStartOf,
+  separatorsDecideLineRule,
 } from "./kept-lines.ts"
-import { holdsDirectionLine } from "./accessibility-lines.ts"
 import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -126,11 +126,11 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
 
 /**
  * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
- * printed as spaces and tabs are (`isSeparatorGapBeforeMark`), and no text of
- * the line can read the character differently: the gap stands after a token of
- * the line, and the line holds no direction line, whose rule reads the text
- * before `direction` up to the last U+2028 or U+2029 (see `holdsDirectionLine`;
- * docs/state.md, Line separators).
+ * printed as spaces and tabs are, and no text of the line can read the
+ * character differently: the gap stands after a token of the line, before a
+ * mark (`isSeparatorGapBeforeMark`), no direction line can start after it
+ * (`holdsDirectionLine`), and the line rule does not read the line segment by
+ * segment (`separatorsDecideLineRule`; docs/state.md, Line separators).
  */
 function separatorGapBeforeMarkEnd(
   source: Source,
@@ -145,8 +145,9 @@ function separatorGapBeforeMarkEnd(
   )
   return start > line &&
     source.text.slice(line, start).trim() !== "" &&
-    !holdsDirectionLine(source, line, lineEndOf(source, offset)) &&
-    isSeparatorGapBeforeMark(source, start, end)
+    isSeparatorGapBeforeMark(source, start, end) &&
+    !holdsDirectionLine(source, end) &&
+    !separatorsDecideLineRule(source, end)
     ? end
     : undefined
 }

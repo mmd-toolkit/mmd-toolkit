@@ -348,7 +348,8 @@ every spelling as the same class, so nothing forces the form.
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-mark or a word (see [Line separators](./sequence.md#line-separators)).
+mark or a word, but where a `direction` on the line keeps it (see
+[Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 before the `:::` of a class] [test: U+2029 after the `:::` of a
 class]
@@ -428,7 +429,8 @@ whitespace-between-tokens/call-after-generic-touching-spaced]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-mark or a word (see [Line separators](./sequence.md#line-separators)).
+mark or a word, but where a `direction` on the line keeps it (see
+[Line separators](./sequence.md#line-separators)).
 
 [fixture: whitespace-between-tokens/strings-beside-directive] [test: U+2028
 between the note keyword and its string] [test: U+2029 between the class of a
@@ -2269,6 +2271,25 @@ direction-lines/directive-around-value] [fixture:
 direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
+
+A U+2028 or U+2029 before a mark stays as written where `direction` and a value
+follow it on the line with no other U+2028 or U+2029 between, since the
+direction line would then take the text before it too. It stays in the body of a
+namespace as well (see [Line separators](./sequence.md#line-separators)).
+
+[test: U+2028 before the bracket of a class label with a direction in a
+namespace stays] [test: U+2028 before the bracket of a class label with a
+direction that an ignored semicolon splits stays] [test: U+2028 before the
+bracket of a class label with a direction that a classDef semicolon splits
+stays] [test: U+2028 before the bracket of a class label whose semicolon the
+line rule would then ignore stays] [test: U+2028 before the label of a class
+namespace with a direction stays] [test: U+2028 before the bracket of a class
+label with a direction stays] [test: U+2028 before the bracket of a class label
+that is a direction stays] [test: U+2028 before the bracket of a class label
+with a direction that a directive splits stays] [test: U+2028 before the colon
+of a class accTitle line with a direction stays] [test: U+2029 before the colon
+of a class accDescr line with a direction stays] [test: U+2028 before the
+bracket of a class label with a lower-case direction value]
 
 A word that starts with `direction` and touches its value, such as
 `directionLR`, is the name of a class and not a direction line, and stays as
