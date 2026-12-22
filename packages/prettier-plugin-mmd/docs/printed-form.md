@@ -365,6 +365,19 @@ not collapse the spaces inside a code span, and recommends the CSS
 drawn the same is said in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
+The rest of the whitespace of a text in quotes or backquotes is printed as
+written too: a run that mermaid.js draws otherwise than one space, the runs of a
+text that it does not draw, the whitespace at the ends, and line breaks and
+blank lines. Prettier prints the content of a string as written in JavaScript,
+JSON, CSS, and YAML (`x = "  a  ";`, `content: "  a  ";`), and keeps the line
+breaks and the blank lines of a template literal of JavaScript and of a block
+scalar of YAML. A change that the formatter makes to such a text is defined in
+the document of its diagram type.
+
+[fixture: gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
+gitgraph/blank-lines/blank-string-kept] [fixture:
+pie/labels/label-inner-trim-kept]
+
 The end of a line, the end of the text, and blank lines are the same in
 JavaScript, CSS, YAML, and Markdown, and a line of spaces and tabs only is a
 blank line in all four. A line that holds only another character of the list
@@ -627,6 +640,13 @@ text.
 
 [fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
 packet/label-content/label-escapes]
+
+So is a whitespace character inside a text that is no space, tab, or line feed,
+as a no-break space or a U+2028: Prettier prints it as written in a string of
+JavaScript and in a paragraph of Markdown.
+
+[test: mindmap: a no-break space inside the text of a node] [test: cynefin: a
+U+2028 inside a quoted name]
 
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the

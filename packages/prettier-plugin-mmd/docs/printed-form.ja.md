@@ -407,6 +407,20 @@ Prettier は、`<pre>a   b</pre>` と ``x `a   b` y`` を書かれたまま印�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 が述べる。
 
+引用符かバッククォートで囲んだテキストの、そのほかの空白も、
+書かれたまま印字する。
+mermaid.js が空白 1 つと違うように描く連なり、描かないテキストの連なり、
+両端の空白、改行と空行である。
+Prettier は、JavaScript、JSON、CSS、YAML の文字列の中身を、
+書かれたまま印字する（`x = "  a  ";`、`content: "  a  ";`）。
+JavaScript のテンプレートリテラルと YAML のブロックスカラーでは、
+改行と空行も保つ。
+そのようなテキストを整形器が変えるときは、その図種の文書がその変更を定める。
+
+[fixture: gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
+gitgraph/blank-lines/blank-string-kept] [fixture:
+pie/labels/label-inner-trim-kept]
+
 行の終わり、テキストの終わり、空行は、JavaScript、CSS、YAML、Markdown で同じで、
 空白とタブだけの行は、4 つとも空行にする。
 上の一覧のほかの文字だけの行は、そうならない。
@@ -691,6 +705,14 @@ JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれ�
 
 [fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
 packet/label-content/label-escapes]
+
+テキストの中の、空白、タブ、
+LF ではない空白文字（no-break space や U+2028 など）も同じである。
+Prettier は、JavaScript の文字列でも Markdown の段落でも、
+それを書かれたまま印字する。
+
+[test: mindmap: a no-break space inside the text of a node] [test: cynefin: a
+U+2028 inside a quoted name]
 
 ヘッダーの名前の `-beta` は、例外である。
 `-beta` つきの名前と、なしの名前の両方を、
