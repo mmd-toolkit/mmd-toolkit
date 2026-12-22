@@ -256,9 +256,8 @@ quotes: the character starts the comment (see
 would stand between them, the `%%` would be text of the label, and every version
 that counts rejects it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The same holds for a text that stands before such a character: the line that
-holds the comment is read with the next one, and printed as written, with its
-quotes. The same label with no comment after it is put in quotes as any label
+The same holds for a text that stands before such a character: no quotes are put
+around it. The same label with no comment after it is put in quotes as any label
 with that character is.
 
 [test: usecase: U+2028 alone in the parentheses of an actor label, before a
