@@ -376,8 +376,8 @@ mermaid.js はどの書き方も同じクラスとして読むので、形を強
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
-空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-ただし、行の `direction` のために、書かれたまま残す隙間があります。
+空白とタブと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 before the `:::` of a class]
 [test: U+2029 after the `:::` of a class]
@@ -472,8 +472,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
-空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-ただし、行の `direction` のために、書かれたまま残す隙間があります。
+空白とタブと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: whitespace-between-tokens/strings-beside-directive]
 [test: U+2028 between the note keyword and its string]
@@ -1006,8 +1006,8 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-括弧の間の U+2028 と U+2029 は、
-空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between the parentheses of a blank class callback]
 [test: U+2029 between the parentheses of a blank class callback]
@@ -1074,8 +1074,9 @@ classDiagram
 
 このトークンの間のディレクティブや無視される `;` は、
 [ディレクティブ](#ディレクティブ)に従います。
-隙間の U+2028 と U+2029 は、記号か語の前を除いて、
-その場所に残します（[行区切り](./sequence.ja.md#行区切り)）。
+隙間の U+2028 と U+2029 は、
+[行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+その場所に残します。
 
 [fixture: arrow-spacing/directive-between-arrow-tokens]
 [fixture: arrow-spacing/unclosed-directive-between-arrow-tokens]
@@ -1238,8 +1239,8 @@ mermaid.js はどの書き方も同じラベルとして読みます。
 文字列の隣にディレクティブがあれば、隙間に空白を置かないので、
 括弧と文字列に接します。
 `class D[ %%{x}%% "x" ]` は `class D[%%{x}%%"x"]` になります。
-`[` と `]` の前の U+2028 と U+2029
-は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+`[` と `]` の前の U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: labels/bracket-directive-at-edge]
 [test: U+2028 inside the brackets of a class label]
@@ -2448,12 +2449,9 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
 
-記号の前の U+2028 と U+2029 は、
-後ろにほかの U+2028 と U+2029 を挟まずに `direction` と値が続くときは、
-書かれたまま残します。
-空白に替えると、方向の行が、区切り文字の前の文字も取るようになるからです。
-namespace の本体でも残します。
-詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+記号の前の U+2028 と U+2029 は、`direction` の行のそばでは、
+書かれたまま残ることがあります。
+どこで残すかは[行区切り](./sequence.ja.md#行区切り)のとおりです。
 
 [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
 [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]

@@ -17491,11 +17491,9 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 state 図では、U+2028 か U+2029 を含む行は書かれたまま残します。
 mermaid.js は擬似状態の印、方向の行、`{` の前の 2 つ目の名前を探すとき、
 これらの文字で止まりますが、プラグインはこれらを空白として読むからです。
-`"`、`[`、`:`、`:::` の前にある U+2028 と U+2029 は、
-空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-ただし、
-後ろにほかの U+2028 と U+2029 を挟まずに `direction` と方向の値が続く所、
-行の規則が `;` を無視する行、`classDef` 文は除きます。
+行の U+2028 と U+2029 がすべて `"`、`[`、`:`、`:::` の前にあるときは、
+空白とタブと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 [行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
@@ -18467,8 +18465,9 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: comments/comment-glued-to-a-one-character-word-kept]
   [fixture: comments/comment-takes-a-character-kept]
 
-- 文の隙間にある U+2028 と U+2029 は、記号か語の前を除いて、
-  書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+- 文の隙間にある U+2028 と U+2029 は、
+  [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+  書かれたまま印字します。
 
   [test: U+2028 between the words of a title]
 
@@ -18673,8 +18672,9 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 
 - U+0085 は mermaid.js が空白として読まず、id の文字です。
-  文の隙間にある U+2028 と U+2029 は、記号か語の前を除いて、
-  書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
+  文の隙間にある U+2028 と U+2029 は、
+  [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+  書かれたまま印字します。
 
   [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 

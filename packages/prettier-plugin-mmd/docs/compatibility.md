@@ -17663,11 +17663,10 @@ state/gram-ignored-state-comment-before-brace]
 In a state diagram, a line that holds U+2028 or U+2029 is kept as written:
 mermaid.js stops at these characters when it looks for a pseudostate mark, a
 direction line, and a second name before a `{`, while the plugin reads them as
-whitespace. A U+2028 or U+2029 before a `"`, a `[`, a `:`, or a `:::` is printed
-as spaces and tabs are (see [Line separators](./sequence.md#line-separators)),
-except where `direction` and a direction value follow on the line with no other
-U+2028 or U+2029 between, on a line where the line rule ignores a `;`, and in a
-`classDef` statement. See [Line separators](./state.md#line-separators).
+whitespace. Where every U+2028 and U+2029 of a line stands before a `"`, a `[`,
+a `:`, or a `:::`, they are printed as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it. See
+[Line separators](./state.md#line-separators).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
@@ -18570,8 +18569,8 @@ Formatting changes most whitespace of an XY chart. See
   comments/comment-takes-a-character-kept]
 
 - A U+2028 or U+2029 in the gap of a statement, which is printed as written,
-  except before a mark or a word (see
-  [Line separators](./sequence.md#line-separators)).
+  except where [Line separators](./sequence.md#line-separators) prints it as
+  spaces and tabs are.
 
   [test: U+2028 between the words of a title]
 
@@ -18762,8 +18761,8 @@ Formatting changes most whitespace of a block diagram. See
 
 - U+0085, which mermaid.js does not read as whitespace: it is a character of an
   id. A U+2028 or U+2029 in the gap of a statement is printed as written, except
-  before a mark or a word (see
-  [Line separators](./sequence.md#line-separators)).
+  where [Line separators](./sequence.md#line-separators) prints it as spaces and
+  tabs are.
 
   [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 

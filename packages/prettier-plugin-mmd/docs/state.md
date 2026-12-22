@@ -585,7 +585,9 @@ Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 A directive in the gap is placed as under [Directives](#directives), and a
 U+2028 or U+2029 before the `:::` of a state reference is printed as the spaces
-and tabs are, touching the state. One after the `:::` stays where it is.
+and tabs are, touching the state, except where
+[Line separators](#line-separators) keeps it. One after the `:::` stays where it
+is.
 
 [test: U+2028 before the `:::` of a state] [test: U+2029 before the `:::` of a
 state] [test: U+2029 after the `:::` of a state]
@@ -719,7 +721,7 @@ whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
 A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
 and a style of a `style` statement that starts with a `:`, which is printed as
-spaces and tabs are (see [Line separators](#line-separators)).
+spaces and tabs are, except where [Line separators](#line-separators) keeps it.
 
 [test: U+2028 before the comma of a state classDef statement] [test: U+2029
 after the comma of a state classDef statement] [test: U+2029 before the colon of
@@ -2504,30 +2506,27 @@ comment stays written]
 
 A U+2028 or U+2029 that follows a token of the line, with spaces, tabs, or other
 whitespace that ends no line beside it, and stands before a `:`, a `:::`, a `[`,
-or a `"` is the other exception: it is printed as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)), where every such character of
-the line stands so. `A`, U+2028, and `: a` is printed `A: a`, `A -->`, U+2028,
-and `[*]` is printed `A --> [*]`, and `state`, U+2028, and `"a b" as A` is
-printed `state "a b" as A`. A gap that `direction` and a direction value follow
-on the line with no other U+2028 or U+2029 between, and a `classDef` statement,
-stay as written, since a space in place of the character draws another figure in
-every version that counts. mermaid.js reads `direction` in any case, followed by
-whitespace, which a line break or a comment line may make, and then by `TB`,
+or a `"` is the other exception: it is printed as spaces and tabs are where
+every such character of the line stands so, except where
+[Line separators](./sequence.md#line-separators) keeps it. `A`, U+2028, and
+`: a` is printed `A: a`, `A -->`, U+2028, and `[*]` is printed `A --> [*]`, and
+`state`, U+2028, and `"a b" as A` is printed `state "a b" as A`. A `classDef`
+statement stays as written. mermaid.js reads `direction` in any case, followed
+by whitespace, which a line break or a comment line may make, and then by `TB`,
 `BT`, `RL`, or `LR`, also as the start of a longer word and where a directive
 splits `direction`, as a direction line. The direction line takes the whole line
 from the last U+2028 or U+2029 before `direction`: `state`, U+2028, and
 `"direction LR" as A`, and `A`, U+2028, `: x direction`, a line break, and `LR`
-are drawn differently with a space. Before the quoted name of a `state`
-statement in a composite state, and where an earlier direction line wins, as in
-`A : direction TB`, U+2028, and `: direction LR`, the gap stays as written too,
-as it does on a line where the line rule ignores a `;` (see
-[Line separators](./sequence.md#line-separators)). A gap that no `direction`
-with such a value follows in that way is printed as any other:
-`A : direction TB`, U+2028, and `: x` is printed `A : direction TB : x`, `A`,
-U+2028, and `: the direction of travel` is printed `A: the direction of travel`,
-and `A`, U+2028, and `: redirection` is printed `A: redirection`. In a
-`classDef` statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
-`classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space (see
+are drawn differently with a space in every version that counts. A gap that no
+`direction` with such a value follows on the line with no other U+2028 or U+2029
+between is printed as any other, unless
+[Line separators](./sequence.md#line-separators) keeps it: `A : direction TB`,
+U+2028, and `: x` is printed `A : direction TB : x`, `A`, U+2028, and
+`: the direction of travel` is printed `A: the direction of travel`, and `A`,
+U+2028, and `: redirection` is printed `A: redirection`. In a `classDef`
+statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
+`classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
+every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A U+2028 or U+2029 before a word stays as written, where one before a mark is
 printed as spaces are: `A -->`, U+2028, and `B` stays, and so does `state`,

@@ -9242,6 +9242,11 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\naccTitle: direction LR\n",
   ],
   [
+    "U+2028 before the colon of an accDescr line of an ER diagram",
+    "erDiagram\naccDescr\u2028: D\n",
+    "erDiagram\n  accDescr: D\n",
+  ],
+  [
     "U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value",
     "requirementDiagram\naccTitle\u2028: direction lr\n",
     "requirementDiagram\naccTitle: direction lr\n",
@@ -9280,6 +9285,16 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays",
     'classDiagram\nclass style\u2028["a:#f;b"]\n',
     'classDiagram\n  class style\u2028["a:#f;b"]\n',
+  ],
+  [
+    "U+2029 before the bracket of a class label whose semicolon the line rule would then ignore stays",
+    'classDiagram\nclass style\u2029["a:#f;b"]\n',
+    'classDiagram\n  class style\u2029["a:#f;b"]\n',
+  ],
+  [
+    "U+2029 before the colon of a sequence message on a line with an ignored semicolon stays",
+    "sequenceDiagram\nA->>B\u2029: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B\u2029: style x:#f00;\n",
   ],
   [
     "U+2028 before the colon of a sequence message on a line with an ignored semicolon stays",

@@ -286,8 +286,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 括弧とタイトルに接します。
 `flow F[ %%{x}%% T ]` は `flow F[%%{x}%%T]` に、
 `flow G[ T %%{x}%% ]` は `flow G[T%%{x}%%]` になります。
-`]` の前にある U+2028 と U+2029
-は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+`]` の前にある U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 継続行の先頭にあるものは字下げとして読まれます。
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
@@ -336,8 +336,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-隙間の U+2028 と U+2029 は、
-空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
@@ -2984,7 +2984,8 @@ agentflowには当てません。
 
 click 文の文字列（`href` の後の URL、id の後の文字列、
 ツールチップ）の前の U+2028 と U+2029 は、ほかの図種の `"` の前の文字と同じに、
-空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+空白 1 つに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 `click A href`、U+2028、`"/u"` は `click A href "/u"` に印字します。
 どちらの形も、対象の版すべてで同じに描きます。
 

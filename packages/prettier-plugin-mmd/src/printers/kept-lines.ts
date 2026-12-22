@@ -2476,16 +2476,8 @@ export function joiningChangesIgnoredSemicolon(
     appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
-  return ["", " "].some((joint) => {
-    const together = ignoredSemicolonsIn([
-      {
-        text: segments.map((segment) => segment.text).join(joint),
-        offsets: segments.flatMap((segment, index) => [
-          ...(index === 0 ? [] : [...joint].map(() => -1)),
-          ...segment.offsets,
-        ]),
-      },
-    ])
+  return (["", " "] as const).some((joint) => {
+    const together = ignoredSemicolonsIn([joinSegments(segments, joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
@@ -2669,13 +2661,19 @@ function cutSegments(
   return cut
 }
 
-/** The segments as one, with a space, which the source does not hold, between them. */
-function joinSegments(segments: readonly ReadableSegment[]): ReadableSegment {
+/**
+ * The segments as one, with `joint`, nothing or a space, which the source does
+ * not hold, between them.
+ */
+function joinSegments(
+  segments: readonly ReadableSegment[],
+  joint: "" | " ",
+): ReadableSegment {
   let text = ""
   const offsets: number[] = []
   for (const [index, segment] of segments.entries()) {
-    if (index > 0) {
-      text += " "
+    if (index > 0 && joint !== "") {
+      text += joint
       offsets.push(-1)
     }
     text += segment.text
@@ -2951,7 +2949,7 @@ export function separatorsDecideLineRule(
     decides =
       segments.length > 1 &&
       (ignoredSemicolonsIn(segments).length > 0 ||
-        ignoredSemicolonsIn([joinSegments(segments)]).length > 0)
+        ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
     found.set(first, decides)
   }
   return decides

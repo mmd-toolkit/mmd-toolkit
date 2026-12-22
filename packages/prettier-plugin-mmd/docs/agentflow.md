@@ -268,9 +268,9 @@ gap has no space: `flow F[ %%{x}%% T ]` is printed `flow F[%%{x}%%T]`, and
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
 
-A U+2028 or U+2029 before the `]` is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)), and one at the start of a
-continuation line is read as its indentation.
+A U+2028 or U+2029 before the `]` is left out as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps it, and one at the
+start of a continuation line is read as its indentation.
 
 [test: agentflow: U+2028 inside the brackets of a flow title] [test: agentflow:
 U+2029 inside the brackets of a flow title] [fixture:
@@ -313,8 +313,8 @@ and
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-A U+2028 or U+2029 in the gap is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 in the gap is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title]
@@ -2816,10 +2816,10 @@ click-statements/prefix-gaps-before-callback-tooltip-kept]
 
 A U+2028 or U+2029 before a string of a click statement (the URL after `href`, a
 string after the id, and a tooltip) is printed as one space, as the character
-before a `"` is in the other diagram types (see
-[Line separators](./sequence.md#line-separators)): `click A href`, U+2028, and
-`"/u"` is printed `click A href "/u"`. Both forms are drawn the same in every
-version that counts.
+before a `"` is in the other diagram types, except where
+[Line separators](./sequence.md#line-separators) keeps it: `click A href`,
+U+2028, and `"/u"` is printed `click A href "/u"`. Both forms are drawn the same
+in every version that counts.
 
 [test: agentflow: U+2028 before the string of a click href] [test: agentflow:
 U+2028 before the string after the id of a click] [test: agentflow: U+2028

@@ -2370,15 +2370,15 @@ U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own (see
 [Statements one per line](#statements-one-per-line)). A gap inside a statement
-that holds one is printed as written, except before a mark or a word (see
-[Line separators](./sequence.md#line-separators)), and so is a text: a name, a
-class, a value, and an accessibility text keep them. Rule 1 names no mark for a
-gap that holds one, so
+that holds one is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are, and so is a text: a name, a class, a value, and an accessibility text keep
+them. Rule 1 names no mark for a gap that holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-decides, as [sequence](./sequence.md#line-separators) prints such a gap as
-written, except before a mark or a word, and [state](./state.md#line-separators)
-prints it as written, except before a mark. The examples are written as strings,
-in which `\u2028` is U+2028 and `\n` is a line break.
+decides, as [sequence](./sequence.md#line-separators) and
+[state](./state.md#line-separators) print such a gap as written, except where
+they print it as spaces and tabs are. The examples are written as strings, in
+which `\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 after the closing brace of a body] [test: U+2029 after the closing
 brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]

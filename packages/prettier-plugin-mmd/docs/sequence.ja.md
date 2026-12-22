@@ -382,8 +382,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: whitespace-between-tokens/details-wrap-prefix-one-space]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、
-空白 1 つに印字します（[行区切り](#行区切り)）。
+ディレクティブのない隙間の U+2028 と U+2029 は、空白 1 つに印字します。
+ただし、[行区切り](#行区切り)が残す所は除きます。
 
 [fixture: whitespace-between-tokens/block-text-beside-directive]
 [test: U+2028 between a block keyword and its text]
@@ -2160,7 +2160,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   それらの版は書かれた形を残す理由になりません。
   文字の隣に何もない形は、それらの版も書かれた形を受け付け、
   印字した形と同じに描きます。
-  この文字は編集画面で見えず、空白にも行の区切りにも見えるので、
+  この文字は編集画面で見えず、隙間がないようにも行の区切りのようにも見えるので、
   2 つの部分がくっついたり行が切れたりして見えますが、
   空白の隙間はそのとおりに読めます。
   これは、どの決まりも形を与えない所で、
@@ -2212,12 +2212,19 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
+  行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
+  この項目では印字しません。
+  state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
+  `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
+  `A`、U+2028、`: a`、U+2028、` b` は、
+  書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
   state の `classDef` 文は、class の `classDef` 文と `style` 文、
   block の `style` 文と同じに、書かれたまま残します。
   空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
   block では 10.9.8 と 11.7.0 で変わるからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照してください）。
+  block の `classDef` 文も、書かれたまま残します。
   state の `style` 文は、スタイルの中、最初のスタイルの前、
   語で始まるスタイルの前にある文字を残します。
   詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
@@ -2245,6 +2252,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
   [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
   [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
+  [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
   [test: U+2028 before the string of a state statement with a direction in a composite state stays]
   [test: U+2028 before the colon of a state after a direction line that wins stays]

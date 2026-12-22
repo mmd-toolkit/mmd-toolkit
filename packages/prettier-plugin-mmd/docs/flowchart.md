@@ -1843,8 +1843,8 @@ break between the parentheses and a comment line there.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-A U+2028 or U+2029 between them is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parentheses of a blank flowchart callback] [test:
 U+2029 between the parentheses of a blank flowchart callback]
@@ -1870,7 +1870,8 @@ counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A no-break space between the parts is printed as one space. A U+2028 or U+2029
 before the id, the callback, or the tooltip is printed as the gap of spaces and
-tabs is, one space (see [Line separators](./sequence.md#line-separators)).
+tabs is, one space, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
@@ -2150,13 +2151,13 @@ label-inner-whitespace/string-closing-touches]
 
 Only whitespace on the line of the closing quote is dropped: a line break, a
 comment line, or a directive on that line between the quote and the bracket
-stays, a U+2028 or U+2029 there is dropped with the spaces and tabs (see
-[Line separators](./sequence.md#line-separators)), and a bracket after a line
-break stands as a continuation line. A U+2028 or U+2029 at the start of a
-continuation line is read as its indentation, so it is replaced by the
-indentation that the printer gives the line: its indentation shows the closing
-bracket's column without leaving an invisible line or paragraph separator at the
-start of the line.
+stays, a U+2028 or U+2029 there is dropped with the spaces and tabs, except
+where [Line separators](./sequence.md#line-separators) keeps it, and a bracket
+after a line break stands as a continuation line. A U+2028 or U+2029 at the
+start of a continuation line is read as its indentation, so it is replaced by
+the indentation that the printer gives the line: its indentation shows the
+closing bracket's column without leaving an invisible line or paragraph
+separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
@@ -2168,7 +2169,7 @@ label]
 The closing `|` of the label of a link touches the closing quote in the same
 way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive between the quote
 and the `|` stays, while a U+2028 or U+2029 there is dropped with the spaces and
-tabs (see [Line separators](./sequence.md#line-separators)).
+tabs, except where [Line separators](./sequence.md#line-separators) keeps it.
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches] [test: U+2028
 between the closing quote and the `|` of a flowchart edge label]
@@ -2790,8 +2791,8 @@ a statement on one line.
 [fixture: multi-line-statements/click-string-over-lines-comment-and-empty-line]
 
 A U+2028 or U+2029 before a string among its parts is printed as the gap of
-spaces and tabs is, one space, also after a string that runs over lines (see
-[Line separators](./sequence.md#line-separators)).
+spaces and tabs is, one space, also after a string that runs over lines, except
+where [Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parts of a flowchart click statement with a string
 over lines] [test: U+2029 between the parts of a flowchart click statement with
@@ -4190,10 +4191,10 @@ the bracket after it stands as a continuation line.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
-A U+2028 or U+2029 before the `]` is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)), one inside the title stays
-where it is, and one at the start of a continuation line is read as its
-indentation.
+A U+2028 or U+2029 before the `]` is left out as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps it, one inside the
+title stays where it is, and one at the start of a continuation line is read as
+its indentation.
 
 [test: U+2028 in the title of a flowchart subgraph header] [test: U+2029 in the
 title of a flowchart subgraph header]
@@ -4236,8 +4237,8 @@ A directive in the gap is placed as under [Directives](#directives).
 [fixture: subgraph-header/title-beside-directive] [fixture:
 subgraph-header/title-beside-directive-runs]
 
-A U+2028 or U+2029 in the gap is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 in the gap is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between a subgraph name and its title] [test: U+2029 and spaces
 between a subgraph name and its title]

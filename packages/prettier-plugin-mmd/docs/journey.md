@@ -1447,11 +1447,11 @@ journey
 U+2028 and U+2029 are whitespace between the units of a user journey and
 characters of a text. Between statements they are a line break like any
 whitespace: the statements go to lines of their own. A gap inside a statement
-that holds one is printed as written, except before a mark or a word (see
-[Line separators](./sequence.md#line-separators)), and so is a text: a
-description, a title, a section name, the ignored data, and an accessibility
-text keep them. The examples are written as strings, in which `\u2028` is U+2028
-and `\n` is a line break.
+that holds one is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are, and so is a text: a description, a title, a section name, the ignored data,
+and an accessibility text keep them. The examples are written as strings, in
+which `\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 between the header and a statement] [test: U+2028 between a
 description block and a task] [test: U+2028 inside a task description] [test:
