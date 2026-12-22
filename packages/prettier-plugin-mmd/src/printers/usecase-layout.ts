@@ -12,14 +12,13 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsJoiningRegion, semicolonSegmentEnd } from "./kept-lines.ts"
+import { semicolonSegmentEnd } from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
   dropPaddings,
   expectToken,
   findLayoutEnd,
-  keptAsWritten,
   walk,
   protectSemicolonPrefixes,
   replaceInAtoms,
@@ -154,7 +153,6 @@ export function layoutUsecaseStatement(
   end: number,
 ): AtomLayout {
   const start = statement.range[0]
-  if (holdsJoiningRegion(source, start, end)) return keptAsWritten(start, end)
   if (
     statement.type === "UsecaseAccTitleStatement" ||
     statement.type === "UsecaseAccDescrStatement" ||
@@ -360,6 +358,7 @@ export function layoutUsecaseStatement(
     if (index === -1) continue
     atoms[index] = { start: stereotype.range[0], end: stereotype.range[1] }
   }
+  replaceInAtoms(source, atoms, stereotypeCommentGapEdits(source, statement))
   return {
     atoms,
     rules,
@@ -367,24 +366,23 @@ export function layoutUsecaseStatement(
     joinedBefore,
     keptBreaksBefore,
     lineBreaks: "kept",
+    keepsJoinedLinesFlush: true,
   }
 }
 
 /**
- * The text that stands in place of the whitespace between a U+2028 or U+2029
- * inside a stereotype of the statement and the comment line that starts after
- * it: one space, whether whitespace or none stands there. A statement that
- * holds a comment line after such a character is printed as written, and these
- * gaps are the only part of it that is not. mermaid.js removes that whitespace
+ * The edits that print one space between a U+2028 or U+2029 inside a
+ * stereotype of the statement and the comment line that starts after it,
+ * whether whitespace or none stands there. mermaid.js removes that whitespace
  * with the comment line, so none and any whitespace draw the same figure. The
  * character and the whitespace before it stay as written, since the other forms
  * draw differently (docs/usecase.md, Stereotypes).
  */
-export function findStereotypeCommentGapReplacements(
+function stereotypeCommentGapEdits(
   source: Source,
   statement: UsecaseStatement,
-): { readonly range: Range; readonly text: string }[] {
-  const replacements: { readonly range: Range; readonly text: string }[] = []
+): TextEdit[] {
+  const edits: TextEdit[] = []
   walk(statement, (node) => {
     if (node.type !== "UsecaseActor" && node.type !== "UsecaseEntity") return
     if (node.stereotype === null) return
@@ -395,10 +393,10 @@ export function findStereotypeCommentGapReplacements(
       let gapStart = comment
       while (isInlineWhitespace(source.text[gapStart - 1])) gapStart--
       if (start < gapStart && isLineSeparator(source.text[gapStart - 1]))
-        replacements.push({ range: [gapStart, comment], text: " " })
+        edits.push({ range: [gapStart, comment], replacement: " " })
     }
   })
-  return replacements
+  return edits
 }
 
 /**
@@ -555,6 +553,7 @@ function layoutUsecaseAccessibility(
     outdented: new Set(),
     joinedBefore,
     lineBreaks: "kept",
+    keepsJoinedLinesFlush: true,
   }
 }
 
@@ -627,14 +626,26 @@ export function findUsecaseLineEnd(
   return end
 }
 
-/** Trims exterior common whitespace while keeping complete embedded trivia. */
+/**
+ * Trims exterior common whitespace while keeping complete embedded trivia. The
+ * character U+2028 or U+2029 that a comment line of a value starts after stays
+ * with the value, since the comment line is a comment only after it, and so
+ * does the line feed that ends the comment line, since without it the text
+ * after the comment line would be read as a part of the comment. The whitespace
+ * after a comment line that no text follows belongs to the value too.
+ */
 function trimmedLiteralRange(
   source: Source,
   value: UsecaseLiteral | null,
 ): Range | null {
   if (value === null) return null
   let [start, end] = value.range
-  while (start < end && isWhitespace(source.text[start])) start++
+  while (
+    start < end &&
+    isWhitespace(source.text[start]) &&
+    !startsCommentLine(source, start)
+  )
+    start++
   const textEnd = trimmedTextEnd(source, start, end, isWhitespace)
   end = textEnd.end
   while (end > start && isWhitespace(source.text[end - 1])) end--
@@ -642,7 +653,29 @@ function trimmedLiteralRange(
     start = Math.min(start, trivia.range[0])
     end = Math.max(end, trivia.range[1])
   }
+  for (const region of source.joiningRegions) {
+    if (
+      value.range[0] <= region.comment.range[0] &&
+      region.end <= value.range[1]
+    )
+      end = Math.max(end, region.joinsText ? region.end : value.range[1])
+  }
   return start === end ? null : [start, end]
+}
+
+/**
+ * Whether the character at `offset` is a U+2028 or U+2029 that a comment line
+ * of a comment region starts after, with only whitespace between them.
+ */
+function startsCommentLine(source: Source, offset: number): boolean {
+  if (!isLineSeparator(source.text[offset])) return false
+  return source.joiningRegions.some((region) => {
+    const comment = region.comment.range[0]
+    if (comment <= offset) return false
+    for (let at = offset + 1; at < comment; at++)
+      if (!isInlineWhitespace(source.text[at])) return false
+    return true
+  })
 }
 
 /** ER's compact shapes/suffixes and class's statement-annotation spacing. */

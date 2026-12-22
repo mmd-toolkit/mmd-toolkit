@@ -19988,8 +19988,11 @@ directive is left out where none stood after the directive, and stays where some
 stood. Inside the text, the whitespace beside a directive stays. The versions
 that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-Protected common comment regions retain their complete values, but for the
-whitespace between a U+2028 or U+2029 and a comment line in a stereotype (see
+A common comment region stays as written, and where the line after it holds
+text, the whitespace of its statement outside the region and the values that
+hold it is printed as in a statement without a region (see
+[the usecase rule](./usecase.md#comments)). The whitespace between a U+2028 or
+U+2029 and a comment line in a stereotype is printed as one space (see
 [the usecase rule](./usecase.md#stereotypes)).
 
 | Written after `actor ` | Printed               |
@@ -20041,8 +20044,8 @@ usecase/stereotypes/long-stereotype-run-kept] [fixture:
 usecase/stereotypes/side-padding] [fixture:
 usecase/stereotypes/boundary-suffixes] [fixture:
 usecase/stereotypes/semicolon-padding-dropped] [test: usecase:
-stereotype-comment-region-padding-kept] [test: usecase: a directive beside the
-text of a stereotype]
+stereotype-comment-region-padding-removed] [test: usecase: a directive beside
+the text of a stereotype]
 
 Written labels, the padding inside the quotes of a boundary title, and
 continuation columns remain authored even where trimming would have equal Db:

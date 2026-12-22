@@ -478,12 +478,13 @@ touching its text
 [two more](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L546-L549)).
 Beside a directive, the whitespace is printed as the table of
 [Usecase native syntax and authored values](./compatibility.md#usecase-native-syntax-and-authored-values)
-gives, and a protected comment region keeps its whole value.
+gives, and a common comment region stays with the value that holds it (see
+[Comments](#comments)).
 
 [fixture: stereotypes/stereotype-spaced-once] [fixture:
 stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab] [test:
 usecase: a directive beside the text of a stereotype] [test: usecase:
-stereotype-comment-region-padding-kept]
+stereotype-comment-region-padding-removed]
 
 Actors and use cases follow the same rule, including relationship endpoints and
 declarations inside system boundaries. Mermaid trims the interior ends;
@@ -508,11 +509,13 @@ stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
 stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
-Protected common comment regions still retain complete crossing values,
-including their padding, but for the whitespace between a U+2028 or U+2029 and a
-comment line, which is printed as one space (see below).
+A common comment region inside a stereotype stays with its text, and the padding
+inside `<<` and `>>` is removed as in a stereotype without a region:
+`<<  before`, U+2028, `%% c`, a line break, and `after  >>` is printed
+`<<before`, U+2028, ` %% c`, a line break, and `after>>`. The whitespace between
+the U+2028 or U+2029 and the comment line is printed as one space (see below).
 
-[test: usecase: stereotype-comment-region-padding-kept]
+[test: usecase: stereotype-comment-region-padding-removed]
 
 A stereotype that a comment line after a U+2028 or U+2029 crosses keeps the
 character, and the whitespace before it, as written, as `actor A << x`, U+2028,
@@ -1760,6 +1763,42 @@ comments/comment-marks-inline-label] [test: usecase: comment-region-join]
 comments/div-preheader-braces] [fixture: comments/inline-note-css-accessibility]
 [fixture: comments/common-region-inside-values]
 
+Where the line after a common comment region holds text, which the region joins
+to what stands before it, the statement is printed as a statement without a
+region. The region, the values that hold it, a U+2028 or U+2029 that its comment
+line starts after, and the whitespace at the start of the line that it joins
+stay as written. So `actor  A  <<x`, U+2028, `%% c`, a line break, and `y  >>`
+is printed `actor A <<x`, U+2028, ` %% c`, a line break, and `y>>`. In an
+`accDescr` block whose interior holds only whitespace and such a region, the
+comment line stands on a line of its own, as in a block without the U+2028 or
+U+2029.
+
+[test: usecase: a comment region in the stereotype of an actor, spaces around
+it] [test: usecase: a comment region in the stereotype of a use case, spaces
+around it] [test: usecase: a comment region in the stereotype of a relationship
+endpoint, spaces around it] [test: usecase: a comment region in a relationship
+label, spaces around it] [test: usecase: a comment region in a note, spaces
+around it] [test: usecase: a comment region in the parentheses of an actor
+label, spaces around it] [test: usecase: a comment region in an accTitle line,
+spaces around it] [test: usecase: a comment region in an accDescr line, spaces
+around it] [test: usecase: a comment region in the metadata of an actor, spaces
+around it] [test: usecase: a comment region in a boundary title, spaces around
+it] [test: usecase: a comment region in a list of actors, spaces around it]
+[test: usecase: a comment region in a declaration with a class suffix, spaces
+around it] [test: usecase: a comment region in the head of a JSON table, spaces
+around it] [test: usecase: a comment region in a classDef statement, spaces
+around it] [test: usecase: a comment region in an accDescr block, spaces around
+it] [test: usecase: a comment region in a bracket label, spaces around it]
+[test: usecase: a comment region in the metadata of a quoted target, spaces
+around it] [test: usecase: a comment region in a style statement, spaces around
+it] [test: usecase: a comment region in an endpoint stereotype, a directive
+before the target] [test: usecase: a comment region in an endpoint stereotype, a
+comment line after the statement] [test: usecase: a comment region in an
+endpoint stereotype, empty lines after the statement] [test: usecase: a comment
+region as the whole interior of an accDescr block] [test: usecase: a comment
+region in label parentheses that hold only spaces] [test: usecase: a comment
+region after U+2029 in a stereotype, spaces around it]
+
 Input (escaped): `"usecase-beta\n%%\n%%{}%%\nA"`
 
 Output
@@ -1986,12 +2025,15 @@ has text, and nothing after it where the value is empty or only whitespace, and
 the whitespace at the end of the text goes. It is the form that the second
 formatting printed from the first form, so that formatting twice changes
 nothing. Comment lines that follow each other count as one comment line, and the
-line after the last of them decides. The statement stays as written where a
-statement or a `;` stands on the line after the comment line, with or without a
-directive before it, and where whitespace stands there: whitespace before a
-directive, after it, between directives, or alone on the line stays. Where a
-statement or a `;` stands there, replacing the kept U+2028 with LF changes the
-accessible text or is rejected.
+line after the last of them decides. Where a statement or a `;` stands on the
+line after the comment line, with or without a directive before it, the text of
+the statement, the U+2028 or U+2029, the comment line, and that line stay as
+written, except that the spaces and tabs at the end of that line are removed and
+those before the text are printed as they are without a comment line. Where that
+line holds no statement and no `;` but whitespace, the statement stays as
+written: whitespace before a directive, after it, between directives, or alone
+on the line stays. Where a statement or a `;` stands there, replacing the kept
+U+2028 with LF changes the accessible text or is rejected.
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an
 accTitle line] [test: usecase: U+2028, a directive, a comment, and an empty line
@@ -2043,7 +2085,8 @@ holds runs of spaces, another semicolon, and an ignored semicolon] [test:
 usecase: spaces, U+2029, a comment, and an empty line after an accTitle line
 whose text holds runs of spaces, another semicolon, and an ignored semicolon]
 [test: usecase: U+2028, two comments that touch, and a line of whitespace after
-the text of an accTitle line]
+the text of an accTitle line] [test: usecase: a comment region in an accTitle
+line, spaces around it]
 
 ### Frontmatter YAML
 

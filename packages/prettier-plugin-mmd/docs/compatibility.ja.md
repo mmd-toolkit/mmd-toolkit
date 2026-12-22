@@ -19865,9 +19865,13 @@ Mermaid がテキストの両端を除くので、Db は同じです。
 対象にする版は、
 書かれた形と印字した形を同じに描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-保護した共通コメント領域は、値の全体を保ちます。
-ただし、ステレオタイプで U+2028 か U+2029 とコメント行の間にある空白は除きます。
-詳しくは [use case の規則](./usecase.ja.md#stereotypes) を参照してください。
+共通コメント領域は書かれたまま残し、次の行にテキストがあるときは、
+領域とそれを持つ値の外にある文の空白を、
+領域のない文と同じに印字します（詳しくは
+[use case の規則](./usecase.ja.md#comments) を参照）。
+ステレオタイプで U+2028 か U+2029 とコメント行の間にある空白は、
+空白 1 つに印字します（詳しくは [use case の規則](./usecase.ja.md#stereotypes)
+を参照）。
 
 | `actor ` の後に書かれた形 | 印字                  |
 | ------------------------- | --------------------- |
@@ -19919,7 +19923,7 @@ Mermaid がテキストの両端を除くので、Db は同じです。
 [fixture: usecase/stereotypes/side-padding]
 [fixture: usecase/stereotypes/boundary-suffixes]
 [fixture: usecase/stereotypes/semicolon-padding-dropped]
-[test: usecase: stereotype-comment-region-padding-kept]
+[test: usecase: stereotype-comment-region-padding-removed]
 [test: usecase: a directive beside the text of a stereotype]
 
 ラベル、境界タイトルの引用符の内側の余白、継続列は、

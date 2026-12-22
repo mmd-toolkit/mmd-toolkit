@@ -527,12 +527,13 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 にあります。
 ディレクティブの隣の空白は、
 [Usecase native syntax and authored values](./compatibility.ja.md#usecase-native-syntax-and-authored-values)
-の表のとおりに印字し、保護したコメント領域は値の全体を保ちます。
+の表のとおりに印字し、共通コメント領域は、
+それを持つ値と一緒に残します（[Comments](#comments) を参照）。
 
 [fixture: stereotypes/stereotype-spaced-once]
 [fixture: stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab]
 [test: usecase: a directive beside the text of a stereotype]
-[test: usecase: stereotype-comment-region-padding-kept]
+[test: usecase: stereotype-comment-region-padding-removed]
 
 actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
@@ -563,11 +564,13 @@ LS、PS、NBSP は内部の内容になれます。
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
-保護した共通コメント領域は、交差する値を余白も含めて全体のまま保ちます。
-ただし、U+2028 か U+2029 とコメント行の間の空白は、
-空白 1 つに印字します（下を参照）。
+ステレオタイプの中の共通コメント領域は、テキストと一緒に残し、
+`<<` と `>>` の内側の余白は、領域のないステレオタイプと同じに取り除きます。
+`<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、U+2028、
+` %% c`、改行、`after>>` と印字します。
+U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字します（下を参照）。
 
-[test: usecase: stereotype-comment-region-padding-kept]
+[test: usecase: stereotype-comment-region-padding-removed]
 
 コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、その文字と、
 その前の空白を書かれたまま残します。
@@ -1873,6 +1876,40 @@ Agentflow のサイズによる分岐は適用しません。
 [fixture: comments/inline-note-css-accessibility]
 [fixture: comments/common-region-inside-values]
 
+共通コメント領域の次の行に、領域が前と結合するテキストがあるとき、
+文は領域のない文と同じに印字します。
+領域、それを持つ値、コメント行の始まる前の U+2028 か U+2029、
+結合する行の先頭の空白は、書かれたまま残します。
+たとえば `actor  A  <<x`、U+2028、`%% c`、改行、`y  >>` は、`actor A <<x`、
+U+2028、` %% c`、改行、`y>>` と印字します。
+中身が空白とその領域だけの `accDescr` ブロックでは、
+U+2028 と U+2029 がないブロックと同じに、コメント行を独立した行にします。
+
+[test: usecase: a comment region in the stereotype of an actor, spaces around it]
+[test: usecase: a comment region in the stereotype of a use case, spaces around it]
+[test: usecase: a comment region in the stereotype of a relationship endpoint, spaces around it]
+[test: usecase: a comment region in a relationship label, spaces around it]
+[test: usecase: a comment region in a note, spaces around it]
+[test: usecase: a comment region in the parentheses of an actor label, spaces around it]
+[test: usecase: a comment region in an accTitle line, spaces around it]
+[test: usecase: a comment region in an accDescr line, spaces around it]
+[test: usecase: a comment region in the metadata of an actor, spaces around it]
+[test: usecase: a comment region in a boundary title, spaces around it]
+[test: usecase: a comment region in a list of actors, spaces around it]
+[test: usecase: a comment region in a declaration with a class suffix, spaces around it]
+[test: usecase: a comment region in the head of a JSON table, spaces around it]
+[test: usecase: a comment region in a classDef statement, spaces around it]
+[test: usecase: a comment region in an accDescr block, spaces around it]
+[test: usecase: a comment region in a bracket label, spaces around it]
+[test: usecase: a comment region in the metadata of a quoted target, spaces around it]
+[test: usecase: a comment region in a style statement, spaces around it]
+[test: usecase: a comment region in an endpoint stereotype, a directive before the target]
+[test: usecase: a comment region in an endpoint stereotype, a comment line after the statement]
+[test: usecase: a comment region in an endpoint stereotype, empty lines after the statement]
+[test: usecase: a comment region as the whole interior of an accDescr block]
+[test: usecase: a comment region in label parentheses that hold only spaces]
+[test: usecase: a comment region after U+2029 in a stereotype, spaces around it]
+
 入力（エスケープ表記）: `"usecase-beta\n%%\n%%{}%%\nA"`
 
 出力
@@ -2119,8 +2156,10 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 2 回整形しても変わりません。
 続くコメント行は 1 つのコメント行と数え、最後のコメント行の次の行で決めます。
 コメント行の次の行に文か `;` があるときは、ディレクティブが前にあっても、
-文は書かれたままにします。
-その行に空白があるときも同じです。
+文のテキスト、U+2028 か U+2029、コメント行、その次の行は書かれたままにします。
+ただし、その行の末尾の空白とタブは削除し、テキストの前の空白とタブは、
+コメント行がないときと同じに印字します。
+その行に文も `;` もなく空白があるときは、文を書かれたままにします。
 ディレクティブの前、後、ディレクティブの間の空白と、
 空白だけの行の空白も保ちます。
 コメント行の次の行に文か `;` があるときは、保った U+2028 を LF に置き換えると、
@@ -2161,6 +2200,7 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 [test: usecase: U+2029, a comment, and a directive line with a space before it after the text of an accDescr line]
 [test: usecase: U+2029, a comment, and a line of whitespace after the text of an accDescr line]
 [test: usecase: U+2028, two comments that touch, and a line of whitespace after the text of an accTitle line]
+[test: usecase: a comment region in an accTitle line, spaces around it]
 
 ### Frontmatter YAML
 
