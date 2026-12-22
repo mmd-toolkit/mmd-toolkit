@@ -57,6 +57,21 @@ const cases = [
     input: "agentflow-beta TB\naccTitle : one\u00a0;\u2028two\nA",
     output: "agentflow-beta TB\n  accTitle : one\u00a0;\u2028two\n  A\n",
   },
+  {
+    name: "graph accessibility: flowchart directive-block-unicode-spaces",
+    input: "flowchart LR\naccDescr {\u00a0%%{x}%%\u3000%%{y}%%\u00a0}\nA",
+    output: "flowchart LR\n  accDescr {%%{x}%% %%{y}%%}\n  A\n",
+  },
+  {
+    name: "graph accessibility: flowchart directive-block-line-separator",
+    input: "flowchart LR\naccDescr {%%{x}%%\u2028 }\nA",
+    output: "flowchart LR\n  accDescr {%%{x}%%\u2028 }\n  A\n",
+  },
+  {
+    name: "graph accessibility: flowchart directive-block-at-text-end",
+    input: "flowchart LR\naccDescr { %%{x}%% }",
+    output: "flowchart LR\n  accDescr {%%{x}%%}\n",
+  },
 ]
 
 describe("graph accessibility lines", () => {

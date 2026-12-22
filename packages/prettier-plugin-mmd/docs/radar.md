@@ -3533,9 +3533,12 @@ or a directive stands on a line of its own before the `{`, the line of its own
 that the `{` stands on, which stands at the level of that comment or directive
 (the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
 give that level). Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value.
+complete source. The first closing brace still ends the value. A block on one
+line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: radar/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+[fixture: radar/description-blocks/empty-block-directive-braces] [fixture:
+radar/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 radar/description-blocks/blank-line-run-collapsed] [fixture:
 radar/description-blocks/brace-on-a-later-line]
 

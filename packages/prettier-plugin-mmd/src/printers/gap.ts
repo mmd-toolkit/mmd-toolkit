@@ -9,6 +9,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findCoveringRange,
@@ -1029,7 +1030,7 @@ export function printAbsentItems(
   start: number,
   end: number,
   run: ItemRun,
-  rule: "space" | "none" | undefined,
+  rule: GapRule | undefined,
   place: { readonly atLineStart: boolean; readonly atLineEnd: boolean } = {
     atLineStart: false,
     atLineEnd: false,
@@ -1058,7 +1059,7 @@ export function printAbsentItems(
     if (apart && !spaced && !item.isSemicolon) {
       doc.push(" ")
       spaced = true
-    }
+    } else if (rule === "braced-directives" && doc.length > 0) doc.push(" ")
     doc.push(item.doc)
   }
   if (apart && !spaced && !place.atLineEnd) doc.push(" ")

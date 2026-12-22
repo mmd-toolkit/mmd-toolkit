@@ -14942,9 +14942,19 @@ block holds, or would not be read as the block is:
   keeps its block form because changing it to an empty colon form changes the
   accessible text in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  A block that holds only a directive stays a block, and the formatter prints
-  `accDescr {%%{init: {}}%% }` as `accDescr { %%{init: {}}%%}`; a directive on a
-  line of its own keeps its lines.
+  A block that holds only directives stays a block. Written on one line, it has
+  no space inside its braces: `accDescr { %%{init: {}}%% }` is printed
+  `accDescr {%%{init: {}}%%}`, and `accDescr {%%{x}%%%%{y}%%}` is printed
+  `accDescr {%%{x}%% %%{y}%%}`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a
+  directive is the same kind of mark as a block comment (`/* c */`), and
+  Prettier prints `x = {  /* c */  };` as `x = {/* c */};` and
+  `x = a/* c *//* d */+b;` as `x = a /* c */ /* d */ + b;`. A comment or a
+  statement after the `}` does not change this form. The whitespace beside the
+  directives that is neither spaces nor tabs, such as a no-break space, is left
+  out as well: mermaid.js reads the description without the whitespace at its
+  ends, and such a block holds no text for it to surround. A gap that holds a
+  U+2028 or a U+2029 stays as written.
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
@@ -14952,7 +14962,36 @@ flowchart/db-acc-descr-empty-replaces]
 [fixture: flowchart/accessibility-lines/empty-block-tight] [fixture:
 flowchart/accessibility-lines/empty-block-spaced] [fixture:
 flowchart/accessibility-lines/empty-block-directive-kept] [fixture:
-flowchart/accessibility-lines/empty-block-directive-line-kept]
+flowchart/accessibility-lines/empty-block-directive-line-kept] [fixture:
+flowchart/accessibility-lines/empty-block-directive-space-before-removed]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-space-after-removed]
+[fixture: flowchart/accessibility-lines/empty-block-two-directives-one-space]
+[fixture:
+flowchart/accessibility-lines/empty-block-touching-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-with-line-break-kept]
+[fixture: state/multi-line-values/empty-description-directive-then-comment]
+[test: graph accessibility: flowchart directive-block-unicode-spaces] [test:
+graph accessibility: flowchart directive-block-line-separator] [test: graph
+accessibility: flowchart directive-block-at-text-end] [fixture:
+architecture/description-blocks/empty-block-directive-braces] [fixture:
+block/empty-description-blocks/empty-block-directive-braces] [fixture:
+cynefin/description-blocks/empty-block-directive-braces] [fixture:
+gitgraph/title-and-common-values/empty-block-directive-braces] [fixture:
+info/description-blocks/empty-block-directive-braces] [fixture:
+packet/description-blocks/empty-block-directive-braces] [fixture:
+quadrant/empty-description-blocks/empty-block-directive-braces] [fixture:
+radar/description-blocks/empty-block-directive-braces] [fixture:
+railroad/description-blocks/empty-block-directive-braces] [fixture:
+sequence/multi-line-values/empty-block-directive-braces] [fixture:
+treemap/description-blocks/empty-block-directive-braces] [fixture:
+wardley/accessibility/empty-block-directive-braces] [fixture:
+xychart/empty-description-blocks/empty-block-directive-braces]
 
 - The block is not closed. In a flowchart, an unclosed `accDescr {a` stays as
   written because converting it to `accDescr: a` changes the accessible text in

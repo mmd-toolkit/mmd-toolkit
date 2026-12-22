@@ -915,7 +915,9 @@ states, with body indentation under
 [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line in a description block one level deeper than the line that opens
-it, as Prettier prints the lines inside a block.
+it, as Prettier prints the lines inside a block. A block on one line that holds
+only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 

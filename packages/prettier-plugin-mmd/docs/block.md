@@ -1971,9 +1971,12 @@ the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block. Rule 1 gives these standalone trivia lines their depth too, one level
-inside, as lines inside a block whose indentation the Db does not hold.
+inside, as lines inside a block whose indentation the Db does not hold. A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: empty-description-blocks/trivia-continuations]
+[fixture: block/empty-description-blocks/empty-block-directive-braces] [fixture:
+empty-description-blocks/trivia-continuations]
 
 It stands on a line of its own, also after the header and between two nodes,
 where the grammar takes it: mermaid.js reads it as nothing wherever it stands,

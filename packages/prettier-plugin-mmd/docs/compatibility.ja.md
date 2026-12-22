@@ -14770,10 +14770,19 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   空のブロックはブロックの形を保ちます。
   詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
   を参照してください。
-  ディレクティブだけを持つブロックはブロックのままで、
-  整形ツールは `accDescr {%%{init: {}}%% }` を `accDescr { %%{init: {}}%%}`
-  と印字します。
-  自分の行にあるディレクティブは行を保ちます。
+  ディレクティブだけを持つブロックはブロックのままです。
+  1 行で書かれていれば、波括弧の内側に空白を置きません。
+  `accDescr { %%{init: {}}%% }` は `accDescr {%%{init: {}}%%}` に、
+  `accDescr {%%{x}%%%%{y}%%}` は `accDescr {%%{x}%% %%{y}%%}` に印字します。
+  どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
+  ディレクティブはブロックコメント（`/* c */`）と同じ種類の記号で、
+  Prettier は `x = {  /* c */  };` を `x = {/* c */};` に、
+  `x = a/* c *//* d */+b;` を `x = a /* c */ /* d */ + b;` に印字します。
+  `}` の後のコメントや文は、この形を変えません。
+  ディレクティブの横の、空白とタブ以外の空白文字（改行なし空白など）も省きます。
+  mermaid.js は説明を両端の空白を除いて読み、このようなブロックには、
+  空白が囲むテキストがありません。
+  U+2028 か U+2029 のある隙間は書かれたまま残します。
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps]
 [corpus fixture: flowchart/db-acc-descr-empty-replaces]
@@ -14782,6 +14791,31 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: flowchart/accessibility-lines/empty-block-spaced]
 [fixture: flowchart/accessibility-lines/empty-block-directive-kept]
 [fixture: flowchart/accessibility-lines/empty-block-directive-line-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-space-before-removed]
+[fixture: flowchart/accessibility-lines/empty-block-directive-space-after-removed]
+[fixture: flowchart/accessibility-lines/empty-block-two-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-touching-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
+[fixture: flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-with-line-break-kept]
+[fixture: state/multi-line-values/empty-description-directive-then-comment]
+[test: graph accessibility: flowchart directive-block-unicode-spaces]
+[test: graph accessibility: flowchart directive-block-line-separator]
+[test: graph accessibility: flowchart directive-block-at-text-end]
+[fixture: architecture/description-blocks/empty-block-directive-braces]
+[fixture: block/empty-description-blocks/empty-block-directive-braces]
+[fixture: cynefin/description-blocks/empty-block-directive-braces]
+[fixture: gitgraph/title-and-common-values/empty-block-directive-braces]
+[fixture: info/description-blocks/empty-block-directive-braces]
+[fixture: packet/description-blocks/empty-block-directive-braces]
+[fixture: quadrant/empty-description-blocks/empty-block-directive-braces]
+[fixture: radar/description-blocks/empty-block-directive-braces]
+[fixture: railroad/description-blocks/empty-block-directive-braces]
+[fixture: sequence/multi-line-values/empty-block-directive-braces]
+[fixture: treemap/description-blocks/empty-block-directive-braces]
+[fixture: wardley/accessibility/empty-block-directive-braces]
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 
 - ブロックが閉じていない場合です。
   flowchart では、閉じていない `accDescr {a` を `accDescr: a` に変えると、

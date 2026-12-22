@@ -1567,7 +1567,9 @@ the line that opens it, as Prettier prints the lines inside a block. A separate
 closer stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
-block.
+block. A block on one line that holds only directives has no space inside its
+braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 

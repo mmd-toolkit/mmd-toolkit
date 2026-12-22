@@ -1626,7 +1626,11 @@ Prettier がブロックを閉じる行を印字する形です。
 字下げして書かれていないブロックは行頭に置いて印字し、
 本文はその 1 段内側に置きます。
 詳しくは [タイトル](#title) を参照してください。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: treemap/description-blocks/empty-block-directive-braces]
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
 [fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]

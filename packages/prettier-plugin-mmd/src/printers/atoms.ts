@@ -57,8 +57,11 @@ export interface Atom {
  * How the whitespace before an atom is printed when the source has no line
  * break and no comment or directive there: one space, or none. Without a
  * rule, one space where the source has whitespace, none where it has none.
+ * "braced-directives" is the gap of braces that hold directives and nothing
+ * else: no space inside the braces, and one between the directives, as beside
+ * a block comment (docs/printed-form.md, rule 1).
  */
-export type GapRule = "space" | "none"
+export type GapRule = "space" | "none" | "braced-directives"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -520,7 +523,7 @@ interface StatementLine extends Line {
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
   if (rule === "space") return " "
-  if (rule === "none") return ""
+  if (rule === "none" || rule === "braced-directives") return ""
   return next.start > previous.end ? " " : ""
 }
 

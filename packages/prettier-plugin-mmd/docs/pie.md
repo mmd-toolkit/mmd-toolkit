@@ -558,7 +558,9 @@ comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). Directives and shared removed comment regions keep their complete
 source. Trivia-bearing interiors keep their trivia. The first closing brace
-still closes the block, even inside quote/backslash/hidden-looking text.
+still closes the block, even inside quote/backslash/hidden-looking text. A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line]

@@ -2069,7 +2069,9 @@ the Db.
 revisions: state empty-description-nbsp]
 
 Blocks with comments or directives keep their contents and line breaks, and
-unclosed blocks stay open.
+unclosed blocks stay open. A block on one line that holds only directives has no
+space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: multi-line-values/empty-description-trivia-kept] [corpus fixture:
 state/lex-acc-descr-block-unclosed]

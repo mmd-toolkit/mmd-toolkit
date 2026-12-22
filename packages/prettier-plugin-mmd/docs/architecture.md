@@ -3970,8 +3970,11 @@ block: the line that holds the `{` is the statement's line or, where a comment
 or a directive stands on a line of its own before the `{`, the line of its own
 that the `{` stands on, which stands at the level of that comment or directive
 (the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
-give that level).
+give that level). A block on one line that holds only directives has no space
+inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
+[fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:

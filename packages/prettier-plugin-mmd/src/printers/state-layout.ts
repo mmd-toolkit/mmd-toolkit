@@ -32,7 +32,7 @@ import {
   alignBlockOpeningLine,
   collectAtoms,
   collectValueNodes,
-  descriptionOpeningRules,
+  descriptionBraceRules,
   expectToken,
   expectValue,
   findAccDescrBlockClosing,
@@ -325,7 +325,7 @@ export function layoutStateStatement(
           collectValueNodes(block, stateValueNodeTypes),
           findAccDescrBlockStretches(source, block),
         ),
-        rules: descriptionOpeningRules(source, start),
+        rules: descriptionBraceRules(source, start),
         outdented: closing === null ? new Set() : new Set([closing]),
         lineBreaks: "kept",
       })

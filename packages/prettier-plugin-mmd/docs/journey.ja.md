@@ -934,6 +934,9 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 説明ブロック内の単独のディレクティブ行は、開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この段を与えます。
 Prettier が、ブロックの中の行を開始行より 1 段深く印字するためです。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 

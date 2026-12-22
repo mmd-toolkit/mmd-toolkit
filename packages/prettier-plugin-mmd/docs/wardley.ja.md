@@ -3020,7 +3020,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 ブロックの中のディレクティブの内容は書かれたまま残します。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: wardley/accessibility/empty-block-directive-braces]
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped]
 [fixture: wardley/accessibility/blank-line-run-collapsed]
 [fixture: wardley/accessibility/brace-on-a-later-line]

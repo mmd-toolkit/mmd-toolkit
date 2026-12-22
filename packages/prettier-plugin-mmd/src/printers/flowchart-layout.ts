@@ -24,7 +24,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
   collectValueNodes,
-  descriptionOpeningRules,
+  descriptionBraceRules,
   expectToken,
   findAccDescrBlockClosing,
   findAccDescrBlockStretches,
@@ -270,7 +270,7 @@ export function layoutStatement(
     statement.type === "FlowchartVertexStatement"
       ? vertexStatementRules(source, statement)
       : statement.type === "FlowchartAccDescrBlockStatement"
-        ? descriptionOpeningRules(source, start)
+        ? descriptionBraceRules(source, start)
         : new Map()
   if (statement.type === "FlowchartClickCallbackStatement") {
     addBlankCallbackRule(source, statement, rules)

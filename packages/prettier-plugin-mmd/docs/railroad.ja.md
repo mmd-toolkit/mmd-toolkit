@@ -1479,7 +1479,11 @@ mermaid.js が中身を解析しないからです。
 コメントかディレクティブだけのブロックも、
 [コメント](#コメント) と [共有ディレクティブ](#共有-directive)
 の理由で内容を残します。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: railroad/description-blocks/empty-block-directive-braces]
 [fixture: railroad/description-blocks/abnf-trivia]
 [fixture: railroad/description-blocks/ebnf-trivia]
 [fixture: railroad/description-blocks/ir-trivia]

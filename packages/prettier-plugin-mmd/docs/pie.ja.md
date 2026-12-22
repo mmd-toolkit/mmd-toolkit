@@ -587,6 +587,9 @@ Prettier がブロックを閉じる行を印字する形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 注釈類のある内部は残します。
 引用符・バックスラッシュ・隠れた形に見える文字列でも最初の `}` が閉じます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: pie/description-blocks/brace-on-a-later-line]

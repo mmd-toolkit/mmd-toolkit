@@ -1254,7 +1254,9 @@ empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside]
 
 A block with a directive or a comment line keeps that content, with later text
-lines indented as described in [Multi-line values](#multi-line-values).
+lines indented as described in [Multi-line values](#multi-line-values). A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
