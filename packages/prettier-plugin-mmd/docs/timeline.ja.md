@@ -65,10 +65,8 @@ U+2029 のどれかがある行も、同じ字下げで印字し、その文字�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
-テキストのないブロックでは `accDescr` と同じ段に置きます。
-`}` が `{` のある行と同じ段に立つ場合のこの深さは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+独立した行の `}` は、`{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 [複数行の値](#複数行の値)を参照してください。
 
@@ -1176,10 +1174,8 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
-テキストのないブロックでは `accDescr` と同じ段に置きます。
-`}` が `{` のある行と同じ段に立つ場合のこの深さは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+独立した行の `}` は、`{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: accessibility-statements/block-lines-kept]
@@ -1542,7 +1538,8 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 
 [fixture: multi-line-values/description-directive-lines]
 
-コメントか指令だけのブロックも同じ字下げを使い、閉じる括弧は文の段に置きます。
+コメントか指令だけのブロックも同じ字下げを使い、
+閉じる括弧は `{` のある行と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 このコメント行や指令行を開始行より 1 段深く置き、
 閉じる括弧を開始行と同じ段に置きます。
@@ -1580,8 +1577,8 @@ timeline
   }
 ```
 
-テキストのあるブロックで、`{` が、`accDescr` の行、コメント、
-ディレクティブの後の、自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
 括弧の間の行は `{` よりさらに 1 段深く置き、
 閉じる `}` は `{` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
@@ -1589,6 +1586,8 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 [fixture: multi-line-values/brace-on-a-later-line]
 [fixture: multi-line-values/brace-on-a-later-line-comment-only]
+[fixture: multi-line-values/brace-on-a-later-line-directive-only]
+[fixture: multi-line-values/brace-on-a-later-line-comment-inside-only]
 [fixture: multi-line-values/brace-on-the-next-line]
 [fixture: multi-line-values/brace-after-a-directive]
 

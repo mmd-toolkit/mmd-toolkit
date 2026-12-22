@@ -2307,12 +2307,10 @@ accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept
 [fixture:
 accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 
-In a block that holds text, a separate `}` stands at the level of the line that
-holds the `{`, and in one without text at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth
-where the `}` stands at the level of the line that holds the `{`: it puts the
-closing line at the level of the opening line, as Prettier prints the closing
-line of a block.
+A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -2344,12 +2342,10 @@ while ordinary standalone trivia aligns inside the block.
 lines one level inside the block, as lines inside a block whose indentation the
 Db does not hold, also in a block without text, as
 [flowchart](./flowchart.md#multi-line-values) does. Its `}` stands at the level
-of the line that holds the `{` where the block holds text, and at the level of
-the `accDescr` where it holds none.
+of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. A block that holds
-a directive keeps its contents and line breaks.
+level, as Prettier prints the closing line at the level of the line that opens a
+block. A block that holds a directive keeps its contents and line breaks.
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus
@@ -2542,16 +2538,17 @@ accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
 whitespace-before-line-separators-kept]
 
-In a block that holds text, a `{` that stands on a line of its own, after the
-`accDescr` line, a comment, or a directive, stands one level deeper than the
-statement. The lines between the braces stand one level deeper than the `{`, and
-the closing `}` stands at the level of the `{`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
-Prettier prints the closing line of a block at the level of the line that opens
-it.
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
 
 [fixture: accessibility-statements/brace-on-a-later-line] [fixture:
 accessibility-statements/brace-on-a-later-line-comment-only] [fixture:
+accessibility-statements/brace-on-a-later-line-directive-only] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-inside-only] [fixture:
 accessibility-statements/brace-on-the-next-line] [fixture:
 accessibility-statements/brace-after-a-directive]
 

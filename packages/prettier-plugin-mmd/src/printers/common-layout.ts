@@ -585,7 +585,6 @@ export function layoutCommonDescription(
     {
       ...options,
       keepsTrailingTrivia: true,
-      formatsEmptyTrivia: true,
       trimValueEdges: true,
       opening: brace.range[0],
     },

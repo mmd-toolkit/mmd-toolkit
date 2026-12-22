@@ -448,7 +448,6 @@ function layoutUsecaseAccessibility(
       usecaseValueNodeTypes,
       {
         trimValueEdges: true,
-        formatsEmptyTrivia: true,
         keepsTrailingTrivia: true,
       },
     )

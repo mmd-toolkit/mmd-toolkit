@@ -392,8 +392,6 @@ export interface DescriptionBlockOptions {
    */
   readonly keepsFirstLineColumn?: boolean
   readonly keepsTrailingTrivia?: boolean
-  /** Formats an empty block's tokens and trivia lines, keeping its breaks. */
-  readonly formatsEmptyTrivia?: boolean
   /** Common converters trim literal edges even when the AST owns them. */
   readonly trimValueEdges?: boolean
   /** Authored opener after structural forms that the caller replaces. */
@@ -461,7 +459,7 @@ export function layoutDescriptionBlock(
         source,
         start,
         end,
-        options.formatsEmptyTrivia,
+        true,
         options.opening,
       )
     }
