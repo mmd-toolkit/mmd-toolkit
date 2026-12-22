@@ -1415,6 +1415,14 @@ Prettier は、CSS の文字列の中の `:` を書かれたまま印字しま�
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
 `classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
 になります。
+閉じていない文字列の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列を構文エラーにするので（CSS の `a { font-family: 'a:b }`）、
+その形は印字しません。
+同じ文字列を閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` はそのままです）。
+そのため、文字列を閉じても、中の `:` の前後の空白は変わりません。
 flowchart と swimlane 図では、閉じていない、
 単一引用符で始まる文字列を持つ `linkStyle` と、キーの `:` の直後にある、
 閉じていない、単一引用符で始まる文字列を持つ `classDef` は、
@@ -1429,14 +1437,6 @@ flowchart の閉じていない、単一引用符で始まる文字列を持つ 
 `classDef k font-family:x,'a: b`）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-閉じていない文字列の形は、空白とタブについては、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、
-閉じていない文字列を構文エラーにするので（CSS の `a { font-family: 'a:b }`）、
-その形は印字しません。
-同じ文字列を閉じたものでは、
-`:` の前後の空白を書かれたまま印字します（`'a  :  b'` はそのままです）。
-そのため、文字列を閉じても、中の `:` の前後の空白は変わりません。
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]

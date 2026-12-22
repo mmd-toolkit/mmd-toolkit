@@ -833,18 +833,18 @@ declaration (see
 of CSS as written. A string that is not closed holds the rest of its style, as
 CSS reads it (`style A font-family:'a  :  b` is printed
 `style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
-printed `classDef k font-family: 'a  :  b`). Every version that counts draws a
-`linkStyle` that holds such a string opened with `'`, and a `classDef` that
-holds it directly after the `:` of its key, differently from the same text with
-the `:` of the string printed as the colon of a key (`linkStyle 0 'a: b`,
-`classDef k font-family:'a: b`) (see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+printed `classDef k font-family: 'a  :  b`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
 string that is not closed for spaces and tabs: Prettier rejects such a string
 (`a { font-family: 'a:b }` is a syntax error in CSS), so it prints no form for
 it, and it prints the whitespace around a `:` in the same string closed as
 written (`'a  :  b'` stays). Closing the string therefore does not change the
-whitespace around the `:` in it.
+whitespace around the `:` in it. Every version that counts draws a `linkStyle`
+that holds an unclosed string opened with `'`, and a `classDef` that holds it
+directly after the `:` of its key, differently from the same text with the `:`
+of the string printed as the colon of a key (`linkStyle 0 'a: b`,
+`classDef k font-family:'a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
 single-space-gaps/class-def-colon-in-comment-kept] [fixture:
