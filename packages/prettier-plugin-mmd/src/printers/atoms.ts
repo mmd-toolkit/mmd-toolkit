@@ -251,6 +251,20 @@ export function printAtoms(
         previous = atom
         continue
       }
+      if (
+        layout.keepsJoinedLinesFlush === true &&
+        startsAfterRemovedLineFeed(source, previous.end, atom.start)
+      ) {
+        // The whitespace between a comment line that joins lines and the atom
+        // after it is part of the text that the line before it ends with.
+        current.push(
+          printAsWritten(source, previous.end, atom.start),
+          atom.doc ?? printAsWritten(source, atom.start, atom.end),
+        )
+        currentEndsWithWhitespace = endsWithSpaceOrTab(text)
+        previous = atom
+        continue
+      }
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
       })
@@ -444,6 +458,22 @@ function literalBreaksBetween(
   return breaks.length === 0
     ? undefined
     : breaks.map(() => builders.literalline)
+}
+
+/**
+ * Whether the atom that starts at `offset` starts the line after a line feed
+ * that a comment region removes, with only spaces and tabs between them, and
+ * the line feed ends the atom before the gap that starts at `from` or lies in
+ * that gap.
+ */
+function startsAfterRemovedLineFeed(
+  source: Source,
+  from: number,
+  offset: number,
+): boolean {
+  let position = offset
+  while (position > from && isSpaceOrTab(source.text[position - 1])) position--
+  return position >= from && source.removedLineFeeds.has(position - 1)
 }
 
 /**
