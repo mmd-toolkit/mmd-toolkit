@@ -1474,10 +1474,10 @@ Standalone comments use one body step, or column one before the header.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. Outside ordinary IR calls, inline comments keep their side and
 their line. An inline comment that touches stays touching. Preserve marks, text,
-tails, block continuation columns and source order. A line comment leaves its
-following operand or terminator on the next line. For the terminator of an ABNF
-rule, every version that counts rejects `r="comment"; note ;`, since the comment
-takes the terminator (see
+block continuation columns and source order. A line comment leaves its following
+operand or terminator on the next line. For the terminator of an ABNF rule,
+every version that counts rejects `r="comment"; note ;`, since the comment takes
+the terminator (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
 line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
@@ -1486,8 +1486,10 @@ preserve ownership and prevent a line comment from taking code.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept
-as written, with the whitespace at its end: mermaid.js does not read it. The
-first column reads better than the written indentation, for the reasons that
+as written except that spaces and tabs at the end of its line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1516,10 +1518,10 @@ them; the closing parenthesis stands on its own line.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
 beside existing line breaks without moving punctuation across comments. Preserve
-each comment run's contents, internal contacts, continuation columns and
-trailing whitespace, including with tabs or zero-width indentation. A standalone
-comment line inside an argument list stands at the level of the arguments around
-it, as a comment line stands at the level of the statements around it in
+each comment run's contents, internal contacts and continuation columns,
+including with tabs or zero-width indentation. A standalone comment line inside
+an argument list stands at the level of the arguments around it, as a comment
+line stands at the level of the statements around it in
 [flowchart](./flowchart.md#comments), [sequence](./sequence.md#comments), and
 [state](./state.md#comments), and a run of empty lines becomes one, as in
 [radar](./radar.md#blank-lines) and [info](./info.md#blank-lines).

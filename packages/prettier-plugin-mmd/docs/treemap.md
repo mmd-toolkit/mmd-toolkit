@@ -1737,12 +1737,14 @@ a comment and its surrounding statements alike inside `if (a) { … }`.
 [fixture: treemap/comments/aligned-empty-description] [fixture:
 treemap/comments/aligned-protected-title]
 
-Keep inline comments on their line and preserve content, marks, tails, order and
-ownership. When whitespace before an inline comment supplied the next row’s
-indent, move it to that row even if the comment then touches the preceding
-token. A space before the comment would be indentation as well: mermaid.js reads
-the spaces and tabs at the end of a line as the indentation of the next row (the
-specification's
+Keep inline comments on their line and preserve content, marks, order and
+ownership; spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. When whitespace before an inline comment supplied the
+next row’s indent, move it to that row even if the comment then touches the
+preceding token. A space before the comment would be indentation as well:
+mermaid.js reads the spaces and tabs at the end of a line as the indentation of
+the next row (the specification's
 [Headers and indentation](../../spec/docs/diagrams/treemap.md#headers-and-indentation)),
 so the next row would have two runs of it, or the text would end with a run that
 no row uses, and every version that counts rejects both (see
@@ -1929,8 +1931,9 @@ treemap
 
 ### Trailing whitespace
 
-Decide by owner rather than trimming every line. Retain tails inside names,
-comments and directives. The interior of a directive stays as written under
+Decide by owner rather than trimming every line. Retain tails inside names and
+directives; comments follow [Comments](#comments). The interior of a directive
+stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,

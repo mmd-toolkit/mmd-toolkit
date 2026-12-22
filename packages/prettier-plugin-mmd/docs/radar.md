@@ -3660,8 +3660,10 @@ the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
-trailing padding; for the text before line-end padding,
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. For the text before line-end padding,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
 comment, after its mark, is printed as written", including the third `%` of
 `%%%`, which follows the `%%` mark as comment text. Native comments end at
@@ -4068,10 +4070,11 @@ radar-beta
 Remove harmless exterior ASCII padding after the header, completed
 axis/curve/options statements and description closers, since Prettier prints no
 whitespace at the end of a line in JavaScript, CSS, or YAML. Shared common-line
-trimming handles value edges. Keep comment tails, physical value continuations,
-directive/hidden interiors, protected segments and retained prefixes. Hidden
-closer padding remains before another statement, where it can decide acceptance.
-At the end of the text it stays as written.
+trimming handles value edges. Keep physical value continuations,
+directive/hidden interiors, protected segments and retained prefixes; comments
+follow [Comments](#comments). Hidden closer padding remains before another
+statement, where it can decide acceptance. At the end of the text it stays as
+written.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 

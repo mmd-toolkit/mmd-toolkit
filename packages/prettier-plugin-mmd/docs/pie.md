@@ -768,16 +768,17 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
 or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
 that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
-marks and trailing comment spaces. The whitespace at the end of the line of a
-comment stays too. Pie native comments end at LF, retaining LS/PS inside them,
-because ending a comment at U+2028 or U+2029 would expose the rest of the line
-as a statement and change the drawing; strings and block interiors keep percent
-content, while line common values stop at it. Common removed regions keep their
-complete swallowed source and joined continuation columns, because re-indenting
-a continuation adds spaces to the joined label. The whitespace at the start of
-the text of a comment and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. A protected
+marks; spaces and tabs at the end of the line of a comment are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Pie native comments end at LF, retaining LS/PS inside
+them, because ending a comment at U+2028 or U+2029 would expose the rest of the
+line as a statement and change the drawing; strings and block interiors keep
+percent content, while line common values stop at it. Common removed regions
+keep their complete swallowed source and joined continuation columns, because
+re-indenting a continuation adds spaces to the joined label. The whitespace at
+the start of the text of a comment and the runs of whitespace inside it stay as
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
+as written, as Prettier prints `//    spaced   text` as written. A protected
 preheader prefix overrides ordinary alignment. The first column reads better
 than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
@@ -948,10 +949,10 @@ padding after headers, numbers and completed blocks. Prettier removes spaces and
 tabs at the end of an ordinary line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that cleanup
 after headers, numbers and completed blocks. Common line edges follow Title and
-Accessibility lines. Preserve label lines, comments, directive/ignored
-interiors, common-region continuations and protected semicolon text. Hidden
-closing-boundary spaces are outside the node range but can preserve required
-EOL, so they remain, including at EOF.
+Accessibility lines. Preserve label lines, directive/ignored interiors,
+common-region continuations and protected semicolon text; comments follow
+[Comments](#comments). Hidden closing-boundary spaces are outside the node range
+but can preserve required EOL, so they remain, including at EOF.
 
 [fixture: pie/trailing-whitespace/trailing-exterior] [fixture:
 pie/trailing-whitespace/trailing-values] [fixture:

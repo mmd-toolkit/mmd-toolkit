@@ -3,9 +3,7 @@ import type { Doc } from "prettier"
 import { utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
-  isFirstOnItsLine,
   isInsideStyleRuleStretch,
-  ignoredSemicolonAtCommentEnd,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
@@ -959,18 +957,18 @@ function toRun(
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
     // The whitespace after a comment is removed by the hardline that ends its
-    // line (docs/printed-form.md, rule 1). A `%%` with nothing but whitespace
-    // after it keeps it, since mermaid.js removes a comment line only where
-    // something follows the `%%`.
+    // line (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but
+    // whitespace after it keeps it: mermaid.js removes a comment line only where
+    // something follows the `%%`, and rejects a bare `;` in ABNF.
     endsWithWhitespace:
       tail !== "" ||
       (endsWithSpaceOrTab(
         source.text.slice(printed.item.range[0], printed.item.range[1]),
       ) &&
         (printed.item.type !== "Comment" ||
-          source.text
-            .slice(printed.item.range[0], printed.item.range[1])
-            .trimEnd() === "%%")),
+          isBareMark(
+            source.text.slice(printed.item.range[0], printed.item.range[1]),
+          ))),
   }
 }
 
@@ -1062,6 +1060,12 @@ export function printAbsentItems(
   }
   if (apart && !spaced && !place.atLineEnd) doc.push(" ")
   return doc
+}
+
+/** Whether a comment is its mark alone, with whitespace after it. */
+function isBareMark(comment: string): boolean {
+  const text = comment.trimEnd()
+  return text === "%%" || text === ";"
 }
 
 /**

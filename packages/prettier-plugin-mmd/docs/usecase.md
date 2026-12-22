@@ -1752,7 +1752,9 @@ usecase-beta
 ### Comments
 
 Comments align with nearby statements, with declarations before boundary `end`,
-retaining all comment text and terminal HWS.
+retaining comment text except for line-end spaces and tabs, which are dropped
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) unless only
+whitespace follows `%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Comments before the header stand at
@@ -1959,11 +1961,11 @@ boundaries normalize exterior whitespace by their sibling rules.
 
 [fixture: stereotypes/side-padding]
 
-Quoted/markdown values, JSON, native property strings, comments and directive
-contents keep their trailing characters. A native icon string keeps its trailing
-characters as written; a string in a JSON table keeps them because removing them
-changes the SVG; a markdown label keeps them because removing them changes the
-drawing.
+Quoted/markdown values, JSON, native property strings and directive contents
+keep their trailing characters; comments follow [Comments](#comments). A native
+icon string keeps its trailing characters as written; a string in a JSON table
+keeps them because removing them changes the SVG; a markdown label keeps them
+because removing them changes the drawing.
 
 [fixture: trailing-whitespace/trailing-values] [fixture:
 trailing-whitespace/opaque-and-metadata-lines] [test: usecase:

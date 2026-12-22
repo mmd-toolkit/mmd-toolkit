@@ -1172,7 +1172,7 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [fixture: comments/comment-mark-in-an-accessibility-text]
 [fixture: comments/comment-lines-and-empty-lines]
 [fixture: comments/bare-percent-comment]
-[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 文の後ろのコメントは文の行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

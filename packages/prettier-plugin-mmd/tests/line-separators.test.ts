@@ -1600,32 +1600,32 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon",
     "flowchart LR;\n  A --> B;\n  B --> C;; \u2028 %%{x}%%  %% c  \n\n  ;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon, in a header without a semicolon",
     "flowchart LR\n  A --> B\n  B --> C;; \u2028 %%{x}%%  %% c  \n\n  ;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement with one semicolon, U+2028, a directive, a comment, an empty line, and a line of a semicolon",
     "flowchart LR\n  A --> B\n  B --> C; \u2028 %%{x}%%  %% c  \n\n  ;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement, U+2028, a directive, a comment, an empty line, and a line of a semicolon",
     "flowchart LR\n  A --> B\n  B --> C \u2028 %%{x}%%  %% c  \n\n  ;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement with two semicolons, U+2028, a comment, an empty line, and a line of a semicolon",
     "flowchart LR\n  A --> B\n  B --> C;; \u2028 %% c  \n\n  ;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %% c\n",
   ],
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a semicolon at the first column",
     "flowchart LR\n  A --> B\n  B --> C;; \u2028 %%{x}%%  %% c  \n\n;\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a statement",
@@ -1635,7 +1635,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, and an empty line at the end of the text",
     "flowchart LR\n  A --> B\n  B --> C;; \u2028 %%{x}%%  %% c  \n\n",
-    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c  \n",
+    "flowchart LR\n  A --> B\n  B --> C\n  %%{x}%% %% c\n",
   ],
   [
     "flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it",
@@ -1650,7 +1650,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, a line of a semicolon, and a comment line",
     "flowchart TD\nB --> C;;\u2028 %%{x}%%  %% c  \n\n  ;\n%% d\n",
-    "flowchart TD\n  B --> C\n  %%{x}%% %% c  \n\n  %% d\n",
+    "flowchart TD\n  B --> C\n  %%{x}%% %% c\n\n  %% d\n",
   ],
   [
     "flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, an empty line, and a comment line",
@@ -1690,7 +1690,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "sequence: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon",
     "sequenceDiagram\nA->>B: y;;\u2028 %%{x}%%  %% c  \n\n;\n",
-    "sequenceDiagram\n  A ->> B: y\n  %%{x}%% %% c  \n",
+    "sequenceDiagram\n  A ->> B: y\n  %%{x}%% %% c\n",
   ],
   [
     "quadrant: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -42786,7 +42786,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a tab in a C4 diagram",
       'C4Context\nPerson(a, "A") %% c\t',
-      'C4Context\n  Person(a, "A") %% c\t\n',
+      'C4Context\n  Person(a, "A") %% c\n',
     ],
     [
       "a final comment after a statement and empty lines in a C4 diagram",
@@ -42811,7 +42811,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment with text and a tab on a line of its own in an ishikawa diagram",
       "ishikawa\nR\n  A\n%% c\t",
-      "ishikawa\n  R\n    A\n    %% c\t\n",
+      "ishikawa\n  R\n    A\n    %% c\n",
     ],
     [
       "a final comment with text and empty lines in an ishikawa diagram",
@@ -42876,9 +42876,12 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
   ]
 
 describe("the gap after a final comment", () => {
-  it.each(terminalCommentExamples)("keeps %s", async (_name, input, output) => {
-    await expectKept(input, output)
-  })
+  it.each(terminalCommentExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
 
 /**
@@ -43043,7 +43046,7 @@ describe("each character that follows the text of a final comment", () => {
     for (const character of ["  ", "\t", ...afterFinalCommentCharacters])
       await expectKept(
         `ishikawa\nR\n  A\n%% c${character}`,
-        `ishikawa\n  R\n    A\n    %% c${character}\n`,
+        `ishikawa\n  R\n    A\n    %% c${character === "  " || character === "\t" ? "" : character}\n`,
       )
   })
 
@@ -43391,7 +43394,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a comment and spaces after the directive that follows a shape of a mindmap node",
     "mindmap\n  root\n    a[t]  %%{x}%%  %% c  \n",
-    "mindmap\n  root\n    a[t] %%{x}%% %% c  \n",
+    "mindmap\n  root\n    a[t] %%{x}%% %% c\n",
   ],
   [
     "a final comment after a Rel and empty lines in a C4 diagram",
@@ -48204,7 +48207,7 @@ describe("title and composite-head boundaries beside hidden forms", () => {
     [
       "pie title: two spaces around a U+2028 and three before a comment after a directive",
       "pie\ntitle  \u2028  %%{x}%%   %% c   \n",
-      "pie\n  title\n  %%{x}%% %% c   \n",
+      "pie\n  title\n  %%{x}%% %% c\n",
     ],
     [
       "pie title: a U+2028 before two touching directives and a touching comment",

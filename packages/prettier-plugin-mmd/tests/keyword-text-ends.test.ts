@@ -369,7 +369,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a comment and spaces after a directive that ends a title",
     written: "T  %%{x}%%  %% c  ",
     printed: {
-      langium: "T %%{x}%% %% c  ",
+      langium: "T %%{x}%% %% c",
       quadrant: "T  %%{x}%%  %% c",
       gantt: "T  %%{x}%%  %% c",
     },
@@ -495,6 +495,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a comment and spaces at the end of a title after text that follows a directive",
     written: "T %%{x}%% U  %% c  ",
     printed: {
+      langium: "T %%{x}%% U  %% c",
       quadrant: "T %%{x}%% U  %% c",
       gantt: "T %%{x}%% U  %% c",
     },
@@ -503,7 +504,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "runs and spaces around a comment after the text of a title",
     written: "T  %% c  ",
     printed: {
-      langium: "T %% c  ",
+      langium: "T %% c",
       quadrant: "T %% c",
       gantt: "T %% c",
       vennAndC4: "T %% c",
@@ -513,6 +514,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a comment and spaces after a directive that follows the text of a title",
     written: "T %%{x}%% %% c  ",
     printed: {
+      langium: "T %%{x}%% %% c",
       quadrant: "T %%{x}%% %% c",
       gantt: "T %%{x}%% %% c",
     },
@@ -608,6 +610,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a directive and a comment only as a title",
     written: "%%{x}%%  %% c  ",
     printed: {
+      langium: "%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
     },
@@ -616,6 +619,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "two directives and a comment only as a title",
     written: "%%{x}%%  %%{y}%%  %% c  ",
     printed: {
+      langium: "%%{x}%%  %%{y}%%  %% c",
       quadrant: "%%{x}%%%%{y}%%%% c",
       gantt: "%%{x}%%%%{y}%%%% c",
     },
@@ -692,7 +696,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a comment only as a title, with spaces around it",
     written: "  %% c  ",
     printed: {
-      langium: "%% c  ",
+      langium: "%% c",
       quadrant: "%% c",
       gantt: "%% c",
       vennAndC4: "%% c",
@@ -922,6 +926,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a no-break space before the directive of a title of a directive and a comment only, with spaces around the comment",
     written: "\u00a0%%{x}%%  %% c  ",
     printed: {
+      langium: "\u00a0%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "\u00a0%%{x}%%  %% c",
     },
@@ -930,6 +935,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a space before a directive and spaces around a comment only as a title",
     written: " %%{x}%%  %% c  ",
     printed: {
+      langium: " %%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
     },
@@ -2251,15 +2257,19 @@ const titleMembershipCases = titleDirectiveCases.filter(
 )
 
 describe.each(titleTypes)("the title of $name", ({ group, input, output }) => {
-  it.each(titleMembershipCases)(
-    "prints $name as its group does",
-    async (row) => {
-      await expectKept(
-        input.replace("{title}", row.written),
-        output.replace("{title}", printedTitle(row, group)),
-      )
-    },
-  )
+  it.each(titleMembershipCases)("prints $name", async (row) => {
+    await expectKept(
+      input.replace("{title}", row.written),
+      output.replace(
+        "{title}",
+        (input.startsWith("treemap-beta") ||
+          input.startsWith("treeView-beta")) &&
+          row.written.endsWith("%% c  ")
+          ? "T %%{x}%% %% c  "
+          : printedTitle(row, group),
+      ),
+    )
+  })
 })
 
 /**
@@ -2291,7 +2301,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a comment and spaces after a directive that ends an accessibility line",
     written: "T  %%{x}%%  %% c  ",
-    langium: "T %%{x}%% %% c  ",
+    langium: "T %%{x}%% %% c",
     otherAccTitle: "T  %%{x}%%  %% c",
     otherAccDescr: "T  %%{x}%%  %% c",
   },
@@ -2391,13 +2401,14 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "runs and spaces around a comment after the text of an accessibility line",
     written: "T  %% c  ",
-    langium: "T %% c  ",
+    langium: "T %% c",
     otherAccTitle: "T  %% c",
     otherAccDescr: "T %% c",
   },
   {
     name: "a comment and spaces after a directive that follows the text of an accessibility line",
     written: "T %%{x}%% %% c  ",
+    langium: "T %%{x}%% %% c",
     otherAccTitle: "T %%{x}%% %% c",
     otherAccDescr: "T %%{x}%% %% c",
   },
@@ -2498,6 +2509,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a directive and a comment only as an accessibility line",
     written: "%%{x}%%  %% c  ",
+    langium: "%%{x}%%  %% c",
     otherAccTitle: "%%{x}%%%% c",
     otherAccDescr: "%%{x}%%%% c",
   },
@@ -2641,10 +2653,10 @@ describe.each(
     titleDirectiveCases.filter(({ name }) =>
       accessibilityCommentRows.includes(name),
     ),
-  )("keeps $name", async (row) => {
+  )("prints $name", async (row) => {
     await expectKept(
       input.replace("{title}", row.written),
-      output.replace("{title}", row.written),
+      output.replace("{title}", withoutSpacesAndTabsAtTheEnd(row.written)),
     )
   })
 })
@@ -2763,7 +2775,7 @@ describe("an accessibility line of directives only", () => {
     }
   })
 
-  it("an accessibility line of directives and a comment with no text stays as written in each type of the Langium grammar", async () => {
+  it("prints an accessibility line of directives and a comment with no text in each type of the Langium grammar", async () => {
     for (const type of accessibilityLineTypes.filter(
       ({ isLangium }) => isLangium,
     )) {
@@ -2774,7 +2786,12 @@ describe("an accessibility line of directives only", () => {
             .replace("{title}", "%%{x}%%  %% c  "),
           type.output
             .replace("{line}", line)
-            .replace("{title}", "%%{x}%%  %% c  "),
+            .replace(
+              "{title}",
+              type.name === "a treemap" || type.name === "a treeView"
+                ? "%%{x}%%  %% c  "
+                : "%%{x}%%  %% c",
+            ),
         )
       }
     }
@@ -3011,7 +3028,12 @@ describe("a whitespace character that is no space or tab before the first direct
         if (group === "gantt") printed = `${character}%%{x}%%  %% c`
         await expectKept(
           input.replace("{title}", written),
-          output.replace("{title}", printed),
+          output.replace(
+            "{title}",
+            group === "langium"
+              ? withoutSpacesAndTabsAtTheEnd(printed)
+              : printed,
+          ),
         )
       }
     }
@@ -3102,7 +3124,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "written",
+    "trimmed",
     "written",
     "without",
     "without",
@@ -3120,7 +3142,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "L:%%{init: {a;b}}%% T",
     "L:%%{init: {a;\nb}}%% T",
-    "written",
+    "trimmed",
     "written",
     "without",
     "written",
@@ -3138,7 +3160,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "written",
+    "trimmed",
     "written",
     "without",
     "written",
@@ -3376,6 +3398,24 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     null,
     null,
     null,
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "written",
+    "written",
+    "written",
+    "written",
+    "written",
+    "without",
+    "without",
+    "without",
+    "written",
+    "written",
+    "without",
+    "without",
     "without",
     "without",
   ],
@@ -3699,7 +3739,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     'treemap-beta\ntitle {line}\n"A": 1\n',
     'treemap\ntitle {line}\n  "A": 1\n',
@@ -3716,7 +3756,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     'treemap-beta\naccTitle: {line}\n"A": 1\n',
     'treemap\naccTitle: {line}\n  "A": 1\n',
@@ -3733,7 +3773,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     'treemap-beta\naccDescr: {line}\n"A": 1\n',
     'treemap\naccDescr: {line}\n  "A": 1\n',
@@ -3750,7 +3790,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     "treeView-beta\ntitle {line}\nroot\n",
     "treeView-beta\n  title {line}\n  root\n",
@@ -3767,7 +3807,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     "treeView-beta\naccTitle: {line}\nroot\n",
     "treeView-beta\n  accTitle: {line}\n  root\n",
@@ -3784,7 +3824,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    16,
     false,
     "treeView-beta\naccDescr: {line}\nroot\n",
     "treeView-beta\n  accDescr: {line}\n  root\n",
@@ -4368,14 +4408,7 @@ const directiveHoldingKinds: readonly (readonly [
     "mindmap\n  root\n    a[t] {line}\n",
     "mindmap\n  root\n    a[t] {line}\n",
     "",
-    [
-      "%%{x}%%",
-      "%%{x}%%",
-      "%%{x}%%",
-      "%%{x}%% %% c  ",
-      "%%{x}%%%% c",
-      "%%{x}%%",
-    ],
+    ["%%{x}%%", "%%{x}%%", "%%{x}%%", "%%{x}%% %% c", "%%{x}%%%% c", "%%{x}%%"],
   ],
   [
     "the accTitle: of a use case diagram with a directive that holds a line break or a semicolon",
@@ -4491,7 +4524,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%%  T",
-      "T %%{x}%% %% c  ",
+      "T %%{x}%% %% c",
       "T %%{x}%%%% c",
       "%%{x}%%T",
     ],
@@ -5297,7 +5330,7 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                   // text ends after the line (docs/compatibility.md).
                   const oneSpace =
                     !touching && type.group === "other" && !isC4 && row.oneSpace
-                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c  " : written}\n${tail
+                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : written}\n${tail
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
                     .replace("{S}", type.printedStatement)}`
                 }
@@ -5586,7 +5619,7 @@ describe.each(
       async ({ written }) => {
         await expectKept(
           `${header}\ntitle ${written}\n`,
-          `${printedHeader}\n  title ${written}\n`,
+          `${printedHeader}\n  title ${header === "C4Context" && written.includes("%%{") ? written : withoutSpacesAndTabsAtTheEnd(written)}\n`,
         )
       },
     )

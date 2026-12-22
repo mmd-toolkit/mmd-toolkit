@@ -1114,7 +1114,7 @@ comments/comment-line-before-the-header] [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text] [fixture:
 comments/comment-lines-and-empty-lines] [fixture: comments/bare-percent-comment]
 [fixture:
-comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on the line of the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
