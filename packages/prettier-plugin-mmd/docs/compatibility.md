@@ -17494,7 +17494,8 @@ mermaid.js stops at these characters when it looks for a pseudostate mark, a
 direction line, and a second name before a `{`, while the plugin reads them as
 whitespace. A U+2028 or U+2029 before a `"`, a `[`, a `:`, or a `:::` is printed
 as spaces and tabs are (see [Line separators](./sequence.md#line-separators)),
-except where `direction` and a direction value follow on the line, and in a
+except where `direction` and a direction value follow on the line with no other
+U+2028 or U+2029 between, on a line where the line rule ignores a `;`, and in a
 `classDef` statement. See [Line separators](./state.md#line-separators).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]

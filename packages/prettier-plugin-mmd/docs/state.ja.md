@@ -2708,8 +2708,8 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 `A`、U+2028、`: a` は `A: a` に印字します。
 `A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
 `state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
-行の中で後ろに `direction` と方向の値が続く隙間と、`classDef` 文は、
-書かれたまま残します。
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と方向の値が続く隙間と、
+`classDef` 文は、書かれたまま残します。
 空白に替えると、対象の版すべてで描きが変わるからです。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
@@ -2719,7 +2719,11 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取ります。
 `state`、U+2028、`"direction LR" as A` と、`A`、U+2028、`: x direction`、改行、
 `LR` は、空白に替えると描きが変わります。
-後ろに `direction` とその値が続かない隙間は、ほかと同じに印字します。
+複合状態の中の `state` 文の引用符で囲んだ名前の前と、
+手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
+書かれたまま残します。
+行の規則が `;` を無視する行も同じです（[行区切り](./sequence.ja.md#行区切り)）。
+そのように `direction` とその値が続かない隙間は、ほかと同じに印字します。
 `A : direction TB`、U+2028、`: x` は `A : direction TB : x` に印字します。
 `A`、U+2028、`: the direction of travel` は `A: the direction of travel` に、
 `A`、U+2028、`: redirection` は `A: redirection` に印字します。
@@ -2736,6 +2740,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 `,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
 `style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
 
+[test: U+2028 before the string of a state statement with a direction in a composite state stays]
+[test: U+2028 before the colon of a state after a direction line that wins stays]
+[test: U+2028 before the colon of a state that takes a direction line from an earlier one stays]
 [test: U+2028 before the colon of a line of a state after its direction line]
 [test: U+2029 before the colon of a line of a state after its direction line]
 [test: U+2028 before the colon of a line of a state after direction and its value]

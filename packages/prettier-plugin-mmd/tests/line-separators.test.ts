@@ -9122,6 +9122,16 @@ describe("a class diagram with a space in place of a line separator that is reje
 
 const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 before the colon of a C4 accTitle line with a direction past another separator",
+    "C4Context\naccTitle\u2028: x\u2028direction LR\n",
+    "C4Context\n  accTitle: x\u2028direction LR\n",
+  ],
+  [
+    "U+2028 before the comment of an ER attribute that has no key",
+    'erDiagram\nA {\nstring `b`\u2028"direction LR"\n}\n',
+    'erDiagram\n  A {\n    string `b` "direction LR"\n  }\n',
+  ],
+  [
     "U+2028 between the closing quote and the bracket of a flowchart label",
     'flowchart LR\nA["x"\u2028]\n',
     "flowchart LR\n  A[x]\n",
@@ -9511,6 +9521,61 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
  * separators before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays",
+    'classDiagram\nclass A\u2028["classDef:#x direc;tion LR"]\n',
+    'classDiagram\n  class A\u2028["classDef:#x direc;tion LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays",
+    'classDiagram\nclass A\u2028["style:#x direc;tion LR"]\n',
+    'classDiagram\n  class A\u2028["style:#x direc;tion LR"]\n',
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays",
+    "C4Context\naccTitle\u2028: style:#x direc;tion LR\n",
+    "C4Context\n  accTitle\u2028: style:#x direc;tion LR\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays",
+    'classDiagram\nclass style\u2028["a:#f;b"]\n',
+    'classDiagram\n  class style\u2028["a:#f;b"]\n',
+  ],
+  [
+    "U+2028 before the colon of a sequence message on a line with an ignored semicolon stays",
+    "sequenceDiagram\nA->>B\u2028: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B\u2028: style x:#f00;\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction in a namespace stays",
+    'classDiagram\nnamespace N {\nclass A\u2028["x direction LR"]\n}\n',
+    'classDiagram\n  namespace N {\n    class A\u2028["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement with a direction in a composite state stays",
+    'stateDiagram-v2\nstate X {\nstate\u2028"direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    state\u2028"direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the colon of a state after a direction line that wins stays",
+    "stateDiagram-v2\nA : direction TB\u2028: direction LR\n",
+    "stateDiagram-v2\n  A : direction TB\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a state that takes a direction line from an earlier one stays",
+    "stateDiagram-v2\nA : direction LR\u2028: direction TB\n",
+    "stateDiagram-v2\n  A : direction LR\u2028: direction TB\n",
+  ],
+  [
+    "U+2028 before the string of a C4 accDescr line with a direction stays",
+    'C4Context\naccDescr:\u2028"direction LR"\n',
+    'C4Context\n  accDescr:\u2028"direction LR"\n',
+  ],
+  [
+    "U+2028 before the string of a flowchart accTitle line with a direction stays",
+    'flowchart TD\naccTitle:\u2028"direction LR"\nA\n',
+    'flowchart TD\naccTitle:\u2028"direction LR"\n  A\n',
+  ],
   [
     "U+2028 before a style rule of a timeline stays, since the line rule cuts the rule at it",
     "timeline\n  mystyle :\u2028x:#y;#z\n",

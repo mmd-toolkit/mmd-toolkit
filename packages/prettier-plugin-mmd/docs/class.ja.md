@@ -377,7 +377,9 @@ mermaid.js はどの書き方も同じクラスとして読むので、形を強
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
 `:` の前では空白とタブと同じに印字し（[行区切り](./sequence.ja.md#行区切り)）、
-語の前ではそのまま残します。
+語の前と、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と値が続く所では、
+そのまま残します。
 
 [test: U+2028 before the `:::` of a class]
 [test: U+2029 after the `:::` of a class]
@@ -473,7 +475,9 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
 `:` の前では空白とタブと同じに印字し（[行区切り](./sequence.ja.md#行区切り)）、
-語の前ではそのまま残します。
+語の前と、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と値が続く所では、
+そのまま残します。
 
 [fixture: whitespace-between-tokens/strings-beside-directive]
 [test: U+2028 between the note keyword and its string]
@@ -1073,8 +1077,7 @@ classDiagram
 
 このトークンの間のディレクティブや無視される `;` は、
 [ディレクティブ](#ディレクティブ)に従います。
-隙間の U+2028 と U+2029 は、
-行の中で後ろに `direction` と値が続かない記号の前を除いて、
+隙間の U+2028 と U+2029 は、記号の前を除いて、
 その場所に残します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [fixture: arrow-spacing/directive-between-arrow-tokens]
@@ -2448,11 +2451,17 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
 
-記号の前の U+2028 と U+2029 は、行の中で後ろに `direction` と値が続くときは、
+記号の前の U+2028 と U+2029 は、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` と値が続くときは、
 書かれたまま残します。
 空白に替えると、方向の行が、区切り文字の前の文字も取るようになるからです。
+namespace の本体でも残します。
 詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
 
+[test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+[test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
+[test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
+[test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
 [test: U+2028 before the label of a class namespace with a direction stays]
 [test: U+2028 before the bracket of a class label with a direction stays]
 [test: U+2028 before the bracket of a class label that is a direction stays]

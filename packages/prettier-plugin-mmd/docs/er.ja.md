@@ -3844,8 +3844,7 @@ erDiagram
 ### 行区切り文字
 
 U+2028 や U+2029 を含む空白は、トークンの間で、書かれたまま残します。
-ただし、`accTitle` 行と `accDescr` 行の `:` の前と、
-属性のキーの後のコメントの前は、
+ただし、`accTitle` 行と `accDescr` 行の `:` の前と、属性のコメントの前は、
 空白とタブと同じに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 それを含む名前も書かれたまま残します。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
@@ -3860,6 +3859,7 @@ U+2028 を空白に置き換えると、
 を参照）。
 文字が見えないので、例は文字列で書き、`\u2028` を U+2028、`\n` を改行とします。
 
+[test: U+2028 before the comment of an ER attribute that has no key]
 [test: U+2028 before the comment of an ER attribute]
 [test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
 [test: U+2028 before the comment of an ER attribute that holds direction and a value]

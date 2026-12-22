@@ -2116,7 +2116,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
-  C4、class、state の図で、行の中で隙間より後ろに `direction`、空白、
+  C4、class、state の図で、隙間より後ろに、
+  ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
   その図種の方向の値が続くときも、記号の前の隙間を書かれたまま残します。
   語の中にある場合と、ディレクティブが `direction` を分ける場合も同じです。
   方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取るので、
@@ -2124,9 +2125,19 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
   U+2028、`["x direction LR"]` と、`state`、U+2028、
   `"direction LR" as A` は描きが変わります。
-  `direction` が隙間より前にあるときは、どちらの形でも方向の行が後ろを取るので、
+  class の namespace の本体、複合状態の中の `state` 文の引用符で囲んだ名前の前、
+  手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
+  書かれたまま残します。
+  `direction` が隙間より前にあるときと、
+  ほかの U+2028 か U+2029 より後ろにあるときは、
   ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、
   `: x` は `A : direction TB : x` に印字します）。
+  行の規則が `;` を無視する行でも、記号の前の隙間を書かれたまま残します。
+  書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
+  どちらかで無視する場合です。
+  `class style`、U+2028、`["a:#f;b"]` は、
+  空白に替えるとラベルの `;` が消えます。
+  `A->>B`、U+2028、`: style x:#f00;` も残します。
   ER はアクセシビリティの行と属性のコメントを、
   requirement はアクセシビリティの行を、方向の行より先に読むので、
   そこの隙間はほかと同じに印字します。
@@ -2142,6 +2153,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   語で始まるスタイルの前にある文字を残します。
   詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
+  [test: U+2028 before the colon of a C4 accTitle line with a direction past another separator]
+  [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays]
+  [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
+  [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
+  [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
+  [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+  [test: U+2028 before the string of a state statement with a direction in a composite state stays]
+  [test: U+2028 before the colon of a state after a direction line that wins stays]
+  [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
   [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
   [test: U+2028 before the bracket of a class label with a direction stays]
   [test: U+2028 before the colon of a line of a state after its direction line]
