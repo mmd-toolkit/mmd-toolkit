@@ -667,9 +667,14 @@ removing them would remove the required name.
 Otherwise keep all source text from the first name part through the last:
 quoted/markdown padding, erased `click`, empty description/string/markdown/call
 forms, their gaps and continuation columns. These parts belong to the name even
-when Mermaid drops them from its id. Unlike flowchart, Agentflow does not reject
-this use of `click` or read LF after `end` as name text. A connector has a name
-but no closing `end`.
+when Mermaid drops them from its id. The padding of a name stays, since two
+flows whose names differ only by it are drawn differently from the same two
+written alike, in every version that counts, with either layout:
+`flow " F " tail` with `flow "F" tail`, and `flow "F  G" tail` with
+`flow "F G" tail` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Unlike flowchart, Agentflow does not reject this use of `click` or read LF after
+`end` as name text. A connector has a name but no closing `end`.
 
 [fixture: names-and-headings/name-collapse-unsafe] [fixture:
 names-and-headings/name-click-reindent-unsafe] [fixture:
@@ -833,10 +838,16 @@ declaration (see
 of CSS as written. A string that is not closed holds the rest of its style, as
 CSS reads it (`style A font-family:'a  :  b` is printed
 `style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
-printed `classDef k font-family: 'a  :  b`). Every version that counts draws a
-`linkStyle` that holds such a string opened with `'`, and a `classDef` that
-holds it directly after the `:` of its key, differently from the same text with
-the `:` of the string printed as the colon of a key (`linkStyle 0 'a: b`,
+printed `classDef k font-family: 'a  :  b`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string that is not closed for spaces and tabs: Prettier rejects such a string
+(`a { font-family: 'a:b }` is a syntax error in CSS), so it prints no form for
+it, and it prints the whitespace around a `:` in the same string closed as
+written (`'a  :  b'` stays). Closing the string therefore does not change the
+whitespace around the `:` in it. Every version that counts draws a `linkStyle`
+that holds an unclosed string opened with `'`, and a `classDef` that holds it
+directly after the `:` of its key, differently from the same text with the `:`
+of the string printed as the colon of a key (`linkStyle 0 'a: b`,
 `classDef k font-family:'a: b`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
@@ -1809,14 +1820,19 @@ blanks, including inside flows/globals.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for empty
 lines and lines of spaces and tabs: Prettier prints a run of empty lines as one
 and drops the empty lines at the start and the end of a file or of a block.
-Preserve blanks inside values, metadata and directives. An empty line inside a
-quoted label stays as written because removing it changes the drawing, with
-either layout. The empty lines inside a metadata block and inside a directive
-change nothing that is drawn. Agentflow comments leave LF and do not consume
-following blanks; no blank-line-pairing divergence applies. Default size
-branches override ordinary blank layout.
+Preserve blanks inside values, metadata and directives. The interior of a
+directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. An empty line inside a quoted label stays as written because
+removing it changes the drawing, with either layout. The empty lines inside a
+metadata block and inside a directive change nothing that is drawn. Agentflow
+comments leave LF and do not consume following blanks; no blank-line-pairing
+divergence applies. Default size branches override ordinary blank layout.
 
-[corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
+[corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
+agentflow/blank-lines/directive-star-interior-kept]
 
 [fixture: blank-lines/blank-comment-looking-content] [fixture:
 blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -1913,10 +1929,14 @@ gives.
 
 Removal supplies no separator. Keep contents, order and continuation columns,
 align standalone directives, and place a directive within a printed line as
-under [Directives](./flowchart.md#directives). Standalone directives stand at
-the depth of the neighbouring statements, except the line of directives that
-touch each other right after a click statement that holds an erased `click` and
-ends its line, which stands at the first column (see
+under [Directives](./flowchart.md#directives). The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. Standalone directives stand at the depth
+of the neighbouring statements, except the line of directives that touch each
+other right after a click statement that holds an erased `click` and ends its
+line, which stands at the first column (see
 [Click statements](#click-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
@@ -1937,7 +1957,8 @@ directives/header-directive-touching-body] [fixture:
 directives/header-touching-kept-line] [fixture: directives/directive-gap]
 [fixture: directives/directive-header] [fixture: directives/directive-multiline]
 [fixture: directives/directive-touch] [fixture: directives/directive-value]
-[fixture: directives/directives-align]
+[fixture: directives/directives-align] [fixture:
+agentflow/directives/directive-star-interior-kept]
 
 Keep unclosed EOF endings and semicolons that stop a directive. Name text,
 first-style whitespace and the padding before a label comment that the label
@@ -2883,11 +2904,13 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. A callback and a tooltip that touch stay touching:
-`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
-calls the function `cb"tip"` and the SVG has no `title` attribute, where
-`click A cb "tip"` calls `cb` and has `title="tip"` in every version that
-counts, with either layout (see
+runs of whitespace. The `title` attribute that holds the tooltip keeps the run,
+and replacing it with one space changes the tooltip that the browser shows, in
+every version that counts, with either layout. A callback and a tooltip that
+touch stay touching: `click A cb"tip"` is a callback named `cb"tip"` with no
+tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
+attribute, where `click A cb "tip"` calls `cb` and has `title="tip"` in every
+version that counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
 textBeforeUrl/textBeforeTooltip with its exact source gaps. Every one but click

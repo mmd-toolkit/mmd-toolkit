@@ -1415,6 +1415,14 @@ Prettier は、CSS の文字列の中の `:` を書かれたまま印字しま�
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
 `classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
 になります。
+閉じていない文字列の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列を構文エラーにするので（CSS の `a { font-family: 'a:b }`）、
+その形は印字しません。
+同じ文字列を閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` はそのままです）。
+そのため、文字列を閉じても、中の `:` の前後の空白は変わりません。
 flowchart と swimlane 図では、閉じていない、
 単一引用符で始まる文字列を持つ `linkStyle` と、キーの `:` の直後にある、
 閉じていない、単一引用符で始まる文字列を持つ `classDef` は、
@@ -4212,9 +4220,15 @@ Db も描画も同じです。
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
 ディレクティブの中身は書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
+[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

@@ -184,18 +184,29 @@ it draws or a version that counts rejects it, and where it rejects a text
 without the whitespace after a hidden form at the end of a line, it decides
 instead (see
 [Where mermaid.js decides against the whitespace](#where-mermaidjs-decides-against-the-whitespace)).
-The text inside a template literal of JavaScript stays as written, and so does a
-line of a value that spreads over several lines where mermaid.js draws the
-whitespace of that line, as Prettier keeps the whitespace at the end of the
-lines inside a template literal: a line inside the quotes of an argument of a
-`click` call written over lines, which the function gets with the argument, and
-the whitespace at the end of a line of a description of a requirement diagram,
-which is drawn with another description than the one without `x` and two spaces
-before a line break. Where mermaid.js reads the whitespace of a line into the Db
-and draws the same without it, the line is no such line: the later lines of the
-body of a note of a state diagram and the lines of the body of an eventmodeling
-`data` block that a frame reads are such lines, and where the formatter aligns
-them, as the rules of [Notes](./state.md#notes) and of
+The interior of a directive, between `%%{` and `}%%`, stays as written, as the
+interior of a block comment does: Prettier prints `/*init:   {`, an empty line,
+`  "a":  1  `, and `}*/` in JavaScript and in CSS as written, with its line
+breaks, its empty lines, the columns of its lines, and the spaces and tabs at
+the ends of its lines. Where an interior has several lines and every line after
+the first, the line of the closing mark included, starts with `*`, JavaScript
+aligns the lines and CSS prints them as written, so this row gives no form for
+that interior. Prettier prints a comment that another tool reads as
+configuration the same way:
+`/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
+`/* global   a,   b */`, which ESLint reads as settings, stay as written in
+JavaScript. The text inside a template literal of JavaScript stays as written,
+and so does a line of a value that spreads over several lines where mermaid.js
+draws the whitespace of that line, as Prettier keeps the whitespace at the end
+of the lines inside a template literal: a line inside the quotes of an argument
+of a `click` call written over lines, which the function gets with the argument,
+and the whitespace at the end of a line of a description of a requirement
+diagram, which is drawn with another description than the one without `x` and
+two spaces before a line break. Where mermaid.js reads the whitespace of a line
+into the Db and draws the same without it, the line is no such line: the later
+lines of the body of a note of a state diagram and the lines of the body of an
+eventmodeling `data` block that a frame reads are such lines, and where the
+formatter aligns them, as the rules of [Notes](./state.md#notes) and of
 [Data blocks](./eventmodeling.md#data-blocks) do, the Db changes and the drawing
 does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
@@ -797,6 +808,48 @@ c4/statements-one-per-line/excess-order-kept] [fixture:
 eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept] [fixture:
 flowchart/comments/tab-indented-and-consecutive] [fixture:
 er/directives/before-header] [fixture: radar/hidden-forms/yaml-two-forms]
+
+A third such reason holds for every diagram type, for a part of the text that
+mermaid.js accepts without a message and that changes nothing in the drawing.
+Such parts are:
+
+- a value or a statement that another one replaces or repeats: of
+  `{ North: 4, North: 6 }` in a curve of a radar chart, only the `4` is drawn,
+  and a second `A(Work)` in a use case diagram adds nothing;
+- a text that mermaid.js does not read, such as `prefix` in
+  `prefix direction LR` in a state diagram;
+- a statement about something that is not there, such as `evolve Missing 0.5` in
+  a Wardley map without a component `Missing`;
+- a statement or a text with nothing in it, such as `accDescr {}` and `""`.
+
+Such a part can be a mistake that only its author can correct: the second
+`North` may have been meant as `South`, `Missing` may be a name written wrong,
+and `accDescr {}` may wait for its text. `@mmd-toolkit/eslint-plugin` reports
+many of them for that reason (`radar-no-duplicate-entry`,
+`state-no-ignored-text`, `wardley-no-undef`,
+`journey-no-empty-description-block`). The formatter prints no message, so a
+part that it left out would be gone before its author saw the mistake, with
+whatever else was written in it. So the part is printed, as Prettier prints both
+properties of `{ a: 1, a: 2 }`, both of two declarations of one property in a
+rule of CSS, and an empty function. The reason does not cover a mark that only
+separates or encloses: a `;`, a comma with no item beside it, or the brackets
+around a single item.
+
+[fixture: radar/source-order/duplicate-zero-resolution] [fixture:
+usecase/multiline-values-and-order/repeated-order] [fixture:
+state/whitespace-between-tokens/direction-line-text-kept] [fixture:
+wardley/component-spacing/keyword-evolve] [fixture:
+journey/empty-description-blocks/touching-kept] [fixture:
+xychart/quotes/empty-strings-where-the-grammar-takes-them]
+
+Nor are two statements about one thing joined into one: `style A fill: red` and
+`style A color: white` stay two lines, as Prettier keeps two rules of CSS with
+the same selector. Where one statement ends and the next begins is the choice of
+the author and no layout: each line says one thing and is read by itself, and
+where another statement stands between the two, joining them would move one away
+from the place where it was written.
+
+[fixture: venn/style-properties/style-order-kept]
 
 ### Forms decided under rule 4
 
