@@ -1729,15 +1729,12 @@ U+2028 と U+2029 は、その場所に残します。
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
-`style` と `linkStyle` の文では、最初のスタイルの前の空白は、
+`style`・`linkStyle`・`classDef` の文では、最初のスタイルの前の空白は、
 mermaid.js の文の規則が読むものなので、空白 1 つにします。
-そこにディレクティブがあれば、[ディレクティブ](#ディレクティブ)のとおり、
-その空白をディレクティブの前に置きます。
-`style A %%{init: {}}%% fill:red` は、
-`style A %%{init: {}}%%fill:red` と印字します。
-`classDef` の文の名前と最初のスタイルの間のディレクティブは、
-空白 1 つの隙間と同じに、
+最初のスタイルの前のディレクティブは、空白 1 つの隙間と同じに、
 両側に空白を 1 つずつ置きます（[ディレクティブ](#ディレクティブ)を参照）。
+`style A %%{init: {}}%%fill:red` は、
+`style A %%{init: {}}%% fill:red` と印字し、
 `classDef c %%{init: {}}%%fill:red` は、
 `classDef c %%{init: {}}%% fill:red` と印字します。
 最初のスタイルの前は、
@@ -1969,11 +1966,11 @@ linkStyle default interpolate   basis   %%{init: {}}%%  %%{init: {}}%%stroke:red
 ```mmd
 flowchart LR
   A
-  style A %%{init: {}}%%%%{init: {}}%%fill:red
+  style A %%{init: {}}%% %%{init: {}}%% fill:red
   classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
   A --> A
-  linkStyle 0 %%{init: {}}%%fill:red
-  linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
+  linkStyle 0 %%{init: {}}%% fill:red
+  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke:red
 ```
 
 `call` の後の関数名は、名前の中の空白と、その後の `(` との間の空白も含めて、
@@ -4220,7 +4217,8 @@ mermaid.js は、`A[%%{init: {}}%% "a]b"]` のような、
 `direction` とその値の間では、ディレクティブの両側に空白を 1 つずつ置きます。
 `accTitle: %%{init: {}}%%T` は `accTitle: %%{init: {}}%% T` に、
 `direction %%{init: {}}%%LR` は `direction %%{init: {}}%% LR` と印字します。
-ほかの 23 の図種は、コロンの後の隙間に空白を置きます。
+ディレクティブのない通常の隙間がコロンの後で空白 1 つなのは、
+ほかの 23 の図種がそこに空白 1 つを置くからです。
 数え方は [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
 を参照してください。
 mermaid.js はディレクティブを取り除くので、
@@ -4376,7 +4374,7 @@ B%%{init: {}}%% --> C
 ```mmd
 flowchart %%{init: {}}%% LR
   A
-  style A %%{init: {}}%%fill:red
+  style A %%{init: {}}%% fill:red
   click A %%{init: {}}%%href "u"
   B %%{init: {}}%% --> C
 ```

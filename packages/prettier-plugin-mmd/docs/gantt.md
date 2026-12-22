@@ -898,7 +898,9 @@ unless the frontmatter or directives of the diagram declare
 for the title, which draws them and the runs inside the title: the title stays
 as written there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`title   Plan  ` is printed `title Plan`.
+A directive before the text of the title gets no space there either where it
+touches the text (`title %%{init: {}}%%T` is not changed), since the space would
+add a blank that is drawn. `title   Plan  ` is printed `title Plan`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
 a line, as Prettier prints `return  x;` and three spaces as `return x;`. Where
@@ -923,6 +925,7 @@ apart, and as one section once it is left out (see
 as written. Every version that counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:

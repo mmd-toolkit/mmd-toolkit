@@ -8,9 +8,16 @@ import { withoutBlanks } from "./db-values.ts"
  * all of those at the end or none; or one space that the formatter adds at the
  * end of a text that has none; or the spaces and tabs at the end, together with
  * the spaces that the formatter adds at the start of a text that has none, each
- * after a directive.
+ * after a directive; or the spaces that the formatter adds after the
+ * directives that start a description written after a space or a tab.
  */
-type Ends = "both" | "end" | "dropped" | "space" | "end-and-start-space"
+type Ends =
+  | "both"
+  | "end"
+  | "dropped"
+  | "space"
+  | "end-and-start-space"
+  | "added-after-directive"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type:
@@ -27,8 +34,10 @@ type Ends = "both" | "end" | "dropped" | "space" | "end-and-start-space"
  * description of a task of a user journey, whose whitespace at the end, before
  * the first colon, the formatter leaves out or keeps as it is. The name of a
  * section is not one: two sections that differ by their whitespace are two
- * sections (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * sections; and the description of an `accDescr:` line of an eventmodeling
+ * diagram, which mermaid.js reads with the keyword and to which the formatter
+ * adds spaces after the directives that start the text (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
   [
@@ -66,6 +75,10 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
       ]),
     ],
     ["stateDiagram", new Map<string, Ends>([["description", "end"]])],
+    [
+      "eventmodeling",
+      new Map<string, Ends>([["accDescr", "added-after-directive"]]),
+    ],
   ],
 )
 
@@ -86,6 +99,28 @@ function withoutTrailingBlanks(text: string): string {
   return text.slice(0, end)
 }
 
+/** The text without the spaces at its start. A tab stays. */
+function withoutLeadingSpaces(text: string): string {
+  let start = 0
+  while (text[start] === " ") start++
+  return text.slice(start)
+}
+
+/**
+ * Whether the printed description of an eventmodeling diagram is the written
+ * one with spaces added before its text, where a space or a tab stands after
+ * the colon of the written one.
+ */
+function addsSpacesBeforeText(written: string, printed: string): boolean {
+  let start = written.indexOf(":") + 1
+  if (start === 0 || !startsWithBlank(written.slice(start))) return false
+  while (written[start] === " " || written[start] === "\t") start++
+  return (
+    printed.startsWith(written.slice(0, start)) &&
+    withoutLeadingSpaces(printed.slice(start)) === written.slice(start)
+  )
+}
+
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
   if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
@@ -96,9 +131,12 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
     const printedTrimmed = withoutTrailingBlanks(printed)
     return (
       printedTrimmed === trimmed ||
-      (!startsWithBlank(written) && withoutBlanks(printedTrimmed) === trimmed)
+      (!startsWithBlank(written) &&
+        withoutLeadingSpaces(printedTrimmed) === trimmed)
     )
   }
+  if (ends === "added-after-directive")
+    return addsSpacesBeforeText(written, printed)
   if (ends === "dropped")
     return printed === written || printed === withoutTrailingBlanks(written)
   return (

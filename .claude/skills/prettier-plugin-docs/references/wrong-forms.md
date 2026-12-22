@@ -1869,6 +1869,15 @@ Contents:
   document of the diagram type keep for another reason stays; it does not list
   the other reasons as if they were all of them. Such a sentence is run once
   with each reason of the section.
+- A statement of what every diagram type prints for a directive at the start of
+  a text, made from runs of some types: the title, `accTitle:`, and `accDescr:`
+  lines of the Langium types, C4 titles, flowchart `style` values, and the
+  `style` and `classDef` values of a state diagram still printed the directive
+  touching the text.
+- A table row that gives one printed form for statements of several diagram
+  types, one of which is printed otherwise: the `accDescr:` line of a flowchart
+  and an agentflow diagram stood in the row whose directive stays touching,
+  while both print a space after it.
 
 ## 4. Reviewing a change of these documents
 

@@ -932,6 +932,9 @@ Db はそれらを持ちますが、図では描かれません。
 タイトルは書かれたまま残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+そのような図では、テキストの前のディレクティブがテキストに接していても、
+空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 `title   Plan  ` は `title Plan` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
@@ -972,6 +975,7 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-white-space-start-blanks-kept]
 [fixture: titles-and-sections/title-white-space-end-space-kept]
 [fixture: titles-and-sections/title-white-space-end-spaces-kept]

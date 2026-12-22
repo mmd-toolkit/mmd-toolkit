@@ -31,6 +31,7 @@ import {
   findCallRangeWithTrivia,
   normalizeCallArguments,
   trimTextAfterKeyword,
+  titleGapRule,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
@@ -365,8 +366,12 @@ function statementRules(
       return listRules(source, statement, atoms, remainder)
     case "GanttDateFormatStatement":
     case "GanttAxisFormatStatement":
-    case "GanttTitleStatement":
       return afterKeywordRules(statement.value.range[0], "space")
+    case "GanttTitleStatement":
+      return afterKeywordRules(
+        statement.value.range[0],
+        titleGapRule(source, statement.value),
+      )
     case "GanttTickIntervalStatement":
     case "GanttTodayMarkerStatement":
       return afterKeywordRules(statement.value.range[0], "single")

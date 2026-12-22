@@ -1669,12 +1669,11 @@ the exception, kept as written (see [Direction](#direction)).
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced] [fixture:
 whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
-In a `style` or `linkStyle` statement, the whitespace before the first style,
-which the statement rule of mermaid.js reads, becomes one space, which stands
-before a directive there, as under [Directives](#directives):
-`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`. A
-directive between the name of a `classDef` statement and its first style has a
-space on each side, as in any gap of one space (see [Directives](#directives)):
+In a `style`, `linkStyle`, or `classDef` statement, the whitespace before the
+first style, which the statement rule of mermaid.js reads, becomes one space. A
+directive before the first style has a space on each side, as in any gap of one
+space (see [Directives](#directives)): `style A %%{init: {}}%%fill:red` is
+printed `style A %%{init: {}}%% fill:red`, and
 `classDef c %%{init: {}}%%fill:red` is printed
 `classDef c %%{init: {}}%% fill:red`. The first style follows one space in
 [ER](./er.md#styles-and-classes) and
@@ -1897,11 +1896,11 @@ Output
 ```mmd
 flowchart LR
   A
-  style A %%{init: {}}%%%%{init: {}}%%fill:red
+  style A %%{init: {}}%% %%{init: {}}%% fill:red
   classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
   A --> A
-  linkStyle 0 %%{init: {}}%%fill:red
-  linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
+  linkStyle 0 %%{init: {}}%% fill:red
+  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke:red
 ```
 
 The name of the function after `call` is kept as written, with the whitespace
@@ -4017,9 +4016,10 @@ Where the ordinary gap is one space, as after the colon of `accTitle:` and
 `accDescr:` and between `direction` and its value, a directive has a space on
 each side: `accTitle: %%{init: {}}%%T` is printed `accTitle: %%{init: {}}%% T`,
 and `direction %%{init: {}}%%LR` is printed `direction %%{init: {}}%% LR`. The
-other 23 diagram types put a space in the gap after the colon, as
+ordinary gap after the colon, with no directive in it, is one space because the
+other 23 diagram types put one space there, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-counts, and mermaid.js removes the directive, so that every version that counts
+counts. mermaid.js removes the directive, so that every version that counts
 draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
@@ -4163,7 +4163,7 @@ Output
 ```mmd
 flowchart %%{init: {}}%% LR
   A
-  style A %%{init: {}}%%fill:red
+  style A %%{init: {}}%% fill:red
   click A %%{init: {}}%%href "u"
   B %%{init: {}}%% --> C
 ```

@@ -1290,13 +1290,15 @@ space, but not where the frontmatter or directives of the diagram declare
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 `title %%{init: {}}%%  T` is printed `title %%{init: {}}%% T`, and is not
-changed there. The directive is a block comment between the keyword and the
-text, and Prettier prints one space on each side of a block comment between two
-things (see
+changed there; neither is `title %%{init: {}}%%T`, where the space would add a
+blank that is drawn. The directive is a block comment between the keyword and
+the text, and Prettier prints one space on each side of a block comment between
+two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/directive-after-keyword-kept] [fixture:
-title/title-white-space-directive-start-blanks-kept]
+title/title-white-space-directive-start-blanks-kept] [fixture:
+title/title-white-space-directive-touching-text-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start

@@ -657,6 +657,17 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/style-backslash-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-run-spaced]
 
+`classDef` と `style` の文の、最初のスタイルの前にあるディレクティブは、
+[ディレクティブ](#ディレクティブ) のとおり両側に空白 1 つを置きます。
+`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill:#f00`
+と印字します。
+mermaid.js はディレクティブを取り除き、この文を読む対象の版はどれも、
+2 つの形を同じに描きます。
+
+[fixture: whitespace-between-tokens/style-directive-space-added]
+[fixture: whitespace-between-tokens/style-directive-run-collapsed]
+[fixture: whitespace-between-tokens/classdef-directive-space-added]
+
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
 `url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、

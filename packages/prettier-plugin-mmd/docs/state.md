@@ -622,6 +622,16 @@ whitespace-between-tokens/style-comment-runs-kept] [fixture:
 whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
 
+A directive before the first style of a `classDef` or a `style` statement has
+one space on each side, as under [Directives](#directives):
+`style A %%{init: {}}%%fill:#f00` is printed `style A %%{init: {}}%% fill:#f00`.
+mermaid.js removes the directive, and every version that counts that reads the
+statement draws both forms the same.
+
+[fixture: whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed] [fixture:
+whitespace-between-tokens/classdef-directive-space-added]
+
 The colon of a key in a style is the first `:` that no backslash escapes and no
 string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
 text of a string or of the parentheses of `url(` as characters of a value, and

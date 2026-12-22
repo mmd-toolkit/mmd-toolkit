@@ -63,6 +63,7 @@ import {
 import {
   accessibilityRules,
   endsWithDirectives,
+  trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
   trimmedTextEnd,
 } from "./statement-rules.ts"
@@ -393,6 +394,16 @@ export function layoutCommonLine(
       source,
       atoms,
       semicolonTailEdits(source, tail.semicolon, tail.end, isInlineWhitespace),
+    )
+  // A text that stays as written for a directive in it has one space on each
+  // side of the directives that start it, as the texts of the other diagram
+  // types do (docs/compatibility.md, A directive at the start of one of the
+  // texts).
+  if (holdsTrivia)
+    replaceInAtoms(
+      source,
+      atoms,
+      trimmedTextDirectiveEdits(source, [delimiter.range[1], valueEnd]),
     )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a

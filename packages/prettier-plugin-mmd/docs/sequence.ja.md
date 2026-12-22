@@ -1365,6 +1365,8 @@ sequenceDiagram
 を参照）。
 `title %%{init: {}}%%  T` は `title %%{init: {}}%% T` と印字し、
 そのような図では変えません。
+`title %%{init: {}}%%T` も変えません。
+空白を足すと、描かれる空白が増えるからです。
 ディレクティブは、キーワードとテキストの間のブロックコメントで、Prettier は、
 2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
 詳しくは
@@ -1373,6 +1375,7 @@ sequenceDiagram
 
 [fixture: title/directive-after-keyword-kept]
 [fixture: title/title-white-space-directive-start-blanks-kept]
+[fixture: title/title-white-space-directive-touching-text-kept]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、

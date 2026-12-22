@@ -2141,6 +2141,26 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 
 [fixture: wardley/title/title-next-line]
 
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility/acctitle-directive-before-text-end-blanks-kept]
+
+ディレクティブが `;` を含む `accTitle:` と `accDescr:` の行は、
+書かれたまま残します。
+[セミコロン](#セミコロン) が、`;` までのテキストを残すからです。
+
+[test: the accTitle: of a Wardley map
+with a directive that holds a line break or a semicolon]
+[test: the accDescr: of a Wardley map
+with a directive that holds a line break or a semicolon]
+
 入力（エスケープ表記）: `"wardley-beta\ntitle\t  A  subject \t"`
 
 出力

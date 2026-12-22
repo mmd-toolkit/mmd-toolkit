@@ -2606,6 +2606,16 @@ end, a statement follows, in a title of an architecture diagram] [test: a
 directive that starts the text, two spaces and a text after it, a statement
 whose label holds a `;` follows, in a title of an architecture diagram]
 
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+
 In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 for spaces and tabs before a comment after something on its line, as Prettier

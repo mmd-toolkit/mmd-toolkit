@@ -1284,10 +1284,65 @@ export function spaceAfterLeadingDirectivesEdits(
   const textStart = findTextStart(source, range, isSpaceOrTab)
   if (
     textStart.blanks[0]?.[0] !== range[0] ||
-    isReachedByWhiteSpace(source, range[0], range[1])
+    isReachedByWhiteSpace(source, textStart.start, range[1])
   )
     return []
   return leadingBlankEdits(source, textStart, " ")
+}
+
+/**
+ * The edits of `spaceAfterLeadingDirectivesEdits` for a text that a layout
+ * prints as written from the end of its keyword or colon at `range[0]`, and
+ * whose blanks at the start no drawing shows, since mermaid.js or the browser
+ * drops them, whatever `white-space` the diagram declares. They are those of a
+ * text that directives start and that more than directives and blanks follow,
+ * and none of any other text, whose whitespace after the keyword stays. A colon
+ * ends before a directive that touches it, so the space is put there too; a
+ * directive that touches a keyword is left as it is.
+ */
+export function trimmedTextDirectiveEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  if (!textStart.skipsDirective || textStart.start >= range[1]) return []
+  if (textStart.blanks[0]?.[0] === range[0])
+    return leadingBlankEdits(source, textStart, " ")
+  if (source.text.charAt(range[0] - 1) !== ":") return []
+  return [
+    { range: [range[0], range[0]], replacement: " " },
+    ...leadingBlankEdits(source, textStart, " "),
+  ]
+}
+
+/**
+ * The edits that put a space after each directive that touches what follows it
+ * among the directives that start a text whose written whitespace stays. None
+ * where nothing but the directives stands before the text, since the space would
+ * then be the only whitespace there, and none where only directives and blanks
+ * stand in the text.
+ */
+export function touchingDirectiveEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  return textStart.blanks[0]?.[0] === range[0] && textStart.start < range[1]
+    ? leadingBlankEdits(source, textStart, " ").filter(
+        ({ range: [from, to] }) => from === to,
+      )
+    : []
+}
+
+/**
+ * The rule of the gap before a title that is a node of its own: one space on
+ * each side of a directive there, except where a declared `white-space` draws
+ * the blanks at the start of the title, so that the directive keeps touching
+ * what follows it and no blank is added to the drawing
+ * (docs/compatibility.md, A directive at the start of one of the texts).
+ */
+export function titleGapRule(source: Source, title: Node): GapRule {
+  return isReachedByWhiteSpace(source, ...title.range) ? "single" : "space"
 }
 
 /**

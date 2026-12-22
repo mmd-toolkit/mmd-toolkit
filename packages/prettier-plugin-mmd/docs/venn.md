@@ -1119,22 +1119,25 @@ since these two start one although they end no line (see
 or directives of the diagram declare `white-space` for the title, the spaces and
 tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
-`title T  %% c  ` is not changed.
+`title T  %% c  ` is not changed. A directive that starts the title and touches
+its text gets no space there, since the space would add a blank that is drawn:
+`title %%{init: {}}%%T` is not changed.
 
-[fixture: venn/title/title-percent-text-runs-collapsed] [test: runs and spaces
-around a comment after the text of a title] [test: a tab before a comment after
-the text of a title] [test: a no-break space before a comment after the text of
-a title] [test: U+3000 before a comment after the text of a title] [test: U+2003
-before a comment after the text of a title] [test: a comment and spaces after a
-directive that ends a title] [test: a comment and spaces at the end of a title
-after text that follows a directive] [test: a comment after U+2028 after the
-text of a title] [test: a comment after U+2029 after the text of a title] [test:
-a comment after U+2028 after a directive that follows the text of a title]
-[test: a comment after U+2029 after a directive that follows the text of a
-title] [test: spaces after a directive that starts a title] [test: a directive
-and spaces only as a title] [test: text after a directive and spaces at the end
-of a title] [test: a no-break space after a directive and spaces at the end of a
-title] [test: U+2028 and spaces after the last directive of a title] [fixture:
+[fixture: venn/title/title-white-space-directive-touching-text-kept] [fixture:
+venn/title/title-percent-text-runs-collapsed] [test: runs and spaces around a
+comment after the text of a title] [test: a tab before a comment after the text
+of a title] [test: a no-break space before a comment after the text of a title]
+[test: U+3000 before a comment after the text of a title] [test: U+2003 before a
+comment after the text of a title] [test: a comment and spaces after a directive
+that ends a title] [test: a comment and spaces at the end of a title after text
+that follows a directive] [test: a comment after U+2028 after the text of a
+title] [test: a comment after U+2029 after the text of a title] [test: a comment
+after U+2028 after a directive that follows the text of a title] [test: a
+comment after U+2029 after a directive that follows the text of a title] [test:
+spaces after a directive that starts a title] [test: a directive and spaces only
+as a title] [test: text after a directive and spaces at the end of a title]
+[test: a no-break space after a directive and spaces at the end of a title]
+[test: U+2028 and spaces after the last directive of a title] [fixture:
 venn/title/title-white-space-directive-blanks-kept] [fixture:
 venn/title/title-white-space-frontmatter-directive-blanks-kept] [fixture:
 venn/title/title-white-space-comment-mark-gap-kept] [fixture:

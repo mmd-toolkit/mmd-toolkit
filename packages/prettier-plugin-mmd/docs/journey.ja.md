@@ -593,6 +593,9 @@ Db はそれらを持ちますが、図では描かれません。
 先頭の空白とタブとタイトルの中の連なりは書かれたまま残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+そのような図では、テキストの前のディレクティブがテキストに接していても、
+空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 `title   My trip  ` は `title My trip` と印字します。
 そのような図の `title    My  trip  ` は `title    My  trip` と印字します。
 値の末尾の空白とタブは行末にあり、
@@ -618,6 +621,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-white-space-start-blanks-kept]
 [fixture: titles-and-sections/title-white-space-end-blanks-dropped]
 [fixture: titles-and-sections/title-white-space-runs-kept]

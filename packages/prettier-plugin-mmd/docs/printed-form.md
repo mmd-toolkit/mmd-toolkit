@@ -928,7 +928,8 @@ are:
   no-break space and U+3000 among it) at the end of the title of the Langium
   types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
   in a quadrant chart, and the spaces that follow the directives at the start of
-  an event of a timeline, defined in
+  an event of a timeline and of the description of an `accDescr:` line of an
+  eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types

@@ -1512,9 +1512,9 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/acctitle-directive-leading-then-text-kept",
+    name: "treeview/accessibility-lines/acctitle-directive-leading-then-text-space-added",
     input: "treeView-beta\naccTitle: %%{x}%%  T  \nR\n",
-    output: "treeView-beta\n  accTitle: %%{x}%%  T  \n  R\n",
+    output: "treeView-beta\n  accTitle: %%{x}%% T  \n  R\n",
     options: {},
   },
   {
@@ -1584,9 +1584,9 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/accdescr-directive-leading-then-text-kept",
+    name: "treeview/accessibility-lines/accdescr-directive-leading-then-text-space-added",
     input: "treeView-beta\naccDescr: %%{x}%%  T  \nR\n",
-    output: "treeView-beta\n  accDescr: %%{x}%%  T  \n  R\n",
+    output: "treeView-beta\n  accDescr: %%{x}%% T  \n  R\n",
     options: {},
   },
   {

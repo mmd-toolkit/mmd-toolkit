@@ -1979,6 +1979,17 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a directive that starts the text, two spaces and a text after it, spaces at the end, a statement follows, in a title of an architecture diagram]
 [test: a directive that starts the text, two spaces and a text after it, a statement whose label holds a `;` follows, in a title of an architecture diagram]
 
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+
 `title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにするためです。

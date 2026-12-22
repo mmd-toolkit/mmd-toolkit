@@ -2314,6 +2314,16 @@ chart]
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
 
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+
 Input (escaped): `"radar-beta\ntitle\t  Topic  words\t \n"`.
 
 Output

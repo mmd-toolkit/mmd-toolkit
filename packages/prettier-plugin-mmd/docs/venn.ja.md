@@ -1215,7 +1215,11 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 ディレクティブや `%%` の前の空白とタブも書かれたまま残し（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title T  %% c  ` は変えません。
+タイトルの先頭のディレクティブがテキストに接していても、
+空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 
+[fixture: venn/title/title-white-space-directive-touching-text-kept]
 [fixture: venn/title/title-percent-text-runs-collapsed]
 [test: runs and spaces around a comment after the text of a title]
 [test: a tab before a comment after the text of a title]

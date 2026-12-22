@@ -12,6 +12,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { appendItems } from "./collections.ts"
 import { holdsJoiningRegion, semicolonSegmentEnd } from "./kept-lines.ts"
 import {
   collectAtoms,
@@ -47,6 +48,7 @@ import {
   collectLineEndEdits,
   trimmedTextEnd,
   styleUnitsCanCompact,
+  trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import {
   editsBesides,
@@ -503,18 +505,29 @@ function layoutUsecaseAccessibility(
           : "kept",
       gapBeforePlace: "oneSpace",
     })
-    // The runs inside an `accTitle` stay; what stands around a `;` that the
-    // line rule ignores and that ends it is printed as in the other texts
-    // (docs/compatibility.md, Lines that hold a `;`).
+    // The directives that start the value have one space on each side, as in
+    // the other diagram types (docs/compatibility.md, A directive at the start
+    // of one of the texts). The runs inside an `accTitle` stay; what stands
+    // around a `;` that the line rule ignores and that ends it is printed as in
+    // the other texts (docs/compatibility.md, Lines that hold a `;`). The edits
+    // of the end of the line come first.
+    const edits = [...(lineEnd ?? [])]
+    appendItems(
+      edits,
+      editsBesides(
+        edits,
+        trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
+      ),
+    )
     if (statement.type === "UsecaseAccTitleStatement")
-      replaceInAtoms(source, atoms, [
-        ...(lineEnd ?? []),
-        ...editsBesides(
-          lineEnd ?? [],
+      appendItems(
+        edits,
+        editsBesides(
+          edits,
           semicolonEndedTextEdits(source, valueRange[0], valueRange[1], false),
         ),
-      ])
-    else if (lineEnd !== null) replaceInAtoms(source, atoms, lineEnd)
+      )
+    replaceInAtoms(source, atoms, edits)
   }
   return {
     atoms: protectSemicolonPrefixes(source, start, end, atoms),

@@ -84,6 +84,24 @@ const restored: readonly DbPair[] = [
     before: { tasks: [{ task: "b ", events: ["e   "] }] },
     after: { tasks: [{ task: "b ", events: [" e"] }] },
   },
+  {
+    name: "a space added after the directive that starts a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr:  D" },
+  },
+  {
+    name: "spaces added after two directives that start a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr:   D" },
+  },
+  {
+    name: "a space added after a directive in a description of an eventmodeling diagram written after a tab",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:\tD" },
+    after: { accDescr: " accDescr:\t D" },
+  },
 ]
 
 const kept: readonly DbPair[] = [
@@ -214,6 +232,12 @@ const kept: readonly DbPair[] = [
     after: { tasks: [{ task: "a", events: ["  e"] }] },
   },
   {
+    name: "a tab added at the start of an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "a", events: ["e"] }] },
+    after: { tasks: [{ task: "a", events: ["\te"] }] },
+  },
+  {
     name: "a letter added at the start of an event of a timeline",
     diagramType: "timeline",
     before: { tasks: [{ task: "a", events: ["e"] }] },
@@ -224,6 +248,30 @@ const kept: readonly DbPair[] = [
     diagramType: "timeline",
     before: { tasks: [{ task: "a", events: ["e f"] }] },
     after: { tasks: [{ task: "a", events: [" e  f"] }] },
+  },
+  {
+    name: "a space added to a description of an eventmodeling diagram written touching its colon",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:D" },
+    after: { accDescr: " accDescr: D" },
+  },
+  {
+    name: "a tab added before a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr: \tD" },
+  },
+  {
+    name: "a space removed before a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:  D" },
+    after: { accDescr: " accDescr: D" },
+  },
+  {
+    name: "a space added inside a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D e" },
+    after: { accDescr: " accDescr: D  e" },
   },
 ]
 

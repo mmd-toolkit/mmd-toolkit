@@ -2646,6 +2646,23 @@ holds a `;` follows, in a title of a Wardley map]
 
 [fixture: wardley/title/title-next-line]
 
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility/acctitle-directive-before-text-end-blanks-kept]
+
+An `accTitle:` or `accDescr:` line whose directive holds a `;` stays as written,
+as [Semicolons](#semicolons) keeps the text up to a `;`.
+
+[test: the accTitle: of a Wardley map with a directive that holds a line break
+or a semicolon] [test: the accDescr: of a Wardley map with a directive that
+holds a line break or a semicolon]
+
 Input (escaped): `"wardley-beta\ntitle\t  A  subject \t"`.
 
 Output

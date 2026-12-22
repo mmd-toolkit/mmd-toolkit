@@ -14,6 +14,7 @@ import type { TextEdit } from "./layout.ts"
 import {
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
+  titleGapRule,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -242,7 +243,7 @@ export function layoutVennStatement(
       statement.type === "VennTitleStatement" &&
       atom.start === statement.value.range[0]
     ) {
-      rules.set(atom.start, "space")
+      rules.set(atom.start, titleGapRule(source, statement.value))
       continue
     }
     rules.set(

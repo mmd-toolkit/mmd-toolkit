@@ -1826,6 +1826,17 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
 
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+
 入力（エスケープ表記）: `"radar-beta\ntitle\t  Topic  words\t \n"`
 
 出力
