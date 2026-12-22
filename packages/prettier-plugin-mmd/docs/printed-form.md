@@ -304,7 +304,33 @@ The text of a comment, after its mark, is printed as written, with the
 whitespace at its start and the runs of whitespace inside it: Prettier prints
 `//no space` and `//    spaced   text` in JavaScript, and `#    spaced   text`
 in YAML, as written, and leaves out only the whitespace at the end of the line,
-as at the end of every line.
+as at the end of every line. A whitespace character inside the text that is no
+space or tab stays too, as Prettier keeps a U+2028 inside a block comment of
+JavaScript and CSS and inside a comment of YAML, and a comment mark with no text
+after it stays alone, as Prettier prints a `//` with nothing after it.
+
+[test: cynefin/comments/comment-ls-native-content] [fixture:
+mindmap/comments/bare-and-brace-lines]
+
+The lines between two `---` lines in the body of a diagram, which mermaid.js
+leaves out without reading them as YAML (see [Hidden yaml](./pie.md#hidden-yaml)
+of a pie chart), are printed as the lines of a comment are: each keeps its
+column and the runs of whitespace in it, the empty lines among them stay, and
+nothing in them is formatted, also where they could be read as YAML. They need
+not be YAML (`x: [`), and Prettier does not format what a comment holds:
+`/* a:   [1,2] */` is printed as written in JavaScript and CSS.
+
+[fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
+info/hidden-yaml/yaml-later-qualifying-closer]
+
+The frontmatter is printed as Prettier prints the front matter of Markdown and
+CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
+`title: [a, b]`), and as written where it does not (`title:   [`). The documents
+of the diagram types name the frontmatter that Prettier reads and that stays as
+written.
+
+[fixture: gantt/frontmatter-yaml/formatted] [fixture:
+gantt/frontmatter-yaml/malformed-kept]
 
 Two words of a text have one space between them where the text is drawn, and is
 drawn the same with a run of spaces and tabs between them as with one space.
@@ -577,6 +603,19 @@ documentation of the pinned mermaid.js use at least twice as often as any other:
 `CUSTOMER ||--o{ ORDER : places`. Where no form is used that often, or the
 examples use none, rule 3 gives no form, and the spelling is kept as written
 (see [rule 4](#4-where-none-of-these-rules-gives-a-form)).
+
+The characters of a text and of a name are no spelling in this sense. The case
+of the letters, the HTML tags in a text, a character that draws a line (`└─`),
+and an escape (`\n` in the label of a packet diagram) are printed as written, as
+Prettier prints them in a paragraph of Markdown (`MiXeD <B x='q'>b</B> └─`) and
+in a string of JavaScript (`"MiXeD └─ \n"`). So is a code that stands for a
+character that shows nothing or that looks like a space: `&nbsp;`, and `&#8203;`
+for a zero-width space. With the character in place of the code, a reader sees a
+space or nothing there, and cannot tell that another character stands in the
+text.
+
+[fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
+packet/label-content/label-escapes]
 
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the
