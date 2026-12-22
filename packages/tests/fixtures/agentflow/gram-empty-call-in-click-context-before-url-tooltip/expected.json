@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "agentflow.md Click, call, and href: an erased click before a URL or tooltip enters the click context with the whitespace after it; an empty call read in the context is a click id, and mermaid.js rejects the input."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Parse error on line 3:\n...k A href \"/u\" click call () \"tip\"\n-----------------------^\nExpecting 'STR', 'LINK_TARGET', got 'CLICK'"
+  }
+}

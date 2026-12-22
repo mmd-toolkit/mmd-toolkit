@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "agentflow.md Click, call, and href: after a URL or tooltip read in the click context of an erased click, the first whitespace character only leaves the context; here the URL is read in the context and a CR LF follows it, read as one line feed, which leaves the context instead of ending the statement; mermaid.js rejects the input."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Parse error on line 3:\n...ck A href click \"u\"B\n----------------------^\nExpecting 'COMMENT', 'SEMI', 'NEWLINE', 'SPACE', 'EOF', got 'NODE_STRING'"
+  }
+}

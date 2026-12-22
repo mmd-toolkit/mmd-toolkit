@@ -1858,12 +1858,15 @@ spelling and directory slashes; only the spaces and tabs at the end of a bare
 name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
 Empty quoted names, literal backslashes, HTML and entity spellings remain in
 node names because removing or rewriting them changes the drawing, and
-whitespace inside quotes remains because removing it changes the drawing. A bare
-name's final slash selects a directory, so dropping it selects a file. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
-the end of a bare name's line are removed, where mermaid.js already trims them
-without changing the figure. For a bare name, `A   B` stays instead of `A B`,
-since some of the versions that count draw the two forms differently (see
+whitespace inside quotes remains because some of the versions that count draw
+the form with a run as one space differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A bare name's final slash selects a directory, so dropping it selects a file.
+Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and
+tabs at the end of a bare name's line are removed, where mermaid.js already
+trims them without changing the figure. For a bare name, `A   B` stays instead
+of `A B`, since some of the versions that count draw the two forms differently
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
@@ -3454,8 +3457,11 @@ tails are not shown in code blocks.
 ### Long lines
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
-keep authored line breaks. Breaking a bare node name onto two lines changes the
-drawing.
+keep authored line breaks. A line break inside a quoted name stays, since some
+of the versions that count draw it as spaces that the name keeps, where the name
+with one space in its place is drawn narrower (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Breaking a bare node name onto two lines changes the drawing.
 
 [fixture: treeview/long-lines/long-bare-kept]
 

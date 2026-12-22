@@ -407,6 +407,13 @@ The wrong forms of this section are listed in
   drawn with a rule that reads it, in each version and layout. Wrong: a class
   name `c   d` printed `c d` because the comparison collapsed the runs in the
   `class` attribute before it compared the SVG.
+- A result cell of a record that says where the SVG differs holds in each
+  version of its row. A version that reads the text as another statement draws
+  the difference elsewhere. Wrong: the rows of `classDef k content:"a ,  b"`
+  followed by a run of spaces or a tab, which say that the SVG differs only in
+  whitespace inside a CSS value in all five versions, where 10.9.8 reads the
+  line as a class and a member and the difference stands in the HTML characters
+  of the label.
 - A record of a `classDef` is drawn with a control: the same text with
   `fill:red` and with `fill:blue`, drawn in each version of the row. The control
   is read from the pixels, not from the SVG, since some diagram types write the
@@ -494,6 +501,13 @@ The wrong forms of this section are listed in
   and xychart keep it in the same statement.
 - A claim that no document states something is made after reading the section
   where it would stand and searching every defining document.
+- A sentence that names a construct of a diagram type (the `title` of a diagram,
+  the text of a line that opens a block) is checked on the tree: the parser
+  reads the input of each fixture that the sentence cites, and the statement
+  that holds the text is of the kind that the sentence names. A fixture whose
+  input only looks like the construct backs nothing. Wrong: "the `title` of a
+  sequence diagram, a state diagram, and a user journey", where a state diagram
+  has no `title` line.
 
 ## 5. Reviewing a change of these documents
 

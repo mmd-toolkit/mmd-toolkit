@@ -1306,24 +1306,152 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
+文字列（swimlane 図の `style` の文字列を除く）と閉じていないコメントが囲む `,`
+は例外で、前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
+一重引用符の文字列が囲む `,` は、その文字列の文字なので、
+前後の空白は書かれたまま残します。
+`classDef k content:'a ,  b'` は、`classDef k content: 'a ,  b'` と印字します。
+これは、flowchart の `style` と、
+flowchart と swimlane の `classDef` と `linkStyle` に当てはまります。
+mermaid.js は、そのような `,` を、
+リンクの `style` 属性（10.9.8 では図形の `style` 属性でも）では `;` として、
+`classDef` のスタイルシートでは ` !important;` として描き、
+その前後の空白は書かれたまま残します。
+そのため、もう一方の形の `classDef k content: 'a, b'` は、
+文字列を違って描きます。
+`classDef` と `linkStyle` では対象にする版のすべてで、
+`style` では 10.9.8 だけで違って描きます。
+11.7.0 以降は各スタイルの両端の空白を取り除くので、
+`style` の両方の形を同じに描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+swimlane の `style` は、対象にする版のすべてで両方の形を同じに描くので、
+ほかの `,` と同じ形で印字します。
+`style A content:'a ,  b'` は、
+`style A content: 'a, b'` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: whitespace-between-tokens/style-string-comma-kept]
+[fixture: whitespace-between-tokens/class-def-string-comma-kept]
+[fixture: whitespace-between-tokens/link-style-string-comma-kept]
+[fixture: whitespace-between-tokens/link-style-default-string-comma-kept]
+[fixture: whitespace-between-tokens/swimlane-class-def-string-comma-kept]
+[fixture: whitespace-between-tokens/swimlane-link-style-string-comma-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-comma-spaced]
+
+これらの文では、文字列は、次の `'` で終わります。
+その `'` は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`style A content:'a\',  b'` と `style A content:'a ,  b ,  c'` が、その例です。
+閉じていない `classDef k content: 'a ,  b` も、書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`style A content:'a\\',  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`style A content: 'a\\', b: c` と印字します。
+`style A opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` は、
+`style A opacity: 1, content: 'a ,  b', stroke-width: 1` と印字します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`style A content:'a ,  b'   x   y` は、`style A content: 'a ,  b' x y` と、
+swimlane 図の `style` では、
+`style A content:'a ,  b'   x   y` は `style A content: 'a, b' x y`
+と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+その `style` でも、`,` から離れた文字列の中の空白とタブの連なりは、
+ほかの文字列の中の連なりと同じく、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`style A content:'a ,  b   c'   x   y` は、
+`style A content: 'a, b   c' x y` と印字します。
+文を終わらせる `;` と、同じ行で `;` の後ろに続く文は、
+文字列の一部ではありません。
+最後のスタイルの後ろの `%% c` も、文字列の一部ではなく、そのスタイルの一部です。
+閉じていない文字列の後ろの `;` も、`style`、`classDef`、
+`linkStyle`（番号を指定した形でも `default` でも）で文を終わらせます。
+`style A content:'a ,  b';` は `style A content: 'a ,  b'` と、
+`style A content:'a ,  b' %% c` は `style A content: 'a ,  b' %% c` と、
+`classDef k content: 'a ,  b;` は `classDef k content: 'a ,  b` と印字します。
+
+[fixture: whitespace-between-tokens/string-end-kept]
+[fixture: whitespace-between-tokens/string-unclosed-kept]
+[fixture: whitespace-between-tokens/string-end-spaced]
+[fixture: whitespace-between-tokens/comma-outside-string-spaced]
+[fixture: whitespace-between-tokens/string-run-after-spaced]
+[fixture: whitespace-between-tokens/string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-string-end-kept]
+[fixture: whitespace-between-tokens/swimlane-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-string-end-spaced]
+[fixture: whitespace-between-tokens/swimlane-comma-outside-string-spaced]
+[fixture: whitespace-between-tokens/swimlane-string-run-after-spaced]
+[fixture: whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-spaced]
+[fixture: whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-comma-kept]
+[fixture: whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
+
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+文字列にもコメントにも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
-コメントの文字は宣言の一部ではないからです。
+文字列の文字は値の文字として読み、コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `style A fill\:red:blue` は、`style A fill\:red: blue` に、
-`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` に、
+`classDef k font-family:'a','c  :  d'` は、
+`classDef k font-family: 'a', 'c  :  d'` になります。
+Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
+閉じていない文字列は、CSS の読み方でスタイルの残りを含みます。
+`style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
+`classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
+になります。
+閉じていない文字列の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列を構文エラーにするので（CSS の `a { font-family: 'a:b }`）、
+その形は印字しません。
+同じ文字列を閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` はそのままです）。
+そのため、文字列を閉じても、中の `:` の前後の空白は変わりません。
+flowchart と swimlane 図では、閉じていない、
+単一引用符で始まる文字列を持つ `linkStyle` と、キーの `:` の直後にある、
+閉じていない、単一引用符で始まる文字列を持つ `classDef` は、
+文字列の `:` をキーのコロンとして印字した形と、
+対象にするどの版でも違って描かれます（`linkStyle 0 'a: b`、
+`classDef k font-family:'a: b`）。
+flowchart の閉じていない、単一引用符で始まる文字列を持つ `style` と、
+ほかの値の後ろにある、閉じていない、
+単一引用符で始まる文字列を持つ `classDef` は、
+同じく `:` をキーのコロンとして印字した形と、
+対象にする版の一部が違って描きます（`style A font-family:'a: b`、
+`classDef k font-family:x,'a: b`）。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]
 [fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
 [fixture: whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
+[fixture: whitespace-between-tokens/style-colon-in-string-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-in-string-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-in-open-string-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/swimlane-class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/link-style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-without-key-kept]
+[fixture: whitespace-between-tokens/swimlane-link-style-colon-in-open-string-after-value-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
@@ -1576,6 +1704,8 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/style-escaped-space-before-comma]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+[fixture: whitespace-between-tokens/string-comma-directive-kept]
+[fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。
@@ -1709,6 +1839,25 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 閉じていないコメントはスタイルの終わりまで続き、中の連続は残します。
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
+
+閉じていないコメントの中の `,` はコメントの文字なので、`style`、`classDef`、
+`linkStyle`（番号を指定した形でも `default` でも）で、
+前後の空白とタブを書かれたまま残します。
+`style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
+コメントの前の `,` は、ほかの `,` と同じ形で印字します。
+`style C fill:red,stroke:blue /* a ,  b ,  c` は、
+`style C fill: red, stroke: blue /* a ,  b ,  c` と印字します。
+この形は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて与えます。
+Prettier は CSS のコメントの文字を書かれたまま印字し、
+CSS は閉じていないコメントをスタイルシートの終わりまで読むからです。
+文を終わらせる `;` は、ここでも文を終わらせます。
+`style B fill:red /* a ,  b;` は `style B fill: red /* a ,  b` と印字します。
+
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/swimlane-style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/comma-in-unclosed-comment-tab-kept]
+[fixture: whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
@@ -4076,9 +4225,15 @@ Db も描画も同じです。
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
 ディレクティブの中身は書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
+[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

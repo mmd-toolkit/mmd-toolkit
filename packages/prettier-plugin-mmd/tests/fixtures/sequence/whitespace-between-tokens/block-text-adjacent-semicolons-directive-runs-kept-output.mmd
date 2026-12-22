@@ -1,0 +1,12 @@
+sequenceDiagram
+  box a  b %%{x}%% c  style:#b;;
+    participant A
+  end
+  loop a  b %%{x}%% c  style:#b;;
+    A ->> B: x
+  end
+  alt c
+    A ->> B: x
+  else a  b %%{x}%% c  style:#b;;
+    A ->> B: x
+  end

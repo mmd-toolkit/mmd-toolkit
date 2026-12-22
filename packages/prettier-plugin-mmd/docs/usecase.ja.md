@@ -1358,6 +1358,9 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 一つの宣言の 2 つの値の成分を入れ替えると、図が変わります。
 文字列、コメント、`url(` の括弧の中の連続と、
 バックスラッシュの後ろのエスケープは、書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
+Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
+書かれたまま印字します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: classes-and-styles/declaration-order-and-repetition]
@@ -1967,6 +1970,11 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 共有の[ディレクティブ](./class.ja.md#ディレクティブ)を再利用します。
 除去は区切りを補いません。
 内容、順序、複数行の列を保ち、独立したディレクティブは揃えます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 独立したディレクティブを、周囲の文と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
@@ -1978,6 +1986,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: system-boundaries/boundary-id-title-directed-gap]
 [fixture: arrows/semantic-operator-directives]
 [fixture: arrow-id-boundaries/arrow-marker-both-gap-sides]
+[fixture: usecase/directives/directive-star-interior-kept]
 
 ヘッダー行のディレクティブはヘッダーと同じ行に残します。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。
