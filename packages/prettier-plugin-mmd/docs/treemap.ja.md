@@ -555,8 +555,9 @@ mermaid.js は、バックスラッシュでエスケープされていないコ
 CSS は空白の連続を 1 つとして読みます。
 スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
-文字列が囲まない `,` の前には空白を置かず、後に 1 つ置きます。
-文字列が囲む `,` の前後の空白は、
+文字列、コメント、`url(` の括弧が囲まない `,` の前には空白を置かず、
+後に 1 つ置きます。
+文字列、コメント、`url(` の括弧が囲む `,` の前後の空白は、
 書かれたまま残します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照）。
@@ -572,9 +573,10 @@ Db は各スタイルの空白を保つので変わりますが、描かれる�
 [fixture: treemap/styles/trailing-before-semicolon]
 [fixture: treemap/styles/escaped-comma-spaced]
 
-スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+文字列と `url(` の括弧の中の文字は値の文字として読み、
 コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
@@ -583,12 +585,44 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode --c\:d: red, fill: var(--c\:d)` に、
 `classDef treemapNode /*a:b*/fill:red` は、
 `classDef treemapNode /*a:b*/fill: red` になります。
+文字列と `url(` の括弧の中の `:` も、Prettier が CSS を印字するのと同じく、
+書かれたままです。
+`classDef treemapNode font-family:'a','c  :  d'` は、
+`classDef treemapNode font-family: 'a', 'c  :  d'` に、
+`classDef treemapNode fill:red,url(http://x)` は、
+`classDef treemapNode fill: red, url(http://x)` になります。
+閉じていない文字列と `url(` は、CSS の読み方でスタイルの残りを含みます。
+`classDef treemapNode font-family:x,"a  :  b` は、
+`classDef treemapNode font-family: x, "a  :  b` になります。
+`classDef treemapNode fill:red,url(http://x  :  y` は、
+`classDef treemapNode fill: red, url(http://x  :  y` になります。
+`classDef treemapNode font-family:'a  :  b` は、
+`classDef treemapNode font-family: 'a  :  b` に、
+`classDef treemapNode fill:url(http://x  :  y` は、
+`classDef treemapNode fill: url(http://x  :  y` になります。
+キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
+は、`:` をキーのコロンとして印字した形と、対象にするどの版でも違って描かれます。
+その形は `classDef treemapNode font-family:'a: b` です。
+ほかの値の後ろにある単一引用符で始まる閉じていない文字列を持つ `classDef` と、
+キーの `:` の直後にある閉じていない `url(` を持つ `classDef` は、
+`:` をキーのコロンとして印字した形と、対象にする版の一部が違って描きます。
+その形は `classDef treemapNode font-family:x,'a: b` と
+`classDef treemapNode fill:url(http://x: y` です。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 どの leaf もクラス `treemapNode` を持つので、
 その `classDef` はすべての leaf に届きます。
 
 [fixture: treemap/styles/class-def-colon-escaped-kept]
 [fixture: treemap/styles/class-def-treemap-node-colon-escaped-kept]
 [fixture: treemap/styles/class-def-colon-in-comment-kept]
+[fixture: treemap/styles/class-def-colon-in-string-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-kept]
+[fixture: treemap/styles/class-def-colon-in-url-kept]
+[fixture: treemap/styles/class-def-colon-in-open-url-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-after-key-kept]
+[fixture: treemap/styles/class-def-colon-in-open-url-after-key-kept]
+[fixture: treemap/styles/class-def-colon-in-open-string-after-value-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 値が空でなければ `:` の後ろに空白を 1 つ置き、
@@ -684,8 +718,8 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
 `classDef kk :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
 丸括弧が開いているので、書かれたまま残します。
-文字列が囲まない `,` のうち、コメント、`url(`、丸括弧、
-角括弧が囲むものの前後の空白は、ほかの `,` と同じく、前には置かず、
+文字列、コメント、`url(` のどれも囲まない `,` の前後の空白は、
+丸括弧や角括弧が囲む場合も、ほかの `,` と同じく、前には置かず、
 後に空白 1 つを置きます。
 空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
@@ -707,6 +741,50 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 [fixture: treemap/styles/class-def-string-comma-kept]
 [fixture: treemap/styles/class-def-comma-outside-string-spaced]
 
+コメントと `url(` の括弧が囲む `,` は、前後の空白とともに書かれたまま残します。
+`classDef kk fill:url(a ,  b)` は、`classDef kk fill: url(a ,  b)` と、
+`classDef kk fill:url(a,b)` は、`classDef kk fill: url(a,b)` と、
+`classDef kk fill:red /* a ,  b */` は、
+`classDef kk fill: red /* a ,  b */` と印字します。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
+`classDef kk fill:url( a,b )` は括弧の両端の空白を残します。
+スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
+ほかのスタイルと同じに読みます。
+`,` の横の空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
+書かれたまま印字します（`url(a ,  b)` と `url(a,b)` はそのままです）。
+`rgb(` の中の `,` は、前には空白を置かず、後に空白 1 つを置いて印字します。
+`url(a,b)` の両方の形を描き、
+対象にする版のすべてが同じに描きました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+閉じていない `url(` とコメントは、スタイルの終わりまで続くので、
+その後ろの `,` は、前後の空白とともに書かれたまま残します。
+`classDef kk fill:url(a ,  b` は `classDef kk fill: url(a ,  b` と、
+`classDef kk fill:red /* a ,  b` は `classDef kk fill: red /* a ,  b`
+と印字します。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形も与えます。
+Prettier は、
+閉じていないコメントと `url(` を構文エラーにするので（CSS の `a { fill: /*x,y }`
+と `a { fill: url(x,y }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`,` の前後の空白を書かれたまま印字します（`/* x  ,  y */` と `url(a  ,  b)`
+はそのままです）。
+そのため、コメントや `url(` を閉じても、中の `,` の前後の空白は変わりません。
+`classDef` を終わらせる `;` は、ここでも、
+ほかのスタイルの後ろと同じく落とします。
+`classDef kk fill:red /* a ,  b;` は `classDef kk fill: red /* a ,  b`
+と印字します。
+
+[fixture: treemap/styles/class-def-comma-in-url-or-comment-kept]
+[fixture: treemap/styles/class-def-comma-in-unclosed-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a treemap classDef statement]
+[test: U+2029 after the comma in the parentheses of url( of a treemap classDef statement]
+[test: U+2028 before the comma in a comment of a treemap classDef statement]
+[test: U+2029 after the comma in a comment of a treemap classDef statement]
+
 文字列は、同じ種類の次の引用符で終わります。
 その引用符は、バックスラッシュが打ち消していないものです。
 閉じていない文字列は、スタイルの末尾まで続きます。
@@ -720,17 +798,26 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 `classDef kk content:"a\\",  b:c` では、
 バックスラッシュ 2 つと引用符が文字列を終わらせるので、
 `classDef kk content: "a\\", b: c` と印字します。
-コメントの中の引用符は文字列を始めないので、
+コメントの中の引用符は文字列を始めません。
+コメントの後ろにある `,` は、ほかの `,` と同じ形で印字するので、
 `classDef kk fill:red /* "a ,  b" */,stroke:blue` は、
-`classDef kk fill: red /* "a, b" */, stroke: blue` と印字します。
+`classDef kk fill: red /* "a ,  b" */, stroke: blue` と印字します。
 バックスラッシュが打ち消す `,` はスタイルを分けないので、
 `classDef kk content:"x\,  y"` の `,` の前後の空白も、
 バックスラッシュが打ち消さない文字列の `,` と同じく、書かれたまま残します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`classDef kk content:"a ,  b"   x   y` は、
+`classDef kk content: "a ,  b" x y` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: treemap/styles/class-def-string-end-kept]
 [fixture: treemap/styles/class-def-string-unclosed-kept]
 [fixture: treemap/styles/class-def-string-end-spaced]
 [fixture: treemap/styles/class-def-string-escaped-comma-kept]
+[fixture: treemap/styles/class-def-string-run-after-spaced]
 
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef kk a:hover {color:red};` は、`classDef kk a:hover {color:red}` と、
@@ -782,6 +869,7 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 バックスラッシュでエスケープされた `,` はスタイルの一部です。
 文字列の引用符と `%` のテキストは書かれた値の一部で、文字列、コメント、
 `url(` の括弧の中の連続は保ちます。
+コメントと `url(` の括弧の中にある `,` の前後の空白も同じです（上を参照）。
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]

@@ -827,10 +827,11 @@ agentflow/lex-empty-call-before-url-tooltip] [fixture:
 agentflow/lex-empty-markdown-before-callback-tooltip] [fixture:
 agentflow/lex-mixed-empty-forms-before-url-tooltip]
 
-textBeforeUrl covers such forms before or after href; href remains a keyword
-unit of the parent. Every URL and tooltip StringLiteral is closed and nonempty,
-including whitespace-only strings. A terminal empty description block after the
-URL is a following statement, not a prefix. If tooltip is null,
+textBeforeUrl covers such forms before or after href, except an erased click,
+which stands only after href or before a URL without href; href remains a
+keyword unit of the parent. Every URL and tooltip StringLiteral is closed and
+nonempty, including whitespace-only strings. A terminal empty description block
+after the URL is a following statement, not a prefix. If tooltip is null,
 textBeforeTooltip is empty. A block before a target has no prefix field and is
 rejected when it cannot be a following statement.
 
@@ -840,7 +841,8 @@ agentflow/gram-click-erased-before-url-tooltip] [fixture:
 agentflow/gram-click-erased-after-href] [fixture:
 agentflow/gram-empty-description-before-href] [fixture:
 agentflow/gram-url-tooltip-whitespace-only] [fixture:
-agentflow/gram-empty-description-after-url-glued]
+agentflow/gram-empty-description-after-url-glued] [fixture:
+agentflow/gram-click-erased-before-href]
 
 Closed empty blocks (kind empty-description-block) before a URL or callback
 tooltip use textBeforeTooltip, just like the erased click marker (kind click).

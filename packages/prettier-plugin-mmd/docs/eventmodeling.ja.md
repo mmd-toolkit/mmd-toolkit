@@ -703,6 +703,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: eventmodeling/gwt-clauses-and-items/without-when-repeated-items]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-inline-alternative]
+[fixture: eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
 

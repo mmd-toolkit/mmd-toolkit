@@ -217,7 +217,14 @@ export function addWordGapEdits(
   const end = range[1]
   const colon = reading?.colon ?? findStyleColon(source, start, end)
   const hasColon = colon !== -1
-  for (const edit of styleRunEdits(source, start, end, joinsFormFeeds)) {
+  const startsAfterWord = start > range[0]
+  for (const edit of styleRunEdits(
+    source,
+    start,
+    end,
+    joinsFormFeeds,
+    startsAfterWord,
+  )) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
     if (!edits.some((other) => other.range[0] < to && from < other.range[1]))
@@ -298,15 +305,15 @@ export interface StyleListUse {
   readonly fillOfLabel?: FillOfLabel | null
   /**
    * A backslash escapes a `,`: `a\,b` is one style, and a space between the
-   * backslash and a `,` decides that. Only the `classDef` of flowchart and
-   * agentflow reads it so; their `style` and `linkStyle` end a style at every
-   * `,`.
+   * backslash and a `,` decides that. Only the `classDef` of flowchart,
+   * swimlane, agentflow, and treemap reads it so; the `style` and `linkStyle`
+   * of the first three end a style at every `,`.
    */
   readonly escapesComma?: boolean
   /**
-   * The statement is a `style` or a `classDef` of a class diagram: a run of
-   * spaces and tabs between the words of a style is printed as one space (see
-   * `addWordGapEdits`).
+   * A run of spaces and tabs between the words of a style is printed as one
+   * space (see `addWordGapEdits`): the `style`, `classDef`, and `linkStyle` of
+   * class, block, state, flowchart, swimlane, agentflow, and treemap.
    */
   readonly collapsesWordGaps?: boolean
   /**
@@ -328,21 +335,49 @@ export interface StyleListUse {
    * mermaid.js puts the styles of the statement in the style sheet of the
    * figure, where a style whose first `:` ends the selector of a rule is a
    * rule, and the text before the `{` is its selector: the `classDef` of a
-   * block, a state, and a treemap diagram, and the `style` of a class diagram.
-   * The whitespace around the `:` of such a style stays, and the styles are
-   * read as one text (see `readStyles` and `addColonEdit`).
+   * block, a state, a treemap, and a class diagram, and the `style` of a class
+   * diagram.
+   * Whether whitespace stands before and after the `:` of such a style stays,
+   * not the whitespace itself: a run of whitespace there is printed as one
+   * space (`classDef k a  :  hover {color:red}` is printed
+   * `classDef k a : hover {color:red}`). The styles are read as one text (see
+   * `readStyles` and `addColonEdit`).
    */
   readonly readsRules?: boolean
   /**
    * mermaid.js keeps the whitespace around a `,` that a string holds, in the
    * text that reaches the figure, so that whitespace is a character of the
-   * string and stays as written: the `style` of a class diagram and the
-   * `classDef` of a treemap diagram. Where it is not set, the whitespace around
-   * such a `,` is printed as around any other, as mermaid.js takes the
-   * whitespace at the ends of each style away: the `classDef` of a block and a
-   * state diagram. Only with `readsRules`.
+   * string and stays as written where this is set. Where it is not set, the
+   * whitespace around such a `,` is printed as around any other, as mermaid.js
+   * takes the whitespace at the ends of each style away: the `classDef` of a
+   * block and a state diagram, and the `style` of a swimlane, an agentflow, and
+   * a state diagram, which mermaid.js cuts at the `,`. The one exception is a
+   * `style` of a state diagram that mermaid.js 10.9.8 reads as a state with a
+   * description (see `readsStyleAsDescription`): it draws the `,` there as a
+   * character of the description, so whether whitespace stands before and
+   * after each `,` stays, a run becoming one space
+   * (`style A content:'a ,  b   c'   x   y` is printed
+   * `style A content: 'a , b   c' x y`). The runs and the `:` that the string
+   * holds in the style after that `,` are characters of the string
+   * and stay as written whether or not this is set; the text after the end of
+   * such a string is outside it, so a run there is printed as one space. A
+   * statement that reads no rules (see `readsRules`) is read for its strings,
+   * comments, and `url(` only (see `readWithoutRules`). The whitespace around a
+   * `,` that a comment or the parentheses of `url(` hold stays as written in
+   * every statement, whether or not this is set (docs/class.md, Whitespace
+   * between tokens).
    */
   readonly keepsStringGaps?: boolean
+  /**
+   * mermaid.js 10.9.8 reads the statement as a class and its member where the
+   * styles hold one `:`, and draws the text after the `:` as the member, so the
+   * whitespace around every `,` of that text is drawn: the `classDef` of a
+   * class diagram. Whether whitespace stands before a `,` and after it stays,
+   * and a run of spaces and tabs is printed as one space, which 10.9.8 draws
+   * the same. Not where the styles hold a second `:`, which 10.9.8 rejects (see
+   * `holdsOneColon`).
+   */
+  readonly readsMemberText?: boolean
   /**
    * mermaid.js takes the whitespace before the `:` of the first style away
    * before it puts the style in the style sheet: the `style` of a class
@@ -372,8 +407,11 @@ function keepsLabelStyleGap(
  * and one space after it. mermaid.js draws the same figure whatever the
  * whitespace there: it takes the whitespace around the name and the value of a
  * style away before it makes the CSS of the figure (docs/flowchart.md,
- * Styles), except in the selector of a rule (see `readsRules` below). The Db
- * keeps the whitespace in the styles, so it changes (see
+ * Whitespace between tokens), except in the selector of a rule (see
+ * `readsRules` below), around a `,` that a string, a comment, or `url(` holds
+ * (see `keepsStringGaps`), and around the `,` of a `classDef` of a class
+ * diagram whose styles hold one `:` (see `readsMemberText`). The Db keeps the
+ * whitespace in the styles, so it changes (see
  * `styleDbForFormattingComparison`). The styles lie in the atoms as written,
  * and the edits are made in the atoms that hold them: where the layout makes
  * each style an atom of its own, the commas between them are the business of
@@ -439,6 +477,13 @@ function keepsLabelStyleGap(
  * whitespace before its `:` in mermaid.js, so that such a first style is
  * printed as above where whitespace follows its `:`.
  *
+ * `readsMemberText` is set for the `classDef` of a class diagram. mermaid.js
+ * 10.9.8 draws the text after the `:` of a `classDef` whose styles hold one `:`
+ * as the member of a class, so the whitespace around each `,` of it is drawn:
+ * whether whitespace stands before a `,` and after it stays, a run of spaces
+ * and tabs becoming one space (docs/class.md, Whitespace between tokens; see
+ * `holdsOneColon`).
+ *
  * `joinsStyles` is set for the statements whose styles mermaid.js joins with
  * `;` into one CSS text without taking their whitespace away: a `linkStyle`
  * (the path of a link), the `style` of a block diagram (a block arrow and a
@@ -485,6 +530,7 @@ export function normalizeStyleList(
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
+    readsMemberText = false,
     dropsGapBeforeFirstColon = false,
   }: StyleListUse = {},
 ): void {
@@ -507,9 +553,8 @@ export function normalizeStyleList(
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
   const [from, to] = [first.range[0], last.range[1]]
-  const readings = readsRules
-    ? readStyles(source, from, to, escapesComma)
-    : undefined
+  const readings = readStyles(source, from, to, escapesComma)
+  const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
   let previousEnd = -1
   let hasFillColonBefore = false
   for (let start = from, index = 0; start <= to; index++) {
@@ -530,7 +575,17 @@ export function normalizeStyleList(
       core = [core[0], core[1] + 1]
     }
     if (!keepsValue) {
-      const reading = readings?.[index]
+      const read = readings[index]
+      // A style that goes on with a string, a comment, or `url(` of the style
+      // before it is read once, from where that string, comment, or `url(`
+      // ends, whether or not the statement keeps the whitespace around the `,`
+      // that it holds (see `StyleListUse.keepsStringGaps`): what stands inside
+      // is characters of it, and only what stands after its end is outside.
+      const reading = readsRules
+        ? read
+        : read?.startsInString || read?.startsInKeptRegion
+          ? readWithoutRules(source, core, read)
+          : undefined
       addColonEdit(source, core, edits, {
         keepsGapAfterStroke,
         keepsGapAfterFill:
@@ -543,8 +598,9 @@ export function normalizeStyleList(
         reading,
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
       })
-      if (collapsesWordGaps)
+      if (collapsesWordGaps) {
         addWordGapEdits(source, core, edits, joinsFormFeeds, reading)
+      }
     }
     if (trimsEnd && comma === to && core[1] < comma) {
       // A directive right after the whitespace keeps whether whitespace stands
@@ -558,19 +614,25 @@ export function normalizeStyleList(
     }
     if (
       previousEnd !== -1 &&
-      !(keepsStringGaps && readings?.[index]?.startsInString)
+      !(keepsStringGaps && readings[index]?.startsInString) &&
+      !readings[index]?.startsInKeptRegion
     ) {
-      const touchesWord =
-        core[0] === start &&
-        ((keepsSpaceBeforeFill && source.text.startsWith("fill", core[0])) ||
-          (isLinkStyle && source.text.startsWith("stroke:", core[0])) ||
-          labelStyleNames.some((name) =>
-            source.text.startsWith(`${name}:`, core[0]),
-          ))
-      edits.push(
-        { range: [previousEnd, start - 1], replacement: "" },
-        { range: [start, core[0]], replacement: touchesWord ? "" : " " },
-      )
+      if (keepsGapKinds) {
+        addGapKindEdit(edits, [previousEnd, start - 1])
+        addGapKindEdit(edits, [start, core[0]])
+      } else {
+        const touchesWord =
+          core[0] === start &&
+          ((keepsSpaceBeforeFill && source.text.startsWith("fill", core[0])) ||
+            (isLinkStyle && source.text.startsWith("stroke:", core[0])) ||
+            labelStyleNames.some((name) =>
+              source.text.startsWith(`${name}:`, core[0]),
+            ))
+        edits.push(
+          { range: [previousEnd, start - 1], replacement: "" },
+          { range: [start, core[0]], replacement: touchesWord ? "" : " " },
+        )
+      }
     }
     previousEnd = core[1]
     hasFillColonBefore ||= source.text.slice(start, comma).includes("fill:")
@@ -588,6 +650,54 @@ export function normalizeStyleList(
       ),
     ),
   )
+}
+
+/**
+ * The reading of a style that starts inside a string, a comment, or the
+ * parentheses of `url(` that the style before it opens, in a statement that
+ * reads no rules (see `StyleListUse.readsRules`): what stands before the end of
+ * the string, the comment, or the parentheses is characters of it, and stays as
+ * written; the first `:` is the first one after that end, and it is a colon
+ * between a name and a value, never the end of a selector. The whitespace
+ * around the `,` that starts the style is no part of this reading: whether it
+ * stays is the business of `StyleListUse.keepsStringGaps`.
+ */
+function readWithoutRules(
+  source: Source,
+  core: Range,
+  reading: StyleReading,
+): StyleReading {
+  return {
+    ...reading,
+    colon: findStyleColon(
+      source,
+      Math.max(core[0], reading.continuedUntil),
+      core[1],
+    ),
+    role: "declaration",
+  }
+}
+
+/**
+ * Whether the styles at `[from, to)` hold one `:`, wherever it stands: in a
+ * string, a comment, parentheses, or an escape too. mermaid.js 10.9.8 reads a
+ * `classDef` of a class diagram as a class and its member, and takes the text
+ * after the first `:` up to the next `:` as the member, so it rejects the line
+ * where a second `:` stands (docs/class.md, Whitespace between tokens).
+ */
+function holdsOneColon(source: Source, from: number, to: number): boolean {
+  const first = source.text.indexOf(":", from)
+  if (first === -1 || first >= to) return false
+  const second = source.text.indexOf(":", first + 1)
+  return second === -1 || second >= to
+}
+
+/**
+ * Adds the edit that prints the whitespace in `range` as one space, and none
+ * where there is none (see `StyleListUse.readsMemberText`).
+ */
+function addGapKindEdit(edits: TextEdit[], range: Range): void {
+  if (range[0] < range[1]) edits.push({ range, replacement: " " })
 }
 
 /**
@@ -1683,9 +1793,9 @@ interface ColonGap {
 }
 
 /**
- * The first `:` of the style at `[start, end)` that no escape and no comment
- * holds (see `findStyleColon`) and the whitespace around it, or undefined where
- * the style has none. A style that starts with the `:` has no name before it.
+ * The first `:` of the style at `[start, end)` that no escape, comment,
+ * string, or `url(` holds (see `findStyleColon`) and the whitespace around it,
+ * or undefined where the style has none. A style that starts with the `:` has no name before it.
  * A backslash directly before the whitespace before the `:` escapes its first
  * space, and CSS reads the first whitespace after the digits of an escape of
  * hexadecimal digits (`\6c `) as part of the escape, so that whitespace stays
