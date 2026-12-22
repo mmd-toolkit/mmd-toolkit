@@ -295,9 +295,11 @@ export function layoutStatement(
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // and the `,` of the styles, except before a style that starts with `fill`
     // in a `linkStyle` with link numbers, in the styles of a `linkStyle` where
-    // mermaid.js reads them as the styles of a link, between `stroke` and the
-    // `:` in the styles that can reach a link, and between `fill` and the `:`
-    // in a `linkStyle` (docs/flowchart.md, Styles).
+    // mermaid.js reads them as the styles of a link, around a `,` that a string
+    // holds, except in the `style` of a swimlane diagram (see
+    // `StyleListUse.keepsStringGaps`), between `stroke` and the `:` in the
+    // styles that can reach a link, and between `fill` and the `:` in a
+    // `linkStyle` (docs/flowchart.md, Whitespace between tokens).
     const isLinkStyle =
       statement.type === "FlowchartLinkStyleStatement" ||
       statement.type === "FlowchartDefaultLinkStyleStatement"
@@ -320,6 +322,12 @@ export function layoutStatement(
       escapesComma: statement.type === "FlowchartClassDefStatement",
       collapsesWordGaps: true,
       joinsFormFeeds: true,
+      // The whitespace around a `,` that a string holds stays, except in the
+      // `style` of a swimlane diagram, which every version that counts draws
+      // the same without it (docs/flowchart.md, Whitespace between tokens).
+      keepsStringGaps:
+        statement.type !== "FlowchartStyleStatement" ||
+        source.root.diagramType !== "swimlane",
     })
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout

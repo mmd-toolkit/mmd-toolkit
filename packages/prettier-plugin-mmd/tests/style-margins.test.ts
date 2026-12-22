@@ -143,6 +143,29 @@ const restored: readonly DbPair[] = [
     },
   },
   {
+    name: "a run after a string that spans the comma that splits the styles of a vertex of a flowchart",
+    before: {
+      vertices: [{ id: "A", styles: ["content:'a ", "  b'   x   y"] }],
+    },
+    after: { vertices: [{ id: "A", styles: ["content: 'a ", "  b' x y"] }] },
+  },
+  {
+    name: "a run after a string that spans the comma that splits the styles of a classDef of an agentflow",
+    diagramType: "agentflow",
+    before: {
+      classDefs: [{ id: "k", styles: ["content:'a ", "  b'   x   y"] }],
+    },
+    after: { classDefs: [{ id: "k", styles: ["content: 'a ", "  b' x y"] }] },
+  },
+  {
+    name: "a run after a string that spans the comma that splits the styles of a block",
+    diagramType: "block",
+    before: {
+      children: [{ id: "A", styles: ['content:"a ', '  b"   x   y'] }],
+    },
+    after: { children: [{ id: "A", styles: ['content: "a ', '  b" x y'] }] },
+  },
+  {
     name: "the whitespace at the ends of a style",
     before: { classDefs: [{ id: "c", styles: ["fill:#f00", "color:red "] }] },
     after: { classDefs: [{ id: "c", styles: ["fill:#f00", " color:red"] }] },
@@ -324,6 +347,11 @@ const restored: readonly DbPair[] = [
 ]
 
 const kept: readonly DbPair[] = [
+  {
+    name: "a run changed inside a string that spans the comma that splits the styles of a vertex of a flowchart",
+    before: { vertices: [{ id: "A", styles: ["content:'a ", "  b   c'"] }] },
+    after: { vertices: [{ id: "A", styles: ["content: 'a ", "  b c'"] }] },
+  },
   {
     name: "a space added in a string after a colon in a rule",
     diagramType: "block",
