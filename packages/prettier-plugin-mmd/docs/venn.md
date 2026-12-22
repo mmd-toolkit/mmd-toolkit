@@ -1108,8 +1108,13 @@ U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
 space (`title %%{x}%%  T  ` is printed `title %%{x}%% T  `), as the Venn column
-of the first table gives. A `%%` after U+2028 or U+2029 starts a comment, since
-these two start one although they end no line (see
+of the first table gives. A directive that starts the title and is not closed
+can take line breaks and the first word of the next line as its argument (see
+[Directives](../../spec/docs/common.md#directives)), so no space is added after
+it, and a line that the title continues on keeps its column: in `title %%{x`
+followed by a line `set A`, the directive takes `set` and the title is `A`, and
+only the title line is indented. A `%%` after U+2028 or U+2029 starts a comment,
+since these two start one although they end no line (see
 [Comment lines](../../spec/docs/common.md#comment-lines)). Where the frontmatter
 or directives of the diagram declare `white-space` for the title, the spaces and
 tabs before a directive or a `%%` stay as written too (see
@@ -1137,7 +1142,8 @@ venn/title/title-white-space-frontmatter-comment-mark-gap-kept] [test: the title
 of a Venn diagram with a directive that holds a line break or a semicolon]
 [fixture: venn/title/title-comment-mark-tab-gap-collapsed] [fixture:
 venn/title/title-white-space-comment-mark-tab-gap-kept] [fixture:
-venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
+venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept] [fixture:
+venn/title/title-unclosed-directive-then-next-line-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer

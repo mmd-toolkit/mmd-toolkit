@@ -1607,12 +1607,17 @@ U+2028 と U+2029 は、その場所に残します。
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
-`style`・`classDef`・`linkStyle` の文では、最初のスタイルの前の空白は、
+`style` と `linkStyle` の文では、最初のスタイルの前の空白は、
 mermaid.js の文の規則が読むものなので、空白 1 つにします。
 そこにディレクティブがあれば、[ディレクティブ](#ディレクティブ)のとおり、
 その空白をディレクティブの前に置きます。
 `style A %%{init: {}}%% fill:red` は、
 `style A %%{init: {}}%%fill:red` と印字します。
+`classDef` の文の名前と最初のスタイルの間のディレクティブは、
+空白 1 つの隙間と同じに、
+両側に空白を 1 つずつ置きます（[ディレクティブ](#ディレクティブ)を参照）。
+`classDef c %%{init: {}}%%fill:red` は、
+`classDef c %%{init: {}}%% fill:red` と印字します。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。
@@ -1824,7 +1829,7 @@ linkStyle default interpolate   basis   %%{init: {}}%%  %%{init: {}}%%stroke:red
 flowchart LR
   A
   style A %%{init: {}}%%%%{init: {}}%%fill:red
-  classDef a,b %%{init: {}}%%%%{init: {}}%%fill:red
+  classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
   A --> A
   linkStyle 0 %%{init: {}}%%fill:red
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
@@ -4009,6 +4014,10 @@ Prettier は 2 つの演算子の間のブロックコメントを、
 `note for` のような単位や `click A href` の `href` は、
 空白をちょうど 1 文字読みます。
 ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
+mermaid.js は、`click A %%{init: {}}%% href "u"` を、
+数えるどの版でも拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 そのため、ディレクティブはその 1 つの空白の後ろに置き、後ろの単位に接します。
 `note%%{init: {}}%% for A "t"` は `note %%{init: {}}%%for A "t"` に、
 `click A%%{init: {}}%% href "u"` は `click A %%{init: {}}%%href "u"`
@@ -4029,6 +4038,58 @@ Prettier は 2 つの演算子の間のブロックコメントを、
 Prettier は `m( /*x*/  );` を `m(/*x*/);` と印字します。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
+
+ラベルは、開きの括弧と最初の `|` の内側に空白を置きません。
+ラベルを引用符なしで印字するとき、そこのディレクティブは、括弧か `|` に接し、
+後ろに空白 1 つを置きます。
+Prettier は、開きの括弧の後のブロックコメントを、そう印字します。
+`a = [/* c */b]` は `a = [/* c */ b];` に、`f(/* c */b)` は `f(/* c */ b);` に、
+`x = { k: /* c */b }` は `x = { k: /* c */ b };` になります。
+`A[%%{init: {}}%%T]` は `A[%%{init: {}}%% T]` に、
+`A -->|%%{init: {}}%%t| B` は `A -->|%%{init: {}}%% t| B` に、
+`subgraph S[%%{init: {}}%%T]` は `subgraph S[%%{init: {}}%% T]` と印字します。
+ディレクティブが複数あるときは、空白 1 つずつ離して置きます。
+引用符なしで印字する引用符つきのラベルも、同じ規則に従います。
+`E[%%{init: {}}%%"c"]` は `E[%%{init: {}}%% c]` と印字します。
+mermaid.js はラベルの先頭の空白を捨てるので Db は同じで、
+数えるどの版も同じ図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+ラベルの前の空白を書かれたとおりに保つ所では、
+隙間も書かれたままです（詳しくは [ラベルの内側の空白](#ラベルの内側の空白)
+を参照）。
+`A -->|%%{init: {}}%%-y| B` は変えません。
+引用符つきで印字するラベルは引用符から始まります。
+mermaid.js は、`A[%%{init: {}}%% "a]b"]` のような、
+ディレクティブと引用符の間の空白を、
+数えるどの版でも拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+そのため、ディレクティブは引用符に接し、`A[%%{init: {}}%%"a]b"]` は変えません。
+
+[fixture: directives/quoted-label-directive-touching-quote-kept]
+[fixture: directives/shape-label-directive-touching-text-space-added]
+[fixture: directives/link-label-directive-touching-text-space-added]
+[fixture: directives/subgraph-title-directive-touching-text-space-added]
+[fixture: directives/quoted-label-directive-touching-quote-dropped-space-added]
+[fixture: directives/swimlane-shape-label-directive-touching-text-space-added]
+[fixture: directives/label-starting-apart-directive-touching-kept]
+
+通常の隙間が空白 1 つの所、つまり `accTitle:` と `accDescr:` のコロンの後と、
+`direction` とその値の間では、ディレクティブの両側に空白を 1 つずつ置きます。
+`accTitle: %%{init: {}}%%T` は `accTitle: %%{init: {}}%% T` に、
+`direction %%{init: {}}%%LR` は `direction %%{init: {}}%% LR` と印字します。
+ほかの 23 の図種は、コロンの後の隙間に空白を置きます。
+数え方は [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
+を参照してください。
+mermaid.js はディレクティブを取り除くので、
+数えるどの版も同じ図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: accessibility-lines/colon-with-directive-before-the-text]
+[fixture: accessibility-lines/swimlane-colon-with-directive-before-the-text]
+[fixture: directives/direction-directive-touching-value-space-added]
 
 1 つの隙間のディレクティブどうしは、
 それぞれが両側に空白を置く隙間では空白 1 つ離れます。

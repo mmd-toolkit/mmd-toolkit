@@ -858,10 +858,9 @@
   the end of a text.
 
   > **NOTE:**\
-  > Overturned in the next release: a directive in a gap is printed with a space
-  > on each side, as in `A %%{init: {}}%% --> B`, and touches the unit after it
-  > only before a unit for which the form with the space is rejected or draws
-  > something else.
+  > Overturned in the next release: a directive has a space after it, as in
+  > `A %%{init: {}}%% --> B`, unless the space would make mermaid.js reject the
+  > text or draw it differently, as in `note %%{init: {}}%%for A "t"`.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the directives that end a text in one form, whatever the whitespace at the
   end of the line: `title T  %%{init: {}}%%  %%{init: {}}%%  ` becomes

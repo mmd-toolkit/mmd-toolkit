@@ -44757,7 +44757,7 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%% A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of a class diagram",
@@ -44872,7 +44872,7 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of an agentflow diagram",
     "agentflow-beta TB\naccDescr: %%{x}%% A  b\nA\n",
-    "agentflow-beta TB\n  accDescr: %%{x}%%A b\n  A\n",
+    "agentflow-beta TB\n  accDescr: %%{x}%% A b\n  A\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of an ishikawa diagram",
@@ -47078,17 +47078,17 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%  A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "a tab after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%\tA  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "a no-break space after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%\u00a0A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "a U+2028 after a directive at the start of the accDescr line of a flowchart",
@@ -47103,27 +47103,27 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "no whitespace after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "two directives with a space between them at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%% %%{y}%% A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%%%{y}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% %%{y}%% A b\n  A --> B\n",
   ],
   [
     "two directives that touch at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%%%{y}%%A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%%%{y}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% %%{y}%% A b\n  A --> B\n",
   ],
   [
     "a directive that holds a line break at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{init: {\n}}%% A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{init: {\n}}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{init: {\n}}%% A b\n  A --> B\n",
   ],
   [
     "a directive that holds a semicolon at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{init: {a;b}}%% A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{init: {a;b}}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{init: {a;b}}%% A b\n  A --> B\n",
   ],
   [
     "two spaces after a directive at the start of the accDescr line of a state diagram",
@@ -47468,7 +47468,7 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
   [
     "the other whitespace characters that are like a no-break space after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%\u00a0A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
     whitespaceLikeANoBreakSpace,
   ],
   [

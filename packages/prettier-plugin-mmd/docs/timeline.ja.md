@@ -388,9 +388,9 @@ timeline
 
 ### period と event
 
-期間とイベントは、行の最後のイベントの末尾の空白とタブと、
-`:` の前に足す空白を除き、テキストと `:` の間の空白も含め、
-書かれたまま印字します。
+期間とイベントは、行の最後のイベントの末尾の空白とタブ、`:` の前に足す空白、
+ディレクティブとイベントのテキストの間に足す空白を除き、
+テキストと `:` の間の空白も含め、書かれたまま印字します。
 mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 period の末尾の空白（`:` の前の空白）と、
@@ -1832,6 +1832,22 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
 
+イベントの `:` とそのテキストの間にディレクティブがあるときは、
+`:` の後のほかの隙間と同じに、ディレクティブの両側に空白を 1 つずつ置きます。
+`b : %%{init: {}}%%e` は `b : %%{init: {}}%% e` と印字します。
+イベントのテキストは、足した空白を読みます。
+その空白は Db にあり、
+図には描かれません（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+
+[fixture: directives/event-directive-touching-text-space-added]
+[fixture: directives/event-directive-and-tab-after-touching-colon-space-added]
+[fixture: directives/event-two-directives-touching-text-space-added]
+[fixture: directives/later-event-directive-touching-text-space-added]
+[fixture: directives/continuation-event-directive-touching-text-space-added]
+[fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
+
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 指令はその後ろの空白を改行ごと取り込みます。
@@ -1893,7 +1909,7 @@ c : e%%{init: {}}%%: f
 ```mmd
 timeline
   a %%{init: {}}%%: e
-  b : %%{init: {}}%%e
+  b : %%{init: {}}%% e
   c : e %%{init: {}}%%: f
 ```
 

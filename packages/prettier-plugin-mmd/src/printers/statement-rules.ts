@@ -1123,6 +1123,19 @@ function findTextStart(
         end: to,
       }
     skipsDirective = true
+    // A directive that is not closed takes the whitespace after its argument,
+    // line breaks included, so nothing after it is a gap of its own and no
+    // space is put there (docs/compatibility.md, A line that a directive that
+    // is not closed joins).
+    if ("closed" in directive && !directive.closed)
+      return {
+        start: directive.range[1],
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: directive.range[1],
+      }
     directiveEnds.push(directive.range[1])
     offset = directive.range[1]
   }

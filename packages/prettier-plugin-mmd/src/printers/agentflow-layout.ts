@@ -844,6 +844,12 @@ export function layoutStatement(
       break
     case "AgentflowEmptyStatement":
       return keptAsWritten(start, end)
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+      // One space on each side of a directive between the colon and the text,
+      // as the other diagram types print it (docs/agentflow.md, Accessibility).
+      if (statement.value !== null) rules.set(statement.value.range[0], "space")
+      break
     case "AgentflowAccDescrBlockStatement":
       appendItems(kept, findAccDescrBlockStretches(source, statement))
       if (!statement.closed) return keptAsWritten(start, end)

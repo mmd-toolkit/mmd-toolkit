@@ -1929,10 +1929,27 @@ Prettier がブロックの中の行をそう印字するためです。
 互いに接する指令だけの行は、
 1 列目に置きます（[Click statements](#click-statements) を参照）。
 通常の隙間に空白を置く場合は、行内のディレクティブの両側に空白を置きます。
+`accTitle:` と `accDescr:` のコロンの後も同じです。
+2 つの `|` の間のリンクのラベルの前の隙間には空白がなく、
+そこのディレクティブは `|` に接し、
+後ろに空白を 1 つ置きます（詳しくは
+[ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照）。
+`A -->|%%{init: {}}%%t| B` は `A -->|%%{init: {}}%% t| B` と印字します。
+ラベルの前の空白を書かれたとおりに保つ所では、隙間も書かれたままで、
+`A -->|%%{init: {}}%%-y| B` は変えません。
+図形のラベルと flow の題は引用符つきで印字します。
+12.0.0 と 12.3.0 は、ディレクティブと開きの引用符の間の空白を拒否するので、
+ディレクティブは引用符に接します。
+`A[%%{init: {}}%%t]` は `A[%%{init: {}}%%"t"]` と印字します。
 2 つの `|` の間に残るリンクのラベルを閉じる `|` の後のノードは、
 空白をちょうど 1 文字置いて読むので、
+ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
+12.0.0 と 12.3.0 は `A -->|x.y| %%{init: {}}%% B` を拒否するので、
 そこのディレクティブは 1 つの空白の後ろに置き、ノードに接します。
-`A -->|x.y|%%{init: {}}%%B` は `A -->|x.y| %%{init: {}}%%B` と印字します。
+`A -->|x.y|%%{init: {}}%%B` は、
+`A -->|x.y| %%{init: {}}%%B` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 2 つの矢印の間に印字するラベルの後のノードには、通常の隙間があります。
 `A -->|x|%%{init: {}}%%B` は `A -- x --> %%{init: {}}%% B` と印字します。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
@@ -1949,6 +1966,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/header-directive-touching-body]
 [fixture: directives/header-touching-kept-line]
 [fixture: directives/node-after-link-label-one-space]
+[fixture: directives/link-label-directive-touching-text-space-added]
+[fixture: directives/label-starting-apart-directive-touching-kept]
+[fixture: directives/quoted-label-directive-touching-quote-kept]
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]

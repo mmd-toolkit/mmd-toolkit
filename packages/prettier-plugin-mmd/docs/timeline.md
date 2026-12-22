@@ -381,8 +381,9 @@ timeline
 
 A period and its events are printed as written, with the whitespace between
 their texts and their colons, except for the spaces and tabs at the end of the
-last event of a line and for a space that is added before a colon: mermaid.js
-keeps both in the Db, but draws the same text without them (see
+last event of a line, for a space that is added before a colon, and for a space
+that is added between a directive and the text of an event: mermaid.js keeps all
+three in the Db, but draws the same text without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The whitespace at the end of a period before its colon, and at both ends of an
 event beyond the one character after its colon, stays as written: `2004 : a` and
@@ -1782,6 +1783,19 @@ directive inside a value is part of that text.
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
 
+A directive that stands between the colon of an event and its text has a space
+on each side, as in the other gaps after a colon: `b : %%{init: {}}%%e` is
+printed `b : %%{init: {}}%% e`. The text of the event is then read with the
+space, which the Db holds and the figure does not draw (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: directives/event-directive-touching-text-space-added] [fixture:
+directives/event-directive-and-tab-after-touching-colon-space-added] [fixture:
+directives/event-two-directives-touching-text-space-added] [fixture:
+directives/later-event-directive-touching-text-space-added] [fixture:
+directives/continuation-event-directive-touching-text-space-added] [fixture:
+directives/first-event-directive-touching-text-before-continuation-space-added]
+
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
 also on the next line, and the directive takes the whitespace after it, line
@@ -1841,7 +1855,7 @@ Output
 ```mmd
 timeline
   a %%{init: {}}%%: e
-  b : %%{init: {}}%%e
+  b : %%{init: {}}%% e
   c : e %%{init: {}}%%: f
 ```
 

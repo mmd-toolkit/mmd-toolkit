@@ -586,6 +586,12 @@ Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 mermaid.js は `classDef` の後の名前を、空白をちょうど 1 文字置いて読みます。
 ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
+mermaid.js は、`classDef %%{init: {}}%% c1 color: #f00` を、
+数えるどの版でも拒否します。
+10.9.8 は、
+ディレクティブが接する形も拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 そのため、`classDef` と名前の間のディレクティブは、その 1 つの空白の後ろに置き、
 名前に接します（`classDef%%{init: {}}%% c1 color:#f00` は
 `classDef %%{init: {}}%%c1 color: #f00` と印字します）。

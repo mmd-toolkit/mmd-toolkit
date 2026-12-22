@@ -398,7 +398,7 @@ function layoutEvents(
     ) {
       lineEnds.push(previous)
     }
-    rules.set(event.range[0], "single")
+    rules.set(event.range[0], "space")
   }
   if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
     return keptAsWritten(start, end)

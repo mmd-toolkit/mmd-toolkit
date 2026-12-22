@@ -68,12 +68,14 @@ export interface Atom {
  * `tickInterval` and `todayMarker`, and the name of a section of a Gantt chart,
  * a user journey, and a timeline, which mermaid.js compares. It is also the
  * rule of the end of the period of a timeline before its colon, where a colon
- * takes no space before it, and of the event after that colon, whose text the
- * Db holds with the space that the form with the space adds, a change that no
- * kind of exception for texts permits (docs/compatibility.md, Directives
- * between tokens).
+ * takes no space before it (docs/compatibility.md, Directives between tokens).
+ * `"after"` is none where nothing stands in the gap, and where directives stand
+ * in it, they touch what stands before them and have one space after them: the
+ * gap before the label of a shape or of a link in a graph, which touches the
+ * bracket or the bar before it, as Prettier prints a comment after an opening
+ * bracket (docs/flowchart.md, Directives).
  */
-export type GapRule = "space" | "none" | "single"
+export type GapRule = "space" | "none" | "single" | "after"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -442,7 +444,7 @@ interface StatementLine extends Line {
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
   if (rule === "space" || rule === "single") return " "
-  if (rule === "none") return ""
+  if (rule === "none" || rule === "after") return ""
   return next.start > previous.end ? " " : ""
 }
 

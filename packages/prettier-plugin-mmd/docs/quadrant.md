@@ -549,9 +549,12 @@ styles/class-definition-with-an-ignored-semicolon] [fixture:
 styles/class-definition-space-before-the-comma-dropped]
 
 mermaid.js reads the name after `classDef` after exactly one whitespace
-character, and a space on each side of a directive would leave two. A directive
-between `classDef` and the name therefore stands after the one space and touches
-the name (`classDef%%{init: {}}%% c1 color:#f00` is printed
+character, and a space on each side of a directive would leave two: mermaid.js
+rejects `classDef %%{init: {}}%% c1 color: #f00` in every version that counts,
+and 10.9.8 rejects the form with the touching directive too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A directive between `classDef` and the name therefore stands after the one space
+and touches the name (`classDef%%{init: {}}%% c1 color:#f00` is printed
 `classDef %%{init: {}}%%c1 color: #f00`), and a directive between the name and
 the first style has a space on each side, as under
 [Directives](./flowchart.md#directives).

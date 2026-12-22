@@ -6,9 +6,11 @@ import { withoutBlanks } from "./db-values.ts"
  * The spaces and tabs of a text that mermaid.js keeps in the Db and draws
  * without, and that the formatter leaves out: at both ends, or at the end; or
  * all of those at the end or none; or one space that the formatter adds at the
- * end of a text that has none.
+ * end of a text that has none; or the spaces and tabs at the end, together with
+ * the spaces that the formatter adds at the start of a text that has none, each
+ * after a directive.
  */
-type Ends = "both" | "end" | "dropped" | "space"
+type Ends = "both" | "end" | "dropped" | "space" | "end-and-start-space"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type:
@@ -16,7 +18,9 @@ type Ends = "both" | "end" | "dropped" | "space"
  * whitespace at both ends the formatter leaves out; the events of a timeline
  * and the second description of a state, whose whitespace at the end it leaves
  * out, since the whitespace at their start is the padding that aligns colons
- * or is the text after a separator; the periods of a timeline, to which it adds
+ * or is the text after a separator, and, for the events of a timeline, to
+ * which it adds spaces at the start of a text that has none, each after a
+ * directive; the periods of a timeline, to which it adds
  * one space at the end where there is none, before a colon; and the name of a
  * task of a Gantt chart, whose whitespace at the end the formatter sets so that
  * the colons of the tasks of a section stand in one column; and the
@@ -49,7 +53,7 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     [
       "timeline",
       new Map<string, Ends>([
-        ["events", "end"],
+        ["events", "end-and-start-space"],
         ["task", "space"],
         ["title", "both"],
       ]),
@@ -70,11 +74,37 @@ export const keywordTextDiagramTypes: ReadonlySet<string> = new Set(
   keywordTextKeys.keys(),
 )
 
+/** Whether the text starts with a space or a tab. */
+function startsWithBlank(text: string): boolean {
+  return text.startsWith(" ") || text.startsWith("\t")
+}
+
 /** The text without the spaces and tabs at its end. */
 function withoutTrailingBlanks(text: string): string {
   let end = text.length
   while (end > 0 && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   return text.slice(0, end)
+}
+
+/** Whether the printed text differs from the written one only as `ends` permits. */
+function isSameText(ends: Ends, written: string, printed: string): boolean {
+  if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
+  if (ends === "end")
+    return withoutTrailingBlanks(written) === withoutTrailingBlanks(printed)
+  if (ends === "end-and-start-space") {
+    const trimmed = withoutTrailingBlanks(written)
+    const printedTrimmed = withoutTrailingBlanks(printed)
+    return (
+      printedTrimmed === trimmed ||
+      (!startsWithBlank(written) && withoutBlanks(printedTrimmed) === trimmed)
+    )
+  }
+  if (ends === "dropped")
+    return printed === written || printed === withoutTrailingBlanks(written)
+  return (
+    printed === written ||
+    (written === withoutTrailingBlanks(written) && printed === `${written} `)
+  )
 }
 
 /**
@@ -97,16 +127,7 @@ export function keywordTextDbForFormattingComparison(
     const key = path.at(-1)
     const ends = key === undefined ? undefined : keys.get(key)
     if (ends === undefined) return printed
-    const same =
-      ends === "both"
-        ? withoutBlanks(written) === withoutBlanks(printed)
-        : ends === "end"
-          ? withoutTrailingBlanks(written) === withoutTrailingBlanks(printed)
-          : ends === "dropped"
-            ? printed === written || printed === withoutTrailingBlanks(written)
-            : printed === written ||
-              (written === withoutTrailingBlanks(written) &&
-                printed === `${written} `)
+    const same = isSameText(ends, written, printed)
     return same ? written : printed
   }) as DbSummary
 }

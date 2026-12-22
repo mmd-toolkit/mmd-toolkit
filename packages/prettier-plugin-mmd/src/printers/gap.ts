@@ -1017,11 +1017,13 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
  * Style and classDef lines), so the whitespace of the gap is that of its
  * ordinary rule as if they were absent: what the text without them reads must
  * be what the ordinary rule prints. `rule` is that rule: `space`, `none`,
- * `single`, or, where the gap has no rule, one space where the source has
+ * `single`, `after`, or, where the gap has no rule, one space where the source has
  * whitespace in the gap and none where it has none. The items stay in the
  * order written: a `;` stands against what comes before it. Where the rule is
  * `space`, each directive has a space on each side, except after a directive
- * that no `}%%` closes. Where it is `single` or has no rule and the gap has a
+ * that no `}%%` closes. Where it is `after`, the first directive touches what
+ * stands before the gap, and each directive has one space after it on the same
+ * condition. Where it is `single` or has no rule and the gap has a
  * space, the space stands before the first directive, or follows the `;` where
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
@@ -1070,11 +1072,16 @@ export function printAbsentItems(
   const doc: Doc[] = []
   const spacesEach = rule === "space"
   let spaced = false
+  let printedDirective = false
   for (const item of items) {
-    if (apart && !item.isSemicolon && (spacesEach || !spaced)) {
+    if (
+      !item.isSemicolon &&
+      (rule === "after" ? printedDirective : apart && (spacesEach || !spaced))
+    ) {
       doc.push(" ")
       spaced = true
     }
+    if (!item.isSemicolon) printedDirective = true
     doc.push(item.doc)
   }
   // A text that starts with whitespace has its own after the directives: a
@@ -1083,13 +1090,12 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   if (
-    apart &&
     !place.atLineEnd &&
-    (spacesEach
+    (spacesEach || rule === "after"
       ? !items[items.length - 1].isUnclosed &&
         !isWhitespace(source.text.charAt(end)) &&
         !standsAgainst(source, end)
-      : !spaced)
+      : apart && !spaced)
   )
     doc.push(" ")
   return doc

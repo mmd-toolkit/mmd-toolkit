@@ -1201,6 +1201,12 @@ Venn 図のディレクティブか `%%` のテキストのあるタイトルは
 先頭のディレクティブの後の空白は、空白 1 つで印字します。
 `title %%{x}%%  T  ` は `title %%{x}%% T  ` と印字します。
 最初の表の Venn の列のとおりです。
+タイトルを始める閉じていないディレクティブは、
+改行と次の行の最初の語を引数に取ることがあるので（詳しくは
+[ディレクティブ](../../spec/docs/common.ja.md#ディレクティブ)を参照）、
+後ろに空白を足さず、タイトルが続く行は元の桁のまま残します。
+`title %%{x` の次の行が `set A` なら、ディレクティブは `set` を取り、
+タイトルは `A` で、字下げするのはタイトルの行だけです。
 U+2028 と U+2029 は、行を終えないのにコメントを始めるので、
 その後の `%%`
 はコメントです（[コメント行](../../spec/docs/common.ja.md#コメント行) を参照）。
@@ -1235,6 +1241,7 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/title-comment-mark-tab-gap-collapsed]
 [fixture: venn/title/title-white-space-comment-mark-tab-gap-kept]
 [fixture: venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
+[fixture: venn/title/title-unclosed-directive-then-next-line-kept]
 
 行の規則が無視する `;` の後の行にテキストがあるタイトルは、
 `;` とその行の字下げを含めて、書かれたまま残します。

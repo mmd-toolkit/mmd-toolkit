@@ -68,10 +68,11 @@ export function addShapeRules(
     // whitespace after the quote as nothing (docs/flowchart.md, Label inner
     // whitespace).
     rules.set(closing.range[0], "none")
+    addLabelStartRule(source, shape.label, "none", rules)
     return
   }
   const edge = labelEdgeRule(source, shape.label)
-  rules.set(shape.label.range[0], edge)
+  rules.set(shape.label.range[0], labelStartRule(source, shape.label, edge))
   rules.set(closing.range[0], takesTextBefore(closing) ? "none" : edge)
 }
 
@@ -92,7 +93,7 @@ export function addHeadingTitleRules(
     "the `]` after the title of a heading",
   )
   const edge = title.kind === "text" ? labelEdgeRule(source, title) : "none"
-  rules.set(title.range[0], edge)
+  rules.set(title.range[0], labelStartRule(source, title, edge))
   rules.set(closing.range[0], edge)
 }
 
@@ -140,10 +141,11 @@ export function addLinkRules(
     // The closing `|` touches the closing quote, as the closing bracket of a
     // shape does (docs/flowchart.md, Label inner whitespace).
     rules.set(closing.range[0], "none")
+    addLabelStartRule(source, link.label, "none", rules)
     return
   }
   const edge = labelEdgeRule(source, link.label)
-  rules.set(link.label.range[0], edge)
+  rules.set(link.label.range[0], labelStartRule(source, link.label, edge))
   rules.set(closing.range[0], edge)
 }
 
@@ -267,6 +269,54 @@ export function labelEdgeRule(source: Source, label: GraphLabel): GapRule {
     ...textRead(source, before.range[1], label.range[0]),
   ].some(isWhitespace)
   return hasWhitespaceBefore && keepsLeadingWhitespace(label) ? "space" : "none"
+}
+
+/**
+ * The rule of the gap before a label that is printed without quotes, given the
+ * rule `edge` of its edges: where directives stand between the bracket or the
+ * bar and the label and the edge is none, they touch the bracket or the bar
+ * and have one space after them, as Prettier prints a block comment after an
+ * opening bracket. Where the label starts with characters that the whitespace
+ * before it keeps apart from the bracket (see `keepsLeadingWhitespace`), a
+ * space would make `A[%%{x}%%/x/]`, a trapezoid, a rectangle, and where the
+ * label is printed in quotes, mermaid.js rejects a space before the quote; the
+ * edge stays. A label in quotes that the printer prints without them is the
+ * same label as the text without quotes, so that a second formatting prints
+ * the same. mermaid.js removes the directives and drops the whitespace of the
+ * label, so the Db is the same (docs/flowchart.md, Directives).
+ */
+function labelStartRule(
+  source: Source,
+  label: GraphLabel,
+  edge: GapRule,
+): GapRule {
+  if (edge !== "none" || keepsLeadingWhitespace(label)) return edge
+  const respelling = findRespellings(source).get(label.range[0])
+  const printedBare =
+    label.kind === "text"
+      ? respelling?.text.startsWith('"') !== true
+      : respelling !== undefined && !respelling.text.startsWith('"')
+  if (!printedBare) return edge
+  const before = expectToken(
+    findStructuralTokenEndingBefore(source, label.range[0]),
+    "the bracket before a label",
+  )
+  return findTriviaBetween(source, before.range[1], label.range[0]).some(
+    (item) => item.type === "Directive",
+  )
+    ? "after"
+    : edge
+}
+
+/** Sets the start rule of a label that is not a text, where it is `after`. */
+function addLabelStartRule(
+  source: Source,
+  label: GraphLabel,
+  edge: GapRule,
+  rules: Map<number, GapRule>,
+): void {
+  const start = labelStartRule(source, label, edge)
+  if (start === "after") rules.set(label.range[0], start)
 }
 
 /**
