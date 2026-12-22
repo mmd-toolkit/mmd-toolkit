@@ -352,8 +352,8 @@ Prettier は、そこでコメント行を自分の行に保つ。
 JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`、
 `b` を 3 行で印字する。
 `%%` のコメントには、前後の改行がどちらも必要である。
-mermaid.js は、行の頭にあるものだけを取り除き、
-同じ行の後ろのテキストも一緒に取り除くからである。
+同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
+ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
 
 [fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
@@ -424,6 +424,11 @@ Prettier は、`<pre>a   b</pre>` と ``x `a   b` y`` を書かれたまま印�
 mermaid.js が空白 1 つと違うように描く連なりがそうである。
 引用符かバッククォートで囲んだテキストでは、描かないテキストの連なり、
 両端の空白、改行と空行も含まれる。
+ただし、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+が空白とタブの連なりを空白 1 つにする所では、
+文字列の端の連なりと、空白とタブだけの文字列も空白 1 つにする。
+radar の図の `["  A  "]` は `[" A "]` と印字する。
 Prettier は、JavaScript、JSON、CSS、YAML の文字列の中身を、
 書かれたまま印字する（`x = "  a  ";`、`content: "  a  ";`）。
 JavaScript のテンプレートリテラルと YAML のブロックスカラーでは、
@@ -719,8 +724,8 @@ JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれ�
 [fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
 packet/label-content/label-escapes]
 
-テキストの中の、空白、タブ、
-LF ではない空白文字（no-break space や U+2028 など）も同じである。
+テキストの中の、空白でもタブでも LF でもない空白文字
+（no-break space や U+2028 など）も同じである。
 Prettier は、JavaScript の文字列でも Markdown の段落でも、
 それを書かれたまま印字する。
 

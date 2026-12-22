@@ -315,8 +315,8 @@ A comment or a directive written on a line of its own between the parts of a
 statement stays on a line of its own, with the line breaks beside it. Prettier
 keeps a comment line on its own line there: `x =`, `// c`, and `1;` are printed
 on three lines in JavaScript, and `a:`, `# c`, and `b` in YAML. A `%%` comment
-also needs both line breaks: mermaid.js removes it only where it starts its
-line, and the text after it on the line would be removed with it.
+also needs both line breaks: the text after it on its line would be removed with
+it, and not every diagram type reads a `%%` after other text as a comment.
 
 [fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
@@ -378,12 +378,16 @@ drawn the same is said in
 The rest of the whitespace of a text is printed as written too. In every text,
 with or without quotes, that is a run that mermaid.js draws otherwise than one
 space. In a text in quotes or backquotes, it is also the runs of a text that it
-does not draw, the whitespace at the ends, and line breaks and blank lines.
-Prettier prints the content of a string as written in JavaScript, JSON, CSS, and
-YAML (`x = "  a  ";`, `content: "  a  ";`), and keeps the line breaks and the
-blank lines of a template literal of JavaScript and of a block scalar of YAML. A
-change that the formatter makes to such a text is defined in the document of its
-diagram type.
+does not draw, the whitespace at the ends, and line breaks and blank lines,
+except where
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+prints a run of spaces and tabs as one space: there a run at an end of a string,
+and a string of spaces and tabs only, are one space too, as `["  A  "]` of a
+radar chart is printed `[" A "]`. Prettier prints the content of a string as
+written in JavaScript, JSON, CSS, and YAML (`x = "  a  ";`,
+`content: "  a  ";`), and keeps the line breaks and the blank lines of a
+template literal of JavaScript and of a block scalar of YAML. A change that the
+formatter makes to such a text is defined in the document of its diagram type.
 
 [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
 gitgraph/blank-lines/blank-string-kept] [fixture:
