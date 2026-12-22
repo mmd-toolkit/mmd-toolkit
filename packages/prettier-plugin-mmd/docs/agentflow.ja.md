@@ -835,6 +835,9 @@ Prettier は CSS の `fill :#f00` を `fill: #f00;` と印字します。
 これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 コンマの脇の空白とタブに与える形です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
+`classDef` と `linkStyle` で文字列が囲む `,` と、
+閉じていないコメントが囲む `,` は例外で、
+前後の空白を書かれたまま残します（下を参照）。
 
 [fixture: single-space-gaps/style-colon-spaced]
 [fixture: single-space-gaps/same-property-style-list]
@@ -843,16 +846,33 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [fixture: single-space-gaps/same-property-link-style-default-list]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、
-コメントにも含まれない最初の `:` です。
+文字列にもコメントにも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
-コメントの文字は宣言の一部ではないからです。
+文字列の文字は値の文字として読み、コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `classDef c fill\:red:blue` は、`classDef c fill\:red: blue` に、
-`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` に、
+`classDef k font-family:'a','c  :  d'` は、
+`classDef k font-family: 'a', 'c  :  d'` になります。
+Prettier は、CSS の文字列の中の `:` を書かれたまま印字します。
+閉じていない文字列は、CSS の読み方でスタイルの残りを含みます。
+`style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
+`classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
+になります。
+単一引用符で始まる閉じていない文字列を持つ `linkStyle` と、
+キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
+は、文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`、
+`classDef k font-family:'a: b`）と、対象にするどの版でも違って描かれます。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept]
 [fixture: single-space-gaps/class-def-colon-in-comment-kept]
+[fixture: single-space-gaps/style-colon-in-string-kept]
+[fixture: single-space-gaps/style-colon-in-open-string-kept]
+[fixture: single-space-gaps/class-def-colon-in-open-string-after-key-kept]
+[fixture: single-space-gaps/link-style-colon-in-open-string-after-value-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。
@@ -868,6 +888,98 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: single-space-gaps/style-words-run-spaced]
 [fixture: single-space-gaps/style-string-runs-kept]
 [fixture: single-space-gaps/style-hex-escape-run-spaced]
+
+閉じていないコメントの中の `,` はコメントの文字なので、`style`、`classDef`、
+`linkStyle`（番号を指定した形でも `default` でも）で、
+前後の空白とタブを書かれたまま残します。
+`style A fill:red /* a ,  b` は `style A fill: red /* a ,  b` と印字します。
+コメントの前の `,` は、ほかの `,` と同じ形で印字します。
+`style C fill:red,stroke:blue /* a ,  b ,  c` は、
+`style C fill: red, stroke: blue /* a ,  b ,  c` と印字します。
+この形は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて与えます。
+Prettier は CSS のコメントの文字を書かれたまま印字し、
+CSS は閉じていないコメントをスタイルシートの終わりまで読むからです。
+文を終わらせる `;` は、ここでも文を終わらせます。
+`style B fill:red /* a ,  b;` は `style B fill: red /* a ,  b` と印字します。
+
+[fixture: single-space-gaps/style-comma-in-unclosed-comment-kept]
+[fixture: single-space-gaps/comma-in-unclosed-comment-tab-kept]
+[fixture: single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
+
+一重引用符の文字列が囲む `,` は、その文字列の文字なので、
+前後の空白は書かれたまま残します。
+`classDef k content:'a ,  b'` は、`classDef k content: 'a ,  b'` と印字します。
+これは、`classDef` と `linkStyle` に当てはまります。
+mermaid.js は、そのような `,` を、リンクの `style` 属性では `;` として、
+`classDef` のスタイルシートでは ` !important;` として描き、
+その前後の空白は書かれたまま残します。
+そのため、もう一方の形の `classDef k content: 'a, b'` は、
+対象にする版のすべてで文字列を違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`style` は、対象にする版のすべてで両方の形を同じに描くので、
+ほかの `,` と同じ形で印字します。
+`style A content:'a ,  b'` は、
+`style A content: 'a, b'` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: single-space-gaps/class-def-string-comma-kept]
+[fixture: single-space-gaps/link-style-string-comma-kept]
+[fixture: single-space-gaps/link-style-default-string-comma-kept]
+[fixture: single-space-gaps/style-string-comma-spaced]
+
+これらの文では、文字列は、次の `'` で終わります。
+その `'` は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`classDef k content:'a\',  b'` と `classDef k content:'a ,  b ,  c'` が、
+その例です。
+閉じていない `classDef k content: 'a ,  b` も、書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`classDef k content:'a\\',  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`classDef k content: 'a\\', b: c` と印字します。
+`classDef k opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` は、
+`classDef k opacity: 1, content: 'a ,  b', stroke-width: 1` と印字します。
+文字列の終わりの後ろにある空白とタブの連なりは、
+スタイルの 2 つの語の間にあるので、ほかの語の間の連なりと同じく、
+空白 1 つで印字します。
+`classDef k content:'a ,  b'   x   y` は、
+`classDef k content: 'a ,  b' x y` と、
+`style A content:'a ,  b'   x   y` は `style A content: 'a, b' x y`
+と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+その `style` でも、`,` から離れた文字列の中の空白とタブの連なりは、
+ほかの文字列の中の連なりと同じく、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`style A content:'a ,  b   c'   x   y` は、
+`style A content: 'a, b   c' x y` と印字します。
+文を終わらせる `;`、最後のスタイルの後ろのコメント、
+同じ行で `;` の後ろに続く文は、文字列の一部ではありません。
+閉じていない文字列の後ろの `;` も、`style`、`classDef`、
+`linkStyle`（番号を指定した形でも `default` でも）で文を終わらせます。
+`classDef k content:'a ,  b';` は `classDef k content: 'a ,  b'` と、
+`classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
+と印字します。
+文字列の中やスタイルの間にあるディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: single-space-gaps/string-end-kept]
+[fixture: single-space-gaps/string-unclosed-kept]
+[fixture: single-space-gaps/string-end-spaced]
+[fixture: single-space-gaps/comma-outside-string-spaced]
+[fixture: single-space-gaps/string-run-after-spaced]
+[fixture: single-space-gaps/string-comma-semicolon-and-comment-kept]
+[fixture: single-space-gaps/string-comma-directive-kept]
+[fixture: single-space-gaps/style-string-run-after-spaced]
+[fixture: single-space-gaps/style-link-style-string-unclosed-kept]
+[fixture: single-space-gaps/style-string-run-after-comma-kept]
+[fixture: single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
@@ -898,6 +1010,9 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 通常のリンクのスタイルの間の `,` も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 脇の空白とタブに同じ形を与えます。
+`classDef` と `linkStyle` で文字列が囲む `,` と、
+閉じていないコメントが囲む `,` は、この形ではなく、
+前後の空白を書かれたまま残します（上を参照）。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 リンクにも適用される `linkStyle` と `classDef` では、
@@ -927,6 +1042,7 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 ノードのスタイルの間の `,` も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 脇の空白とタブに同じ形を与えます。
+閉じていないコメントが囲む `,` は、この形ではありません（上を参照）。
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 

@@ -651,6 +651,8 @@ eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-inline-alternative]
 
+[fixture: eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept]
+
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-clause-and-item-comments]

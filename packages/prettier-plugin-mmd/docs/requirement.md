@@ -855,7 +855,8 @@ between the two lists, which are values that follow one another.
 
 [fixture: styles-and-classes/class-over-lines-joined] [fixture:
 styles-and-classes/class-uppercase-digit-next-line] [fixture:
-styles-and-classes/class-over-lines-quoted-joined]
+styles-and-classes/class-over-lines-quoted-joined] [fixture:
+styles-and-classes/class-names-strings-runs-kept]
 
 Otherwise the line break stays, since some of the versions that count reject
 such a name on the line of the node names (see

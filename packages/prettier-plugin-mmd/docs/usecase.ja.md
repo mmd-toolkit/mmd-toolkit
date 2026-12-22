@@ -1283,7 +1283,7 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 文字列、コメント、`url(` の括弧の中の連続と、
 バックスラッシュの後ろのエスケープは、書かれたまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
-Prettier は、CSS の文字列、コメント、`url(` の括弧の中を、
+Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
 書かれたまま印字します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]

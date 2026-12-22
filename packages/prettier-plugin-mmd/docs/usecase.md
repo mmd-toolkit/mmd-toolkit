@@ -1177,8 +1177,8 @@ printed `style A -- color: red`, and `translate(1  2)` is printed
 value components of one declaration changes the drawing. A run inside a string,
 a comment, or the parentheses of `url(`, and the escape after a backslash, stay
 as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-these forms: Prettier prints the inside of a string, a comment, and the
-parentheses of `url(` in CSS as written.
+these forms: Prettier prints a run between two words inside a string, a comment,
+and the parentheses of `url(` in CSS as written.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 classes-and-styles/declaration-order-and-repetition] [fixture:
