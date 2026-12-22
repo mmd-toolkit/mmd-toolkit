@@ -579,12 +579,19 @@ it: `classDef treemapNode font-family:x,"a  :  b` is printed
 `classDef treemapNode font-family:'a  :  b` is printed
 `classDef treemapNode font-family: 'a  :  b`, and
 `classDef treemapNode fill:url(http://x  :  y` is printed
-`classDef treemapNode fill: url(http://x  :  y`. Every version that counts draws
-a `classDef` that holds a string opened with `'` directly after the `:` of its
-key differently from the same text with the `:` of the string printed as the
-colon of a key (`classDef treemapNode font-family:'a: b`). Some of the versions
-that count draw a `classDef` that holds a string opened with `'` after another
-value, or a `url(` directly after the `:` of its key, differently
+`classDef treemapNode fill: url(http://x  :  y`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string or `url(` that is not closed for spaces and tabs: Prettier rejects both
+(`a { font-family: 'a:b }` and `a { fill: url(a:b }` are syntax errors in CSS),
+so it prints no form for them, and it prints the whitespace around a `:` in the
+same text closed as written (`'a  :  b'` and `url(a  :  b)` stay). Closing the
+string or the `url(` therefore does not change the whitespace around the `:` in
+it. Every version that counts draws a `classDef` that holds a string opened with
+`'` directly after the `:` of its key differently from the same text with the
+`:` of the string printed as the colon of a key
+(`classDef treemapNode font-family:'a: b`). Some of the versions that count draw
+a `classDef` that holds a string opened with `'` after another value, or a
+`url(` directly after the `:` of its key, differently
 (`classDef treemapNode font-family:x,'a: b`,
 `classDef treemapNode fill:url(http://x: y`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).

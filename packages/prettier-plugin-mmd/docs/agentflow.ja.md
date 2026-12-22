@@ -860,6 +860,14 @@ Prettier は、CSS の文字列の中の `:` を書かれたまま印字しま�
 `style A font-family:'a  :  b` は `style A font-family: 'a  :  b` になります。
 `classDef k font-family:'a  :  b` は `classDef k font-family: 'a  :  b`
 になります。
+閉じていない文字列の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列を構文エラーにするので（CSS の `a { font-family: 'a:b }`）、
+その形は印字しません。
+同じ文字列を閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` はそのままです）。
+そのため、文字列を閉じても、中の `:` の前後の空白は変わりません。
 単一引用符で始まる閉じていない文字列を持つ `linkStyle` と、
 キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
 は、文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`、
