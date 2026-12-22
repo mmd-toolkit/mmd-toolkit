@@ -6875,11 +6875,10 @@ of a title]
 `\t` はタブ、「書かれたまま」は書かれたタイトルをそのまま印字することです）。
 Langium の型は、pie、radar、packet、architecture、gitGraph、cynefin、treemap、
 Wardley、treeView、info、railroad です。
-(c) を付けた形は、`%%` がコメントを始めるとき、
-書かれた行末の空白とタブを、
+(c) を付けた形は、`%%` がコメントを始めるとき、書かれた行末の空白とタブを、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
-`%%` が値のテキストであるときは、
-示した形に、書かれた行末の空白とタブを残します。
+`%%` が値のテキストであるときは、示した形に、
+書かれた行末の空白とタブを残します。
 「pie 図を除く」と付けた行では、pie 図は表の対象外で、
 2 つ目の表の同じ印の付いた行では、
 pie 図と gitGraph の `accDescr:` が対象外です。
@@ -6980,9 +6979,9 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 [test: a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it]
 
 Langium の図種で、タイトルのテキストの後の `%%` がコメントを始めるときは、
-そのコメントの本文を、中の空白の連なりも含めて、
-行末の空白とタブを除き、書かれたまま保ちます（`title T %% c  %%{x}%%` は
-`c` の後の空白 2 つを保ちます）。
+そのコメントの本文を、中の空白の連なりも含めて、行末の空白とタブを除き、
+書かれたまま保ちます（`title T %% c  %%{x}%%` は `c` の後の空白 2
+つを保ちます）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
@@ -7021,8 +7020,8 @@ U+2028 と U+2029 を残して、
 quadrant は文字も空白も除き、Gantt、user journey、timeline、sequence、Venn、
 C4 は空白を除いて文字を残し、Langium の型は両方を残します。
 
-`%%` のテキストだけのタイトル（`  %% c  `）は、
-`%%` がコメントを始める場合は、`%% c` と印字します。
+`%%` のテキストだけのタイトル（`  %% c  `）は、`%%` がコメントを始める場合は、
+`%% c` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
 コメント行の末尾の空白とタブを除きます。
 `%%` の前の改行しない空白は、Langium の型と quadrant では除き、
@@ -7300,9 +7299,8 @@ Langium の型は表のとおりに `T %% c  %%{x}%%` と印字します。
 [test: the Db of a Gantt chart, a sequence diagram, a Venn diagram, and a C4 diagram changes without a form feed or a no-break space before a directive and a comment that make the whole title]
 
 タイトルの末尾の `%% c` の後に空白があるとき（`T  %%{x}%%  %% c  `）は、
-Langium の型で `%%` がコメントを始める場合は `T %%{x}%% %% c`、
-quadrant、Gantt、user journey、timeline、
-sequence では `T  %%{x}%%  %% c` と印字し、
+Langium の型で `%%` がコメントを始める場合は `T %%{x}%% %% c`、quadrant、Gantt、
+user journey、timeline、sequence では `T  %%{x}%%  %% c` と印字し、
 Venn と C4 では書かれたままです（最初の表の 2 番目の行）。
 `%% c` をコメントとして読む Langium の型と、quadrant、Gantt、user journey、
 timeline、sequence は除きます。
@@ -7411,10 +7409,10 @@ U+2028 と U+2029 を除くそのような文字を除き、
 U+2028 と U+2029 は残します（表の `\u2028T` と `\u2029T`）。
 pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクティブ、
 ディレクティブ 2 つ、タブの後にコメントがある行では、
-コメントの末尾の空白とタブを除き、
-書かれたまま残ります（`T  %%{x}%%  %% c  `、`T`、改行しない空白、`%% c`、
-`T  %% c  `、`T`、改行しない空白、`%%{x}%%%% c`、`T  %%{x}%%  %%{y}%%  %% c`、
-`T`、タブ、U+3000、U+2003、垂直タブ、フォームフィード、U+FEFF、`%% c`）。
+コメントの末尾の空白とタブを除き、書かれたまま残ります（`T  %%{x}%%  %% c  `、
+`T`、改行しない空白、`%% c`、`T  %% c  `、`T`、改行しない空白、`%%{x}%%%% c`、
+`T  %%{x}%%  %%{y}%%  %% c`、`T`、タブ、U+3000、U+2003、垂直タブ、
+フォームフィード、U+FEFF、`%% c`）。
 対象にする版の一部が `%%` とその後ろを title の一部として読み、
 その列の形では異なるテキストを描くためです。
 詳しくは
@@ -21614,8 +21612,7 @@ ABNF の文字列のバックスラッシュの内容、文字列の HTML や実
 全方言の `%%`、IR の C コメント、EBNF の C と ISO コメント、
 ABNF のセミコロン行コメント、PEG の `#` の行コメントが対象です。
 LS と PS は図固有の行コメントの内容として保ちます。
-コメントのテキストは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が除く、
+コメントのテキストは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が除く、
 行末の空白とタブを除き、書かれたまま残します。
 `%%` の後が空白だけのときは、その空白を保ちます。
 詳しくは[コメント](./railroad.ja.md#コメント)を参照してください。
