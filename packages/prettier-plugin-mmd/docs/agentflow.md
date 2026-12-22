@@ -811,7 +811,9 @@ as `fill: #f00;`. The `,` between styles has no whitespace before it and one
 space after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`. This is the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs
-beside a comma: Prettier prints `f(a,b)` as `f(a, b);`.
+beside a comma: Prettier prints `f(a,b)` as `f(a, b);`. A `,` that a string
+holds in a `classDef` or a `linkStyle`, or that a comment that is not closed
+holds, is the exception: the whitespace around it stays as written (see below).
 
 [fixture: single-space-gaps/style-colon-spaced] [fixture:
 single-space-gaps/same-property-style-list] [fixture:
@@ -820,14 +822,30 @@ single-space-gaps/same-property-link-style-list] [fixture:
 single-space-gaps/same-property-link-style-default-list]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string or comment holds: CSS reads `\:` as a character of a name, the text of a
+string as characters of a value, and the text of a comment is no part of a
+declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`classDef c fill\:red:blue` is printed `classDef c fill\:red: blue`, and
-`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+`classDef c fill\:red:blue` is printed `classDef c fill\:red: blue`,
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`, and
+`classDef k font-family:'a','c  :  d'` is printed
+`classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
+of CSS as written. A string that is not closed holds the rest of its style, as
+CSS reads it (`style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
+printed `classDef k font-family: 'a  :  b`). Every version that counts draws a
+`linkStyle` that holds such a string opened with `'`, and a `classDef` that
+holds it directly after the `:` of its key, differently from the same text with
+the `:` of the string printed as the colon of a key (`linkStyle 0 'a: b`,
+`classDef k font-family:'a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
-single-space-gaps/class-def-colon-in-comment-kept]
+single-space-gaps/class-def-colon-in-comment-kept] [fixture:
+single-space-gaps/style-colon-in-string-kept] [fixture:
+single-space-gaps/style-colon-in-open-string-kept] [fixture:
+single-space-gaps/class-def-colon-in-open-string-after-key-kept] [fixture:
+single-space-gaps/link-style-colon-in-open-string-after-value-kept]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a
@@ -841,6 +859,83 @@ prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`.
 [fixture: single-space-gaps/style-words-run-spaced] [fixture:
 single-space-gaps/style-string-runs-kept] [fixture:
 single-space-gaps/style-hex-escape-run-spaced]
+
+A `,` in a comment that is not closed is a character of the comment, so the
+spaces and tabs around it stay as written in a `style`, a `classDef`, and a
+`linkStyle`, with link numbers or with `default`: `style A fill:red /* a ,  b`
+is printed `style A fill: red /* a ,  b`. A `,` before the comment is printed as
+around any other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
+`style C fill: red, stroke: blue /* a ,  b ,  c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints the text of a CSS comment as written, and CSS
+reads a comment that is not closed up to the end of the style sheet. The `;`
+that ends the statement ends it here as well: `style B fill:red /* a ,  b;` is
+printed `style B fill: red /* a ,  b`.
+
+[fixture: single-space-gaps/style-comma-in-unclosed-comment-kept] [fixture:
+single-space-gaps/comma-in-unclosed-comment-tab-kept] [fixture:
+single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
+
+A `,` that a single-quoted string holds is a character of the string, and the
+whitespace around it stays as written, before the `,` and after it, in a
+`classDef` and a `linkStyle`: `classDef k content:'a ,  b'` is printed
+`classDef k content: 'a ,  b'`. mermaid.js draws such a `,` as `;` in the
+`style` attribute of a link, and as ` !important;` in the style sheet of a
+`classDef`, with the whitespace around it as written, so the other form,
+`classDef k content: 'a, b'`, draws the string differently in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `style` draws both forms the same in every version that counts, so it is
+printed as around any other `,`: `style A content:'a ,  b'` is printed
+`style A content: 'a, b'` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: single-space-gaps/class-def-string-comma-kept] [fixture:
+single-space-gaps/link-style-string-comma-kept] [fixture:
+single-space-gaps/link-style-default-string-comma-kept] [fixture:
+single-space-gaps/style-string-comma-spaced]
+
+In these statements, a string ends at the next `'` that no backslash escapes,
+and one that is not closed runs to the end of the style. A `,` that stands
+before the end of the string is a character of it:
+`classDef k content:'a\',  b'` and `classDef k content:'a ,  b ,  c'` are
+printed with the string as written, and so is `classDef k content: 'a ,  b`,
+which is not closed. A `,` after the end of the string is printed as around any
+other `,`: in `classDef k content:'a\\',  b:c` two backslashes and a quote end
+the string, and the style is printed `classDef k content: 'a\\', b: c`; and
+`classDef k opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` is printed
+`classDef k opacity: 1, content: 'a ,  b', stroke-width: 1`. A run of spaces and
+tabs after the end of the string stands between two words of the style, so it is
+printed as one space, as any other run between words:
+`classDef k content:'a ,  b'   x   y` is printed
+`classDef k content: 'a ,  b' x y`, and `style A content:'a ,  b'   x   y` is
+printed `style A content: 'a, b' x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs inside the string, away from the `,`, stays as written
+in that `style` too, as every run inside a string does (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a, b   c' x y`. A `;` that ends the statement, a comment
+after the last style, and the statements after a `;` on its line are no part of
+the string, and the `;` that follows a string that is not closed ends the
+statement as well, in a `style`, a `classDef`, and a `linkStyle`, with link
+numbers or with `default`: `classDef k content:'a ,  b';` is printed
+`classDef k content: 'a ,  b'`, and `classDef k content:'a ,  b' %% c` is
+printed `classDef k content: 'a ,  b' %% c`. A directive inside the string or
+between the styles leaves the statement as written, as it does inside any other
+style.
+
+[fixture: single-space-gaps/string-end-kept] [fixture:
+single-space-gaps/string-unclosed-kept] [fixture:
+single-space-gaps/string-end-spaced] [fixture:
+single-space-gaps/comma-outside-string-spaced] [fixture:
+single-space-gaps/string-run-after-spaced] [fixture:
+single-space-gaps/string-comma-semicolon-and-comment-kept] [fixture:
+single-space-gaps/string-comma-directive-kept] [fixture:
+single-space-gaps/style-string-run-after-spaced] [fixture:
+single-space-gaps/style-link-style-string-unclosed-kept] [fixture:
+single-space-gaps/style-string-run-after-comma-kept] [fixture:
+single-space-gaps/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space;
@@ -867,10 +962,11 @@ The other styles of such a statement, and `linkStyle default`, use the one form
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
-spaces and tabs beside the commas between the ordinary link styles. In a
-`linkStyle` or a `classDef`, which can reach a link, a name that ends with
-`stroke` keeps whether whitespace stands between it and the `:`, a run of
-whitespace becoming one space (see
+spaces and tabs beside the commas between the ordinary link styles. A `,` that a
+string holds in a `classDef` or a `linkStyle`, or that a comment that is not
+closed holds, is not one of them (see above). In a `linkStyle` or a `classDef`,
+which can reach a link, a name that ends with `stroke` keeps whether whitespace
+stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The single space before the colon matches the one after it; the longer run in
 `stroke   : red` lines up no column. Where successive lines have the same width
@@ -889,7 +985,8 @@ single-space-gaps/class-def-stroke-before-colon-kept]
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
 whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
-spaces and tabs beside the commas between the styles of a node.
+spaces and tabs beside the commas between the styles of a node. A `,` that a
+comment that is not closed holds is not one of them (see above).
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 
