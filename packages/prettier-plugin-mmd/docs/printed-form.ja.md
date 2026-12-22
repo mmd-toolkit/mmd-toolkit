@@ -891,6 +891,53 @@ cynefin 図の `clear` と `complex`、
 [fixture: er/directives/before-header]
 [fixture: radar/hidden-forms/yaml-two-forms]
 
+さらにもう 1 つ、どの図種にも当てはまる理由がある。
+mermaid.js が何も知らせずに受け付け、図を何も変えない部分についての理由である。
+この理由が当てはまるのは、次のものである。
+
+- ほかの値や文に置き換えられるか、ほかの値や文を繰り返す、値や文。
+  radar 図の曲線の `{ North: 4, North: 6 }` では、`4` だけが描かれる。
+  use case 図の 2 つ目の `A(Work)` は、図に何も足さない。
+- mermaid.js が読まないテキスト。
+  state 図の `prefix direction LR` の `prefix` がこれに当たる。
+- 図にないものについての文。
+  コンポーネント `Missing` のない Wardley マップの `evolve Missing 0.5`
+  がこれに当たる。
+- 中に何もない文やテキスト。
+  `accDescr {}` と `""` がこれに当たる。
+
+このような部分は、書いた人にしか直せない誤りのことがある。
+2 つ目の `North` は `South` のつもりだったかもしれず、
+`Missing` は名前の書き誤りかもしれず、
+`accDescr {}` はこれからテキストを書く場所かもしれない。
+`@mmd-toolkit/eslint-plugin` は、このために、
+その多くを知らせる（`radar-no-duplicate-entry`、`state-no-ignored-text`、
+`wardley-no-undef`、`journey-no-empty-description-block`）。
+整形ツールは何も知らせないので、消してしまうと、書いた人が誤りに気づく前に、
+その部分に書かれていたものと一緒になくなる。
+そのため、この部分は印字する。
+Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの規則の中の、
+同じプロパティの 2 つの宣言、空の関数を、どれも印字する。
+区切るだけ、または囲むだけの記号には、この理由は当てはまらない。
+`;`、隣に項目のないコンマ、1 つだけの項目を囲む括弧がこれに当たる。
+
+[fixture: radar/source-order/duplicate-zero-resolution]
+[fixture: usecase/multiline-values-and-order/repeated-order]
+[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: wardley/component-spacing/keyword-evolve]
+[fixture: journey/empty-description-blocks/touching-kept]
+[fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
+
+1 つのものについての 2 つの文を、1 つにまとめることもしない。
+`style A fill: red` と `style A color: white` は 2 行のまま印字する。
+Prettier も、同じセレクターを持つ CSS の 2 つの規則をまとめない。
+文をどこで分けるかは、書いた人が決めたことで、レイアウトではない。
+どちらの行も 1 つのことを述べ、それだけで読める。
+2 つの間に別の文があるときは、まとめると、
+片方が書かれた場所から離れた所へ動いてしまう。
+
+[fixture: venn/style-properties/style-order-kept]
+
 ### 規則 4 で決めた形
 
 次の形は、規則 1 から 3 のどれも形を与えない所で、
