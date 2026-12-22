@@ -958,20 +958,19 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    // The same comment-end decision that allows statements to split also
-    // lets hardline remove the whitespace after the comment of a statement; a
-    // comment line keeps it, as every comment does (docs/sequence.md,
-    // Statements one per line; docs/flowchart.md, Comments).
+    // The whitespace after a comment is removed by the hardline that ends its
+    // line (docs/printed-form.md, rule 1). A `%%` with nothing but whitespace
+    // after it keeps it, since mermaid.js removes a comment line only where
+    // something follows the `%%`.
     endsWithWhitespace:
       tail !== "" ||
       (endsWithSpaceOrTab(
         source.text.slice(printed.item.range[0], printed.item.range[1]),
       ) &&
-        !(
-          printed.item.type === "Comment" &&
-          !isFirstOnItsLine(source, printed.item.range[0]) &&
-          ignoredSemicolonAtCommentEnd(source, printed.item.range) !== undefined
-        )),
+        (printed.item.type !== "Comment" ||
+          source.text
+            .slice(printed.item.range[0], printed.item.range[1])
+            .trimEnd() === "%%")),
   }
 }
 
