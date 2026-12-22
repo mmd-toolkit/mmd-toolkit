@@ -495,10 +495,11 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 [fixture: stereotypes/side-padding] [fixture: stereotypes/endpoint-suffixes]
 [fixture: stereotypes/boundary-suffixes]
 
-Keep the interior text as written: word gaps, nested openers, quotes,
-backslashes, punctuation and directives remain. For an actor stereotype,
-`<<service  user>>` stays, since every version that counts gives the actor a
-different `aria-label` for `<<service user>>` (see
+Keep the interior text as written, except for the one space before a comment
+line that is described below: word gaps, nested openers, quotes, backslashes,
+punctuation and directives remain. For an actor stereotype, `<<service  user>>`
+stays, since every version that counts gives the actor a different `aria-label`
+for `<<service user>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 LS/PS and NBSP can be interior content; exterior common whitespace follows the
 padding rule.
@@ -517,6 +518,22 @@ the U+2028 or U+2029 and the comment line is printed as one space (see below).
 
 [test: usecase: stereotype-comment-region-padding-removed]
 
+Where the line that the region joins holds nothing but the `>>`, the whitespace
+at its start stays: `actor A <<x`, U+2028, `%% c`, a line break, and three
+spaces and `>>` keeps the three spaces.
+
+[test: usecase: a comment region in a stereotype, a joined line that holds only
+the closer]
+
+A comment line that stands at the start of the text, after a U+2028 or U+2029
+and a line break, changes nothing in how the padding before the `>>` is removed:
+`actor A <<`, U+2028, a line break, `%% c`, a line break, and `last    >>` is
+printed with `last>>` as its last line.
+
+[test: usecase: U+2028 and a line break before a comment line at the start of
+the stereotype of an actor] [test: usecase: U+2029 and a line break before a
+comment line at the start of the stereotype of a use case]
+
 A stereotype that a comment line after a U+2028 or U+2029 crosses keeps the
 character, and the whitespace before it, as written, as `actor A << x`, U+2028,
 `%% c`, a line break, and `  y >>` does. mermaid.js removes the comment line and
@@ -532,18 +549,18 @@ U+FEFF, U+1680, U+202F, U+205F, or one of U+2000 to U+200A): mermaid.js removes
 that whitespace with the comment line, so both versions that count draw the
 written and the printed text the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the character is not shown as a line break, a `%%` that touches the text
-before it reads as a part of that text, which mermaid.js does not read it as,
-and one space between them reads as the start of a comment; where the character
-is shown as a line break, the space is the indentation of the comment line. The
-same holds for the stereotype of a use case, for a stereotype that starts with
-the character, for the second endpoint of a relationship, in a system boundary,
-and where a second comment line follows the first. The whitespace at the start
-of the line after the comment line stays as written too: it is part of the text
-of the stereotype, so `y >>` after `%% c` and a line break draws differently
-from ` y >>`, with one space, from `  y >>`, with two spaces, and from a tab
-before `y`, in both versions that count, for U+2028 and U+2029, in the
-stereotype of an actor and of a use case (see
+Where the character is shown as nothing or as a mark, a `%%` that follows it
+without a space stands against the text before it and reads as a part of that
+text, which mermaid.js does not read it as; with one space it stands apart.
+Where the character is shown as a space, a wider gap, or a line break, the space
+changes no reading. The same holds for the stereotype of a use case, for a
+stereotype that starts with the character, for the second endpoint of a
+relationship, in a system boundary, and where a second comment line follows the
+first. The whitespace at the start of the line after the comment line stays as
+written too: it is part of the text of the stereotype, so ` y >>` after `%% c`
+and a line break, with one space, draws differently from `y >>`, from `  y >>`,
+with two spaces, and from a tab before `y`, in both versions that count, for
+U+2028 and U+2029, in the stereotype of an actor and of a use case (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The whitespace before that second comment line, a line break between the
 character and the comment line, and a directive between them stay as written.
@@ -603,12 +620,9 @@ directive and a comment line] [test: usecase: U+2028 in the stereotype of an
 actor, before a comment line and a line with no whitespace before the text]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and
 a line with one space before the text] [test: usecase: U+2028 in the stereotype
-of an actor, before a comment line and a line with two spaces before the text]
-[test: usecase: U+2028 in the stereotype of an actor, before a comment line and
-a line with a tab before the text] [test: usecase: U+2029 in the stereotype of a
-use case, before a comment line and a line with two spaces before the text]
-[test: usecase: U+2028 in the stereotype of a use case, before a comment line
-and a line with a tab before the text]
+of an actor, before a comment line and a line with a tab before the text] [test:
+usecase: U+2028 in the stereotype of a use case, before a comment line and a
+line with a tab before the text]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
@@ -1765,13 +1779,26 @@ comments/div-preheader-braces] [fixture: comments/inline-note-css-accessibility]
 
 Where the line after a common comment region holds text, which the region joins
 to what stands before it, the statement is printed as a statement without a
-region. The region, the values that hold it, a U+2028 or U+2029 that its comment
-line starts after, and the whitespace at the start of the line that it joins
-stay as written. So `actor  A  <<x`, U+2028, `%% c`, a line break, and `y  >>`
-is printed `actor A <<x`, U+2028, ` %% c`, a line break, and `y>>`. In an
-`accDescr` block whose interior holds only whitespace and such a region, the
-comment line stands on a line of its own, as in a block without the U+2028 or
-U+2029.
+region. The region, a U+2028 or U+2029 that its comment line starts after, the
+text of the values that hold the region, and the whitespace at the start of the
+line that it joins stay as written, but for the one space before the comment
+line in a stereotype (see [Stereotypes](#stereotypes)). The padding at the ends
+of those values is removed as without a region. So `actor  A  <<x`, U+2028,
+`%% c`, a line break, and `y  >>` is printed `actor A <<x`, U+2028, ` %% c`, a
+line break, and `y>>`.
+
+In an `accDescr` block, where the line that the region joins holds only the `}`,
+the whitespace before the `}` does not stay: the `}` stands at the indentation
+of the statement. Where the region stands before all text of the block,
+whitespace between the `{` and the U+2028 or U+2029 stays as written. In a block
+whose interior holds only whitespace and such a region, the comment line stands
+on a line of its own, as in a block without the U+2028 or U+2029.
+
+[test: usecase: a comment region before the closer of an accDescr block] [test:
+usecase: a comment region before the text of an accDescr block] [test: usecase:
+a comment region after U+2029 before the text of an accDescr block] [test:
+usecase: a comment region after U+2029 as the whole interior of an accDescr
+block]
 
 [test: usecase: a comment region in the stereotype of an actor, spaces around
 it] [test: usecase: a comment region in the stereotype of a use case, spaces
@@ -2035,22 +2062,28 @@ written: whitespace before a directive, after it, between directives, or alone
 on the line stays. Where a statement or a `;` stands there, replacing the kept
 U+2028 with LF changes the accessible text or is rejected.
 
+[test: usecase: U+2028, a comment, and a semicolon on the next line after the
+text of an accTitle line] [test: usecase: U+2028, a comment, and a semicolon and
+tabs on the next line after the text of an accTitle line] [test: usecase:
+U+2028, a comment, and an indented statement on the next line after the text of
+an accTitle line] [test: usecase: U+2028, a comment, and a semicolon on the next
+line after the text of an accDescr line] [test: usecase: U+2028, a comment, and
+an empty line after the text of an accTitle line] [test: usecase: U+2028, a
+directive, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a comment, and an empty line after the text of an
-accTitle line] [test: usecase: U+2028, a directive, a comment, and an empty line
-after the text of an accTitle line] [test: usecase: U+2028, a comment, and an
-empty line after the text of an accDescr line with a tab before it] [test:
-usecase: U+2028, a comment, and an empty line after an accTitle line without
-text] [test: usecase: U+2029, a comment, and an empty line after the text of an
-accTitle line] [test: usecase: U+2028, a comment, and a directive line after the
-text of an accTitle line] [test: usecase: U+2028, a comment, and an empty line
-after the text of an accDescr line with a tab inside] [test: usecase: U+2028, a
-comment, and a statement on the next line after the text of an accTitle line]
-[test: usecase: U+2028, a comment, and a line of whitespace after the text of an
-accTitle line] [test: usecase: U+2028 and a comment at the end of the text after
-the text of an accTitle line] [test: usecase: U+2028, a comment, and a line of
-two touching directives after the text of an accTitle line] [test: usecase:
-U+2028, a comment, and a directive line with a space before it after the text of
-an accTitle line] [test: usecase: U+2028, a comment, and a directive line with a
+accDescr line with a tab before it] [test: usecase: U+2028, a comment, and an
+empty line after an accTitle line without text] [test: usecase: U+2029, a
+comment, and an empty line after the text of an accTitle line] [test: usecase:
+U+2028, a comment, and a directive line after the text of an accTitle line]
+[test: usecase: U+2028, a comment, and an empty line after the text of an
+accDescr line with a tab inside] [test: usecase: U+2028, a comment, and a
+statement on the next line after the text of an accTitle line] [test: usecase:
+U+2028, a comment, and a line of whitespace after the text of an accTitle line]
+[test: usecase: U+2028 and a comment at the end of the text after the text of an
+accTitle line] [test: usecase: U+2028, a comment, and a line of two touching
+directives after the text of an accTitle line] [test: usecase: U+2028, a
+comment, and a directive line with a space before it after the text of an
+accTitle line] [test: usecase: U+2028, a comment, and a directive line with a
 space after it after the text of an accTitle line] [test: usecase: U+2028, a
 comment, and a line of two directives with a space between them after the text
 of an accTitle line] [test: usecase: U+2028, a comment, and a directive line

@@ -546,7 +546,7 @@ Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白�
 [fixture: stereotypes/endpoint-suffixes]
 [fixture: stereotypes/boundary-suffixes]
 
-内部のテキストは書かれたままです。
+内部のテキストは、下に書くコメント行の前の空白 1 つを除き、書かれたままです。
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
 ディレクティブを保ちます。
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
@@ -572,6 +572,19 @@ U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字�
 
 [test: usecase: stereotype-comment-region-padding-removed]
 
+領域が結合する行が `>>` だけのときは、その行の先頭の空白が残ります。
+`actor A <<x`、U+2028、`%% c`、改行、空白 3 つと `>>` は、空白 3 つを保ちます。
+
+[test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
+
+U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
+`>>` の前の余白の取り除き方は変わりません。
+`actor A <<`、U+2028、改行、`%% c`、改行、`last    >>` は、
+最後の行を `last>>` と印字します。
+
+[test: usecase: U+2028 and a line break before a comment line at the start of the stereotype of an actor]
+[test: usecase: U+2029 and a line break before a comment line at the start of the stereotype of a use case]
+
 コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、その文字と、
 その前の空白を書かれたまま残します。
 `actor A << x`、U+2028、`%% c`、改行、`  y >>` がその例です。
@@ -593,17 +606,18 @@ mermaid.js はその空白をコメント行と一緒に取り除くので、対
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-その文字が改行として表示されないときは、
-前のテキストに触れた `%%` はそのテキストの一部に見えますが、
-mermaid.js はそう読みません。
-間に空白が 1 つあれば、コメントの始まりに見えます。
-その文字が改行として表示されるときは、空白はコメント行のインデントです。
+その文字が何も表示されないか、記号として表示されるときは、
+空白を挟まずに続く `%%` は前のテキストに接して立ち、
+そのテキストの一部に見えますが、mermaid.js はそう読みません。
+空白が 1 つあれば離れて立ちます。
+その文字が空白、広い隙間、改行として表示されるときは、
+空白を置いても読み方は変わりません。
 use case のステレオタイプでも、その文字で始まるステレオタイプでも、
 関係の 2 つ目の端点でも、system boundary の中でも、
 最初のコメント行にもう 1 行コメント行が続く場合でも同じです。
 コメント行の次の行の先頭の空白も、書かれたまま残します。
 この空白はステレオタイプのテキストの一部です。
-`%% c` と改行の次の `y >>` は、空白 1 つの ` y >>`、空白 2 つの `  y >>`、
+`%% c` と改行の次の、空白 1 つの ` y >>` は、`y >>`、空白 2 つの `  y >>`、
 `y` の前のタブと、対象にする 2 つの版とも違って描きます。
 U+2028 でも U+2029 でも、
 actor のステレオタイプでも use case のステレオタイプでも同じです。
@@ -656,9 +670,7 @@ actor のステレオタイプでも use case のステレオタイプでも同�
 [test: usecase: U+2028 in the stereotype of an actor, before a directive and a comment line]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with no whitespace before the text]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with one space before the text]
-[test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with two spaces before the text]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with a tab before the text]
-[test: usecase: U+2029 in the stereotype of a use case, before a comment line and a line with two spaces before the text]
 [test: usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text]
 
 内部の `;` は余白を保つ理由にはなりません。
@@ -1878,12 +1890,25 @@ Agentflow のサイズによる分岐は適用しません。
 
 共通コメント領域の次の行に、領域が前と結合するテキストがあるとき、
 文は領域のない文と同じに印字します。
-領域、それを持つ値、コメント行の始まる前の U+2028 か U+2029、
+領域、コメント行の始まる前の U+2028 か U+2029、領域を持つ値のテキスト、
 結合する行の先頭の空白は、書かれたまま残します。
+ただし、ステレオタイプのコメント行の前には、空白 1 つを置きます。
+詳しくは [Stereotypes](#stereotypes) を参照してください。
+それらの値の両端の余白は、領域がないときと同じに取り除きます。
 たとえば `actor  A  <<x`、U+2028、`%% c`、改行、`y  >>` は、`actor A <<x`、
 U+2028、` %% c`、改行、`y>>` と印字します。
-中身が空白とその領域だけの `accDescr` ブロックでは、
+
+`accDescr` ブロックでは、領域が結合する行が `}` だけのとき、
+`}` の前の空白は残さず、`}` を文のインデントに置きます。
+領域がブロックのすべてのテキストより前にあるときは、
+`{` と U+2028 か U+2029 の間の空白を書かれたまま残します。
+中身が空白とその領域だけのブロックでは、
 U+2028 と U+2029 がないブロックと同じに、コメント行を独立した行にします。
+
+[test: usecase: a comment region before the closer of an accDescr block]
+[test: usecase: a comment region before the text of an accDescr block]
+[test: usecase: a comment region after U+2029 before the text of an accDescr block]
+[test: usecase: a comment region after U+2029 as the whole interior of an accDescr block]
 
 [test: usecase: a comment region in the stereotype of an actor, spaces around it]
 [test: usecase: a comment region in the stereotype of a use case, spaces around it]
@@ -2165,6 +2190,10 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 コメント行の次の行に文か `;` があるときは、保った U+2028 を LF に置き換えると、
 アクセシビリティのテキストが変わるか、拒否されます。
 
+[test: usecase: U+2028, a comment, and a semicolon on the next line after the text of an accTitle line]
+[test: usecase: U+2028, a comment, and a semicolon and tabs on the next line after the text of an accTitle line]
+[test: usecase: U+2028, a comment, and an indented statement on the next line after the text of an accTitle line]
+[test: usecase: U+2028, a comment, and a semicolon on the next line after the text of an accDescr line]
 [test: usecase: U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a directive, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a comment, and an empty line after the text of an accDescr line with a tab before it]

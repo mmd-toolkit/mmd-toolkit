@@ -18521,8 +18521,8 @@ formatter keeps the whitespace and the line breaks of such a line as written,
 from its first line to its end, with the statements that stand on it: it does
 not format the whitespace between them, and it does not indent the lines after
 the comment line. This is one rule for every statement, block opening, and
-header, with three exceptions. Where an agentflow diagram is printed in its
-ordinary layout (see
+header, with the exceptions that follow. Where an agentflow diagram is printed
+in its ordinary layout (see
 [Default size branches](./agentflow.md#default-size-branches)), it is below the
 default size, mermaid.js keeps its comments (see
 [Agentflow values, comments, and the default size boundary](#agentflow-values-comments-and-the-default-size-boundary)),
@@ -18553,10 +18553,14 @@ line that holds the start of such a comment line (see
 [ER](./er.md#multi-line-statements)). For the attributes and closing line that
 are printed normally, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts the attributes one level deeper than the entity line and its closing `}` at
-that line's level, as Prettier prints the lines inside a block. In the
-stereotype of an actor or of a use case, the whitespace between the U+2028 or
-U+2029 and the comment line is the one part that is not kept as written: it is
-printed as one space (see [Stereotypes](./usecase.md#stereotypes)).
+that line's level, as Prettier prints the lines inside a block. In a use case
+diagram, where the line after the region holds text, which the region joins to
+what stands before it, the whitespace of the statement outside the region and
+the text of the values that hold it is printed as in a statement without a
+region (see [Comments](./usecase.md#comments)). In the stereotype of an actor or
+of a use case, the whitespace between the U+2028 or U+2029 and the comment line
+is not kept as written either: it is printed as one space (see
+[Stereotypes](./usecase.md#stereotypes)).
 
 [test: mindmap/line-separators/comment-region-continuation-kept] [test:
 eventmodeling/long-lines/comment-region-continuation-one-level-deeper] [test:
@@ -18565,7 +18569,8 @@ eventmodeling/statements-one-per-line/comment-region-joined-statement-at-the-sta
 line of an eventmodeling diagram stays as written] [test: U+2028 before a
 comment line and a directive] [test: U+2028 after a comment on the header line]
 [test: usecase: U+2028 with two spaces after it in the stereotype of an actor,
-before a comment line]
+before a comment line] [test: usecase: a comment region in a list of actors,
+spaces around it]
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow] [test:
 er/accessibility-statements/comment-region-keeps-the-text-line] [test:
@@ -19988,12 +19993,12 @@ directive is left out where none stood after the directive, and stays where some
 stood. Inside the text, the whitespace beside a directive stays. The versions
 that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A common comment region stays as written, and where the line after it holds
-text, the whitespace of its statement outside the region and the values that
-hold it is printed as in a statement without a region (see
-[the usecase rule](./usecase.md#comments)). The whitespace between a U+2028 or
-U+2029 and a comment line in a stereotype is printed as one space (see
-[the usecase rule](./usecase.md#stereotypes)).
+A common comment region stays as written, except that the whitespace between a
+U+2028 or U+2029 and a comment line in a stereotype is printed as one space (see
+[the usecase rule](./usecase.md#stereotypes)). Where the line after it holds
+text, the whitespace of its statement outside the region and the text of the
+values that hold it is printed as in a statement without a region (see
+[the usecase rule](./usecase.md#comments)).
 
 | Written after `actor ` | Printed               |
 | ---------------------- | --------------------- |

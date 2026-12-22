@@ -717,13 +717,16 @@ function addElementRules(
     // One space stands before the `<<` and nothing inside the delimiters, as
     // in the annotation of a class (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
-    // A directive or a comment at an end of the text is part of the text,
-    // and the whitespace beside it keeps its written side (docs/usecase.md,
-    // Stereotypes).
-    const edgeTrivia = findTriviaBetween(source, range[0], range[1]).some(
-      (item) => item.range[0] === range[0] || item.range[1] === range[1],
+    // A directive at an end of the text is part of the text, and the
+    // whitespace beside it keeps its written side. The padding beside a comment
+    // line at an end of the text is removed, as without the comment line
+    // (docs/usecase.md, Stereotypes).
+    const edgeDirective = findTriviaBetween(source, range[0], range[1]).some(
+      (item) =>
+        item.type === "Directive" &&
+        (item.range[0] === range[0] || item.range[1] === range[1]),
     )
-    if (!edgeTrivia) {
+    if (!edgeDirective) {
       rules.set(range[0], "none")
       rules.set(closing.range[0], "none")
     }

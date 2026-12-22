@@ -18433,7 +18433,7 @@ mermaid.js がこう読む行は、ソースの何行にもまたがります。
 書かれたまま残します。
 文の間の空白は整形せず、コメント行の後の行も字下げしません。
 これはすべての文、ブロックの開始行、ヘッダーに共通の 1 つの規則で、
-例外は 3 つです。
+例外は次のとおりです。
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
 詳しくは [Default size branches](./agentflow.ja.md#default-size-branches)
@@ -18474,9 +18474,12 @@ Prettier がブロックの中の行を 1 段深く、
 閉じる行を開く行と同じ段に印字する形です。
 ただし `}` が、そのようなコメント行が始まる行にあるときは、
 書かれたまま残ります（[ER](./er.ja.md#複数行の文)を参照）。
+use case 図では、領域の次の行に、領域が前と結合するテキストがあるとき、領域と、
+それを持つ値のテキストの外にある文の空白を、
+領域のない文と同じに印字します（[Comments](./usecase.ja.md#comments) を参照）。
 actor と use case のステレオタイプでは、
-U+2028 か U+2029 とコメント行の間の空白だけは、書かれたまま残さず、
-空白 1 つに印字します（[Stereotypes](./usecase.ja.md#stereotypes)を参照）。
+U+2028 か U+2029 とコメント行の間の空白も、書かれたまま残さず、
+空白 1 つに印字します（[Stereotypes](./usecase.ja.md#stereotypes) を参照）。
 
 [test: mindmap/line-separators/comment-region-continuation-kept]
 [test: eventmodeling/long-lines/comment-region-continuation-one-level-deeper]
@@ -18485,6 +18488,7 @@ U+2028 か U+2029 とコメント行の間の空白だけは、書かれたま�
 [test: U+2028 before a comment line and a directive]
 [test: U+2028 after a comment on the header line]
 [test: usecase: U+2028 with two spaces after it in the stereotype of an actor, before a comment line]
+[test: usecase: a comment region in a list of actors, spaces around it]
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow]
 [test: er/accessibility-statements/comment-region-keeps-the-text-line]
@@ -19865,13 +19869,14 @@ Mermaid がテキストの両端を除くので、Db は同じです。
 対象にする版は、
 書かれた形と印字した形を同じに描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-共通コメント領域は書かれたまま残し、次の行にテキストがあるときは、
-領域とそれを持つ値の外にある文の空白を、
-領域のない文と同じに印字します（詳しくは
-[use case の規則](./usecase.ja.md#comments) を参照）。
-ステレオタイプで U+2028 か U+2029 とコメント行の間にある空白は、
+共通コメント領域は書かれたまま残します。
+ただし、ステレオタイプで U+2028 か U+2029 とコメント行の間にある空白は、
 空白 1 つに印字します（詳しくは [use case の規則](./usecase.ja.md#stereotypes)
 を参照）。
+次の行にテキストがあるときは、領域と、
+それを持つ値のテキストの外にある文の空白を、
+領域のない文と同じに印字します（詳しくは
+[use case の規則](./usecase.ja.md#comments) を参照）。
 
 | `actor ` の後に書かれた形 | 印字                  |
 | ------------------------- | --------------------- |
