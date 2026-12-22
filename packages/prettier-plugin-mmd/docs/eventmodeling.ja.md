@@ -703,6 +703,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: eventmodeling/gwt-clauses-and-items/without-when-repeated-items]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-inline-alternative]
+[fixture: eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept]
 
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
 
@@ -1318,7 +1319,8 @@ GWT 節・項目の隙間を保ちます。
 Prettier は、ブロックの中の行を、何を持つ行でも同じ段に印字するためです。
 その 2 行目以降は桁を保ちます。
 Prettier も、ブロックコメントの 2 行目以降を、
-それがすべて `*` で始まるのでなければ、書かれたまま残します。
+それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
+書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
 必須の開始部分の隙間と共通文の前方境界は原文どおりです。
 `eventmodeling`、`%%{{x}}%%`、` accDescr: D` を各行に置いた形は、
@@ -1343,6 +1345,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 [fixture: eventmodeling/hidden-forms/header-inline-gwt-item-yaml]
 
 [fixture: eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed]
+
+[fixture: eventmodeling/hidden-forms/body-directive-star-interior-kept]
 
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 

@@ -1068,11 +1068,13 @@ URL と tooltip は空でない文字列の構文とし、空白だけの文字�
 [fixture: agentflow/gram-callback-arguments-after-second-call]
 [fixture: agentflow/gram-url-tooltip-whitespace-only]
 
-URL の前、href の両側も含む位置、または tooltip の前では、
+href の後、href のない URL の前、または tooltip の前では、
 既存の字句の文脈は click-id の群を加えずに click を消し得る。
+href の前では消せないので、`click A click href "u"` は、
+mermaid.js と同じく拒否される。
 通常の click の生成規則でそのキーワードを読み通し、
 textBeforeUrl または textBeforeTooltip に保つ。
-その位置の閉じた空の説明ブロックや、認識した消される空の文字列、
+その位置と href の前の閉じた空の説明ブロックや、認識した消される空の文字列、
 空の markdown 文字列、空の call も同じように保つ。
 
 [fixture: agentflow/lex-empty-call-before-href]
@@ -1082,6 +1084,62 @@ textBeforeUrl または textBeforeTooltip に保つ。
 [fixture: agentflow/lex-empty-call-before-url-tooltip]
 [fixture: agentflow/lex-empty-markdown-before-callback-tooltip]
 [fixture: agentflow/lex-mixed-empty-forms-before-url-tooltip]
+[fixture: agentflow/gram-click-erased-before-url]
+[fixture: agentflow/gram-click-erased-after-href]
+[fixture: agentflow/gram-click-erased-before-href]
+
+消される click は、ほかの場所と同じく、
+後ろの空白とともに
+[click の文脈](./flowchart.ja.md#クリックとコールバック)に入る。
+その中では空の文字列、空の markdown 文字列、URL や tooltip の文字列を読み、
+文脈を出る空白の 1 文字は、改行でもよく、space の単位でも文の終わりでもない。
+`click A href "/u" click "" "tip"` は受理され、
+`""` の後ろの空白を改行にした同じ入力も受理される。
+そこで読む空の説明ブロック、空の call、もう 1 つの click は click-id になり、
+入力は拒否される。
+`click A href "/u" click accDescr {} "tip"` と
+`click A href "/u" click ""click "tip"` がそうである。
+そのため、文脈の中で読んだ URL や tooltip の後ろでは、
+最初の空白の 1 文字は文脈を出るだけになる。
+その後ろの間隔は空白をもう 1 文字取り、すぐ後ろの `;` は click-id になり、
+すぐ後ろの改行は文を終えない。
+`click A href "/u" click "tip"  _blank` は受理され、
+`click A href click "u" "tip"`、`click A href click "u";B`、
+行 `B` が続く `click A href "/u" click "tip"` は拒否される。
+
+[fixture: agentflow/db-erased-click-before-empty-string-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-empty-string-line-feed-before-url-tooltip]
+[fixture: agentflow/lex-erased-click-before-directive-empty-string-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-click-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-erased-click-before-url-then-tooltip-one-space]
+[fixture: agentflow/db-erased-click-before-tooltip-then-target-two-spaces]
+[fixture: agentflow/gram-erased-click-before-url-then-semicolon]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-line-feed-statement]
+[fixture: agentflow/db-erased-click-before-empty-markdown-before-url-tooltip]
+[fixture: agentflow/gram-empty-call-in-click-context-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-empty-string-before-callback-tooltip]
+[fixture: agentflow/db-erased-click-before-url-then-tooltip-two-spaces]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-target-one-space]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-semicolon]
+[fixture: agentflow/gram-erased-click-before-url-then-line-feed-statement]
+[fixture: agentflow/db-erased-click-before-empty-string-tab-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-empty-string-u2028-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-empty-string-u2029-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-tooltip-at-end-without-line-feed]
+[fixture: agentflow/db-erased-click-before-tooltip-then-empty-line]
+[fixture: agentflow/lex-erased-click-before-tooltip-then-comment-line]
+[fixture: agentflow/db-erased-click-before-tooltip-then-space-line-feed]
+[fixture: agentflow/db-erased-click-before-tooltip-then-space-semicolon]
+[fixture: agentflow/gram-click-erased-before-url-tooltip]
+[fixture: agentflow/db-erased-click-before-url-then-space-line-feed]
+[fixture: agentflow/db-erased-click-before-url-then-space-semicolon]
+[fixture: agentflow/db-erased-click-before-url-at-end-without-line-feed]
+[fixture: agentflow/db-erased-click-before-url-then-empty-line]
+[fixture: agentflow/lex-erased-click-before-url-then-comment-line]
+[fixture: agentflow/gram-erased-click-before-url-then-crlf-statement]
+[fixture: agentflow/gram-erased-click-before-tooltip-then-crlf-statement]
+[fixture: agentflow/gram-click-erased-after-href]
 
 これらの列は任意の語を飛ばしたり、
 2 つの click-id の群を結合したりする規則ではない。
@@ -1103,6 +1161,43 @@ tooltip と target の必須の間隔も space の単位 1 つとする。
 [fixture: agentflow/gram-callback-tooltip-double-space]
 [fixture: agentflow/gram-empty-description-after-url-glued]
 [fixture: agentflow/gram-empty-description-after-url-space]
+
+URL とコールバックの tooltip の前では、閉じた空の説明ブロック、空の文字列、
+空の markdown 文字列、空の呼び出しは、いくつでも、
+その space の単位 1 つのどちら側にも両側にもあってよく、
+前の URL や `)` に接していてもよい。
+`click A href "/u"accDescr {} "tip"`、`click A call f()"" "tip"`、
+`click A href "/u"accDescr {} accDescr {}"tip"` は、
+その形を textBeforeTooltip に持つ。
+片側の形の前と後ろの両方に space があるか、
+URL や `)` と tooltip の間に space がなければ、
+間隔の space の単位は 2 つか 0 になり、入力は拒否される。
+消される click は、そうした形にまじって、space の単位 1 つのどちら側にも立てる。
+数えないのは、その click の文脈を出る空白だけである。
+`click A call f()"" click "tip"`、`click A href "/u" ""click "tip"`、
+`click A call f()click "" "" "tip"` は受理される。
+`click A href "/u"click "tip"` には space の単位がなく、
+`click A href "/u" "" click "tip"` には 2 つあるので、どちらも拒否される。
+
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-string-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/db-empty-markdown-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-call-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/lex-empty-string-after-directive-glued-to-url-before-tooltip-space]
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-line-separator]
+[fixture: agentflow/db-empty-description-glued-to-url-before-tooltip-tab]
+[fixture: agentflow/db-empty-string-glued-to-url-before-tooltip-u2029]
+[fixture: agentflow/db-empty-forms-on-both-sides-of-url-tooltip-space]
+[fixture: agentflow/db-empty-forms-glued-to-callback-before-tooltip-space]
+[fixture: agentflow/db-empty-string-glued-to-callback-before-erased-click-tooltip]
+[fixture: agentflow/gram-empty-forms-on-both-sides-of-two-spaces-before-url-tooltip]
+[fixture: agentflow/db-erased-click-glued-to-callback-before-empty-strings-tooltip]
+[fixture: agentflow/db-empty-string-before-erased-click-before-url-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
+[fixture: agentflow/db-erased-click-glued-to-url-before-empty-strings-tooltip]
+[fixture: agentflow/gram-empty-string-between-spaces-before-url-tooltip]
+[fixture: agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
+[fixture: agentflow/gram-click-glued-to-url-before-tooltip]
 
 URL とコールバックの tooltip の前の、閉じた空のブロックは、
 textBeforeTooltip に置く。

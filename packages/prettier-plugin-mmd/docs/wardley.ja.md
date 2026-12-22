@@ -3255,11 +3255,17 @@ Prettier がブロックの中で、同じ深さの 2 行の間のコメント�
 pipeline の先頭や末尾の単独のディレクティブ行を、子文と同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
 複数行の内部と EOF に達する未完の終端は保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 JSON 整形や順の入れ替えはしません。
 共通除去が両側の文字を結び、受理や値を変えることがあるためです。
 固有の読み飛ばすディレクティブは別のノードです。
 
 [fixture: wardley/global-directives/header-to-body]
+[fixture: wardley/global-directives/directive-star-interior-kept]
 
 [fixture: wardley/global-directives/global-keyword-contact]
 

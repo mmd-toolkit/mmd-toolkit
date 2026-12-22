@@ -1363,6 +1363,11 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 コメントの行に後ろの部分を続けると、
 `accDescr %% colon : D` は `accDescr` を期間として描きます。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -1377,6 +1382,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 セミコロンの保護は、後述の行をつなぐ判定に従います。
 
 [fixture: multi-line-statements/accessibility-trivia-continuations]
+[fixture: timeline/multi-line-statements/directive-star-interior-kept]
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
@@ -1566,8 +1572,14 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 [fixture: multi-line-values/description-percent-comment-line]
 
 指令は、内部の字下げも含め、内容全体を書かれたまま残します。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: multi-line-values/description-directive-lines]
+[fixture: timeline/multi-line-values/directive-star-interior-kept]
 
 コメントか指令だけのブロックも同じ字下げを使い、
 閉じる括弧は `{` のある行と同じ段に置きます。

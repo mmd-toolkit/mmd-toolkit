@@ -996,6 +996,27 @@ in a click context reports that text's significant unit range with
 [fixture: agentflow/gram-name-click-empty-string-adjacent-text] [fixture:
 agentflow/gram-flow-name-click-empty-markdown-adjacent-rejected]
 
+Before a URL or callback tooltip, the retained forms and exactly one space unit
+are read together with the tooltip string, or not at all. Where they are not
+read, because the gap has no space unit or two, or because a click id of an
+erased click comes before the tooltip string, the grammar stops at the first
+unit after the URL or the `)` and reports it with `Unexpected token`, the empty
+range at its start where it is a space unit:
+`click A href "/u" click accDescr {} "tip"` and
+`click A href "/u" click ""click "tip"`, in which the units after the erased
+click are click ids, report the space unit after the URL. Where that unit, or
+the first unit after it that is not a space unit, is an empty form, the shared
+empty-form error reports that form instead: `click A href "/u" "" click "tip"`
+reports its `""`, and so does `click A call f()accDescr {}"tip"` its
+`accDescr {}`.
+
+[fixture: agentflow/gram-empty-description-in-click-context-before-url-tooltip]
+[fixture: agentflow/gram-click-in-click-context-before-url-tooltip] [fixture:
+agentflow/gram-empty-string-between-spaces-before-erased-click-before-url-tooltip]
+[fixture: agentflow/gram-click-glued-to-url-before-tooltip] [fixture:
+agentflow/gram-empty-string-between-spaces-before-url-tooltip] [fixture:
+agentflow/gram-empty-description-glued-on-both-sides-before-callback-tooltip]
+
 Directives and selected ignored semicolons inside atomic items use the shared
 boundary errors below. An unretained empty form uses the shared empty-form error
 and its whole range; retained Name and click-prefix forms have no such error.

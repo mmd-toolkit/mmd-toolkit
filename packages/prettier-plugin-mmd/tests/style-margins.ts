@@ -414,7 +414,9 @@ function joinsFormFeedsAt(path: DbPath, diagramType: string): boolean {
  * `runCollapsingDiagramTypes` a run of spaces and tabs between the words of a
  * style is no margin, and where the printer prints a form feed before a comment
  * as one space, neither is a run with a form feed before a comment (see
- * `StyleReading`).
+ * `StyleReading`). The styles of a statement that holds a string over a `,`
+ * are compared as one text, as those of a `classDef` that reads rules are (see
+ * `holdsStringOverComma`).
  */
 export function styleDbForFormattingComparison(
   before: DbSummary | null,
@@ -426,8 +428,13 @@ export function styleDbForFormattingComparison(
   const restoredStyles = restoreStrings(
     before,
     after,
-    (written, printed, path) => {
+    (written, printed, path, writtenList) => {
       const key = path.at(-1)
+      // A style of a list that holds a string over a `,` is not read alone: its
+      // text can be the middle of a string, where a run is a character. The
+      // list is compared as a whole below.
+      if (writtenList !== undefined && holdsStringOverComma(writtenList))
+        return printed
       const reading: StyleReading = {
         readsStroke: linksCanBeStyled && reachesLink(path),
         readsLinkStyle: linksCanBeStyled && key === "style",
@@ -451,16 +458,47 @@ export function styleDbForFormattingComparison(
         : printed
     },
   )
-  if (!ruleReadingDiagramTypes.has(diagramType))
-    return restoredStyles as DbSummary
-  return restoreStringLists(before, restoredStyles, (written, printed, path) =>
-    path.at(-1) === "styles" &&
-    ruleStyleOwners.has(path.at(-2) ?? "") &&
-    withoutRuleMargins(printed, ruleReadingAt(path, diagramType)) ===
-      withoutRuleMargins(written, ruleReadingAt(path, diagramType))
-      ? written
-      : printed,
+  return restoreStringLists(
+    before,
+    restoredStyles,
+    (written, printed, path) => {
+      const key = path.at(-1)
+      const readsRule =
+        ruleReadingDiagramTypes.has(diagramType) &&
+        key === "styles" &&
+        ruleStyleOwners.has(path.at(-2) ?? "")
+      const readsString =
+        key !== undefined && isStyleKey(key) && holdsStringOverComma(written)
+      const reading = ruleReadingAt(path, diagramType)
+      return (readsRule || readsString) &&
+        withoutRuleMargins(printed, reading) ===
+          withoutRuleMargins(written, reading)
+        ? written
+        : printed
+    },
   ) as DbSummary
+}
+
+/**
+ * Whether a string of the styles spans a `,` where mermaid.js splits them, so
+ * that the text of one style is the middle or the end of a string and cannot be
+ * read without the styles before it (docs/compatibility.md, Styles that are
+ * drawn the same). The printer reads the strings of such a statement as a whole
+ * (`StyleListUse.keepsStringGaps`), and so does the comparison.
+ */
+function holdsStringOverComma(styles: readonly string[]): boolean {
+  const joined = styles.join(",")
+  for (let position = 0; position < joined.length;) {
+    const regionEnd = endOfRegion(joined, position)
+    if (regionEnd === undefined) position++
+    else {
+      const isString = joined[position] === '"' || joined[position] === "'"
+      if (isString && joined.slice(position, regionEnd).includes(","))
+        return true
+      position = regionEnd
+    }
+  }
+  return false
 }
 
 /** What mermaid.js does with the styles of a class (see `StyleReading`). */
@@ -472,7 +510,11 @@ interface RuleReading {
 /** What mermaid.js does with the styles at a place of the Db of a diagram type. */
 function ruleReadingAt(path: DbPath, diagramType: string): RuleReading {
   return {
-    joinsStyles: joinsStylesAt(path, diagramType, false),
+    joinsStyles: joinsStylesAt(
+      path,
+      diagramType,
+      linkStyleDiagramTypes.has(diagramType),
+    ),
     joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
   }
 }

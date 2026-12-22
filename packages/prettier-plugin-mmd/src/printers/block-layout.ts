@@ -475,8 +475,10 @@ function addStyledStatementRules(
   ]
   // mermaid.js draws the same figure whatever the whitespace around the `:`
   // and the `,` of the styles (docs/block.md, Styles), except in the selector
-  // of a rule of a `classDef` (see `StyleListUse.readsRules`) and after a
-  // backslash that ends a style of a `style`. A statement with a kept line
+  // of a rule of a `classDef` (see `StyleListUse.readsRules`), around a `,`
+  // that a string of a `style`, or a comment or `url(` of either, holds (see
+  // `StyleListUse.keepsStringGaps`), and after a backslash that ends a style of
+  // a `style`. A statement with a kept line
   // break keeps its styles as written: printing them changes whether joining
   // its lines is safe, so a second pass would join them.
   if (printsStyles) {
@@ -506,6 +508,10 @@ function addStyledStatementRules(
         collapsesWordGaps: true,
         joinsFormFeeds: true,
         readsRules: statement.type === "BlockClassDefStatement",
+        // The `style` puts the whitespace around a `,` that a string holds into
+        // the figure; the `classDef` takes the whitespace at the ends of each
+        // style away (docs/block.md, Styles).
+        keepsStringGaps: statement.type === "BlockStyleStatement",
       },
     )
   }

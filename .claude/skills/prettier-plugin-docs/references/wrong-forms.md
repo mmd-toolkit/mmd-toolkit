@@ -93,10 +93,12 @@ Contents:
 - A sentence that names the versions in its own text where a row or a record
   holds them: "except that 10.9.8 rejects both forms where `:::` follows the
   name" (ER), "12.0.0 and 12.3.0 read the block as frontmatter" (architecture),
-  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), and the pinned version
-  written as "12.3.0". The sentence says "every version that counts" or "some of
-  the versions that count" and points to the row or the record that names them,
-  and the pinned version is written as "the pinned mermaid.js".
+  "in 11.7.0, 11.17.2, 12.0.0, and 12.3.0" (a kanban id), "10.9.8 draws a
+  `style` that holds such a string differently, and 11.7.0 does so for a
+  `classDef`, two of the versions that count" (flowchart), and the pinned
+  version written as "12.3.0". The sentence says "every version that counts" or
+  "some of the versions that count" and points to the row or the record that
+  names them, and the pinned version is written as "the pinned mermaid.js".
   `tests/docs.test.ts` finds a sentence only in a section that no row links to;
   in a section that a row links to, the numbers outside its table cells are
   searched for.
@@ -338,6 +340,36 @@ Contents:
   browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
   WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
   `Group`. A form that no browser reads shows no difference between versions.
+- "Rule 1 gives the form: Prettier prints the inside of a comment in CSS as
+  written", given as the reason for the runs in a CSS comment that is not closed
+  (the `style` of a flowchart, `style A fill:red /* Alpha  Beta`). Prettier
+  stops on that text with `Unclosed comment`, so it prints nothing there; only a
+  comment that is closed is printed as written. The two forms of the unclosed
+  comment differ only in the text of the `style` attribute, and every version
+  that counts draws the same pixels.
+- "Two names that differ by a run are two requirements, and are drawn as two in
+  every version that counts", given for the names of a relationship line
+  (requirement). It holds for two declarations. For the name in a relationship
+  line, the line with the run as one space is drawn the same by 10.9.8 and is
+  rejected by the others, so the sentence says "some of the versions that
+  count".
+- "Some versions of mermaid.js draw the other form differently", given as the
+  reason to keep the whitespace around a `,` inside a comment or `url(` that is
+  not closed, in the changeset of the style commas. That was drawn for the
+  closed `url(a,b)` and `url(a, b)`. An open comment or `url(`
+  (`fill:red /* a ,  b` and `fill:url(x ,  WHITE-SPACE:pre`, against the same
+  text with one space after the `,`) draws the same in every version that counts
+  and reads the statement, in flowchart, swimlane, agentflow, state, class,
+  block, and treemap diagrams, and differs at most in the whitespace of the CSS.
+  The reason of an open form is
+  [rule 1](../../../../packages/prettier-plugin-mmd/docs/printed-form.md#1-the-whitespace-beside-a-mark):
+  Prettier rejects a CSS comment or `url(` that is not closed, and prints the
+  whitespace around a `,` in a closed one as written.
+- "Rule 1 gives this form for spaces and tabs", placed after a clause that says
+  `style A fill:url( a,b )` keeps the whitespace at the ends of its parentheses,
+  where only the `,` was meant. Prettier prints `url( a,b )` of a CSS
+  declaration as `url(a,b)`, so rule 1 takes that whitespace out. The sentence
+  names what the rule covers: "for spaces and tabs beside a `,`".
 
 ## 2. What a sentence states
 
@@ -885,6 +917,61 @@ Contents:
   a line of only a `;` and a line that starts with a `;` and holds two
   directives with whitespace between them, and the second is not dropped: its
   `;` stays at the first column.
+- A sentence that defines the colon of a key as "the first `:` that no backslash
+  escapes and no comment holds", where the printer also skips the `:` in a
+  string and in the parentheses of `url(`: a definition lists every region that
+  the code reads, and `style A font-family:'a','c  :  d'` was printed
+  `'a', 'c: d'`, with Prettier printing the same CSS `"c  :  d"`.
+- A sentence that gives an exception as "except in the first style of a `style`"
+  where the exception holds only for a first style that has whitespace after its
+  `:` (`style A a  :hover {color:red}` is printed
+  `style A a :hover {color:red}`, keeping the whitespace before the `:`).
+- A comment of the printer that says the whitespace around the `:` of a style
+  stays, where only whether whitespace stands there stays and a run becomes one
+  space (`classDef k a  :  hover {color:red}` is printed
+  `classDef k a : hover {color:red}`), and a comment that lists the statements
+  that print the whitespace around a `,` that a string holds like any other
+  without the `style` of a state diagram that mermaid.js 10.9.8 reads as a
+  description, which keeps whether whitespace stands around each `,`.
+- A sentence of the compatibility document that gives the printed form of a
+  string or a `url(` that is not closed (`style A font-family:'a  :  b` is
+  printed `style A font-family: 'a  :  b`) with the reason that CSS reads it to
+  the end of the style, so that its text stays as written "as in one that is
+  closed", citing rule 1. Prettier rejects that CSS as a syntax error, so rule 1
+  has no print of it, and how CSS reads the text draws nothing.
+- A sentence of the compatibility document and of the flowchart, agentflow,
+  state, block, and treemap documents, and the rows of the list that quote it,
+  that say what the versions that count draw for a string or a `url(` that is
+  not closed, from the forms that have another value before it
+  (`classDef k font-family:x,"a  :  b`, `style A fill:red,url(http://x  :  y`),
+  as "drawn the same by every version that counts" for a `url(` in a state
+  diagram, in a treemap, and in the `classDef` of a block diagram. The drawing
+  depends on the diagram type, on the statement, on where the string or the
+  `url(` stands, and on the quote that opens the string: a flowchart rejects
+  both forms of a `classDef` or a `style` that holds a string opened with `"`
+  after another value, and the records hold only the strings opened with `'`
+  where a sentence says "a string opened with `'`". A string opened with `'`
+  directly after the `:` of its key (`classDef k font-family:'a  :  b`) is drawn
+  differently from the same text with the `:` of the string printed as the colon
+  of a key by every version that counts, in the `classDef` of a flowchart, a
+  swimlane diagram, an agentflow diagram, a block diagram, a state diagram, and
+  a treemap. A `url(` directly after the `:` of its key
+  (`classDef k fill:url(http://x  :  y`) is drawn differently by some of the
+  versions that count, in the `classDef` of a block diagram, a state diagram,
+  and a treemap, where the same `url(` after another value is drawn the same by
+  every version that counts. The `style` that holds a string opened with `'` is
+  drawn differently by some of the versions that count in a flowchart and in a
+  block diagram, and the same by every version that reads it in a swimlane
+  diagram, an agentflow diagram, and a state diagram (10.9.8 rejects both forms
+  of the `style` of a state diagram).
+- A sentence of the compatibility document that gives the CSS that Prettier
+  prints as one CSS (`a{font-family:'a','c  :  d';x:url(http://x)}`), where its
+  Japanese version gives it as two CSS texts (`x:url(http://x)` and
+  `font-family:'a','c  :  d'`).
+- A changeset of a change that reaches `flowchart`, `swimlane`, `agentflow`,
+  `state`, `block`, and `treemap` that names none of them in its first sentence
+  and joins the printed form and the form before with a semicolon in a second
+  sentence, with an example of `state` only.
 
 ## 3. How a sentence is backed
 
@@ -1474,6 +1561,29 @@ Contents:
   string ends (an escaped quote, a closing quote after two backslashes, a string
   that is not closed, a `/*` inside a string, a quote inside a comment), with
   fixtures only for the strings that close and hold nothing else.
+- The same sentence, with no fixture for a run of spaces and tabs right after
+  the end of a string, where the rule for the runs between words meets the
+  string rule: the formatter left that run as written.
+- A sentence of the flowchart and the agentflow document that says where a
+  string ends and that a run after its end is one space, for the `style`,
+  `classDef`, and `linkStyle` of a flowchart and a swimlane diagram, with
+  fixtures of a flowchart (a tab run only after the `style` of the flowchart)
+  and none of a swimlane diagram, and with the sentence worded for every
+  `style`, while the formatter left that run as written in the `style` of a
+  swimlane and an agentflow diagram, which mermaid.js cuts at the `,` of the
+  string.
+- A sentence of the agentflow, state, and flowchart documents that says that a
+  run inside a string stays as written, with fixtures of strings that hold no
+  `,` and none of a style that starts inside a string after a `,`: the formatter
+  read that style twice, once as a style of its own up to the first quote, so
+  that the run inside the string became one space and a `:` in it got a space
+  after it in the `style` of a swimlane, an agentflow, and a state diagram
+  (`style A content:'a ,  b   c'   x   y` was printed
+  `style A content: 'a, b c' x y`).
+- A fixture of the semicolon and the comment after a string with an unclosed
+  string in `classDef k`, followed by `classDef k` statements: the Db lists the
+  styles of all statements of a class together, and the comparison of the Db
+  reads the quotes of the later statements as closing the unclosed one.
 - A sentence of the class diagram document that says that a `classDef` draws
   both forms of the whitespace around a `:` and around a `,` that no string
   holds the same wherever a version that counts accepts them, with records of
@@ -1493,6 +1603,23 @@ Contents:
   into the style sheet for `content:"a: b"`; they draw other pixels for
   `url(a : b)` than for `url(a:b)`, since the whitespace turns the url into one
   that CSS drops.
+- Two rows of the table of records for a `classDef` of a class diagram with a
+  run after a string, whose result cell says that the SVG differs only in
+  whitespace inside a CSS value in 10.9.8 too, where 10.9.8 reads the line as a
+  class and a member and the SVG differs in the HTML characters of the label.
+- A sentence of the compatibility and the block document that lists `url(` among
+  the holders of a `,` that is printed as around any other `,` and drawn the
+  same by every version that counts, with a fixture and a record for the other
+  holders and none for the `url(` of a `style` of a block diagram, where 10.9.8
+  and 11.7.0 put the text of the `url(` into the `style` attribute as written.
+- A sentence of the class and the block document about the whitespace after a
+  `:` and about a string that is not closed, with fixtures that all have a space
+  after the `:`, and none where the `:` touches the string (`content:'a`):
+  11.7.0 writes the style into its style sheet twice and the string that is not
+  closed takes in the whitespace of the second rule.
+- A sentence of the state document that keeps the whitespace around the commas
+  of a `style` that has no second `:`, with fixtures of a color function and of
+  a description, and none of a `,` that a string holds.
 - The rows of the table of records for the `classDef` of a class diagram that
   put the class on the node after the `classDef` (`cssClass "A" k` or
   `class A:::k`) and were drawn without a control: in 11.7.0, 11.17.2, 12.0.0,
@@ -1677,6 +1804,11 @@ Contents:
   the usual spacing that the sentence names (the runs between the words, the
   whitespace around the `,` that a string holds) has a fixture that holds a line
   with the `;` and a line with the same styles without it.
+- A fixture or a record that backs a claim about one statement with an input
+  that holds several of them: the input of the swimlane fixture of a string that
+  is not closed holds a `style`, a `classDef`, and a `linkStyle`, and only its
+  `linkStyle` is drawn differently, so the whole input shows a difference that
+  its `style` and its `classDef` do not have.
 
 - The first versions of a `calc()` as an argument of a color function, taken
   from the row `css.types.calc.color_component` of browser-compat-data (Chrome

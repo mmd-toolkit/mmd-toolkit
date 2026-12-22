@@ -1176,7 +1176,9 @@ printed `style A -- color: red`, and `translate(1  2)` is printed
 `style` statement or in a `classDef` statement changes the drawing. Swapping two
 value components of one declaration changes the drawing. A run inside a string,
 a comment, or the parentheses of `url(`, and the escape after a backslash, stay
-as written.
+as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+these forms: Prettier prints a run between two words inside a string, a comment,
+and the parentheses of `url(` in CSS as written.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 classes-and-styles/declaration-order-and-repetition] [fixture:
@@ -1737,15 +1739,21 @@ U+2029, a directive, two spaces, and a comment]
 Reuse [shared directive attachment](./class.md#directives): removal supplies no
 separator. Keep directive contents, order and multiline columns; align
 standalone directives, and place a directive within a printed line as under
-[flowchart's Directives](./flowchart.md#directives). A directive on a line of
-its own stands at the level of the surrounding statements.
+[flowchart's Directives](./flowchart.md#directives). The interior of a directive
+stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. A directive on a line of its own stands at the level of the
+surrounding statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
 
 [fixture: system-boundaries/boundary-id-title-directed-gap] [fixture:
 arrows/semantic-operator-directives] [fixture:
-arrow-id-boundaries/arrow-marker-both-gap-sides]
+arrow-id-boundaries/arrow-marker-both-gap-sides] [fixture:
+usecase/directives/directive-star-interior-kept]
 
 Header-line directives remain with the header. A directive after the header
 stays on the header's line. Value-side gaps, CSS name/value spans and opaque
