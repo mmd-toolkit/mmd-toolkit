@@ -64,7 +64,8 @@ holds the `{` (see [Multi-line values](#multi-line-values)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` stands at
-the level of the line that holds the `{`.
+the level of the line that holds the `{`, except in a block that stays on the
+header's line (see [Header and direction](#header-and-direction)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block.
@@ -1189,7 +1190,8 @@ inside the line that holds the `{` (see
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` stands at
-the level of the line that holds the `{`.
+the level of the line that holds the `{`, except in a block that stays on the
+header's line (see [Header and direction](#header-and-direction)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block.
