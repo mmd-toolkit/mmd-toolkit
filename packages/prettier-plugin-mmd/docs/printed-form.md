@@ -722,6 +722,38 @@ place, this reason does not give the form.
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
 [test: kanban: lex-nbsp-whitespace-first]
 
+Another such reason holds for every diagram type, for items of one kind that are
+drawn the same in another order. Two statements, or two names of a list, are of
+one kind where both begin with the same keyword, or both with none. The
+declarations of one style are of one kind too, whatever properties they set: the
+name of a property is not a keyword of the diagram. Such items are:
+
+- statements of one kind, as the definitions of two classes or the `click`
+  statements of two nodes;
+- the names of a list, also with the same keyword before each
+  (`evt Alpha evt Beta`);
+- the CSS declarations of a style;
+- comments, and directives;
+- the arguments of a call, and the texts between two lines `---`, that
+  mermaid.js does not read.
+
+An order can say something that the drawing does not. `classDef ok`,
+`classDef warning`, and `classDef error` stand from good to bad, `click Start`
+stands before `click Finish`, and `stroke` and `stroke-width` stand side by
+side. The text does not show which orders say something, and once the items are
+sorted, a reader cannot get the order back. So items of one kind read better in
+the order in which they are written, and are printed in it. Statements and
+fields that begin with different keywords are not items of one kind: the `id`
+and the `text` of a requirement, `ticks` and `max` of a radar chart, `clear` and
+`complex` of a cynefin diagram, and a `title` and the sections of a pie chart.
+
+[fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
+[fixture: venn/name-lists/name-order-keep] [fixture:
+c4/statements-one-per-line/excess-order-kept] [fixture:
+eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept] [fixture:
+flowchart/comments/tab-indented-and-consecutive] [fixture:
+er/directives/before-header] [fixture: radar/hidden-forms/yaml-two-forms]
+
 ### Forms decided under rule 4
 
 These forms were decided as AGENTS.md (item 4) says, where none of rules 1 to 3

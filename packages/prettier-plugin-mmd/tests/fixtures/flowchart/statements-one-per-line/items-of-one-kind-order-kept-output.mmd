@@ -1,0 +1,8 @@
+flowchart LR
+  Start:::ok --> Check:::warning --> Finish:::error
+  classDef ok fill: green
+  classDef warning fill: yellow
+  classDef error fill: red
+  click Start open
+  click Finish close
+  style Check stroke: navy, stroke-width: 2px, fill: white
