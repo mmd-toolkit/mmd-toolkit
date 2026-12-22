@@ -361,6 +361,31 @@ const examples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A\n  classDef c fill:red,\u2029:b\n",
   ],
   [
+    "U+2028 before a style that starts with a colon in a flowchart style stays",
+    "flowchart LR\nA\nstyle A fill:red,\u2028:b\n",
+    "flowchart LR\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart classDef stays",
+    "flowchart LR\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "flowchart LR\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart linkStyle stays",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke:red,\u2028:b\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a swimlane style stays",
+    "swimlane-beta TB\nA\nstyle A fill:red,\u2028:b\n",
+    "swimlane-beta TB\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in an agentflow classDef stays",
+    "agentflow-beta TB\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "agentflow-beta TB\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
     "U+2029 before the colon in a classDef line of a block diagram stays",
     "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
     "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",

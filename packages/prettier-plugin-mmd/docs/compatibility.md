@@ -17489,12 +17489,13 @@ state/gram-ignored-state-comment-before-brace]
 
 ## State lines that hold a line separator
 
-In a state diagram, a line that holds U+2028 or U+2029 is kept as written:
-mermaid.js stops at these characters when it looks for a pseudostate mark, a
-direction line, and a second name before a `{`, while the plugin reads them as
-whitespace. Where every U+2028 and U+2029 of a line stands before a `"`, a `[`,
-a `:`, or a `:::`, they are printed as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps it. See
+In a state diagram, a line that holds U+2028 or U+2029 is kept as written, those
+inside an empty description block aside, which is printed `{}`: mermaid.js stops
+at these characters when it looks for a pseudostate mark, a direction line, and
+a second name before a `{`, while the plugin reads them as whitespace. Where
+every U+2028 and U+2029 of a line stands after a token of the line and before a
+`"`, a `[`, a `:`, or a `:::`, they are printed as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps it. See
 [Line separators](./state.md#line-separators).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]

@@ -2533,7 +2533,8 @@ In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
 before the first style, and before a style that starts with a word: `style A`,
 U+2029, and `fill:#f00`, and `style A fill:#f00,`, U+2029, and `stroke:#00f`
 stay. One between a `,` and a style that starts with a `:` is printed as spaces
-and tabs are: `style A fill:red,`, U+2029, and `:b` is printed
+and tabs are, except where [Line separators](./sequence.md#line-separators)
+keeps the whole line: `style A fill:red,`, U+2029, and `:b` is printed
 `style A fill: red, : b`.
 
 [test: U+2028 before the string of a state statement with a direction in a
@@ -2706,7 +2707,8 @@ diagram or the input would be rejected:
 - an arrow and a `:` touching an id that a space would make a keyword;
 
 - a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are (see [Line separators](#line-separators));
+  spaces and tabs are and the inside of an empty description block that is
+  printed `{}` (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region;
 

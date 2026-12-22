@@ -2142,6 +2142,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
   `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
+  ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
   ER はアクセシビリティの行と属性のコメントを、
@@ -2156,6 +2157,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照してください）。
   block の `classDef` 文も、書かれたまま残します。
+  それぞれの形の節が、書かれたまま残すと述べる文、メンバー、余白、行の隙間も、
+  同じく残します。
+  たとえば sequence の中央接続の `(`
+  の前（[矢印の前後の空白](#矢印の前後の空白)）、
+  block の矢印の方向の `)` の前（[形](./block.ja.md#形)）と、flowchart、
+  swimlane、agentflow の `style`、`classDef`、`linkStyle` 文の、
+  `,` に続く `:` の前がそうです。
   state の `style` 文は、スタイルの中、最初のスタイルの前、
   語で始まるスタイルの前にある文字を残します。
   詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
@@ -2168,6 +2176,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
   [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
   [test: U+2029 before the colon in a classDef line of a block diagram stays]
+  [test: U+2028 between an id and `()`]
+  [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart style stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart classDef stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart linkStyle stays]
+  [test: U+2028 before a style that starts with a colon in a swimlane style stays]
+  [test: U+2028 before a style that starts with a colon in an agentflow classDef stays]
+  [test: state multiline Unicode interior]
   [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
   [test: U+2028 before the string of a state statement with a direction in a composite state stays]
   [test: U+2028 before the colon of a state after a direction line that wins stays]

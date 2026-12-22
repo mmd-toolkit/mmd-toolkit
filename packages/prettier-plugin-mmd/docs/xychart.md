@@ -1267,7 +1267,7 @@ of a string and of an accessibility text. Between statements they are a line
 break like any whitespace: the statements go to lines of their own. A gap inside
 a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are, where mermaid.js does not read them as whitespace in every rule (see
+are, since mermaid.js does not read them as whitespace in every rule (see
 [Line separators](./journey.md#line-separators)), and a string and a text keep
 them.
 
