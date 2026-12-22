@@ -1719,6 +1719,19 @@ Contents:
   statement of that kind; a fixture that shows something else is cited by the
   sentence that states what it shows (here, the text of a description keeps its
   runs after a `;` that the line rule ignores).
+- "In these texts the run before two such `;` is printed as one space", of the
+  text of a block, a box, a title, and a flow. The first version named no text
+  that stays, and the fix added the two that the review had run: a text that a
+  declared `white-space` reaches, and the title of a flow in a diagram that
+  draws lanes. A text with a `<`, a run of tabs alone in a text that wraps, a
+  markdown title, and the title of a flow with a data block stay there too. "A
+  title with either is printed with one space", of a `%%` inside the quotes of
+  an xychart title and a directive beside them, was wrong in the same way where
+  the settings declare `white-space`. A sentence that says that one mark is no
+  reason to keep a text says only that, and says that what the section and the
+  document of the diagram type keep for another reason stays; it does not list
+  the other reasons as if they were all of them. Such a sentence is run once
+  with each reason of the section.
 
 ## 4. Reviewing a change of these documents
 

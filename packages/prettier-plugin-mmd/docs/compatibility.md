@@ -8848,13 +8848,16 @@ These stay as written:
   `title a  style:#b;` is printed `title a style:#b;`. Where a `#` starts a
   comment, the text ends before it, and an ignored `;` in the comment is not in
   the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
-  so is the `title` of a sequence diagram and of a user journey. A text that a
-  declared `white-space` reaches stays as written instead (see the item of this
-  list on `<` and `white-space`): with `"themeCSS": "* { white-space: pre }"` in
-  a directive, `title a  b;  c` and `title a  style:#b;` of a pie chart,
-  `A ->> B: a  style:#x;  b`, and the `title` of a sequence diagram and of a
-  user journey are not changed, and the `title` of a radar chart, which no
-  declaration reaches, is printed `title a style:#b;`.
+  so is the `title` of a sequence diagram and of a user journey. What another
+  item of this section, or the document of the diagram type, keeps as written
+  stays so whatever `;` the text holds or stands before: `title <b>a  b</b>;  c`
+  is not changed, and neither is a text that a declared `white-space` reaches
+  (see the item of this list on `<` and `white-space`). With
+  `"themeCSS": "* { white-space: pre }"` in a directive, `title a  b;  c` and
+  `title a  style:#b;` of a pie chart, `A ->> B: a  style:#x;  b`, and the
+  `title` of a sequence diagram and of a user journey are not changed, and the
+  `title` of a radar chart, which no declaration reaches, is printed
+  `title a style:#b;`.
 
   [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
   xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
@@ -8866,24 +8869,28 @@ These stay as written:
   pie/title/title-semicolon-white-space-runs-kept] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]
   [fixture: journey/titles-and-sections/title-before-hash-white-space-runs-kept]
-  [fixture: radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
+  [fixture: pie/title/title-semicolon-html-tag-runs-kept] [fixture:
+  radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
 
   In these texts the run before two such `;` is printed as one space, and the
   `;` stay: the `accDescr:` line of a use case diagram, the title of a Venn
   diagram, the texts of an ishikawa diagram, the title of a flow of an agentflow
   diagram, and the text of a line that opens a block, a section of a block, or a
   box of a sequence diagram. `loop a  style:#b;;` is printed
-  `loop a style:#b;;`. A text that a declared `white-space` reaches stays as
-  written here too, and so do the runs between the words of the title of a flow
-  in a diagram that draws lanes (see [Containers](./agentflow.md#containers)):
-  `box a  style:#b;;` with `"themeCSS": "* { white-space: pre }"` in a
-  directive, and `flow F[a  style:#b];;` with it or with `"layout": "swimlane"`,
-  are not changed. The `accDescr:` line of a use case diagram is no such text,
-  since a declaration reaches no accessibility text, and
-  `accDescr: a  style:#b;;` is printed `accDescr: a style:#b;;` there too.
-  Neither is the text of a line that opens a block or a section of a block of a
-  sequence diagram, which no declaration reaches: `loop a  style:#b;;` is
-  printed `loop a style:#b;;` there too.
+  `loop a style:#b;;`. What another item of this section, or the document of the
+  diagram type, keeps as written stays so here too:
+  `loop <b>a  b</b> style:#x;;`, `loop a  b %%{x}%% c  style:#b;;`, and
+  `loop a<tab><tab>style:#b;;` are not changed. The runs between the words of a
+  text that a declared `white-space` reaches stay, as in `box a  style:#b;;` and
+  `flow F[a  style:#b];;` with `"themeCSS": "* { white-space: pre }"` in a
+  directive, and so do those of the title of a flow that mermaid.js wraps (see
+  [Containers](./agentflow.md#containers)), as in ``flow F["`a  style:#b`"];;``,
+  and in `flow F[a  style:#b];;` with `F@{ view: "collapsed" }` or with
+  `"layout": "swimlane"`. A declaration reaches neither the `accDescr:` line of
+  a use case diagram, which is an accessibility text, nor the text of a line
+  that opens a block or a section of a block of a sequence diagram: under it
+  too, `accDescr: a  style:#b;;` is printed `accDescr: a style:#b;;`, and
+  `loop a  style:#b;;` is printed `loop a style:#b;;`.
 
   [fixture:
   usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
@@ -8903,6 +8910,22 @@ These stay as written:
   sequence/whitespace-between-tokens/block-text-adjacent-semicolons-white-space-runs-collapsed]
   [fixture:
   usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-directive-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-tab-runs-kept]
+  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-kept] [fixture:
+  ishikawa/node-text/adjacent-semicolons-html-tag-runs-kept] [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-kept]
+  [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-markdown-runs-kept]
+  [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
+  [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
 - A text that holds any `;`, in these places: the `accDescr:` line of a
   flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and

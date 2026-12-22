@@ -1126,6 +1126,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\nloop alpha\t\u2028beta\nA->>B: x\nend\n",
     "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\n  loop alpha\t\u2028beta\n    A ->> B: x\n  end\n",
   ],
+  [
+    "U+2028 and two `;` after the text of a loop, in a sequence diagram",
+    "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
+    "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
+  ],
 ]
 
 /**

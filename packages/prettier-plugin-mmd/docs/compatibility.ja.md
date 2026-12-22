@@ -8932,7 +8932,10 @@ railroad 図の文字列と特殊シーケンスです。
   コメントの中の無視される `;` はテキストの中にありません。
   `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、
   sequence と journey の `title` も同じです。
-  宣言した `white-space` が届くテキストは、代わりに書かれたまま残します。
+  この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
+  テキストがどの `;` を含んでも、どの `;` の前にあっても残ります。
+  `title <b>a  b</b>;  c` は変えません。
+  宣言した `white-space` が届くテキストも変えません。
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
   pie の `title a  b;  c` と `title a  style:#b;`、`A ->> B: a  style:#x;  b`、
@@ -8949,6 +8952,7 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: pie/title/title-semicolon-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]
   [fixture: journey/titles-and-sections/title-before-hash-white-space-runs-kept]
+  [fixture: pie/title/title-semicolon-html-tag-runs-kept]
   [fixture: radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
 
   次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
@@ -8957,18 +8961,23 @@ railroad 図の文字列と特殊シーケンスです。
   agentflow の flow の title、sequence のブロック、ブロックの区切り、
   box を始める行のテキストです。
   `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
-  宣言した `white-space` が届くテキストは、ここでも書かれたまま残します。
-  レーンを描く図の flow の title は、語の間の連なりを残します。
-  詳しくは [Containers](./agentflow.ja.md#containers) を参照してください。
-  ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
-  `box a  style:#b;;` と `flow F[a  style:#b];;` は変えません。
-  `flow F[a  style:#b];;` は、`"layout": "swimlane"` があるときも変えません。
-  usecase の `accDescr:` の行は、そのようなテキストではありません。
-  宣言は、アクセシビリティのテキストに届かないので、
-  そこでも `accDescr: a  style:#b;;` は `accDescr: a style:#b;;` と印字します。
-  sequence のブロックとブロックの区切りを始める行のテキストも、
-  宣言が届かないので、そのようなテキストではありません。
-  そこでも `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
+  この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
+  ここでも残ります。
+  `loop <b>a  b</b> style:#x;;`、`loop a  b %%{x}%% c  style:#b;;`、
+  `loop a<tab><tab>style:#b;;` は変えません。
+  宣言した `white-space` が届くテキストは、語の間の連なりを残します。
+  ディレクティブに `"themeCSS": "* { white-space: pre }"` があるときの、
+  `box a  style:#b;;` と `flow F[a  style:#b];;` がその例です。
+  mermaid.js が折り返す flow の title も、
+  語の間の連なりを残します（[Containers](./agentflow.ja.md#containers)
+  を参照）。
+  ``flow F["`a  style:#b`"];;`` と、
+  `F@{ view: "collapsed" }` か `"layout": "swimlane"` があるときの
+  `flow F[a  style:#b];;` がその例です。
+  宣言は、アクセシビリティのテキストである usecase の `accDescr:` の行にも、
+  sequence のブロックとブロックの区切りを始める行のテキストにも届きません。
+  宣言があるときも、`accDescr: a  style:#b;;` は `accDescr: a style:#b;;` と、
+  `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
 
   [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
   [fixture: venn/title/title-adjacent-semicolons-runs-collapsed]
@@ -8982,6 +8991,16 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/box-text-adjacent-semicolons-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-white-space-runs-collapsed]
   [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-directive-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-tab-runs-kept]
+  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: ishikawa/node-text/adjacent-semicolons-html-tag-runs-kept]
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-markdown-runs-kept]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
+  [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
 - 次の場所では、どの `;` でも、それを含むテキスト。
   flowchart、swimlane、agentflow の `accDescr:` の行、

@@ -638,8 +638,10 @@ title のテキストは、引用符の間にあるものです。
 引用符の中のディレクティブは、テキストの先頭や末尾にあっても、
 title を書かれたまま残します。
 引用符の中の `%%` はコメントではなく、
-引用符の外のディレクティブは文字列の一部ではないので、
-どちらかを持つ title の連なりは、空白 1 つにして印字します。
+引用符の外のディレクティブは文字列の一部ではないので、どちらも、
+title を書かれたまま残す印にはなりません。
+引用符の外のディレクティブが title を残すのは、
+`white-space` を宣言するときだけです。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
@@ -654,6 +656,7 @@ title を書かれたまま残します。
 [fixture: quotes/title-with-directive-at-ends-runs-kept]
 [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
 [fixture: quotes/title-beside-marks-runs-collapsed]
+[fixture: quotes/title-beside-marks-white-space-runs-kept]
 [fixture: quotes/title-with-ignored-semicolon-runs-kept]
 [fixture: quotes/title-with-semicolon-runs-collapsed]
 [test: U+2028 and a run of spaces in the title of a chart]

@@ -596,8 +596,9 @@ the texts that
 keeps as written: then the whole title stays as written. The text of the title
 is what stands between its quotes. A directive inside the quotes keeps the title
 as written also at the start or the end of the text. A `%%` inside the quotes is
-no comment, and a directive beside the quotes is no part of the string, so a
-title with either is printed with one space. The empty string is read as no
+no comment, and a directive beside the quotes is no part of the string, so
+neither is a mark that keeps the title as written. A directive beside the quotes
+keeps it only where it declares a `white-space`. The empty string is read as no
 token by mermaid.js, but it stays, and no quotes are added to nothing. An empty
 string stands where the grammar takes one: as the title of a plot, as the title
 of an axis before data, and as the label of a value.
@@ -611,6 +612,7 @@ quotes/title-with-white-space-runs-kept] [fixture:
 quotes/title-with-directive-at-ends-runs-kept] [fixture:
 quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
 quotes/title-beside-marks-runs-collapsed] [fixture:
+quotes/title-beside-marks-white-space-runs-kept] [fixture:
 quotes/title-with-ignored-semicolon-runs-kept] [fixture:
 quotes/title-with-semicolon-runs-collapsed] [test: U+2028 and a run of spaces in
 the title of a chart] [test: U+2029 and a run of spaces in the title of a chart]
