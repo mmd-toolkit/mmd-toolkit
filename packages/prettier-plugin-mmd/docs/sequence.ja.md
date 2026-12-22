@@ -2200,7 +2200,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
-  `direction` を含むどの行でも、書かれたまま残します。
+  方向の行があるどの行でも、書かれたまま残します。
+  方向の行は、`direction`、空白、その図種の方向の値の並びです。
+  語の中にある場合と、ディレクティブが `direction` を分ける場合も含みます。
   `class A`、U+2028、` direction LR` と、flowchart の `A[`、U+2028、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
@@ -2246,6 +2248,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   書かれたまま残します（`participant A`、U+2028、`as` は、
   空白に替えると 10.9.8 と 11.7.0 で描きが変わります）。
 
+  [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
+  [test: U+2028 before a class name with a direction that a directive splits stays]
+  [test: U+2028 before a word that starts like direction in a class diagram]
+  [test: U+2028 before a word that starts like direction in a flowchart]
+  [test: U+2028 before a word that starts like direction in a C4 accTitle line]
   [test: U+2028 before the colon of a C4 accTitle line with a direction past another separator]
   [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
   [test: U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays]

@@ -2153,14 +2153,16 @@ characters as escapes too (see
   such a text and is not a direction statement (see
   [Indentation](./flowchart.md#indentation)). A gap before a word stays as
   written on every line of a C4, class, ER, flowchart, and requirement diagram
-  that holds `direction`: `class A`, U+2028, and ` direction LR`, and `A[`,
-  U+2028, and ` direction TB]` in a flowchart, are drawn differently with a
-  space in every version that counts, and `title`, U+2028, and ` direction LR`
-  in a C4 diagram is rejected with a space by every version that counts. A gap
-  before a mark or a word stays as written on a line where the line rule ignores
-  a `;` too, as the line is written or with a space in place of each U+2028 and
-  U+2029: `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label
-  with a space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. The
+  that holds a direction line, which is `direction`, whitespace, and a direction
+  value of the diagram type, also inside words and where a directive splits
+  `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
+  ` direction TB]` in a flowchart, are drawn differently with a space in every
+  version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
+  is rejected with a space by every version that counts. A gap before a mark or
+  a word stays as written on a line where the line rule ignores a `;` too, as
+  the line is written or with a space in place of each U+2028 and U+2029:
+  `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with a
+  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. The
   `classDef` statement of a state diagram stays as written, like the `classDef`
   and `style` statements of a class diagram and the `style` statement of a block
   diagram: a space in place of the character draws another figure in every
@@ -2187,25 +2189,30 @@ characters as escapes too (see
   ends a participant or an actor of a sequence diagram (`participant A`, U+2028,
   and `as` is drawn differently with a space in 10.9.8 and 11.7.0).
 
-  [test: U+2028 before the colon of a C4 accTitle line with a direction past
-  another separator] [test: U+2028 before the bracket of a class label with a
-  direction that an ignored semicolon splits stays] [test: U+2028 before the
-  colon of a C4 accTitle line with a direction that an ignored semicolon splits
-  stays] [test: U+2028 before the bracket of a class label with a direction that
-  a classDef semicolon splits stays] [test: U+2028 before the bracket of a class
-  label whose semicolon the line rule would then ignore stays] [test: U+2028
-  before the colon of a sequence message on a line with an ignored semicolon
-  stays] [test: U+2028 before a mark and U+2028 before a word on a line of a
-  state stays] [test: U+2028 before the bracket of a class label with a
-  direction in a namespace stays] [test: U+2028 before the string of a state
-  statement with a direction in a composite state stays] [test: U+2028 before
-  the colon of a state after a direction line that wins stays] [test: U+2028
-  before the string of a flowchart accTitle line with a direction stays] [test:
-  U+2028 before the colon of a C4 accTitle line with a direction stays] [test:
-  U+2028 before the bracket of a class label with a direction stays] [test:
-  U+2028 before the colon of a line of a state after its direction line] [test:
-  U+2028 before the colon of an accTitle line of an ER diagram with direction
-  and a value] [test: U+2028 before the colon of an accTitle line of a
+  [test: U+2028 before a direction that a directive splits, in a class diagram,
+  stays] [test: U+2028 before a class name with a direction that a directive
+  splits stays] [test: U+2028 before a word that starts like direction in a
+  class diagram] [test: U+2028 before a word that starts like direction in a
+  flowchart] [test: U+2028 before a word that starts like direction in a C4
+  accTitle line] [test: U+2028 before the colon of a C4 accTitle line with a
+  direction past another separator] [test: U+2028 before the bracket of a class
+  label with a direction that an ignored semicolon splits stays] [test: U+2028
+  before the colon of a C4 accTitle line with a direction that an ignored
+  semicolon splits stays] [test: U+2028 before the bracket of a class label with
+  a direction that a classDef semicolon splits stays] [test: U+2028 before the
+  bracket of a class label whose semicolon the line rule would then ignore
+  stays] [test: U+2028 before the colon of a sequence message on a line with an
+  ignored semicolon stays] [test: U+2028 before a mark and U+2028 before a word
+  on a line of a state stays] [test: U+2028 before the bracket of a class label
+  with a direction in a namespace stays] [test: U+2028 before the string of a
+  state statement with a direction in a composite state stays] [test: U+2028
+  before the colon of a state after a direction line that wins stays] [test:
+  U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
+  [test: U+2028 before the bracket of a class label with a direction stays]
+  [test: U+2028 before the colon of a line of a state after its direction line]
+  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  direction and a value] [test: U+2028 before the colon of an accTitle line of a
   requirement diagram with direction and a value] [test: U+2028 before the
   comment of an ER attribute that holds direction and a value] [test: U+2028
   between an id and an arrow] [test: U+2029 between an arrow and an id] [test:

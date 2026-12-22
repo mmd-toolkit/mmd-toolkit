@@ -9256,6 +9256,21 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\nA {\nstring b PK\u2028"direction LR"\n}\n',
     'erDiagram\n  A {\n    string b PK "direction LR"\n  }\n',
   ],
+  [
+    "U+2028 before a word that starts like direction in a class diagram",
+    "classDiagram\nclass\u2028directionless\n",
+    "classDiagram\n  class directionless\n",
+  ],
+  [
+    "U+2028 before a word that starts like direction in a flowchart",
+    "flowchart LR\nA -->\u2028directionless\n",
+    "flowchart LR\n  A --> directionless\n",
+  ],
+  [
+    "U+2028 before a word that starts like direction in a C4 accTitle line",
+    "C4Context\naccTitle:\u2028directionless\n",
+    "C4Context\n  accTitle: directionless\n",
+  ],
 ]
 
 /**
@@ -10161,9 +10176,19 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\nA\u2028: redirection LRx\n",
     "stateDiagram-v2\n  A\u2028: redirection LRx\n",
   ],
+  [
+    "U+2028 before a direction that a directive splits, in a class diagram, stays",
+    "classDiagram\nclass A\u2028dir%%{init: {}}%%ection LR\n",
+    "classDiagram\n  class A\u2028dir%%{init: {}}%%ection LR\n",
+  ],
+  [
+    "U+2028 before a class name with a direction that a directive splits stays",
+    "classDiagram\nclass\u2028A dir%%{init: {}}%%ection LR\n",
+    "classDiagram\n  class\u2028A dir%%{init: {}}%%ection LR\n",
+  ],
 ]
 
-describe("a line separator before a mark that no word follows", () => {
+describe("a line separator that is printed as a space", () => {
   it.each(markGapExamples)(
     "prints %s as spaces",
     async (_name, input, output) => {

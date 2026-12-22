@@ -6466,9 +6466,9 @@ The title of a pie chart, a radar chart, a packet diagram, an architecture
 diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
 info diagram, a railroad diagram, and a quadrant chart loses the whitespace of
 the specification at its end, and at its start in every one of them but a
-quadrant chart, which keeps a U+2028 or a U+2029 at its start where text follows
-it, and drops any other whitespace character there (`\u2028T`, `\u2029T`, and
-`\u2028%%{x}%% T` in the first table below; see
+quadrant chart, which keeps a U+2028 or a U+2029 at its start where a directive
+and then text follow it, and drops any other whitespace character there
+(`\u2028%%{x}%% T` in the first table below; see
 [Line separators](./quadrant.md#line-separators)); a title of directives only
 loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
 touching the directive with nothing after it, where a statement follows the
@@ -6731,8 +6731,8 @@ are for a title that a statement follows directly or after which the text ends.
 | `%%{x}%%\u3000%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written            |
 | `%%{x}%%\u2003%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written            |
 | `%%{x}%%\t%% c`                | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
-| `\u2028T`                      | `T`                             | as written             | as written                         | as written            |
-| `\u2029T`                      | `T`                             | as written             | as written                         | as written            |
+| `\u2028T`                      | `T`                             | `T`                    | as written                         | as written            |
+| `\u2029T`                      | `T`                             | `T`                    | as written                         | as written            |
 | `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`             |
 | `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
 | `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written            |
@@ -7174,13 +7174,13 @@ same, as a form feed does, as above; in a timeline the pixels change where the
 title is longer than the figure. The last column leaves them out at the end,
 where the title of the same type keeps them (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-At the start, a quadrant chart leaves out every such character, a U+2028 and a
-U+2029 included, and a Gantt chart, a user journey, a timeline, a sequence
-diagram, and a C4 diagram leave out every such character but a U+2028 and a
-U+2029, which stay (`\u2028T` and `\u2029T` in the table). The `accTitle:` line
-of a pie chart and of a gitGraph stays as written in the rows with a comment
-that stands after the text or after a directive, after two directives, or after
-a tab (`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
+At the start, a quadrant chart, a Gantt chart, a user journey, a timeline, a
+sequence diagram, and a C4 diagram leave out every such character, a U+2028 and
+a U+2029 included (`\u2028T` and `\u2029T` in the table); a U+2028 or a U+2029
+that a directive follows stays. The `accTitle:` line of a pie chart and of a
+gitGraph stays as written in the rows with a comment that stands after the text
+or after a directive, after two directives, or after a tab
+(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
 no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
 U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since some of
 the versions that count read the `%%` and what follows as part of the title and
@@ -7247,8 +7247,8 @@ an accDescr: line]
 | `%%{x}%%\u2003%% c`                        | as written                                                           | `%%{x}%%%% c`                                       |
 | `%%{x}%%\t%% c`                            | as written                                                           | `%%{x}%%%% c`                                       |
 | `T\u2028  `                                | `T`                                                                  | `T`                                                 |
-| `\u2028T`                                  | `T`                                                                  | as written                                          |
-| `\u2029T`                                  | `T`                                                                  | as written                                          |
+| `\u2028T`                                  | `T`                                                                  | `T`                                                 |
+| `\u2029T`                                  | `T`                                                                  | `T`                                                 |
 
 [test: Langium types: a U+2028 between the text and a directive that ends an
 accessibility line, in each type] [test: a radar chart: a U+2028 between the
