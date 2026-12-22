@@ -1291,8 +1291,8 @@ where the U+2028 or U+2029 touches the directive and nothing follows it
 statement follows the title directly or the text ends after it). Dropping it
 there removes an invisible line-separator character before a directive with no
 title text for it to separate. A gap that holds one is printed as written,
-except before a mark (see [Line separators](./sequence.md#line-separators)), and
-so is the text that holds one.
+except where [Line separators](./sequence.md#line-separators) prints it as
+spaces and tabs are, and so is the text that holds one.
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

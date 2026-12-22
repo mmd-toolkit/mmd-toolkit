@@ -17492,11 +17492,10 @@ state/gram-ignored-state-comment-before-brace]
 In a state diagram, a line that holds U+2028 or U+2029 is kept as written:
 mermaid.js stops at these characters when it looks for a pseudostate mark, a
 direction line, and a second name before a `{`, while the plugin reads them as
-whitespace. A U+2028 or U+2029 before a `"`, a `[`, a `:`, or a `:::` is printed
-as spaces and tabs are (see [Line separators](./sequence.md#line-separators)),
-except where `direction` and a direction value follow on the line with no other
-U+2028 or U+2029 between, on a line where the line rule ignores a `;`, and in a
-`classDef` statement. See [Line separators](./state.md#line-separators).
+whitespace. Where every U+2028 and U+2029 of a line stands before a `"`, a `[`,
+a `:`, or a `:::`, they are printed as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it. See
+[Line separators](./state.md#line-separators).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
@@ -18399,7 +18398,8 @@ Formatting changes most whitespace of an XY chart. See
   comments/comment-takes-a-character-kept]
 
 - A U+2028 or U+2029 in the gap of a statement, which is printed as written,
-  except before a mark (see [Line separators](./sequence.md#line-separators)).
+  except where [Line separators](./sequence.md#line-separators) prints it as
+  spaces and tabs are.
 
   [test: U+2028 between the words of a title]
 
@@ -18500,12 +18500,11 @@ and [Quotes](./quadrant.md#quotes).
 
 - U+2028, U+2029, and U+00A0, which are characters of a word in a text, a name,
   a title, and an accessibility text, and stay where they stand, also in a gap,
-  but for the gap between `title` and the string that follows it, which is
-  printed as spaces and tabs are (see
-  [Line separators](./sequence.md#line-separators)). A U+2028 inside the `title`
-  of a quadrant chart stays as written: leaving it out changes the drawing, and
-  replacing it with a space changes the name of the text in the accessibility
-  tree, in every version that counts (see
+  but where [Line separators](./sequence.md#line-separators) prints such a gap
+  as spaces and tabs are, as between `title` and the string that follows it. A
+  U+2028 inside the `title` of a quadrant chart stays as written: leaving it out
+  changes the drawing, and replacing it with a space changes the name of the
+  text in the accessibility tree, in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [test: U+2028 between the words of a text] [test: U+2028 around the arrow of
@@ -18593,7 +18592,8 @@ Formatting changes most whitespace of a block diagram. See
 
 - U+0085, which mermaid.js does not read as whitespace: it is a character of an
   id. A U+2028 or U+2029 in the gap of a statement is printed as written, except
-  before a mark (see [Line separators](./sequence.md#line-separators)).
+  where [Line separators](./sequence.md#line-separators) prints it as spaces and
+  tabs are.
 
   [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 

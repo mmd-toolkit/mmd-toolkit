@@ -1991,11 +1991,11 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written, except
-before a mark (see [Line separators](./sequence.md#line-separators)). Where the
-printer puts a line break instead of the gap, or the gap ends a line, they are
-dropped with it. A comment line after one of them joins the lines of the source
-that mermaid.js reads as one (see
+space is, and a gap that holds one on a line is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it. A comment line after one of them joins the lines
+of the source that mermaid.js reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

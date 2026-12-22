@@ -1837,8 +1837,8 @@ parentheses keeps its line, so
 click-statements/callback-blank-parentheses-touch] [fixture:
 click-statements/callback-blank-parentheses-lines]
 
-A U+2028 or U+2029 between them is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parentheses of a blank Gantt callback] [test: U+2029
 between the parentheses of a blank Gantt callback]
@@ -2273,10 +2273,10 @@ separates statements,
 each statement its own line, as
 [flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
 line of its own. A gap inside a statement that holds one is printed as written,
-except before a mark (see [Line separators](./sequence.md#line-separators)), and
-so is a text: a description, a title, a section name, and an accessibility text
-keep them. The examples are written as strings, in which `\u2028` is U+2028 and
-`\n` is a line break.
+except where [Line separators](./sequence.md#line-separators) prints it as
+spaces and tabs are, and so is a text: a description, a title, a section name,
+and an accessibility text keep them. The examples are written as strings, in
+which `\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 between the header and a statement] [test: U+2028 between two
 statements] [test: U+2028 and whitespace at the end of a statement] [test:

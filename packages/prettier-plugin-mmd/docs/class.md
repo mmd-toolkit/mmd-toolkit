@@ -348,10 +348,9 @@ every spelling as the same class, so nothing forces the form.
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:` (see
-[Line separators](./sequence.md#line-separators)), and stays where it is before
-a word and where `direction` and a value follow it on the line with no other
-U+2028 or U+2029 between.
+`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
+[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
+before a word.
 
 [test: U+2028 before the `:::` of a class] [test: U+2029 after the `:::` of a
 class]
@@ -431,10 +430,9 @@ whitespace-between-tokens/call-after-generic-touching-spaced]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:` (see
-[Line separators](./sequence.md#line-separators)), and stays where it is before
-a word and where `direction` and a value follow it on the line with no other
-U+2028 or U+2029 between.
+`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
+[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
+before a word.
 
 [fixture: whitespace-between-tokens/strings-beside-directive] [test: U+2028
 between the note keyword and its string] [test: U+2029 between the class of a
@@ -894,8 +892,8 @@ call `f(\n);` as `f();`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-A U+2028 or U+2029 between them is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parentheses of a blank class callback] [test: U+2029
 between the parentheses of a blank class callback]
@@ -963,7 +961,8 @@ arrow-spacing/end-and-line-at-eof]
 
 A directive or an ignored `;` between these tokens follows
 [Directives](#directives); a U+2028 or U+2029 in the gap stays where it is,
-except before a mark (see [Line separators](./sequence.md#line-separators)).
+except where [Line separators](./sequence.md#line-separators) prints it as
+spaces and tabs are.
 
 [fixture: arrow-spacing/directive-between-arrow-tokens] [fixture:
 arrow-spacing/unclosed-directive-between-arrow-tokens] [fixture:
@@ -1113,8 +1112,8 @@ inside square brackets, so rule 1 removes spaces and tabs from it.
 
 A directive beside the string touches the bracket and the string, as the gap has
 no space: `class D[ %%{x}%% "x" ]` is printed `class D[%%{x}%%"x"]`. A U+2028 or
-U+2029 before the `[` or the `]` is left out as spaces and tabs are (see
-[Line separators](./sequence.md#line-separators)).
+U+2029 before the `[` or the `]` is left out as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps it.
 
 [fixture: labels/bracket-directive-at-edge] [test: U+2028 inside the brackets of
 a class label] [test: U+2029 inside the brackets of a class label] [test: U+2028
@@ -2274,10 +2273,8 @@ direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 
-A U+2028 or U+2029 before a mark stays as written where `direction` and a value
-follow it on the line with no other U+2028 or U+2029 between, since the
-direction line would then take the text before it too. It stays in the body of a
-namespace as well (see [Line separators](./sequence.md#line-separators)).
+A U+2028 or U+2029 before a mark can stay as written beside a `direction` line,
+as [Line separators](./sequence.md#line-separators) says.
 
 [test: U+2028 before the bracket of a class label with a direction in a
 namespace stays] [test: U+2028 before the bracket of a class label with a

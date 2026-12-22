@@ -1904,8 +1904,8 @@ mermaid.js は呼び出しを読む前に、ディレクティブを取り除く
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-括弧の間の U+2028 と U+2029 は、
-空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between the parentheses of a blank flowchart callback]
 [test: U+2029 between the parentheses of a blank flowchart callback]
@@ -1936,7 +1936,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 を参照してください。
 各部の間の改行しない空白は空白 1 つにして印字します。
 ツールチップの前の U+2028 と U+2029 は、空白とタブの隙間と同じに、
-空白 1 つにして印字します（[行区切り](./sequence.ja.md#行区切り)）。
+空白 1 つにして印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 ID やコールバックの前の U+2028 と U+2029 は、
 その横の空白も含めて書かれたまま残します。
 
@@ -2231,8 +2232,8 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 
 落とすのは、閉じの引用符と同じ行にある空白だけで、引用符と括弧の間の改行、
 コメント行、ディレクティブは残り、
-その行にある U+2028 と U+2029
-は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+その行にある U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 改行の後の括弧は継続行になります。
 継続行の先頭にある U+2028 と U+2029 は字下げとして読まれるので、
 印字が行に与える字下げに置き換わり、
@@ -2248,8 +2249,8 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
 `A-->|"x" |B` は `A -->|"x"| B` と印字し、
 引用符と `|` の間のディレクティブは残し、
-U+2028 と U+2029
-は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches]
 [test: U+2028 between the closing quote and the `|` of a flowchart edge label]
@@ -2906,8 +2907,8 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: multi-line-statements/click-string-over-lines-comment-and-empty-line]
 
 文字列の前にある U+2028 と U+2029 は、複数行の文字列の後でも、
-空白とタブの隙間と同じに 1
-つの空白に印字します（[行区切り](./sequence.ja.md#行区切り)）。
+空白とタブの隙間と同じに 1 つの空白に印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 コールバックなどの語の前にあるものは、そのまま残します。
 
 [test: U+2028 between the parts of a flowchart click statement with a string over lines]
@@ -4385,8 +4386,8 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
-`]` の前の U+2028 と U+2029
-は空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+`]` の前の U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 タイトルの中にあるものは残り、継続行の先頭にあるものは字下げとして読まれます。
 
 [test: U+2028 in the title of a flowchart subgraph header]
@@ -4435,8 +4436,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字し、
 [fixture: subgraph-header/title-beside-directive]
 [fixture: subgraph-header/title-beside-directive-runs]
 
-隙間の U+2028 と U+2029 は、
-空白とタブと同じに落とします（[行区切り](./sequence.ja.md#行区切り)）。
+隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between a subgraph name and its title]
 [test: U+2029 and spaces between a subgraph name and its title]
