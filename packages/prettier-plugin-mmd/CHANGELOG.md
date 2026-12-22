@@ -1127,6 +1127,10 @@
   `classDef zz fill: #f00, stroke: #00f`.
   
   > **NOTE:**\
+  > Overturned in 0.10.0: the whitespace around a `,` inside a quoted string
+  > stays as written, as in `classDef zz content: "a ,  b"`.
+  
+  > **NOTE:**\
   > Overturned in the next release: the whitespace around a `,` inside `url(`
   > and a comment stays as written, as in `classDef zz fill: url(a,b)`.
 
@@ -1345,6 +1349,11 @@
   > **NOTE:**\
   > Overturned in 0.9.0: in a `stateDiagram`, the commas of a `style`
   > with one style stay as written, as in `style A fill: rgb(1,2,3)`.
+  
+  > **NOTE:**\
+  > Overturned in 0.10.0: the whitespace around a `,` inside a quoted string of
+  > the `style` of a `class` diagram stays as written, as in
+  > `style A content: "a ,  b"`.
   
   > **NOTE:**\
   > Overturned in the next release: the whitespace around a `,` stays where it
