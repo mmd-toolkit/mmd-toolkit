@@ -885,6 +885,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/class-over-lines-joined]
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
 [fixture: styles-and-classes/class-over-lines-quoted-joined]
+[fixture: styles-and-classes/class-names-strings-runs-kept]
 
 それ以外のときは改行を残します。
 対象にする版の一部が、

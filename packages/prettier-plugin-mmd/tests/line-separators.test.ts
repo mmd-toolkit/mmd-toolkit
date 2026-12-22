@@ -1126,6 +1126,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\nloop alpha\t\u2028beta\nA->>B: x\nend\n",
     "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\n  loop alpha\t\u2028beta\n    A ->> B: x\n  end\n",
   ],
+  [
+    "U+2028 and two `;` after the text of a loop, in a sequence diagram",
+    "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
+    "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
+  ],
 ]
 
 /**
@@ -6670,6 +6675,16 @@ const xychartLineSeparatorExamples: readonly (readonly [
     "U+2028 in a string",
     'xychart\ntitle "a\u2028b"\n',
     'xychart\n  title "a\u2028b"\n',
+  ],
+  [
+    "U+2028 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2028c  d"\n',
+    'xychart\n  title "a  b\u2028c  d"\n',
+  ],
+  [
+    "U+2029 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2029c  d"\n',
+    'xychart\n  title "a  b\u2029c  d"\n',
   ],
   [
     "U+2028 in an accessibility text",
