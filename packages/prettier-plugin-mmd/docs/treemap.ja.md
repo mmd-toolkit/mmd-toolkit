@@ -603,6 +603,15 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode font-family: 'a  :  b` に、
 `classDef treemapNode fill:url(http://x  :  y` は、
 `classDef treemapNode fill: url(http://x  :  y` になります。
+閉じていない文字列と `url(` の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列と `url(` を構文エラーにするので（CSS の
+`a { font-family: 'a:b }` と `a { fill: url(a:b }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` と `url(a  :  b)`
+はそのままです）。
+そのため、文字列や `url(` を閉じても、中の `:` の前後の空白は変わりません。
 キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
 は、`:` をキーのコロンとして印字した形と、対象にするどの版でも違って描かれます。
 その形は `classDef treemapNode font-family:'a: b` です。
@@ -873,6 +882,9 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 文字列の引用符と `%` のテキストは書かれた値の一部で、文字列、コメント、
 `url(` の括弧の中の連続は保ちます。
 コメントと `url(` の括弧の中にある `,` の前後の空白も同じです（上を参照）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
+Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
+書かれたまま印字します。
 
 [fixture: treemap/styles/percent-owned] [fixture: treemap/styles/quotes]
 [fixture: treemap/styles/string-runs-kept]
@@ -2017,9 +2029,15 @@ Prettier は、空行の連続を 1 行にし、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空行の形を与えます。
 空白だけの行が意味のある字下げなら、先に次の行へ移します。
 名前、説明、ディレクティブ、共通コメント領域が所有する空行は保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 引用符で囲んだ名前の中の空行は保ちます。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/blank-lines/directive-star-interior-kept]
 
 コメント行と次の文の間に空行があっても、コメントをそろえる桁は変わりません。
 
@@ -2049,6 +2067,11 @@ treemap
 
 全行の末尾を一括で削らず、所有者で決めます。
 名前、コメント、ディレクティブの末尾は保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 style の末尾の空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末の空白とタブを落とすので、
 落とします。
@@ -2065,6 +2088,7 @@ Prettier が `if (a) { … }` の中の文を 1 段下げて印字するのと�
 fixture の意味のある行末空白は、コードブロックでは正確に表示できません。
 
 [corpus fixture: treemap/lex-string-multiline]
+[fixture: treemap/trailing-whitespace/directive-star-interior-kept]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

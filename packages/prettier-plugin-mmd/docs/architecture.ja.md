@@ -2914,6 +2914,11 @@ Db はその字下げを持たないので、それらはブロックの中の�
 規則 1 は、テキストの行の間の改行を残します。
 整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 独立する閉じは文の位置に揃え、最初の閉じ波括弧が値を終える規則も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -2923,6 +2928,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 [fixture: architecture/description-blocks/blank-line-run-kept]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
+[fixture: architecture/description-blocks/directive-star-interior-kept]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -3076,6 +3082,11 @@ architecture-beta
 ### Global directives
 
 `Root` ディレクティブの内容・順序・所有位置を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -3088,6 +3099,7 @@ architecture-beta
 ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: architecture/global-directives/header-to-body]
+[fixture: architecture/global-directives/directive-star-interior-kept]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]
@@ -3159,7 +3171,8 @@ architecture-beta
 何を持っていても周りの行と同じ段に立ちます。
 2 行目以降は桁を保ちます。
 Prettier も、ブロックコメントの 2 行目以降を、
-それがすべて `*` で始まるのでなければ、書かれたまま残します。
+それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
+書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
 区切り行 3 本からなる 1 つの形、別々の形、後の有効な閉じ、
 内部の大域的な切れ目を保ちます。
@@ -3167,6 +3180,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 アイコン・修飾子内に図固有の隙間を作りません。
 
 [fixture: architecture/hidden-forms/body-directive]
+
+[fixture: architecture/hidden-forms/body-directive-star-interior-kept]
 
 [fixture: architecture/hidden-forms/body-yaml]
 

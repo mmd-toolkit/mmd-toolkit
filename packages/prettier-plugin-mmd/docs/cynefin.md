@@ -650,10 +650,15 @@ block description's line breaks form part of its value in mermaid.js. The
 whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
-their complete source. Comments/directives inside empty blocks retain their
-shared layout. Native-looking text inside a value remains value text.
+their complete source. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. Comments/directives inside empty blocks retain their shared
+layout. Native-looking text inside a value remains value text.
 
-[fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
+cynefin/description-blocks/directive-star-interior-kept]
 
 [corpus fixture: cynefin/line-block-values]
 
@@ -712,10 +717,10 @@ their containing body; interiors and closers keep their columns.
 that opens a hidden form stands at the level of the lines around it, as every
 line inside a block does, whatever it holds, and its later lines keep their
 columns, as Prettier keeps the later lines of a block comment as written where
-they do not all start with `*` (in a block, `    /* x` and `  y */` are printed
-`  /* x` and `  y */`). Item-leading forms and the following label align at item
-depth after retained LF. Keep whole matches, later qualifying closers, separate
-matches and fallback comments.
+they do not all, the line of the closing mark included, start with `*` (in a
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). Item-leading
+forms and the following label align at item depth after retained LF. Keep whole
+matches, later qualifying closers, separate matches and fallback comments.
 
 [fixture: cynefin/hidden-forms/hidden-domain-name]
 
@@ -726,6 +731,8 @@ matches and fallback comments.
 [fixture: cynefin/hidden-forms/hidden-item-trailing]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
+
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -966,7 +973,11 @@ cynefin-beta
 
 ### Global directives
 
-Keep Root directive source and order. Within a printed line, place a directive
+Keep Root directive source and order. The interior of a directive stays as
+written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. Within a printed line, place a directive
 as under [Directives](./flowchart.md#directives). When formatting splits units
 that were on the same line, a directive in their gap moves with the following
 unit: its right boundary stays touching or separated, while its left contact is
@@ -980,7 +991,8 @@ endings remain written. Reordering directives or editing their JSON can change
 the text that common removal joins; native hidden directives remain separate
 forms.
 
-[fixture: cynefin/global-directives/header-to-body]
+[fixture: cynefin/global-directives/header-to-body] [fixture:
+cynefin/global-directives/directive-star-interior-kept]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 

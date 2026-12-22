@@ -3076,7 +3076,11 @@ erDiagram
 
 A role in quotes, the comment of an attribute, and a backquoted word written
 over several lines are kept as written, with the line breaks and the whitespace
-inside, since they are part of the value.
+inside, since they are part of the value. A line break inside a role stays,
+since in some of the versions that count a role written over two lines is drawn
+on two lines, with another size of the figure and another accessible name, where
+the role with one space in its place is drawn on one (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: multi-line-values/role-string-kept] [fixture:
 multi-line-values/attribute-strings-kept] [corpus fixture:

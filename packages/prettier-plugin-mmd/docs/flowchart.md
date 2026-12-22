@@ -1389,14 +1389,20 @@ declaration (see
 of CSS as written. A string that is not closed holds the rest of its style, as
 CSS reads it (`style A font-family:'a  :  b` is printed
 `style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
-printed `classDef k font-family: 'a  :  b`). In a flowchart and in a swimlane
-diagram, every version that counts draws a `linkStyle` that holds such a string
-opened with `'`, and a `classDef` that holds it directly after the `:` of its
-key, differently from the same text with the `:` of the string printed as the
-colon of a key (`linkStyle 0 'a: b`, `classDef k font-family:'a: b`). In a
-flowchart, some of the versions that count draw a `style` that holds such a
-string opened with `'`, and a `classDef` that holds it after another value,
-differently (`style A font-family:'a: b`, `classDef k font-family:x,'a: b`) (see
+printed `classDef k font-family: 'a  :  b`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string that is not closed for spaces and tabs: Prettier rejects such a string
+(`a { font-family: 'a:b }` is a syntax error in CSS), so it prints no form for
+it, and it prints the whitespace around a `:` in the same string closed as
+written (`'a  :  b'` stays). Closing the string therefore does not change the
+whitespace around the `:` in it. In a flowchart and in a swimlane diagram, every
+version that counts draws a `linkStyle` that holds an unclosed string opened
+with `'`, and a `classDef` that holds it directly after the `:` of its key,
+differently from the same text with the `:` of the string printed as the colon
+of a key (`linkStyle 0 'a: b`, `classDef k font-family:'a: b`). In a flowchart,
+some of the versions that count draw a `style` that holds an unclosed string
+opened with `'`, and a `classDef` that holds it after another value, differently
+(`style A font-family:'a: b`, `classDef k font-family:x,'a: b`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
@@ -4079,10 +4085,15 @@ the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-The content of a directive is kept as written.
+The content of a directive is kept as written. The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
-directives/content-kept]
+directives/content-kept] [fixture:
+flowchart/directives/directive-star-interior-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
