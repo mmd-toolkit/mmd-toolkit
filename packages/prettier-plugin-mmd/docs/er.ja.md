@@ -441,10 +441,14 @@ erDiagram
 その間の空白とタブを、空白 1 つにします。
 Prettier が CSS の `margin: 1px    2px;` を、
 `margin: 1px 2px;` と印字するためです。
-型に接する `?` は、その例の形です。
-省略可能な型の `?` は、どう書かれていても型に接します。
+省略可能な型の `?` は、型を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+型との間に空白を置きません。
+Prettier が `i ++` を `i++` と印字するのと同じです。
+そのため、どう書かれていても型に接します。
 
 [fixture: attribute-spacing/optional-touching]
+[fixture: attribute-spacing/optional-touching-tab]
 
 キーは、前に空白を置かない `,` と空白 1 つで区切ります。
 空白とタブについては、mermaid.js が一覧を同じに読む所では、
@@ -541,10 +545,13 @@ mermaid.js は前後の行を 1 行として読みます。
 色に空白の後で文字が続くときは、コメント行の後でも、色を書かれたまま残します。
 色の後ろにその行でコメント領域が続くときも、色を書かれたまま残します。
 次の行がコンマで始まるときと、コメント行の後でテキストが終わるときも同じです。
+色の後ろにスタイルのテキストが続くときは、
 スタイルのテキストが色の後ろに保つ U+2028 や U+2029 が、
-色をその文字と接する語にするからです。
+色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
+スタイルのテキストが色の後ろで終わるとき（U+2028 か U+2029、`%% c`、改行、
+`;`）は、整形ツールは色を書かれたまま残します。
 `;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
 垂直タブとフォームフィードのほかの幅のある空白、U+2028、
 U+2029 が色を `;` から離すときも、書かれたまま残します。
@@ -2026,6 +2033,32 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-kept]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: styles-and-classes/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles-and-classes/style-colon-after-comma-touching]
+[fixture: styles-and-classes/style-colon-after-comma-spaced]
+[fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+
 キーワードや名前の後の空白が改行を取り込んで、
 複数行に書かれた `classDef` と `style` の文は、1 行に印字します。
 [state](./state.ja.md#複数行の文)も、
@@ -3139,12 +3172,59 @@ style の続きになります。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+`;` を除くと、ディレクティブの前の文が取るものは、
+次の 3 つのどれかで変わります。
+`%%{wrap foo;` のように語を引数とするときは、次の行が文に乗ります。
+`%%{wrap;` のように名前の後に語がなく、空白の後に語の文字が続くときは、
+次の語の後に続くものが文に乗ります。
+テキストの終わりでは、文の終わりにある値（タイトル、説明、`style`）が、
+`;` なしでディレクティブのところで終わります。
+次の形では、`;` を除いた文章は、対象にする版の一部で違って描かれるか、
+拒否されます（10.9.8 は両方の形を拒否します）。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
+
+- `style A fill:red %%{wrap foo;` と `classDef c fill:red %%{wrap foo;`。
+  いずれも、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- テキストの末尾の `style A fill:red %%{wrap foo;` と
+  `classDef c fill:red %%{wrap foo;`。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
+
+- `style A fill:red%%{wrap foo;`、`style A fill:#f00%%{wrap foo;`、
+  `classDef c fill:red%%{wrap foo;`、`classDef c fill:#f00%%{wrap foo;`。
+  いずれも、ディレクティブの前に空白を置かない形で、文のある行の前にある形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red%%{wrap;` は、`B` と `C` の 2 行の前と、
+  `B ||--|| A : r` の行の前にある形です。
+  `classDef c fill:red%%{wrap;` は、`B ||--|| A : r` の行の前にある形と、
+  `class A c` の後の `B` と `C` の 2 行の前にある形です。
+  いずれも、ディレクティブの前に空白を置かない形です。
+
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept]
+  [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]
+
+次の形でも、閉じていないディレクティブの後の `;` は書かれたとおりに印字します。
+どの形も、`;` があってもなくても、ディレクティブが同じテキストを取ります。
+`B` の行の前の `classDef c fill:#f00%%{wrap;` の形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前も同じように保護します。
-[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
 
 [test: style semicolons: er before U+2028]
 [test: style semicolons: er before U+2029]
@@ -3453,7 +3533,11 @@ U+2029 が色を `;` から離すときも、書かれたまま残します。
 その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
 続けば、色を書かれたまま残します。
 スタイルのテキストが色の後ろに残す U+2028 か U+2029 が、
+後ろにスタイルのテキストが続くとき、
 色をその文字が接する語にするからです（[属性の空白](#属性の空白)を参照）。
+U+00A0、U+2028、U+2029 が、
+スタイルのテキストを終える `;` から色を離すとき（`classDef c` と `%% c`
+の行の後の `fill:#ABC`、その文字、`;`）は、色を書かれたまま印字します。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]

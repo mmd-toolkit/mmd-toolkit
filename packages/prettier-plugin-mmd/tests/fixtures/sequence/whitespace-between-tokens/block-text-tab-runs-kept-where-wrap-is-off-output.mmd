@@ -1,0 +1,15 @@
+%%{init: {"wrap": false, "sequence": {"wrap": false}}}%%
+sequenceDiagram
+  participant A
+  participant B
+  loop nowrap: verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  end
+  loop verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  end
+  alt nowrap: verifyAuthenticationCredentials	againstDirectory
+    A ->> B: x
+  else nowrap: verifyAuthenticationCredentials	againstDirectory
+    A ->> B: y
+  end

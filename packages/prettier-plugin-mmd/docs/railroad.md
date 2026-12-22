@@ -493,7 +493,10 @@ railroad-peg-beta
 
 ### Postfixes
 
-Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG. Keep the
+Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG: a postfix
+is a mark that modifies its operand, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `a !` as `a!`. Keep the
 EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
 operators changes the drawing. EBNF special-sequence priority is already
 represented by the AST: question marks inside its raw leaf are not reinterpreted
@@ -506,7 +509,8 @@ groups. In EBNF the postfix `?` is printed as written too.
 
 [fixture: railroad/postfixes/ebnf-special-priority]
 
-[fixture: railroad/postfixes/peg-suffixes]
+[fixture: railroad/postfixes/peg-suffixes] [fixture:
+railroad/postfixes/peg-suffixes-tab]
 
 Input (escaped): `"railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;"`.
 
@@ -530,13 +534,17 @@ railroad-peg-beta
 
 ### Predicates
 
-PEG predicates print `&expr` and `!expr`, retaining the entire suffix operand.
-Keep groups, postfixes and nested predicates inside groups. Tight prefix spacing
-shows the operand; the Db label is not a replacement expression.
+PEG predicates print `&expr` and `!expr`, retaining the entire suffix operand: a
+predicate is a mark that modifies its operand, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `! a` as `!a`. Keep groups,
+postfixes and nested predicates inside groups. Tight prefix spacing shows the
+operand; the Db label is not a replacement expression.
 
 [fixture: railroad/predicates/peg-nested]
 
-[fixture: railroad/predicates/peg-operands]
+[fixture: railroad/predicates/peg-operands] [fixture:
+railroad/predicates/peg-operands-tab]
 
 Input (escaped): `"railroad-peg-beta\nr<- & ( ! \"inner\" ) \"tail\";"`.
 
@@ -553,7 +561,12 @@ railroad-peg-beta
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
 Compact only the ordinary gap between a complete repeat and its primary. Do not
-fill omitted bounds or replace the repeat with an optional group.
+fill omitted bounds or replace the repeat with an optional group. A repeat with
+no lower bound (`*"large"`) is printed as written, as
+[rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
+with no lower bound (`*( "." label )`) and none with a lower bound of `0`. A
+lower bound of `0` (`0*"large"`) and the zeros at the start of a count
+(`002*004`, `03`) are printed as written.
 
 [fixture: railroad/repeats/abnf-large]
 
@@ -2062,7 +2075,10 @@ railroad-peg-beta
 When textBeforeHeader is present, retain the complete prefix through the header
 keyword: leading LF, passed bare trivia, retained YAML, second-scan forms and
 real/hidden ordering. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing embedded title/configuration.
+becoming effective frontmatter and changing the embedded configuration, since
+every version that counts draws the text differently without the leading LF
+before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting.
 
 [fixture: railroad/retained-prefix/abnf-leading]

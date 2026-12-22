@@ -729,11 +729,13 @@ function withEqualsSigns(text: string): string {
  * text after the replacement of characters: the position of the first `@` is
  * taken in that text, and the label and the URL are cut, at that position,
  * from the text with `&equals;` written as `=` again. The label is the text
- * before the `@` without the character just before the `@`, and the URL the
- * text after that `@`, each without whitespace at its ends. When the `@` is
- * the first character, the label is the text without its last character;
- * when it is the second, the label is empty. Without an `@`, the label is
- * the text without its last two characters, and the URL the whole text.
+ * before the `@` without the UTF-16 code unit just before the `@`, and the
+ * URL the text after that `@`, each without whitespace at its ends. When the
+ * `@` is the first code unit, the label is the text without its last code
+ * unit; when it is the second, the label is empty. Without an `@`, the label
+ * is the text without its last two code units, and the URL the whole text.
+ * The cut counts code units, as mermaid.js does, so it can fall inside a
+ * surrogate pair.
  */
 function linkOf(replaced: string): {
   readonly label: string

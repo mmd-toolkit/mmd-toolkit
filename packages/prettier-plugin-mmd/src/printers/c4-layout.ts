@@ -20,11 +20,11 @@ import {
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
-  layoutDescriptionBlock,
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
   spaceDescriptionOpening,
 } from "./layout.ts"
+import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -38,8 +38,10 @@ import {
   findTokensBetween,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
+  isLineSeparator,
   isStructural,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 import { accessibilityRules, trimTextAfterKeyword } from "./statement-rules.ts"
 
@@ -415,15 +417,33 @@ function splitC4EmptyEntryTokens(
 export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   const [start, end] = statement.range
   if (statement.type === "C4AccDescrBlockStatement") {
-    if (source.text.slice(start, end).includes(";"))
+    // A block over several lines that holds a `;` stays as written (fixture
+    // c4/description-blocks/multiline-semicolon-text); one on a line is
+    // formatted like the block of any other diagram type, with its `;` where
+    // the line rule reads it (docs/compatibility.md, A description block on one
+    // line). A line break inside a directive is none of the lines of the block,
+    // since mermaid.js removes the directive before it reads the lines.
+    if (
+      source.text.slice(start, end).includes(";") &&
+      [...textRead(source, start, end)].some(
+        (character) =>
+          character === "\n" ||
+          character === "\r" ||
+          isLineSeparator(character),
+      )
+    )
       return keptAsWritten(start, end)
     // Ordinary block spacing and closing-brace alignment follow the sibling
     // diagrams. The shared layout aligns body lines and the closer while
     // preserving interior edge contacts (diagrams/c4.md, Title
     // and accessibility statements; docs/c4.md, Description blocks).
-    return layoutDescriptionBlock(source, statement, end, c4ValueNodeTypes, {
-      keepsTrailingTrivia: true,
-    })
+    return layoutDescriptionBlockEndingInSemicolon(
+      source,
+      statement,
+      end,
+      c4ValueNodeTypes,
+      { keepsTrailingTrivia: true },
+    )
   }
   if (
     source.text.slice(start, end).includes("\n") &&
@@ -485,7 +505,14 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   // The whitespace after the separator is in the Db, and mermaid.js draws the
   // same text without it (docs/compatibility.md, Texts after a keyword that
   // are drawn the same).
-  trimTextAfterKeyword(source, atoms, [separator + 1, end], "collapsed")
+  trimTextAfterKeyword(
+    source,
+    atoms,
+    [separator + 1, end],
+    "collapsed",
+    undefined,
+    "start",
+  )
   return {
     atoms,
     rules: new Map([[separator + 1, "space"]]),

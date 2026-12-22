@@ -671,8 +671,14 @@ mermaid.js が読む木のその文字の位置に罫線の文字を描き直す
 古い縦線、太い線やダッシュだけの形を、読む木の続きに置き換えるためです。
 罫線モードの選択に必要な装飾は保ちます。
 それが `accDescr` の開始記号前の唯一の選び手なら、装飾を含む隙間全体だけを保ち、
-block の残りと本文は普通に整形します。
-関係の無い title の空白や空行を固定せずにモードを保つためです。
+block の残りと本文は普通に整形するので、書いたまま保つのはその隙間だけです。
+mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
+`│` と空白だけの行を、字下げモードでは描き、罫線モードでは描きません。
+そのため、その行を持つ文章の唯一の選び手を消すと、対象にする版の一部は、
+違う名前や説明を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 値に所有された装飾の範囲は保ちます。
 装飾の行に共有の付随要素があれば、削除せず本文を保ちます。
 
@@ -697,6 +703,16 @@ block の残りと本文は普通に整形します。
 [test: treeview/decorations/review159-sole-opener-selector-ps]
 
 [fixture: treeview/decorations/review159-sole-opener-selector-value-prefix]
+
+[fixture: treeview/decorations/value-owner]
+
+[fixture: treeview/decorations/value-owner-bar-whitespace]
+
+[fixture: treeview/decorations/box-redraw-sole-selector-after-empty-block]
+
+[fixture: treeview/decorations/acc-descr-bar-line-sole-selector-opener-gap]
+
+[fixture: treeview/decorations/acc-descr-bar-whitespace-sole-selector-after-block]
 
 [test: treeview/decorations/box-redraw-decoration-comment-region-ps]
 
@@ -1102,15 +1118,15 @@ mermaid.js はディレクティブを除くので、その空白は引用符の
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-icon]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-two-spaces]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-indented-comment-line]
-[fixture: treeview/carried-indentation/box-redraw-run-before-comment-decoration-comment-line]
+[fixture: treeview/carried-indentation/box-redraw-run-before-comment-decoration-node-named-comment-mark]
 [fixture: treeview/carried-indentation/box-redraw-run-before-directive-comment-comment-line]
 [fixture: treeview/carried-indentation/box-redraw-run-before-directives-comment-on-branch-line]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-two-comment-lines]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-end-of-text]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-node-named-end]
 [fixture: treeview/carried-indentation/box-redraw-run-before-comment-node-named-brace]
-[fixture: treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-kept]
-[fixture: treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-kept]
+[fixture: treeview/carried-indentation/box-redraw-run-before-ignored-semicolon-comment-mark-kept]
+[fixture: treeview/carried-indentation/box-redraw-run-before-two-ignored-semicolons-comment-mark-kept]
 [fixture: treeview/carried-indentation/box-redraw-run-before-directive-comment-line-at-end-kept]
 [test: treeview: a quote in box mode, U+2028, and a comment before the next line of the box]
 [test: treeview: a quote in box mode, U+2029, and a directive before the next line of the box]
@@ -3078,6 +3094,8 @@ Db の名前が変わり（`one\n            style:#x` と `one\n        style:#
 
 [fixture: treeview/semicolons/semicolon-quoted-next-root]
 
+[fixture: treeview/semicolons/box-redraw-protected-name]
+
 [fixture: treeview/semicolons/semicolon-word-no-trigger]
 
 [fixture: treeview/semicolons/semicolon-selected-keep]
@@ -3350,7 +3368,7 @@ U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、丸�
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture: trailing-whitespace/directive-unclosed-end-runs-collapsed]
-[fixture: trailing-whitespace/directive-lines-end-comment-at-end-of-text-kept]
+[fixture: trailing-whitespace/directive-lines-end-comment-mark-at-end-of-text-kept]
 [fixture: trailing-whitespace/directive-lines-end-comment-line-at-end-of-text]
 [fixture: trailing-whitespace/node-named-end-directive-lines-end-blanks-dropped]
 [fixture: trailing-whitespace/directive-lines-end-blanks-dropped]

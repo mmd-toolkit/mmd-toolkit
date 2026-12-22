@@ -484,9 +484,35 @@ entity Root.Child
 
 Retain the authored short or long frame keyword, all nine entity-type words and
 every digit-string spelling. A frame keyword alias is kept even where changing
-it leaves the comparison Db equal.
+it leaves the comparison Db equal. A frame number from `01` to `09` is printed
+as written, since [rule 3](./printed-form.md#3-a-spelling) gives the form that
+the examples in the documentation of mermaid.js use: the 50 numbers that they
+write after `tf`, `timeframe`, `rf`, and `resetframe` are all `01` to `07`, with
+a zero before the digit, and none is in another form. A frame number without a
+zero before the digit (`tf 1`) is printed as written. A frame number stays as
+written also where another frame number or a source (`->> 02`) of the text
+writes the same number with another number of zeros, since mermaid.js reads two
+spellings as two names: `tf 01` and `tf 1` would become two frames of one name,
+which every version that counts rejects or draws differently, and `tf 2` with
+`->> 02`, or `tf 02` with `->> 2`, would become a source that finds its frame,
+which every version that counts draws differently where a time frame holds the
+source and the pinned mermaid.js draws differently where a reset frame holds it
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/authored-spellings/alias-retained]
+
+[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+
+[fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
+
+[fixture:
+eventmodeling/authored-spellings/source-writes-frame-number-with-zeros-kept]
+
+[fixture:
+eventmodeling/authored-spellings/source-writes-frame-number-without-zeros-kept]
+
+[fixture: eventmodeling/authored-spellings/reset-frame-source-with-zeros-kept]
 
 [fixture: eventmodeling/authored-spellings/frame-aliases-db-equal]
 
@@ -1499,15 +1525,16 @@ eventmodeling/comments/comment-line-before-header-after-frontmatter]
 
 [test: eventmodeling/comments/comment-after-ls-gap-ends-at-lf]
 
-[fixture: eventmodeling/comments/comment-line-inside-data-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-data-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-note-block-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-note-block-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-accdescr-block-kept]
+[fixture:
+eventmodeling/comments/comment-looking-line-inside-accdescr-block-kept]
 
 [fixture: eventmodeling/comments/comment-line-inside-slash-block-comment-kept]
 
-[fixture: eventmodeling/comments/comment-line-inside-hidden-yaml-kept]
+[fixture: eventmodeling/comments/comment-looking-line-inside-hidden-yaml-kept]
 
 [corpus fixture: eventmodeling/comment-line-directive-in-data]
 
@@ -1557,15 +1584,16 @@ default-size-branches/size-utf16-surrogate]
 At or above 50000 retain the complete diagram text and its ending.
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe] [fixture:
-default-size-branches/size-at-limit-indented-comment]
+default-size-branches/size-at-limit-indented-comment-looking-line]
 
 Below it apply ordinary layout only when the planned printed measurement also
 stays strictly below 50000; otherwise retain the complete diagram and its
 ending.
 
 [fixture: default-size-branches/size-below-planned-crossing] [fixture:
-default-size-branches/size-below-planned-crossing-indented-comment] [fixture:
-default-size-branches/size-below-planned-fits-indented-comment]
+default-size-branches/size-below-planned-crossing-indented-comment-looking-line]
+[fixture:
+default-size-branches/size-below-planned-fits-indented-comment-looking-line]
 
 This keeps indentation or the final line break from moving the text across the
 limit; where a data body that a frame reads has a comment line, moving the text

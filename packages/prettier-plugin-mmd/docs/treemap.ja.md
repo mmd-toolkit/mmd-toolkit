@@ -286,7 +286,13 @@ treemap
 印と class 名を第 1 桁の別々の行に置くと、selector が、
 修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
-印の前に空白を足すと、拒否されるためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+両側に空白を 1 つずつ置きますが、
+対象にするどの版も印の前か後ろに空白があると拒否するので、
+葉 `"Leaf": 2:::zz` は接したままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
 
 [corpus fixture: treemap/lex-selector-single-letter]
@@ -298,6 +304,8 @@ treemap
 [fixture: treemap/selectors/one-letter]
 
 [fixture: treemap/selectors/underscore]
+
+[fixture: treemap/selectors/marker-touching-kept]
 
 [fixture: treemap/selectors/keyword]
 
@@ -547,7 +555,11 @@ mermaid.js は、バックスラッシュでエスケープされていないコ
 CSS は空白の連続を 1 つとして読みます。
 スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
-`,` の前には空白を置かず、後に 1 つ置きます。
+文字列が囲まない `,` の前には空白を置かず、後に 1 つ置きます。
+文字列が囲む `,` の前後の空白は、
+書かれたまま残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 スタイルの語と語の間の空白とタブの連続は空白 1 つにし、末尾の空白は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 これらの空白を与え、値の後の `,` と行末の前には、空白とタブを置きません。
@@ -578,6 +590,159 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 [fixture: treemap/styles/class-def-treemap-node-colon-escaped-kept]
 [fixture: treemap/styles/class-def-colon-in-comment-kept]
 
+`:` で始まるスタイルも、ほかのスタイルと同じく、
+値が空でなければ `:` の後ろに空白を 1 つ置き、
+語と語の間の連続は空白 1 つで印字します。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`classDef kk :  b ,fill:#f00` は `classDef kk : b, fill: #f00` と印字します。
+`classDef kk ::b` では、最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`classDef kk : :b` と印字します。
+`classDef kk :` のように `:` の後ろに何もないときは、後ろに空白を足しません。
+`,` の後でも同じ形で、
+`classDef kk fill:#f00,:b` と `classDef kk fill:#f00 ,  :  b` は、
+`classDef kk fill: #f00, : b` と印字します。
+`classDef kk fill:#f00,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`classDef kk fill: #f00, : :b` と印字します。
+`classDef kk fill:#f00,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの行にあるディレクティブと同じく、スタイルをそのまま残します。
+
+[fixture: treemap/styles/style-colon-first-run-spaced]
+[fixture: treemap/styles/style-colon-at-start-forms]
+[fixture: treemap/styles/style-colon-after-comma-touching]
+[fixture: treemap/styles/style-colon-after-comma-spaced]
+[fixture: treemap/styles/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: treemap/styles/style-colon-after-comma-directive-kept]
+
+`classDef` のスタイルは、図のスタイルシートに入ります。
+mermaid.js はスタイルを順に並べるので、CSS は 1 つのテキストとして読みます。
+最初の `:` がルールのセレクターを終わらせるスタイルは、
+名前と値の組ではなくルールです。
+`classDef kk a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`classDef kk :is(span) {color:red}` は、ルール `:is(span)` になります。
+そのようなスタイルでは、`:` の前後の空白の有無を書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`classDef kk a :  hover {color:red}` は、
+`classDef kk a : hover {color:red}` と印字します。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: treemap/styles/class-def-rule-colon-touching-kept]
+[fixture: treemap/styles/class-def-rule-colon-spaced]
+[fixture: treemap/styles/class-def-rule-first-style-spaced]
+
+スタイルの最初の `:` は、バックスラッシュがエスケープせず、文字列、コメント、
+`url(` も囲まない最初の `:` です。
+その `:` がセレクターを終わらせるのは、その後ろに、
+テキストを終わらせる次の `,` より前に `{` があり、
+その前に次のどれもないときだけです。
+閉じていない `{`、開いている丸括弧や角括弧、
+カスタムプロパティの名前（`--` で始まる名前）です。
+規則の全体は
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+にあります。
+最初の `:` が丸括弧や角括弧の中にない、ほかのスタイルは、
+ほかのスタイルと同じ形で印字します。
+`classDef kk fill:red,a {color  :  red}` は、
+`classDef kk fill: red, a {color: red}` と印字します。
+その `:` はブロックの中にあり、空白はセレクターの一部ではないからです。
+`classDef kk --x : {a:b}` は、`classDef kk --x: {a:b}` と印字します。
+CSS はカスタムプロパティの値をそのまま読むからです。
+`classDef kk content   :   "{"` は、`classDef kk content: "{"` と印字します。
+`{` を文字列が囲むからです。
+`classDef kk a:hover,b:hover {color:red}` は、
+`classDef kk a: hover, b:hover {color:red}` と印字します。
+最初の `:` と `{` の間の `,` がテキストを終わらせるからです。
+文字列は `:` も囲みます。
+`classDef kk div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` は、
+文字列を書かれたまま残し、`{background: yellow}` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+
+[fixture: treemap/styles/class-def-rule-colon-in-block-spaced]
+[fixture: treemap/styles/class-def-rule-comma-in-block-spaced]
+[fixture: treemap/styles/class-def-rule-brace-before-colon-and-custom-property-spaced]
+[fixture: treemap/styles/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: treemap/styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: treemap/styles/class-def-rule-comma-before-brace-spaced]
+[fixture: treemap/styles/class-def-rule-colon-in-string-kept]
+
+文字列、コメント、`url(`、丸括弧、
+角括弧が囲む `,` はテキストを終わらせないので、
+セレクターはその後のスタイルへ続きます。
+`classDef kk :is(div,span)  :  hover {color:red}` は、
+`classDef kk :is(div, span) : hover {color:red}` と印字します。
+`,` の後は空白 1 つで、
+2 つ目のスタイルの `:` の周りの空白は書かれたまま残ります。
+`classDef kk :is(div,a:hover) {color:red}` の `a:hover` の `:` は、
+丸括弧が開いているので、書かれたまま残します。
+文字列が囲まない `,` のうち、コメント、`url(`、丸括弧、
+角括弧が囲むものの前後の空白は、ほかの `,` と同じく、前には置かず、
+後に空白 1 つを置きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`classDef kk :is(div ,  span) {color:red}` は、
+`classDef kk :is(div, span) {color: red}` と印字します。
+文字列が囲む `,` はその文字列の文字で、
+mermaid.js はその前後の空白をそのままスタイルシートに入れ、
+属性セレクターの値や `content` の一部にします。
+そのため、その空白は `,` の前も後も書かれたまま残します。
+`classDef kk div:not([x="a,  b  c"]) {background:yellow}` は、
+`classDef kk div:not([x="a,  b  c"]) {background: yellow}` と印字します。
+`classDef kk content:"a ,  b"` は `classDef kk content: "a ,  b"` と印字します。
+もう一方の形は、
+対象にする版のすべてで別のスタイルシートを描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: treemap/styles/class-def-rule-comma-in-selector-kept]
+[fixture: treemap/styles/class-def-string-comma-kept]
+[fixture: treemap/styles/class-def-comma-outside-string-spaced]
+
+文字列は、同じ種類の次の引用符で終わります。
+その引用符は、バックスラッシュが打ち消していないものです。
+閉じていない文字列は、スタイルの末尾まで続きます。
+文字列の終わりの前にある `,` はその文字列の文字なので、書かれたまま残します。
+`classDef kk content:"a\",  b"` と `classDef kk content:"a ,  b ,  c"` が、
+その例です。
+閉じていない `classDef kk content:"a ,  b` と、
+文字列の中の `/*` がコメントを始めない `classDef kk content:"a /* ,  */ b"` も、
+書かれたまま残します。
+文字列の終わりの後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`classDef kk content:"a\\",  b:c` では、
+バックスラッシュ 2 つと引用符が文字列を終わらせるので、
+`classDef kk content: "a\\", b: c` と印字します。
+コメントの中の引用符は文字列を始めないので、
+`classDef kk fill:red /* "a ,  b" */,stroke:blue` は、
+`classDef kk fill: red /* "a, b" */, stroke: blue` と印字します。
+バックスラッシュが打ち消す `,` はスタイルを分けないので、
+`classDef kk content:"x\,  y"` の `,` の前後の空白も、
+バックスラッシュが打ち消さない文字列の `,` と同じく、書かれたまま残します。
+
+[fixture: treemap/styles/class-def-string-end-kept]
+[fixture: treemap/styles/class-def-string-unclosed-kept]
+[fixture: treemap/styles/class-def-string-end-spaced]
+[fixture: treemap/styles/class-def-string-escaped-comma-kept]
+
+文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
+`classDef kk a:hover {color:red};` は、`classDef kk a:hover {color:red}` と、
+`classDef kk content:"x ,  y";` は、
+`classDef kk content: "x ,  y"` と印字します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: treemap/styles/class-def-rule-semicolon-kept]
+[fixture: treemap/styles/class-def-string-comma-semicolon-kept]
+[fixture: treemap/styles/class-def-rule-directive-kept]
+
 バックスラッシュの後ろで `:` の前にある空白と同じく、
 16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は除きます。
@@ -598,13 +763,17 @@ CSS が空白として読まない文字があるときは別です。
 その文字が最後のスタイルを終えるので、隣の改ページは残します。
 最後のその文字の後の空白とタブは、ほかのスタイルの末尾と同じく落とし、
 その前の空白とタブの連なりは空白 1 つで印字します。
-同じ行の `%%` コメントの前の空白、タブ、改ページの連続は、
+同じ行の、ディレクティブを始めない `%%` の前の空白、タブ、改ページの連続は、
 空白 1 つで印字します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+スタイルの 2 つの語の間の空白とタブを空白 1 つにします。
+Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
+と印字する形です。
+`%%` とその後ろのテキストは、
+それを持つスタイルの語です（`classDef zz fill:red   %% c` は
+`classDef zz fill: red %% c` と印字します）。
 
 [test: leaves out a form feed at the end of a style that CSS reads as whitespace]
 [test: keeps a form feed beside a character that CSS does not read as whitespace at the end of the classDef of a treemap]
@@ -620,7 +789,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 名前と値の前後の空白以外も変わりうる場合は、スタイルを書かれたままにします。
 2 つのコンマの間や最後のコンマの後の空のスタイルは、保ちます。
 `;` を含むスタイルや、同じ行にディレクティブがあるスタイルも保ちます。
-最後のスタイルの後ろのコメントは別で、普通に整形します。
+最後のスタイルの後ろで U+2028 と U+2029 より前にある、
+ディレクティブを始めない `%%` は別で、それはスタイルの一部であり、
+文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 その `;` は mermaid.js の行の規則で無視されることがあり、
@@ -635,7 +806,8 @@ CSS が空白として読まない文字があるときは別です。
 スタイルとクラス名を隔てる空白は、
 スタイルの一部ではありません（[スタイルの隙間](#style-gaps)を参照）。
 
-[fixture: treemap/styles/class-def-comment-after-last-style-formatted]
+[fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
+[fixture: treemap/styles/class-def-percent-text-spaced]
 [fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
 [fixture: treemap/styles/directive-line-kept] [fixture:
 treemap/styles/directive-trailing-whitespace]
@@ -928,6 +1100,9 @@ style のない `classDef` でも同じです。
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
+`:` と `#` の間に空白がある名前（`"style:  #red;inside"` など）は範囲を持たず、
+そこの空白の連続は、ほかの名前と同じく、
+空白 1 つにします（[Names](#names)を参照）。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
@@ -940,6 +1115,7 @@ style のない `classDef` でも同じです。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
+[fixture: semicolons/name-colon-run-hash]
 [fixture: semicolons/protected-class-column]
 [fixture: semicolons/style-gap-joined]
 

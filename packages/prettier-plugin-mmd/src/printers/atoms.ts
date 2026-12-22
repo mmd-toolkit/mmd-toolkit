@@ -7,6 +7,7 @@ import {
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   lineBreakBetween,
@@ -32,10 +33,24 @@ export interface Atom {
   readonly end: number
   /** A planned layout, including an explicitly permitted data-margin change. */
   readonly doc?: Doc
+  /**
+   * The edits that `doc` prints in place of ranges of the source, in source
+   * order, where the layout is the written text with them (see
+   * `replaceInAtoms`).
+   */
+  readonly edits?: readonly TextEdit[]
   /** Indentation before a later-line atom; empty when its range owns it. */
   readonly writtenIndentation?: string
   /** Alignment of a later-line atom and its preceding own-line trivia. */
   readonly statementPadding?: string
+  /**
+   * The whole text of a segment up to a `;` that the line rule keeps, which
+   * the printer leaves as written so that no `;` that mermaid.js ignores
+   * changes (see `protectWholePrefixes`): no rule prints a run in it as one
+   * space, also where the segment lies inside a text of the slots, after a
+   * U+2028 or U+2029.
+   */
+  readonly protectedPrefix?: true
 }
 
 /**

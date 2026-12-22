@@ -1,50 +1,55 @@
 import type {
   AgentflowFlowStatement,
-  AgentflowName,
   C4BoundaryStatement,
   C4ElementStatement,
   C4RelationshipStatement,
-  FlowchartLabel,
   FlowchartSubgraphStatement,
   Node,
   Range,
 } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
-import type { Atom } from "./atoms.ts"
+import type { Atom, GapRule } from "./atoms.ts"
+import { canReadClassAttribute } from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
+import { printWithEdits, replaceInAtoms } from "./layout.ts"
+import { printAsWritten } from "./lines.ts"
+import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
+import { canWrapText } from "./sequence-wrap.ts"
+import {
+  agentflowDrawsSwimlanes,
+  settingsDeclareWhiteSpace,
+  settingsDisableHtmlLabels,
+} from "./settings.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findCoveringRange,
+  findDirectiveEndingAt,
   findTriviaBetween,
   holdsRemoved,
   isSpaceOrTab,
-  textRead,
 } from "./source.ts"
 import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
+import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
+  accessibilityTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
+  c4UnreachedTextFields,
+  classAttributeSlots,
+  elementIdTextSlots,
+  endTextSlots,
+  inheritingDiagrams,
+  inheritingTextSlots,
+  jsonTextSlots,
+  keptTextSlots,
+  linkTextSlots,
   textSlots,
+  unreachedTextSlots,
 } from "./text-slots.ts"
-
-const holdsProperty = new WeakMap<Source, boolean>()
-
-/** Whether the text of the diagram holds `white-space`, in any case. */
-export function holdsWhiteSpaceProperty(source: Source): boolean {
-  let holds = holdsProperty.get(source)
-  if (holds === undefined) {
-    holds =
-      source.text.toLowerCase().includes("white-space") ||
-      textRead(source, 0, source.text.length)
-        .toLowerCase()
-        .includes("white-space")
-    holdsProperty.set(source, holds)
-  }
-  return holds
-}
 
 /**
  * Whether a run of spaces and tabs that stands between two words of a label
@@ -141,6 +146,46 @@ export function collapseRuns(text: string): string {
 }
 
 /**
+ * The text with each run of spaces and tabs replaced by one space, except the
+ * runs of tabs alone between two characters of the text. mermaid.js breaks a
+ * text that wraps at its spaces and reads a run of tabs alone as part of a
+ * word, so that the tabs decide where a long word is cut, while it reads a run
+ * that holds a space as one space and drops the whitespace at the ends of the
+ * text (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+function collapseRunsKeepingTabs(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) =>
+      start > 0 &&
+      end < characters.length &&
+      characters.slice(start, end).every((character) => character === "\t"),
+  )
+}
+
+/**
+ * The text with each run of spaces and tabs replaced by one space, except the
+ * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
+ * of a `link`, `links`, or `properties` statement instead of drawing it, and a
+ * part of it, the name or the URL of a link or a string of the JSON, is a value
+ * that it keeps with its whitespace (docs/compatibility.md, Runs of whitespace
+ * in a text that are drawn the same). `findParts` gives the parts as ranges of
+ * UTF-16 code units, which is where mermaid.js cuts the text, so the text is
+ * split into code units here.
+ */
+function collapseRunsOutsideParts(
+  text: string,
+  findParts: (text: string) => readonly Range[],
+): string {
+  const parts = findParts(text)
+  return replaceRuns(text.split(""), (start, end) =>
+    parts.some(([from, to]) => from <= start && end <= to),
+  )
+}
+
+/**
  * The label of a group, a service, or an edge of an architecture diagram with
  * each run of spaces and tabs replaced by one space, except a run between two
  * words that is not drawn as one space. mermaid.js draws a label word by word,
@@ -161,24 +206,89 @@ export function collapseLabelRuns(label: string, bracketed: boolean): string {
 }
 
 /**
+ * The text with each run of spaces and tabs at its ends, inside its outer
+ * quotes if it has them, replaced by one space. The runs between its words stay:
+ * mermaid.js draws them, at least when the text wraps, but not the ones at the
+ * ends of these texts (docs/compatibility.md, Runs of whitespace in a text that
+ * are drawn the same). `markdown` tells that the text is a markdown string,
+ * whose ends are those of the text between its backquotes: a run between the
+ * quote and a backquote is no run of the text, and a text of backquotes and
+ * whitespace only stays as written.
+ */
+function collapseEndRuns(text: string, markdown: boolean): string {
+  const characters = [...text]
+  let [from, to] = findWords(characters, false)
+  if (markdown && characters[from] === "`" && characters[to - 1] === "`") {
+    const [markdownFrom, markdownTo] = trimmed(characters, from + 1, to - 1)
+    if (markdownFrom < markdownTo) {
+      from = markdownFrom
+      to = markdownTo
+    }
+  }
+  return replaceRuns(characters, (start, end) => start > from && end < to)
+}
+
+/** What `collapsedRunsAtom` is told about the text of an atom. */
+interface CollapseOptions {
+  readonly printsBlankAsOne?: boolean
+  readonly label?: boolean
+  readonly ends?: boolean
+  readonly markdown?: boolean
+  readonly endsDrawnTheSame?: boolean
+  readonly tabs?: boolean
+  readonly inParts?: ReadParts
+}
+
+/**
+ * The function that prints the runs of a text as `collapsedRunsAtom` is told
+ * to: the options pick one of the ways to leave runs as written, and none picks
+ * the collapse of every run.
+ */
+function findCollapse(options: CollapseOptions): (text: string) => string {
+  if (options.label === true) return (text) => collapseLabelRuns(text, true)
+  if (options.ends === true)
+    return (text) => collapseEndRuns(text, options.markdown === true)
+  if (options.tabs === true) return collapseRunsKeepingTabs
+  if (options.inParts === "link parts")
+    return (text) => collapseRunsOutsideParts(text, findLinkParts)
+  if (options.inParts === "JSON strings")
+    return (text) => collapseRunsOutsideParts(text, findJsonStrings)
+  return collapseRuns
+}
+
+/**
  * The atom of a text with its runs of spaces and tabs printed as one space,
  * or the atom itself where it has none, or where the text is nothing but
  * spaces and tabs, or where the text stays as written (see
  * `staysAsWritten`), which a style that keeps the runs of a label can need
- * for every text of a diagram that holds `white-space`. An atom that has a
+ * for a text that `white-space` can reach. An atom that has a
  * planned layout keeps it, with the runs of its text printed as one space.
+ * What stands after the end of the text (see `findTextEnd`) stays as written:
+ * the runs of the text are printed as one space by edits, so that the layout of
+ * an atom that has edits (see `replaceInAtoms`) keeps them, and an atom that
+ * has another layout, or is the label of an architecture diagram, stays as it
+ * is.
  * `label` tells that the atom is the label of a group, a service, or an edge of
  * an architecture diagram, with its brackets, whose words are drawn one by one
- * (see `collapseLabelRuns`).
+ * (see `collapseLabelRuns`). `ends` tells that only the runs at the ends of the
+ * text are printed as one space (see `collapseEndRuns`), and `markdown` that the
+ * text is a markdown string. `endsDrawnTheSame` tells that a declared
+ * `white-space` does not keep the text as written: it keeps the runs between the
+ * words, which `ends` is then set for, and the runs at the ends are drawn as one
+ * space with it too (see `FoundText.endsDrawnTheSame`). `tabs` tells that the
+ * runs of tabs alone stay (see `collapseRunsKeepingTabs`). `inParts` tells that
+ * the text is one that mermaid.js reads, and that the runs inside the name and
+ * the URL of a link, or inside the strings of JSON, stay (see
+ * `collapseRunsOutsideParts`).
  */
 export function collapsedRunsAtom(
   source: Source,
   atom: Atom,
-  options: {
-    readonly printsBlankAsOne?: boolean
-    readonly label?: boolean
-  } = {},
+  options: CollapseOptions = {},
 ): Atom {
+  const textEnd = findTextEnd(source, atom.start, atom.end)
+  if (textEnd.end < atom.end)
+    return collapsedTextOfAtom(source, atom, textEnd, options)
   const text = writtenWithRespellings(source, atom.start, atom.end)
   if (collapseRuns(text) === " ") {
     return options.printsBlankAsOne === true &&
@@ -187,41 +297,447 @@ export function collapsedRunsAtom(
       ? { ...atom, doc: " " }
       : atom
   }
-  if (staysAsWritten(source, atom.start, atom.end)) return atom
-  const doc = collapseDoc(
-    atom.doc ?? text,
-    options.label === true
-      ? (part) => collapseLabelRuns(part, true)
-      : collapseRuns,
-  )
+  if (
+    options.endsDrawnTheSame === true
+      ? staysAsWrittenApartFromWhiteSpace(source, atom.start, atom.end)
+      : staysAsWritten(source, atom.start, atom.end)
+  ) {
+    return atom
+  }
+  const doc = collapseDoc(atom.doc ?? text, findCollapse(options))
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
 }
 
 /**
- * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or U+2029, which are characters of the
- * text and mark where a rule of mermaid.js reads the line, or a `<`, which may
- * start an HTML tag that keeps the whitespace (`<pre>`), or the diagram holds
- * `white-space`.
+ * `collapsedRunsAtom` for an atom with something after the end of its text at
+ * `textEnd`: the edits of the runs inside the text are added to the edits that
+ * the atom has, except those that reach a run that an edit of the atom
+ * prints already. A text that keeps the runs between its words (`ends`) has
+ * only the runs at its end printed, and one that a declared `white-space`
+ * reaches keeps those too, since the drawing shows them.
  */
-export function staysAsWritten(
+function collapsedTextOfAtom(
+  source: Source,
+  atom: Atom,
+  { end: textEnd }: ReturnType<typeof findTextEnd>,
+  options: {
+    readonly printsBlankAsOne?: boolean
+    readonly label?: boolean
+    readonly ends?: boolean
+    readonly endsDrawnTheSame?: boolean
+  },
+): Atom {
+  const text = source.text.slice(atom.start, textEnd)
+  if (collapseRuns(text) === " ") {
+    return options.printsBlankAsOne === true &&
+      text !== " " &&
+      atom.doc === undefined
+      ? {
+          ...atom,
+          doc: [" ", printAsWritten(source, textEnd, atom.end)],
+        }
+      : atom
+  }
+  if (
+    options.label === true ||
+    (atom.doc !== undefined && atom.edits === undefined) ||
+    (options.endsDrawnTheSame !== true &&
+      isReachedByWhiteSpace(source, atom.start, textEnd))
+  )
+    return atom
+  const edits = atom.edits ?? []
+  const collapses = editsBesides(
+    edits,
+    semicolonEndedTextEdits(
+      source,
+      atom.start,
+      atom.end,
+      options.ends !== true,
+    ),
+  )
+  if (collapses.length === 0) return atom
+  const all = [...edits, ...collapses].sort((a, b) => a.range[0] - b.range[0])
+  return {
+    ...atom,
+    doc: printWithEdits(source, [atom.start, atom.end], all),
+    edits: all,
+  }
+}
+
+/**
+ * Where the text at `[start, end)` ends, and what stands between its end and
+ * the `;` that the line rule ignores and that ends it. The `;` ends the text
+ * where only spaces, tabs, and directives stand after it: mermaid.js reads the
+ * text without it, and no run of the text reaches it (docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same). The text then ends at
+ * its last character that is no space or tab, and the spaces and tabs between
+ * that character and the `;` are left out, whatever stands after the `;`, as
+ * they are where nothing does (docs/compatibility.md, Lines that hold a `;`).
+ * This is the one place that decides it for the texts that are passed to it.
+ * The title of a Gantt chart and of a timeline that a declared `white-space`
+ * reaches is not passed: its caller (`layoutGanttStatement`,
+ * `layoutTimelineStatement`) leaves the blanks around the `;` as written, since
+ * the drawing shows them.
+ *
+ * `semicolon` is the offset of that `;` and `blanks` the spaces and tabs before
+ * it that are left out, none where the `;` touches the text or where nothing
+ * but spaces and tabs stands before it. Where no such `;` ends the text, the
+ * text ends at `end`, and `semicolon` and `blanks` are null. `isBlank` says
+ * which characters stand as blanks after the `;`: spaces and tabs, and the
+ * whitespace of a line that the diagram type leaves out at the end of a text
+ * (a no-break space) where its printer does.
+ */
+export function findTextEnd(
   source: Source,
   start: number,
   end: number,
-): boolean {
-  const text = source.text.slice(start, end)
+  isBlank: (character: string) => boolean = isSpaceOrTab,
+): {
+  readonly end: number
+  readonly semicolon: number | null
+  readonly blanks: Range | null
+} {
+  let position = end
+  for (;;) {
+    while (position > start && isBlank(source.text[position - 1])) position--
+    if (position > start && source.ignoredSemicolons.has(position - 1)) {
+      const semicolon = position - 1
+      let textEnd = semicolon
+      while (textEnd > start && isSpaceOrTab(source.text[textEnd - 1]))
+        textEnd--
+      return textEnd === start || textEnd === semicolon
+        ? { end: semicolon, semicolon, blanks: null }
+        : { end: textEnd, semicolon, blanks: [textEnd, semicolon] }
+    }
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] < start)
+      return { end, semicolon: null, blanks: null }
+    position = directive.range[0]
+  }
+}
+
+/**
+ * The `;` that the line rule ignores and that ends the text of a value at
+ * `range`, and where the value ends, which is where what follows the `;` ends:
+ * blanks and directives (see `findTextEnd`). The tree holds that tail in the
+ * value where whitespace follows the last directive, and leaves it out where
+ * nothing does, so a layout that decides how the text is printed on the text
+ * alone, `[range[0], semicolon)`, prints the line the same with and without
+ * the whitespace at its end (docs/compatibility.md, Lines that hold a `;`).
+ * Null where no such `;` ends the text.
+ */
+export function findSemicolonTail(
+  source: Source,
+  [from, to]: Range,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
+): { readonly semicolon: number; readonly end: number } | null {
+  const { semicolon } = findTextEnd(source, from, to, isBlank)
+  return semicolon === null ? null : { semicolon, end: to }
+}
+
+/**
+ * Whether the statement is a `title`, an `accTitle:`, or an `accDescr:` line: a
+ * keyword and a text that runs to the end of its line, which the formatter
+ * trims at its end (see `findTextEnd`). A unit that a diagram printer makes of
+ * several statements has no type and is none.
+ */
+export function isTextLine(statement: { readonly type?: string }): boolean {
   return (
+    statement.type?.endsWith("TitleStatement") === true ||
+    statement.type?.endsWith("AccDescrStatement") === true
+  )
+}
+
+/**
+ * The edits of `added` that reach no range that an edit of `edits` replaces.
+ */
+export function editsBesides(
+  edits: readonly TextEdit[],
+  added: readonly TextEdit[],
+): TextEdit[] {
+  return added.filter(
+    (edit) =>
+      !edits.some(
+        (other) =>
+          other.range[0] < edit.range[1] && edit.range[0] < other.range[1],
+      ),
+  )
+}
+
+/**
+ * The edits that print a text at `[start, end)` that a `;` that the line rule
+ * ignores may end (see `findTextEnd`): the blanks before the `;` and what
+ * stands after it as `ignoredSemicolonEdits` says, and the runs of spaces and
+ * tabs inside the text as `collapseRunEdits` says. `collapsesRuns` is false
+ * for a text whose runs stay as written, which still has the runs before the
+ * directives that end it printed as one space. This is the one place that
+ * decides what a text that the `;` ends prints, in a line and in a block.
+ */
+export function semicolonEndedTextEdits(
+  source: Source,
+  start: number,
+  end: number,
+  collapsesRuns: boolean,
+): TextEdit[] {
+  return [
+    ...ignoredSemicolonEdits(source, start, end),
+    ...collapseRunEdits(
+      source,
+      start,
+      end,
+      collapsesRuns ? "all" : "beforeEnd",
+    ),
+  ]
+}
+
+/**
+ * The edits that print the blanks around the `;` that the line rule ignores and
+ * that ends the text at `[start, end)` (see `findTextEnd`) as they are printed
+ * where nothing but that `;` follows the text: the spaces and tabs before it
+ * are left out, and what stands after it, up to `end`, is printed as
+ * `semicolonTailEdits` says. None where no such `;` ends the text. A layout
+ * whose text keeps its runs uses them for what stands outside the text.
+ */
+export function ignoredSemicolonEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const { semicolon, blanks } = findTextEnd(source, start, end)
+  return [
+    ...(blanks === null ? [] : [{ range: blanks, replacement: "" }]),
+    ...(semicolon === null ? [] : semicolonTailEdits(source, semicolon, end)),
+  ]
+}
+
+/**
+ * The edits that print what stands from the `;` at `semicolon` that ends a
+ * text (see `findTextEnd`) to `end` as it is printed where nothing but that
+ * `;` follows the text: a run of blanks before a directive is one space, and
+ * the run at the end of the range is left out where the line ends there and is
+ * one space where a directive or a comment starts there (`isBlank` is the one
+ * of `findTextEnd`). A character of another kind that follows the range, such as
+ * a U+2028 or a U+2029 that is part of the text, leaves the run as written.
+ */
+export function semicolonTailEdits(
+  source: Source,
+  semicolon: number,
+  end: number,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let position = semicolon + 1
+  while (position < end) {
+    let blanksEnd = position
+    while (blanksEnd < end && isBlank(source.text[blanksEnd])) blanksEnd++
+    if (blanksEnd === end) {
+      const next = source.text[end]
+      const replacement =
+        next === undefined || next === "\n" || next === "\r"
+          ? ""
+          : source.text.startsWith("%%", end)
+            ? " "
+            : null
+      if (replacement !== null && blanksEnd > position)
+        edits.push({ range: [position, blanksEnd], replacement })
+      break
+    }
+    if (blanksEnd > position)
+      edits.push({ range: [position, blanksEnd], replacement: " " })
+    const directive =
+      findTriviaBetween(source, blanksEnd, blanksEnd + 1).find(
+        (item) => item.type === "Directive" && item.range[0] === blanksEnd,
+      )?.range ?? findClosedDirectiveRangeStartingAt(source, blanksEnd)
+    if (directive === undefined) break
+    position = directive[1]
+  }
+  return edits
+}
+
+/**
+ * The nodes of `nodes` with each one that ends after `end` cut there: the node
+ * that holds the text of a statement, where the `;` that ends the text stands
+ * at `end` and what follows it is printed apart (see `appendSemicolonTail`).
+ */
+export function cutNodesAt(nodes: readonly Node[], end: number): Node[] {
+  return nodes.map((node) =>
+    node.range[1] > end ? { ...node, range: [node.range[0], end] } : node,
+  )
+}
+
+/**
+ * Ends the atoms of a statement, or of a line of an ishikawa diagram, with the
+ * `;` that the line rule ignores and that ends its text, and what follows it up
+ * to `tail.end` (see `findSemicolonTail`): the `;` stands against the text, and
+ * what follows it is printed as `semicolonTailEdits` says. The layout makes the
+ * atoms of the text before the `;` alone, so that the text is printed as it is
+ * where nothing follows the `;`.
+ */
+export function appendSemicolonTail(
+  source: Source,
+  atoms: Atom[],
+  rules: Map<number, GapRule>,
+  tail: { readonly semicolon: number; readonly end: number },
+): void {
+  atoms.push({ start: tail.semicolon, end: tail.end })
+  replaceInAtoms(
+    source,
+    atoms,
+    semicolonTailEdits(source, tail.semicolon, tail.end),
+  )
+  rules.set(tail.semicolon, "none")
+}
+
+/**
+ * Where the part of the text at `[start, end)` ends that the directives at its
+ * end do not end: the offset after the last character that is no space or tab
+ * before the first of the directives that touch the end of the text with only
+ * spaces and tabs between them, or `end` where none does. A directive at the
+ * start of the text is no such directive.
+ */
+function findHeadEnd(source: Source, start: number, end: number): number {
+  let headEnd = end
+  let position = end
+  for (;;) {
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] <= start) break
+    position = directive.range[0]
+    headEnd = position
+  }
+  while (headEnd > start && isSpaceOrTab(source.text[headEnd - 1])) headEnd--
+  return headEnd
+}
+
+/**
+ * What decides the runs of the text at `[start, end)`, which a `;` that the
+ * line rule ignores may end (see `findTextEnd`): where the text ends, where its
+ * head ends, and whether the text keeps its runs as written. The head is the
+ * text without the directives that end it where a `;` ends it: mermaid.js
+ * removes a directive before it reads the line, so the text is printed as the
+ * line without the `;` and what follows it is, which ends with those
+ * directives, and they are no mark of the text (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). `keeps` is true where the text
+ * holds a character that keeps its runs or a mark in its head, `keepsHead`
+ * where it holds a mark in its head only. `apartFromWhiteSpace` leaves a
+ * declared `white-space` out of what keeps the runs.
+ */
+function readRunsOfText(
+  source: Source,
+  start: number,
+  end: number,
+  apartFromWhiteSpace = false,
+): {
+  readonly textEnd: number
+  readonly headEnd: number
+  readonly keeps: boolean
+  readonly keepsHead: boolean
+} {
+  const { end: textEnd, semicolon } = findTextEnd(source, start, end)
+  const headEnd =
+    semicolon === null ? textEnd : findHeadEnd(source, start, textEnd)
+  const text = source.text.slice(start, textEnd)
+  const keepsHead =
+    holdsRemoved(source, start, headEnd) ||
+    findTriviaBetween(source, start, headEnd).length > 0
+  const keepsCharacters =
     text.includes("<") ||
-    holdsWhiteSpaceProperty(source) ||
-    holdsRemoved(source, start, end) ||
+    (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
     [...text].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
         character === "\u2028" ||
         character === "\u2029",
-    ) ||
-    findTriviaBetween(source, start, end).length > 0
+    )
+  return {
+    textEnd,
+    headEnd,
+    keeps: keepsCharacters || keepsHead,
+    keepsHead: !keepsCharacters && keepsHead,
+  }
+}
+
+/**
+ * Whether the text at `[start, end)` stays as written: it holds a comment, a
+ * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
+ * U+2029, which are characters of the text and mark where a rule of
+ * mermaid.js reads the line, or a `<`, which may start an HTML tag that keeps
+ * the whitespace (`<pre>`), or a setting or a style declares `white-space` for
+ * it (see `isReachedByWhiteSpace`). What stands after the end of the text (see
+ * `findTextEnd`) is no mark of it, and nor is a directive that ends it where a
+ * `;` ends it (see `readRunsOfText`).
+ */
+export function staysAsWritten(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return readRunsOfText(source, start, end).keeps
+}
+
+/**
+ * Whether the text at `[start, end)` stays as written for a reason other than a
+ * declared `white-space` (see `staysAsWritten`).
+ */
+function staysAsWrittenApartFromWhiteSpace(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return readRunsOfText(source, start, end, true).keeps
+}
+
+/**
+ * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
+ * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
+ * `classDef` closes its rule and declares it in a rule of its own, which reach
+ * every text that mermaid.js draws, or the settings declare it directly in the
+ * rule of the figure and the text inherits it (see `isInheritingText`), or a
+ * statement that names it reaches the text (see `findStyledTexts`). A text of an
+ * accessibility statement is drawn by none of them (see
+ * `accessibilityTextSlots`), and no more is a text that no declared
+ * `white-space` shows (see `unreachedTextSlots`).
+ */
+export function isReachedByWhiteSpace(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const styled = findStyledTexts(source)
+  const declaredIn = settingsDeclareWhiteSpace(source)
+  const declared = declaredIn === "everywhere" || styled.everywhere
+  if (!declared && declaredIn === "none" && styled.texts.length === 0) {
+    return false
+  }
+  const texts = findTexts(source)
+  if (findCoveringRange(texts.unreachedOnly, start, end) !== undefined) {
+    return false
+  }
+  const text = findCoveringRange(texts.ranges, start, end)
+  if (text !== undefined && texts.unreached.has(text[0])) return false
+  return (
+    declared ||
+    (declaredIn === "figure" && isInheritingText(source, texts, text)) ||
+    findCoveringRange(styled.texts, start, end) !== undefined
+  )
+}
+
+/**
+ * Whether a declaration of `white-space` directly in the rule of the figure
+ * reaches the text, which is the text of `ranges` that covers it, if there is
+ * one: every text of a diagram type of `inheritingDiagrams`, and the texts of
+ * the fields of `inheritingTextSlots` in the other types.
+ */
+function isInheritingText(
+  source: Source,
+  texts: Texts,
+  text: Range | undefined,
+): boolean {
+  return (
+    inheritingDiagrams.has(source.root.diagramType) ||
+    (text !== undefined && texts.inheriting.has(text[0]))
   )
 }
 
@@ -229,23 +745,34 @@ export function staysAsWritten(
  * The edits that print each run of spaces and tabs at `[start, end)` as one
  * space, or none where the text stays as written (see `collapsedRunsAtom`). A
  * layout that makes its own edits to a text uses them for the part of the text
- * that the atom-wide collapse cannot reach: a text that a directive ends.
+ * that the atom-wide collapse cannot reach: a text that a directive ends. Where
+ * a `;` that the line rule ignores ends the text, the runs before the
+ * directives that end it are one space also where the text stays as written
+ * for a mark in its head (see `readRunsOfText`), and `runs` `"beforeEnd"` tells
+ * that these are the only runs that are printed as one space, for a text whose
+ * runs stay as written.
  */
 export function collapseRunEdits(
   source: Source,
   start: number,
   end: number,
+  runs: "all" | "beforeEnd" = "all",
 ): TextEdit[] {
-  if (staysAsWritten(source, start, end)) return []
+  const { textEnd, headEnd, keeps, keepsHead } = readRunsOfText(
+    source,
+    start,
+    end,
+  )
+  if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
-  let position = start
-  while (position < end) {
+  let position = keeps || runs === "beforeEnd" ? headEnd : start
+  while (position < textEnd) {
     if (!isSpaceOrTab(source.text[position])) {
       position++
       continue
     }
     let runEnd = position
-    while (runEnd < end && isSpaceOrTab(source.text[runEnd])) runEnd++
+    while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
     edits.push({ range: [position, runEnd], replacement: " " })
     position = runEnd
   }
@@ -279,6 +806,25 @@ function collapseDoc(doc: Doc, collapse: (text: string) => string): Doc {
  */
 export type TextSlots = Readonly<Record<string, readonly string[]>>
 
+/**
+ * The texts of a sequence diagram that mermaid.js reads instead of drawing, and
+ * the parts of them that it keeps with their whitespace: the name and the URL
+ * of a link (`"link parts"`), and the strings of the JSON of `links` and
+ * `properties` (`"JSON strings"`).
+ */
+type ReadParts = "link parts" | "JSON strings"
+
+/**
+ * Which runs of a text stay although the text is not written as it is: those
+ * between its words, so that only the runs at the ends are printed as one space
+ * (`"between words"`), the runs of tabs alone, so that every other run is
+ * printed as one space (`"tabs"`), those inside the parts that mermaid.js reads
+ * (see `ReadParts`), so that every other run is printed as one space, or all of
+ * them (`"all"`), as in the text of a `details` statement, which mermaid.js
+ * reads as the `id` of an element of the page.
+ */
+type KeptRuns = "between words" | "tabs" | "all" | ReadParts
+
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
   readonly range: Range
@@ -289,6 +835,44 @@ interface FoundText {
    * draws word by word.
    */
   readonly label?: boolean
+  /**
+   * Whether the text is one of an accessibility statement, which no style and
+   * no setting reaches (see `accessibilityTextSlots`), or one that no declared
+   * `white-space` shows (see `unreachedTextSlots`).
+   */
+  readonly unreached?: boolean
+  /**
+   * Whether the text is no text whose runs this module prints as one space, and
+   * it is found to tell that no declared `white-space` reaches it: the field is
+   * one of `unreachedTextSlots` only, and no text of `textSlots`, or the text is
+   * a class text that the CSS of the diagram can read (`classAttributeSlots`),
+   * which stays as written.
+   */
+  readonly unreachedOnly?: boolean
+  /**
+   * Whether the field is one of `inheritingTextSlots`: a declaration of
+   * `white-space` directly in the rule of the figure reaches the text, in a
+   * diagram type that `inheritingDiagrams` does not list.
+   */
+  readonly inheriting?: boolean
+  /**
+   * Which of its runs stay although the text is not written as it is (see
+   * `KeptRuns`). Without it, each run is printed as one space.
+   */
+  readonly keeps?: KeptRuns
+  /**
+   * Whether the text is a markdown string, whose runs at the ends are those
+   * inside its backquotes (see `collapseEndRuns`).
+   */
+  readonly markdown?: boolean
+  /**
+   * Whether a declared `white-space` leaves the runs at the ends of the text
+   * alone: mermaid.js draws them as one space with it too, and only the runs
+   * between the words are drawn otherwise. The runs between the words then stay
+   * where a declared `white-space` reaches the text, and the runs at its ends
+   * are printed as one space.
+   */
+  readonly endsDrawnTheSame?: boolean
 }
 
 interface Texts {
@@ -304,14 +888,37 @@ interface Texts {
    * runs of spaces and tabs between words may stay (see `collapseLabelRuns`).
    */
   readonly labels: ReadonlySet<number>
+  /** The starts of the ranges of the texts that no `white-space` reaches. */
+  readonly unreached: ReadonlySet<number>
+  /**
+   * The ranges of the texts that no `white-space` reaches and that are no text
+   * of `ranges` (`FoundText.unreachedOnly`), in source order.
+   */
+  readonly unreachedOnly: readonly Range[]
+  /**
+   * The starts of the ranges of the texts that a declaration of `white-space`
+   * directly in the rule of the figure reaches in a diagram type that
+   * `inheritingDiagrams` does not list (`FoundText.inheriting`).
+   */
+  readonly inheriting: ReadonlySet<number>
+  /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
+  readonly keeps: ReadonlyMap<number, KeptRuns>
+  /** The starts of the ranges of the texts that are markdown strings. */
+  readonly markdowns: ReadonlySet<number>
+  /** The starts of the ranges of the texts whose ends a `white-space` leaves. */
+  readonly endsDrawnTheSame: ReadonlySet<number>
 }
 
 const textsOfSource = new WeakMap<Source, Texts>()
 
 /**
- * The texts of the tree that `textSlots` and `blankTextSlots` list: of two
- * nested texts, the outer one, and none over several lines, whose lines keep
- * their columns.
+ * The texts of the tree that `textSlots`, `accessibilityTextSlots`,
+ * `blankTextSlots`, `endTextSlots`, and `keptTextSlots` list: of two nested
+ * texts, the outer one, and none over several lines, whose lines keep their
+ * columns. The fields that only `unreachedTextSlots` lists, and the class texts
+ * that the CSS of the diagram can read, are kept apart, as `unreachedOnly`, and
+ * so are the ranges of the texts that no declared `white-space` reaches and
+ * that this list leaves out for being over several lines or in another text.
  */
 function findTexts(source: Source): Texts {
   let texts = textsOfSource.get(source)
@@ -322,17 +929,61 @@ function findTexts(source: Source): Texts {
     const ranges: Range[] = []
     const blanks = new Set<number>()
     const labels = new Set<number>()
-    for (const { range, blank, label } of found) {
-      if (
+    const unreached = new Set<number>()
+    const unreachedOnly: Range[] = []
+    const inheriting = new Set<number>()
+    const keeps = new Map<number, KeptRuns>()
+    const markdowns = new Set<number>()
+    const endsDrawnTheSame = new Set<number>()
+    for (const {
+      range,
+      blank,
+      label,
+      unreached: isUnreached,
+      unreachedOnly: isUnreachedOnly,
+      inheriting: isInheriting,
+      keeps: kept,
+      markdown,
+      endsDrawnTheSame: isEndsDrawnTheSame,
+    } of found) {
+      if (isUnreachedOnly === true) {
+        unreachedOnly.push(range)
+      } else if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
-        !source.text.slice(range[0], range[1]).includes("\n")
+        !source.text
+          .slice(range[0], findTextEnd(source, range[0], range[1]).end)
+          .includes("\n")
       ) {
         ranges.push(range)
         if (blank) blanks.add(range[0])
         if (label === true) labels.add(range[0])
+        if (isUnreached === true) unreached.add(range[0])
+        if (isInheriting === true) inheriting.add(range[0])
+        if (kept !== undefined) keeps.set(range[0], kept)
+        if (markdown === true) markdowns.add(range[0])
+        if (isEndsDrawnTheSame === true) endsDrawnTheSame.add(range[0])
+      } else if (
+        isUnreached === true &&
+        (unreachedOnly.length === 0 ||
+          range[0] >= unreachedOnly[unreachedOnly.length - 1][1])
+      ) {
+        // A text that no declared `white-space` reaches stays unreached where
+        // it lies over several lines or in another text: the block of a
+        // treeView description holds the lines between its braces.
+        unreachedOnly.push(range)
       }
     }
-    texts = { ranges, blanks, labels }
+    texts = {
+      ranges,
+      blanks,
+      labels,
+      unreached,
+      unreachedOnly,
+      inheriting,
+      keeps,
+      markdowns,
+      endsDrawnTheSame,
+    }
     textsOfSource.set(source, texts)
   }
   return texts
@@ -351,22 +1002,23 @@ function collectC4Texts(
   node.arguments.forEach((argument, index) => {
     const field = fields[index]
     if (argument === null || field === undefined) return
+    const unreached = c4UnreachedTextFields[node.type]?.includes(field) ?? false
     if (
       (argument.type === "StringLiteral" || argument.type === "C4Literal") &&
       c4TextFields.has(field)
     ) {
-      found.push({ range: argument.range, blank: false })
+      found.push({ range: argument.range, blank: false, unreached })
     } else if (
       argument.type === "C4NamedAttribute" &&
       c4NamedTextFields.has(field) &&
       argument.key?.value === field
     ) {
-      found.push({ range: argument.value.range, blank: false })
+      found.push({ range: argument.value.range, blank: false, unreached })
     }
   })
 }
 
-interface SubgraphFacts {
+interface FlowFacts {
   /** The ids that a data block (`S@{ … }`) is written for. */
   readonly dataIds: ReadonlySet<string>
   /** Whether a data block is written for an id that mermaid.js generates. */
@@ -375,29 +1027,27 @@ interface SubgraphFacts {
   readonly swimlane: boolean
 }
 
-const subgraphFactsOfSource = new WeakMap<Source, SubgraphFacts>()
+const flowFactsOfSource = new WeakMap<Source, FlowFacts>()
 
 /**
- * What decides how mermaid.js draws the titles of the subgraphs of a diagram
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same): a data block written for the id of a subgraph (`S@{ view: collapsed }`
- * draws it as a collapsed group, and mermaid.js names a subgraph whose name
- * holds whitespace `subGraph0`, `subGraph1`, and so on), and a diagram that
- * names `swimlane`, which is the header of a swimlane diagram and the value of
- * the `layout` setting that draws the lanes of any flowchart; a setting can be
- * written in the frontmatter and in a directive.
+ * What decides how mermaid.js draws the titles of the flows of an agentflow
+ * diagram (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same): a data block written for the id of a flow (`S@{ view: collapsed }`
+ * draws it as a collapsed group, and mermaid.js names a flow whose name holds
+ * whitespace `subGraph0`, `subGraph1`, and so on), and whether the diagram draws
+ * lanes (see `agentflowDrawsSwimlanes`).
  */
-function findSubgraphFacts(source: Source): SubgraphFacts {
-  let facts = subgraphFactsOfSource.get(source)
+function findFlowFacts(source: Source): FlowFacts {
+  let facts = flowFactsOfSource.get(source)
   if (facts === undefined) {
     const dataIds = new Set<string>()
     collectDataIds(source, source.root, dataIds)
     facts = {
       dataIds,
       generatedId: [...dataIds].some(isGeneratedSubgraphId),
-      swimlane: source.text.toLowerCase().includes("swimlane"),
+      swimlane: agentflowDrawsSwimlanes(source),
     }
-    subgraphFactsOfSource.set(source, facts)
+    flowFactsOfSource.set(source, facts)
   }
   return facts
 }
@@ -412,11 +1062,11 @@ function isGeneratedSubgraphId(id: string): boolean {
   )
 }
 
-/** Records the ids of the vertices that carry a data block. */
+/** Records the ids of the vertices of an agentflow diagram that carry a data block. */
 function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
   traverseNodes(node, {
     enterNode(item) {
-      if (item.type === "FlowchartVertex" || item.type === "AgentflowVertex") {
+      if (item.type === "AgentflowVertex") {
         const data = (item as { readonly data?: unknown }).data
         if (Array.isArray(data) ? data.length > 0 : data != null) {
           ids.add(source.text.slice(...item.id.range))
@@ -430,55 +1080,100 @@ function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
 }
 
 /**
- * Records the range of the title of a subgraph, or of a flow of an agentflow
- * diagram, where mermaid.js draws it without a width: a title that is not a
- * markdown string, of a subgraph with no data block, in a diagram that does not
- * name `swimlane`. The three others, a markdown title, a collapsed group, and a
- * lane, pass the width of the subgraph to `createText`, which wraps the title
- * and draws its runs there.
+ * Records the range of the title of a subgraph of a flowchart, or of a flow of
+ * an agentflow diagram. The title of a subgraph keeps the runs between its
+ * words in every case: some versions that count draw them once the title wraps,
+ * and only the runs at its ends are printed as one space. The title of a flow
+ * keeps them where mermaid.js passes a width to `createText`, which wraps the
+ * title and draws its runs there: a markdown title, a flow with a data block, a
+ * collapsed group, and a lane (see `agentflowDrawsSwimlanes`), and where a
+ * declared `white-space` reaches it. None of them keeps the runs at the ends of
+ * a title, which every version that counts draws as one space. The title of a
+ * flow is not recorded where a data block is written for an id that mermaid.js
+ * generates, which stays as written.
  */
 function collectSubgraphTexts(
   source: Source,
   node: AgentflowFlowStatement | FlowchartSubgraphStatement,
   found: FoundText[],
 ): void {
-  const facts = findSubgraphFacts(source)
-  if (facts.swimlane || facts.generatedId) return
-  const title =
-    node.type === "FlowchartSubgraphStatement"
-      ? (node.title ?? node.name)
-      : node.title
-  if (title === null || title.kind === "markdown") return
-  if (node.type === "AgentflowFlowStatement" && node.data.length > 0) return
-  if (node.name !== null && facts.dataIds.has(subgraphId(source, node.name))) {
+  if (node.type === "FlowchartSubgraphStatement") {
+    const title = node.title ?? node.name
+    if (title !== null) {
+      found.push({
+        range: title.range,
+        blank: false,
+        keeps: "between words",
+        markdown: title.kind === "markdown",
+        endsDrawnTheSame: true,
+      })
+    }
     return
   }
-  found.push({ range: title.range, blank: false })
+  const facts = findFlowFacts(source)
+  const title = node.title
+  if (title === null || facts.generatedId) return
+  const isWrapped =
+    facts.swimlane ||
+    title.kind === "markdown" ||
+    node.data.length > 0 ||
+    (node.name !== null && facts.dataIds.has(subgraphId(source, node.name)))
+  found.push({
+    range: title.range,
+    blank: false,
+    ...(isWrapped ? { keeps: "between words" } : {}),
+    markdown: title.kind === "markdown",
+    endsDrawnTheSame: true,
+  })
 }
 
 /**
- * The id that mermaid.js reads from the name of a subgraph or of a flow: the
- * name without the whitespace at its ends, and the text between the quotes
- * where the name is a string or a markdown string (`"S"`, `" S "`, and
- * `"`S`"` are the id `S`).
+ * The fields of `node` whose runs are all printed as one space, and those of
+ * which only the runs at the ends are. A diagram whose settings set
+ * `flowchart.htmlLabels` to false can make mermaid.js draw the runs between the
+ * words of a block label and the whitespace after the visibility mark of a
+ * class attribute (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same).
  */
-function subgraphId(
+function findSlots(
   source: Source,
-  name: FlowchartLabel | AgentflowName,
-): string {
-  const label =
-    name.type === "AgentflowName"
-      ? name.parts.length === 1
-        ? name.parts[0]
-        : undefined
-      : name
-  return label !== undefined && label.kind !== "text"
-    ? label.value.trim()
-    : textRead(source, ...name.range).trim()
+  node: Node,
+): { all: readonly string[]; ends: readonly string[] } {
+  const all = textSlots[node.type] ?? []
+  const ends = endTextSlots[node.type] ?? []
+  if (!settingsDisableHtmlLabels(source)) return { all, ends }
+  if (node.type === "BlockShape") return { all: [], ends: all }
+  if (node.type === "ClassAttribute") return { all, ends: [] }
+  return { all, ends }
 }
 
-/** Records the ranges of the texts below `node` in the fields of the slots. */
-function collectTexts(source: Source, node: Node, found: FoundText[]): void {
+/**
+ * Which runs stay in the text that the field `key` of the statement `node`
+ * holds, for a text of a sequence diagram that mermaid.js reads instead of
+ * drawing it (see `linkTextSlots`, `jsonTextSlots`, and
+ * `elementIdTextSlots`).
+ */
+function findReadRuns(node: Node, key: string): KeptRuns | undefined {
+  if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
+  if (jsonTextSlots[node.type]?.includes(key) === true) return "JSON strings"
+  if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
+  return undefined
+}
+
+/**
+ * Records the ranges of the texts below `node` in the fields of the slots.
+ * `keeps` tells which runs stay in `node` as a text of a sequence diagram,
+ * which the statement that holds it decides: the runs of tabs alone where
+ * mermaid.js can wrap the text (see `canWrapText`), or the runs in the parts
+ * that mermaid.js reads of a `link`, `links`, or `properties` statement, or all
+ * the runs of a `details` statement (see `findReadRuns`).
+ */
+function collectTexts(
+  source: Source,
+  node: Node,
+  found: FoundText[],
+  keeps?: KeptRuns,
+): void {
   if (
     node.type === "FlowchartSubgraphStatement" ||
     node.type === "AgentflowFlowStatement"
@@ -498,46 +1193,118 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   ) {
     found.push({ range: node.label.range, blank: false })
   }
-  const fields = textSlots[node.type] ?? []
+  const { all, ends } = findSlots(source, node)
+  const keptFields = keptTextSlots[node.type] ?? []
   const blankFields = blankTextSlots[node.type] ?? []
+  const accessibilityFields = accessibilityTextSlots[node.type] ?? []
+  const classFields = classAttributeSlots[node.type] ?? []
+  const unreachedFields = unreachedTextSlots[node.type] ?? []
+  const inheritingFields = inheritingTextSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
-      if (fields.includes(key))
+      const itemKeeps: KeptRuns | undefined = canWrapText(
+        source,
+        node,
+        key,
+        item,
+      )
+        ? "tabs"
+        : findReadRuns(node, key)
+      const textKeeps = keeps ?? itemKeeps
+      // A class text that the CSS of the diagram can read is no text of the
+      // slots: it stays as written, and no declared `white-space` reaches it,
+      // since it is the value of an attribute and no text that is drawn.
+      if (classFields.includes(key) && canReadClassAttribute(source))
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          unreachedOnly: true,
+        })
+      else if (all.includes(key))
         found.push({
           range: item.range,
           blank: false,
           label: item.type === "ArchitectureLabel",
+          unreached:
+            accessibilityFields.includes(key) || unreachedFields.includes(key),
+          inheriting: inheritingFields.includes(key),
+          ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
         })
+      else if (accessibilityFields.includes(key))
+        found.push({ range: item.range, blank: false, unreached: true })
+      else if (unreachedFields.includes(key))
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          unreachedOnly: true,
+        })
+      else if (ends.includes(key))
+        found.push({
+          range: item.range,
+          blank: false,
+          keeps: "between words",
+          endsDrawnTheSame: node.type === "ClassMethod",
+        })
+      else if (keptFields.includes(key))
+        found.push({ range: item.range, blank: false, keeps: "all" })
       else if (blankFields.includes(key))
         found.push({ range: item.range, blank: true })
-      collectTexts(source, item, found)
+      collectTexts(source, item, found, itemKeeps)
     }
   }
 }
 
 /**
- * Whether the printer writes the runs of spaces and tabs of the text at
- * `[start, end)` as one space: the text lies in a text of `textSlots`, or of
- * the C4 and subgraph texts, and does not stay as written (see
- * `staysAsWritten`). A text of `blankTextSlots` keeps its inner runs. A
- * decision about the text, such as whether it is read the same without quotes,
- * is about the text as it is printed.
+ * What a decision about the text at `[start, end)` reads, such as whether it is
+ * read the same without quotes, and what is then printed of its runs of spaces
+ * and tabs:
+ *
+ * - `"collapsed"`: the text lies in a text of `textSlots`, or of the C4 and
+ *   agentflow texts, so each run is read and printed as one space.
+ * - `"kept"`: it lies in a text that keeps runs (`FoundText.keeps`), so each run
+ *   is read as one space, as mermaid.js reads the text the same with and without
+ *   quotes whatever its runs are, and is printed as it is written. That holds
+ *   where the text stays as written (see `staysAsWritten`) too: a declared
+ *   `white-space` keeps its runs and its ends, and the ends still need quotes.
+ * - `"written"`: any other text that stays as written, and one of
+ *   `blankTextSlots`, are read as written.
  */
-export function printsRunsAsOne(
+export function findRunsForm(
   source: Source,
   start: number,
   end: number,
-): boolean {
-  const { ranges, blanks } = findTexts(source)
-  const text = findCoveringRange(ranges, start, end)
-  return (
-    text !== undefined &&
-    !blanks.has(text[0]) &&
-    !staysAsWritten(source, start, end)
-  )
+): "collapsed" | "kept" | "written" {
+  const texts = findTexts(source)
+  const text = findCoveringRange(texts.ranges, start, end)
+  if (text === undefined || texts.blanks.has(text[0])) return "written"
+  if (findKeptRuns(source, texts, text, start, end) !== undefined) return "kept"
+  return staysAsWritten(source, start, end) ? "written" : "collapsed"
+}
+
+/**
+ * Which runs of the text at `[start, end)` stay as written, as `text`, the range
+ * of the text that covers it, gives them (see `FoundText.keeps`): the runs
+ * between the words of a text whose ends a declared `white-space` leaves alone
+ * (see `FoundText.endsDrawnTheSame`) also where the declaration reaches it.
+ */
+function findKeptRuns(
+  source: Source,
+  texts: Texts,
+  text: Range,
+  start: number,
+  end: number,
+): KeptRuns | undefined {
+  const kept = texts.keeps.get(text[0])
+  if (kept !== undefined) return kept
+  return texts.endsDrawnTheSame.has(text[0]) &&
+    isReachedByWhiteSpace(source, start, end)
+    ? "between words"
+    : undefined
 }
 
 /**
@@ -549,15 +1316,24 @@ export function collapseTextAtoms(
   source: Source,
   atoms: readonly Atom[],
 ): readonly Atom[] {
-  const { ranges, blanks, labels } = findTexts(source)
-  if (ranges.length === 0) return atoms
+  const texts = findTexts(source)
+  if (texts.ranges.length === 0) return atoms
   return atoms.map((atom) => {
-    const text = findCoveringRange(ranges, atom.start, atom.end)
-    return text === undefined
+    if (atom.protectedPrefix === true) return atom
+    const text = findCoveringRange(texts.ranges, atom.start, atom.end)
+    if (text === undefined) return atom
+    const kept = findKeptRuns(source, texts, text, atom.start, atom.end)
+    return kept === "all"
       ? atom
       : collapsedRunsAtom(source, atom, {
-          printsBlankAsOne: blanks.has(text[0]),
-          label: labels.has(text[0]),
+          printsBlankAsOne: texts.blanks.has(text[0]),
+          label: texts.labels.has(text[0]),
+          ends: kept === "between words",
+          markdown: texts.markdowns.has(text[0]),
+          endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
+          tabs: kept === "tabs",
+          inParts:
+            kept === "link parts" || kept === "JSON strings" ? kept : undefined,
         })
   })
 }

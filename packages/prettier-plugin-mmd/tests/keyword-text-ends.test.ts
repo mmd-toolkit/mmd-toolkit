@@ -492,6 +492,14 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     },
   },
   {
+    name: "a comment and spaces at the end of a title after text that follows a directive",
+    written: "T %%{x}%% U  %% c  ",
+    printed: {
+      quadrant: "T %%{x}%% U  %% c",
+      gantt: "T %%{x}%% U  %% c",
+    },
+  },
+  {
     name: "runs and spaces around a comment after the text of a title",
     written: "T  %% c  ",
     printed: {
@@ -803,6 +811,13 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     printed: {
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
+    },
+  },
+  {
+    name: "a tab between a directive and a comment only as a title, after a no-break space",
+    written: "\u00a0%%{x}%%\t%% c",
+    printed: {
+      quadrant: "%%{x}%%%% c",
     },
   },
   {
@@ -5521,9 +5536,610 @@ describe.each(radarLines)("a radar chart with the %s line", (line) => {
   )
 })
 
+/**
+ * A comment after a U+2028 or U+2029 in the title of a Venn diagram and of a C4
+ * diagram, by what stands before the separator: the text of the title, or a
+ * directive with spaces around it. The comment is read through and the value of
+ * the title goes on after it, so the title stays as written, with the spaces at
+ * the end of the comment line and with the line after it not indented
+ * (docs/venn.md and docs/c4.md, Title; docs/compatibility.md, A comment line
+ * after U+2028 or U+2029).
+ */
+const titleCommentAfterSeparatorCases = [
+  {
+    name: "a comment after U+2028 after the text of a title",
+    written: "T\u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after the text of a title",
+    written: "T\u2029%% c  ",
+  },
+  {
+    name: "a comment after U+2028 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2028%% c  ",
+  },
+  {
+    name: "a comment after U+2029 after a directive that follows the text of a title",
+    written: "T  %%{x}%%  \u2029%% c  ",
+  },
+] as const
+
+describe.each(
+  titleStatementTypes.filter(
+    ({ name }) => name === "a Venn diagram" || name === "a C4 diagram",
+  ),
+)(
+  "a comment after U+2028 or U+2029 in the title of $name",
+  ({ header, printedHeader, statement }) => {
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name before a statement",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n${statement}\n`,
+          `${printedHeader}\n  title ${written}\n${statement}\n`,
+        )
+      },
+    )
+
+    it.each(titleCommentAfterSeparatorCases)(
+      "prints $name at the end of the text",
+      async ({ written }) => {
+        await expectKept(
+          `${header}\ntitle ${written}\n`,
+          `${printedHeader}\n  title ${written}\n`,
+        )
+      },
+    )
+  },
+)
+
 /** The text without the spaces and tabs at its end. */
 function withoutSpacesAndTabsAtTheEnd(text: string): string {
   let end = text.length
   while (end > 0 && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   return text.slice(0, end)
 }
+
+/**
+ * An `accTitle:` or `accDescr:` line of a C4 and of a use case diagram that
+ * ends with a `;` that the line rule ignores and a U+2028 or U+2029, with
+ * whitespace and directives around them. These two types leave out a
+ * U+2028 or U+2029 at the end of such a line, so the `;` ends the text and
+ * the line is printed as it is without the character, in the first pass
+ * (docs/compatibility.md, Lines that hold a `;`). A line with another `;`
+ * before the ignored one stays as written in a C4 diagram, and is printed as
+ * a text that ends with one `;` is in a use case diagram: `usecase` holds the
+ * lines of that type where they differ.
+ */
+const semicolonThenSeparatorRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly accTitle: string
+  readonly accDescr: string
+  readonly usecase?: { readonly accTitle: string; readonly accDescr: string }
+}[] = [
+  {
+    name: "U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "U+2029 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2029",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "spaces beside U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  \u2028  ",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "a directive and U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  %%{x}%%\u2028",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "U+2028 and a directive after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028 %%{x}%%",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon and U+2028 at the end of an accessibility line",
+    written: "a   b style:#x  %%{x}%%  ;\u2028",
+    accTitle: "a   b style:#x %%{x}%%;",
+    accDescr: "a b style:#x %%{x}%%;",
+  },
+  {
+    name: "a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line",
+    written: "a   b %%{x}%% c style:#x  ;\u2028",
+    accTitle: "a   b %%{x}%% c style:#x;",
+    accDescr: "a   b %%{x}%% c style:#x;",
+  },
+  {
+    name: "another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2028",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
+  },
+  {
+    name: "spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;  \u2028  ",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
+  },
+  {
+    name: "U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2029",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
+  },
+  {
+    name: "spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;  ",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
+  },
+  {
+    name: "a tab after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\t",
+    accTitle: "a   b style:#x  ;  ;",
+    accDescr: "a   b style:#x  ;  ;",
+    usecase: {
+      accTitle: "a   b style:#x  ;;",
+      accDescr: "a b style:#x ;;",
+    },
+  },
+  {
+    name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2028  %%{x}%%  ",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u2029  %%{x}%%  ",
+    accTitle: "a   b style:#x; %%{x}%%",
+    accDescr: "a b style:#x; %%{x}%%",
+  },
+  {
+    name: "spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  \u2029  %%{x}%%  %%{y}%%  ",
+    accTitle: "a   b style:#x; %%{x}%% %%{y}%%",
+    accDescr: "a b style:#x; %%{x}%% %%{y}%%",
+  },
+  {
+    name: "U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;  ;\u2028  %%{x}%%  ",
+    accTitle: "a   b style:#x  ;  ; %%{x}%%",
+    accDescr: "a   b style:#x  ;  ; %%{x}%%",
+    usecase: {
+      accTitle: "a   b style:#x  ;; %%{x}%%",
+      accDescr: "a b style:#x ;; %%{x}%%",
+    },
+  },
+  {
+    name: "U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line",
+    written: "a   b style:#x  ;\u200b\u2028%%{x}%% ",
+    accTitle: "a   b style:#x  ;\u200b %%{x}%%",
+    accDescr: "a   b style:#x  ;\u200b %%{x}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line",
+    written: "a   b style:#x  %%{w}%%  ;\u200b\u2028%%{x}%% ",
+    accTitle: "a   b style:#x  %%{w}%%  ;\u200b %%{x}%%",
+    accDescr: "a   b style:#x  %%{w}%%  ;\u200b %%{x}%%",
+  },
+  {
+    name: "U+200B and U+2028 after an ignored semicolon at the end of an accessibility line",
+    written: "a   b style:#x  ;\u200b\u2028",
+    accTitle: "a   b style:#x  ;\u200b",
+    accDescr: "a   b style:#x  ;\u200b",
+  },
+]
+
+describe.each([
+  { type: "a C4 diagram", header: "C4Context", body: 'Person(a, "A")' },
+  { type: "a use case diagram", header: "usecase-beta", body: "actor A" },
+])(
+  "the accessibility line of $type with a semicolon and a U+2028",
+  (diagram) => {
+    describe.each(accessibilityLines)("%s", (line) => {
+      it.each(semicolonThenSeparatorRows)("prints $name", async (row) => {
+        const printed =
+          (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
+        await expectKept(
+          `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
+        )
+      })
+    })
+  },
+)
+
+const semicolonLineKeywords = ["title", "accTitle:", "accDescr:"] as const
+
+/**
+ * The title and the accessibility lines of the diagram types whose text the
+ * formatter trims at its end, each with the header of its diagram, the
+ * indentation of its lines as printed, a body that it accepts, and the
+ * keywords it has (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonLineTypes: readonly {
+  readonly type: string
+  readonly header: string
+  readonly indent: string
+  readonly body: readonly string[]
+  readonly keywords: readonly (typeof semicolonLineKeywords)[number][]
+}[] = [
+  {
+    type: "a pie chart",
+    header: "pie",
+    indent: "  ",
+    body: ['"a": 1'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a gitGraph",
+    header: "gitGraph",
+    indent: "  ",
+    body: ["commit"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a cynefin diagram",
+    header: "cynefin-beta",
+    indent: "  ",
+    body: [],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "an architecture diagram",
+    header: "architecture-beta",
+    indent: "  ",
+    body: ["service a(server)[A]"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "an info diagram",
+    header: "info",
+    indent: "  ",
+    body: [],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a packet diagram",
+    header: "packet-beta",
+    indent: "  ",
+    body: ['0-7: "x"'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a radar chart",
+    header: "radar-beta",
+    indent: "  ",
+    body: ["axis a, b", "curve c{1, 2}"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a treemap",
+    header: "treemap",
+    indent: "",
+    body: ['"a": 1'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a treeView diagram",
+    header: "treeView-beta",
+    indent: "  ",
+    body: ['"a"'],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a timeline",
+    header: "timeline",
+    indent: "  ",
+    body: ["2020 : e"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a Gantt chart",
+    header: "gantt",
+    indent: "  ",
+    body: ["Task : a1, 2024-01-01, 1d"],
+    keywords: semicolonLineKeywords,
+  },
+  {
+    type: "a user journey",
+    header: "journey",
+    indent: "  ",
+    body: ["section S"],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+  {
+    type: "a C4 diagram",
+    header: "C4Context",
+    indent: "  ",
+    body: ['Person(a, "A")'],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+  {
+    type: "a use case diagram",
+    header: "usecase-beta",
+    indent: "  ",
+    body: ["actor A"],
+    keywords: ["accTitle:", "accDescr:"],
+  },
+]
+
+/**
+ * What a text that ends with a `;` that the line rule ignores is printed as: a
+ * directive inside the text keeps the runs of the text, a directive between
+ * the text and the `;` is a directive at the end of the text, whatever
+ * follows the `;`, and the spaces and tabs before the `;` are not printed. A
+ * `title` and an `accDescr:` line print a run of spaces as one space, and an
+ * `accTitle:` line keeps it.
+ */
+const semicolonLineRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly title: string
+  readonly accTitle: string
+  readonly accDescr: string
+}[] = [
+  {
+    name: "a directive inside the text and an ignored semicolon at the end of a line",
+    written: "a   b %%{x}%% c style:#x  ;",
+    title: "a   b %%{x}%% c style:#x;",
+    accTitle: "a   b %%{x}%% c style:#x;",
+    accDescr: "a   b %%{x}%% c style:#x;",
+  },
+  {
+    name: "a directive inside the text, an ignored semicolon, and a directive at the end of a line",
+    written: "a   b %%{x}%% c style:#x  ;  %%{y}%%",
+    title: "a   b %%{x}%% c style:#x; %%{y}%%",
+    accTitle: "a   b %%{x}%% c style:#x; %%{y}%%",
+    accDescr: "a   b %%{x}%% c style:#x; %%{y}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon at the end of a line",
+    written: "a   b style:#x  %%{x}%%  ;",
+    title: "a b style:#x %%{x}%%;",
+    accTitle: "a   b style:#x %%{x}%%;",
+    accDescr: "a b style:#x %%{x}%%;",
+  },
+  {
+    name: "a directive before an ignored semicolon and a directive after it at the end of a line",
+    written: "a   b style:#x  %%{x}%%  ;  %%{y}%%",
+    title: "a b style:#x %%{x}%%; %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%%; %%{y}%%",
+    accDescr: "a b style:#x %%{x}%%; %%{y}%%",
+  },
+]
+
+describe.each(semicolonLineTypes)(
+  "the text lines of $type with an ignored semicolon and a directive",
+  ({ header, indent, body, keywords }) => {
+    describe.each(keywords)("%s", (keyword) => {
+      it.each(semicolonLineRows)("prints $name", async (row) => {
+        const printed =
+          keyword === "title"
+            ? row.title
+            : keyword === "accTitle:"
+              ? row.accTitle
+              : row.accDescr
+        await expectKept(
+          `${[header, `${keyword} ${row.written}`, ...body].join("\n")}\n`,
+          `${[
+            header,
+            `${indent}${keyword} ${printed}`,
+            ...body.map((line) => `  ${line}`),
+          ].join("\n")}\n`,
+        )
+      })
+    })
+  },
+)
+
+/**
+ * What follows a `;` that the line rule ignores when a no-break space stands
+ * after it: the types that leave out a no-break space at the end of a text
+ * (the `title` of a timeline, a Gantt chart, and a user journey keeps it) print
+ * it as they print the spaces and tabs there, so that a second formatting reads
+ * the same line (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonNoBreakSpaceRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly title: string
+  readonly accTitle: string
+  readonly accDescr: string
+}[] = [
+  {
+    name: "a no-break space between an ignored semicolon and a directive",
+    written: "a   b style:#x  ;\u00a0%%{y}%%",
+    title: "a b style:#x; %%{y}%%",
+    accTitle: "a   b style:#x; %%{y}%%",
+    accDescr: "a b style:#x; %%{y}%%",
+  },
+  {
+    name: "a directive before an ignored semicolon, and a no-break space between it and a directive",
+    written: "a   b style:#x  %%{x}%%  ;\u00a0%%{y}%%",
+    title: "a b style:#x %%{x}%%; %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%%; %%{y}%%",
+    accDescr: "a b style:#x %%{x}%%; %%{y}%%",
+  },
+  {
+    name: "spaces and a no-break space between an ignored semicolon and a directive",
+    written: "a   b style:#x  %%{x}%%  ;  \u00a0%%{y}%%",
+    title: "a b style:#x %%{x}%%; %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%%; %%{y}%%",
+    accDescr: "a b style:#x %%{x}%%; %%{y}%%",
+  },
+  {
+    name: "a no-break space after an ignored semicolon at the end of a line",
+    written: "a   b style:#x  ;\u00a0",
+    title: "a b style:#x;",
+    accTitle: "a   b style:#x;",
+    accDescr: "a b style:#x;",
+  },
+  {
+    name: "a directive before an ignored semicolon and a no-break space after it at the end of a line",
+    written: "a   b style:#x  %%{x}%%  ;\u00a0",
+    title: "a b style:#x %%{x}%%;",
+    accTitle: "a   b style:#x %%{x}%%;",
+    accDescr: "a b style:#x %%{x}%%;",
+  },
+]
+
+describe.each(
+  semicolonLineTypes.map((entry) => ({
+    ...entry,
+    keywords: ["a timeline", "a Gantt chart", "a user journey"].includes(
+      entry.type,
+    )
+      ? entry.keywords.filter((keyword) => keyword !== "title")
+      : entry.keywords,
+  })),
+)(
+  "the text lines of $type with an ignored semicolon and a no-break space",
+  ({ header, indent, body, keywords }) => {
+    describe.each(keywords)("%s", (keyword) => {
+      it.each(semicolonNoBreakSpaceRows)("prints $name", async (row) => {
+        const printed =
+          keyword === "title"
+            ? row.title
+            : keyword === "accTitle:"
+              ? row.accTitle
+              : row.accDescr
+        await expectKept(
+          `${[header, `${keyword} ${row.written}`, ...body].join("\n")}\n`,
+          `${[
+            header,
+            `${indent}${keyword} ${printed}`,
+            ...body.map((line) => `  ${line}`),
+          ].join("\n")}\n`,
+        )
+      })
+    })
+  },
+)
+
+/**
+ * The `title` of the types that keep a no-break space or a U+3000 at the end of
+ * their text keeps it after an ignored `;` too, and the `;` stays with what
+ * follows it and with the whitespace before it, as the text is written
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+describe.each([
+  {
+    type: "a timeline",
+    header: "timeline",
+    written: "2020 : e",
+    printed: "  2020 : e",
+    runs: "a   b",
+  },
+  {
+    type: "a Gantt chart",
+    header: "gantt",
+    written: "Task : a1, 2024-01-01, 1d",
+    printed: "  Task : a1, 2024-01-01, 1d",
+    runs: "a   b",
+  },
+  {
+    type: "a user journey",
+    header: "journey",
+    written: "section S",
+    printed: "  section S",
+    runs: "a b",
+  },
+  {
+    type: "an ishikawa diagram",
+    header: "ishikawa",
+    written: "  Effect",
+    printed: "    Effect",
+    runs: "a   b",
+  },
+])("the title of $type with an ignored semicolon and whitespace", (entry) => {
+  it.each([
+    [
+      "a no-break space and a directive after an ignored semicolon in a title that keeps whitespace at its end",
+      "\u00a0%%{y}%%",
+    ],
+    [
+      "a no-break space after an ignored semicolon at the end of a title that keeps whitespace at its end",
+      "\u00a0",
+    ],
+    [
+      "U+3000 and a directive after an ignored semicolon in a title that keeps whitespace at its end",
+      "\u3000%%{y}%%",
+    ],
+    [
+      "U+3000 after an ignored semicolon at the end of a title that keeps whitespace at its end",
+      "\u3000",
+    ],
+  ])("keeps %s as written", async (_name, tail) => {
+    await expectKept(
+      `${entry.header}\ntitle a   b style:#x  ;${tail}\n${entry.written}\n`,
+      `${entry.header}\n  title ${entry.runs} style:#x  ;${tail}\n${entry.printed}\n`,
+    )
+  })
+})
+
+/**
+ * A U+2028 or U+2029 after a `;` that the line rule ignores is a character of
+ * the text, which the formatter does not trim at its end, so the line stays as
+ * written in every type that has the lines but a C4 and a use case diagram,
+ * which leave the character out (docs/compatibility.md, Lines that hold a `;`).
+ */
+const semicolonLineSeparatorRows = [
+  {
+    name: "U+2028 after an ignored semicolon at the end of a line, in a type that keeps it",
+    separator: "\u2028",
+  },
+  {
+    name: "U+2029 after an ignored semicolon at the end of a line, in a type that keeps it",
+    separator: "\u2029",
+  },
+]
+
+describe.each(
+  semicolonLineTypes.filter(
+    ({ type }) => type !== "a C4 diagram" && type !== "a use case diagram",
+  ),
+)(
+  "the text lines of $type with an ignored semicolon and a line separator",
+  ({ header, indent, body, keywords }) => {
+    describe.each(keywords)("%s", (keyword) => {
+      it.each(semicolonLineSeparatorRows)("keeps $name", async (row) => {
+        const line = `${keyword} a   b style:#x  ;${row.separator}`
+        await expectKept(
+          `${[header, line, ...body].join("\n")}\n`,
+          `${[header, `${indent}${line}`, ...body.map((l) => `  ${l}`)].join(
+            "\n",
+          )}\n`,
+        )
+      })
+    })
+  },
+)

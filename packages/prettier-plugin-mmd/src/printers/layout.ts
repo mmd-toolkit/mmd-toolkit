@@ -377,6 +377,26 @@ export function layoutCompactEmptyDescriptionBlockWithFallback(
   )
 }
 
+/** A statement that holds an `accDescr { ... }` block. */
+export type DescriptionBlockStatement = Node & {
+  readonly value: Node | null
+  readonly closed?: boolean
+}
+
+export interface DescriptionBlockOptions {
+  /** Raw block text participates in membership or physical column rules. */
+  readonly preservesBodyColumns?: boolean
+  readonly keepsTrailingTrivia?: boolean
+  /** Formats an empty block's tokens and trivia lines, keeping its breaks. */
+  readonly formatsEmptyTrivia?: boolean
+  /** Common converters trim literal edges even when the AST owns them. */
+  readonly trimValueEdges?: boolean
+  /** Authored opener after structural forms that the caller replaces. */
+  readonly opening?: number
+  /** Where the text ends where the tree stops its range before that. */
+  readonly textEnd?: number
+}
+
 /**
  * The layout of an `accDescr { ... }` statement: its text stands one level
  * inside the statement and its `}` stands at the statement's level (the
@@ -390,26 +410,15 @@ export function layoutCompactEmptyDescriptionBlockWithFallback(
  */
 export function layoutDescriptionBlock(
   source: Source,
-  statement: Node & {
-    readonly value: Node | null
-    readonly closed?: boolean
-  },
+  statement: DescriptionBlockStatement,
   end: number,
   valueTypes: ReadonlySet<Node["type"]>,
-  options: {
-    /** Raw block text participates in membership or physical column rules. */
-    readonly preservesBodyColumns?: boolean
-    readonly keepsTrailingTrivia?: boolean
-    /** Formats an empty block's tokens and trivia lines, keeping its breaks. */
-    readonly formatsEmptyTrivia?: boolean
-    /** Common converters trim literal edges even when the AST owns them. */
-    readonly trimValueEdges?: boolean
-    /** Authored opener after structural forms that the caller replaces. */
-    readonly opening?: number
-  } = {},
+  options: DescriptionBlockOptions = {},
 ): AtomLayout {
   const start = statement.range[0]
   let valueRange = statement.value?.range ?? null
+  if (options.textEnd !== undefined && valueRange !== null)
+    valueRange = [valueRange[0], Math.max(valueRange[1], options.textEnd)]
   if (options.trimValueEdges && valueRange !== null) {
     let [from, to] = valueRange
     while (from < to && source.text[from].trim() === "") from++
@@ -562,7 +571,7 @@ export function spaceDescriptionOpening(
 }
 
 /** The authored opener, or the next structural token after the keyword. */
-function findDescriptionOpening(
+export function findDescriptionOpening(
   source: Source,
   keyword: Token,
   opening?: number,
@@ -1017,8 +1026,15 @@ function protectWholePrefixes(
         start: previous.start,
         end: through,
         writtenIndentation: "",
+        protectedPrefix: true,
       }
-    else kept.push({ start: from, end: through, writtenIndentation: "" })
+    else
+      kept.push({
+        start: from,
+        end: through,
+        writtenIndentation: "",
+        protectedPrefix: true,
+      })
     position = through
   }
   return withKept(atoms, kept)
@@ -1142,7 +1158,10 @@ export interface TextEdit {
  * text as written. An edit that no atom holds whole (a gap between two atoms,
  * which a rule of its own handles), an edit in an atom that already has a
  * replacement, and one that changes nothing are left out. The atoms are those
- * of `collectAtoms` and `protectSemicolonPrefixes`.
+ * of `collectAtoms` and `protectSemicolonPrefixes`. The edits of one atom are
+ * applied in the order of the text; an insertion comes before an edit that
+ * starts at the same offset, so that the text that the insertion goes before is
+ * not printed twice. The ranges of two edits do not otherwise overlap.
  */
 export function replaceInAtoms(
   source: Source,
@@ -1162,13 +1181,33 @@ export function replaceInAtoms(
   }
   for (const [index, list] of byAtom) {
     const atom = atoms[index]
-    const parts: Doc[] = []
-    let at = atom.start
-    for (const edit of list.sort((a, b) => a.range[0] - b.range[0])) {
-      parts.push(printAsWritten(source, at, edit.range[0]), edit.replacement)
-      at = edit.range[1]
+    const sorted = list.sort(
+      (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
+    )
+    atoms[index] = {
+      ...atom,
+      doc: printWithEdits(source, [atom.start, atom.end], sorted),
+      edits: sorted,
     }
-    parts.push(printAsWritten(source, at, atom.end))
-    atoms[index] = { ...atom, doc: parts }
   }
+}
+
+/**
+ * The source between the offsets of `range` as written, with the replacement of
+ * each edit printed in place of its range. The edits are disjoint and in source
+ * order.
+ */
+export function printWithEdits(
+  source: Source,
+  range: Range,
+  edits: readonly TextEdit[],
+): Doc[] {
+  const parts: Doc[] = []
+  let at = range[0]
+  for (const edit of edits) {
+    parts.push(printAsWritten(source, at, edit.range[0]), edit.replacement)
+    at = edit.range[1]
+  }
+  parts.push(printAsWritten(source, at, range[1]))
+  return parts
 }

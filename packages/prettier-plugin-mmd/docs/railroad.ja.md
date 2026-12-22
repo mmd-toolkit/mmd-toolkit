@@ -514,6 +514,10 @@ railroad-peg-beta
 ### 後置演算子
 
 EBNF と PEG の AST 上の後置演算子 `?`、`*`、`+` を適用先に付けます。
+後置演算子は適用先を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+両者の間に空白を置きません。
+Prettier が `a !` を `a!` と印字するのと同じです。
 EBNF の連鎖順と PEG の一つの後置部分を保ちます。
 EBNF で連続する 2 つの後置演算子を入れ替えると、図が変わります。
 EBNF の special sequence の優先は AST に表れているため、
@@ -528,6 +532,7 @@ EBNF の後置演算子 `?` も書かれたまま印字します。
 [fixture: railroad/postfixes/ebnf-special-priority]
 
 [fixture: railroad/postfixes/peg-suffixes]
+[fixture: railroad/postfixes/peg-suffixes-tab]
 
 入力（エスケープ表記）:
 `"railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;"`。
@@ -554,6 +559,10 @@ railroad-peg-beta
 ### 前置 predicate
 
 PEG の先読み条件は `&expr`、`!expr` と詰め、後続の式全体を保ちます。
+先読み条件は後続の式を修飾する印なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+両者の間に空白を置きません。
+Prettier が `! a` を `!a` と印字するのと同じです。
 グループ、後置演算子、グループ内の入れ子の先読み条件も残します。
 前置記号の間隔を詰めて適用先を示します。
 Db のラベルは式の代わりにはなりません。
@@ -561,6 +570,7 @@ Db のラベルは式の代わりにはなりません。
 [fixture: railroad/predicates/peg-nested]
 
 [fixture: railroad/predicates/peg-operands]
+[fixture: railroad/predicates/peg-operands-tab]
 
 入力（エスケープ表記）: `"railroad-peg-beta\nr<- & ( ! \"inner\" ) \"tail\";"`。
 
@@ -579,6 +589,12 @@ ABNF の数字とアスタリスクの綴りをすべて保ちます。
 巨大な整数も対象です。
 完全な繰り返し指定と基本式の間の通常の空白だけを詰めます。
 省略した上下限を補ったり、省略可能なグループへ変換したりしません。
+下限のない繰り返し（`*"large"`）は、書かれたまま印字します。
+[規則 3](./printed-form.ja.md#3-綴り)が与える形だからです。
+例は、下限のない繰り返し（`*( "." label )`）を 1 つ書き、
+下限が `0` のものは書いていません。
+下限が `0` の繰り返し（`0*"large"`）と、回数の先頭のゼロ（`002*004`、`03`）は、
+書かれたまま印字します。
 
 [fixture: railroad/repeats/abnf-large]
 
@@ -2142,8 +2158,12 @@ railroad-peg-beta
 先頭 LF、通過した単独行の注釈類、保持 YAML、再走査で読む形、
 実際の形と隠れた形の順序も対象です。
 共有の `keepsPrefix` により、
-無効だった YAML がフロントマターになって埋込み title
-や設定を変えるのを防ぎます。
+無効だった YAML がフロントマターになって埋込みの設定を変えるのを防ぎます。
+`config: {railroad: {fontSize: 19}}` の隠れた YAML の前の先頭 LF を削除すると、
+対象にする版はどれも、違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コメントだけの通常の前置部分は最上位の整形に従います。
 
 [fixture: railroad/retained-prefix/abnf-leading]

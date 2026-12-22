@@ -91,15 +91,17 @@ The wrong forms of this section are listed in
 - Where no rule gives a form, a reason that the printed form reads better stands
   where
   [section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
-  says, and only there. Check it with two or three readers on different models
-  who are not told which form is printed, and have the reasons of a reader who
-  picks the other form assessed before calling the question one where readers
-  differ. Where readers differ, or pick the other form, no reason is written,
-  and a form that seems to read better is proposed to the user as item 4 of
-  AGENTS.md says. The point agrees with how mermaid.js reads the text: a point
-  that the other form looks like something that mermaid.js does not read it as
-  can stand, and a point that states a reading that mermaid.js does not have
-  fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
+  says, and only there. That no rule gives the form is stated only after the
+  rules document of the same diagram type was searched for the same mechanism,
+  then the other diagram types. Check it with two or three readers on different
+  models who are not told which form is printed, and have the reasons of a
+  reader who picks the other form assessed before calling the question one where
+  readers differ. Where readers differ, or pick the other form, no reason is
+  written, and a form that seems to read better is proposed to the user as item
+  4 of AGENTS.md says. The point agrees with how mermaid.js reads the text: a
+  point that the other form looks like something that mermaid.js does not read
+  it as can stand, and a point that states a reading that mermaid.js does not
+  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
   given as what mermaid.js reads (it gives `A` the class `c` in both forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
@@ -108,8 +110,12 @@ The wrong forms of this section are listed in
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
 - An SVG that differs only in what item 4 of AGENTS.md leaves out of the
   comparison is drawn the same: generated ids, the whitespace that the drawing
-  ignores, the case of the hexadecimal digits of a color, and the order of
-  declarations that set no property in common. A shorthand sets the properties
+  ignores, and CSS that is read the same. CSS is read the same where the browser
+  computes the same style from both texts, although the SVG holds each text as
+  written: the case of the hexadecimal digits of a color, the order of
+  declarations that set no property in common, two spellings of one value
+  (`#FFFFFF` and `#FFF`, `002px` and `2px`), and a declaration that both texts
+  make invalid, which both drawings leave out. A shorthand sets the properties
   it stands for, so `border` and `border-color` have a property in common and
   their order is compared. An SVG whose elements stand in another order is drawn
   differently: the reading order and what stands on top change.
@@ -299,6 +305,17 @@ The wrong forms of this section are listed in
   that counts accepts it. Wrong: a sequence `Note over A,`, a line break, and
   `%%{init: {}}%%`, which every version rejects, where the fixture holds
   `Note over A, %%{init: {}}%%`.
+- A sentence that says that the place of a text in the diagram is not asked
+  names the text that the test leaves out (the comments and the directives for a
+  word of a statement), and has a fixture for each of them. Wrong: "where
+  `style` stands is not asked" for a test that does not look in a comment, where
+  `%% style A fill:red` and a label with a `\` print the runs collapsed.
+- An example in a document or a changeset holds what the sentence names for it,
+  and the file is read after writing for the characters of the example: an
+  escape typed into a tool parameter is decoded before it is written. Wrong:
+  `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`,
+  where the example was written as `white\u002dspace` and the parameter turned
+  it into a hyphen.
 - A sentence about text that CSS reads names a mark as CSS reads it: the
   character after a backslash is part of a name or a value, and the text of a
   comment is no declaration, so neither holds a mark; one whitespace after a
@@ -338,7 +355,10 @@ The wrong forms of this section are listed in
   that it does not name with the same gap; the line last in the text and with a
   statement after it; one space, a run of spaces, a tab, a no-break space,
   U+2028, and U+2029; a directive that holds a line break and one that holds a
-  `;`; two directives, and a comment touching the directive.
+  `;`; two directives, and a comment touching the directive. For a clause that
+  decides on a line of the written text, also the statements it names joined by
+  `;` on one line, in both orders, which formatting prints on lines of their
+  own, with the second formatting.
 - A condition that keeps a form "because the other form cannot hold it" is
   backed by running the other form, with the neighbours inside the condition
   that should not differ and those outside it that do, each checked alone.
@@ -361,6 +381,17 @@ The wrong forms of this section are listed in
   the title of a subgraph of a flowchart, a member of a class diagram, and a
   field of a requirement diagram, whose records say that some of the versions
   that count draw a long text differently.
+- A sentence that says both forms are drawn the same "wherever a version that
+  counts accepts them" is written after a run of the accepted forms: each
+  version is run over every context of the mark that the sentence names (a
+  string, a comment, `url(`, a parenthesis, a bracket, a brace, after a string,
+  between declarations), and each accepted form is drawn. A version that has no
+  such statement reads the line as another statement and accepts texts that the
+  others reject: 10.9.8 reads the `classDef` of a class diagram as a class and a
+  member, and accepts a text with one `:` such as `fill:rgb(1 ,  2,3)`, where it
+  rejects every text with a second `:`. Wrong: a `classDef` of a class diagram
+  said to draw both forms of the whitespace around a `,` that no string holds
+  the same, with records of the texts that 10.9.8 rejects only.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal
@@ -369,20 +400,68 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- The runs that a comparison normalizes are those of the text that the kind of
+  exception names, and no other. A value that CSS can read whole (the `class`
+  attribute of an element, which a selector such as `[class*="c d"]` compares
+  character by character) is compared as it is, and a form that changes it is
+  drawn with a rule that reads it, in each version and layout. Wrong: a class
+  name `c   d` printed `c d` because the comparison collapsed the runs in the
+  `class` attribute before it compared the SVG.
+- A record of a `classDef` is drawn with a control: the same text with
+  `fill:red` and with `fill:blue`, drawn in each version of the row. The control
+  is read from the pixels, not from the SVG, since some diagram types write the
+  value of a `classDef` that no node uses into the style sheet of their SVG. A
+  control that draws the same pixels shows that the class is not on the node,
+  and the row shows nothing of the `classDef`. A control that draws other pixels
+  does not show the class in one case: 10.9.8 reads `classDef k fill:red` of a
+  class diagram as a class with a member, so its pixels differ with no class on
+  the node. The control is a step of drawing the record; the table has no column
+  for it. Wrong: a row of the `classDef` of a class diagram whose control draws
+  the same pixels.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
   configurations is written only after the same tool drew a pair that must
-  differ and showed the difference. Wrong: two theme directives reported as
-  drawn the same in 10.9.8.
+  differ and showed the difference. A text that mermaid.js completes before it
+  reaches the drawing is written without that completion: a `classDef` gets
+  `!important` after its last declaration, and one written by hand makes the
+  value invalid. Wrong: two theme directives reported as drawn the same in
+  10.9.8; a selector after the `}` of a `classDef` reported as having no effect,
+  where the control's own `!important` had made the rule invalid (the rule acts
+  in 11.7.0).
 - The printed side of a drawing pair comes from running the formatter on the
   written input, never from typing it by analogy.
+- A cell of the table of records holds the text that was drawn, byte for byte. A
+  text that holds a backtick is written between double backticks, since the
+  first backtick inside single ones ends the code span and Prettier collapses
+  the runs of the prose after it; after formatting, each cell is compared with
+  the text that was drawn. Wrong: ``C["`alpha beta`"]`` written between single
+  backticks, which made both cells of a row the same text.
 - A claim that a whitespace character draws like a space covers only what was
   drawn: short and long words on each side, and one and two events after it. A
   style is drawn on a node that uses it.
+- A claim that a statement (a `style`, a `classDef`, a `linkStyle`) or a setting
+  keeps no run of a text has a control: the same statement written plainly
+  (`white-space`), drawn beside it, changes the runs between the words of a text
+  of the same kind. Without it, a drawing that is the same may come from a
+  statement that mermaid.js ignores. The kind is not an accessibility text (an
+  `accDescr` or an `accTitle`): the browser computes its description with the
+  runs collapsed whatever CSS the figure has, so it shows nothing about a style.
+- The unit of a condition that keeps a form is decided before its first
+  sentence, from what each text is reached by (the text, the statement that
+  reaches it, the value in the statement, how the statement gets to the text: in
+  the `style` attribute of the element or as a rule of the style sheet that CSS
+  reads, the classes that mermaid.js gives to the element, and each place where
+  a class is written), and every case is listed from that unit. A unit that is
+  widened by each input found is a sign that it was not decided.
 - A name that the renderer compares (a section name, a journey actor, a kanban
   group id, a class name) is drawn with a colliding pair (`section A` and
-  `section  A`); such a name keeps its whitespace.
+  `section  A`); such a name keeps its whitespace. The pair is two names that
+  differ only in the count of spaces, one on each side of the comparison, as a
+  class `c   d` against `classDef "c d"` and a `classDef "c   d"` against a
+  class `c d`; the same name written with its run in every place, against the
+  same name with one space in every place, is no pair, since the rules print
+  every place alike.
 - For a value that formatting changes, list the Db fields that hold it, follow
   each into every renderer that reads it (each shape, each statement order), and
   open the renderer function before naming its drawing.
@@ -400,6 +479,12 @@ The wrong forms of this section are listed in
 - A case with an unclosed `%%{` writes out the span that the directive takes, as
   the specification defines it, before the rule form or a pair for the readers
   is written.
+- A case that names a `%%` after a unit as a comment is parsed first, and is
+  named for the node types that the tree holds for its input: where the tree
+  holds the `%%` and the text after it in a text, the case is named and written
+  for a text, not for a comment. Wrong: `:::c;  %% c` in a requirement diagram
+  named a class followed by a comment, where the tree holds the class
+  `c;  %% c`.
 - A claim about what Prettier prints, and a claim about what a released version
   printed, is backed by running it; a sentence copied from earlier text is no
   evidence.

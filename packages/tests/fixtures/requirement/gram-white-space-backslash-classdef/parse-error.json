@@ -1,0 +1,17 @@
+{
+  "message": "Unexpected character",
+  "range": [
+    118,
+    119
+  ],
+  "loc": {
+    "start": {
+      "line": 8,
+      "column": 18
+    },
+    "end": {
+      "line": 8,
+      "column": 19
+    }
+  }
+}

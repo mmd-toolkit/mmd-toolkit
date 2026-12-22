@@ -523,6 +523,9 @@ Prettier が JavaScript の `if (a) {\nf();\n}` で、
 最初の後の 2 つめのアイコンやクラスです。
 アイコンとクラスの両端の空白とタブは落とします。
 `::icon( x )` は `::icon(x)`、`::: hot ` は `:::hot` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+アイコンの括弧の内側に空白を置かない形を与えます。
+Prettier が `f( a )` を `f(a);` と印字するのと同じです。
 mermaid.js は `:::` の後のテキストをノードのクラスとして持ちますが、
 描画するデータにクラスは渡しません。
 その箇所は、
@@ -531,6 +534,10 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)
 にあります。
 そのためボードは変わらず、空白やタブは HTML のクラス名の一部でもありません。
+対象にするどの版も、空白のある形と印字した形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 空白だけのクラスやアイコンは、空白 1 つで印字します。
 空のものは parser が拒否するので（既知の divergence
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.ja.md)）、
@@ -538,8 +545,19 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 そのため、`::icon(  )` は `::icon( )` と印字し、
 `:::` の後に空白 2 つがあるものは `:::` の後に空白 1 つで印字します。
 
+[fixture: icons-and-classes/padding-dropped]
 [fixture: icons-and-classes/gram-whitespace-icon]
 [fixture: icons-and-classes/gram-whitespace-class]
+
+図の CSS が `class` 属性の値を読める場合も、
+アイコンとクラスの両端の空白とタブは落とします。
+カードの SVG にクラスもアイコンも渡らず、セレクターが読む属性がないからです。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+
+[fixture: icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
 行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
 `::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、
@@ -1256,6 +1274,12 @@ kanban の文ではありません。
 大文字の `style`（`aStyle`）、空白をはさむ `:` と `#`（`style: #x;`）、
 `#` がない行、複数行のラベルの別の行にある `;` は、規則を当てはめませんが、
 テキストは同じように保ちます。
+`;` は、保つものを何も変えません。
+ノードのテキストは、`;` のない行でも書かれたまま残ります（[形](#形)、
+[ラベル](#ラベル)、[Quotes](#quotes)を参照）。
+`A ::icon(x)` のように、ノードの後ろにある同じ行のテキストも同じです。
+それは、1 つのノードの一部だからです。
+詳しくは[アイコンとクラス](#アイコンとクラス)を参照してください。
 
 [fixture: line-rule-and-kept-lines/style-segment]
 [fixture: line-rule-and-kept-lines/line-rule-kept]
@@ -1349,7 +1373,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 最後のディレクティブの後の空白とタブの除去を与えます。
 ディレクティブの後の、空白でもタブでもない空白文字（U+000B、U+000C、
 改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、
-U+3000、U+FEFF）か、最後のディレクティブの後のコメントがあると、これらの行は、
+U+3000、U+FEFF）か、最後のディレクティブの後に `%%` があると、これらの行は、
 ディレクティブの後の空白を含めて、書かれたまま残ります。
 `A[x] %%{y}%%`、U+3000、空白 2 つと、`A[x] %%{y}%%`、空白 2 つ、`%% c`、
 空白 2 つは、変えません。

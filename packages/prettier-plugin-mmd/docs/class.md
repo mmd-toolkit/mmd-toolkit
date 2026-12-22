@@ -314,13 +314,31 @@ empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/inner-whitespace-collapsed] [fixture:
 generic-types/whitespace-before-collapsed-inside-kept]
 
-This holds between the name parts of a class name: `class Foo Bar` declares the
-class `FooBar`, and it is printed as `class Foo Bar`, as written; joining the
-parts could make a keyword, as in `class no te`, which declares `note`, while
-`class note` is rejected.
+This holds between the name parts of a class name, where no `.` stands beside
+the gap: `class Foo   Bar` declares the class `FooBar` and is printed
+`class Foo Bar`, and ``class A   `B C` `` is printed ``class A `B C` ``. It
+holds wherever the name stands: in a member line, a relationship, an annotation,
+a note, a callback, a link, and a namespace. The name parts are values that
+follow one another, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between them, as Prettier prints CSS `font-family: Foo   Bar;`
+as `font-family: Foo Bar;`. Every version that counts that accepts the text
+draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The parts are not joined, since joining could make a keyword, as in
+`class no te`, which declares `note`, while `class note` is rejected by every
+version that counts (see the same section).
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
+whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
+
+A `.` that touches the names beside it stays touching:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
+member access with no whitespace beside it, as Prettier prints `x = a . b;` as
+`x = a.b;`.
+
+[fixture: whitespace-between-tokens/dot-touching-kept]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -340,8 +358,14 @@ delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
 `<<interface>> Class01`. The annotation is printed with one space outside its
 delimiters and nothing inside them. mermaid.js trims the text of an annotation
-outside a body, so every spelling gives the same Db. The documentation of
-mermaid.js writes both placements with this spacing:
+outside a body, so every spelling gives the same Db. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows where the name ends and where the annotation begins, so that the two read
+as units of their own, where `Shape<<interface>>` and `<<interface>>Shape` run
+the name into the delimiters. Every version that counts that accepts the text
+draws the written and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes both placements with this spacing:
 [`class Shape <<interface>>`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)
 and
 [`<<interface>> Shape`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L552).
@@ -465,14 +489,20 @@ whitespace-between-tokens/style-value-words-spaced] [fixture:
 whitespace-between-tokens/style-url-runs-kept] [fixture:
 whitespace-between-tokens/style-comment-runs-kept]
 
-A run of spaces, tabs, and form feeds between the last style and a `%%` comment
-on the same line of a `style` is printed as one space, unless the line stays as
-written for another reason; the `classDef` keeps a form feed there (see
+A run of spaces, tabs, and form feeds after the last word of a `style` and
+before a `%%` that starts no directive on the same line is printed as one space,
+unless the line stays as written for another reason; the `classDef` keeps a form
+feed there (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`. Where a `:` of the statement stands
+before a `%%`, the `%%` and the text after it are words of the style that holds
+the first such `:`, which mermaid.js reads to the end of the line. A `%%` that
+no `:` of the statement precedes is a comment, before which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space, as
+before any comment (see [Comments](#comments)).
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
@@ -548,15 +578,25 @@ as written either way: `classDef c fill:abc\  ,stroke:green` is printed
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
 whitespace-between-tokens/class-def-backslash-at-end-kept]
 
-A statement stays as written where a comment or a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A comment or a directive
-after the last style is no part of the statement, which is formatted as usual
-(see
+A statement stays as written where a directive stands inside it, before the end
+of its last style, where a style is all whitespace, or where a style holds a
+line break or its line holds a kept `;`. A directive after the last style is no
+part of the statement, which is formatted as usual. Where a `:` of the statement
+stands before it, a `%%` that starts no directive and stands before any U+2028
+or U+2029 is part of the style that holds the first such `:`, and the whitespace
+inside that style is printed as in any other style:
+`style B fill:green   %%   note` is printed `style B fill: green %% note`,
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue`, and `style A a:b,  fill  %%  c  d` is
+printed `style A a: b, fill %% c d` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`style A fill:#f00 %%{x}%% ,color:white` stays as written, since some of the
-versions of mermaid.js that count draw different styles for
-`style A fill: #f00 %%{x}%%, color: white` (see
+A `%%` that no `:` of the statement precedes is a comment, and the run before it
+is printed as one space, with the text after it as written
+(`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`, and
+`style A fill  %%  c:d  e`, whose `:` follows the `%%`, is printed
+`style A fill %%  c:d  e`). `style A fill:#f00 %%{x}%% ,color:white` stays as
+written, since some of the versions of mermaid.js that count draw different
+styles for `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
@@ -567,8 +607,12 @@ A line that holds a kept `;` stays as written, since
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
 [fixture:
-whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
-[fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
+whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-formatted]
+[fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
+whitespace-between-tokens/style-percent-earlier-colon-spaced] [fixture:
+whitespace-between-tokens/style-no-colon-comment-spaced] [fixture:
+whitespace-between-tokens/style-no-colon-before-comment-spaced] [fixture:
+whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
@@ -588,6 +632,152 @@ A style that starts with the `:` is printed as any other: one space after the
 tabs (see above). `style A :  red   x` is printed `style A : red x`.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
+
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
+whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
+whitespace-between-tokens/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+
+The styles of a `style` statement reach the style sheet of the figure in some of
+the versions that count, where mermaid.js puts them one after the other, so that
+CSS reads them as one text. A style whose first `:` ends the selector of a rule
+is a rule, not a name with a value: `style A a:hover {color:red}` gives the rule
+`a:hover` with the declaration `color:red`, and `style A :is(span) {color:red}`
+the rule `:is(span)`. A space before the `:` belongs to the selector, and some
+of the versions that count draw no rule where whitespace follows the `:`, so the
+form that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+the colon of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The whitespace before and after the `:` of the styles after a `,` stays as
+written, and a run of spaces and tabs there is printed as one space:
+`style A fill:red,a   :   hover {color:red}` is printed
+`style A fill: red, a : hover {color:red}`.
+
+[fixture: whitespace-between-tokens/style-rule-colon-touching-kept] [fixture:
+whitespace-between-tokens/style-rule-colon-spaced]
+
+In the first style, mermaid.js takes the whitespace before the `:` away, so a
+space there is no part of the selector: `style A a :hover {color:red}` and
+`style A a:hover {color:red}` are drawn the same by every version that counts. A
+first style that has whitespace after its `:` is therefore printed as any other
+style, with no whitespace before the `:` and one space after it, and every
+version that counts draws it the same as written:
+`style A a :  hover {color:red}` is printed `style A a: hover {color:red}`.
+Where no whitespace follows the `:`, the whitespace before it stays, a run
+becoming one space, since some of the versions that count draw `a: hover`
+differently from `a :hover`: `style A a  :hover {color:red}` is printed
+`style A a :hover {color:red}`.
+
+[fixture: whitespace-between-tokens/style-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `style A fill:red,a {color  :  red}` is
+printed `style A fill: red, a {color: red}`, since its `:` stands in a block,
+where whitespace is no part of a selector; `style A fill:red,--x : {a:b}` is
+printed `style A fill: red, --x: {a:b}`, since CSS reads the value of a custom
+property as it is; `style A content   :   "{"` is printed
+`style A content: "{"`, since a string holds the `{`; and
+`style A a:hover,b:hover {color:red}` is printed
+`style A a: hover, b:hover {color:red}`, since a `,` ends the text between the
+`:` and the `{`. A string holds a `:` too:
+`style A fill:red,div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}`
+is printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: whitespace-between-tokens/style-rule-colon-in-block-spaced] [fixture:
+whitespace-between-tokens/style-rule-comma-in-block-spaced] [fixture:
+whitespace-between-tokens/style-rule-brace-before-colon-and-custom-property-spaced]
+[fixture:
+whitespace-between-tokens/style-rule-brace-in-string-or-comment-spaced]
+[fixture: whitespace-between-tokens/style-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/style-rule-comma-before-brace-spaced]
+[fixture: whitespace-between-tokens/style-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`style A :is(div,span):hover {color:red}` is printed
+`style A :is(div, span):hover {color:red}`, with one space after the `,` and the
+whitespace before the `:` of `:hover` as written, and the `:` of `a:hover` in
+`style A :is(div,a:hover) {color:red}` is left as written, since a parenthesis
+is open at it. The whitespace around a `,` that no string holds, but a comment,
+`url(`, a parenthesis, or a bracket does, is printed as around any other `,`,
+with none before it and one space after it
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs): `style A :is(div ,  span) {color:red}` is printed
+`style A :is(div, span) {color: red}`. A `,` that a string holds is a character
+of the string, and mermaid.js puts the whitespace around it into the style sheet
+as it stands (into the `style` attribute of the shape in 10.9.8), as part of the
+value of an attribute selector or of `content`, so that whitespace stays as
+written, before the `,` and after it:
+`style A div:not([x="a,  b  c"]) {background:yellow}` is printed
+`style A div:not([x="a,  b  c"]) {background: yellow}`, and
+`style A content:"a ,  b"` is printed `style A content: "a ,  b"`. The other
+form draws `content` differently in every version that counts, and the attribute
+selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+10.9.8 draws both forms of the attribute selector the same, since the `style`
+attribute holds no rule, and a browser drops the style in both. A directive
+inside such a style leaves the statement as written, as it does inside any other
+style.
+
+[fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
+whitespace-between-tokens/style-string-comma-kept] [fixture:
+whitespace-between-tokens/style-comma-outside-string-spaced] [fixture:
+whitespace-between-tokens/style-rule-directive-kept]
+
+A string ends at the next quote of its kind that no backslash escapes, and one
+that is not closed runs to the end of the style. A `,` that stands before the
+end of the string is a character of it: `style A content:"a\",  b"` and
+`style A content:"a ,  b ,  c"` are printed as written, and so is
+`style A content:"a ,  b`, which is not closed, and
+`style A content:"a /* ,  */ b"`, in which the `/*` starts no comment. A `,`
+after the end of the string is printed as around any other `,`: in
+`style A content:"a\\",  b:c` two backslashes and a quote end the string, and
+the style is printed `style A content: "a\\", b: c`; a quote inside a comment
+starts no string, so `style A fill:red /* "a ,  b" */,stroke:blue` is printed
+`style A fill: red /* "a, b" */, stroke: blue`.
+
+[fixture: whitespace-between-tokens/style-string-end-kept] [fixture:
+whitespace-between-tokens/style-string-unclosed-kept] [fixture:
+whitespace-between-tokens/style-string-end-spaced]
+
+A `classDef` draws both forms of the whitespace around the `:` between the name
+and the value of a style the same wherever a version that counts accepts them.
+So does a `classDef` that holds a second `:` for the whitespace around a `,`
+that no string, comment, `url(`, parenthesis, or bracket holds: some of the
+versions that count reject such a `classDef` in both forms, and the others draw
+both forms the same. Those are printed as in any other style (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`classDef k fill  :  red,stroke:blue` is printed
+`classDef k fill: red, stroke: blue`.
+
+[fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
+whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
+whitespace-between-tokens/class-def-colon-tab-spaced]
 
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
 whitespace to mermaid.js. The formatter drops them with the whitespace at the
@@ -993,68 +1183,117 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-A run of spaces and tabs inside the name or the parameters is printed as one
-space, and a run inside the return type stays as written. The one space after a
-visibility mark stays, since it is part of the name. Methods with trivia,
-ignored text, physical or Unicode line separators, or a protected semicolon line
-retain their complete source.
+The one space after a visibility mark stays, since it is part of the name.
+Methods with trivia, ignored text, physical or Unicode line separators, or a
+protected semicolon line retain their complete source.
 
 [fixture: member-lines/method-padding] [fixture:
-member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
-member-lines/return-type-runs-kept] [fixture:
+member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
-The classifier of an attribute touches its text, as in the documentation of
-mermaid.js: `+attr string *` is printed `+attr string*`.
+The classifier of an attribute is a mark that modifies its text, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
+`+attr string *` is printed `+attr string*`.
 
-[fixture: member-lines/attribute-classifier-touches]
+[fixture: member-lines/attribute-classifier-touches] [fixture:
+member-lines/attribute-classifier-tab-touches]
+
+An attribute line, and the name and the parameters of a method, keep the runs of
+spaces and tabs between their words: some of the versions of mermaid.js that
+count draw the runs when a long text wraps, and the formatter does not know the
+width at which it wraps (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: member-lines/long-attribute-runs-kept] [fixture:
+member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
-their contents as written, apart from the runs of spaces and tabs inside an
-attribute, which are printed as one space. An annotation line keeps its runs of
-spaces and tabs, unlike an attribute line: `A : <<alpha  beta>>` stays. In a
-body, `<< y  z >>` stays, since every version that counts draws different text
-and geometry for `<<y z>>` (see
+their contents as written, apart from the whitespace after a visibility mark
+(see below).
+
+[fixture: member-lines/colon-annotation-runs-kept]
+
+An annotation line in a body keeps its runs of spaces and tabs too: `<< y  z >>`
+stays, since every version that counts draws different text and geometry for
+`<<y z>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Methods preserve their name, parameter and return-type contents, including
-generic spelling and classifier-related tails, apart from the runs inside the
-name and the parameters. The space before the comma in the parameters `a ,  b`
-stays, since every version of mermaid.js that counts draws different parameter
-text and geometry for `a, b` (see
+generic spelling, classifier-related tails, and the runs between their words.
+
+[fixture: member-lines/return-type-runs-kept]
+
+The space before the comma in the parameters `a ,  b` stays, since every version
+of mermaid.js that counts draws different parameter text and geometry for `a, b`
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: member-lines/runs-collapsed] [fixture:
-member-lines/colon-annotation-runs-kept] [fixture:
-member-lines/percent-text-runs-collapsed] [fixture:
-member-lines/trailing-whitespace-dropped] [fixture:
+[fixture: member-lines/runs-kept] [fixture: member-lines/percent-text-runs-kept]
+[fixture: member-lines/trailing-whitespace-dropped] [fixture:
 member-lines/directive-inside-kept] [corpus fixture: class/lex-member-percent]
 
 mermaid.js divides each member into its parts by its text, and the whitespace
 after a visibility mark is part of the name: `+ foo()` has the name ` foo`, with
 a space, and `+foo()` the name `foo`.
 
-[fixture: member-lines/runs-collapsed] [corpus fixture:
+[fixture: member-lines/runs-kept] [corpus fixture:
 class/gram-member-visibility-whitespace-body-0184dca2]
 
 A gap after the mark that starts with a tab depends on the kind of member. After
 the mark of an attribute it stays one tab: a version that counts reads the tab
 as part of the name, as it reads a space, and the others trim it, so `+\tint x`
-is neither printed `+int x` nor `+ int x` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+is neither printed `+int x` nor `+ int x`, and some of the versions that count
+draw it differently from `+ int x` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()` (see
+printed `+m()`, also in a diagram whose settings set `flowchart.htmlLabels` to
+false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
-as one space whatever follows it: `+ \tint x` is printed `+ int x`.
+as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
+figure was the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+a gap that starts with a space stays as written after the mark of an attribute,
+since one of the versions that count draws it differently from one space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and is printed as one space after the mark of a method, which every version that
+counts draws the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`+ \tint x` is not changed, and `+  m()` is printed `+ m()`. A diagram whose
+settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+keeps the whole gap after the mark of an attribute as written, whether it starts
+with a space or a tab: with `flowchart.htmlLabels: false`, some of the versions
+that count draw its run (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: member-lines/visibility-tab-kept]
+[fixture: member-lines/visibility-tab-kept] [fixture:
+member-lines/html-labels-mark-run-attribute-kept] [fixture:
+member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
+member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
+member-lines/escaped-html-labels-mark-gap-kept] [fixture:
+member-lines/html-labels-string-false-mark-gap-kept] [fixture:
+member-lines/html-labels-top-level-mark-gap-collapsed] [fixture:
+member-lines/white-space-theme-css-attribute-mark-gap-kept] [fixture:
+member-lines/white-space-theme-css-method-mark-gap-collapsed]
 
 An annotation line, `<< y z >>`, keeps the whitespace around its text in the Db.
 
-[fixture: member-lines/runs-collapsed]
+[fixture: member-lines/runs-kept]
 
 Input
-([member-lines/runs-collapsed-input.mmd](../tests/fixtures/class/member-lines/runs-collapsed-input.mmd)):
+([member-lines/runs-kept-input.mmd](../tests/fixtures/class/member-lines/runs-kept-input.mmd)):
 
 ```mmd
 classDiagram
@@ -1067,13 +1306,13 @@ A :  -  bar()
 ```
 
 Output
-([member-lines/runs-collapsed-output.mmd](../tests/fixtures/class/member-lines/runs-collapsed-output.mmd)):
+([member-lines/runs-kept-output.mmd](../tests/fixtures/class/member-lines/runs-kept-output.mmd)):
 
 ```mmd
 classDiagram
   class A {
-    + spaced name
-    +foo(a , b) int$
+    + spaced  name
+    +foo(a ,  b) int$
     << y  z >>
   }
   A : - bar()
@@ -1095,13 +1334,13 @@ generic-types/empty-kept]
 The first `~` of a generic type touches the name before it, whatever whitespace
 was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
 is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db, and the documentation of mermaid.js writes every generic type
-touching its name
-([`class Square~Shape~{` and `List~int~ position`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L227-L231)).
+in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space before the opening mark of type arguments for spaces and tabs, as Prettier
+prints `Array <string>` as `Array<string>`.
 
-[fixture: generic-types/touches-name] [fixture:
-generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029 between a
-class name and its generic type]
+[fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
+between a class name and its generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -1148,6 +1387,11 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [fixture: comments/kept] [fixture: comments/whitespace-run-before-collapsed]
 [fixture: comments/after-header-touching-kept] [fixture:
 comments/after-last-statement-without-line-break]
+
+A `%%` inside an attribute line is member text, so the spaces and tabs before it
+keep their runs under [Member lines](#member-lines).
+
+[fixture: comments/mark-run-one-space]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/class/comments/kept-input.mmd)):
@@ -1458,10 +1702,10 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment.
+keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
 
-[fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-as-written]
+[fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
+quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR` keeps
 its backquotes too, since the lexer reads `direction`, white space (a line break
@@ -1749,11 +1993,81 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title or a
+description) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, in every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
+- `style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap foo;`, each
+  before a line that holds a statement, and `classDef e fill:#f00 %%{wrap foo;`
+  after `cssClass "A" e`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style A fill:red %%{wrap;` and `style A fill:#f00 %%{wrap;`, each before the
+  line `class B`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-hex-before-line-kept]
+
+- `classDef c fill:red %%{wrap;` before the lines `class B` and `class C`, and
+  `classDef c fill:red %%{wrap;` before the line `class B` after
+  `cssClass "A" c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-lines-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-attached-class-def-before-line-kept]
+
+- `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each at the end of
+  the text: with the `;`, the title or the description is `t ;`, and without it
+  `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-description-at-end-kept]
+
+- `accTitle: t%%{wrap foo;` and `accDescr: t%%{wrap foo;`, with no whitespace
+  before the directive, each at the end of the text: with the `;`, the title or
+  the description is `t;`, and without it `t`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-title-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-description-at-end-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, in this form:
+
+- `classDef c fill:red %%{wrap;` and `classDef c fill:#f00 %%{wrap;`, each
+  before the line `class B`, where no `cssClass` gave a node the class before,
+  in 10.9.8.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-before-line-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-class-def-hex-before-line-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`style A fill:#f00 %%{wrap foo;` and `classDef c fill:#f00 %%{wrap;` at the end
+of the text.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: class before U+2028] [test: style semicolons: class
@@ -1945,7 +2259,7 @@ direction-lines/text-before-touching-kept] [fixture:
 direction-lines/text-before-collapsed] [fixture: direction-lines/in-namespace]
 [fixture: direction-lines/values-and-tabs] [fixture:
 direction-lines/directive-around-value] [fixture:
-direction-lines/comment-after-value-kept] [corpus fixture:
+direction-lines/comment-mark-after-value-kept] [corpus fixture:
 class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 
@@ -2113,8 +2427,8 @@ because changing it would change the diagram or the input would be rejected:
   labels/accessibility-text-runs-collapsed]
 
 - attribute and annotation contents and method-field contents, apart from the
-  runs of spaces and tabs that [Member lines](#member-lines) names, and a
-  generic type from `~` to `~`;
+  whitespace after a visibility mark that [Member lines](#member-lines) names,
+  and a generic type from `~` to `~`;
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;

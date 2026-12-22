@@ -559,17 +559,95 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside the
-label of a shape other than a block arrow is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and inside the label of a block arrow it stays as written. A line break inside
-the quotes is a character of the label, not whitespace between words: a label
-with a line break between `a` and `b` is another label in the Db than `a b`, and
-the pinned version draws the first on two lines and the second on one, so the
-line break stays. The quotes are part of the syntax: mermaid.js rejects a label
-without them.
+label of a shape other than a block arrow is printed as one space, except where
+the settings of the diagram
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+or its frontmatter or directives declare `white-space`, and in the label of a
+shape that a `classDef` or a `style` that names the property reaches
+(`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
+Inside the label of a block arrow a run stays as written. Where the settings set
+`flowchart.htmlLabels` to false, where `white-space` is declared, and in the
+label of a shape that a `classDef` or a `style` that names the property reaches,
+some of the versions of mermaid.js that count draw the runs between the words,
+so collapsing them changes the drawing (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
-shapes/block-arrow-label-runs-kept]
+shapes/block-arrow-label-runs-kept] [fixture:
+shapes/html-labels-directive-runs-kept] [fixture:
+shapes/html-labels-frontmatter-runs-kept] [fixture:
+shapes/html-labels-long-label-runs-kept] [fixture:
+shapes/html-labels-composite-label-runs-kept] [fixture:
+shapes/html-labels-initialize-runs-kept] [fixture:
+shapes/html-labels-comment-runs-collapsed] [fixture:
+shapes/escaped-html-labels-directive-runs-kept] [fixture:
+shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
+shapes/uppercase-html-labels-runs-collapsed] [fixture:
+shapes/html-labels-zero-runs-kept] [fixture:
+shapes/html-labels-string-false-runs-kept] [fixture:
+shapes/html-labels-string-null-runs-kept] [fixture:
+shapes/html-labels-string-zero-runs-kept] [fixture:
+shapes/html-labels-spaced-uppercase-false-runs-kept] [fixture:
+shapes/html-labels-true-runs-collapsed] [fixture:
+shapes/html-labels-other-string-runs-collapsed] [fixture:
+shapes/html-labels-top-level-false-runs-collapsed] [fixture:
+shapes/html-labels-block-key-false-runs-collapsed] [fixture:
+shapes/quote-only-escape-runs-collapsed] [fixture:
+shapes/label-backslash-runs-collapsed] [fixture:
+shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
+shapes/escaped-unused-classdef-runs-collapsed] [fixture:
+shapes/escaped-composite-classdef-runs-collapsed] [fixture:
+shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
+shapes/white-space-classdef-runs-kept] [fixture:
+shapes/white-space-default-classdef-runs-kept] [fixture:
+shapes/white-space-second-style-classdef-runs-kept] [fixture:
+shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+shapes/white-space-collapse-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-directive-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept] [fixture:
+shapes/white-space-semicolon-second-classdef-runs-collapsed] [fixture:
+shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
+shapes/white-space-value-classdef-runs-collapsed] [fixture:
+shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
+shapes/white-space-style-runs-kept] [fixture:
+shapes/white-space-second-style-runs-kept] [fixture:
+shapes/white-space-space-before-colon-style-runs-kept] [fixture:
+shapes/white-space-split-by-directive-style-runs-kept] [fixture:
+shapes/white-space-style-in-composite-runs-kept] [fixture:
+shapes/white-space-classdef-in-composite-runs-kept] [fixture:
+shapes/white-space-style-other-shape-runs-collapsed] [fixture:
+shapes/white-space-style-composite-runs-collapsed] [fixture:
+shapes/white-space-uppercase-style-runs-collapsed] [fixture:
+shapes/white-space-collapse-style-runs-collapsed] [fixture:
+shapes/white-space-semicolon-second-style-runs-collapsed] [fixture:
+shapes/white-space-normal-classdef-runs-kept] [fixture:
+shapes/white-space-normal-style-runs-kept] [fixture:
+shapes/white-space-class-two-words-runs-kept] [fixture:
+shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+shapes/white-space-class-id-before-comma-runs-kept] [fixture:
+shapes/white-space-class-ids-comma-runs-kept] [fixture:
+shapes/white-space-redefined-classdef-runs-kept] [fixture:
+shapes/white-space-class-before-classdef-runs-kept] [fixture:
+shapes/white-space-class-case-runs-collapsed]
+
+A run at an end of the label of a shape other than a block arrow stays as
+written in a diagram whose frontmatter or directives declare `white-space` and
+in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
+one space: none of the versions that count draws the run there.
+
+[fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
+shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-style-runs-collapsed]
+
+A line break inside the quotes is a character of the label, not whitespace
+between words: a label with a line break between `a` and `b` is another label in
+the Db than `a b`, and the pinned version draws the first on two lines and the
+second on one, so the line break stays. The quotes are part of the syntax:
+mermaid.js rejects a label without them.
+
+[fixture: shapes/label-runs-collapsed]
 
 Input
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):
@@ -795,14 +873,15 @@ styles/class-def-colon-after-comment-spaced] [fixture:
 styles/class-def-colon-in-open-comment-kept] [fixture:
 styles/style-colon-in-comment-kept]
 
-A run of spaces, tabs, and form feeds between the last style and a `%%` comment
-on the same line is printed as one space, unless the line stays as written for
-another reason (see
+A run of spaces, tabs, and form feeds after the last word of a style and before
+a `%%` that starts no directive on the same line is printed as one space, unless
+the line stays as written for another reason (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+spaces and tabs between two words of a style, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`; the `%%` and the text after it are
+words of the style that holds them.
 
 [test: prints a form feed before a comment as one space]
 
@@ -891,12 +970,12 @@ no-break space and a character follow in a class definition that a line break
 joins stays as written]
 
 A statement keeps its whitespace as written, and its colors are printed as under
-[Colors](#colors), where a comment or a directive stands inside it, before the
-end of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`, except that, in a statement that holds
-a line break, a color that a `;` that the line rule ignores touches stays as
-written (see [Multi-line statements](#multi-line-statements)); a statement of
-one line prints it in lower case, unless a second `;` follows it
+[Colors](#colors), where a directive stands inside it, before the end of its
+last style, where a style is all whitespace, or where a style holds a line break
+or its line holds a kept `;`, except that, in a statement that holds a line
+break, a color that a `;` that the line rule ignores touches stays as written
+(see [Multi-line statements](#multi-line-statements)); a statement of one line
+prints it in lower case, unless a second `;` follows it
 (`style a fill:#F00,  stroke:#ABC;  %%{x}%%` is printed
 `fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). Where
 the line rule keeps the `;`, because whitespace stands between the `:` and the
@@ -905,21 +984,26 @@ in a statement of one line as well (`classDef c fill: #F00;`, and
 `style a fill: #F00,stroke: #ABC;` is printed
 `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a form feed
 separates from it is in lower case (`#f00 ;`), and one that any other character
-separates from it stays; the first character after the color decides. A comment
-or a directive after the last style is no part of the statement, which is
-formatted as usual (see
+separates from it stays; the first character after the color decides. A
+directive after the last style is no part of the statement, which is formatted
+as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
+is part of the style that holds it, and the whitespace inside that style is
+printed as in any other style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
 
 [fixture: styles/class-definition-spaces] [fixture:
-styles/style-comment-and-directive-after-last-style-formatted] [fixture:
-styles/style-spaces] [fixture: styles/class-spaces] [fixture:
-styles/style-commas-spaced] [fixture: styles/class-definition-commas-spaced]
-[fixture: styles/class-definition-comma-spaced] [fixture:
+styles/style-comment-mark-and-directive-after-last-style-formatted] [fixture:
+styles/style-percent-text-spaced] [fixture: styles/style-spaces] [fixture:
+styles/class-spaces] [fixture: styles/style-commas-spaced] [fixture:
+styles/class-definition-commas-spaced] [fixture:
+styles/class-definition-comma-spaced] [fixture:
 styles/class-definition-comma-beside-directive-kept] [fixture:
-styles/style-statement-commas-spaced] [test: U+2029 before the comma of a block
-classDef statement] [test: block:
+styles/style-statement-commas-spaced] [fixture: styles/styles-with-a-directive]
+[test: U+2029 before the comma of a block classDef statement] [test: block:
 a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors] [test: block:
 a-color-that-a-directive-and-a-character-follow-stays] [test: block:
@@ -951,10 +1035,33 @@ inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The run is printed as one space also where the settings declare `white-space`
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The exception is a diagram whose CSS can read the value of a `class` attribute:
+mermaid.js writes the run into the attribute, a selector such as
+`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
+the `}` that closes the rule of a `classDef`, tells the two texts apart, and the
+run stays as written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+The spaces and tabs at the ends of the class name are dropped in every case,
+since mermaid.js does not write them into the attribute.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
-styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+styles/class-name-runs-collapsed] [fixture:
+styles/white-space-theme-css-class-name-runs-collapsed] [fixture:
+styles/trailing-whitespace-dropped] [fixture:
+styles/class-name-runs-kept-selector-contains] [fixture:
+styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
+styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
+styles/class-name-runs-kept-selector-after-comment-start-in-line-comment]
+[fixture: styles/class-name-runs-kept-escape-in-directive] [fixture:
+styles/class-name-runs-kept-escape-in-selector-name] [fixture:
+styles/class-name-runs-kept-with-tabs] [fixture:
+styles/class-name-runs-collapsed-selector-words] [fixture:
+styles/class-name-runs-collapsed-style-element-in-label] [fixture:
+styles/class-name-with-a-comma-runs-kept] [fixture:
+styles/class-name-ends-dropped-where-runs-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` (rule 1, for spaces and tabs, as above), and the runs between its words as
@@ -962,6 +1069,110 @@ one space (rule 1, for spaces and tabs, as above). `style A :  red   x` is
 printed `style A : red x`.
 
 [fixture: styles/style-colon-first-run-spaced]
+
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: styles/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles/style-colon-after-comma-touching] [fixture:
+styles/style-colon-after-comma-spaced] [fixture:
+styles/style-colon-after-comma-empty-value-and-double-colon] [fixture:
+styles/style-colon-after-comma-directive-kept]
+
+The styles of a `classDef` reach the style sheet of the figure, where mermaid.js
+puts them one after the other, so that CSS reads them as one text. A style whose
+first `:` ends the selector of a rule is a rule, not a name with a value:
+`classDef k a:hover {color:red}` gives the rule `a:hover` with the declaration
+`color:red`, and `classDef k :is(span) {color:red}` the rule `:is(span)`. The
+whitespace before and after that `:` stays as written, and a run of spaces and
+tabs there is printed as one space: `classDef k a :  hover {color:red}` is
+printed `classDef k a : hover {color:red}`. A space before the `:` belongs to
+the selector, and some of the versions that count draw no rule where whitespace
+follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: styles/class-def-rule-colon-touching-kept] [fixture:
+styles/class-def-rule-colon-spaced] [fixture:
+styles/class-def-rule-first-style-spaced]
+
+The first `:` of a style is the first one that no backslash escapes and no
+string, comment, or `url(` holds. It ends a selector only where a `{` follows it
+before the next `,` that ends the text, and none of these stands before it: a
+`{` that no `}` has closed, an open parenthesis or bracket, and the name of a
+custom property (a name that starts with `--`).
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)
+has the rule in full. Any other style whose first `:` is not in parentheses or
+brackets is printed as any other style: `classDef k fill:red,a {color  :  red}`
+is printed `classDef k fill: red, a {color: red}`, since its `:` stands in a
+block, where whitespace is no part of a selector; `classDef k --x : {a:b}` is
+printed `classDef k --x: {a:b}`, since CSS reads the value of a custom property
+as it is; `classDef k content   :   "{"` is printed `classDef k content: "{"`,
+since a string holds the `{`; and `classDef k a:hover,b:hover {color:red}` is
+printed `classDef k a: hover, b:hover {color:red}`, since a `,` ends the text
+between the `:` and the `{`. A string holds a `:` too:
+`classDef k div[xmlns="http://www.w3.org/1999/xhtml"] {background:yellow}` is
+printed with the string as written and `{background: yellow}`. A `,` ends a
+style also inside the braces, and the style after it is printed as any other.
+
+[fixture: styles/class-def-rule-colon-in-block-spaced] [fixture:
+styles/class-def-rule-comma-in-block-spaced] [fixture:
+styles/class-def-rule-brace-before-colon-and-custom-property-spaced] [fixture:
+styles/class-def-rule-brace-in-string-or-comment-spaced] [fixture:
+styles/class-def-rule-brace-escaped-or-in-url-spaced] [fixture:
+styles/class-def-rule-comma-before-brace-spaced] [fixture:
+styles/class-def-rule-colon-in-string-kept]
+
+A `,` that a string, a comment, `url(`, a parenthesis, or a bracket holds does
+not end the text, so the selector goes on in the style after it:
+`classDef k :is(div,span)  :  hover {color:red}` is printed
+`classDef k :is(div, span) : hover {color:red}`, with one space after the `,`
+and the whitespace around the `:` of the second style as written, and the `:` of
+`a:hover` in `classDef k :is(div,a:hover) {color:red}` is left as written, since
+a parenthesis is open at it. For a `classDef`, mermaid.js takes the whitespace
+at both ends of each style away, also where a string holds the `,` that ends the
+style, so the whitespace around that `,` is no part of the style sheet: it is
+printed as around any other `,`, with none before it and one space after it, and
+the rest of the string stays as written.
+`classDef k div:not([x="a,  b  c"]) {background:yellow}` is printed
+`classDef k div:not([x="a, b  c"]) {background: yellow}`, and
+`classDef k content:"a ,  b"` is printed `classDef k content: "a, b"`. Both
+forms were drawn, and every version that counts draws them the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: styles/class-def-rule-comma-in-selector-kept] [fixture:
+styles/class-def-string-comma-spaced]
+
+A `;` that ends the statement is dropped, and the style before it is read in the
+same way: `classDef k a:hover {color:red};` is printed
+`classDef k a:hover {color:red}`. A directive inside such a style leaves the
+statement as written, as it does inside any other style.
+
+[fixture: styles/class-def-rule-semicolon-kept] [fixture:
+styles/class-def-rule-directive-kept]
+
+A `style` statement draws both forms the same in every version that counts, so
+its styles are printed as any other (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
+`style A fill:red,a:hover {color:red}` is printed
+`style A fill: red, a: hover {color:red}`.
+
+[fixture: styles/style-rule-colon-spaced]
 
 A `style` with no styles is printed as `style A`: the id stands after one space
 and nothing follows it.
@@ -1108,12 +1319,83 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a `style`) ends at the
+directive, without the `;`. The text without the `;` is drawn differently, in
+every version that counts, in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 
+- `style A fill:red %%{wrap foo;`, `style A fill:#f00 %%{wrap foo;`,
+  `classDef c fill:red %%{wrap foo;`, and `classDef c fill:#f00 %%{wrap foo;`,
+  each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red%%{wrap foo;` and `classDef c fill:#f00%%{wrap foo;`, with no
+  whitespace before the directive, each before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red %%{wrap;` before the lines `B` and `C`, and before the line
+  `B["x"]`, and `classDef c fill:#f00%%{wrap;` before the lines `B` and `C`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-text-kept]
+
+In some of the versions that count, the text without the `;` is drawn
+differently, in this form:
+
+- `style A fill:red %%{wrap foo;` at the end of the text, in 11.17.2, 12.0.0,
+  and 12.3.0.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in these
+forms too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:red %%{wrap foo;` at the end of the text,
+`classDef c fill:#f00 %%{wrap;` at the end of the text, and
+`style A fill:red %%{wrap;` before one word.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-before-word-kept]
 
-The same protection applies before U+2028 and U+2029; see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
+A `;` before U+2028 and U+2029 is printed as written too; see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The text
+without the `;` is drawn differently in these forms, in the versions that each
+form names (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red;` and U+2028 or U+2029, at the end of a line or the end of
+  the text, in 11.17.2, 12.0.0, and 12.3.0.
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 at the end of a
+  line] [test: style semicolons: block style, U+2028 at the end of the text]
+  [test: style semicolons: block style, U+2029 at the end of the text]
+
+- `style A fill:red;`, U+2028 or U+2029, and a statement or a `;` on the same
+  line, and `classDef c fill:red;`, U+2028 or U+2029, and a `;`, in every
+  version that counts.
+
+  [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement
+  or a `;` on the same line] [test: style semicolons: block, a `;` and U+2028 or
+  U+2029 after a `style`, before a `;`]
+
+A `;` before U+2028 and U+2029 is printed as written in any other form too.
 
 [test: style semicolons: block before U+2028] [test: style semicolons: block
 before U+2029]
@@ -1747,19 +2029,19 @@ This holds for every statement of a block diagram, not only for `style` and
 `classDef`: `b`, `b["x"]`, `b-->c`, and `columns 2` lose the U+2028 or U+2029
 before a comment line at the end of the text, and `b;`, `b["x;y"]`, `b-->c;`,
 and `columns 2;` keep it. A `;` counts wherever it stands in the line, also
-inside a label, a directive, or a comment (`style a fill:#F00 %%{x;y}%%`, and
-`style a fill:#F00 %% x;`, U+2028, and `%% c` keep the U+2028 and print `#f00`).
-A `style`, a `classDef`, and a `class` statement lose the U+2028 or U+2029
-whatever stands between the statement and it: nothing, a comment, a directive,
-or both (`style a fill:#F00 %% x`, `classDef k fill:#F00%% x`,
-`class a k %%{x}%% %% x`), unless a `;` stands in the line. Every other
-statement loses it where nothing, or only a directive, stands between (`b`,
-`b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a comment follows after
-whitespace, a space, a run of spaces, or one of the
+inside a label or a directive, and after the `%%` text of a style
+(`style a fill:#F00 %%{x;y}%%`, and `style a fill:#F00 %% x;`, U+2028, and
+`%% c` keep the U+2028 and print `#f00`). A `style`, a `classDef`, and a `class`
+statement lose the U+2028 or U+2029 whatever stands between the statement and
+it: nothing, `%%` text, a directive, or both (`style a fill:#F00 %% x`,
+`classDef k fill:#F00%% x`, `class a k %%{x}%% %% x`), unless a `;` stands in
+the line. Every other statement loses it where nothing, or only a directive,
+stands between (`b`, `b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a `%%`
+follows after whitespace, a space, a run of spaces, or one of the
 [whitespace characters](#whitespace-characters) (`b %% x`, `columns 2 %% x`,
-`b:2 %% x`, and `b`, a tab, and `%% x`), also after a directive, which the
-comment may touch (`b %%{x}%% %% x`, `b %%{x}%%%% x`). Where the comment touches
-the statement, the last unit of the statement decides: a node id that nothing
+`b:2 %% x`, and `b`, a tab, and `%% x`), also after a directive, which the `%%`
+may touch (`b %%{x}%% %% x`, `b %%{x}%%%% x`). Where the `%%` touches the
+statement, the last unit of the statement decides: a node id that nothing
 follows loses it (`b%% x`, `b-->c%% x`, `b:2-->c%% x`, `b["x"]-->c%% x`,
 `b -- "x" --> c%% x`, `b e%% x`, `columns%% x`), and a label or a shape, a
 width, a `columns` statement, a `space` statement, a block arrow, and `end` keep
@@ -1772,15 +2054,15 @@ after the comment line), the whole composite stays as written, its head and its
 body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and where it
 loses it (`end`, `end %%{x}%%`) the composite is formatted as usual. The head of
 a composite block always has a statement after it (`end` at least), so it keeps
-the U+2028 or U+2029 also with a comment before it, whether the comment touches
-the head or follows it after whitespace, and is formatted as usual
-(`block:G%% x`, U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and
-`block:G %% x` prints `block: G %% x`). A second U+2028 or U+2029 on the comment
-line (`b`, U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which
-runs to the next line feed, so it stays as written, whatever follows it on the
-line: nothing, a comment, or the text of a statement. The first one is dropped
-or stays as the rules above say, and where it is dropped the comment line stands
-on a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
+the U+2028 or U+2029 also with a `%%` before it, whether the `%%` touches the
+head or follows it after whitespace, and is formatted as usual (`block:G%% x`,
+U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and `block:G %% x`
+prints `block: G %% x`). A second U+2028 or U+2029 on the comment line (`b`,
+U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which runs to the
+next line feed, so it stays as written, whatever follows it on the line:
+nothing, a comment, or the text of a statement. The first one is dropped or
+stays as the rules above say, and where it is dropped the comment line stands on
+a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
 U+2028, `%% d`, U+2028, and `%% d` are not changed). Two of them in a row before
 the comment (`b`, U+2028, U+2028, and `%% c`) follow the rules above, as one
 does, and so do two U+2029: they are both dropped where the first would be
@@ -1830,8 +2112,8 @@ whatever stands between the second `;` and the U+2028 (a space, a tab, a
 vertical tab, or a character). Where one `;` follows the color, what follows the
 `;` on the line decides, a directive left out. Where a space, a tab, or a form
 feed follows it, the color is in lower case, whatever follows the comment line.
-Where a character or a comment follows it, directly or after a vertical tab, a
-no-break space, or another whitespace character but a space, a tab, and a form
+Where a character follows it, a `%%` included, directly or after a vertical tab,
+a no-break space, or another whitespace character but a space, a tab, and a form
 feed, the line rule keeps the `;`, and the color stays as written, whatever
 follows (`style a fill:#F00;x`, `style a fill:#F00;%% x`,
 `style a fill:#F00;%%{y}%%%% x`, and `style a fill:#F00;`, a vertical tab, and

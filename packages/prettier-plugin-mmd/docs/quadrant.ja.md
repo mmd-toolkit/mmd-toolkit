@@ -445,9 +445,16 @@ quadrantChart
 空白とタブについて、角括弧とコンマは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します。
-`:::` の後のクラス名は名前に接し、
-`:` はクラス名に接します（`A:::c1: [0.3, 0.6]`）。
-周りにどんな空白が書かれていても同じです。
+クラスの `:::` は、前にどんな空白が書かれていても名前に接し、
+クラス名は `:::` に接します（`A:::c1: [0.3, 0.6]`）。
+対象にする版の一部は、`A:::c1: [0.3, 0.6]` を読み、
+`A::: c1: [0.3, 0.6]` のように `:::` の後に空白があると拒否するので、
+書きません。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`:` は、前にどんな空白が書かれていても、クラス名に接します。
+理由は、次の文が述べるとおりです。
 座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
 ただし、両端の空白は落とします。
 `:` の前の名前は、ほかのテキストと同じです。
@@ -536,9 +543,12 @@ quadrantChart
 通常のスタイルでは、最初の `:` を名前に接し、値の前に空白 1 つを置きます。
 `radius :  10` は `radius: 10` になります。
 置き換えるのは、そのコロンに接する ASCII 空白とタブだけです。
-先頭のゼロや色の大文字小文字も含めて、値の綴りは保ちます。
+先頭のゼロも含めて、値の綴りは保ちます。
+色は[色](#色)と同じに印字します。
 Db を変えず、点とクラスのスタイルを、
 Prettier がキーに続くコロンに印字する形にそろえます。
+整数部の先頭にゼロがある数（`radius :  0010`）は、書かれたまま印字します。
+単純な数でない値（`stroke-width:002px` の `002px`）は、書かれたまま残します。
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 
@@ -1160,7 +1170,7 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [fixture: comments/comment-line-before-the-header]
 [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text]
-[fixture: comments/comment-marks-and-empty-lines]
+[fixture: comments/comment-lines-and-empty-lines]
 [fixture: comments/bare-percent-comment]
 [fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 

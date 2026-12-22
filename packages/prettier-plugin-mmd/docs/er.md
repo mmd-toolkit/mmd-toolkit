@@ -468,10 +468,13 @@ characters, and the examples in the documentation of mermaid.js are not aligned
 either. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
 space for spaces and tabs between the parts of an attribute as values that
 follow one another, as Prettier prints CSS `margin: 1px    2px;` as
-`margin: 1px 2px;`; the `?` touching its type is the form of those examples. The
-`?` of an optional type touches the type, however it was written.
+`margin: 1px 2px;`. The `?` of an optional type is a mark that modifies the
+type, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+space between them for spaces and tabs, as Prettier prints `i ++` as `i++`: it
+touches the type, however it was written.
 
-[fixture: attribute-spacing/optional-touching]
+[fixture: attribute-spacing/optional-touching] [fixture:
+attribute-spacing/optional-touching-tab]
 
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
@@ -558,15 +561,18 @@ whitespace, and for the last color of the last line of the statement, where no
 `;` that the line rule ignores follows it: there a color is in lower case. A
 color stays as written where characters follow it after whitespace, also after a
 comment line, and where a comment region follows it on its line, also where a
-comma starts the line after the comment line and where the text ends after it:
-the U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches (see
+comma starts the line after the comment line and where the text ends after it.
+Where more text of the style follows the color, the U+2028 or U+2029 that the
+text of the style keeps after the color makes it a word that the character
+touches (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A color that a `;` that the line rule ignores touches, or that a wide space
-other than the vertical tab and the form feed, a U+2028, or a U+2029 separates
-from it, stays as written; a color that a space, a tab, a vertical tab, or a
-form feed separates from the `;` is printed as under Colors where no comment
-region follows it on its line. The whitespace inside the styles stays as written
+Where the text of the style ends after the color (a U+2028 or a U+2029, `%% c`,
+a line break, and a `;`), the formatter keeps that color as written. A color
+that a `;` that the line rule ignores touches, or that a wide space other than
+the vertical tab and the form feed, a U+2028, or a U+2029 separates from it,
+stays as written; a color that a space, a tab, a vertical tab, or a form feed
+separates from the `;` is printed as under Colors where no comment region
+follows it on its line. The whitespace inside the styles stays as written
 (`style A fill:#F00,   stroke:#ABC`, U+2028, and `%% c` keep the run after the
 comma).
 
@@ -2028,6 +2034,29 @@ tabs (see above). `style A :  red   x` is printed `style A : red x`.
 styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: styles-and-classes/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
+styles-and-classes/style-colon-after-comma-spaced] [fixture:
+styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+
 A `classDef` or `style` statement written over lines, with whitespace after a
 keyword or a name that takes the line break, is printed on one line, as
 [state](./state.md#multi-line-statements) prints a `classDef` or `style`
@@ -3181,11 +3210,61 @@ An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, or is rejected, in some of the versions that count (10.9.8
+rejects both forms), in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-line-kept]
+
+- `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]
+
+- `style A fill:red%%{wrap foo;`, `style A fill:#f00%%{wrap foo;`,
+  `classDef c fill:red%%{wrap foo;`, and `classDef c fill:#f00%%{wrap foo;`,
+  with no whitespace before the directive, each before a line that holds a
+  statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]
+
+- `style A fill:red%%{wrap;` before the lines `B` and `C`, and before the line
+  `B ||--|| A : r`, `classDef c fill:red%%{wrap;` before the line
+  `B ||--|| A : r`, and `classDef c fill:red%%{wrap;` before the lines `B` and
+  `C` after `class A c`, each with no whitespace before the directive.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]
+
+The `;` after a directive that is not closed is printed as written in this form
+too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00%%{wrap;` before the line `B`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: er before U+2028] [test: style semicolons: er before
@@ -3517,7 +3596,11 @@ from the `;`. A color that a space, a tab, a vertical tab, or a form feed
 separates from the `;` is printed as under Colors where no comment region
 follows it on its line: where one does, the color stays as written, since the
 U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches (see [Attribute spacing](#attribute-spacing)).
+word that the character touches where more text of the style follows (see
+[Attribute spacing](#attribute-spacing)). A color that a no-break space, a
+U+2028, or a U+2029 separates from the `;` that ends the text of the style
+(`fill:#ABC`, the character, and the `;`, after the lines `classDef c` and
+`%% c`) is printed as written.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:

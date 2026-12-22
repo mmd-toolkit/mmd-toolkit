@@ -342,8 +342,10 @@ whitespace-between-tokens/tabs-collapsed]
 
 A wrap prefix, `wrap:` or `nowrap:`, is separated from its text by one space,
 also where they touched: `A->>B:wrap:x` is printed `A ->> B: wrap: x`, and so is
-the text of a note or of the alias of a participant. Prettier puts one space
-after a colon before a value, so
+the text of a note, of the alias of a participant, and of a `details`, `link`,
+`links`, or `properties` statement, where the runs that stay as written stay:
+`details A: wrap:x   y` is printed `details A: wrap: x   y`. Prettier puts one
+space after a colon before a value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same space
 for spaces and tabs after `wrap:` and `nowrap:`. The text after the keyword of a
 block or a section (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
@@ -355,7 +357,22 @@ spaces and tabs between a block or section keyword and its text, as Prettier
 prints `return  x` as `return x;`.
 
 [fixture: whitespace-between-tokens/wrap-text-spaced] [fixture:
-whitespace-between-tokens/block-text-touching-spaced]
+whitespace-between-tokens/block-text-touching-spaced] [fixture:
+whitespace-between-tokens/details-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/details-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/links-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/links-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/properties-wrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/properties-nowrap-prefix-touching-runs-kept] [fixture:
+whitespace-between-tokens/link-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/links-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/properties-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/note-nowrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/alias-wrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
+whitespace-between-tokens/details-wrap-prefix-one-space]
 
 A directive in the gap is placed as under [Directives](#directives), and a
 U+2028 or U+2029 stays where it is.
@@ -444,21 +461,140 @@ sequenceDiagram
 ```
 
 A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
-a description after `as` is printed as one space (see
+a description after `as` is printed as one space, but for a run of tabs alone
+between two characters of a text that mermaid.js wraps, which stays as written
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the whitespace in the JSON of `links` and `properties` is part of the
-value, and is kept. A text with a `<` or a diagram that holds `white-space`
-stays as written there too.
+while a run inside the name and the URL of a `link`, and inside a string of the
+JSON of `links`, stays as written (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and so do a run inside a string of the JSON of `properties` (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)) and a run inside the
+text of a `details` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A run outside the name and the URL of a `link`, such as a run beside the `@` of
+`link A: Docs   @   https://x.y`, and a run outside the strings of the JSON, is
+printed as one space. A text with a `<` stays as written there too, also the
+text of a block. So does a text in a diagram whose frontmatter or directives
+declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+but for the text of a block and the color of a `rect`, which are printed there
+as in a diagram without the declaration (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
-whitespace-between-tokens/html-tag-runs-kept]
+whitespace-between-tokens/html-tag-runs-kept] [fixture:
+whitespace-between-tokens/link-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/links-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/properties-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
+[fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-links-outside-runs-kept]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-properties-outside-runs-kept]
+[fixture: whitespace-between-tokens/details-id-runs-kept] [fixture:
+whitespace-between-tokens/details-id-tab-runs-kept] [fixture:
+whitespace-between-tokens/details-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/details-semicolon-runs-kept] [fixture:
+whitespace-between-tokens/details-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/details-percent-signs-runs-kept] [fixture:
+whitespace-between-tokens/details-directive-in-text-runs-kept] [fixture:
+whitespace-between-tokens/details-entity-runs-kept] [fixture:
+whitespace-between-tokens/details-directive-after-text-runs-kept] [fixture:
+whitespace-between-tokens/details-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/link-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/links-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/properties-nowrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/details-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/white-space-theme-css-details-runs-kept] [fixture:
+whitespace-between-tokens/link-name-and-url-runs-kept] [fixture:
+whitespace-between-tokens/link-url-tab-runs-kept] [fixture:
+whitespace-between-tokens/link-name-tab-runs-kept] [fixture:
+whitespace-between-tokens/link-at-tab-runs-collapsed] [fixture:
+whitespace-between-tokens/link-names-differing-by-runs-kept] [fixture:
+whitespace-between-tokens/link-without-at-runs-kept] [fixture:
+whitespace-between-tokens/link-at-first-runs-kept] [fixture:
+whitespace-between-tokens/link-at-second-runs-collapsed] [fixture:
+whitespace-between-tokens/link-character-before-at-dropped-runs-collapsed]
+[fixture: whitespace-between-tokens/link-astral-character-before-at-runs-kept]
+[fixture: whitespace-between-tokens/link-second-at-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/link-semicolon-runs-kept] [fixture:
+whitespace-between-tokens/link-percent-signs-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/link-entity-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-directive-in-url-runs-kept] [fixture:
+whitespace-between-tokens/link-directive-in-url-outside-runs-kept] [fixture:
+whitespace-between-tokens/links-string-runs-kept] [fixture:
+whitespace-between-tokens/links-keys-differing-by-runs-kept] [fixture:
+whitespace-between-tokens/links-escaped-quote-and-backslash-runs-kept] [fixture:
+whitespace-between-tokens/links-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/links-unclosed-string-runs-collapsed]
+[fixture:
+whitespace-between-tokens/links-unclosed-string-backslash-end-runs-collapsed]
+[fixture: whitespace-between-tokens/links-tab-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-key-tab-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-top-level-string-runs-kept] [fixture:
+whitespace-between-tokens/links-array-runs-kept] [fixture:
+whitespace-between-tokens/links-quoted-text-that-is-no-json-runs-kept] [fixture:
+whitespace-between-tokens/links-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/links-semicolon-runs-kept] [fixture:
+whitespace-between-tokens/links-percent-signs-runs-collapsed] [fixture:
+whitespace-between-tokens/links-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/links-directive-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-entity-in-string-runs-kept] [fixture:
+whitespace-between-tokens/properties-string-runs-kept] [fixture:
+whitespace-between-tokens/properties-tab-in-string-runs-kept] [fixture:
+whitespace-between-tokens/properties-escaped-quote-and-backslash-runs-kept]
+[fixture:
+whitespace-between-tokens/properties-backslash-before-closing-quote-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-unclosed-string-runs-collapsed]
+[fixture:
+whitespace-between-tokens/properties-unclosed-string-backslash-end-runs-collapsed]
+[fixture:
+whitespace-between-tokens/properties-quoted-text-that-is-no-json-runs-kept]
+[fixture: whitespace-between-tokens/properties-top-level-string-runs-kept]
+[fixture: whitespace-between-tokens/properties-array-runs-kept] [fixture:
+whitespace-between-tokens/properties-wrap-prefix-runs-kept] [fixture:
+whitespace-between-tokens/properties-hash-comment-runs-kept] [fixture:
+whitespace-between-tokens/properties-percent-signs-runs-collapsed] [fixture:
+whitespace-between-tokens/properties-entity-in-string-runs-kept] [fixture:
+whitespace-between-tokens/properties-directive-in-string-runs-kept] [fixture:
+whitespace-between-tokens/links-end-of-text-whitespace-dropped] [fixture:
+whitespace-between-tokens/properties-end-of-text-whitespace-dropped] [fixture:
+whitespace-between-tokens/block-text-tab-runs-kept] [fixture:
+whitespace-between-tokens/message-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/note-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/alias-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 
-The text of a `box` is kept as a whole: when its first word is no colour,
-mermaid.js takes the whole text as the name of the box.
+mermaid.js reads the text of a `box` as a whole: when its first word is no
+color, it takes the whole text as the name of the box, and reads the prefix
+`wrap:` or `nowrap:` from it. The runs of spaces in it are printed as one space,
+as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), and a
+run of tabs alone stays where the text wraps, which depends on whether the first
+word is a color: `box Purple nowrap: x` does not wrap where the settings make
+the diagram wrap, since `Purple` is a color, and `box Group nowrap: x` does,
+since `Group` is none, as defined under
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
-whitespace-between-tokens/box-text-runs-collapsed]
+whitespace-between-tokens/box-text-runs-collapsed] [fixture:
+whitespace-between-tokens/box-text-tab-runs-kept-where-wrap-is-set] [fixture:
+whitespace-between-tokens/box-wrap-prefix-tab-runs-kept] [fixture:
+whitespace-between-tokens/box-color-nowrap-prefix-setting-tab-runs-collapsed]
+[fixture:
+whitespace-between-tokens/box-word-nowrap-prefix-setting-tab-runs-kept]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
 no-break space, an ideographic space or a byte order mark stood between them:
@@ -619,11 +755,24 @@ sequenceDiagram
 
 A `;` that the line rule ignores between two tokens of a statement stands
 against the token before it, with one space after it where whitespace was
-written in the gap and none where it was not.
+written in the gap, on either side of the `;`, and none where none was written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the position
+and the space for spaces and tabs, as Prettier prints
+`for (let i = 0 ;i < 3 ;i++) {}` as `for (let i = 0; i < 3; i++) {}`. Where
+nothing was written in the gap, the space is not added, since some of the
+versions that count read the line and draw it differently with the space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/ignored-semicolon-before-of-attached]
 [fixture:
 whitespace-between-tokens/ignored-semicolon-before-of-spaced-after-kept]
+[fixture: whitespace-between-tokens/ignored-semicolon-tab-before-spaced-after]
+[fixture: whitespace-between-tokens/ignored-semicolon-attached-kept] [fixture:
+whitespace-between-tokens/ignored-semicolon-attached-after-as-kept] [fixture:
+whitespace-between-tokens/ignored-semicolon-tab-after-spaced] [fixture:
+whitespace-between-tokens/ignored-semicolon-run-after-spaced] [test: a `;` that
+the line rule ignores after a no-break space] [test: a `;` that the line rule
+ignores after a form feed]
 
 ### Keyword case
 
@@ -674,21 +823,36 @@ browser does not take it for a color, mermaid.js takes the whole text of the box
 for its title, and the spaces would change the title. So the printer touches
 only a function of the form that every browser reads: `rgb(` with three
 arguments and `rgba(` with four (`rgb(10%,20,30)` is no color), `hsl(` with
-three and `hsla(` with four, the second and the third of an `hsl` a percentage,
-all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
-pattern of mermaid.js reads up to the last `)`, and so do
-`box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
-than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written.
+three and `hsla(` with four, the first of an `hsl` a number and the second and
+the third a percentage, all in lower case. The exceptions are a number that ends
+in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a channel of an
+`rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a percentage as the
+alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
+browser-compat-data records no first version; the printer touches these as well.
+`box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
+reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
+`box rgb (33,66,99) Team`, and a `rect` with more text than the function.
+Whether there is whitespace before a comma, immediately after the opening `(`,
+and immediately before the closing `)` stays as written, and a run of spaces and
+tabs there is printed as one space, as between any two tokens (see
+[Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
+[fixture: colors/function-padding-runs-printed-as-one-space] [fixture:
+colors/function-single-tab-printed-as-one-space] [fixture:
+colors/function-comma-runs-printed-as-one-space] [fixture:
+colors/function-open-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-before-comma-single-tab-printed-as-one-space] [fixture:
+colors/function-close-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-after-comma-tab-run-printed-as-one-space] [fixture:
+colors/function-after-comma-space-tab-mix-printed-as-one-space] [fixture:
+colors/rect-leading-and-comma-padding-kept] [fixture:
 colors/rect-open-paren-padding-kept] [fixture:
 colors/rect-close-paren-padding-kept] [fixture:
 colors/box-open-paren-padding-kept] [fixture:
 colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
 [fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comments-and-directives]
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -795,10 +959,13 @@ spaces and tabs on each side of the arrow, as Prettier prints `x = a+b` as
 
 [fixture: arrow-spacing/spaced]
 
-The `+` or `-` after the arrow touches the target: `A ->> + B` is printed
-`A ->> +B`.
+The `+` or `-` after the arrow is a mark that modifies the target, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `x = - b;` as `x = -b;`:
+`A ->> + B` is printed `A ->> +B`.
 
-[fixture: arrow-spacing/plus-and-minus-touching]
+[fixture: arrow-spacing/plus-and-minus-touching] [fixture:
+arrow-spacing/plus-and-minus-touching-tab]
 
 The whitespace beside a `()` stays as written, touching, one space, or a run,
 and a directive there stays between its whitespace: `A () ->> () B` is printed
@@ -815,18 +982,11 @@ arrow-spacing/parentheses-gap-directive-kept]
 
 mermaid.js reads the spellings of a `+` or `-` with and without the whitespace
 as the same message, except for a `-` before a target that would read as an
-arrow with it (below), so nothing else forces the form. The printer already
-gives `A->>+B` the form `A ->> +B`, and ten of the twelve messages with a `+` or
-`-` in the documentation of mermaid.js write the sign touching the target
-(`->>+John`, `-->>-Alice`;
-[the activation examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L413-L424)
-and
-[the nested ones](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L664-L669)).
-The other two write the sign touching the arrow, `->>+ John`
-([here](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sequenceDiagram.md#L671-L672)),
-and are printed with the sign on the target as well. The whitespace is dropped
-only where a gap holds nothing but whitespace. A directive in the gap is placed
-as under [Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
+arrow with it (below), so nothing else forces the form. A sign written touching
+the arrow, `->>+ John`, is printed with the sign on the target as well, like
+`A->>+B`, which is printed `A ->> +B`. The whitespace is dropped only where a
+gap holds nothing but whitespace. A directive in the gap is placed as under
+[Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
 `A %%{init: {}}%%->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
 `A ->> +%%{init: {}}%%B: v`, since the `+` touches the target.
 
@@ -1091,10 +1251,17 @@ as written, except for the spaces and tabs at its start, which join that one
 space, and at its end, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
-tabs inside the text is printed as one space too. The `accDescr` follows, and
-the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
-spaces in it is part of the `accTitle` in the Db and, in every version that
-counts, in the SVG (see
+tabs inside the text is printed as one space too, unless the frontmatter or
+directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws the spaces and tabs at its start and the runs inside
+it: they stay as written then (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
+follows the form that a diagram with no such declaration gets, in every diagram,
+and the runs inside the `accTitle` stay as written: the browser shows it as a
+tooltip, and a run of spaces in it is part of the `accTitle` in the Db and, in
+every version that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1102,7 +1269,9 @@ and
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 [fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
-U+2029, and U+00A0]
+U+2029, and U+00A0] [fixture: title/title-white-space-start-blanks-kept]
+[fixture: title/title-white-space-end-blanks-dropped] [fixture:
+title/title-white-space-runs-kept]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
@@ -1115,14 +1284,21 @@ A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the
 spaces and tabs at the start of the text, around the directive too, are left
-out: `title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`.
+out, but not where the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`, and is not changed
+there.
 
-[fixture: title/directive-after-keyword-kept]
+[fixture: title/directive-after-keyword-kept] [fixture:
+title/title-white-space-directive-start-blanks-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
 and at its end included, and draws the title without the spaces and tabs at its
-start and at its end (see
+end, and at its start unless the frontmatter or directives of the diagram
+declare `white-space` for the title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 So `title`, a line break, and `A->>B: x` is printed as `title A->>B: x`, which
 shows that the next line is the title: mermaid.js reads it so.
@@ -1243,9 +1419,9 @@ line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
 a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
 the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
-Whitespace that belongs to an id or an `accTitle` value stays as written, as
-does whitespace before a `%%` comment after the data block of a participant,
-where it is part of the name (see
+Whitespace that belongs to an id and the whitespace inside an `accTitle` value
+stay as written, as does whitespace before a `%%` comment after the data block
+of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
 [fixture: comments/mark-run-one-space] [fixture:
@@ -1263,7 +1439,7 @@ In the text of a message, a note, a `title`, an `accTitle:` or `accDescr:` line,
 the label of a block (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
 `option`, `break`), the text of a `box`, and the description after `as`, `%%` is
 a character of the text, not a comment, and is kept with it: `A->>B: x %% c` is
-the message `x %% c`. A no-break space (U+00A0) before a comment, in the text of
+the message `x %% c`. A no-break space (U+00A0) before the `%%`, in the text of
 a message of a sequence diagram stays as written: leaving it out changes the
 drawing, and replacing it with a space changes the name of the text in the
 accessibility tree, in every version that counts (see
@@ -1289,7 +1465,8 @@ printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 [fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
-[test: a no-break space before a comment after a message of a sequence diagram]
+[fixture: comments/data-block-alias-comment-mark-run-one-space] [test: a
+no-break space before a comment after a message of a sequence diagram]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/sequence/comments/kept-input.mmd)):
@@ -1904,7 +2081,10 @@ directive and a comment on that line are printed as on a line after a line feed,
 with one space between them where the source has whitespace there. For spaces
 and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
-[Comments](#comments). The `;` is dropped, as on a line of its own.
+[Comments](#comments). The `;` is dropped, as on a line of its own:
+[Statements one per line](#statements-one-per-line) gives this removal by
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of
 the text] [test: sequence: a percent comment line, U+2028, a directive, two
@@ -1925,12 +2105,12 @@ Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
 directive stands after its space and touches the unit that follows it. In the
 gaps of a color function of a `rect` or of the color of a `box`, it is placed
-otherwise: after the `(`, before a comma, and before the `)`, where the
-whitespace stays as written, the whitespace on both sides of the directive stays
-as written, and after a comma, which is printed with one space after it, the
-whitespace after the directive stays as written (see [Colors](#colors)). In a
-function that stays as written, such as one in capitals (`RGB(`), the directive
-stays as written with it.
+otherwise: after the `(`, before a comma, and before the `)`, the whitespace on
+both sides of the directive stays as written, a run too (see [Colors](#colors)),
+and after a comma, which is printed with one space after it, the whitespace
+after the directive stays as written (see [Colors](#colors)). In a function that
+stays as written, such as one in capitals (`RGB(`), the directive stays as
+written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]

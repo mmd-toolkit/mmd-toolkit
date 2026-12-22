@@ -474,8 +474,14 @@ follows it, and between the `)` of a strategy in parentheses and the bare
 stands. A directive in the gap is printed after one space and touches the unit
 that follows it (`label [1, 2] %%{x}%% (build)` is printed
 `label [1, 2] %%{x}%%(build)`). The gap before a `(` that follows a `]`, which
-holds a strategy or `(inertia)` in parentheses, is printed as one space. Keep
-bare inertia and (inertia) distinct, along with build, buy, outsource and
+holds a strategy or `(inertia)` in parentheses, is printed as one space, also
+where it was written touching. The space reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+shows the coordinates and the decoration as units of their own, where `](build)`
+runs them together. Every version that counts draws the touching and the spaced
+form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
 market. The inertia forms can share a Db; do not supply defaults.
 
 [fixture: wardley/decorations/decorations-all] [fixture:
@@ -684,7 +690,7 @@ wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: wardley/semicolon-labels/label-apparent-syntax]
 
-[fixture: wardley/semicolon-labels/label-comment-native]
+[fixture: wardley/semicolon-labels/label-comment-mark-native]
 
 Input (escaped): `"wardley-beta\nAlpha->Beta;; extra"`.
 

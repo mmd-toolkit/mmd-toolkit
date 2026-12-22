@@ -21,9 +21,16 @@ without it, 2 with it): `gitGraph:` is printed `gitGraph`, and every version
 that counts reads and draws the two forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The colon after a direction stays, since mermaid.js rejects `gitGraph LR`
-without it. So does a colon that a directive precedes, since a version that
-counts rejects such a header without the colon when a statement follows on the
-next line, and accepts it with the colon (see
+without it. It touches the direction: `gitGraph LR :` is printed `gitGraph LR:`.
+The touching colon reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+reads as the end of the header word, where a colon that stands apart stands
+alone before the line break. Every version that counts draws the two forms the
+same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A colon that a directive precedes stays too, since a version that counts rejects
+such a header without the colon when a statement follows on the next line, and
+accepts it with the colon (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The directive stands after the space that the gap has without it, which is none
@@ -635,7 +642,9 @@ interleaved assignment, including frontmatter fallback. The pinned grammar reads
 no line form on the next physical line, even across blanks/comments/directives,
 and the oldest version that counts reads the statement after an empty
 `accTitle:` or `accDescr:` as its value, so that statement and the whitespace
-before a `%%` or a `%%{}%%` after an `accTitle` value stay as written (see
+before a `%%` or a `%%{}%%` after an `accTitle` value, and on both sides of a
+`;` that the line rule ignores at its end where such a `%%` follows, stay as
+written (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
@@ -659,7 +668,40 @@ gitgraph/lex-description-block-only-directive] [fixture:
 gitgraph/title-and-common-values/title-next-trivia] [fixture:
 gitgraph/title-and-common-values/block-opener-trivia] [corpus fixture:
 gitgraph/common-title-only-whitespace] [test:
-gitgraph/title-and-common-values/block-opener-join-fixed]
+gitgraph/title-and-common-values/block-opener-join-fixed] [fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the

@@ -56,6 +56,15 @@ import { findTokenStartingAt } from "./source.ts"
  * the level of the statements around them. Runs of empty lines become one,
  * and empty lines at the start and the end of a block are dropped.
  *
+ * After a click statement that holds an erased `click`, mermaid.js rejects
+ * some lines that these rules would print, and the printer keeps what it needs
+ * there: a line of only a directive or of only an empty description block
+ * stands at the first column, the whitespace at the end of the statement stays
+ * where a statement or the end of a container follows, a line of only a `;`
+ * stays at the first column where the statement ends its line without
+ * whitespace, and an empty line before the end of a container stays
+ * (docs/agentflow.md, Click statements).
+ *
  * Within a statement, see `layoutStatement` and `printAtoms`.
  */
 export function printAgentflow(
@@ -246,7 +255,46 @@ function agentflowBlockRules(
       return open
     },
     keepsDirectiveLinesUnindented: false,
+    rejectsLineRightAfter: holdsErasedClick,
+    removedBeforeLines: isEmptyDescriptionBlock,
   }
+}
+
+/**
+ * Whether a click statement holds an erased `click`: mermaid.js rejects the
+ * text if the line right after it holds a statement, the `end` of a container,
+ * or whitespace only, unless one whitespace character, or one whitespace
+ * character and a `;`, ends the statement on its line. It removes a directive
+ * and a closed empty description block before it reads the lines, so a line of
+ * only a directive or of only such a block that stands indented right after it
+ * would be a line of whitespace only (docs/agentflow.md, Click statements).
+ */
+function holdsErasedClick(statement: AgentflowStatement): boolean {
+  switch (statement.type) {
+    case "AgentflowClickUrlStatement":
+      return [...statement.textBeforeUrl, ...statement.textBeforeTooltip].some(
+        (text) => text.kind === "click",
+      )
+    case "AgentflowClickCallbackStatement":
+      return statement.textBeforeTooltip.some((text) => text.kind === "click")
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether a statement is a closed description block with no text: mermaid.js
+ * removes it before it reads the lines, with the directives and the line
+ * breaks that it holds, so the line that holds it is empty where it starts at
+ * the first column, and a line of whitespace where it is indented
+ * (docs/agentflow.md, Click statements).
+ */
+function isEmptyDescriptionBlock(statement: AgentflowStatement): boolean {
+  return (
+    statement.type === "AgentflowAccDescrBlockStatement" &&
+    statement.closed &&
+    statement.value === null
+  )
 }
 
 /**

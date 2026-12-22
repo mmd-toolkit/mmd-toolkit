@@ -1,6 +1,6 @@
 {
   "name": "prettier-plugin-mmd",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "Prettier plugin for the Mermaid diagram syntax (.mmd files and mermaid code blocks in Markdown)",
   "license": "MIT",
   "repository": {
@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@mmd-toolkit/parser": "workspace:^",
+    "js-yaml": "^5.0.0",
     "marked": "^18.2.1"
   },
   "devDependencies": {

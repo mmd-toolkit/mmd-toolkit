@@ -9,6 +9,8 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   diagramBodiesWithSeparatingSemicolons,
+  findDirectiveRangeEndingAt,
+  findDirectiveRangesBetween,
   findTokensBetween,
   findTriviaBetween,
   isAtLineEnd,
@@ -324,6 +326,22 @@ export function ignoredSemicolonAtCommentEnd(
 }
 
 /**
+ * Whether the line rule ignores the `;` at `offset` on its line as written
+ * (common.md, The `style` and `classDef` lines), whether or not the tree has it
+ * as a token: a `;` inside a comment that the line rule ignores is read through,
+ * as one after it is.
+ */
+export function isIgnoredByLineRule(source: Source, offset: number): boolean {
+  return ignoredSemicolonsIn(
+    readSegments(
+      source,
+      lineStartOf(source, offset),
+      lineEndOf(source, offset),
+    ),
+  ).includes(offset)
+}
+
+/**
  * Whether the comment at `range` holds a `;` that the line rule ignores and
  * that must stay with the text that makes the rule ignore it. A directive or
  * U+2028 after the entity does not prevent it from being read on a line of
@@ -517,22 +535,64 @@ export function findSemicolonLines(
  */
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
+  trimmedLines: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
-    const rest = source.text.slice(offset + 1, lineEndOf(source, offset))
-    if (rest.includes("\u2028") || rest.includes("\u2029")) {
-      lines.add(lineStartOf(source, offset))
+    const end = lineEndOf(source, offset)
+    const rest = source.text.slice(offset + 1, end)
+    const line = lineStartOf(source, offset)
+    if (
+      (rest.includes("\u2028") || rest.includes("\u2029")) &&
+      !(
+        trimmedLines.has(line) &&
+        holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
+      )
+    ) {
+      lines.add(line)
     }
   }
   return lines
 }
 
 /**
- * The lines that a `;` decides the end of, in every diagram type: they are
- * printed as written, with the statements on them. The `;` that the line
- * rule ignores is removed from the text before mermaid.js reads it, but the
- * line ends where it ends the text of the line (common.md, The `style` and
+ * Whether the U+2028 and U+2029 in `[start, end)` all stand in the whitespace
+ * and the directives at its end, none of them inside a directive, with no
+ * comment in the range. Text before that run, which holds no U+2028 or U+2029
+ * and no comment (`;` followed by a U+200B and a U+2028), does not keep the
+ * line: the printer that leaves out the whitespace at the end of the line
+ * leaves out the character, and the line rule reads the same line without it.
+ */
+function holdsSeparatorsOnlyAtItsEnd(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let blanksStart = end
+  for (;;) {
+    while (blanksStart > start && isWhitespace(source.text[blanksStart - 1]))
+      blanksStart--
+    const directive = findDirectiveEndingAt(source, blanksStart)
+    if (directive === undefined || directive.range[0] < start) break
+    const text = source.text.slice(directive.range[0], directive.range[1])
+    if (text.includes("\u2028") || text.includes("\u2029")) return false
+    blanksStart = directive.range[0]
+  }
+  const head = source.text.slice(start, blanksStart)
+  return (
+    !head.includes("\u2028") &&
+    !head.includes("\u2029") &&
+    findTriviaBetween(source, start, end).every(
+      (item) => item.type !== "Comment",
+    )
+  )
+}
+
+/**
+ * The lines that a `;` decides the end of: a printer that can drop a `;` prints
+ * them as written, with the statements on them. The `;` that the line rule
+ * ignores is removed from the text before mermaid.js reads it, but the line
+ * ends where it ends the text of the line (common.md, The `style` and
  * `classDef` lines), and the scan of a directive takes the whitespace after
  * its argument, line breaks included, until a `;` stops it (common.md, Where
  * a directive is). Dropping a `;` changes where a line ends, or which `;` the
@@ -541,28 +601,73 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
  * - a `;` after a directive that is not closed, with only whitespace between
  *   them: without it, the directive takes the line break and the next line;
  * - a `;` that the line rule ignores, with only whitespace and directives
- *   between it and another `;`: without the last `;`, the one before it is the one that the
- *   rule ignores;
+ *   between it and another `;`: without the last `;`, the one before it is the
+ *   one that the rule ignores;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space.
  *
  * Whether the rule applies to a line also depends on the statements on it, so
  * the line keeps them together.
+ *
+ * `trimmedLines` are the lines whose printer leaves out the whitespace at the
+ * end of the line, a U+2028 or U+2029 included, as the printer of a C4 and of a
+ * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that stands, with
+ * whitespace and directives, at the end of the line after the `;` is no
+ * character that keeps the line, since the line without it is read as the line
+ * up to it (docs/compatibility.md, Lines that hold a `;`).
  */
-export function findLinesEndedBySemicolon(source: Source): ReadonlySet<number> {
-  const lines = new Set(findLinesWithSeparatorAfterIgnoredSemicolon(source))
+export function findLinesEndedBySemicolon(
+  source: Source,
+  trimmedLines: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  const lines = new Set(
+    findLinesWithEndDecidedBySemicolon(source, trimmedLines),
+  )
+  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
+    lines.add(line)
+  return lines
+}
+
+/**
+ * The lines of `findLinesEndedBySemicolon` where a `;` decides where the line
+ * ends, which the first and the third item of its list name. A printer that
+ * never drops a `;`, as those of an ishikawa and a use case diagram, has no
+ * reason to print a line as written for the second item: it protects a `;` that
+ * dropping would make another `;` the ignored one, and such a printer keeps
+ * both of them. Such a printer may keep a line as written for another reason,
+ * which is no part of this list (a use case one-line `accDescr { }` block that
+ * holds the second item, see `findUsecaseKeptLines`).
+ */
+export function findLinesWithEndDecidedBySemicolon(
+  source: Source,
+  trimmedLines: ReadonlySet<number> = new Set(),
+): ReadonlySet<number> {
+  const lines = new Set(
+    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines),
+  )
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]
-    if (
-      isAfterUnclosedDirective(source, offset) ||
-      (source.ignoredSemicolons.has(offset) &&
-        isNextToSemicolon(source, offset))
-    ) {
+    if (isAfterUnclosedDirective(source, offset))
       lines.add(lineStartOf(source, offset))
-    }
   }
+  return lines
+}
+
+/**
+ * The lines that hold a `;` that the line rule ignores with only whitespace and
+ * directives between it and another `;` before it: without the last `;`, the
+ * one before it is the one that the rule ignores, so a printer that can drop
+ * the `;` prints the line as written (see `findLinesEndedBySemicolon`).
+ */
+export function findLinesWithIgnoredSemicolonNextToSemicolon(
+  source: Source,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  for (const offset of source.ignoredSemicolons)
+    if (isNextToSemicolon(source, offset))
+      lines.add(lineStartOf(source, offset))
   return lines
 }
 
@@ -594,12 +699,12 @@ function isAfterUnclosedDirective(source: Source, offset: number): boolean {
  * another `;` before it on its line. The directives are removed before the
  * line rule reads the text, so the two `;` are next to each other for it.
  */
-function isNextToSemicolon(source: Source, offset: number): boolean {
+export function isNextToSemicolon(source: Source, offset: number): boolean {
   let position = offset
   while (position > 0) {
-    const directive = findDirectiveEndingAt(source, position)
+    const directive = findDirectiveRangeEndingAt(source, position)
     if (directive !== undefined) {
-      position = directive.range[0]
+      position = directive[0]
       continue
     }
     const character = source.text[position - 1]
@@ -2583,9 +2688,7 @@ function readSegments(
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
   const removed: Range[] = [
-    ...trivia
-      .filter((item) => item.type === "Directive")
-      .map((item): Range => item.range),
+    ...findDirectiveRangesBetween(source, start, end),
     ...source.joiningRegions
       .filter((region) => region.start < end && start < region.end)
       .map((region): Range => [region.start, region.end]),

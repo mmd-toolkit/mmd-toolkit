@@ -26,7 +26,15 @@ English version: [gitgraph.md](./gitgraph.md)
 を参照）。
 方向の後のコロンは残します。
 mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
-ディレクティブが前にあるコロンも残します。
+コロンは方向に接し、`gitGraph LR :` は `gitGraph LR:` と印字します。
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
+接したコロンのほうが読みやすくなります。
+見出しの語の終わりとして読め、離れたコロンは行末の前で 1 つだけ浮くからです。
+対象にする版はどれも、二つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+ディレクティブが前にあるコロンも、方向の後のコロンと同じく残します。
 対象にする版のうち、コロンのない見出しの次の行に文が続くと拒否し、
 コロンがあれば受理するものがあるためです。
 詳しくは [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
@@ -683,8 +691,9 @@ Prettier は、何も入っていない波括弧を、
 行形式は次の物理行を取り込みません。
 対象にする版のうち最も古い版は、
 空の `accTitle:` または `accDescr:` の後の文を値として読みます。
-そのため、その文と、`accTitle` の値の後の `%%` か `%%{}%%` の前の空白は、
-書かれたまま残します。
+そのため、その文と、`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、
+そうした `%%` が続くときの、値の終わりの、
+行の規則が無視する `;` の両側の空白は、書かれたまま残します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 と
@@ -711,6 +720,23 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/block-opener-trivia]
 [corpus fixture: gitgraph/common-title-only-whitespace]
 [test: gitgraph/title-and-common-values/block-opener-join-fixed]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-comment-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-no-final-newline-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-blanks-before-ignored-semicolon-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-spaced-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-dash-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-directive-and-empty-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-empty-directive-and-comment-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-no-final-newline-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-two-directives-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-unclosed-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
