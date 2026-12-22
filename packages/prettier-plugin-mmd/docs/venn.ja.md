@@ -1401,9 +1401,16 @@ Prettier はこの行末の空白とタブを除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、同じ形を与えます。
 名前、色、style の文字列、
 コメントとディレクティブ内の空白は書かれたテキストとして保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 名前の中の空白は、除くと SVG が変わるので残します（`set " A "` は、
 `A` の前後に空白のある集合）。
 style の文字列の中の空白は書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
+Prettier は、CSS の文字列の内側を書かれたまま印字します。
 `text` 文以外のラベルや title の値の中の空白とタブの連なりは、
 空白 1 つにして印字し、タイトルの末尾の空白は除きます（[Title](#title)、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
@@ -1416,6 +1423,7 @@ style の文字列の中の空白は書かれたまま残します。
 [fixture: venn/trailing-whitespace/trailing-exterior]
 [fixture: venn/trailing-whitespace/trailing-in-values]
 [corpus fixture: venn/db-quoted-padding]
+[fixture: venn/trailing-whitespace/directive-star-interior-kept]
 
 入力 `"venn-beta \nset A \n"` は `"venn-beta\nset A\n"` になり、
 `title T  ` は `title T` と印字します。
@@ -1423,6 +1431,12 @@ style の文字列の中の空白は書かれたまま残します。
 ### Multiline values
 
 値の行、空行と継続行の列を保ちます。
+set の名前は、中の空行も含めて、書かれたまま残します。
+`union` が set を名前で引き、空白だけが違う名前の 2 つの set は、
+名前を同じに書いた 2 つとは、対象にするどの版でも違うように描かれるからです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を見てください。
 文と値は `printWidth` で折り返しません。
 通常の単位の境界には改行を足せないためです。
 前述の title の区切りだけが狭い例外です。

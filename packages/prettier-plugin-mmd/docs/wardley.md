@@ -4063,11 +4063,17 @@ level, as Prettier prints a comment line between two lines of the same depth
 inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
 a standalone directive line at the start or the end of a pipeline at the level
 of its children, as Prettier prints the lines inside a block; multiline
-interiors and EOF-reaching unfinished endings remain written. Do not format
-their JSON or reorder them: common removal joins surrounding text and can change
-acceptance or values. Native hidden directives remain separate nodes.
+interiors and EOF-reaching unfinished endings remain written. The interior of a
+directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. Do not format their JSON or reorder them: common removal joins
+surrounding text and can change acceptance or values. Native hidden directives
+remain separate nodes.
 
-[fixture: wardley/global-directives/header-to-body]
+[fixture: wardley/global-directives/header-to-body] [fixture:
+wardley/global-directives/directive-star-interior-kept]
 
 [fixture: wardley/global-directives/global-keyword-contact]
 
