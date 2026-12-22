@@ -674,10 +674,16 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 空ブロック内のコメント・ディレクティブは共有の配置を保ちます。
 値内の図固有の形に見える文字も値のままにします。
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
+[fixture: cynefin/description-blocks/directive-star-interior-kept]
 
 [corpus fixture: cynefin/line-block-values]
 
@@ -739,7 +745,8 @@ cynefin-beta
 何を持っていても周りの行と同じ段に立ちます。
 2 行目以降は桁を保ちます。
 Prettier も、ブロックコメントの 2 行目以降を、
-それがすべて `*` で始まるのでなければ、書かれたまま残します。
+それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
+書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
 項目先頭の形とその後のラベルは、保持した LF の後で項目の段にそろえます。
 一つの一致範囲、後の有効な閉じ記号、別々の一致範囲、
@@ -754,6 +761,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 [fixture: cynefin/hidden-forms/hidden-item-trailing]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
+
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -1004,6 +1013,11 @@ cynefin-beta
 ### Global directives
 
 `Root` ディレクティブの原文と順を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -1021,6 +1035,7 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れたディレクティブは別の形として扱います。
 
 [fixture: cynefin/global-directives/header-to-body]
+[fixture: cynefin/global-directives/directive-star-interior-kept]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 

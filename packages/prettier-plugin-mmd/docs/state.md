@@ -608,7 +608,8 @@ words of a style is printed as one space, and whether whitespace stands between
 two words stays as written; a run inside a string, a comment, or the parentheses
 of `url(`, and the escape after a backslash, stay as written, since CSS reads
 them as part of the value: the hexadecimal digits and the one space or tab that
-follows them, or else the next character.
+follows them, or else the next character. The whitespace around a `,` in a
+comment or in the parentheses of `url(` stays as written as well (see below).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs: the colon of a key has no whitespace before it and one space
 after it (`color: red` in CSS), a comma has none before it and one space after
@@ -625,16 +626,49 @@ whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
+text of a string or of the parentheses of `url(` as characters of a value, and
+the text of a comment is no part of a declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `style A --c\:d:red,fill:var(--c\:d)` is printed
-`style A --c\:d: red, fill: var(--c\:d)`, and `classDef k /*a:b*/fill:red` is
-printed `classDef k /*a:b*/fill: red`.
+`style A --c\:d: red, fill: var(--c\:d)`, `classDef k /*a:b*/fill:red` is
+printed `classDef k /*a:b*/fill: red`, `style A font-family:'a','c  :  d'` is
+printed `style A font-family: 'a', 'c  :  d'`, and
+`style A fill:red,url(http://x)` is printed `style A fill: red, url(http://x)`:
+Prettier prints a `:` inside a string or the parentheses of `url(` in CSS as
+written. A string or `url(` that is not closed holds the rest of its style, as
+CSS reads it: `style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`, `style A fill:red,url(http://x  :  y` is
+printed `style A fill: red, url(http://x  :  y`,
+`classDef k font-family:'a  :  b` is printed `classDef k font-family: 'a  :  b`,
+and `classDef k fill:url(http://x  :  y` is printed
+`classDef k fill: url(http://x  :  y`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string or `url(` that is not closed for spaces and tabs: Prettier rejects both
+(`a { font-family: 'a:b }` and `a { fill: url(a:b }` are syntax errors in CSS),
+so it prints no form for them, and it prints the whitespace around a `:` in the
+same text closed as written (`'a  :  b'` and `url(a  :  b)` stay). Closing the
+string or the `url(` therefore does not change the whitespace around the `:` in
+it. Every version that counts draws a `classDef` that holds a string opened with
+`'` directly after the `:` of its key differently from the same text with the
+`:` of the string printed as the colon of a key
+(`classDef k font-family:'a: b`). Some of the versions that count draw a
+`classDef` that holds a string opened with `'` after another value, or a `url(`
+directly after the `:` of its key, differently
+(`classDef k font-family:x,'a: b`, `classDef k fill:url(http://x: y`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-kept] [fixture:
-whitespace-between-tokens/class-def-colon-in-comment-kept]
+whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
+whitespace-between-tokens/style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-url-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-url-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-open-url-after-key-kept]
+[fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-value-kept]
 
 A run of spaces, tabs, and form feeds after the last word of a `classDef` and
 before a `%%` that starts no directive on the same line is printed as one space,
@@ -664,9 +698,22 @@ such a line as states and the description of one (`a,b,c` is the description of
 the state `fill`), which it draws as it is, so a space after a comma changes the
 text; it rejects a line with a second `:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `,` that a string holds is no exception: `style A content:"a , b"` is printed
+`style A content: "a , b"`, and the other versions that count draw it the same
+as `style A content: "a, b"` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs that a string holds away from its `,` stays as written,
+and so does a `:` that it holds, since both are characters of the string (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a , b   c' x y`, and `style A content:'a ,  b:c   d'   x   y`
+is printed `style A content: 'a, b:c   d' x y`, since the style after the `,`
+holds a `:`.
 
 [fixture: whitespace-between-tokens/style-color-function-commas-kept] [fixture:
-whitespace-between-tokens/style-description-commas-kept]
+whitespace-between-tokens/style-description-commas-kept] [fixture:
+whitespace-between-tokens/style-string-comma-kept] [fixture:
+whitespace-between-tokens/style-string-run-after-comma-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
@@ -868,11 +915,59 @@ it the same, so its styles are printed as any other (see
 
 [fixture: whitespace-between-tokens/style-rule-colon-spaced]
 
+A `,` that a comment or the parentheses of `url(` holds stays as written, with
+the whitespace around it, in a `style` and in a `classDef`:
+`style A fill:url(a ,  b)` is printed `style A fill: url(a ,  b)`,
+`classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
+`style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
+`,` after the comment or after the closing parenthesis is printed as around any
+other `,`, `style A fill:url( a,b )` and `classDef k fill:url( a,b )` keep the
+whitespace at the ends of their parentheses, and a `%%` after the style, which
+is part of the last style, or a directive inside the parentheses is read as in
+any other style. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this form for spaces and tabs beside a `,`: Prettier prints a `,` of a CSS
+declaration inside `url(` and inside a comment as written (`url(a ,  b)` and
+`url(a,b)` stay), and a `,` in `rgb(` with none before it and one space after
+it. The form with one space after the `,` is no other way of writing `url(a,b)`
+in a `style`: 10.9.8 reads the line as states and the description of one, which
+it draws as it is, so `style A fill:url(a,b)` draws differently from
+`style A fill:url(a, b)` and from `style A fill:url( a,b )` there; the other
+versions that count draw each pair the same, and so does every version that
+counts for a `classDef` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
+[fixture: whitespace-between-tokens/class-def-comma-in-url-or-comment-kept]
+[test: U+2028 before the comma in the parentheses of url( of a state style
+statement] [test: U+2029 after the comma in the parentheses of url( of a state
+style statement] [test: U+2028 before the comma in a comment of a state style
+statement] [test: U+2029 after the comma in a comment of a state style
+statement] [test: U+2028 before the comma in the parentheses of url( of a state
+classDef statement] [test: U+2029 after the comma in the parentheses of url( of
+a state classDef statement] [test: U+2028 before the comma in a comment of a
+state classDef statement] [test: U+2029 after the comma in a comment of a state
+classDef statement]
+
 A string or `url(` that is not closed runs to the end of the style, and the runs
-in it stay.
+in it stay. So does every `,` after the start of a `url(` or a comment that is
+not closed, with the whitespace around it: `style A fill:url(a ,  b` is printed
+`style A fill: url(a ,  b`, and `classDef k fill:red /* a ,  b` is printed
+`classDef k fill: red /* a ,  b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs here as well: Prettier rejects a comment or a `url(` that is not
+closed (`a { fill: /*x,y }` and `a { fill: url(x,y }` are syntax errors in CSS),
+so it prints no form for it, and it prints the whitespace around a `,` in the
+same text closed as written (`/* x  ,  y */` and `url(a  ,  b)` stay). Closing
+the comment or the `url(` therefore does not change the whitespace around the
+`,` in it. A `;` that ends a `classDef` is dropped here as after any other
+style: `classDef k fill:red /* a ,  b;` is printed
+`classDef k fill: red /* a ,  b`.
 
 [fixture: whitespace-between-tokens/style-unclosed-string-runs-kept] [fixture:
-whitespace-between-tokens/style-unclosed-url-runs-kept]
+whitespace-between-tokens/style-string-run-after-comma-kept] [fixture:
+whitespace-between-tokens/style-unclosed-url-runs-kept] [fixture:
+whitespace-between-tokens/style-comma-in-unclosed-url-or-comment-kept] [fixture:
+whitespace-between-tokens/class-def-comma-in-unclosed-url-or-comment-kept]
 
 The ids of a `class` statement are separated by a `,` that touches the id before
 it and has one space after it: `class A,B c` is printed `class A, B c`, as the
@@ -1108,9 +1203,14 @@ runs: a label that wraps draws them in some of the versions that count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The runs after a `;` that the line rule ignores stay too (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`A : a  style:#x;  b` is printed `A: a  style:#x;  b`, and
+`C --> D : a  style:#y;  b` is not changed.
 
 [fixture: descriptions-and-labels/text-kept] [fixture:
-descriptions-and-labels/long-text-kept]
+descriptions-and-labels/long-text-kept] [fixture:
+descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 In a state that has two or more descriptions, a run of spaces stays too: where
 `flowchart.htmlLabels` is `false`, some of the versions that count draw every
@@ -2085,12 +2185,12 @@ where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 The line then formats as a line without that `;`, including its usual style
 spacing: each run of spaces and tabs between the words of the last style is one
-space, also in a style that follows a string that holds a `,`, where one space
-follows the string. `classDef c fill:red   x   y;` is printed
-`classDef c fill: red x y`, and `classDef c content:'a ,  b' x   y;` is printed
-`classDef c content: 'a, b' x y`. A run of tabs is one space as a run of spaces
-is. A directive before the `;`, a comment before it, and whitespace after it
-change nothing of this, and a comment keeps what is inside it:
+space, also in a style that follows a string that holds a `,`, and so is the run
+right after that string. `classDef c fill:red   x   y;` is printed
+`classDef c fill: red x y`, and `classDef c content:'a ,  b'   x   y;` is
+printed `classDef c content: 'a, b' x y`. A run of tabs is one space as a run of
+spaces is. A directive before the `;`, a comment before it, and whitespace after
+it change nothing of this, and a comment keeps what is inside it:
 `classDef c fill:red   x   y /* a   b */;` is printed
 `classDef c fill: red x y /* a   b */`. A directive before the `;` may hold a
 line break.
@@ -2101,6 +2201,8 @@ semicolons-at-the-end-of-a-style-statement/runs-outside-strings-before-terminato
 semicolons-at-the-end-of-a-style-statement/runs-after-string-with-comma-before-terminator]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-over-lines-before-terminator]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/runs-right-after-string-with-comma-before-terminator]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/runs-of-tabs-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-before-terminator]
