@@ -879,6 +879,13 @@ directly after the `:` of its key, differently (`style A font-family:'a: b`,
 `style A fill:url(http://x: y`, `classDef k font-family:x,'a: b`,
 `classDef k fill:url(http://x: y`) (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string or `url(` that is not closed for spaces and tabs: Prettier rejects both
+(`a { font-family: 'a:b }` and `a { fill: url(a:b }` are syntax errors in CSS),
+so it prints no form for them, and it prints the whitespace around a `:` in the
+same text closed as written (`'a  :  b'` and `url(a  :  b)` stay). Closing the
+string or the `url(` therefore does not change the whitespace around the `:` in
+it.
 
 [fixture: styles/class-def-colon-escaped-kept] [fixture:
 styles/style-colon-escaped-kept] [fixture:

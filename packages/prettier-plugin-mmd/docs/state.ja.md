@@ -686,6 +686,15 @@ Prettier は、CSS の文字列と `url(` の括弧の中の `:` を書かれた
 `classDef k fill:url(http://x: y`）と、対象にする版の一部が違って描きます。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
+閉じていない文字列と `url(` の形は、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、
+閉じていない文字列と `url(` を構文エラーにするので（CSS の
+`a { font-family: 'a:b }` と `a { fill: url(a:b }`）、その形は印字しません。
+同じテキストを閉じたものでは、
+`:` の前後の空白を書かれたまま印字します（`'a  :  b'` と `url(a  :  b)`
+はそのままです）。
+そのため、文字列や `url(` を閉じても、中の `:` の前後の空白は変わりません。
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
