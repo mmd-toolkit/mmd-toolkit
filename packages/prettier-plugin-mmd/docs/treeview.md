@@ -1761,8 +1761,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 Print ordinary class components as `:::Name` and icon components as
 `icon(reference)`, including `icon()` and `icon(:file)`. Keep class/reference
 spelling. Compact marker padding groups the class visually; icon-internal
-whitespace is not grammar. Trivia between complete components retains its
-boundaries.
+whitespace is not grammar. A directive between a name and a component, or
+between two components, is placed as under [Directives](#directives).
 
 [fixture: treeview/annotation-components/class-post-marker]
 
@@ -1783,6 +1783,8 @@ boundaries.
 [fixture: treeview/annotation-components/class-directive]
 
 [fixture: treeview/annotation-components/icon-directive]
+
+[fixture: treeview/annotation-components/directive-between-components]
 
 [corpus fixture: treeview/icon-word-open-semicolon]
 
@@ -2928,7 +2930,8 @@ two sides joined, so a directive that touches a name stays touching
 (`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
 (see [Directives between tokens](./compatibility.md#directives-between-tokens)).
 Within one printed line a directive in the gap of a title, an accessibility
-statement, or the class after `:::` is placed as under
+statement, or the class after `:::`, or between two of the name, the classes,
+the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When

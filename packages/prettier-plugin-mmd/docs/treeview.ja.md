@@ -1736,7 +1736,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 普通の class の部品は `:::Name`、icon は `icon(reference)` に詰めます。
 `icon()` と `icon(:file)` も同様で、名前の綴りは保ちます。
 印後を詰めると class がまとまり、icon の内側の空白は文法にありません。
-完全な部品の間の付随要素は境界を保ちます。
+名前と部品の間、または 2 つの部品の間のディレクティブは、
+[Directives](#directives) のとおりに置きます。
 
 [fixture: treeview/annotation-components/class-post-marker]
 
@@ -1757,6 +1758,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 [fixture: treeview/annotation-components/class-directive]
 
 [fixture: treeview/annotation-components/icon-directive]
+
+[fixture: treeview/annotation-components/directive-between-components]
 
 [corpus fixture: treeview/icon-word-open-semicolon]
 
@@ -2958,8 +2961,8 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 詳しくは
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
 を参照してください。
-同じ印字行では、title、アクセシビリティの文、
-または `:::` の後のクラスの隙間にあるディレクティブは、
+同じ印字行では、title、アクセシビリティの文、`:::` の後のクラスの隙間と、名前、
+クラス、アイコン、説明の `##` のうちの 2 つの間にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 それ以外の隙間では、両側の接触と分離を保ちます。
 ただし、
