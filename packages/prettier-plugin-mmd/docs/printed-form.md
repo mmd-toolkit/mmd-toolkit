@@ -905,6 +905,9 @@ and where it does not.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
+- In a use case diagram, one space stands between a U+2028 or U+2029 inside a
+  stereotype and the `%%` of a comment line that follows it with no line break
+  or directive between.
 
 ## The versions of mermaid.js that count
 
