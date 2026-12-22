@@ -1211,11 +1211,11 @@ other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
 parentheses, and a `%%` after the style, which is part of the last style, or a
 directive inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
-spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
-inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
-`rgb(` with none before it and one space after it. The form with one space after
-the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8 and 11.7.0
-put the text of the `url(` into the `style` attribute as written, so
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. The form with one
+space after the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8
+and 11.7.0 put the text of the `url(` into the `style` attribute as written, so
 `style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` there;
 the other versions that count draw both forms the same, and so does every
 version that counts for a `classDef` (see

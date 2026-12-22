@@ -704,10 +704,10 @@ closing parenthesis is printed as around any other `,`,
 parentheses, and a `%%` after the style, which is part of the last style, or a
 directive inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
-spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
-inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
-`rgb(` with none before it and one space after it. Both forms of `url(a,b)` were
-drawn, and every version that counts draws them the same (see
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. Both forms of
+`url(a,b)` were drawn, and every version that counts draws them the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:

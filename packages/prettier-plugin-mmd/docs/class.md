@@ -770,11 +770,12 @@ outside the parentheses: `style A fill:url(a ,  b) %% c` is printed
 `style A fill: url(a ,  b) %% c`, and a directive inside the parentheses leaves
 the statement as written, as it does inside any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
-spaces and tabs: Prettier prints a `,` of a CSS declaration inside `url(` and
-inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and a `,` in
-`rgb(` with none before it and one space after it. The form with one space after
-the `,` is no other way of writing `url(a,b)`: `style A fill:url(a,b)` draws
-differently from `style A fill:url(a, b)` in every version that counts (see
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. The form with one
+space after the `,` is no other way of writing `url(a,b)`:
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` in every
+version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:
@@ -963,9 +964,9 @@ closing parenthesis is printed as around any other `,`,
 parentheses, and a `%%` after the style, which is part of the last style, or a
 directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
-spaces and tabs, as for a `style`. The form with one space after the `,` is no
-other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws differently
-from `classDef k fill:url(a, b)` in every version that counts (see
+spaces and tabs beside a `,`, as for a `style`. The form with one space after
+the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
+differently from `classDef k fill:url(a, b)` in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `url(` or a comment that is not closed runs to the end of the style, so every
 `,` after it stays as written, with the whitespace around it:

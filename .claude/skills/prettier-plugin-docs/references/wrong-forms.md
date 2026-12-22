@@ -336,6 +336,11 @@ Contents:
   [rule 1](../../../../packages/prettier-plugin-mmd/docs/printed-form.md#1-the-whitespace-beside-a-mark):
   Prettier rejects a CSS comment or `url(` that is not closed, and prints the
   whitespace around a `,` in a closed one as written.
+- "Rule 1 gives this form for spaces and tabs", placed after a clause that says
+  `style A fill:url( a,b )` keeps the whitespace at the ends of its parentheses,
+  where only the `,` was meant. Prettier prints `url( a,b )` of a CSS
+  declaration as `url(a,b)`, so rule 1 takes that whitespace out. The sentence
+  names what the rule covers: "for spaces and tabs beside a `,`".
 
 ## 2. What a sentence states
 
