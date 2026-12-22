@@ -802,6 +802,35 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
 [test: kanban: lex-nbsp-whitespace-first]
 
+もう 1 つ、どの図種にも当てはまる理由がある。
+別の順に並べても同じに描かれる、同じ種類の項目についての理由である。
+同じ種類の項目とは、次のものである。
+
+- 同じ種類の文。
+  2 つのクラスの定義や、2 つのノードの `click` 文がこれに当たる。
+- 一覧の中の名前。
+- スタイルの CSS の宣言。
+- コメントどうしと、ディレクティブどうし。
+- 呼び出しの引数と、2 つの `---` の行の間のテキストのうち、
+  mermaid.js が読まないもの。
+
+順序は、図が表さないことを伝えていることがある。
+`classDef ok`、`classDef warning`、`classDef error` は、
+良いほうから悪いほうへ並び、`click Start` は `click Finish` の前にあり、
+`stroke` と `stroke-width` は隣り合っている。
+どの順序が何かを伝えているかは、テキストからは分からず、並べ替えた後では、
+読み手は元の順序を取り戻せない。
+そのため、同じ種類の項目は、書かれた順のほうが読みやすく、その順に印字する。
+requirement 図の `id` と `text` のようにキーワードが名指す欄と、
+円グラフの `title` とセクションのように種類の違う文は、同じ種類の項目ではない。
+
+[fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
+[fixture: venn/name-lists/name-order-keep]
+[fixture: c4/statements-one-per-line/excess-kept]
+[fixture: flowchart/comments/tab-indented-and-consecutive]
+[fixture: er/directives/before-header]
+[fixture: radar/hidden-forms/yaml-two-forms]
+
 ### 規則 4 で決めた形
 
 次の形は、規則 1 から 3 のどれも形を与えない所で、
