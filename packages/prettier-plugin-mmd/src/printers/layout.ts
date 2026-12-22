@@ -858,10 +858,13 @@ export function indentDescriptionLines(
           item !== undefined &&
           item.range[0] === start &&
           source.text.slice(item.range[1], lineEnd).trim() === ""
+        // In the box reading a comment line or a directive line is no line of
+        // text, wherever it stands.
         const aligned =
           !keepsTextColumns ||
           (onlyTrivia
-            ? item.type === "Comment" ||
+            ? keepsFirstLineColumn ||
+              item.type === "Comment" ||
               !textSeen ||
               !holdsTextBetween(source, lineEnd, bodyEnd)
             : !textSeen && !keepsFirstLineColumn)
