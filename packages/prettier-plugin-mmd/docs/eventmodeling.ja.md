@@ -321,9 +321,12 @@ Prettier は `x = a/*c*/+/*d*/b;` を `x = a /*c*/ + /*d*/ b;` と印字しま�
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-隠れた形の隙間と大域的な注釈類は保護された境界を保ちます。
+これらの部品の 2 つの間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+隠れた形の隙間は保護された境界を保ちます。
 
 [fixture: eventmodeling/source-references/arrows-touching]
+[fixture: eventmodeling/source-references/directive-between-parts]
 
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
@@ -389,7 +392,9 @@ tf 01 evt Alpha [[D]]
 型タグの内側は `` `json` `` と詰め、本文の前は普通の空白 1 個にします。
 タグの有無と全 8 種の型語は原文どおり残します。
 タグは本文を JSON などとして解釈する指示ではなく、
-隠れた形と大域的な注釈類の境界は保ちます。
+タグの中や横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+隠れた形の境界は保ちます。
 `` `/*a*/json/*b*/`/*c*/{x} `` は書かれたまま印字します。
 タグの中のコメントと、タグの直後のコメントは、接していれば接したまま残し、
 その前の空白とタブの連なりは、開始のバッククォートの直後でも、
@@ -413,6 +418,7 @@ U+2029 （[Comments](#comments) を参照）も空白 1 つにします。
 U+2029 の行があります。
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
+[fixture: eventmodeling/type-tags/directive-beside-tag]
 
 [fixture: eventmodeling/type-tags/block-tag-parts]
 

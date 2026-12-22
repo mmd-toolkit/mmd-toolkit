@@ -291,9 +291,12 @@ between two things one space on each side for spaces and tabs, as Prettier
 prints `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form
 is drawn the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Hidden gaps and global trivia keep their protected boundaries.
+A directive between two of these parts is placed as under
+[Directives](./flowchart.md#directives), and hidden gaps keep their protected
+boundaries.
 
-[fixture: eventmodeling/source-references/arrows-touching]
+[fixture: eventmodeling/source-references/arrows-touching] [fixture:
+eventmodeling/source-references/directive-between-parts]
 
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
@@ -355,14 +358,15 @@ tf 01 evt Alpha [[D]]
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
 before its body. Retain the presence or absence of a tag and all eight authored
 type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; hidden forms and global trivia retain their boundaries.
-`` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment inside a tag or
-right after it stays touching where it touches, and a run of spaces and tabs
-before it becomes one space, also right after the opening backtick.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
-between two things one space on each side for spaces and tabs, as Prettier
-prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form
-is drawn the same in every version that counts (see
+another language; a directive inside or beside the tag is placed as under
+[Directives](./flowchart.md#directives), and hidden forms retain their
+boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
+inside a tag or right after it stays touching where it touches, and a run of
+spaces and tabs before it becomes one space, also right after the opening
+backtick. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
+comment between two things one space on each side for spaces and tabs, as
+Prettier prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the
+touching form is drawn the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A run of spaces and tabs after a comment inside the tag becomes one space too,
 which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
@@ -374,7 +378,8 @@ right after the opening backtick, after a comment inside the tag, and before and
 after a comment that follows the tag also becomes one space; each of these
 places has a row for a no-break space, U+3000, U+2028, and U+2029.
 
-[fixture: eventmodeling/type-tags/inline-tag-parts]
+[fixture: eventmodeling/type-tags/inline-tag-parts] [fixture:
+eventmodeling/type-tags/directive-beside-tag]
 
 [fixture: eventmodeling/type-tags/block-tag-parts]
 

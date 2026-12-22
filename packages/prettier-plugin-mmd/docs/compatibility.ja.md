@@ -6509,11 +6509,14 @@ swimlane、state、block の図で描きました。
 [fixture: class/whitespace-between-tokens/style-words-directive-kept]
 [fixture: flowchart/whitespace-between-tokens/style-words-directive-kept]
 
-次の場合は、文を書かれたまま残します。
+次の場合は、文のスタイルを書かれたまま残します。
 スタイルが改行か U+2028・U+2029 を含む場合、
 文の中の最後のスタイルの終わりより前に、ディレクティブがある場合、
 スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きますが、
+agentflow の図では、その隙間も書かれたまま残します。
 最後のスタイルの後ろのディレクティブは、文の一部ではありません。
 flowchart、agentflow、class、state、block、usecase の図では、
 文は普通に整形します。
@@ -6577,6 +6580,11 @@ treemap の図は、ディレクティブを始めない `%%` の後ろでは文
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
 [fixture: treemap/styles/directive-line-kept]
 [fixture: flowchart/colors/colors-next-to-comment-marks-and-directives]
+[fixture: agentflow/single-space-gaps/style-directive-before-the-styles-kept]
+[fixture: flowchart/whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: block/styles/style-directive-before-the-styles]
+[fixture: class/whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: state/whitespace-between-tokens/style-directive-space-added]
 
 テストは、印字したテキストの Db を、
 書かれたテキストの Db
@@ -16227,14 +16235,17 @@ timeline の event は値に属する空白を保ちます。
 [fixture: block/multi-line-statements/structural-trivia-continuations]
 [fixture: xychart/multi-line-statements/axis-trivia-with-multiline-string]
 
-C4 の呼び出しも、インラインディレクティブの内容・接触・必要な改行を保ちながら、
+C4 の呼び出しも、インラインディレクティブの内容と必要な改行を保ちながら、
 周りの空白を整えます。
+インラインディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 ディレクティブの下に残る境界の開き波括弧は呼び出しにそろえます。
 
 [fixture: c4/directives/directive-inline]
 [fixture: c4/boundary-bodies/opener-directive]
 [fixture: c4/named-attributes/named-exterior-directive-lines]
 [fixture: c4/argument-spacing/directive-semicolon-prefix]
+[fixture: c4/argument-spacing/directive-between-arguments]
 
 通常のブロック見出しを完成する物理行は文と同じ段にそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -18602,7 +18613,8 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
-- title と section のキーワードと本文の間にコメント行か指令がある場合は、
+- title のキーワードと本文の間にコメント行か、前後に改行のある指令がある場合と、
+  section のキーワードと本文の間にコメント行か指令がある場合は、
   値に属する空白を含めて原文のまま残します。
   コメント行の後に続くイベントのテキストも同じです。
   その空白は Db のテキストの一部です。
@@ -18611,6 +18623,8 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
   対象にするどの版も、
   どちらも同じに描きます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  1 行で `title` とその本文の間にある指令は、
+  [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
   アクセシビリティ行は、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
@@ -18618,6 +18632,7 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
+  [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
 `accDescr` ブロック内の後続のテキスト行は、
 LF 直後の空白とタブだけを置き換えて字下げします。

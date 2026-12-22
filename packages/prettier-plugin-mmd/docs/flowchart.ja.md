@@ -1673,9 +1673,11 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-書かれたまま残します。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルを書かれたまま残します。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 flowchart と swimlane では、U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は、それを含むスタイルの一部で、
@@ -1698,6 +1700,7 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: whitespace-between-tokens/string-comma-directive-kept]
 [fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
+[fixture: whitespace-between-tokens/style-directive-before-the-styles]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。

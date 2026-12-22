@@ -983,13 +983,17 @@ U+00A0, and `title T` stays as it is.
 between `TD` and `title`: the versions that read no direction read them as two
 words of a text, which they draw the same with a run of spaces and tabs between
 them as with one space. The gap before a comment that ends the line, and around
-a directive in it, is printed so too.
+a directive in it, is printed so too, except a directive between `timeline` and
+the direction, which is placed as under [Directives](./flowchart.md#directives),
+so `timeline %%{x}%%TD` is printed `timeline %%{x}%% TD`.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:
 U+00A0 between the direction and a text on the header line] [test: a run of
 spaces and tabs around U+00A0 between the direction and a text on the header
-line]
+line] [fixture: header-and-direction/directive-touching-the-direction] [fixture:
+header-and-direction/directive-touching-after-space] [fixture:
+header-and-direction/directive-before-the-direction]
 
 A description block that starts on the line of the header, after the direction,
 is part of that text, and so are the lines of a block over several lines and the

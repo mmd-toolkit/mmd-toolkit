@@ -243,11 +243,13 @@ the examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of
-the number. Trivia-bearing gaps keep their contact; after a colon, a space
-before a global directive separates the colon from the directive instead of
-joining them as `:%%`.
+the number. A directive beside the comma or the colon is placed as under
+[Directives](./flowchart.md#directives), so a space separates the colon from a
+directive after it instead of joining them as `:%%`. A gap that holds a comment
+or a hidden form keeps its contact.
 
-[fixture: treemap/separators/colon]
+[fixture: treemap/separators/colon] [fixture:
+separators/directive-beside-separator]
 
 [fixture: treemap/separators/comma]
 
@@ -1489,9 +1491,11 @@ even when they originally touched.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for spaces
 and tabs, as Prettier prints `class A{}` as `class A {}`. Whitespace-only
 interiors become `{}` because no text needs surrounding padding. Join plain
-opener whitespace, keep comment/directive contents and their boundaries, and
-align body lines one step inside the statement while retaining internal blank
-lines. Mermaid discards indentation after LF from the description.
+opener whitespace, keep comment/directive contents and comment boundaries, place
+a directive between `accDescr` and `{` on one line as under
+[Directives](./flowchart.md#directives), and align body lines one step inside
+the statement while retaining internal blank lines. Mermaid discards indentation
+after LF from the description.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Rule 1 keeps the line
@@ -1508,7 +1512,8 @@ A block that was not written indented is printed at the start of its line, with
 its body one step inside it (see [Title](#title)).
 
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-kept] [fixture:
-treemap/description-blocks/brace-on-a-later-line]
+treemap/description-blocks/brace-on-a-later-line] [fixture:
+treemap/description-blocks/directive-before-the-brace]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed] [fixture:
 treemap/description-blocks/empty]

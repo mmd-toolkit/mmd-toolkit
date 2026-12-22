@@ -125,8 +125,9 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 両端が等しい範囲は使わないためです。
 （[同じに描かれる綴り](./compatibility.ja.md#キーワードや記号の別の綴り)
 を参照）。
-両端の間に空白と `-` 以外（たとえば隠れた YAML ブロック）がある範囲は、
-書かれたままにします。
+両端の間に空白と `-` 以外がある範囲は、位置だけでは印字しません。
+そこの隠れた YAML ブロックは書かれたまま残し、ディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 位置だけで印字する範囲のラベルは、
 位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
 2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
@@ -137,6 +138,8 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
 [fixture: packet/label-content/equal-range-label-runs-directive-kept]
+[fixture: packet/range-dash/directive-beside-dash]
+[fixture: packet/range-dash/dash-global-after]
 
 同じラベルと空の共通代入を含め、全出現を順に残します。
 文を再構成したり併合したりしません。
@@ -173,7 +176,10 @@ packet
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 数の範囲の始まりと終わりをつなぐ `-` の両側に空白とタブを置きません。
 `0 - 15` は引き算に読めるからです。
-大域的な注釈類と隠れた形の境界は詰めずに保ちます。
+`-` の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+両側に接します。
+隠れた形の境界は詰めずに保ちます。
 消費される LF は通常の空白ではないためです。
 `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"` は、
 対象にする版の mermaid.js のうちいくつかは
@@ -184,6 +190,7 @@ packet
 を参照してください。
 
 [fixture: packet/range-dash/dash-tight]
+[fixture: range-dash/directive-beside-dash]
 
 [fixture: packet/range-dash/dash-hidden]
 
@@ -205,7 +212,10 @@ packet
 
 接頭記号と相対長をまとめて読めるよう、通常は `+3` と詰めます。
 `count` の数字は原綴を保ちます。
-大域的な注釈類と隠れた形の接触状態と消費 LF は保ちます。
+`+` と数の間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+両側に接します。
+隠れた形の接触状態と消費 LF は保ちます。
 `+%%{!count}%% 3:"Hidden plus"` は、
 対象にする版の mermaid.js のうちいくつかは `+%%{!count}%%3:"Hidden plus"`
 を拒否するので、隠れた形の後の空白を残します。
@@ -214,6 +224,7 @@ packet
 を参照してください。
 
 [fixture: packet/relative-plus/plus-tight]
+[fixture: relative-plus/directive-beside-plus]
 
 [fixture: packet/relative-plus/plus-hidden]
 
@@ -323,8 +334,8 @@ packet
 空白とタブの連なりを書かれたまま残します。
 両端が同じ範囲は位置 1 つで印字し、
 そのラベルも位置 1 つのラベルとして印字します。
-ただし、両端の間に空白と `-` 以外があるときは、その範囲を書かれたまま残し、
-ラベルも書かれたまま残します（[Block forms and order](#block-forms-and-order)
+ただし、両端の間に空白と `-` 以外があるときは、その範囲を位置だけでは印字せず、
+ラベルは書かれたまま残します（[Block forms and order](#block-forms-and-order)
 を参照）。
 
 [fixture: packet/label-content/range-label-runs-kept]
@@ -335,6 +346,7 @@ packet
 [fixture: packet/label-content/count-one-label-tabs-kept]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
+[fixture: packet/label-content/range-directive-label-runs-kept]
 
 ラベルの実体参照のテキストを復号すると、SVG が変わります。
 HTML の実体参照のテキストを復号すると、図が変わります。

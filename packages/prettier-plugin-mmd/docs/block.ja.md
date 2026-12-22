@@ -1086,9 +1086,10 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a space and a character follow in a class definition that a line break joins]
 [test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
 
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-空白を書かれたままにし、色は[色](#色)と同じに印字します。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルの空白を書かれたままにし、
+色は[色](#色)と同じに印字します。
 ただし、改行のある文では、
 行の規則が無視する `;`
 が接する色を書かれたまま残します（[複数行の文](#複数行の文)を参照）。
@@ -1097,6 +1098,8 @@ block arrow がそれを書かれたまま使うからです。
 （`style a fill:#F00,  stroke:#ABC;  %%{x}%%` は
 `fill:#f00,  stroke:#abc; %%{x}%%` になりますが、
 `#ABC;;` と `#ABC; ;` は残ります）。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 行の規則が `;` を残すとき（`:` と `#` の間に空白があるとき）、
 `;` はテキストの一部であり、それに接する色は、
 1 行の文でも書かれたまま残します（`classDef c fill: #F00;` です。
@@ -1144,6 +1147,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a vertical tab between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
+[fixture: styles/style-directive-before-the-styles]
 
 `class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。

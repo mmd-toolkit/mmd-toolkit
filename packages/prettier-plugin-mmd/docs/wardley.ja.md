@@ -191,9 +191,12 @@ Prettier は、
 `return [800, 600];` と印字する）。
 pipeline も含め、接したキーワードにも同じ規則を使います。
 キーワードに末尾境界がなく、木が名前と区別しているためです。
-注釈と読み飛ばす部分の境界には普通の空白規則を当てません。
+そのような隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+読み飛ばす部分の境界には普通の空白規則を当てません。
 
 [fixture: wardley/component-spacing/keyword-anchor]
+[fixture: wardley/component-spacing/directive-in-a-gap]
 
 [fixture: wardley/component-spacing/keyword-component]
 
@@ -557,9 +560,13 @@ label [-1, 2] とし、普通のマイナスは符号なし整数の大きさに
 -0 も符号を残し、数の原綴を保ちます。
 符号を離しても Db は同じですが、符号は数に接します。
 Prettier が単項のマイナスを印字する形です。
-符号と数の間の読み飛ばす部分と大域的な注釈の境界は保ちます。
+符号と数の間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+両側に接します。
+読み飛ばす部分の境界は保ちます。
 
 [fixture: wardley/label-offsets/offset-sign-gap]
+[fixture: wardley/label-offsets/directive-between-sign-and-number]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
 
@@ -659,7 +666,8 @@ wardley-beta
 `A +'a\n\q'> B` のラベルは `a\n\q` です。
 エスケープに見える `\n` や `\q` を復号すると、図が変わります。
 複数行にわたるラベルは、各行の連なりと継続行の列も含めて、書かれたまま残します。
-完全な部品間の大域的なディレクティブの境界も保ちます。
+完全な部品の間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 普通の空白を挿入すると複合単位が拒否されます。
 対象にする版の mermaid.js のすべてが、`Alpha+ ' F  G\n\q ' >Beta` を拒否します。
 詳しくは
@@ -668,6 +676,7 @@ wardley-beta
 flow の優先順位で見えなくても、両 port とセミコロンラベルを残します。
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
+[fixture: wardley/flows/directive-between-components]
 
 [fixture: wardley/flows/flow-backward]
 
@@ -2980,7 +2989,9 @@ Prettier がブロックを閉じる行を印字する形です。
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
-保護された注釈とセミコロンの配置では、隙間を保ちます。
+1 行の中で `accDescr` と `{` の間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+そこのコメント行とセミコロンの配置では、隙間を保ちます。
 通常の説明本文と独立したコメント行は文より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -3034,6 +3045,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept]
 [fixture: wardley/accessibility/blank-line-run-kept]
 [fixture: wardley/accessibility/brace-on-a-later-line]
+[fixture: wardley/accessibility/directive-before-the-brace]
 
 [fixture: wardley/accessibility/description-closer]
 [fixture: wardley/accessibility/description-comment-only]

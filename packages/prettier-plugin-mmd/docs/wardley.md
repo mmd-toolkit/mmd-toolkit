@@ -174,10 +174,12 @@ keyword and what it takes (`return  x` is printed `return x;`), including the
 `[` that opens the values of the keyword (`return  [800, 600]` is printed
 `return [800, 600];`). The same rule formats glued keywords, including the
 pipeline keyword: keyword terminals have no trailing boundary, and the AST
-already separates them from the name. Keep trivia and hidden boundaries instead
-of applying ordinary gap rules through them.
+already separates them from the name. A directive in such a gap is placed as
+under [Directives](./flowchart.md#directives). Keep hidden boundaries instead of
+applying ordinary gap rules through them.
 
-[fixture: wardley/component-spacing/keyword-anchor]
+[fixture: wardley/component-spacing/keyword-anchor] [fixture:
+wardley/component-spacing/directive-in-a-gap]
 
 [fixture: wardley/component-spacing/keyword-component]
 
@@ -528,10 +530,12 @@ wardley-beta
 Print label [-1, 2]: attach each ordinary minus to its unsigned integer
 magnitude. Keep the sign even for -0 and preserve the magnitude spelling. Spaced
 signs can share the Db, but the sign touches its magnitude, as Prettier prints a
-unary minus. Hidden/global trivia between sign and magnitude retain their
-boundary.
+unary minus. A directive between sign and magnitude is placed as under
+[Directives](./flowchart.md#directives), so it touches both; hidden trivia
+retain their boundary.
 
-[fixture: wardley/label-offsets/offset-sign-gap]
+[fixture: wardley/label-offsets/offset-sign-gap] [fixture:
+wardley/label-offsets/directive-between-sign-and-number]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
 
@@ -622,13 +626,15 @@ the backslashes in a label stay as written. A backslash is an ordinary character
 in the label and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`;
 decoding the apparent `\n` or `\q` escape changes the drawing. A label over
 several lines stays as written, with the runs and the physical continuation
-columns of its lines. Root directives between its complete components retain
-their source boundaries. Ordinary inserted spaces reject the composite unit:
-every version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+columns of its lines. A directive between its complete components is placed as
+under [Directives](./flowchart.md#directives). Ordinary inserted spaces reject
+the composite unit: every version of mermaid.js that counts rejects
+`Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep both ports and the semicolon label even when flow precedence hides them.
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
+[fixture: wardley/flows/directive-between-components]
 
 [fixture: wardley/flows/flow-backward]
 
@@ -3815,9 +3821,10 @@ of its statement.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
-Protected trivia and semicolon layouts keep their gaps. Ordinary description
-body and standalone comment lines align one level inside the statement: the Db
-removes indentation after LF.
+A directive between `accDescr` and `{` on one line is placed as under
+[Directives](./flowchart.md#directives). Comment lines and semicolon layouts
+there keep their gaps. Ordinary description body and standalone comment lines
+align one level inside the statement: the Db removes indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A directive line among
@@ -3861,7 +3868,8 @@ are kept as written.
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
 wardley/accessibility/blank-line-run-kept] [fixture:
-wardley/accessibility/brace-on-a-later-line]
+wardley/accessibility/brace-on-a-later-line] [fixture:
+wardley/accessibility/directive-before-the-brace]
 
 [fixture: wardley/accessibility/description-closer] [fixture:
 wardley/accessibility/description-comment-only] [fixture:

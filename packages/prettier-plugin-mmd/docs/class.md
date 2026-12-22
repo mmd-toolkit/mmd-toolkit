@@ -585,9 +585,11 @@ both orders: `classDef c fill:abc\  ,stroke:green` is printed
 whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-A statement stays as written where a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A directive after the last style is no
+The styles of a statement stay as written where a directive stands inside the
+statement, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive in
+the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. Where a `:` of the statement
 stands before it, a `%%` that starts no directive and stands before any U+2028
 or U+2029 is part of the style that holds the first such `:`, and the whitespace
@@ -609,7 +611,8 @@ A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
 `style A fill: #f00; color: white;`, is rejected in every version that counts.
 
-[fixture: whitespace-between-tokens/style-comma-before-dropped]
+[fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
+whitespace-between-tokens/style-directive-before-the-styles]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 

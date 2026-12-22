@@ -1460,8 +1460,11 @@ mermaid.js は、その空白か、その空白と後ろの `%%` を名前にす
 
 普通の同じ行の注釈の前は ASCII の空白 1 個にします。
 正の前置の隙間が注釈と名前の文字を区別します。
-名前の中の空白は保ち、付随要素の両側は、普通の隙間の規則を適用せず、
-接しているか離れているかを保ちます。
+名前の中の空白は保ちます。
+付随要素の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+コメントや隠れた形の横では、普通の隙間の規則を適用せず、
+両側が接しているか離れているかを保ちます。
 引用符のない名前の中の空白が残るのは、対象にする版の一部が、
 これを除くと別の図を描くからです。
 詳しくは
@@ -1469,6 +1472,7 @@ mermaid.js は、その空白か、その空白と後ろの `%%` を名前にす
 を参照してください。
 
 [fixture: treeview/annotation-gaps/annotation-outer]
+[fixture: treeview/annotation-gaps/directive-beside-annotation]
 
 [fixture: treeview/annotation-gaps/annotation-quoted]
 

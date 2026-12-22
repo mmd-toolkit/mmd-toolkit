@@ -748,9 +748,11 @@ prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-A statement stays as written where a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A directive after the last style is no
+The styles of a statement stay as written where a directive stands inside the
+statement, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive in
+the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. A `%%` that starts no
 directive and stands before any U+2028 or U+2029 is part of the style that holds
 it, and the whitespace inside that style is printed as in any other style:
@@ -764,7 +766,9 @@ whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-form
 [fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
 whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
-whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
+whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed]
 
 A U+2028 or U+2029 among the styles stays where it is.
 

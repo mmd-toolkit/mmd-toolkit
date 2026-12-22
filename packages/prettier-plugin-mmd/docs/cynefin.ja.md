@@ -293,9 +293,11 @@ cynefin-beta
 矢印は 2 つの領域名の間に立つ印なので、左右に空白を 1 つ置く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与えます。
 矢印は分割せず、部品の間を折り返しません。
-名前付きの隙間の隠れた形と大域的なディレクティブの接触は元の境界を保ちます。
+名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
+[fixture: arrow-spacing/directive-beside-arrow]
 
 [fixture: cynefin/arrow-spacing/arrow-label]
 
@@ -328,11 +330,13 @@ cynefin-beta
 ラベルなし、引用符の中が空、空白だけのラベルは別々の形として残します。
 空白だけの遷移ラベルは、その空白を除くと SVG が変わるので、残します。
 空のラベルと省略されたラベルは、書かれたまま残します。
-隠れた形と大域的な注釈類の隙間を普通の空白より優先し、
-ラベルのコロンの前では端点名と大域ディレクティブの間の空白により、
-名前とディレクティブを `clear%%{wrap}%%` とつなげず分けます。
+隠れた形の隙間を普通の空白より優先します。
+ラベルのコロンの横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+端点名と後ろのディレクティブは空白で分かれ、`clear%%{wrap}%%` とつながりません。
 
 [corpus fixture: cynefin/db-empty-texts]
+[fixture: label-colon/directive-beside-colon]
 
 [fixture: cynefin/label-colon/colon-tabs]
 

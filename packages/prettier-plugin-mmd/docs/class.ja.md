@@ -657,9 +657,11 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
 [fixture: whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-書かれたままにします。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 `%%` の前に文の `:` があるとき、U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は、最初のその `:` を含むスタイルの一部で、
@@ -693,6 +695,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/style-no-colon-comment-spaced]
 [fixture: whitespace-between-tokens/style-no-colon-before-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+[fixture: whitespace-between-tokens/style-directive-before-the-styles]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 

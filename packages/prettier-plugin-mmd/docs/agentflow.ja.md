@@ -1183,7 +1183,9 @@ agentflow-beta TB
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 2 つのものの間のほかの記号の脇の空白とタブに与える形です（Prettier は `x = a+b`
 を `x = a + b;` と印字します）。
-辺IDは@と矢印に接し、ディレクティブとの接触を保ちます。
+辺IDは@と矢印に接します。
+矢印や辺IDの横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
 上限未満では、矢印を短くしても長くしても、配置 `dagre` で図が変わります。
 （`A---->B` を `A --> B` にする場合）。
@@ -1195,7 +1197,7 @@ agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 [fixture: arrows/arrow-cap-spelling]
 [fixture: arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths]
 [fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex]
-[fixture: arrows/three-kinds]
+[fixture: arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 データブロックの後の辺IDは、ブロックに接します。
 vertex 文は、矢印が読む空白を除き、データブロックの後に空白を取りません。

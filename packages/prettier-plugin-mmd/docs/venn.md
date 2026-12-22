@@ -363,8 +363,9 @@ changed form without them. A name is printed with or without quotes as
 the SVG, the written target order stays, and a repeated union member stays
 because mermaid.js rejects the changed form without it. Venn reads a list the
 same with or without spaces beside its commas, quoted names included, so, unlike
-a sankey list, a space after each comma is safe. Directives and ignored
-semicolons override ordinary gap spacing.
+a sankey list, a space after each comma is safe. A directive in a name list is
+placed as under [Directives](./flowchart.md#directives); ignored semicolons
+override ordinary gap spacing.
 
 [corpus fixture: venn/db-case-distinct-ids] [corpus fixture:
 venn/db-empty-identifiers] [corpus fixture: venn/db-union-repeated-member]
@@ -374,7 +375,7 @@ venn/lex-union-matching-quoted-padding] [fixture:
 venn/name-lists/empty-quoted-targets] [fixture: venn/name-lists/name-order-keep]
 [fixture: venn/name-lists/name-quoted-padding] [fixture:
 venn/name-lists/names-comma] [corpus fixture: venn/db-form-set] [fixture:
-venn/name-lists/quoted-keyword]
+venn/name-lists/quoted-keyword] [fixture: venn/name-lists/directive-in-a-list]
 
 Input (escaped):
 
@@ -460,8 +461,8 @@ venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
 venn/labels/implicit-text-label-tabs-kept]
 
-Embedded trivia stays inside the label, and gap items retain attachment instead
-of applying tight spacing.
+Embedded trivia stays inside the label, and a directive beside a label or the
+`:` of a size is placed as under [Directives](./flowchart.md#directives).
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -479,7 +480,7 @@ venn/labels/labels-padding-trim-equal-control] [fixture:
 venn/labels/labels-padding-trim-equal] [fixture: venn/labels/multiline-padding]
 [fixture: venn/labels/quoted-delimiter-directive] [fixture:
 venn/labels/quoted-label-padding-trim-equal] [fixture:
-venn/labels/suffix-spacing]
+venn/labels/suffix-spacing] [fixture: venn/labels/directive-beside-a-label]
 
 Input (escaped):
 
@@ -1120,8 +1121,8 @@ or directives of the diagram declare `white-space` for the title, the spaces and
 tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
 `title T  %% c  ` is not changed. A directive that starts the title and touches
-its text gets no space there, since the space would add a blank that is drawn:
-`title %%{init: {}}%%T` is not changed.
+its text gets no space there either, since the space would add a blank that is
+drawn: `title %%{init: {}}%%T` is not changed.
 
 [fixture: venn/title/title-white-space-directive-touching-text-kept] [fixture:
 venn/title/title-percent-text-runs-collapsed] [test: runs and spaces around a
@@ -1154,8 +1155,10 @@ rejects the title printed with the text indented.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
 
-LF and the broader accepted title separators may normalize, but trivia, joined
-regions and kept parts protect their written boundaries.
+LF and the broader accepted title separators may normalize, but comments, joined
+regions and kept parts protect their written boundaries, and a directive that
+follows the spaces or tabs after `title` is placed as under
+[Directives](./flowchart.md#directives).
 
 [corpus fixture: venn/db-frontmatter-title-overridden] [corpus fixture:
 venn/db-title-on-header] [corpus fixture: venn/db-title-only-whitespace] [corpus
@@ -1165,7 +1168,8 @@ venn/title/repeated-title] [fixture: venn/title/title-directive] [fixture:
 venn/title/title-inline-percent] [fixture: venn/title/title-next-line] [fixture:
 venn/title/title-tab-separator] [fixture:
 venn/title/title-ends-dropped-at-end-of-input] [fixture:
-venn/title/title-whitespace-only]
+venn/title/title-whitespace-only] [fixture:
+venn/title/title-directive-touching-text]
 
 Input (escaped):
 
@@ -1196,14 +1200,16 @@ capitals (`RGB(`) or over lines, a directive stays as written with the function
 (see [Colors](#colors)). A leading directive retains the positive versus zero
 logical indentation of implicit versus explicit text, choosing exterior
 indentation before the first directive while keeping its internal gap relations.
-Embedded, multiline, semicolon-stopped and EOF directives keep their boundaries;
-no embedded data is reformatted. Swapping two inline `init` directives that set
-the same option changes the drawing.
+Directives inside a label, unclosed directives and directives at the end of the
+text keep their boundaries; no embedded data is reformatted. Swapping two inline
+`init` directives that set the same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps-kept] [fixture:
 venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
-venn/directives/function-as-written-directive-kept]
+venn/directives/function-as-written-directive-kept] [fixture:
+venn/directives/directive-in-value] [fixture:
+venn/directives/declaration-trailing-directive]
 
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line

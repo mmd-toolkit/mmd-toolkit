@@ -996,23 +996,24 @@ follow in a class definition that a line break joins] [test: a color that a
 no-break space and a character follow in a class definition that a line break
 joins stays as written]
 
-A statement keeps its whitespace as written, and its colors are printed as under
-[Colors](#colors), where a directive stands inside it, before the end of its
-last style, where a style is all whitespace, or where a style holds a line break
-or its line holds a kept `;`, except that, in a statement that holds a line
-break, a color that a `;` that the line rule ignores touches stays as written
-(see [Multi-line statements](#multi-line-statements)); a statement of one line
-prints it in lower case, unless a second `;` follows it
+The styles of a statement keep their whitespace as written, and its colors are
+printed as under [Colors](#colors), where a directive stands inside it, before
+the end of its last style, where a style is all whitespace, or where a style
+holds a line break or its line holds a kept `;`, except that, in a statement
+that holds a line break, a color that a `;` that the line rule ignores touches
+stays as written (see [Multi-line statements](#multi-line-statements)); a
+statement of one line prints it in lower case, unless a second `;` follows it
 (`style a fill:#F00,  stroke:#ABC;  %%{x}%%` is printed
-`fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). Where
-the line rule keeps the `;`, because whitespace stands between the `:` and the
-`#`, the `;` is part of the text, and a color that touches it stays as written,
-in a statement of one line as well (`classDef c fill: #F00;`, and
-`style a fill: #F00,stroke: #ABC;` is printed
-`style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a form feed
-separates from it is in lower case (`#f00 ;`), and one that any other character
-separates from it stays; the first character after the color decides. A
-directive after the last style is no part of the statement, which is formatted
+`fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). A
+directive in the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). Where the line rule keeps the `;`,
+because whitespace stands between the `:` and the `#`, the `;` is part of the
+text, and a color that touches it stays as written, in a statement of one line
+as well (`classDef c fill: #F00;`, and `style a fill: #F00,stroke: #ABC;` is
+printed `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a
+form feed separates from it is in lower case (`#f00 ;`), and one that any other
+character separates from it stays; the first character after the color decides.
+A directive after the last style is no part of the statement, which is formatted
 as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
 is part of the style that holds it, and the whitespace inside that style is
 printed as in any other style: `style B fill:green   %%   note` is printed
@@ -1055,7 +1056,8 @@ line rule keeps in a class definition of one line, the color stays as written]
 [test: a no-break space between a color and the semicolon that the line rule
 keeps in a class definition of one line, the color stays as written] [test:
 U+2003 between a color and the semicolon that the line rule keeps in a class
-definition of one line, the color stays as written]
+definition of one line, the color stays as written] [fixture:
+styles/style-directive-before-the-styles]
 
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,

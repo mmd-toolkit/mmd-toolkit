@@ -1118,7 +1118,8 @@ agentflow-beta TB
 One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs beside another mark between two things (Prettier prints `x = a+b` as
-`x = a + b;`). An edge id touches its @ and arrow. Keep directive touching and
+`x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
+or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
 exact dash/dot counts, including counts beyond the Db cap. Below the cap,
 shortening or lengthening an arrow changes the drawing with the layout `dagre`
 (`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
@@ -1129,7 +1130,7 @@ text; no unsupported arrow family is introduced.
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
 arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
-arrows/three-kinds]
+arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 An edge id after a data block touches it: a vertex statement takes no whitespace
 after a data block except the one that an arrow reads, so

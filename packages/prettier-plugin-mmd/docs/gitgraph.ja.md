@@ -240,14 +240,16 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与える形です。
 桁揃えはしません。
 引用符なしの名前に必要な境界は残します。
-コメント・大域的なディレクティブ・隠れた形を含む隙間は、
-接触と物理境界を保持します。
+これらの部品の 2 つの間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+コメントか隠れた形を含む隙間は、接触と物理境界を保持します。
 
 [corpus fixture: gitgraph/gram-commit-glued-options]
 [fixture: gitgraph/operation-spacing/gap-branch-quoted]
 [fixture: gitgraph/operation-spacing/gap-branch-bare]
 [fixture: gitgraph/operation-spacing/gap-merge]
 [fixture: gitgraph/operation-spacing/touching-message-tag]
+[fixture: operation-spacing/directive-between-components]
 
 入力（エスケープ表記）: `"gitGraph commit\"note\"tag:\"v\"\n"`
 
@@ -269,14 +271,17 @@ gitGraph
 詳しくは
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 2 を参照してください。
-語とコロンの間の注釈は、
+オプションの語とコロンの間の注釈は、
 大域的なディレクティブや選ばれたセミコロンも含めて残します。
 その位置の通常の空白は不正です。
+コロンの後のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 
 [fixture: gitgraph/option-colons/colon-commit]
 [fixture: gitgraph/option-colons/colon-order]
 [corpus fixture: gitgraph/lex-option-global-before-colon]
 [corpus fixture: gitgraph/lex-selected-semicolon-option-word-colon]
+[fixture: option-colons/directive-beside-colon]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit id:\"A\" msg:\t\"M\" tag:  \"T\" type:HIGHLIGHT\n"`
@@ -612,7 +617,9 @@ gitGraph の `title` は、後ろの `%%` の前に何があっても、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 波括弧を残すブロックは、通常の隙間では、
 接して書かれていても `accDescr` と `{` の間に空白 1 つを置きます。
-保護対象の注釈類やセミコロンの配置では、その隙間を保ちます。
+1 行の中でその 2 つの間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+そこのコメントやディレクティブの横の改行と、セミコロンの配置は保ちます。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
 と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -668,6 +675,7 @@ Prettier は、何も入っていない波括弧を、
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
+[fixture: gitgraph/title-and-common-values/description-opener-directive]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed]
 [fixture: title-and-common-values/empty-whitespace-interiors]
@@ -860,7 +868,7 @@ gitGraph %% header
 
 ### Global directives
 
-大域的なディレクティブの内容・順序・単位の間の位置を保持します。
+大域的なディレクティブの内容と順序を保持します。
 同じ設定を指定する大域的な `init` ディレクティブ 2 つを入れ替えると、
 図が変わります。
 同じ印字行の中のディレクティブは、

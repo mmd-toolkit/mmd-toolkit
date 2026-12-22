@@ -6398,24 +6398,26 @@ requirement/styles-and-classes/style-words-run-spaced] [fixture:
 class/whitespace-between-tokens/style-words-directive-kept] [fixture:
 flowchart/whitespace-between-tokens/style-words-directive-kept]
 
-A statement stays as written where a style holds a line break or a U+2028 or
-U+2029, where a directive stands inside the statement, before the end of its
-last style, where a style is all whitespace, and where its line holds a `;` of
-its own (see [Lines that hold a `;`](#lines-that-hold-a-)). A directive after
-the last style is no part of the statement, and in a flowchart, an agentflow, a
-class, a state, a block, and a usecase diagram the statement is formatted as
-usual: `style A fill:red %%{init: {}}%%` is printed
-`style A fill: red %%{init: {}}%%`, and so are `classDef` and, in a flowchart
-and an agentflow diagram, `linkStyle`. A comment after the last style of an
-agentflow diagram is no part of the statement either. In the other five types a
-`%%` that starts no directive and stands before any U+2028 or U+2029 is part of
-the last style (in a class diagram, where a `:` of the statement stands before
-the `%%`; a `%%` that no `:` of the statement precedes is a comment), and the
-whitespace inside it is printed as in any other style:
-`style A fill:red   %%   c` is printed `style A fill: red %% c`. The table
-records pairs of these statements with a directive, with `%%` text, or in an
-agentflow diagram with a comment, after the last style, with the versions and
-the results in their rows (see
+The styles of a statement stay as written where a style holds a line break or a
+U+2028 or U+2029, where a directive stands inside the statement, before the end
+of its last style, where a style is all whitespace, and where its line holds a
+`;` of its own (see [Lines that hold a `;`](#lines-that-hold-a-)). A directive
+in the gap before the first style is placed as under
+[Directives](./flowchart.md#directives), but in an agentflow diagram that gap
+stays as written too. A directive after the last style is no part of the
+statement, and in a flowchart, an agentflow, a class, a state, a block, and a
+usecase diagram the statement is formatted as usual:
+`style A fill:red %%{init: {}}%%` is printed `style A fill: red %%{init: {}}%%`,
+and so are `classDef` and, in a flowchart and an agentflow diagram, `linkStyle`.
+A comment after the last style of an agentflow diagram is no part of the
+statement either. In the other five types a `%%` that starts no directive and
+stands before any U+2028 or U+2029 is part of the last style (in a class
+diagram, where a `:` of the statement stands before the `%%`; a `%%` that no `:`
+of the statement precedes is a comment), and the whitespace inside it is printed
+as in any other style: `style A fill:red   %%   c` is printed
+`style A fill: red %% c`. The table records pairs of these statements with a
+directive, with `%%` text, or in an agentflow diagram with a comment, after the
+last style, with the versions and the results in their rows (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The same holds in a requirement diagram after a directive, and mermaid.js
 rejects a `%% c` there (see
@@ -6467,7 +6469,12 @@ er/styles-and-classes/directive-touching-last-style] [fixture:
 flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
 [fixture: treemap/styles/directive-line-kept] [fixture:
-flowchart/colors/colors-next-to-comment-marks-and-directives]
+flowchart/colors/colors-next-to-comment-marks-and-directives] [fixture:
+agentflow/single-space-gaps/style-directive-before-the-styles-kept] [fixture:
+flowchart/whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+block/styles/style-directive-before-the-styles] [fixture:
+class/whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+state/whitespace-between-tokens/style-directive-space-added]
 
 The tests compare the Db of the printed text with the margins of its styles
 restored from the Db of the written text (`styleDbForFormattingComparison` in
@@ -16257,14 +16264,15 @@ quadrant/multi-line-statements/point-trivia-with-multiline-label] [fixture:
 block/multi-line-statements/structural-trivia-continuations] [fixture:
 xychart/multi-line-statements/axis-trivia-with-multiline-string]
 
-C4 call padding also formats around inline directives while retaining their
-contents, contacts and required breaks; a boundary opener kept below a directive
-aligns with its call.
+C4 call padding also formats around inline directives, which are placed as under
+[Directives](./flowchart.md#directives), while retaining their contents and
+required breaks; a boundary opener kept below a directive aligns with its call.
 
 [fixture: c4/directives/directive-inline] [fixture:
 c4/boundary-bodies/opener-directive] [fixture:
 c4/named-attributes/named-exterior-directive-lines] [fixture:
-c4/argument-spacing/directive-semicolon-prefix]
+c4/argument-spacing/directive-semicolon-prefix] [fixture:
+c4/argument-spacing/directive-between-arguments]
 
 The physical line completing an ordinary block header aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its body one
@@ -18708,20 +18716,23 @@ directive at the start of an event gets after it. See
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
-- A title or section with a comment line or directive between its keyword and
-  text keeps its complete source, including value-owned padding. So does an
-  event text that goes on after a comment line: its padding is part of the text
-  in the Db, where `a :`, a comment line, and `  f` give the event `  f`, and
-  the comment line and `f` one level deeper give `    f`, though every version
-  that counts draws both the same (see
+- A title with a comment line, or with a line break beside a directive, between
+  its keyword and text, and a section with a comment line or a directive there,
+  keeps its complete source, including value-owned padding. So does an event
+  text that goes on after a comment line: its padding is part of the text in the
+  Db, where `a :`, a comment line, and `  f` give the event `  f`, and the
+  comment line and `f` one level deeper give `    f`, though every version that
+  counts draws both the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  Accessibility lines instead follow
+  A directive between `title` and its text on one line is placed as under
+  [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds
   a `;` keeps its statements together.
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
-  timeline/statements-one-per-line/ignored-semicolon-line-kept]
+  timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+  timeline/titles-and-sections/directive-between-keyword-and-value]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
 immediately after LF. Its text, line breaks, trailing whitespace and directive

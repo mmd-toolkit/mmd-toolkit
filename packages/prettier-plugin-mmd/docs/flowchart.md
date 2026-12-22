@@ -1620,16 +1620,17 @@ that space goes, as before any `:`: `style A fill\   :#f00` is printed
 `style A fill\ : #f00`. The whitespace after the space that follows the
 backslash is a gap before a key colon, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. A statement stays as written where a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A directive after the
-last style is no part of the statement, which is formatted as usual. In
-flowchart and swimlane, a `%%` that starts no directive and stands before any
-U+2028 or U+2029 is part of the style that holds it, and the whitespace inside
-that style is printed as in any other style: `style B fill:green   %%   note` is
-printed `style B fill: green %% note`, and
-`style B fill:red %%   note,   stroke:blue` is printed
-`style B fill: red %% note, stroke: blue` (see
+and tabs. The styles of a statement stay as written where a directive stands
+inside the statement, before the end of its last style, where a style is all
+whitespace, or where a style holds a line break or its line holds a kept `;`. A
+directive in the gap before the first style is placed as under
+[Directives](#directives). A directive after the last style is no part of the
+statement, which is formatted as usual. In flowchart and swimlane, a `%%` that
+starts no directive and stands before any U+2028 or U+2029 is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
@@ -1642,7 +1643,8 @@ whitespace-between-tokens/style-escaped-space-before-comma] [fixture:
 whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/string-comma-directive-kept] [fixture:
-whitespace-between-tokens/swimlane-string-comma-directive-kept]
+whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
+whitespace-between-tokens/style-directive-before-the-styles]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:

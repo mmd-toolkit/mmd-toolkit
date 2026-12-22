@@ -1024,11 +1024,17 @@ timeline について対象にする版は、
 方向を読まない版は、この 2 つをテキストの 2 つの語として読み、
 間に空白とタブの連なりがあっても、空白 1 つのときと同じに描きます。
 行末のコメントの前の隙間と、行の中の指令のまわりの隙間も、同じように印字します。
+ただし `timeline` と方向の間の指令は、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+`timeline %%{x}%%TD` は `timeline %%{x}%% TD` と印字します。
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted]
 [test: U+00A0 between the direction and a text on the header line]
 [test: a run of spaces and tabs around U+00A0 between the direction and a text on the header line]
+[fixture: header-and-direction/directive-touching-the-direction]
+[fixture: header-and-direction/directive-touching-after-space]
+[fixture: header-and-direction/directive-before-the-direction]
 
 方向の後ろ、ヘッダーの行で始まる説明ブロックも、このテキストの一部です。
 複数行にわたるブロックの各行と、その `}` の後ろにある同じ行の文も同じです。

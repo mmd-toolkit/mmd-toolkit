@@ -1483,13 +1483,15 @@ treeview/statements-one-per-line/whitespace-node-at-line-end-before-directive-li
 
 Use one ASCII space before an ordinary same-line annotation. Its required
 positive leading gap distinguishes an annotation from name text. Keep authored
-internal name whitespace, and preserve contact or separation on each side of
-trivia instead of applying the plain-gap rule there. The whitespace inside a
-name that is not quoted stays because some of the versions that count draw
-another figure without it (see
+internal name whitespace. A directive beside an annotation is placed as under
+[Directives](./flowchart.md#directives); beside a comment or a hidden form,
+preserve contact or separation on each side instead of applying the plain-gap
+rule there. The whitespace inside a name that is not quoted stays because some
+of the versions that count draw another figure without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: treeview/annotation-gaps/annotation-outer]
+[fixture: treeview/annotation-gaps/annotation-outer] [fixture:
+treeview/annotation-gaps/directive-beside-annotation]
 
 [fixture: treeview/annotation-gaps/annotation-quoted]
 
