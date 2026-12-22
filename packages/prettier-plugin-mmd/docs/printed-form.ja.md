@@ -804,11 +804,14 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 
 もう 1 つ、どの図種にも当てはまる理由がある。
 別の順に並べても同じに描かれる、同じ種類の項目についての理由である。
-同じ種類の項目とは、次のものである。
+2 つの文、または一覧の 2 つの項目は、どちらも同じキーワードで始まるか、
+どちらもキーワードなしで始まるとき、同じ種類である。
+この理由が当てはまるのは、次のものである。
 
 - 同じ種類の文。
   2 つのクラスの定義や、2 つのノードの `click` 文がこれに当たる。
 - 一覧の中の名前。
+  それぞれの前に同じキーワードがあるもの（`evt Alpha evt Beta`）も含む。
 - スタイルの CSS の宣言。
 - コメントどうしと、ディレクティブどうし。
 - 呼び出しの引数と、2 つの `---` の行の間のテキストのうち、
@@ -821,12 +824,15 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 どの順序が何かを伝えているかは、テキストからは分からず、並べ替えた後では、
 読み手は元の順序を取り戻せない。
 そのため、同じ種類の項目は、書かれた順のほうが読みやすく、その順に印字する。
-requirement 図の `id` と `text` のようにキーワードが名指す欄と、
-円グラフの `title` とセクションのように種類の違う文は、同じ種類の項目ではない。
+違うキーワードで始まる文と欄は、同じ種類の項目ではない。
+requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
+cynefin 図の `clear` と `complex`、
+円グラフの `title` とセクションがこれに当たる。
 
 [fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
 [fixture: venn/name-lists/name-order-keep]
-[fixture: c4/statements-one-per-line/excess-kept]
+[fixture: c4/statements-one-per-line/excess-order-kept]
+[fixture: eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept]
 [fixture: flowchart/comments/tab-indented-and-consecutive]
 [fixture: er/directives/before-header]
 [fixture: radar/hidden-forms/yaml-two-forms]
