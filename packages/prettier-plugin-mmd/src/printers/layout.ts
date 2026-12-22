@@ -1189,8 +1189,15 @@ function protectWholePrefixes(
         start: previous.start,
         end: through,
         writtenIndentation: "",
+        protectedPrefix: true,
       }
-    else kept.push({ start: from, end: through, writtenIndentation: "" })
+    else
+      kept.push({
+        start: from,
+        end: through,
+        writtenIndentation: "",
+        protectedPrefix: true,
+      })
     position = through
   }
   return withKept(atoms, kept)

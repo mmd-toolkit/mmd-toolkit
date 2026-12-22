@@ -43,6 +43,14 @@ export interface Atom {
   readonly writtenIndentation?: string
   /** Alignment of a later-line atom and its preceding own-line trivia. */
   readonly statementPadding?: string
+  /**
+   * The whole text of a segment up to a `;` that the line rule keeps, which
+   * the printer leaves as written so that no `;` that mermaid.js ignores
+   * changes (see `protectWholePrefixes`): no rule prints a run in it as one
+   * space, also where the segment lies inside a text of the slots, after a
+   * U+2028 or U+2029.
+   */
+  readonly protectedPrefix?: true
 }
 
 /**

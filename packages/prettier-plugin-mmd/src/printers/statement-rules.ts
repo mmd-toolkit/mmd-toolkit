@@ -17,7 +17,12 @@ import {
   readStyles,
   styleRunEdits,
 } from "./style-text.ts"
-import { collapseRunEdits, findTextEnd, staysAsWritten } from "./text-runs.ts"
+import {
+  collapseRunEdits,
+  findTextEnd,
+  isReachedByWhiteSpace,
+  staysAsWritten,
+} from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
@@ -837,6 +842,26 @@ function holdsOnlyBlanksToLineEnd(
 }
 
 /**
+ * `holdsOnlyBlanksToLineEnd`, also where a `;` that the line rule ignores and
+ * that ends the text follows the blanks: mermaid.js removes that `;` and what
+ * follows it before it reads the text, so the text ends where the line would
+ * end without them (see `findTextEnd`).
+ */
+function endsLineOrAtIgnoredSemicolon(
+  source: Source,
+  to: number,
+  isBlank: (character: string) => boolean,
+): boolean {
+  if (holdsOnlyBlanksToLineEnd(source, to, isBlank)) return true
+  const lineEnd = lineEndOf(source, to, true)
+  const semicolon = skipBlanks(source, to, lineEnd, isBlank)
+  return (
+    source.ignoredSemicolons.has(semicolon) &&
+    findTextEnd(source, to, lineEnd, isBlank).semicolon === semicolon
+  )
+}
+
+/**
  * The place at the end of `[from, to)`: the directives that touch each other
  * after the spaces and tabs at its end. `afterPlace` is where the place ends,
  * `placeStart` where it starts, the same offset where there is none, and
@@ -910,7 +935,11 @@ function endsWithBreakingDirectives(
  * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
  * `staysAsWritten`) is not accepted: the line without the blanks after it
  * prints the gap before the place as the rule of the texts reaches it, and that
- * rule does not reach such a text (see `LineEndRules`).
+ * rule does not reach such a text (see `LineEndRules`). The place is the end of
+ * the text where a `;` that the line rule ignores follows it, as it is where
+ * the line ends there (see `endsLineOrAtIgnoredSemicolon`): the tree holds that
+ * `;` in the value where blanks follow the last directive, and leaves it out
+ * where none do.
  */
 function endsWithPlaceAfterText(
   source: Source,
@@ -918,7 +947,7 @@ function endsWithPlaceAfterText(
   isBlank: (character: string) => boolean,
   gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
-  if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
+  if (!endsLineOrAtIgnoredSemicolon(source, to, isBlank)) return false
   const { placeStart, afterPlace, headEnd } = findPlace(
     source,
     [from, to],
@@ -986,6 +1015,15 @@ export function keptWithDirectiveEnd(
 }
 
 /**
+ * Which blanks of the text after a keyword a declared `white-space` makes the
+ * drawing show: `"start"` the ones before the text, `"both"` the ones before it
+ * and at its end. A text that no declared `white-space` reaches, and a text of
+ * a statement that passes none, is drawn the same without them
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ */
+export type WhiteSpaceBlanks = "start" | "both"
+
+/**
  * Leaves the spaces and tabs at the start of the text that a statement holds
  * after its keyword out of what is printed, and those at its end: a title, a
  * setting. The keyword takes one whitespace character, and mermaid.js keeps the
@@ -1016,17 +1054,26 @@ export function trimTextAfterKeyword(
   text: Range | null,
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
+  drawnBlanks?: WhiteSpaceBlanks,
 ): void {
   if (text === null) return
-  const [, to] = text
+  const [from, to] = text
   const textStart = findTextStart(source, text, isSpaceOrTab)
   if (textStart.start >= to) return
   const { start, blanks, skipsDirective } = textStart
-  const edits: TextEdit[] = blanks.map((range) => ({ range, replacement: "" }))
-  appendItems(
-    edits,
-    collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
-  )
+  // Where a declared `white-space` keeps the blanks of the text in the drawing,
+  // the ones that it draws stay as written (see `WhiteSpaceBlanks`).
+  const reached =
+    drawnBlanks !== undefined && isReachedByWhiteSpace(source, from, to)
+  const edits: TextEdit[] = reached
+    ? []
+    : blanks.map((range) => ({ range, replacement: "" }))
+  if (!(reached && drawnBlanks === "both")) {
+    appendItems(
+      edits,
+      collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
+    )
+  }
   replaceInAtoms(source, atoms, edits)
 }
 

@@ -21,9 +21,16 @@ without it, 2 with it): `gitGraph:` is printed `gitGraph`, and every version
 that counts reads and draws the two forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The colon after a direction stays, since mermaid.js rejects `gitGraph LR`
-without it. So does a colon that a directive precedes, since a version that
-counts rejects such a header without the colon when a statement follows on the
-next line, and accepts it with the colon (see
+without it. It touches the direction: `gitGraph LR :` is printed `gitGraph LR:`.
+The touching colon reads better, as
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
+reads as the end of the header word, where a colon that stands apart stands
+alone before the line break. Every version that counts draws the two forms the
+same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A colon that a directive precedes stays too, since a version that counts rejects
+such a header without the colon when a statement follows on the next line, and
+accepts it with the colon (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The directive stands after the space that the gap has without it, which is none

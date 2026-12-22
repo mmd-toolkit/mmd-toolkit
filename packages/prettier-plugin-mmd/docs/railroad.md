@@ -493,7 +493,10 @@ railroad-peg-beta
 
 ### Postfixes
 
-Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG. Keep the
+Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG: a postfix
+is a mark that modifies its operand, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `a !` as `a!`. Keep the
 EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
 operators changes the drawing. EBNF special-sequence priority is already
 represented by the AST: question marks inside its raw leaf are not reinterpreted
@@ -506,7 +509,8 @@ groups. In EBNF the postfix `?` is printed as written too.
 
 [fixture: railroad/postfixes/ebnf-special-priority]
 
-[fixture: railroad/postfixes/peg-suffixes]
+[fixture: railroad/postfixes/peg-suffixes] [fixture:
+railroad/postfixes/peg-suffixes-tab]
 
 Input (escaped): `"railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;"`.
 
@@ -530,13 +534,17 @@ railroad-peg-beta
 
 ### Predicates
 
-PEG predicates print `&expr` and `!expr`, retaining the entire suffix operand.
-Keep groups, postfixes and nested predicates inside groups. Tight prefix spacing
-shows the operand; the Db label is not a replacement expression.
+PEG predicates print `&expr` and `!expr`, retaining the entire suffix operand: a
+predicate is a mark that modifies its operand, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `! a` as `!a`. Keep groups,
+postfixes and nested predicates inside groups. Tight prefix spacing shows the
+operand; the Db label is not a replacement expression.
 
 [fixture: railroad/predicates/peg-nested]
 
-[fixture: railroad/predicates/peg-operands]
+[fixture: railroad/predicates/peg-operands] [fixture:
+railroad/predicates/peg-operands-tab]
 
 Input (escaped): `"railroad-peg-beta\nr<- & ( ! \"inner\" ) \"tail\";"`.
 

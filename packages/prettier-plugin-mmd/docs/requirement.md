@@ -241,26 +241,44 @@ fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-spaces and tabs outside an unquoted value. Internal runs of spaces and tabs
-inside quoted and unquoted single-line values are printed as one space, subject
-to the exclusions in
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
+spaces and tabs outside an unquoted value. Quoted and unquoted field values keep
+their runs of spaces and tabs, those at the ends of a value in quotes too: some
+of the versions of mermaid.js that count draw them when a long text wraps, and
+the formatter does not know the width at which it wraps (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: fields/value-outer-whitespace-dropped] [fixture:
-fields/value-inner-runs-collapsed] [fixture:
-fields/string-values-runs-collapsed]
+[fixture: fields/long-text-runs-kept] [fixture:
+fields/string-value-end-runs-kept] [fixture: fields/string-value-end-tabs-kept]
+[fixture: fields/long-element-type-runs-kept] [fixture:
+fields/value-outer-whitespace-dropped] [fixture: fields/value-inner-runs-kept]
+[fixture: fields/string-values-runs-kept] [fixture:
+fields/string-values-keyword-runs-kept] [fixture:
+fields/long-string-values-keyword-runs-kept] [fixture:
+fields/long-string-values-tabs-kept]
 
 The value of an `id`, a `text`, a `type`, and a `docRef` in quotes is printed
 without them where it is words of letters, digits, and `_` with spaces between
 them and its first word is not a keyword of the diagram: `text: "the test text"`
-is printed `text: the test text`, and `text: "risk high"` stays in quotes. A
-value is judged as it is printed, so `text: "a b"` with a tab between the
-letters is printed `text: a b`, unless the diagram holds `white-space`, which
-keeps the runs of the value and so the quotes.
+is printed `text: the test text`, and `text: "risk high"` stays in quotes. A run
+of spaces between the words counts as one space here and stays as written, since
+the versions of mermaid.js that count draw the value the same with and without
+quotes whatever its runs are: `type: "a  b"` is printed `type: a  b`. A value
+with a tab between its words keeps its quotes, and the tab: no pair of marks
+stands round the value, so without the quotes the tab would look like a gap
+between two words ([rule 3](./printed-form.md#3-a-spelling)). So `text: "a b"`,
+with a tab between the letters, stays as written, in a diagram whose frontmatter
+or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+too. A `style` or a `classDef` that names the property reaches no value, so it
+changes nothing there.
 
 [fixture: fields/plain-values-without-quotes] [fixture:
-fields/string-values-tabs-collapsed] [fixture:
-fields/string-values-tabs-kept-with-white-space]
+fields/string-values-tabs-kept] [fixture:
+fields/string-values-tabs-kept-with-white-space] [fixture:
+fields/string-value-tabs-escaped-white-space-kept] [fixture:
+fields/string-values-tabs-white-space-style-quotes-kept]
 
 A `#`, a `%`, and a `;` inside an unquoted value are characters of the value,
 not the start of a comment.
@@ -322,7 +340,7 @@ requirementDiagram
 ```
 
 Input
-([fields/string-values-runs-collapsed-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-input.mmd)):
+([fields/string-values-runs-kept-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -337,16 +355,16 @@ docref: "http://x.test/a-b"
 ```
 
 Output
-([fields/string-values-runs-collapsed-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-output.mmd)):
+([fields/string-values-runs-kept-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-output.mmd)):
 
 ```mmd
 requirementDiagram
   requirement r {
     id: 1
-    text: " a: b, c "
+    text: " a:  b, c "
   }
   element e {
-    type: a b
+    type: a  b
     docRef: "http://x.test/a-b"
   }
 ```
@@ -537,9 +555,93 @@ the classes of an ER diagram does: `requirement r ::: a , b {` is printed
 class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
-words, which is part of the class.
+words, which is part of the class. The whitespace at the start and at the end of
+an unquoted class is no part of it, and is dropped. A run of spaces and tabs
+inside a class stays as written, in a requirement, in an element, in a statement
+of a name and its classes, and in a `class` statement, and so does one inside
+the name of a `classDef`, whatever the settings and the styles declare.
+mermaid.js gives a node the style of the `classDef` that has the same characters
+as one of its classes for a name, so `c   d` and `c d` are two classes: the node
+of `element e:::c   d {` takes no style from `classDef "c d" fill:red`, and
+printed `element e:::c d {` it takes it; `classDef "c   d" fill:red` gives no
+style to the node of the class `c d`, and printed `classDef "c d" fill:red` it
+does (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/requirement-class-runs-kept] [fixture:
+class-lists/requirement-class-tabs-kept] [fixture:
+class-lists/shorthand-class-runs-kept] [fixture:
+class-lists/shorthand-class-tabs-kept] [fixture:
+class-lists/element-class-runs-kept] [fixture:
+class-lists/element-class-tabs-kept] [fixture:
+class-lists/class-statement-class-runs-kept] [fixture:
+class-lists/class-statement-class-tabs-kept] [fixture:
+class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
+[fixture: class-lists/classes-with-spaces] [fixture:
+class-lists/element-classes-with-spaces] [fixture:
+class-lists/element-classes-with-tabs] [fixture:
+class-lists/element-string-classes-with-spaces] [fixture:
+class-lists/white-space-classdef-runs-kept] [fixture:
+class-lists/white-space-style-runs-kept] [fixture:
+class-lists/white-space-font-family-direct-class-list-runs-kept] [fixture:
+class-lists/white-space-theme-css-requirement-class-runs-kept] [fixture:
+class-lists/white-space-theme-css-shorthand-class-runs-kept] [fixture:
+class-lists/white-space-classdef-element-class-runs-kept] [fixture:
+class-lists/white-space-style-element-class-runs-kept] [fixture:
+class-lists/white-space-font-family-direct-element-class-list-runs-kept]
+[fixture: class-lists/white-space-theme-css-element-class-runs-kept]
+
+A `%%` or a `;` after the first character of an unquoted class is a character of
+the class, as in an unquoted name: the text after a `%%` is no comment, and the
+whitespace around them is part of the class and stays as written. This holds
+after the `:::` of a requirement, of an element, and of a name and its classes,
+and for a class on a line of its own in a `class` statement. `r:::c;  %% c` has
+the one class `c;  %% c`: `classDef "c; %% c" fill:red` gives its style to the
+node of `r:::c; %% c`, and none to the node of `r:::c;  %% c` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: class-lists/requirement-class-percent-and-semicolon-runs-kept]
+[fixture: class-lists/element-class-percent-and-semicolon-runs-kept] [fixture:
+class-lists/shorthand-class-percent-and-semicolon-runs-kept] [fixture:
+class-lists/class-statement-class-percent-and-semicolon-runs-kept]
+
+The spaces and tabs at the ends of a string are inside its quotes, so they are
+part of the class like a run inside it, and stay as written:
+`requirement r:::"  c  " {`, and the same with a tab at each end, takes no style
+from `classDef " c " fill:red`, and printed `requirement r:::" c " {` it takes
+it (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A selector of the settings that compares the characters of the `class`
+attribute, such as `[class*="c d"]`, changes none of this.
+
+[fixture: class-lists/requirement-string-class-ends-kept] [fixture:
+class-lists/element-string-class-ends-kept] [fixture:
+class-lists/shorthand-string-class-ends-kept] [fixture:
+class-lists/class-statement-string-class-ends-kept] [fixture:
+class-lists/classdef-name-string-ends-kept] [fixture:
+class-lists/requirement-string-class-end-tabs-kept] [fixture:
+class-lists/element-string-class-end-tabs-kept] [fixture:
+class-lists/shorthand-string-class-end-tabs-kept] [fixture:
+class-lists/class-statement-string-class-end-tabs-kept] [fixture:
+class-lists/classdef-name-string-end-tabs-kept] [fixture:
+class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
+class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
+class-lists/element-classes-with-spaces-kept-where-css-reads-class]
+
+The spaces and tabs between a class and a directive after it are one space, and
+the runs in the class stay: `r ::: c   d  %%{init: {}}%%  ` is printed
+`r:::c   d %%{init: {}}%%`. A directive inside the class
+(`c  %%{init: {}}%%  d`) leaves the class as written, and so does a `;` that
+ends it (`c   d;`). A U+2028 or a U+2029 after a class is whitespace to
+mermaid.js, which no class holds: it is dropped with the whitespace at the end
+of the line, and the runs of the class stay.
+
+[fixture: class-lists/shorthand-class-ends-dropped-before-directive] [fixture:
+class-lists/shorthand-class-directive-inside-kept] [fixture:
+class-lists/shorthand-class-ends-with-semicolon-kept] [fixture:
+class-lists/element-class-ends-dropped-before-directive] [fixture:
+class-lists/element-class-directive-inside-kept] [test: U+2028 after the class
+of a requirement] [test: U+2029 after the class of a requirement]
 
 A directive between the parts stays where it is.
 
@@ -591,6 +693,38 @@ requirementDiagram
   requirement r:::"a b", c {
   }
   r:::"d"
+```
+
+Input
+([class-lists/requirement-class-runs-kept-input.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-input.mmd)):
+
+```mmd
+requirementDiagram
+requirement r:::  c   d  {
+id: 1
+}
+requirement q:::"e   f" , g    h {
+id: 2
+}
+classDef "c d" fill:red
+classDef "e f" fill:blue
+classDef "g h" fill:green
+```
+
+Output
+([class-lists/requirement-class-runs-kept-output.mmd](../tests/fixtures/requirement/class-lists/requirement-class-runs-kept-output.mmd)):
+
+```mmd
+requirementDiagram
+  requirement r:::c   d {
+    id: 1
+  }
+  requirement q:::"e   f", g    h {
+    id: 2
+  }
+  classDef "c d" fill: red
+  classDef "e f" fill: blue
+  classDef "g h" fill: green
 ```
 
 ### Styles and classes
@@ -707,7 +841,8 @@ between the two lists, which are values that follow one another.
 
 [fixture: styles-and-classes/class-over-lines-joined] [fixture:
 styles-and-classes/class-uppercase-digit-next-line] [fixture:
-styles-and-classes/class-over-lines-quoted-joined]
+styles-and-classes/class-over-lines-quoted-joined] [fixture:
+styles-and-classes/class-names-strings-runs-kept]
 
 Otherwise the line break stays, since some of the versions that count reject
 such a name on the line of the node names (see
@@ -986,7 +1121,7 @@ requirement/statements-one-per-line/continued-semicolon-class-region-then-commen
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-empty-line-and-statement-ls]
 [test:
-requirement/statements-one-per-line/continued-semicolon-class-comment-then-whitespace-line]
+requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-whitespace-line]
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
@@ -1577,11 +1712,47 @@ A directive after the semicolon on the same line keeps the `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after a directive that is not closed is printed as written (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
+`;`, what the statement before the directive takes changes in one of three ways.
+After a word argument, as in `%%{wrap foo;`, the next line goes on the
+statement. Where no word follows the name, as in `%%{wrap;`, and a word
+character follows the whitespace, what follows the next word goes on it. At the
+end of the text, the value that the statement ends with (a title, a description,
+or a style) ends at the directive, without the `;`. The text without the `;` is
+drawn differently, or is rejected, in some of the versions that count (10.9.8
+rejects both forms), in these forms (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+
+- `style r fill:#f00 %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, each
+  before a line that holds a statement.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
+
+- `style r fill:red %%{wrap;` and `classDef c fill:#f00 %%{wrap;`, each before
+  the line `requirement q {`, and `classDef c fill:#f00 %%{wrap;` before that
+  line after `class r c`.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-style-before-block-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-class-def-before-block-kept]
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-no-argument-attached-class-def-before-block-kept]
+
+- `style r fill:red %%{wrap foo;` at the end of the text.
+
+  [fixture:
+  semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
+
+The `;` after a directive that is not closed is printed as written in this form
+too, where the directive takes the same text with the `;` and without it:
+`classDef c fill:#f00 %%{wrap;` at the end of the text.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-The same protection applies before U+2028 and U+2029; see
+A `;` before U+2028 and U+2029 is printed as written too; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: requirement before U+2028] [test: style semicolons:

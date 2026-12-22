@@ -2,6 +2,7 @@ import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
 import type { DbPath } from "./db-restore.ts"
 import { restoreStrings } from "./db-restore.ts"
 import { objectOf } from "./db-values.ts"
+import { withoutRuns } from "./text-run-margins.ts"
 
 /**
  * The diagram types whose Db holds colors that the formatter prints in another
@@ -179,13 +180,30 @@ function isColorFunction(text: string): boolean {
 }
 
 /**
- * The printed text with the spaces after the commas of the written text, where
- * the two are one color function and differ in nothing else; any other text is
- * returned as it is (docs/compatibility.md, Colors that are drawn the same).
+ * The printed text with the whitespace of the written text, where the two are
+ * one color function and differ in nothing else than the spaces after the
+ * commas, and, where the formatter prints each run of spaces and tabs as one
+ * space (`runsBecomeOneSpace`: the color of a `box` and of a `rect`, not the
+ * value of a Venn style), the runs; any other text is returned as it is
+ * (docs/compatibility.md, Colors that are drawn the same, and Runs of
+ * whitespace in a text that are drawn the same).
  */
-function withWrittenColorFunction(written: string, printed: string): string {
-  return isColorFunction(written) &&
-    withoutSpacesAfterCommas(written) === withoutSpacesAfterCommas(printed)
+function withWrittenColorFunction(
+  written: string,
+  printed: string,
+  runsBecomeOneSpace: boolean,
+): string {
+  /**
+   * The text as the comparison reads it: without the spaces after the commas,
+   * and with each run as one space where the formatter prints it so.
+   */
+  function compared(text: string): string {
+    return withoutSpacesAfterCommas(
+      runsBecomeOneSpace ? withoutRuns(text) : text,
+    )
+  }
+
+  return isColorFunction(written) && compared(written) === compared(printed)
     ? written
     : printed
 }
@@ -194,7 +212,8 @@ function withWrittenColorFunction(written: string, printed: string): string {
  * The Db of a sequence diagram with the color of each box (`fill`) and the text
  * of each `rect` (the message of the start of the rectangle) in the form of the
  * written Db, where the two differ in the spaces after the commas of a color
- * function. A list of another length stays as it is.
+ * function, and in the runs of spaces and tabs that the formatter prints as one
+ * space. A list of another length stays as it is.
  */
 function withWrittenSequenceColors(
   before: DbSummary,
@@ -231,7 +250,11 @@ function withWrittenSequenceColors(
         return item
       return {
         ...printedItem,
-        [key]: withWrittenColorFunction(writtenItem[key], printedItem[key]),
+        [key]: withWrittenColorFunction(
+          writtenItem[key],
+          printedItem[key],
+          true,
+        ),
       }
     })
   }
@@ -277,7 +300,7 @@ export function colorCaseDbForFormattingComparison(
     // The value of a property of a Venn style holds the text of its color
     // function as written.
     return diagramType === "venn"
-      ? withWrittenColorFunction(written, colors)
+      ? withWrittenColorFunction(written, colors, false)
       : colors
   }) as DbSummary
 }

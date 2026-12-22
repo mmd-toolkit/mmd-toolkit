@@ -188,7 +188,12 @@ mermaid.js が 2 つの文を読んだ所では、
 
 `;` がある行は、その文を一緒に残します。
 文の間の空白はほかと同じに整形し、`;` は書かれたまま残します。
-そのため、`accDescr { style:#x } a : 1d;` はそのまま印字します。
+行の 2 つの文の間の空白とタブは、空白 1 つにします。
+続けて並ぶ値の間の空白として、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
+空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -481,8 +486,17 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 コロンに接する名前にだけ上の空白 1 つを置きます。
 そろえた行が `printWidth` より長く、元の行よりも長くなるセクションは、
 そのままにします。
-`white-space` を含む図は、図の CSS が名前の末尾の空白を描くことがあり、
-そのときは空白で図が変わるので、コロンに接する名前も含めて、そのままにします。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図は、図の CSS が名前の末尾の空白を描くことがあり、
+そのときは空白で図が変わるので、コロンに接する名前も含めて、
+そのままにします（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+コメントの中の語は設定ではなく、そのような図のコロンはそろえます。
+
+[fixture: task-data/colon-touching-name-escaped-white-space-kept]
+
 名前の中にタブがあるセクションも、そのままにします。
 タブはエディターの次のタブ位置まで進むので、
 Prettier が数えるどの幅でもコロンをそろえられないからです。
@@ -492,6 +506,7 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-too-wide-kept]
 [fixture: task-data/colon-column-white-space-kept]
 [fixture: task-data/colon-touching-name-white-space-kept]
+[fixture: task-data/colon-column-white-space-comment-aligned]
 
 次の場合、タスクはコロンの前の空白を書かれたまま残し、
 ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。
@@ -909,14 +924,34 @@ gantt
 キーワードの後の区切りは空白 1 つで、値の先頭と末尾の空白とタブは除きます。
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+ただし、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+をタイトルについて宣言する図は、それらとタイトルの中の連なりを描くので、
+タイトルは書かれたまま残します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `title   Plan  ` は `title Plan` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
-中の空白とタブの連なりも空白 1 つで印字するので、
+その宣言がない図では、中の空白とタブの連なりも空白 1 つで印字するので、
 `title Plan  of   work` は `title Plan of work` と印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+宣言がある図では、`title    Plan  of   ` を変えません。
+その図では、タイトルの末尾にある、行の規則が無視する `;` の前の空白とタブも、
+その後ろの空白とタブも、書かれたまま残します。
+`;` の後ろにディレクティブが続くときも同じです。
+`title Plan style:#x` と空白 3 つと `;` も、
+`title Plan style:#x;` と空白 3 つも、`title Plan style:#x  ;  %%{x}%%` も、
+変えません。
+対象にするどの版も、それらのあるタイトルを違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+宣言がない図では、
+それらを印字しません（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
 対象にするどの版も、その空白で名前が異なる 2 つのセクションを別々に描き、
 除くと 1 つのセクションとして描くからです。
@@ -936,6 +971,26 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
+[fixture: titles-and-sections/title-white-space-start-blanks-kept]
+[fixture: titles-and-sections/title-white-space-end-space-kept]
+[fixture: titles-and-sections/title-white-space-end-spaces-kept]
+[fixture: titles-and-sections/title-white-space-end-tab-kept]
+[fixture: titles-and-sections/title-white-space-runs-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture: titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 値は `:`、`#`、`;`、`%%` を文字として含みます。
 

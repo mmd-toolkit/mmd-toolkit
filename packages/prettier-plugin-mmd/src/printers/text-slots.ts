@@ -12,54 +12,28 @@ import type { TextSlots } from "./text-runs.ts"
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The names that other statements refer to are left out: two names that
  * differ by a run are two things. So is the `accTitle`, which the browser shows
- * as a tooltip, and the title of a subgraph, which mermaid.js draws as an HTML
- * label. A type belongs to one diagram type.
+ * as a tooltip, and a text whose runs some version draws once it wraps (see
+ * `endTextSlots` and `keptTextSlots`). The accessibility texts are in
+ * `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
-  // flowchart
-  FlowchartAccDescrStatement: ["value"],
-  // agentflow
-  AgentflowAccDescrStatement: ["value"],
-  // class
-  ClassAccDescrStatement: ["value"],
-  ClassAnnotation: ["name"],
-  ClassAttribute: ["name"],
-  ClassMethod: ["name", "parameters"],
-  // state
-  StateAccDescrStatement: ["value"],
   // er
-  ErAccDescrStatement: ["value"],
   ErAttribute: ["dataType"],
   // sequence
   SequenceBoxStatement: ["text"],
   SequenceText: ["value"],
   SequenceTitleStatement: ["value"],
   // gantt
-  GanttAccDescrBlockStatement: ["value"],
   GanttTitleStatement: ["value"],
   // journey
-  JourneyAccDescrBlockStatement: ["value"],
   JourneyTitleStatement: ["value"],
-  // timeline
-  TimelineAccDescrBlockStatement: ["value"],
   // quadrant
   QuadrantAxisStatement: ["start", "end"],
   QuadrantPointStatement: ["name"],
   QuadrantQuadrantStatement: ["text"],
   QuadrantTitleStatement: ["value"],
   // xychart
-  XychartAccDescrStatement: ["value"],
   XychartTitleStatement: ["value"],
-  // requirement
-  RequirementAccDescrBlockStatement: ["value"],
-  RequirementAccDescrStatement: ["value"],
-  RequirementClassShorthandStatement: ["cssClasses"],
-  RequirementElementField: ["value"],
-  RequirementRequirementStatement: ["cssClasses"],
-  RequirementValueField: ["value"],
-  // c4
-  C4AccDescrBlockStatement: ["value"],
-  C4AccDescrStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
   VennTitleStatement: ["value"],
@@ -67,60 +41,262 @@ export const textSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
   // architecture
-  ArchitectureAccDescrBlockStatement: ["value"],
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
   // ishikawa
   IshikawaNode: ["text"],
   // packet
-  PacketAccDescrBlockStatement: ["value"],
   PacketSingleBlockStatement: ["label"],
-  // pie
-  PieAccDescrBlockStatement: ["value"],
-  // gitgraph
-  GitgraphAccDescrBlockStatement: ["value"],
   // radar
-  RadarAccDescrBlockStatement: ["value"],
   RadarAxis: ["label"],
   RadarCurve: ["label"],
   // railroad
   RailroadExpressionMember: ["expression"],
   RailroadRule: ["definition"],
   RailroadTerminalCall: ["value"],
-  // info
-  InfoAccDescrBlockStatement: ["value"],
   // treemap
-  TreemapAccDescrBlockStatement: ["value"],
   TreemapLeaf: ["name"],
   TreemapSection: ["name"],
-  // treeview
-  TreeviewAccDescrBlockStatement: ["value"],
   // wardley
-  WardleyAccDescrBlockStatement: ["value"],
   WardleyArrow: ["label"],
   WardleyLinkStatement: ["label"],
   // cynefin
-  CynefinAccDescrBlockStatement: ["value"],
   CynefinDomainItem: ["label"],
-  // the title and the accessibility statements of the other diagram types
-  AgentflowAccDescrBlockStatement: ["value"],
-  C4AccDescriptionStatement: ["value"],
+  // the titles of the other diagram types
   C4TitleStatement: ["value"],
+  TimelineTitleStatement: ["value"],
+}
+
+/**
+ * The fields of the accessibility statements (`accDescr`) that hold a text
+ * whose runs of spaces and tabs the formatter prints as one space, like those of
+ * `textSlots`. mermaid.js draws no element for such a text: the browser computes
+ * the accessible description of the figure from it, and drops the whitespace at
+ * its ends and collapses its runs whatever style or setting a diagram has, so
+ * that a style that keeps the runs of a label, and a setting that does, reach
+ * none of them (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same).
+ */
+export const accessibilityTextSlots: TextSlots = {
+  AgentflowAccDescrBlockStatement: ["value"],
+  AgentflowAccDescrStatement: ["value"],
+  ArchitectureAccDescrBlockStatement: ["value"],
+  ArchitectureAccDescrStatement: ["value"],
+  C4AccDescrBlockStatement: ["value"],
+  C4AccDescrStatement: ["value"],
+  C4AccDescriptionStatement: ["value"],
   ClassAccDescrBlockStatement: ["value"],
+  ClassAccDescrStatement: ["value"],
+  CynefinAccDescrBlockStatement: ["value"],
+  CynefinAccDescrStatement: ["value"],
   ErAccDescrBlockStatement: ["value"],
+  ErAccDescrStatement: ["value"],
   FlowchartAccDescrBlockStatement: ["value"],
+  FlowchartAccDescrStatement: ["value"],
+  GanttAccDescrBlockStatement: ["value"],
   GanttAccDescrStatement: ["value"],
+  GitgraphAccDescrBlockStatement: ["value"],
+  GitgraphAccDescrStatement: ["value"],
+  InfoAccDescrBlockStatement: ["value"],
+  InfoAccDescrStatement: ["value"],
+  JourneyAccDescrBlockStatement: ["value"],
   JourneyAccDescrStatement: ["value"],
+  PacketAccDescrBlockStatement: ["value"],
+  PacketAccDescrStatement: ["value"],
+  PieAccDescrBlockStatement: ["value"],
+  PieAccDescrStatement: ["value"],
   QuadrantAccDescrBlockStatement: ["value"],
   QuadrantAccDescrStatement: ["value"],
+  RadarAccDescrBlockStatement: ["value"],
+  RadarAccDescrStatement: ["value"],
+  RailroadAccDescrBlockStatement: ["value"],
+  RailroadAccDescrStatement: ["value"],
+  RequirementAccDescrBlockStatement: ["value"],
+  RequirementAccDescrStatement: ["value"],
   SequenceAccDescrBlockStatement: ["value"],
   SequenceAccDescrStatement: ["value"],
   StateAccDescrBlockStatement: ["value"],
+  StateAccDescrStatement: ["value"],
+  TimelineAccDescrBlockStatement: ["value"],
   TimelineAccDescrStatement: ["value"],
-  TimelineTitleStatement: ["value"],
+  TreemapAccDescrBlockStatement: ["value"],
+  TreemapAccDescrStatement: ["value"],
+  TreeviewAccDescrBlockStatement: ["value"],
+  TreeviewAccDescrStatement: ["value"],
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
+  WardleyAccDescrBlockStatement: ["value"],
+  WardleyAccDescrStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
+  XychartAccDescrStatement: ["value"],
+}
+
+/**
+ * The fields of the texts that no declared `white-space` reaches, since a run
+ * in them is drawn the same as one space, and whose runs of spaces and tabs the
+ * formatter prints as one space whatever the settings declare (docs/
+ * compatibility.md, Runs of whitespace in a text that are drawn the same). The
+ * title of a radar chart, a packet diagram, a treemap, a Wardley map, a cynefin
+ * diagram, and a gitGraph is read with each run as one space, so that the Db
+ * holds one space. The title of an architecture diagram, a treeView, an info
+ * diagram, and a railroad diagram is not in the Db, and nothing draws it. The
+ * label of a link and the label of a flow arrow of a Wardley map are drawn the
+ * same with a run and with one space. So are the label of a group and of a
+ * service of an architecture diagram, which mermaid.js draws word by word, the
+ * label of a `set` and of a `union` of a Venn diagram, and the class name of a
+ * block diagram, which mermaid.js only writes into the `class` attribute of an
+ * element. So are the texts of the blocks of a sequence diagram (`loop`, `opt`,
+ * `break`, `alt` and `else`, `par` and `and`, `critical` and `option`), but for
+ * a run of tabs alone between two characters, which the printer keeps because
+ * the text wraps (see `wrappedTextSlots`), and the color of a `rect`, which
+ * mermaid.js writes into the `fill` attribute of its rectangle, while its
+ * messages, notes, boxes, and aliases are not, and the text of its `link` and
+ * `links` statements is not either, since mermaid.js writes it into the `href`
+ * of a link. The title of a pie chart is no such text, since 10.9.8 draws its
+ * runs. A field that `textSlots` lists keeps the collapse of its runs, and a
+ * field that it does not list has no other effect.
+ */
+export const unreachedTextSlots: TextSlots = {
+  ArchitectureGroupStatement: ["title"],
+  ArchitectureServiceStatement: ["title"],
+  ArchitectureTitleStatement: ["value"],
+  BlockClassStatement: ["cssClass"],
+  CynefinTitleStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  SequenceBreakStatement: ["text"],
+  SequenceLoopStatement: ["text"],
+  SequenceOptStatement: ["text"],
+  SequenceRectStatement: ["color"],
+  SequenceSection: ["text"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  VennSubsetStatement: ["label"],
+  WardleyArrow: ["label"],
+  WardleyLinkStatement: ["label"],
+  WardleyTitleStatement: ["value"],
+}
+
+/**
+ * The diagram types whose texts all are reached by a declaration of
+ * `white-space` that stands directly in the rule of the figure, as
+ * `"fontFamily": "arial; white-space: pre"` writes it: a text inherits the
+ * property unless mermaid.js gives it one of its own. Some version that counts
+ * draws a run in a text of these types, and every version draws a run in the
+ * text of the other types as one space, but for the texts of
+ * `inheritingTextSlots` (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
+ */
+export const inheritingDiagrams: ReadonlySet<string> = new Set([
+  "gantt",
+  "ishikawa",
+  "pie",
+])
+
+/**
+ * The fields of a diagram type that `inheritingDiagrams` does not list whose
+ * text a declaration of `white-space` directly in the rule of the figure
+ * reaches: the text icon of an architecture service. Its labels are drawn word
+ * by word, and no run in them is drawn.
+ */
+export const inheritingTextSlots: TextSlots = {
+  ArchitectureServiceStatement: ["icon"],
+}
+
+/**
+ * The fields of a text whose runs between words stay, since some version of
+ * mermaid.js draws them once the text wraps, and whose runs at the ends are
+ * printed as one space, since none draws them (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). The title of a subgraph of a
+ * flowchart is such a text too (see `collectSubgraphTexts`). The runs at the
+ * ends of the name of a class attribute stay where a declared `white-space`
+ * reaches it, since 10.9.8 draws the gap after the visibility mark then.
+ */
+export const endTextSlots: TextSlots = {
+  // class
+  ClassAttribute: ["name"],
+  ClassMethod: ["name"],
+}
+
+/**
+ * The fields of a text whose runs stay as written, those at its ends too, since
+ * some version of mermaid.js draws them once the text wraps, and which
+ * mermaid.js draws the same with and without quotes (docs/requirement.md,
+ * Fields): a decision about its quotes reads each run as one space.
+ */
+export const keptTextSlots: TextSlots = {
+  // requirement
+  RequirementElementField: ["value"],
+  RequirementValueField: ["value"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * always wraps: the text of a block and of each of its sections, whatever a
+ * `wrap:` or a `nowrap:` and the settings say. mermaid.js breaks a text that
+ * wraps at the spaces and reads a run of tabs alone as part of a word, so that
+ * the tabs decide where a long word is cut: the runs of tabs alone stay as
+ * written, and every other run is printed as one space (docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same).
+ */
+export const wrappedTextSlots: TextSlots = {
+  SequenceBreakStatement: ["text"],
+  SequenceLoopStatement: ["text"],
+  SequenceOptStatement: ["text"],
+  SequenceSection: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * wraps where it starts with `wrap:`, and where it starts with neither prefix
+ * and the settings make it wrap (see `settingsEnableWrap`): the text of a
+ * message and of a note, and the description after `as`. The text of a `box`
+ * is read from its own node (see `canWrapText`). The runs of tabs alone in a
+ * text that can wrap stay, as in `wrappedTextSlots`.
+ */
+export const wrappableTextSlots: TextSlots = {
+  SequenceMessageStatement: ["text"],
+  SequenceNoteStatement: ["text"],
+  SequenceParticipantStatement: ["alias"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as a link: the name of the link and its URL, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). The runs outside the name and the URL are printed
+ * as one space.
+ */
+export const linkTextSlots: TextSlots = {
+  SequenceLinkStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as JSON: the strings of the JSON are the keys and the values of the
+ * links, and the keys and the values of the properties, which it keeps with the
+ * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). Every closed string of the text stays as written,
+ * a key as well as a value. The runs outside the strings are printed as one
+ * space.
+ */
+export const jsonTextSlots: TextSlots = {
+  SequenceLinksStatement: ["text"],
+  SequencePropertiesStatement: ["text"],
+}
+
+/**
+ * The fields of the statements of a sequence diagram whose text mermaid.js
+ * reads as the `id` of an element of the page, which the browser compares as
+ * written: the text of a `details` statement. Every run inside it stays as
+ * written (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export const elementIdTextSlots: TextSlots = {
+  SequenceDetailsStatement: ["text"],
 }
 
 /**
@@ -135,6 +311,20 @@ export const blankTextSlots: TextSlots = {
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
   MindmapShape: ["label"],
+}
+
+/**
+ * The fields of `textSlots` and `blankTextSlots` whose text mermaid.js writes
+ * whole into the `class` attribute of an element (the icon of a mindmap node
+ * in 10.9.8 and 11.7.0 only). Where the CSS of the diagram can read that
+ * attribute (`canReadClassAttribute`), the whitespace inside the text stays as
+ * written. The class and the icon of a kanban card are left out: neither
+ * appears in the SVG (docs/compatibility.md, Class texts that CSS can read).
+ */
+export const classAttributeSlots: TextSlots = {
+  BlockClassStatement: ["cssClass"],
+  MindmapClassStatement: ["cssClass"],
+  MindmapIconStatement: ["icon"],
 }
 
 const c4PersonOrSystem = ["alias", "label", "descr"]
@@ -228,6 +418,18 @@ export const c4TextFields: ReadonlySet<string> = new Set([
   "type",
   "descr",
 ])
+
+/**
+ * The arguments of a C4 statement that are texts that no declared
+ * `white-space` reaches, by the type of the statement: the description of a
+ * relationship, which mermaid.js does not draw (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same).
+ */
+export const c4UnreachedTextFields: Readonly<
+  Record<string, readonly string[]>
+> = {
+  C4RelationshipStatement: ["descr"],
+}
 
 /**
  * The arguments of a C4 statement that are texts also where they are named

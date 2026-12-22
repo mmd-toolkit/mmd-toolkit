@@ -191,8 +191,12 @@ A directive between two statements on a line moves with the statement after it.
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written. So
-`accDescr { style:#x } a : 1d;` is printed as it is.
+between them formatted as anywhere else, and the `;` stays as written. The
+spaces and tabs between two statements of the line become one space, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between
+values that follow one another: Prettier prints `margin: 1px    2px;` as
+`margin: 1px 2px;` in CSS. So `accDescr { style:#x } a : 1d;` is printed as it
+is, and `accDescr { style:#x }  a : 1d;`, with two spaces, is printed with one.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept] [fixture:
@@ -478,17 +482,25 @@ The colons stay where they are in these cases. A section in which no name has
 more than one space before its colon is left: no colon moves, and a name that
 touches its colon gets its one space as above. A section is left where the
 aligned lines would be longer than `printWidth` and longer than they are. A
-chart that holds `white-space` is left, with its names that touch their colons,
-since the CSS of the chart may draw the whitespace at the end of a name, and the
-figure then depends on it. A section where a name holds a tab is left too, since
-a tab reaches the next tab stop of the editor, and no width that Prettier counts
-lines the colons up.
+chart whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+is left, with its names that touch their colons, since the CSS of the chart may
+draw the whitespace at the end of a name, and the figure then depends on it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The word in a comment declares nothing, and the colons of such a chart are lined
+up.
+
+[fixture: task-data/colon-touching-name-escaped-white-space-kept]
+
+A section where a name holds a tab is left too, since a tab reaches the next tab
+stop of the editor, and no width that Prettier counts lines the colons up.
 
 [fixture: task-data/colon-column-tab-in-name-kept] [fixture:
 task-data/colon-column-single-space-kept] [fixture:
 task-data/colon-column-too-wide-kept] [fixture:
 task-data/colon-column-white-space-kept] [fixture:
-task-data/colon-touching-name-white-space-kept]
+task-data/colon-touching-name-white-space-kept] [fixture:
+task-data/colon-column-white-space-comment-aligned]
 
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their
@@ -880,17 +892,32 @@ gantt
 A `title` is printed as the settings are: one space after the keyword, and the
 value without the spaces and tabs at its start or at its end, which the Db keeps
 and which are drawn without (see
-[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
+unless the frontmatter or directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+for the title, which draws them and the runs inside the title: the title stays
+as written there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `title   Plan  ` is printed `title Plan`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
-a line, as Prettier prints `return  x;` and three spaces as `return x;`. A run
-of spaces and tabs inside the title is printed as one space, so
-`title Plan  of   work` is printed `title Plan of work` (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-The name of a `section` is printed as written, the whitespace at its start and
-at its end included: every version that counts draws two sections whose names
-differ by it apart, and as one section once it is left out (see
+a line, as Prettier prints `return  x;` and three spaces as `return x;`. Where
+no such declaration stands, a run of spaces and tabs inside the title is printed
+as one space, so `title Plan  of   work` is printed `title Plan of work` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
+where one stands, `title    Plan  of   ` is not changed. Where such a
+declaration stands, the spaces and tabs before a `;` that the line rule ignores
+at the end of the title, and after it, stay too, also where a directive follows
+the `;`: `title Plan style:#x`, three spaces, and `;` is not changed, nor is
+`title Plan style:#x;` followed by three spaces, nor is
+`title Plan style:#x  ;  %%{x}%%`, since every version that counts draws the
+title with them differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where none stands, they are not printed (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a
+`section` is printed as written, the whitespace at its start and at its end
+included: every version that counts draws two sections whose names differ by it
+apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `section  A` after `section A` stays so. A title of spaces and tabs only stays
 as written. Every version that counts rejects `title` with nothing after it (see
@@ -901,7 +928,32 @@ titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
-titles-and-sections/value-on-next-line]
+titles-and-sections/value-on-next-line] [fixture:
+titles-and-sections/title-white-space-start-blanks-kept] [fixture:
+titles-and-sections/title-white-space-end-space-kept] [fixture:
+titles-and-sections/title-white-space-end-spaces-kept] [fixture:
+titles-and-sections/title-white-space-end-tab-kept] [fixture:
+titles-and-sections/title-white-space-runs-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-spaces-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-before-tab-kept] [fixture:
+titles-and-sections/title-white-space-semicolon-after-tab-kept] [fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-before-spaces-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-after-spaces-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-before-tab-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-after-tab-kept]
+[fixture: titles-and-sections/title-white-space-semicolon-then-directive-kept]
+[fixture:
+titles-and-sections/title-white-space-semicolon-tabs-then-directive-kept]
+[fixture:
+titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
+[fixture: titles-and-sections/title-blanks-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-before-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
+[fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 The value holds `:`, `#`, `;`, and `%%` as characters.
 

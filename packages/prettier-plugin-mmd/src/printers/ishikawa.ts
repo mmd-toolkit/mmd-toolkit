@@ -38,11 +38,12 @@ import {
 /**
  * The end of the text of a node line that ends at `end`, without the spaces and
  * tabs at its end where the line holds a `;` that the line rule ignores next to
- * another `;` (`semicolonLines` are the starts of those lines): such a line is
- * printed as written up to its last `;`, and the spaces and tabs after it stay
- * out of it as they do out of any line (docs/ishikawa.md, Trailing whitespace).
- * A line that is printed as written for another reason, as one that a comment
- * region joins to the lines before it, keeps them (docs/ishikawa.md, Line
+ * another `;` (`semicolonLines` are the starts of those lines): the line that a
+ * directive that is not closed keeps is printed as written up to its last `;`
+ * (see `findIshikawaKeptLines`), and the spaces and tabs after it stay out of
+ * it as they do out of any line (docs/ishikawa.md, Trailing whitespace). A line
+ * that is printed as written for another reason, as one that a comment region
+ * joins to the lines before it, keeps them (docs/ishikawa.md, Line
  * separators). `end` itself where it is not the end of a physical line, where
  * an unclosed directive ends before the spaces and tabs, which the directive
  * takes, and where a comment holds them.
