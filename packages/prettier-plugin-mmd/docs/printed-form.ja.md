@@ -426,8 +426,8 @@ mermaid.js が空白 1 つと違うように描く連なりがそうである。
 両端の空白、改行と空行も含まれる。
 ただし、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-が空白とタブの連なりを空白 1 つにする所では、
-文字列の端の連なりと、空白とタブだけの文字列も空白 1 つにする。
+が空白とタブの連なりを空白 1 つにする所では、文字列の端の連なりと、
+空白とタブだけの文字列も空白 1 つにする。
 radar の図の `["  A  "]` は `[" A "]` と印字する。
 Prettier は、JavaScript、JSON、CSS、YAML の文字列の中身を、
 書かれたまま印字する（`x = "  a  ";`、`content: "  a  ";`）。
@@ -724,8 +724,9 @@ JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれ�
 [fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
 packet/label-content/label-escapes]
 
-テキストの中の、空白でもタブでも LF でもない空白文字
-（no-break space や U+2028 など）も同じである。
+テキストの中の、
+空白でもタブでも LF でもない空白文字（no-break space や U+2028
+など）も同じである。
 Prettier は、JavaScript の文字列でも Markdown の段落でも、
 それを書かれたまま印字する。
 
