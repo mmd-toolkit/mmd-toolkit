@@ -1295,12 +1295,13 @@ form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`. The spaces inside a name
-stay because trimming them changes the SVG (`set " A "` is the set whose name
-has a space before and after `A`); the spaces inside a style string stay as
-written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
-form: Prettier prints the inside of a string in CSS as written. A run of spaces
-and tabs inside a label other than that of a `text` statement, or inside a title
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. The spaces inside a name stay because trimming them changes the
+SVG (`set " A "` is the set whose name has a space before and after `A`); the
+spaces inside a style string stay as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form:
+Prettier prints the inside of a string in CSS as written. A run of spaces and
+tabs inside a label other than that of a `text` statement, or inside a title
 value, is printed as one space, and the spaces at the end of a title are left
 out (see [Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).

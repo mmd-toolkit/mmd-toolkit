@@ -951,7 +951,8 @@ multi-line-statements/axis-trivia-with-multiline-string]
 Directive interiors stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
-several lines and every line after the first starts with `*`.
+several lines and every line after the first, the line of the closing mark
+included, starts with `*`.
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail] [fixture:
 xychart/multi-line-statements/directive-star-interior-kept]

@@ -671,9 +671,10 @@ when Mermaid drops them from its id. The padding of a name stays, since two
 flows whose names differ only by it are drawn differently from the same two
 written alike, in every version that counts, with either layout:
 `flow " F " tail` with `flow "F" tail`, and `flow "F  G" tail` with
-`flow "F G" tail`. Unlike flowchart, Agentflow does not reject this use of
-`click` or read LF after `end` as name text. A connector has a name but no
-closing `end`.
+`flow "F G" tail` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Unlike flowchart, Agentflow does not reject this use of `click` or read LF after
+`end` as name text. A connector has a name but no closing `end`.
 
 [fixture: names-and-headings/name-collapse-unsafe] [fixture:
 names-and-headings/name-click-reindent-unsafe] [fixture:
@@ -1721,12 +1722,12 @@ Preserve blanks inside values, metadata and directives. The interior of a
 directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`. An empty line inside a
-quoted label stays as written because removing it changes the drawing, with
-either layout. The empty lines inside a metadata block and inside a directive
-change nothing that is drawn. Agentflow comments leave LF and do not consume
-following blanks; no blank-line-pairing divergence applies. Default size
-branches override ordinary blank layout.
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. An empty line inside a quoted label stays as written because
+removing it changes the drawing, with either layout. The empty lines inside a
+metadata block and inside a directive change nothing that is drawn. Agentflow
+comments leave LF and do not consume following blanks; no blank-line-pairing
+divergence applies. Default size branches override ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]
@@ -1829,10 +1830,11 @@ align standalone directives, and place a directive within a printed line as
 under [Directives](./flowchart.md#directives). The interior of a directive stays
 as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
-interior has several lines and every line after the first starts with `*`.
-Standalone directives stand at the depth of the neighbouring statements, except
-the line of directives that touch each other right after a click statement that
-holds an erased `click` and ends its line, which stands at the first column (see
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. Standalone directives stand at the depth
+of the neighbouring statements, except the line of directives that touch each
+other right after a click statement that holds an erased `click` and ends its
+line, which stands at the first column (see
 [Click statements](#click-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as

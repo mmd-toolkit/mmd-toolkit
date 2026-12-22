@@ -1733,8 +1733,9 @@ standalone directives, and place a directive within a printed line as under
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`. A directive on a line of
-its own stands at the level of the surrounding statements.
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. A directive on a line of its own stands at the level of the
+surrounding statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

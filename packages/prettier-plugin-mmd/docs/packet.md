@@ -673,7 +673,8 @@ Ordinary standalone starts align one body step in; multiline interiors and
 EOF-reaching endings stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
-several lines and every line after the first starts with `*`.
+several lines and every line after the first, the line of the closing mark
+included, starts with `*`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can

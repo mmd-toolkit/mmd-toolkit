@@ -552,8 +552,8 @@ retain swallowed source and continuation columns. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`. Retained prefixes and
-protected segments override alignment.
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. Retained prefixes and protected segments override alignment.
 
 [fixture: info/comments/comments-align] [fixture:
 info/comments/directive-star-interior-kept]
@@ -609,9 +609,9 @@ directives, multiline contents, malformed init arguments and EOF-reaching
 endings. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`. Do not gather, reformat or
-delete them: an init directive can change configuration even though info’s Db
-remains empty.
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. Do not gather, reformat or delete them: an init directive can
+change configuration even though info’s Db remains empty.
 
 [fixture: info/global-directives/global-colon-brace] [fixture:
 info/global-directives/directive-star-interior-kept]

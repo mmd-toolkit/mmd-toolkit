@@ -499,7 +499,8 @@ complete multiline directives and name interiors. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
-lines and every line after the first starts with `*`.
+lines and every line after the first, the line of the closing mark included,
+starts with `*`.
 
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
