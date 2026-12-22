@@ -46,9 +46,10 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 書かれたまま残すテキスト（`accDescr` ブロックの行など）は、
 行ごとの桁を保ちます。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
+テキストのないブロックでは `accDescr` と同じ段に置きます。
+`}` が `{` のある行と同じ段に立つ場合のこの深さは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: indentation/description-block-lines-kept]
@@ -1256,8 +1257,9 @@ Prettier は、
 [fixture: empty-description-blocks/in-body-over-lines-joined]
 
 ディレクティブかコメント行を含むブロックは、その内容と改行を保ちます。
-独立した注釈をブロックの 1 段内側に置き、
-独立した `}` は `accDescr` にそろえます。
+独立した注釈をブロックの 1 段内側に置き、独立した `}` は、
+テキストのあるブロックでは `{` のある行、
+ないブロックでは `accDescr` にそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -1401,9 +1403,10 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
+テキストのないブロックでは `accDescr` と同じ段に置きます。
+`}` が `{` のある行と同じ段に立つ場合のこの深さは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: accessibility-statements/block-lines-kept]
@@ -1549,14 +1552,15 @@ accDescr: direction RL
   }
 ```
 
-`{` が、`accDescr` の行、コメント、ディレクティブの後の、
-自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+テキストのあるブロックで、`{` が、`accDescr` の行、コメント、
+ディレクティブの後の、自分だけの行にあるとき、`{` は文より 1 段深く置きます。
 括弧の間の行は `{` よりさらに 1 段深く置き、
 閉じる `}` は `{` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: accessibility-statements/brace-on-a-later-line]
+[fixture: accessibility-statements/brace-on-a-later-line-comment-only]
 [fixture: accessibility-statements/brace-on-the-next-line]
 [fixture: accessibility-statements/brace-after-a-directive]
 

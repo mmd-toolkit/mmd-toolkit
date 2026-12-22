@@ -63,11 +63,13 @@ The later text lines of an `accDescr` block stand one level inside the line that
 holds the `{` (see [Multi-line values](#multi-line-values)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+a block, one level deeper than the line that opens it. In a block that holds
+text, a separate `}` stands at the level of the line that holds the `{`, and in
+one without text at the level of the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth
+where the `}` stands at the level of the line that holds the `{`: it puts the
+closing line at the level of the opening line, as Prettier prints the closing
+line of a block.
 
 [fixture: indentation/description-block-under-a-section]
 
@@ -1147,11 +1149,13 @@ inside the line that holds the `{` (see
 [Multi-line values](#multi-line-values)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+a block, one level deeper than the line that opens it. In a block that holds
+text, a separate `}` stands at the level of the line that holds the `{`, and in
+one without text at the level of the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth
+where the `}` stands at the level of the line that holds the `{`: it puts the
+closing line at the level of the opening line, as Prettier prints the closing
+line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -1538,14 +1542,16 @@ timeline
   }
 ```
 
-A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
-a directive, stands one level deeper than the statement. The lines between the
-braces stand one level deeper than the `{`, and the closing `}` stands at the
-level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this, as Prettier prints the closing line of a block at the level of the
-line that opens it.
+In a block that holds text, a `{` that stands on a line of its own, after the
+`accDescr` line, a comment, or a directive, stands one level deeper than the
+statement. The lines between the braces stand one level deeper than the `{`, and
+the closing `}` stands at the level of the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints the closing line of a block at the level of the line that opens
+it.
 
 [fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
 multi-line-values/brace-on-the-next-line] [fixture:
 multi-line-values/brace-after-a-directive]
 

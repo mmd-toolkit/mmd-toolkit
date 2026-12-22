@@ -3867,11 +3867,14 @@ mermaid.js が説明の両端の空白を取り除くからです。
 `subgraph`、`flow`、`global` の本文の中の説明は、
 mermaid.js がノードの名前として、
 または後の flow のメンバーを決めるテキストとして、
-2 行目以降の列とともに読むので、行末の空白とタブも書かれたまま残します。
+2 行目以降の列とともに読むので、最後のテキストの行を除いて、
+行末の空白とタブも書かれたまま残します。
 詳しくは
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」の行を、
 参照してください。
 
+[test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
+accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture: flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
 [fixture: er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
@@ -15871,7 +15874,7 @@ usecase の CSS 宣言の単語間の連なりは、空白 1 つにします。
 説明本文は[説明ブロックの字下げ](#説明ブロックの字下げ)に従い、
 文字と改行を保ちながら普通の行頭の字下げと独立した閉じ波括弧をそろえます。
 コメントだけの本文も同じ本文・閉じ括弧の配置にします。
-独立した閉じ波括弧は文と同じ段に置きます。
+独立した閉じ波括弧は `{` のある行と同じ段に置きます。
 `{` が文と同じ行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 閉じる行を開く行と同じ段に置く形を与えます。

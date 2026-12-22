@@ -1517,6 +1517,7 @@ Prettier がブロックを閉じる行を印字する形です。
 
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
+[fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed]
 [fixture: treemap/description-blocks/empty]

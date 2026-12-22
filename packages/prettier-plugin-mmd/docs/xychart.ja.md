@@ -768,11 +768,13 @@ Prettier は行末の空白とタブを取り除きます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
+テキストのないブロックでは `accDescr` と同じ段に置きます。
+`}` が `{` のある行と同じ段に立つ場合のこの深さは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
-閉じていないブロックはテキストの最後まで続き、`}` を足しません。
+閉じていないブロックの行は、`{` のある行より 1 段深く置きます。
+ブロックはテキストの最後まで続き、`}` を足しません。
 足すと、アクセシビリティのテキストが変わるか、描画が終わらなくなるためです。
 
 [fixture: accessibility-statements/block-lines-kept]
@@ -907,8 +909,10 @@ Prettier は中身のない `{}` の内側に、空白を置きません。
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: xychart Unicode and tab interiors]
 
-指令かコメント行を持つブロックは、内容と改行を保ち、独立した注釈を 1 段内側、
-閉じ括弧を文の段に置きます。
+指令かコメント行を持つブロックは、内容と改行を保ち、
+独立した注釈を 1 段内側に置き、
+閉じ括弧はテキストのあるブロックでは `{` のある行と同じ段、
+ないブロックでは文の段に置きます。
 ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
 テキストの最後で閉じていないブロックは、
 `}` を足さずに `accDescr {` と印字します（詳しくは、
@@ -1100,14 +1104,16 @@ xychart
   }
 ```
 
-`{` が、`accDescr` の行、コメント、ディレクティブの後の、
-自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+テキストのあるブロックで、`{` が、`accDescr` の行、コメント、
+ディレクティブの後の、自分だけの行にあるとき、`{` は文より 1 段深く置きます。
 括弧の間の行は `{` よりさらに 1 段深く置き、
 閉じる `}` は `{` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
 [fixture: multi-line-values/brace-on-the-next-line]
 [fixture: multi-line-values/brace-after-a-directive]
 

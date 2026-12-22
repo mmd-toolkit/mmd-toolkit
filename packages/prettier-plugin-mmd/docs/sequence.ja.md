@@ -2201,9 +2201,8 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -2230,13 +2229,12 @@ mermaid.js は説明から行送り後の字下げを除きます。
 [fixture: multi-line-values/data-block-in-block-indented]
 
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。
-そのコメント行は、`accDescr` より 1 段深く置きます。
+そのコメント行は、`{` のある行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 このコメント行をブロックを開く行より 1 段深く置きます。
 Prettier がブロック内のコメント行を印字する形です。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: multi-line-values/accdescr-block-comment-only]
@@ -2245,7 +2243,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 テキストの終わりで閉じる説明ブロック（`accDescr {` の後に `}` がないもの）は、
 mermaid.js が受理します（詳しくは、
 [文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)を参照）。
-その本文行は、閉じたブロックと同じく文より 1 段深く置き、`}` は足しません。
+その本文行は、閉じたブロックと同じく `{` のある行より 1 段深く置き、
+`}` は足しません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
@@ -2416,6 +2415,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
 [fixture: multi-line-values/brace-on-the-next-line]
 [fixture: multi-line-values/brace-after-a-directive]
 

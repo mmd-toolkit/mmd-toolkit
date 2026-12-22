@@ -1430,7 +1430,8 @@ indented is printed at the start of its line, with its body one step inside it
 (see [Title](#title)).
 
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
-treemap/description-blocks/brace-on-a-later-line]
+treemap/description-blocks/brace-on-a-later-line] [fixture:
+treemap/description-blocks/brace-on-a-later-line-comment-only]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed] [fixture:
 treemap/description-blocks/empty]

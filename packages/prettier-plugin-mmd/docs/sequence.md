@@ -2155,13 +2155,13 @@ among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
 Prettier prints the statements of a function body. A block that holds no text,
 only comments and directives, has no empty line at its start or at its end
-either. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block. mermaid.js
-discards the indentation after a line feed from the description. Mermaid.js
-records spaces at the end of an internal description line as part of the
-description in the Db, and the formatter drops them, as
+either. A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block. mermaid.js discards the indentation after a line feed
+from the description. Mermaid.js records spaces at the end of an internal
+description line as part of the description in the Db, and the formatter drops
+them, as
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 defines.
 
@@ -2176,13 +2176,13 @@ multi-line-values/accdescr-block-blank-lines-at-the-ends-dropped-comment-aligned
 [fixture: multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
-comment lines stand one level deeper than the `accDescr`.
+comment lines stand one level deeper than the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level deeper than the line that opens the block, as Prettier prints
-comment lines inside a block. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+comment lines inside a block. A separate `}` stands at the level of the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the opening line, as
+Prettier prints the closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-comment-only] [fixture:
 multi-line-values/accdescr-block-without-text-kept]
@@ -2190,12 +2190,13 @@ multi-line-values/accdescr-block-without-text-kept]
 A description block that the text ends, as in `accDescr {` with no `}` after it,
 is accepted by mermaid.js (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context)),
-and its body lines stand one level inside the statement as in a closed block; no
-`}` is added. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this level: mermaid.js reads these lines without their indentation, so they are
-lines inside a block, one level deeper than the line that opens it. An
-unfinished description block receives no `}` because closing it changes the
-accessible text, even when its body contains text.
+and its body lines stand one level inside the line that holds the `{` as in a
+closed block; no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. An unfinished description
+block receives no `}` because closing it changes the accessible text, even when
+its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]
@@ -2346,6 +2347,8 @@ gives this, as Prettier prints the closing line of a block at the level of the
 line that opens it.
 
 [fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-a-later-line-unclosed] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
 multi-line-values/brace-on-the-next-line] [fixture:
 multi-line-values/brace-after-a-directive]
 

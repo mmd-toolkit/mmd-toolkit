@@ -2107,9 +2107,8 @@ stateDiagram-v2
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 mermaid.js は説明から行送り後の字下げを除きます。
 
@@ -2231,6 +2230,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
 [fixture: multi-line-values/brace-on-the-next-line]
 [fixture: multi-line-values/brace-after-a-directive]
 

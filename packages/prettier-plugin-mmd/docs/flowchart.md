@@ -2346,7 +2346,8 @@ The documentation of mermaid.js has no example of a block on one line.
 
 Multiline body columns follow the top-level or subgraph rules in
 [Multi-line values](#multi-line-values), and a closing brace on its own line
-aligns with `accDescr`, whether written at column zero or indented.
+stands at the level of the line that holds the `{`, whether written at column
+zero or indented.
 
 [fixture: accessibility-lines/block-close-column-zero] [fixture:
 accessibility-lines/block-close-indented] [fixture:
@@ -2450,6 +2451,9 @@ gives this, as Prettier prints the closing line of a block at the level of the
 line that opens it.
 
 [fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/swimlane-brace-on-a-later-line-unclosed] [fixture:
+multi-line-values/brace-on-a-later-line-unclosed] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
 multi-line-values/brace-on-the-next-line] [fixture:
 multi-line-values/brace-after-a-directive]
 
@@ -3279,10 +3283,10 @@ multi-line-values/swimlane-blank-lines-at-the-start-dropped] [fixture:
 multi-line-values/swimlane-blank-lines-at-the-end-dropped] [fixture:
 multi-line-values/swimlane-no-text-blank-lines-at-the-ends-dropped]
 
-A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-kept] [fixture:
 multi-line-values/accdescr-block-closing-brace-aligned]
@@ -3322,7 +3326,9 @@ Blocks on one line follow
 and empty blocks without trivia follow
 [Accessibility lines](#accessibility-lines). A block without text, whose lines
 are only comment lines, holds no value: its comment lines stand one level deeper
-than the `accDescr`, and its `}` at the level of the `accDescr`.
+than the line that holds the `{`, and its `}` at the level of that line. The
+lines of a block that is not closed stand one level deeper than the line that
+holds the `{` too, and no `}` is added.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level inside the block, as Prettier prints the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that

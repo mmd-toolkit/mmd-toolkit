@@ -2076,9 +2076,8 @@ accessibility/block-spaced-text] [fixture: accessibility/block-padded-text]
 [fixture: accessibility/block-left-padding-only] [fixture:
 accessibility/block-right-padding-only]
 
-At the top level, align the body lines of a closed description block one step
-inside the line that holds the `{`. The body lines of a closed description block
-stand one level inside the line that holds the `{`.
+At the top level, the body lines of a closed description block stand one level
+inside the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. At the top level,

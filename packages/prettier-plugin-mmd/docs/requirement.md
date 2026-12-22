@@ -47,10 +47,12 @@ it. A header at the first column is easier to find than an indented one.
 [fixture: indentation/header-leading-whitespace]
 
 The lines of a text that is kept as written, such as the lines of an `accDescr`
-block, keep their columns. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+block, keep their columns. In a block that holds text, a separate `}` stands at
+the level of the line that holds the `{`, and in one without text at the level
+of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth where the `}` stands at the level of the line that holds the
+`{`: it puts the closing line at the level of the opening line, as Prettier
+prints the closing line of a block.
 
 [fixture: indentation/description-block-lines-kept]
 
@@ -1234,8 +1236,10 @@ empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/in-body-over-lines-joined]
 
 A block containing comments or directives keeps their contents and line breaks;
-standalone trivia is one level inside the block and a separate `}` aligns with
-`accDescr`, including an empty block within a requirement or element body.
+standalone trivia is one level inside the block and a separate `}` stands at the
+level of the line that holds the `{` where the block holds text and at the level
+of the `accDescr` where it holds none, including an empty block within a
+requirement or element body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level where the opening `{` stands on the statement's line, as Prettier prints
 the closing line at the level of the line that opens a block.
@@ -1363,11 +1367,13 @@ The formatter drops other whitespace at the end of the last line of text, such
 as a no-break space; at the end of another line of text, a no-break space and a
 U+3000 change the accessible text, so they stay as written. The whitespace at
 the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+its own, and is printed as one space where the closer follows it on that line.
+In a block that holds text, a separate `}` stands at the level of the line that
+holds the `{`, and in one without text at the level of the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth
+where the `}` stands at the level of the line that holds the `{`: it puts the
+closing line at the level of the opening line, as Prettier prints the closing
+line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
@@ -1512,14 +1518,16 @@ accDescr: direction RL
   }
 ```
 
-A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
-a directive, stands one level deeper than the statement. The lines between the
-braces stand one level deeper than the `{`, and the closing `}` stands at the
-level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this, as Prettier prints the closing line of a block at the level of the
-line that opens it.
+In a block that holds text, a `{` that stands on a line of its own, after the
+`accDescr` line, a comment, or a directive, stands one level deeper than the
+statement. The lines between the braces stand one level deeper than the `{`, and
+the closing `}` stands at the level of the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints the closing line of a block at the level of the line that opens
+it.
 
 [fixture: accessibility-statements/brace-on-a-later-line] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-only] [fixture:
 accessibility-statements/brace-on-the-next-line] [fixture:
 accessibility-statements/brace-after-a-directive]
 

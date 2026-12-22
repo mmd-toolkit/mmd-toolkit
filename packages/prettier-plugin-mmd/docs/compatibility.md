@@ -3818,10 +3818,12 @@ a form feed stays as written, since rule 1 gives a form for spaces and tabs
 only. The lines of a description in a `subgraph`, a `flow`, or the `global`
 body, which mermaid.js reads as the name of a node or as the text that decides
 the members of a later flow, with the columns of its later lines, stay as
-written, with the spaces and tabs at their ends (see
+written, with the spaces and tabs at their ends except at the end of the last
+line of text (see
 [Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
-[fixture:
+[test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
+accessibility blocks: pie form-feed-at-the-end-of-the-last-line] [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture:
 flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
@@ -15864,7 +15866,7 @@ value. Description bodies follow
 [Description block indentation](#description-block-indentation), retaining
 contents and line breaks while aligning ordinary body prefixes and a separate
 closing brace. Comment-only bodies use the same body and closer alignment. A
-separate closing brace aligns with its statement.
+separate closing brace stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that closing
 depth when the `{` is on the statement's line: the closing line stands at the
 level of the opening line, as Prettier prints the lines inside a block. See the

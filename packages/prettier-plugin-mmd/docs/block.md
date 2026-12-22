@@ -1649,12 +1649,12 @@ keyword from its body: `accDescr{  }` becomes `accDescr {}`.
 Unicode and tab interiors]
 
 A block with a directive or comment line keeps its contents and line breaks,
-with standalone trivia one level inside and its closer at statement level.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. Rule 1 gives these
-standalone trivia lines their depth too, one level inside, as lines inside a
-block whose indentation the Db does not hold.
+with standalone trivia one level inside and its closer at the level of the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the closer that level, as Prettier prints the closing line at the level of
+the line that opens a block. Rule 1 gives these standalone trivia lines their
+depth too, one level inside, as lines inside a block whose indentation the Db
+does not hold.
 
 [fixture: empty-description-blocks/trivia-continuations]
 

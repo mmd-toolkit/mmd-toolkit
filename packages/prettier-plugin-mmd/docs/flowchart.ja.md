@@ -2461,7 +2461,7 @@ mermaid.js の文書には、1 行のブロックの例がありません。
 
 複数行の本文は、
 [複数行の値](#複数行の値)のトップレベルと subgraph の規則に従い、
-単独行の閉じ括弧を `accDescr` に揃えます。
+単独行の閉じ括弧を `{` のある行に揃えます。
 閉じ括弧が0桁目でも字下げされていても同じです。
 
 [fixture: accessibility-lines/block-close-column-zero]
@@ -2570,6 +2570,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/swimlane-brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
 [fixture: multi-line-values/brace-on-the-next-line]
 [fixture: multi-line-values/brace-after-a-directive]
 
@@ -3459,9 +3462,8 @@ subgraph の中では、その行はほかの同じ種類の行と同じ所に�
 [fixture: multi-line-values/swimlane-blank-lines-at-the-end-dropped]
 [fixture: multi-line-values/swimlane-no-text-blank-lines-at-the-ends-dropped]
 
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: multi-line-values/accdescr-block-kept]
@@ -3505,8 +3507,9 @@ U+2028 か U+2029 を含む隙間は書かれたまま残します。
 注釈類のない空ブロックは、
 [アクセシビリティの行](#アクセシビリティの行)に従います。
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。
-そのコメント行は、`accDescr` より 1 段深く置き、
-`}` は `accDescr` と同じ段に置きます。
+そのコメント行は、`{` のある行より 1 段深く置き、
+`}` はその行と同じ段に置きます。
+閉じていないブロックの行も `{` のある行より 1 段深く置き、`}` は足しません。
 コメントだけの説明ブロックでは、
 コメント行をブロックを開く行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。

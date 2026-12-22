@@ -1713,8 +1713,8 @@ block-beta
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: block Unicode and tab interiors]
 
-指令かコメント行を持つブロックは、内容と改行を保ち、独立した注釈類を 1 段内側、
-閉じ括弧を文の段に置きます。
+指令かコメント行を持つブロックは、内容と改行を保ち、
+独立した注釈類を 1 段内側に置き、閉じ括弧を `{` のある行と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、

@@ -897,9 +897,10 @@ export function indentDescriptionLines(
     keptBreaksBefore,
     outdented,
     blankLineLimits,
-    ...(closing === null
-      ? {}
-      : { descriptionBraces: { opening: opening.range[0], closing } }),
+    descriptionBraces: {
+      opening: opening.range[0],
+      ...(closing === null ? {} : { closing }),
+    },
   }
   return result
 }

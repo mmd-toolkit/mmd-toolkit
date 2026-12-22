@@ -2552,7 +2552,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 その前と間の空行を原文どおり保ちます。
 普通の物理行を字下げすると、罫線構文として拒否される場合があるためです。
 コメント行とディレクティブ行は、
-罫線モードの外と同じく文より 1 段内側に置きます。
+罫線モードの外と同じく `{` のある行より 1 段内側に置きます。
 値内に罫線がある場合は、引き続き波括弧の範囲を丸ごと保ちます。
 最初の有効な `}` が閉じ記号のままです。
 共通値のタブなど、安全に外せない形は枝の前置部分の本文保持に従います。
@@ -2560,6 +2560,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 `}` の前の空白はテキストではありません。
 コメント行の後でも、毎回の整形で `}` を `{` のある行と同じ段にそろえます。
 
+[fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treeview/description-blocks/brace-on-a-later-line]
 
 [fixture: treeview/description-blocks/box-body-first-line-kept]

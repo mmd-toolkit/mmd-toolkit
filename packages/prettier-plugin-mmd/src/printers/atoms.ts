@@ -84,11 +84,12 @@ export interface AtomLayout {
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
    * too, with the lines between one level deeper (docs/printed-form.md, Lines
-   * inside a block).
+   * inside a block). A block that is not closed has no `closing`, and its lines
+   * run to the end.
    */
   readonly descriptionBraces?: {
     readonly opening: number
-    readonly closing: number
+    readonly closing?: number
   }
   /**
    * How the line breaks between atoms are printed. A layout whose line
@@ -359,7 +360,7 @@ export function printAtoms(
           braces !== undefined &&
           openingOutdented === false &&
           braces.opening < atom.start &&
-          atom.start <= braces.closing
+          (braces.closing === undefined || atom.start <= braces.closing)
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
         const blankLimit = layout.blankLineLimits?.get(atom.start)
         const stretches = gap.lines.length + 1
@@ -374,13 +375,18 @@ export function printAtoms(
           // line feed that it removes, has no indentation of its own: the
           // whitespace before it is part of the text that the line before it
           // ends with, which the printer does not add to.
+          // An indentation of the trivia that the layout sets is written as it
+          // is, so the level inside the braces is part of it.
+          const triviaIndentation = alignedIndentation ?? indentation.trivia
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
             layout.keepsJoinedLinesFlush === true &&
               joinsLineBefore(source, line.run.range[0])
               ? ""
-              : (alignedIndentation ?? indentation.trivia),
+              : insideBraces && triviaIndentation !== undefined
+                ? triviaIndentation + unit
+                : triviaIndentation,
             insideBraces,
           )
           currentWrittenBreak = keepsBreaks

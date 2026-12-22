@@ -11,10 +11,10 @@ Until now `architecture`, `cynefin`, `gitgraph`, `info`, `packet`, `pie`,
 (since 0.9.0), put the `{` and the `}` at the level of `accDescr`, so that the
 braces stay with their statement, and the other diagram types, such as
 `flowchart` (since 0.3.0), put the lines of the block at the level of the `{`.
-That left the `{` to the left of the comment above it and, in the other types, a
-closing line that did not stand under the line that opens the block; the new
-form keeps the whole block, from the comment to the `}`, one level inside its
-keyword, with the closing line under the line that opens it.
+That left the `{` to the left of the comment above it, or a closing line that
+did not stand under the line that opens the block; the new form keeps the whole
+block inside its keyword, except in the box reading of `treeview`, where the
+braces stay at the level of `accDescr`.
 
 ```mmd
 architecture-beta

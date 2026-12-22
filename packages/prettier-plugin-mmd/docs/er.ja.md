@@ -2324,9 +2324,10 @@ subgraph の中では、ディレクティブの行そのものは、上で述�
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+テキストのあるブロックでは、独立した行の `}` を `{` のある行と同じ段に置き、
+テキストのないブロックでは `accDescr` と同じ段に置きます。
+`}` が `{` のある行と同じ段に立つ場合のこの深さは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: accessibility-statements/block-lines-kept]
@@ -2361,7 +2362,8 @@ agentflow、usecase に合わせます。
 Db が字下げを持たないブロックの中の行として、ブロックの内側に 1 段深く置きます。
 本文のないブロックでも同じで、
 [flowchart](./flowchart.ja.md#複数行の値)も同じです。
-`}` は `accDescr` と同じ段に置きます。
+`}` は、テキストのあるブロックでは `{` のある行と同じ段、
+ないブロックでは `accDescr` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -2561,14 +2563,15 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: accessibility blocks: er no-break-space-at-line-ends]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
 
-`{` が、`accDescr` の行、コメント、ディレクティブの後の、
-自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+テキストのあるブロックで、`{` が、`accDescr` の行、コメント、
+ディレクティブの後の、自分だけの行にあるとき、`{` は文より 1 段深く置きます。
 括弧の間の行は `{` よりさらに 1 段深く置き、
 閉じる `}` は `{` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
 Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
 
 [fixture: accessibility-statements/brace-on-a-later-line]
+[fixture: accessibility-statements/brace-on-a-later-line-comment-only]
 [fixture: accessibility-statements/brace-on-the-next-line]
 [fixture: accessibility-statements/brace-after-a-directive]
 
