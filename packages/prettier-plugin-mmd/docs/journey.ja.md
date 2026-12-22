@@ -926,8 +926,11 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/blank-lines-inside]
 
-ディレクティブやコメント行の内容と改行は保ち、
+ディレクティブやコメント行の内容は保ち、
 本文の字下げは [アクセシビリティの文](#アクセシビリティの文)に従います。
+空行の形は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 説明ブロック内の単独のディレクティブ行は、開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この段を与えます。
 Prettier が、ブロックの中の行を開始行より 1 段深く印字するためです。

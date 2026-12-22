@@ -46,11 +46,9 @@ it. A header at the first column is easier to find than an indented one.
 
 [fixture: indentation/header-leading-whitespace]
 
-The lines of a text that is kept as written, such as the lines of an `accDescr`
-block, keep their columns. A separate `}` stands at the level of the line that
-holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this depth: it puts the closing line at the level of the opening line, as
-Prettier prints the closing line of a block.
+The lines of an `accDescr` block and its `}` stand as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states.
 
 [fixture: indentation/description-block-lines-kept]
 
@@ -1368,10 +1366,12 @@ interiors] [fixture: empty-description-blocks/inner-whitespace-collapsed]
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/in-body-over-lines-joined]
 
-A block containing comments or directives keeps their contents and line breaks;
-standalone trivia is one level inside the block and a separate `}` stands at the
-level of the line that holds the `{`, including an empty block within a
-requirement or element body.
+A block containing comments or directives keeps their contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states; standalone trivia is one level inside the block and a separate `}`
+stands at the level of the line that holds the `{`, including an empty block
+within a requirement or element body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block.
@@ -1479,15 +1479,15 @@ that holds the `{`, replacing only ASCII spaces and tabs immediately after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. mermaid.js discards the
-indentation after a line feed from the description. Line breaks and directive
-interiors stay written. Keep the line breaks; a line of whitespace only becomes
-an empty line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the empty lines among the lines of text, as it does for the statements of a
-block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body. The
-spaces and tabs at the end of a line of text are dropped, as the row The end of
-a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+indentation after a line feed from the description. Directive interiors stay
+written. Keep the line breaks; a line of whitespace only becomes an empty line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of a line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that

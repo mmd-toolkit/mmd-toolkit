@@ -2232,8 +2232,7 @@ the line that holds the `{`, replacing only ASCII spaces and tabs immediately
 after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 level: mermaid.js reads these lines without their indentation, so they are lines
 inside a block, one level deeper than the line that opens it. The description
-setter drops that indentation; line breaks and directive interiors stay written
-(see
+setter drops that indentation; directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
 which states the level and why replacing the indentation keeps the Db). Keep the
 line breaks. The spaces and tabs at the end of each line of text are dropped
@@ -2339,8 +2338,10 @@ and usecase.
 
 [test: accessibility revisions: er empty-description-nbsp]
 
-Blocks with comments or directives keep their line breaks and complete contents,
-while ordinary standalone trivia aligns inside the block.
+Blocks with comments or directives keep their complete contents, with their
+empty lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, while ordinary standalone trivia aligns inside the block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level inside the block, as lines inside a block whose indentation the
 Db does not hold, also in a block without text, as
@@ -2348,7 +2349,7 @@ Db does not hold, also in a block without text, as
 of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive keeps its contents and line breaks.
+block. A block that holds a directive keeps its contents.
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus

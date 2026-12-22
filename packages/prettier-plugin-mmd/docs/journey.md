@@ -908,8 +908,10 @@ empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside]
 
-A block with a directive or a comment line keeps its contents and line breaks,
-with body indentation under
+A block with a directive or a comment line keeps its contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, with body indentation under
 [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line in a description block one level deeper than the line that opens

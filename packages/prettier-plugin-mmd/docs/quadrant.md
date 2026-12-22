@@ -855,8 +855,10 @@ printed `{}` too.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: quadrant
 Unicode and tab interiors]
 
-A block with a directive or a comment line keeps its contents and line breaks,
-with body indentation under
+A block with a directive or a comment line keeps its contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, with body indentation under
 [Titles and accessibility statements](#titles-and-accessibility-statements). A
 directive that touches both braces of such a block stays touching them. The
 lines between the `{` and the `}` of a description block are outside the "Lines

@@ -59,16 +59,9 @@ it. A header at the first column is easier to find than an indented one.
 
 [fixture: indentation/header-leading-whitespace]
 
-The later text lines of an `accDescr` block stand one level inside the line that
-holds the `{` (see [Multi-line values](#multi-line-values)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` stands at
-the level of the line that holds the `{`, except in a block that stays on the
-header's line (see [Header and direction](#header-and-direction)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the opening line, as Prettier prints the
-closing line of a block.
+The lines of an `accDescr` block and its `}` stand as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states. See also [Multi-line values](#multi-line-values).
 
 [fixture: indentation/description-block-under-a-section]
 
@@ -1184,17 +1177,9 @@ A block on one line follows
 [fixture: accessibility-statements/block-text-on-opening-line] [fixture:
 accessibility-statements/block-inner-runs-collapsed]
 
-In a block with a text over several lines, later text lines stand one level
-inside the line that holds the `{` (see
-[Multi-line values](#multi-line-values)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` stands at
-the level of the line that holds the `{`, except in a block that stays on the
-header's line (see [Header and direction](#header-and-direction)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the opening line, as Prettier prints the
-closing line of a block.
+In a block with a text over several lines, the later text lines stand as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states (see [Multi-line values](#multi-line-values)).
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -1477,13 +1462,13 @@ T
 
 ### Multi-line values
 
-Indent later text lines of an `accDescr` block one level inside the line that
-holds the `{`, replacing only ASCII spaces and tabs immediately after a line
-feed. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-level: mermaid.js reads these lines without their indentation, so they are lines
-inside a block, one level deeper than the line that opens it. The Db setter
-drops that indentation, so this keeps text inside its block, including under a
-section.
+Indent later text lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, replacing only ASCII spaces and tabs immediately after a line feed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. The Db setter drops that
+indentation, so this keeps text inside its block, including under a section.
 
 [fixture: multi-line-values/description-block-lines-kept] [fixture:
 indentation/description-block-under-a-section]
@@ -1543,11 +1528,9 @@ A directive keeps its complete contents, including its interior indentation.
 
 [fixture: multi-line-values/description-directive-lines]
 
-A block holding only comments or directives uses the same indentation, with its
-closer at the level of the line that holds the `{`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment or
-directive lines one level deeper than the opening line and the closer at that
-line's level, as Prettier prints the lines inside a block and its closing line.
+A block holding only comments or directives stands as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states.
 
 [fixture: multi-line-values/description-comment-only-lines] [fixture:
 multi-line-values/description-directive-only-lines]

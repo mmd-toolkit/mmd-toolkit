@@ -3498,9 +3498,9 @@ that opens it, as Prettier prints the lines inside a block.
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does
 not hold. A separate `}` stands at the level of the line that holds the `{`. The
-contents and line breaks of a block that holds a directive are kept as written.
-Ordinary description body and standalone comment lines align one level inside
-the line that holds the `{`: the Db removes indentation after LF, so
+contents of a directive in a block are kept as written. Ordinary description
+body and standalone comment lines align one level inside the line that holds the
+`{`: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 the line breaks; a line of whitespace only becomes an empty line. The spaces and

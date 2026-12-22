@@ -295,27 +295,18 @@ export function layoutKeywordHeader(
 
 /**
  * The layout of an `accDescr {}` block without text, which changes nothing: a
- * statement of its own, or an item of the body of a block. It is printed on
- * one line unless it holds a comment or a directive over several lines (see
- * `spansLinesThatCannotJoin`); that case stays as written by default.
- * `formatsTriviaLines` instead keeps the line breaks while formatting the
- * tokens and trivia with the caller's statement and continuation indentation.
+ * statement of its own, or an item of the body of a block. Without
+ * `formatsTriviaLines` it is joined on one line, for a block that can be. With
+ * it, the line breaks stay, and the tokens and trivia take the caller's
+ * statement and continuation indentation.
  */
 export function layoutEmptyDescriptionBlock(
   source: Source,
   start: number,
   end: number,
-  formatsTriviaLines = false,
+  formatsTriviaLines: boolean,
   opening?: number,
 ): AtomLayout {
-  if (!formatsTriviaLines && spansLinesThatCannotJoin(source, start, end)) {
-    return spaceDescriptionOpening(
-      source,
-      start,
-      keptAsWritten(start, end),
-      opening,
-    )
-  }
   return {
     atoms: collectAtoms(source, start, end, [], []).filter(
       (atom) => source.text.slice(atom.start, atom.end).trim() !== "",
@@ -814,6 +805,8 @@ export function indentDescriptionLines(
       last: 0,
     })
   }
+  // The lines that keep their columns, by the start of their atom.
+  const writtenColumns = new Map<number, string>()
   let textSeen = textOnOpeningLine
   let atBodyStart = !textOnOpeningLine
   for (const atom of layout.atoms) {
@@ -846,9 +839,10 @@ export function indentDescriptionLines(
       )
         continue
       if (start < offset) {
-        const end = keepsTextColumns
-          ? offset
-          : endWithoutSpacesAndTabs(source, trivia, start, offset)
+        const end =
+          keepsTextColumns && !keepsFirstLineColumn
+            ? offset
+            : endWithoutSpacesAndTabs(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
       start = offset + 1
@@ -872,7 +866,12 @@ export function indentDescriptionLines(
               !holdsTextBetween(source, lineEnd, bodyEnd)
             : !textSeen && !keepsFirstLineColumn)
         if (!onlyTrivia) textSeen = true
-        if (!aligned) {
+        // Box reading keeps the column of each of these lines, and nothing
+        // else: the empty lines and the ends of the lines are printed as in
+        // any block.
+        if (!aligned && keepsFirstLineColumn)
+          writtenColumns.set(start, source.text.slice(offset + 1, start))
+        if (!aligned && !keepsFirstLineColumn) {
           // The line keeps its column and the empty lines before it: it
           // stays in the text that the line before it ends.
           atoms[atoms.length - 1] = { ...atoms[atoms.length - 1], end: lineEnd }
@@ -881,7 +880,7 @@ export function indentDescriptionLines(
           continue
         }
         keptBreaksBefore.add(start)
-        if (!keepsTextColumns || atBodyStart)
+        if (!keepsTextColumns || keepsFirstLineColumn || atBodyStart)
           blankLineLimits.set(start, { first: atBodyStart ? 0 : 1, last: 1 })
         atBodyStart = false
       }
@@ -891,7 +890,12 @@ export function indentDescriptionLines(
   }
   const result: AtomLayout = {
     ...layout,
-    atoms,
+    atoms: atoms.map((atom) => {
+      const column = writtenColumns.get(atom.start)
+      return column === undefined
+        ? atom
+        : { ...atom, writtenIndentation: column }
+    }),
     keptBreaksBefore,
     outdented,
     blankLineLimits,

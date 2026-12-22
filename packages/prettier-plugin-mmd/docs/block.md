@@ -1820,13 +1820,15 @@ keyword from its body: `accDescr{  }` becomes `accDescr {}`.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: block
 Unicode and tab interiors]
 
-A block with a directive or comment line keeps its contents and line breaks,
-with standalone trivia one level inside and its closer at the level of the line
-that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the closer that level, as Prettier prints the closing line at the level of
-the line that opens a block. Rule 1 gives these standalone trivia lines their
-depth too, one level inside, as lines inside a block whose indentation the Db
-does not hold.
+A block with a directive or comment line keeps its contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, with standalone trivia one level inside and its closer at the level of
+the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block. Rule 1 gives these standalone trivia lines their depth too, one level
+inside, as lines inside a block whose indentation the Db does not hold.
 
 [fixture: empty-description-blocks/trivia-continuations]
 

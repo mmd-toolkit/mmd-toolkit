@@ -61,15 +61,9 @@ U+2029 のどれかがある行も、同じ字下げで印字し、その文字�
 
 [fixture: indentation/header-leading-whitespace]
 
-`accDescr` ブロックの後ろのテキスト行は、`{` のある行より 1 段深く置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
-独立した行の `}` は、`{` のある行と同じ段に置きます。
-ヘッダーの行に残るブロックは別です（詳しくは
-[ヘッダーと方向](#ヘッダーと方向)を参照）。
-この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 [複数行の値](#複数行の値)を参照してください。
 
 [fixture: indentation/description-block-under-a-section]
@@ -1212,17 +1206,9 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 [fixture: accessibility-statements/block-text-on-opening-line]
 [fixture: accessibility-statements/block-inner-runs-collapsed]
 
-本文が複数行のブロックでは、
-後ろのテキスト行は`{` のある行より 1
-段深く置きます（[複数行の値](#複数行の値)を参照）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
-独立した行の `}` は、`{` のある行と同じ段に置きます。
-ヘッダーの行に残るブロックは別です（詳しくは
-[ヘッダーと方向](#ヘッダーと方向)を参照）。
-この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+本文が複数行のブロックの後ろのテキスト行の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください（[複数行の値](#複数行の値)も参照）。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
@@ -1511,10 +1497,9 @@ T
 
 ### 複数行の値
 
-`accDescr` ブロックの後ろのテキスト行は、`{` のある行より 1 段深く置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 置き換えるのは、LF の直後の ASCII の空白とタブだけです。
 Db の設定処理はこの字下げを捨てるので、section の中でも、
 テキストをブロックの内側にそろえられます。

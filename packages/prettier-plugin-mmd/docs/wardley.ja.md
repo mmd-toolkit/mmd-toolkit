@@ -3019,7 +3019,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 そのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
-ディレクティブのあるブロックの内容と改行を書かれたまま残します。
+ブロックの中のディレクティブの内容は書かれたまま残します。
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped]
 [fixture: wardley/accessibility/blank-line-run-collapsed]

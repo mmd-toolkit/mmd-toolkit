@@ -891,9 +891,12 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: quadrant Unicode and tab interiors]
 
-指令かコメント行の内容と改行は保ち、
+指令かコメント行の内容は保ち、
 本文の字下げは
 [title とアクセシビリティの文](#title-とアクセシビリティの文)に従います。
+空行の形は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 そのようなブロックの両方の波括弧に接するディレクティブは、接したまま残します。
 説明ブロックの `{` と `}` の間の行は、
 規則 1 の「ブロックの中の行」の対象ではありません。

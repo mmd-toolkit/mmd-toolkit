@@ -2536,21 +2536,21 @@ the statement. Mermaid discards indentation after LF from the description. The
 body uses the configured indentation, including tabs and the positive minimum
 step at width zero. In box mode remove ordinary keyword/opener prefixes and
 place the common statement at column one, while keeping the authored columns of
-every line of text of the body, the first one included, and the empty lines
-before and between them: indenting a plain physical line can make box syntax
-reject it. A comment line and a directive line stand one level inside the line
-that holds the `{`, as they do outside box mode. Value-owned box geometry still
-keeps its complete brace span. The first effective `}` remains the closer.
-Unsafe removal follows Branch prefixes, including common-value tabs. A sole mode
-selector in the opener gap keeps just that gap, as described in Decorations. The
-whitespace before the `}` is no text, so the `}` stays aligned with the line
-that holds the `{` in every pass, also after a comment line.
+every line of text of the body, the first one included: indenting a plain
+physical line can make box syntax reject it. A comment line and a directive line
+stand one level inside the line that holds the `{`, as they do outside box mode.
+Value-owned box geometry still keeps its complete brace span. The first
+effective `}` remains the closer. Unsafe removal follows Branch prefixes,
+including common-value tabs. A sole mode selector in the opener gap keeps just
+that gap, as described in Decorations. The whitespace before the `}` is no text,
+so the `}` stays aligned with the line that holds the `{` in every pass, also
+after a comment line.
 
 [fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treeview/description-blocks/brace-on-a-later-line]
 
 [fixture: treeview/description-blocks/box-body-first-line-kept] [fixture:
-treeview/description-blocks/box-body-empty-line-first-kept] [fixture:
+treeview/description-blocks/box-body-empty-line-first-dropped] [fixture:
 treeview/description-blocks/box-body-comment-line-before-text] [fixture:
 treeview/description-blocks/box-body-directive-line-before-text] [fixture:
 treeview/description-blocks/box-body-opener-after-comment]

@@ -15715,14 +15715,8 @@ class と state の文、ER の文、requirement のヘッダー・フィール�
 sequence の文に適用します。
 ただし、注釈がキーワードと本文を隔てる sequence のタイトルは除きます。
 requirement と element の本文内の空の説明ブロックも、
-独立した注釈と閉じ波括弧の列をそろえます。
-閉じ波括弧は文の段に置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-開始の `{` が文と同じ行にある場合に、
-Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
-この閉じ行の段を与えます。
-規則 1 は、これらの独立した注釈にも、ブロックの 1 段内側の段を与えます。
-ブロックの中の行だからです。
+独立した注釈と閉じ波括弧の列は、
+[説明ブロックの字下げ](#説明ブロックの字下げ)のとおりそろえます。
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
@@ -17197,20 +17191,44 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 
 通常の閉じた複数行の `accDescr` 本文は `{` のある行より 1 段内側に置き、
 独立した `}` はその行と同じ段に置きます。
+ブロックのコメント行とディレクティブの行はテキストと同じ段に置き、
+それだけを持つブロックでも同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
-mermaid.js は説明から行送り後の字下げを除きます。
-それ以外の文字、改行、ディレクティブの内容は保ちます。
+`{` のある行は、文の行です。
+`{` の前に、コメントかディレクティブが独立した行にあるときは、
+`{` が置かれた自分の行が `{` のある行で、
+そのコメントやディレクティブと同じ段に置きます。
+この段は、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+1 段は、設定した字下げです。
+mermaid.js は説明から改行後の字下げを除き、
+置き換えるのはそこの空白とタブだけです。
+それ以外の文字とディレクティブの内容は保ちます。
+テキストの行の間の改行は残します。
+ブロックの行の間の空行は、Prettier が関数本体の文を印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。
+連なりは空行 1 つにし、ブロックの頭にも終わりにも置きません。
 テキストの行の行末の空白とタブは、
 [説明ブロックの行末の空白](#説明ブロックの行末の空白)のとおり落とします。
 2 行の `accDescr` 本文では、mermaid.js が行の間の改行を説明の値に保存し、
 [コロンの後の説明](./compatibility.ja.md#1-行の説明ブロック) は 1 行です。
 本文の改行を残します。
 引用符付きの文字列と不透明なデータブロックは、それぞれの値の保持規則に従います。
+
+timeline で `accDescr {` がヘッダーの行の向きの後にあるときは、
+ブロックの行をその行より 2 段内側に、
+独立した `}` を 1 段内側（図の文の段）に置きます。
+コメント行だけのブロックでも同じです。
+このブロックはその行のテキストの一部だからです（詳しくは
+[ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照）。
+
+[fixture: timeline/header-and-direction/description-block-over-lines-on-the-header-line-formatted]
+[fixture: timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -17273,13 +17291,18 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [test: flowchart: U+2029 after an opening-line description directive]
 [test: a no-break space and a U+3000 after the comment after the opening brace of a description block]
 
-原文がメンバーの決定にも使われる場合は、説明本文の列を保ちます。
-flowchart の subgraph、Agentflow の flow/global 本文、
-ER の subgraph が対象です。
+flowchart と ER の subgraph、agentflow の `flow` と `global` の本文では、
+原文がメンバーの決定にも使われます。
+そのため、2 行目以降のテキストの行は、列と空行を原文のまま保ちます。
+最初のテキストの行、コメント行、
+最初のテキストの行より前と最後の行より後のディレクティブの行は、
+上のとおりそろえます。
 global 本文の原文を変えると、後続の flow のメンバーが変わる場合があります。
-Treeview の罫線モードも、普通の物理行を字下げすると拒否される場合があるため、
-本文の列を保ちます。
-Eventmodeling の共通終端トークンは原文を値とする固有の規則に従います。
+treeview の罫線の読み方では、`{` と `}` を文の段に置き、
+最初の行を含むすべてのテキストの行の列を保ちます。
+罫線の構文は、字下げした普通の物理行を拒否するためです。
+コメント行、ディレクティブの行、空行、行末は、上のとおり印字します。
+Eventmodeling の共通終端トークンは、原文を値とする固有の規則に従います。
 
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: agentflow/accessibility/global-description-membership-kept]
@@ -18151,9 +18174,9 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 
 `accDescr` ブロック内の後続のテキスト行は、
 LF 直後の空白とタブだけを置き換えて字下げします。
-テキスト、改行、指令の内容は書かれたまま残しますが、
-テキストの行の行末の空白とタブは落とします。
-（[説明ブロックの行末の空白](#説明ブロックの行末の空白)を参照）
+テキストと指令の内容は書かれたまま残します。
+改行と空行は[説明ブロックの字下げ](#説明ブロックの字下げ)に、
+行末は[説明ブロックの行末の空白](#説明ブロックの行末の空白)に従います。
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]

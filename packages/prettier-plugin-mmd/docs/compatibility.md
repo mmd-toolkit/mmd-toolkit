@@ -15765,13 +15765,8 @@ c4/accessibility-lines/acc-colon-comment-lines-empty-line-and-directive]
 This applies to class and state statements, ER statements, requirement headers,
 fields and statements, and sequence statements other than trivia-separated
 titles. Empty description blocks inside requirement and element bodies also
-align their standalone trivia and separate closer. A separate closing brace
-stands at the level of its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. Rule 1 gives these
-standalone trivia lines their depth too, one level inside the block, as lines
-inside a block.
+align their standalone trivia and separate closer as
+[Description block indentation](#description-block-indentation) states.
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
@@ -17371,21 +17366,44 @@ without changing its text. Interior contacts and trivia keep their own rules.
 flowchart/accessibility-lines/empty-block-touching-keyword]
 
 Ordinary closed multiline `accDescr` bodies stand one level inside the line that
-holds the `{`, with a separate `}` at the level of that line.
+holds the `{`, with a separate `}` at the level of that line. The comment lines
+and the directive lines of the block stand at the level of the text, and so they
+do in a block that holds nothing else.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
-block. mermaid.js discards the indentation after a line feed from the
-description. Keep the remaining text, line breaks and directive contents. The
-spaces and tabs at the end of a line of text are dropped, as
+block: the line that holds the `{` is the statement's line or, where a comment
+or a directive stands on a line of its own before the `{`, the line of its own
+that the `{` stands on, which stands at the level of that comment or directive
+(the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+give that level). A level is the configured indentation. mermaid.js discards the
+indentation after a line feed from the description, and only the spaces and tabs
+there are replaced. Keep the remaining text and the directive contents. The line
+breaks between the lines of text stay, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of the block, as Prettier prints the statements of a function
+body: a run of them is one empty line, and none stands at the start or at the
+end of the block. The spaces and tabs at the end of a line of text are dropped,
+as
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
 states. In a two-line `accDescr` body, mermaid.js stores the line break between
 the text lines in the description value;
 [a description after a colon](./compatibility.md#a-description-block-on-one-line)
 occupies one line. The body keeps the line break. Quoted strings and opaque data
 blocks retain their separate value-preservation rules.
+
+In a timeline whose `accDescr {` stands on the line of the header, after the
+direction, the lines of the block stand two levels inside that line and a
+separate `}` one level inside it, the level of a statement of the diagram, also
+where the block holds only comment lines; the block is part of the text of that
+line, as [Header and direction](./timeline.md#header-and-direction) states.
+
+[fixture:
+timeline/header-and-direction/description-block-over-lines-on-the-header-line-formatted]
+[fixture:
+timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -17455,11 +17473,16 @@ flowchart: U+2028 after an opening-line description directive] [test: flowchart:
 U+2029 after an opening-line description directive] [test: a no-break space and
 a U+3000 after the comment after the opening brace of a description block]
 
-Keep authored description columns when the raw text also determines membership:
-inside flowchart subgraphs, Agentflow flow/global bodies and ER subgraphs.
-Changing a global body's text can change a later flow's members. Treeview box
-mode also keeps body columns because indenting a plain physical line can reject
-the input. Eventmodeling's raw common terminals follow their own rules.
+Inside a flowchart or ER subgraph and inside an agentflow `flow` or `global`
+body, the raw text also determines membership: the lines of text after the first
+keep their columns and their empty lines as written, and the first line of text,
+the comment lines, and the directive lines before the first line of text and
+after the last one are aligned as above. Changing a global body's text can
+change a later flow's members. In the box mode of treeview, the `{` and the `}`
+stand at the level of the statement and every line of text keeps its column, the
+first one included, since box syntax rejects an indented plain physical line;
+its comment lines, directive lines, empty lines, and ends of lines are printed
+as above. Eventmodeling's raw common terminals follow their own rules.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-raw-membership-kept]
@@ -18271,10 +18294,11 @@ end of a line, and the space that a colon gets before it. See
   timeline/statements-one-per-line/ignored-semicolon-line-kept]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
-immediately after LF. Its text, line breaks and directive contents remain as
-written, except that the spaces and tabs at the end of a line of text are
-dropped (see
-[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)).
+immediately after LF. Its text and directive contents remain as written; its
+line breaks and empty lines follow
+[Description block indentation](#description-block-indentation), and the ends of
+its lines follow
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block).
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]

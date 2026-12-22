@@ -884,11 +884,13 @@ space: `accDescr{  }` becomes `accDescr {}`.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: xychart
 Unicode and tab interiors]
 
-A block with a directive or comment line keeps its contents and line breaks,
-with standalone trivia one level inside and its closer at the level of the line
-that holds the `{`. It stands on a line of its own, also after the header and
-after another statement. A block that is not closed, at the end of the text, is
-printed as `accDescr {` with no `}`, as in
+A block with a directive or comment line keeps its contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, with standalone trivia one level inside and its closer at the level of
+the line that holds the `{`. It stands on a line of its own, also after the
+header and after another statement. A block that is not closed, at the end of
+the text, is printed as `accDescr {` with no `}`, as in
 [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
 comment and directive lines one level deeper than the line that opens the

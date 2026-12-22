@@ -44,11 +44,9 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/header-leading-whitespace]
 
-書かれたまま残すテキスト（`accDescr` ブロックの行など）は、
-行ごとの桁を保ちます。
-独立した行の `}` は、`{` のある行と同じ段に置きます。
-この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 
 [fixture: indentation/description-block-lines-kept]
 
@@ -1409,7 +1407,10 @@ Prettier は、
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/in-body-over-lines-joined]
 
-ディレクティブかコメント行を含むブロックは、その内容と改行を保ちます。
+ディレクティブかコメント行を含むブロックは、その内容を保ちます。
+空行の形は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 独立した注釈をブロックの 1 段内側に置き、
 独立した `}` は `{` のある行にそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -1526,7 +1527,7 @@ LF 直後の ASCII 空白とタブだけを置き換えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
-改行とディレクティブの内部は保ちます。
+ディレクティブの内部は保ちます。
 改行は保ちます。
 空白だけの行は空行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

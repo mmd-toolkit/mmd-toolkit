@@ -3846,8 +3846,7 @@ comment or a directive stands on a line of its own before the `{`, the line of
 its own that the `{` stands on, which stands at the level of that comment or
 directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level). The contents and line breaks of a block that holds a directive are
-kept as written.
+that level). The contents of a directive in a block are kept as written.
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
 wardley/accessibility/blank-line-run-collapsed] [fixture:

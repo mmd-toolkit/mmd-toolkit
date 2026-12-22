@@ -2548,8 +2548,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 本文も設定の字下げを使い、タブと幅 0 の正の最小段幅も同じです。
 罫線モードではキーワードと開始記号の普通の前置部分を外し、
 共通文を第 1 列に置きます。
-本文のテキスト行は、最初の行も含めて、列と、
-その前と間の空行を原文どおり保ちます。
+本文のテキスト行は、最初の行も含めて、列を原文どおり保ちます。
 普通の物理行を字下げすると、罫線構文として拒否される場合があるためです。
 コメント行とディレクティブ行は、
 罫線モードの外と同じく `{` のある行より 1 段内側に置きます。
@@ -2564,7 +2563,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 [fixture: treeview/description-blocks/brace-on-a-later-line]
 
 [fixture: treeview/description-blocks/box-body-first-line-kept]
-[fixture: treeview/description-blocks/box-body-empty-line-first-kept]
+[fixture: treeview/description-blocks/box-body-empty-line-first-dropped]
 [fixture: treeview/description-blocks/box-body-comment-line-before-text]
 [fixture: treeview/description-blocks/box-body-directive-line-before-text]
 [fixture: treeview/description-blocks/box-body-opener-after-comment]
