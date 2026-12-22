@@ -1,0 +1,46 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "agentflow.md Click, call, and href: an erased click before a URL or tooltip enters the click context with the whitespace after it; after the ) of a callback too, the empty string is read inside it and the space after it leaves the context; mermaid.js keeps tooltip tip."
+  },
+  "accepted": true,
+  "diagramType": "agentflow",
+  "db": {
+    "direction": "TB",
+    "title": "",
+    "accTitle": "",
+    "accDescr": "",
+    "vertices": [
+      {
+        "id": "A",
+        "labelType": "text",
+        "styles": [],
+        "classes": [
+          "clickable"
+        ],
+        "text": "A",
+        "props": {}
+      }
+    ],
+    "edges": [],
+    "edgeDefaults": {
+      "interpolate": null,
+      "style": null
+    },
+    "classDefs": [],
+    "subgraphs": [],
+    "tooltips": [
+      {
+        "id": "A",
+        "text": "tip"
+      }
+    ],
+    "clickCalls": [
+      {
+        "id": "A",
+        "name": "f",
+        "args": null
+      }
+    ]
+  }
+}

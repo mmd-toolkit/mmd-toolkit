@@ -1295,23 +1295,133 @@ no whitespace before it and one space after it, as Prettier prints the comma of
 `f(a,b)` as `f(a, b);`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `style A fill :#f00,stroke:  #333` is printed
-`style A fill: #f00, stroke: #333`.
+`style A fill: #f00, stroke: #333`. A `,` that a string holds, except in the
+`style` of a swimlane diagram, or that a comment that is not closed holds is the
+exception: the whitespace around it stays as written (see below).
 
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
 whitespace-between-tokens/style-colon-empty-value-kept] [fixture:
 whitespace-between-tokens/style-comma-before-dropped]
 
+A `,` that a single-quoted string holds is a character of the string, and the
+whitespace around it stays as written, before the `,` and after it:
+`classDef k content:'a ,  b'` is printed `classDef k content: 'a ,  b'`. This is
+so in the `style` of a flowchart diagram and in the `classDef` and the
+`linkStyle` of a flowchart and of a swimlane diagram. mermaid.js draws such a
+`,` as `;` in the `style` attribute of a link, and of a node in 10.9.8, and as
+` !important;` in the style sheet of a `classDef`, with the whitespace around it
+as written, so the other form, `classDef k content: 'a, b'`, draws the string
+differently: in a `classDef` and a `linkStyle` in every version that counts, and
+in a `style` in 10.9.8, where 11.7.0 and later take the whitespace at the ends
+of each style away (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The `style` of a swimlane diagram draws both forms the same in every version
+that counts, so it is printed as around any other `,`:
+`style A content:'a ,  b'` is printed `style A content: 'a, b'` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/style-string-comma-kept] [fixture:
+whitespace-between-tokens/class-def-string-comma-kept] [fixture:
+whitespace-between-tokens/link-style-string-comma-kept] [fixture:
+whitespace-between-tokens/link-style-default-string-comma-kept] [fixture:
+whitespace-between-tokens/swimlane-class-def-string-comma-kept] [fixture:
+whitespace-between-tokens/swimlane-link-style-string-comma-kept] [fixture:
+whitespace-between-tokens/swimlane-style-string-comma-spaced]
+
+In these statements, a string ends at the next `'` that no backslash escapes,
+and one that is not closed runs to the end of the style. A `,` that stands
+before the end of the string is a character of it: `style A content:'a\',  b'`
+and `style A content:'a ,  b ,  c'` are printed with the string as written, and
+so is `classDef k content: 'a ,  b`, which is not closed. A `,` after the end of
+the string is printed as around any other `,`: in `style A content:'a\\',  b:c`
+two backslashes and a quote end the string, and the style is printed
+`style A content: 'a\\', b: c`; and
+`style A opacity  :  1 ,  content:'a ,  b' ,  stroke-width  :  1` is printed
+`style A opacity: 1, content: 'a ,  b', stroke-width: 1`. A run of spaces and
+tabs after the end of the string stands between two words of the style, so it is
+printed as one space, as any other run between words:
+`style A content:'a ,  b'   x   y` is printed `style A content: 'a ,  b' x y`,
+and in the `style` of a swimlane diagram `style A content:'a ,  b'   x   y` is
+printed `style A content: 'a, b' x y` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs inside the string, away from the `,`, stays as written
+in that `style` too, as every run inside a string does (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+`style A content:'a ,  b   c'   x   y` is printed
+`style A content: 'a, b   c' x y`. A `;` that ends the statement and the
+statements after a `;` on its line are no part of the string, and neither is a
+`%% c` after the last style, which is part of that style. The `;` that follows a
+string that is not closed ends the statement as well, in a `style`, a
+`classDef`, and a `linkStyle`, with link numbers or with `default`:
+`style A content:'a ,  b';` is printed `style A content: 'a ,  b'`,
+`style A content:'a ,  b' %% c` is printed `style A content: 'a ,  b' %% c`, and
+`classDef k content: 'a ,  b;` is printed `classDef k content: 'a ,  b`.
+
+[fixture: whitespace-between-tokens/string-end-kept] [fixture:
+whitespace-between-tokens/string-unclosed-kept] [fixture:
+whitespace-between-tokens/string-end-spaced] [fixture:
+whitespace-between-tokens/comma-outside-string-spaced] [fixture:
+whitespace-between-tokens/string-run-after-spaced] [fixture:
+whitespace-between-tokens/string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-string-end-kept] [fixture:
+whitespace-between-tokens/swimlane-string-unclosed-kept] [fixture:
+whitespace-between-tokens/swimlane-string-end-spaced] [fixture:
+whitespace-between-tokens/swimlane-comma-outside-string-spaced] [fixture:
+whitespace-between-tokens/swimlane-string-run-after-spaced] [fixture:
+whitespace-between-tokens/swimlane-string-comma-semicolon-and-comment-mark-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-spaced]
+[fixture:
+whitespace-between-tokens/swimlane-style-link-style-string-unclosed-kept]
+[fixture: whitespace-between-tokens/swimlane-style-string-run-after-comma-kept]
+[fixture:
+whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
+
 The colon of a key in a style is the first `:` that no backslash escapes and no
-comment holds: CSS reads `\:` as a character of a name, and the text of a
-comment is no part of a declaration (see
+string or comment holds: CSS reads `\:` as a character of a name, the text of a
+string as characters of a value, and the text of a comment is no part of a
+declaration (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-`style A fill\:red:blue` is printed `style A fill\:red: blue`, and
-`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+`style A fill\:red:blue` is printed `style A fill\:red: blue`,
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`, and
+`classDef k font-family:'a','c  :  d'` is printed
+`classDef k font-family: 'a', 'c  :  d'`: Prettier prints a `:` inside a string
+of CSS as written. A string that is not closed holds the rest of its style, as
+CSS reads it (`style A font-family:'a  :  b` is printed
+`style A font-family: 'a  :  b`, and `classDef k font-family:'a  :  b` is
+printed `classDef k font-family: 'a  :  b`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of a
+string that is not closed for spaces and tabs: Prettier rejects such a string
+(`a { font-family: 'a:b }` is a syntax error in CSS), so it prints no form for
+it, and it prints the whitespace around a `:` in the same string closed as
+written (`'a  :  b'` stays). Closing the string therefore does not change the
+whitespace around the `:` in it. In a flowchart and in a swimlane diagram, every
+version that counts draws a `linkStyle` that holds an unclosed string opened
+with `'`, and a `classDef` that holds it directly after the `:` of its key,
+differently from the same text with the `:` of the string printed as the colon
+of a key (`linkStyle 0 'a: b`, `classDef k font-family:'a: b`). In a flowchart,
+some of the versions that count draw a `style` that holds an unclosed string
+opened with `'`, and a `classDef` that holds it after another value, differently
+(`style A font-family:'a: b`, `classDef k font-family:x,'a: b`) (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
 whitespace-between-tokens/swimlane-style-colon-escaped-kept] [fixture:
 whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
-whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
+whitespace-between-tokens/swimlane-style-colon-in-comment-kept] [fixture:
+whitespace-between-tokens/style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-in-string-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-in-open-string-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-open-string-after-key-kept]
+[fixture:
+whitespace-between-tokens/swimlane-class-def-colon-in-open-string-after-key-kept]
+[fixture:
+whitespace-between-tokens/link-style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-after-value-kept]
+[fixture: whitespace-between-tokens/style-colon-in-open-string-without-key-kept]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-colon-in-open-string-after-value-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style
@@ -1536,7 +1646,9 @@ whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped] [fixture:
 whitespace-between-tokens/style-escaped-space-before-comma] [fixture:
 whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
-whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
+whitespace-between-tokens/string-comma-directive-kept] [fixture:
+whitespace-between-tokens/swimlane-string-comma-directive-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -1654,6 +1766,25 @@ A comment that is not closed runs to the end of the style, and the runs in it
 stay.
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]
+
+A `,` in a comment that is not closed is a character of the comment, so the
+spaces and tabs around it stay as written in a `style`, a `classDef`, and a
+`linkStyle`, with link numbers or with `default`: `style A fill:red /* a ,  b`
+is printed `style A fill: red /* a ,  b`. A `,` before the comment is printed as
+around any other `,`: `style C fill:red,stroke:blue /* a ,  b ,  c` is printed
+`style C fill: red, stroke: blue /* a ,  b ,  c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: Prettier prints the text of a CSS comment as written, and CSS
+reads a comment that is not closed up to the end of the style sheet. The `;`
+that ends the statement ends it here as well: `style B fill:red /* a ,  b;` is
+printed `style B fill: red /* a ,  b`.
+
+[fixture: whitespace-between-tokens/style-comma-in-unclosed-comment-kept]
+[fixture:
+whitespace-between-tokens/swimlane-style-comma-in-unclosed-comment-kept]
+[fixture: whitespace-between-tokens/comma-in-unclosed-comment-tab-kept]
+[fixture:
+whitespace-between-tokens/link-style-default-unclosed-string-and-comment-semicolon-kept]
 
 The `,` of a `class`, `click`, and `linkStyle` statement stays as written,
 without a space after it, since mermaid.js rejects `class A, B c` and the like.
@@ -3908,10 +4039,15 @@ the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-The content of a directive is kept as written.
+The content of a directive is kept as written. The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
-directives/content-kept]
+directives/content-kept] [fixture:
+flowchart/directives/directive-star-interior-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

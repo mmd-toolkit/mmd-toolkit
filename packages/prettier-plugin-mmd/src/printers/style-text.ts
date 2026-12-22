@@ -21,13 +21,17 @@ import {
  * Where `joinsFormFeeds` is set, a run immediately before a same-line `%%`
  * comment also includes form feeds, which CSS reads as whitespace
  * (docs/compatibility.md, Whitespace at the end of a style). The runs at the
- * ends of the text are the business of the caller.
+ * ends of the text are the business of the caller, except a run at `start`
+ * where `startsAfterWord` is set: `start` is then the end of a string, a
+ * comment, or `url(` that the style before it opened, and the run there stands
+ * between that word and the next.
  */
 export function styleRunEdits(
   source: Source,
   start: number,
   end: number,
   joinsFormFeeds = false,
+  startsAfterWord = false,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
@@ -57,7 +61,7 @@ export function styleRunEdits(
         continue
       }
       if (
-        position > start &&
+        (position > start || startsAfterWord) &&
         runEnd < end &&
         !(runEnd - position === 1 && character === " ")
       )
@@ -154,11 +158,12 @@ function endOfComment(
 
 /**
  * The offset of the first `:` of the style at `[start, end)` that is read, and
- * is no part of an escape or of a comment, or -1 where there is none. CSS reads
- * the character after a backslash as part of a name or a value, so the `:` of
- * `--c\:d` is part of a name and the `:` after `\\` is not, and a `:` in a
- * comment is no colon between a property and its value. A comment that is not
- * closed runs to the end of the text.
+ * is no part of an escape, a comment, a string, or the parentheses of `url(`,
+ * or -1 where there is none. CSS reads the character after a backslash as part
+ * of a name or a value, so the `:` of `--c\:d` is part of a name and the `:`
+ * after `\\` is not, and a `:` in a comment, in a string (`'c : d'`), or in
+ * `url(http://x)` is no colon between a property and its value. A comment, a
+ * string, or `url(` that is not closed runs to the end of the text.
  */
 export function findStyleColon(
   source: Source,
@@ -170,9 +175,7 @@ export function findStyleColon(
     const read = skipRemoved(source, position)
     if (read !== position) position = read
     else if (source.text[position] === ":") return position
-    else if (source.text[position] === "\\")
-      position = endOfEscape(source, position, end)
-    else position = endOfComment(source, position, end) ?? position + 1
+    else position = endOfStyleRegion(source, position, end) ?? position + 1
   }
   return -1
 }
@@ -211,11 +214,20 @@ export interface StyleReading {
    * Whether the style starts inside a string that the style before it opens: a
    * `"…"` or `'…'`, or the one that `url(` holds, as in `url("a,b")`. The
    * whitespace around the `,` between the two styles is then a character of
-   * the string. A comment, or a `url(` without a string, is no string:
-   * whitespace in it reads the same (docs/compatibility.md, Styles that are
-   * drawn the same).
+   * the string. A comment, or a `url(` without a string, is no string (see
+   * `startsInKeptRegion`): `url(a,b)` and `url(a, b)` draw differently, so the
+   * whitespace around the `,` that it holds stays as written (docs/class.md,
+   * Whitespace between tokens).
    */
   readonly startsInString: boolean
+  /**
+   * Whether the style starts inside a comment or inside the parentheses of
+   * `url(` that the style before it opens, so that the `,` between the two
+   * styles is a character of that comment or of that `url(`. The whitespace
+   * around that `,` stays as written, in every statement (docs/class.md,
+   * Whitespace between tokens).
+   */
+  readonly startsInKeptRegion: boolean
 }
 
 /**
@@ -259,9 +271,15 @@ export function readStyles(
     comma: number,
     continuedUntil: number,
     startsInString = false,
+    startsInKeptRegion = false,
   ): void {
     readings.push(current)
-    current = beginReading(comma + 1, continuedUntil, startsInString)
+    current = beginReading(
+      comma + 1,
+      continuedUntil,
+      startsInString,
+      startsInKeptRegion,
+    )
     if (continuedUntil === comma + 1 && nesting === 0) {
       waiting = []
       textStart = comma + 1
@@ -286,12 +304,14 @@ export function readStyles(
     const regionEnd = endOfStyleRegion(source, position, to)
     if (regionEnd !== undefined) {
       const string = findStringIn(source, position, regionEnd)
+      const keptRegion = isCommentOrUrl(source, position, regionEnd)
       for (let index = position; index < regionEnd; index++)
         if (text[index] === ",")
           endStyle(
             index,
             regionEnd,
             string !== undefined && string[0] < index && index < string[1],
+            keptRegion,
           )
       position = regionEnd
       continue
@@ -325,6 +345,7 @@ interface StyleReadingInProgress {
   role: StyleColonRole
   readonly continuedUntil: number
   readonly startsInString: boolean
+  readonly startsInKeptRegion: boolean
 }
 
 /** The reading of a style that starts at `start`, before any `:` is read. */
@@ -332,6 +353,7 @@ function beginReading(
   start: number,
   continuedUntil: number,
   startsInString = false,
+  startsInKeptRegion = false,
 ): StyleReadingInProgress {
   return {
     start,
@@ -339,7 +361,19 @@ function beginReading(
     role: "declaration",
     continuedUntil,
     startsInString,
+    startsInKeptRegion,
   }
+}
+
+/**
+ * Whether the region `[start, end)` that `endOfStyleRegion` found at `start` is
+ * a comment, or the parentheses of `url(` with whatever stands in them.
+ */
+function isCommentOrUrl(source: Source, start: number, end: number): boolean {
+  return (
+    endOfStyleMark(source, start, end, "/*") !== undefined ||
+    endOfStyleMark(source, start, end, "url(") !== undefined
+  )
 }
 
 /**
@@ -419,7 +453,7 @@ function endOfUrl(source: Source, from: number, end: number): number {
  * and the description `#ABC` of the state `fill`. It reads the line so where no
  * style after the first holds a `:`: a second `:` is a syntax error. The
  * characters of such a line stay as written where they would be drawn
- * (docs/state.md, Styles).
+ * (docs/state.md, Whitespace between tokens).
  */
 export function readsStyleAsDescription(
   source: Source,

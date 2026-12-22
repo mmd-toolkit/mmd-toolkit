@@ -361,6 +361,31 @@ const examples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A\n  classDef c fill:red,\u2029:b\n",
   ],
   [
+    "U+2028 before a style that starts with a colon in a flowchart style stays",
+    "flowchart LR\nA\nstyle A fill:red,\u2028:b\n",
+    "flowchart LR\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart classDef stays",
+    "flowchart LR\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "flowchart LR\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart linkStyle stays",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke:red,\u2028:b\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a swimlane style stays",
+    "swimlane-beta TB\nA\nstyle A fill:red,\u2028:b\n",
+    "swimlane-beta TB\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in an agentflow classDef stays",
+    "agentflow-beta TB\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "agentflow-beta TB\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
     "U+2029 before the colon in a classDef line of a block diagram stays",
     "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
     "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
@@ -1126,6 +1151,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nA->>B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\nloop alpha\t\u2028beta\nA->>B: x\nend\n",
     "sequenceDiagram\n  A ->> B: wrap: alpha\t\tbeta\u2028gamma  \tdelta\n  loop alpha\t\u2028beta\n    A ->> B: x\n  end\n",
   ],
+  [
+    "U+2028 and two `;` after the text of a loop, in a sequence diagram",
+    "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
+    "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
+  ],
 ]
 
 /**
@@ -1878,6 +1908,16 @@ const classLineSeparatorExamples: readonly (readonly [
     "U+2028 before the comma of a class style statement",
     "classDiagram\nclass A\nstyle A fill:#f00\u2028 ,color:white\n",
     "classDiagram\n  class A\n  style A fill:#f00\u2028 ,color:white\n",
+  ],
+  [
+    "U+2028 before the comma of a classDef statement with one colon",
+    "classDiagram\nclass A\nclassDef k fill:rgb(1\u2028 ,  2,3)\n",
+    "classDiagram\n  class A\n  classDef k fill:rgb(1\u2028 ,  2,3)\n",
+  ],
+  [
+    "U+2029 after the comma of a classDef statement with one colon",
+    "classDiagram\nclass A\nclassDef k fill:rgb(1 ,\u2029  2,3)\n",
+    "classDiagram\n  class A\n  classDef k fill:rgb(1 ,\u2029  2,3)\n",
   ],
   [
     "U+2028 and a comment after a name in backquotes",
@@ -6347,6 +6387,16 @@ const xychartLineSeparatorExamples: readonly (readonly [
     'xychart\n  title "a\u2028b"\n',
   ],
   [
+    "U+2028 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2028c  d"\n',
+    'xychart\n  title "a  b\u2028c  d"\n',
+  ],
+  [
+    "U+2029 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2029c  d"\n',
+    'xychart\n  title "a  b\u2029c  d"\n',
+  ],
+  [
     "U+2028 in an accessibility text",
     "xychart\naccTitle: a\u2028b\n",
     "xychart\n  accTitle: a\u2028b\n",
@@ -10215,8 +10265,169 @@ describe("a block that ends with a line separator after its closing word", () =>
   })
 })
 
+/**
+ * A `,` that a comment or the parentheses of `url(` holds stays as written
+ * with the whitespace around it, and a line separator beside it leaves the
+ * statement as written (docs/class.md, Whitespace between tokens).
+ */
+const styleCommaHolderLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+2028 before the comma in the parentheses of url( of a class style statement",
+    "classDiagram\nclass A\nstyle A fill:url(a\u2028 ,  b)\n",
+    "classDiagram\n  class A\n  style A fill:url(a\u2028 ,  b)\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a class style statement",
+    "classDiagram\nclass A\nstyle A fill:url(a ,\u2029  b)\n",
+    "classDiagram\n  class A\n  style A fill:url(a ,\u2029  b)\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a class style statement",
+    "classDiagram\nclass A\nstyle A fill:red /* a\u2028 ,  b */\n",
+    "classDiagram\n  class A\n  style A fill:red /* a\u2028 ,  b */\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a class style statement",
+    "classDiagram\nclass A\nstyle A fill:red /* a ,\u2029  b */\n",
+    "classDiagram\n  class A\n  style A fill:red /* a ,\u2029  b */\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a class classDef statement",
+    "classDiagram\nclass A:::k\nclassDef k fill:url(a\u2028 ,  b)\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:url(a\u2028 ,  b)\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a class classDef statement",
+    "classDiagram\nclass A:::k\nclassDef k fill:url(a ,\u2029  b)\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:url(a ,\u2029  b)\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a class classDef statement",
+    "classDiagram\nclass A:::k\nclassDef k fill:red /* a\u2028 ,  b */\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:red /* a\u2028 ,  b */\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a class classDef statement",
+    "classDiagram\nclass A:::k\nclassDef k fill:red /* a ,\u2029  b */\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:red /* a ,\u2029  b */\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a state style statement",
+    "stateDiagram-v2\nA\nstyle A fill:url(a\u2028 ,  b)\n",
+    "stateDiagram-v2\n  A\n  style A fill:url(a\u2028 ,  b)\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a state style statement",
+    "stateDiagram-v2\nA\nstyle A fill:url(a ,\u2029  b)\n",
+    "stateDiagram-v2\n  A\n  style A fill:url(a ,\u2029  b)\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a state style statement",
+    "stateDiagram-v2\nA\nstyle A fill:red /* a\u2028 ,  b */\n",
+    "stateDiagram-v2\n  A\n  style A fill:red /* a\u2028 ,  b */\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a state style statement",
+    "stateDiagram-v2\nA\nstyle A fill:red /* a ,\u2029  b */\n",
+    "stateDiagram-v2\n  A\n  style A fill:red /* a ,\u2029  b */\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a state classDef statement",
+    "stateDiagram-v2\nA\nclassDef k fill:url(a\u2028 ,  b)\nclass A k\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:url(a\u2028 ,  b)\n  class A k\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a state classDef statement",
+    "stateDiagram-v2\nA\nclassDef k fill:url(a ,\u2029  b)\nclass A k\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:url(a ,\u2029  b)\n  class A k\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a state classDef statement",
+    "stateDiagram-v2\nA\nclassDef k fill:red /* a\u2028 ,  b */\nclass A k\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:red /* a\u2028 ,  b */\n  class A k\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a state classDef statement",
+    "stateDiagram-v2\nA\nclassDef k fill:red /* a ,\u2029  b */\nclass A k\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:red /* a ,\u2029  b */\n  class A k\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a block style statement",
+    "block-beta\nA\nstyle A fill:url(a\u2028 ,  b)\n",
+    "block-beta\n  A\n  style A fill:url(a\u2028 ,  b)\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a block style statement",
+    "block-beta\nA\nstyle A fill:url(a ,\u2029  b)\n",
+    "block-beta\n  A\n  style A fill:url(a ,\u2029  b)\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a block style statement",
+    "block-beta\nA\nstyle A fill:red /* a\u2028 ,  b */\n",
+    "block-beta\n  A\n  style A fill:red /* a\u2028 ,  b */\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a block style statement",
+    "block-beta\nA\nstyle A fill:red /* a ,\u2029  b */\n",
+    "block-beta\n  A\n  style A fill:red /* a ,\u2029  b */\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a block classDef statement",
+    "block-beta\nA\nclassDef k fill:url(a\u2028 ,  b)\nclass A k\n",
+    "block-beta\n  A\n  classDef k fill:url(a\u2028 ,  b)\n  class A k\n",
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a block classDef statement",
+    "block-beta\nA\nclassDef k fill:url(a ,\u2029  b)\nclass A k\n",
+    "block-beta\n  A\n  classDef k fill:url(a ,\u2029  b)\n  class A k\n",
+  ],
+  [
+    "U+2028 before the comma in a comment of a block classDef statement",
+    "block-beta\nA\nclassDef k fill:red /* a\u2028 ,  b */\nclass A k\n",
+    "block-beta\n  A\n  classDef k fill:red /* a\u2028 ,  b */\n  class A k\n",
+  ],
+  [
+    "U+2029 after the comma in a comment of a block classDef statement",
+    "block-beta\nA\nclassDef k fill:red /* a ,\u2029  b */\nclass A k\n",
+    "block-beta\n  A\n  classDef k fill:red /* a ,\u2029  b */\n  class A k\n",
+  ],
+  [
+    "U+2028 before the comma in the parentheses of url( of a treemap classDef statement",
+    'treemap\nclassDef kk fill:url(a\u2028 ,  b)\n"Leaf": 1:::kk\n',
+    'treemap\n  classDef kk fill:url(a\u2028 ,  b)\n  "Leaf": 1:::kk\n',
+  ],
+  [
+    "U+2029 after the comma in the parentheses of url( of a treemap classDef statement",
+    'treemap\nclassDef kk fill:url(a ,\u2029  b)\n"Leaf": 1:::kk\n',
+    'treemap\n  classDef kk fill:url(a ,\u2029  b)\n  "Leaf": 1:::kk\n',
+  ],
+  [
+    "U+2028 before the comma in a comment of a treemap classDef statement",
+    'treemap\nclassDef kk fill:red /* a\u2028 ,  b */\n"Leaf": 1:::kk\n',
+    'treemap\n  classDef kk fill:red /* a\u2028 ,  b */\n  "Leaf": 1:::kk\n',
+  ],
+  [
+    "U+2029 after the comma in a comment of a treemap classDef statement",
+    'treemap\nclassDef kk fill:red /* a ,\u2029  b */\n"Leaf": 1:::kk\n',
+    'treemap\n  classDef kk fill:red /* a ,\u2029  b */\n  "Leaf": 1:::kk\n',
+  ],
+]
+
 describe("a class block opening with a line separator", () => {
   it.each(classLineSeparatorExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+describe("a comma that a comment or url( holds, with a line separator", () => {
+  it.each(styleCommaHolderLineSeparatorExamples)(
     "keeps %s",
     async (_name, input, output) => {
       await expectKept(input, output)

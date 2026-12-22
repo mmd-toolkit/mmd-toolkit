@@ -1081,20 +1081,43 @@ export class AgentflowGrammar extends GraphGrammar<
     }
   }
 
-  /** A tooltip needs exactly one space before its optional retained prefix and string. */
+  /**
+   * A tooltip needs exactly one space unit between the URL or the callback
+   * and the tooltip string, with the retained forms (erased click, closed
+   * empty description block, empty string, empty markdown string, empty call)
+   * on either side of that space unit, also touching the URL or the `)`: no
+   * space unit, or a second one, is no tooltip.
+   */
   private parseTooltip(): {
     readonly textBeforeTooltip: AgentflowIgnoredText[]
     readonly tooltip: StringLiteral | null
   } {
-    if (this.peek()?.name !== "space")
-      return { textBeforeTooltip: [], tooltip: null }
-    const after = this.positionAfter(this.next)
-    if (this.nameAt(this.afterRetainedPrefixes(after)) !== "string")
-      return { textBeforeTooltip: [], tooltip: null }
-    this.advance()
+    if (!this.tooltipFollows()) return { textBeforeTooltip: [], tooltip: null }
     const textBeforeTooltip = this.parseRetainedPrefixes()
+    this.take("space")
+    appendItems(textBeforeTooltip, this.parseRetainedPrefixes())
     const tooltip = this.stringLiteralOf(this.take("string"))
     return { textBeforeTooltip, tooltip }
+  }
+
+  /** Whether the next units are retained forms and one `space` unit, in any order, and then a `string`; inspected without consuming. */
+  private tooltipFollows(): boolean {
+    let spaces = 0
+    for (let next = this.next; ;) {
+      const unit = this.unitAt(next)
+      if (unit === null) return false
+      const form = this.emptyFormOf(unit)
+      if (unit.name === "space") {
+        spaces += 1
+        next = this.positionAfter(next)
+      } else if (form !== null) {
+        next = this.positionAfter(form.units[form.units.length - 1].index)
+      } else if (unit.name === "click") {
+        next = this.positionAfter(next)
+      } else {
+        return unit.name === "string" && spaces === 1
+      }
+    }
   }
 
   /**

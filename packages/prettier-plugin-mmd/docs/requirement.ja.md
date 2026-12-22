@@ -405,6 +405,11 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
 両端の空白は名前に入らないので落とします。
+連なりだけが違う 2 つの名前は 2 つの requirement で、
+対象にするどの版でも 2 つに描かれます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を見てください。
 空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
@@ -490,6 +495,14 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 
 引用符のない名前の中の空白は名前の一部です。
 空白の連なりが違うと別の名前になるので、書かれたまま残します。
+連なりだけが違う名前の 2 つの宣言は 2 つの requirement で、
+対象にするどの版でも 2 つに描かれます。
+名前に連なりのある関係の行は、対象にするどの版でも、書かれたとおりに描きます。
+連なりを空白 1 つにした同じ行は、対象にする版の一部が拒否し、ほかの版は、
+書かれた行と同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を見てください。
 
 [fixture: relationship-spacing/multi-word-names]
 
@@ -506,11 +519,17 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 関係文を続ける空白の連続は LF より前から始まる必要があるため、
 各隙間の最初の行の末尾を保ちます。
 複数行のディレクティブ全体と名前の内部も保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 
 [fixture: relationship-spacing/over-lines-joined]
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
+[fixture: requirement/relationship-spacing/directive-star-interior-kept]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。
@@ -885,6 +904,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/class-over-lines-joined]
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
 [fixture: styles-and-classes/class-over-lines-quoted-joined]
+[fixture: styles-and-classes/class-names-strings-runs-kept]
 
 それ以外のときは改行を残します。
 対象にする版の一部が、

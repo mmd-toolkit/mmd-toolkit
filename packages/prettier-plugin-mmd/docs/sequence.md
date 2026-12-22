@@ -2145,7 +2145,8 @@ characters as escapes too (see
   a line stands between no two parts, and this item does not print it. A state
   diagram keeps a whole line, its gaps before marks too, where one of its U+2028
   and U+2029 does not stand after a token of the line and before a `"`, a `[`, a
-  `:`, or a `:::`: `A`, U+2028, `: a`, U+2028, and ` b` stays (see
+  `:`, or a `:::`, those inside an empty description block aside, which is
+  printed `{}`: `A`, U+2028, `: a`, U+2028, and ` b` stays (see
   [Line separators](./state.md#line-separators)). ER diagrams read their
   accessibility lines and attribute comments, and requirement diagrams their
   accessibility lines, before the direction line, so the gaps before a mark
@@ -2169,9 +2170,15 @@ characters as escapes too (see
   version that counts that accepts both forms, and for the block diagram in
   10.9.8 and 11.7.0 (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The `classDef` statement of a block diagram stays as written too. A `style`
-  statement of a state diagram keeps the character where it stands inside a
-  style, before the first style, and before a style that starts with a word (see
+  The `classDef` statement of a block diagram stays as written too. So do the
+  gaps of a statement, a member, a padding, or a line that the section of its
+  form keeps as written, as before the `(` of a central connection of a sequence
+  diagram (see [Arrow spacing](#arrow-spacing)), before the `)` of the
+  directions of a block arrow (see [Shapes](./block.md#shapes)), and before a
+  `:` that follows a `,` in a `style`, `classDef`, or `linkStyle` statement of a
+  flowchart, swimlane, or agentflow diagram. A `style` statement of a state
+  diagram keeps the character where it stands inside a style, before the first
+  style, and before a style that starts with a word (see
   [Line separators](./state.md#line-separators)).
 
   The gaps between the words of a text stay as written: each diagram type says
@@ -2203,16 +2210,24 @@ characters as escapes too (see
   bracket of a class label whose semicolon the line rule would then ignore
   stays] [test: U+2028 before the colon of a sequence message on a line with an
   ignored semicolon stays] [test: U+2028 before a mark and U+2028 before a word
-  on a line of a state stays] [test: U+2028 before the bracket of a class label
-  with a direction in a namespace stays] [test: U+2028 before the string of a
-  state statement with a direction in a composite state stays] [test: U+2028
-  before the colon of a state after a direction line that wins stays] [test:
-  U+2028 before the string of a flowchart accTitle line with a direction stays]
-  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
-  [test: U+2028 before the bracket of a class label with a direction stays]
-  [test: U+2028 before the colon of a line of a state after its direction line]
-  [test: U+2028 before the colon of an accTitle line of an ER diagram with
-  direction and a value] [test: U+2028 before the colon of an accTitle line of a
+  on a line of a state stays] [test: U+2028 between an id and `()`] [test:
+  U+2028 before the closing parenthesis of the directions of a block arrow
+  stays] [test: U+2028 before a style that starts with a colon in a flowchart
+  style stays] [test: U+2028 before a style that starts with a colon in a
+  flowchart classDef stays] [test: U+2028 before a style that starts with a
+  colon in a flowchart linkStyle stays] [test: U+2028 before a style that starts
+  with a colon in a swimlane style stays] [test: U+2028 before a style that
+  starts with a colon in an agentflow classDef stays] [test: state multiline
+  Unicode interior] [test: U+2028 before the bracket of a class label with a
+  direction in a namespace stays] [test: U+2028 before the string of a state
+  statement with a direction in a composite state stays] [test: U+2028 before
+  the colon of a state after a direction line that wins stays] [test: U+2028
+  before the string of a flowchart accTitle line with a direction stays] [test:
+  U+2028 before the colon of a C4 accTitle line with a direction stays] [test:
+  U+2028 before the bracket of a class label with a direction stays] [test:
+  U+2028 before the colon of a line of a state after its direction line] [test:
+  U+2028 before the colon of an accTitle line of an ER diagram with direction
+  and a value] [test: U+2028 before the colon of an accTitle line of a
   requirement diagram with direction and a value] [test: U+2028 before the
   comment of an ER attribute that holds direction and a value] [test: U+2028
   between an id and an arrow] [test: U+2029 between an arrow and an id] [test:

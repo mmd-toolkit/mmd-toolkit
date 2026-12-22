@@ -197,6 +197,16 @@ Prettier は、行の終わりの `{` の後のブロックコメントを、ブ
 対象にする版が拒否する所、
 行の終わりの隠れた形の後に空白がないテキストを拒否する所である。
 詳しくは [mermaid.js が空白を許さない所](#mermaidjs-が空白を許さない所)を参照。
+ディレクティブの `%%{` と `}%%` の間は、ブロックコメントの内部と同じく、
+書かれたまま残る。
+Prettier は、JavaScript でも CSS でも、`/*init:   {`、空行、`  "a":  1  `、
+`}*/` を、改行、空行、各行の桁、行末の空白とタブを含めて、書かれたまま印字する。
+複数行のブロックコメントで、最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるとき、JavaScript はその行を揃え、
+CSS は書かれたまま印字するので、この行はその内部に形を与えない。
+ほかの道具が設定として読むコメントも、Prettier は同じく書かれたまま印字する。
+ESLint が設定として読む `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/`
+と `/* global   a,   b */` は、JavaScript で書かれたまま残る。
 JavaScript のテンプレートリテラルの中のテキストは、書かれたまま残る。
 複数行にわたる値の行も、mermaid.js がその行の空白を描く所では、
 同じく書かれたまま残る。
@@ -341,6 +351,35 @@ XY チャートでは、mermaid.js は、
 Prettier は、JavaScript の `//no space` と `//    spaced   text`、
 YAML の `#    spaced   text` を書かれたまま印字し、落とすのは、
 どの行でもそうするように、行の終わりの空白だけである。
+本文の中の、空白でもタブでもない空白文字も残す。
+Prettier は、JavaScript と CSS のブロックコメントの中と、
+YAML のコメントの中の U+2028 を残す。
+後に本文がないコメントの印は、印だけを印字する。
+Prettier も、後に何もない `//` をそう印字する。
+
+[test: cynefin/comments/comment-ls-native-content] [fixture:
+mindmap/comments/bare-and-brace-lines]
+
+図の本文の中で 2 つの `---` の行にはさまれ、
+mermaid.js が YAML として読まずに捨てる行（円グラフの
+[Hidden yaml](./pie.ja.md#hidden-yaml) を参照）は、
+コメントの行と同じように印字する。
+どの行も桁と中の空白の連なりを保ち、間の空行も残し、
+YAML として読める所も整形しない。
+この行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
+`/* a:   [1,2] */` は、JavaScript でも CSS でも書かれたまま印字される。
+
+[fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
+info/hidden-yaml/yaml-later-qualifying-closer]
+
+フロントマターは、
+Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。
+Prettier が YAML として読めれば整形し（`title:   [a,b]` は `title: [a, b]`）、
+読めなければ書かれたまま印字する（`title:   [`）。
+Prettier が読めるのに書かれたまま残すフロントマターは、図種の文書に挙げてある。
+
+[fixture: gantt/frontmatter-yaml/formatted] [fixture:
+gantt/frontmatter-yaml/malformed-kept]
 
 テキストが描かれるもので、語と語の間に空白とタブの連なりがあっても、
 空白 1 つのときと同じに描かれるなら、語と語の間に空白 1 つを置く。
@@ -640,6 +679,19 @@ ER 図の `"CUSTOMER" ||--o{ "ORDER" : places` は、
 文書の例にその書き方が 1 つも出てこないときは、規則 3 は形を与えず、
 書かれたまま残す（[規則 4](#4-どの決まりも形を決めない所)を参照）。
 
+テキストと名前の文字は、ここでいう綴りではない。
+文字の大文字小文字、テキストの中の HTML のタグ、線を描く文字（`└─`）、
+エスケープ（パケット図のラベルの `\n`）は、書かれたまま印字する。
+Prettier は、Markdown の段落（`MiXeD <B x='q'>b</B> └─`）でも、
+JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれたまま印字する。
+何も見えない文字や、空白に見える文字を表す符号も、書かれたまま残す。
+`&nbsp;` と、幅のない空白を表す `&#8203;` がこれに当たる。
+符号の代わりにその文字を置くと、読み手には空白が見えるか、何も見えず、
+別の文字があることが分からない。
+
+[fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
+packet/label-content/label-escapes]
+
 ヘッダーの名前の `-beta` は、例外である。
 `-beta` つきの名前と、なしの名前の両方を、
 その図種を持つ対象の版のすべてが両方を読み、同じに描くときは、
@@ -801,6 +853,90 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
 [test: kanban: lex-nbsp-whitespace-first]
+
+もう 1 つ、どの図種にも当てはまる理由がある。
+別の順に並べても同じに描かれる、同じ種類の項目についての理由である。
+2 つの文、または一覧の 2 つの名前は、どちらも同じキーワードで始まるか、
+どちらもキーワードなしで始まるとき、同じ種類である。
+1 つのスタイルの中の宣言も、どのプロパティを決めるものでも同じ種類である。
+プロパティの名前は、図のキーワードではない。
+この理由が当てはまるのは、次のものである。
+
+- 同じ種類の文。
+  2 つのクラスの定義や、2 つのノードの `click` 文がこれに当たる。
+- 一覧の中の名前。
+  それぞれの前に同じキーワードがあるもの（`evt Alpha evt Beta`）も含む。
+- スタイルの CSS の宣言。
+- コメントどうしと、ディレクティブどうし。
+- 呼び出しの引数と、2 つの `---` の行の間のテキストのうち、
+  mermaid.js が読まないもの。
+
+順序は、図が表さないことを伝えていることがある。
+`classDef ok`、`classDef warning`、`classDef error` は、
+良いほうから悪いほうへ並び、`click Start` は `click Finish` の前にあり、
+`stroke` と `stroke-width` は隣り合っている。
+どの順序が何かを伝えているかは、テキストからは分からず、並べ替えた後では、
+読み手は元の順序を取り戻せない。
+そのため、同じ種類の項目は、書かれた順のほうが読みやすく、その順に印字する。
+違うキーワードで始まる文と欄は、同じ種類の項目ではない。
+requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
+cynefin 図の `clear` と `complex`、
+円グラフの `title` とセクションがこれに当たる。
+
+[fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
+[fixture: venn/name-lists/name-order-keep]
+[fixture: c4/statements-one-per-line/excess-order-kept]
+[fixture: eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept]
+[fixture: flowchart/comments/tab-indented-and-consecutive]
+[fixture: er/directives/before-header]
+[fixture: radar/hidden-forms/yaml-two-forms]
+
+さらにもう 1 つ、どの図種にも当てはまる理由がある。
+mermaid.js が何も知らせずに受け付け、図を何も変えない部分についての理由である。
+この理由が当てはまるのは、次のものである。
+
+- ほかの値や文に置き換えられるか、ほかの値や文を繰り返す、値や文。
+  radar 図の曲線の `{ North: 4, North: 6 }` では、`4` だけが描かれる。
+  use case 図の 2 つ目の `A(Work)` は、図に何も足さない。
+- mermaid.js が読まないテキスト。
+  state 図の `prefix direction LR` の `prefix` がこれに当たる。
+- 図にないものについての文。
+  コンポーネント `Missing` のない Wardley マップの `evolve Missing 0.5`
+  がこれに当たる。
+- 中に何もない文やテキスト。
+  `accDescr {}` と `""` がこれに当たる。
+
+このような部分は、書いた人にしか直せない誤りのことがある。
+2 つ目の `North` は `South` のつもりだったかもしれず、
+`Missing` は名前の書き誤りかもしれず、
+`accDescr {}` はこれからテキストを書く場所かもしれない。
+`@mmd-toolkit/eslint-plugin` は、このために、
+その多くを知らせる（`radar-no-duplicate-entry`、`state-no-ignored-text`、
+`wardley-no-undef`、`journey-no-empty-description-block`）。
+整形ツールは何も知らせないので、消してしまうと、書いた人が誤りに気づく前に、
+その部分に書かれていたものと一緒になくなる。
+そのため、この部分は印字する。
+Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの規則の中の、
+同じプロパティの 2 つの宣言、空の関数を、どれも印字する。
+区切るだけ、または囲むだけの記号には、この理由は当てはまらない。
+`;`、隣に項目のないコンマ、1 つだけの項目を囲む括弧がこれに当たる。
+
+[fixture: radar/source-order/duplicate-zero-resolution]
+[fixture: usecase/multiline-values-and-order/repeated-order]
+[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: wardley/component-spacing/keyword-evolve]
+[fixture: journey/empty-description-blocks/touching-kept]
+[fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
+
+1 つのものについての 2 つの文を、1 つにまとめることもしない。
+`style A fill: red` と `style A color: white` は 2 行のまま印字する。
+Prettier も、同じセレクターを持つ CSS の 2 つの規則をまとめない。
+文をどこで分けるかは、書いた人が決めたことで、レイアウトではない。
+どちらの行も 1 つのことを述べ、それだけで読める。
+2 つの間に別の文があるときは、まとめると、
+片方が書かれた場所から離れた所へ動いてしまう。
+
+[fixture: venn/style-properties/style-order-kept]
 
 ### 規則 4 で決めた形
 

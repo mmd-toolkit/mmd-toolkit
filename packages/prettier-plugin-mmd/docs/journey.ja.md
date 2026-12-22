@@ -996,6 +996,11 @@ mermaid.js が複数行にわたって読む文は、
 `accTitle` と `accDescr:` の文では、注釈類の改行を保ち、
 section の下でも後続の構造部分と独立した注釈類行を文より 1 段深くそろえます。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
+すべて `*` で始まるときを除いて、
+ブロックコメントの内部を書かれたまま印字します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -1021,6 +1026,7 @@ journey では文の区切りに `;` を使えず、
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 [test: journey keeps a comment region before a description opener]
+[fixture: journey/multi-line-statements/directive-star-interior-kept]
 
 title と section では、複数行の注釈類を含む配置を元のまま保ちます。
 

@@ -386,10 +386,14 @@ export function layoutClassStatement(
     !spansKeptBreaks(source, keptBreaks, start, end)
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // and the `,` of the styles (docs/class.md, Styles), except in the selector
-    // of a rule of a `style` (see `StyleListUse.readsRules`) and after a
-    // backslash that ends a style of a `style` or a `classDef`, whose
-    // whitespace the last atom takes up to `end` (see `findClassPrintedEnd`).
+    // and the `,` of the styles (docs/class.md, Whitespace between tokens),
+    // except in the selector of a rule of a `style` or a `classDef` (see
+    // `StyleListUse.readsRules`), around a `,` that a string, a comment, or
+    // `url(` holds (see `StyleListUse.keepsStringGaps`), around a `,` of a
+    // `classDef` whose styles hold one `:` (see `StyleListUse.readsMemberText`),
+    // and after a backslash that ends a style of a `style` or a `classDef`,
+    // whose whitespace the last atom takes up to `end` (see
+    // `findClassPrintedEnd`).
     // A statement with a kept line break keeps its styles as written: printing
     // them changes whether joining its lines is safe, so a second pass would
     // join them.
@@ -407,8 +411,9 @@ export function layoutClassStatement(
       labelStyleGaps: "none",
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "ClassStyleStatement",
-      readsRules: statement.type === "ClassStyleStatement",
-      keepsStringGaps: statement.type === "ClassStyleStatement",
+      readsRules: true,
+      keepsStringGaps: true,
+      readsMemberText: statement.type === "ClassClassDefStatement",
       dropsGapBeforeFirstColon: statement.type === "ClassStyleStatement",
     })
   }
@@ -792,8 +797,8 @@ function statementRules(
       break
     case "ClassClassDefStatement":
       // The `,` between the names touches both of them (docs/class.md,
-      // Styles). The `,` between styles that are words without a `:` stands
-      // as in ER: nothing before it, one space after it.
+      // Whitespace between tokens). The `,` between styles that are words
+      // without a `:` stands as in ER: nothing before it, one space after it.
       for (const [offset, rule] of styleStatementRules(
         source,
         statement.cssClasses,
