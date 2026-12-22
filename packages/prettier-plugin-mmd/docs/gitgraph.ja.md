@@ -1115,8 +1115,8 @@ gitGraph title style:#a;b
 通常の見出しと完成したオプション・名前・数値・ブロックの外側にある、
 無害な ASCII 行末空白を削除します。
 共通の行値には外端の規則を使います。
-文字列・ディレクティブと隠れた形の内部、保護部分、
-続きの行の末尾は原文を保持し、コメントは [Comments](#comments) に従います。
+文字列・ディレクティブと隠れた形の内部、保護部分、続きの行の末尾は原文を保持し、
+コメントは [Comments](#comments) に従います。
 隠れた形の閉じの余白は必要な EOL を可視に保つため、EOF でも残します。
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe]

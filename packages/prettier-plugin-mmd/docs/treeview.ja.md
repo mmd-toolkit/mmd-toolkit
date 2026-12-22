@@ -3335,8 +3335,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 裸名か description で終わる行では、末尾の空白とタブを除きます。
 mermaid.js は節点の名前と description の両端の空白を除くので、
 除いても Db と図は同じです。
-空白とタブだけの description、引用符で囲む名前の中の空白、
-それ以外の空白文字は、書かれたまま保ち、
+空白とタブだけの description、引用符で囲む名前の中の空白、それ以外の空白文字は、
+書かれたまま保ち、
 独立した comment のテキストは [Comments](#comments) に従います。
 名前や description の後に続くディレクティブの前の隙間は、
 字下げの形でも罫線の形でも空白 1 つにします。
