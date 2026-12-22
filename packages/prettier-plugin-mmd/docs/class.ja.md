@@ -1073,7 +1073,8 @@ classDiagram
 
 このトークンの間のディレクティブや無視される `;` は、
 [ディレクティブ](#ディレクティブ)に従います。
-隙間の U+2028 と U+2029 は、記号の前を除いて、
+隙間の U+2028 と U+2029 は、
+行の中で後ろに `direction` と値が続かない記号の前を除いて、
 その場所に残します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [fixture: arrow-spacing/directive-between-arrow-tokens]
@@ -2446,6 +2447,19 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 [fixture: direction-lines/comment-mark-after-value-kept]
 [corpus fixture: class/lex-direction-in-namespace]
 [corpus fixture: class/lex-direction-in-member-body]
+
+記号の前の U+2028 と U+2029 は、行の中で後ろに `direction` と値が続くときは、
+書かれたまま残します。
+空白に替えると、方向の行が、区切り文字の前の文字も取るようになるからです。
+詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+
+[test: U+2028 before the label of a class namespace with a direction stays]
+[test: U+2028 before the bracket of a class label with a direction stays]
+[test: U+2028 before the bracket of a class label that is a direction stays]
+[test: U+2028 before the bracket of a class label with a direction that a directive splits stays]
+[test: U+2028 before the colon of a class accTitle line with a direction stays]
+[test: U+2029 before the colon of a class accDescr line with a direction stays]
+[test: U+2028 before the bracket of a class label with a lower-case direction value]
 
 `directionLR` のように `direction` で始まり値に接している語は、
 方向の行ではなくクラスの名前です。

@@ -2708,16 +2708,19 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 `A`、U+2028、`: a` は `A: a` に印字します。
 `A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
 `state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
-`direction` を語として読む行と `classDef` 文は、書かれたまま残します。
+行の中で後ろに `direction` と方向の値が続く隙間と、`classDef` 文は、
+書かれたまま残します。
 空白に替えると、対象の版すべてで描きが変わるからです。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
 空白は改行やコメント行でもかまいません。
 `TB` などは、もっと長い語の始まりでもかまいません。
-`direction` の行の規則は、行の最後の U+2028 か U+2029 までしか読みません。
+ディレクティブが `direction` を分けていてもかまいません。
+方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取ります。
 `state`、U+2028、`"direction LR" as A` と、`A`、U+2028、`: x direction`、改行、
 `LR` は、空白に替えると描きが変わります。
-`direction` があっても、その後に値が続かない行は、ほかの行と同じに印字します。
+後ろに `direction` とその値が続かない隙間は、ほかと同じに印字します。
+`A : direction TB`、U+2028、`: x` は `A : direction TB : x` に印字します。
 `A`、U+2028、`: the direction of travel` は `A: the direction of travel` に、
 `A`、U+2028、`: redirection` は `A: redirection` に印字します。
 `classDef` 文では、`classDef c fill:#f00,stroke`、U+2029、`:#00f` と、
@@ -2733,6 +2736,13 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 `,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
 `style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
 
+[test: U+2028 before the colon of a line of a state after its direction line]
+[test: U+2029 before the colon of a line of a state after its direction line]
+[test: U+2028 before the colon of a line of a state after direction and its value]
+[test: U+2028 before the initial and final state mark of a state after its direction line]
+[test: U+2028 before the string of a state statement with a direction that a directive splits stays]
+[test: U+2029 before the colon of a state with the direction value BT stays]
+[test: U+2028 before the colon of a state with direction and a value inside words stays]
 [test: U+2028 before the string of a state statement]
 [test: U+2028 before the bracket of a state statement]
 [test: U+2028 before the colon of a state]

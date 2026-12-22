@@ -2061,12 +2061,22 @@ characters as escapes too (see
   where a directive stands in the gap, and where the line rule that ignores a
   `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
   in a timeline is drawn differently with a space in every version that counts
-  that accepts it; see [Semicolons](./flowchart.md#semicolons)). A line of a
-  state diagram that reads `direction` as a word stays as written too, since the
-  line rule of `direction` reads the line only up to the last U+2028 or U+2029
-  (`state`, U+2028, and `"direction LR" as A` is drawn differently with a space
-  in every version that counts; a line with `direction` and no value after it is
-  printed as any other, see [Line separators](./state.md#line-separators)). The
+  that accepts it; see [Semicolons](./flowchart.md#semicolons)). A gap before a
+  mark stays as written too where, in a C4, class, or state diagram,
+  `direction`, whitespace, and a direction value of the diagram type follow the
+  gap on the line, also inside words and where a directive splits `direction`.
+  The direction line takes the whole line from the last U+2028 or U+2029 before
+  `direction`, so a space in place of the character gives it the text before the
+  gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
+  `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
+  `"direction LR" as A`, are drawn differently. Where `direction` stands before
+  the gap, the direction line takes what follows it in both forms, so the gap is
+  printed as any other: `A : direction TB`, U+2028, and `: x` in a state diagram
+  is printed `A : direction TB : x`. ER diagrams read their accessibility lines
+  and attribute comments, and requirement diagrams their accessibility lines,
+  before the direction line, so the gaps there are printed as any other. A
+  flowchart keeps as a whole a line that holds such a text and is not a
+  direction statement (see [Indentation](./flowchart.md#indentation)). The
   `classDef` statement of a state diagram stays as written, like the `classDef`
   and `style` statements of a class diagram and the `style` statement of a block
   diagram: a space in place of the character draws another figure in every
@@ -2077,15 +2087,22 @@ characters as escapes too (see
   inside a style, before the first style, and before a style that starts with a
   word (see [Line separators](./state.md#line-separators)).
 
-  [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
-  an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
-  quote and the bracket of a flowchart label] [test: U+2028 before the `:::` of
-  a class] [test: U+2028 before the string of a Gantt click statement] [test:
-  U+2028 before the second colon of a task] [test: U+2028 before the string of
-  the title of a quadrant chart] [test: U+2028 before the string of an accTitle
-  line of a requirement diagram] [test: U+2028 before the bracket of a plot]
-  [test: U+2028 between an id and its shape] [test: U+2028 before the colon of
-  an accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
+  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
+  [test: U+2028 before the bracket of a class label with a direction stays]
+  [test: U+2028 before the colon of a line of a state after its direction line]
+  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  direction and a value] [test: U+2028 before the colon of an accTitle line of a
+  requirement diagram with direction and a value] [test: U+2028 before the
+  comment of an ER attribute that holds direction and a value] [test: U+2028
+  between an id and an arrow] [test: U+2029 between an arrow and an id] [test:
+  U+2028 between an id and `as`] [test: U+2028 between the closing quote and the
+  bracket of a flowchart label] [test: U+2028 before the `:::` of a class]
+  [test: U+2028 before the string of a Gantt click statement] [test: U+2028
+  before the second colon of a task] [test: U+2028 before the string of the
+  title of a quadrant chart] [test: U+2028 before the string of an accTitle line
+  of a requirement diagram] [test: U+2028 before the bracket of a plot] [test:
+  U+2028 between an id and its shape] [test: U+2028 before the colon of an
+  accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
   attribute] [test: U+2028 before the colon of a message of a sequence diagram]
   [test: U+2028 before the bracket of a state statement] [test: U+2028 before
   the second colon of an event of a timeline] [test: agentflow: U+2028 inside

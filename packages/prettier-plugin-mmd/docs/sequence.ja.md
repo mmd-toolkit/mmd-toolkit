@@ -2116,13 +2116,22 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
   [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
-  state の `direction` を語として読む行も書かれたまま残します。
-  `direction` の行の規則は、
-  行の最後の U+2028 か U+2029 までしか読まないためです。
-  `state`、U+2028、`"direction LR" as A` は、空白に替えると、
-  対象の版すべてで描きが変わります。
-  `direction` があっても、その後に値が続かない行は、ほかの行と同じに印字します。
-  詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
+  C4、class、state の図で、行の中で隙間より後ろに `direction`、空白、
+  その図種の方向の値が続くときも、記号の前の隙間を書かれたまま残します。
+  語の中にある場合と、ディレクティブが `direction` を分ける場合も同じです。
+  方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取るので、
+  その文字を空白に替えると、隙間の前の文字も方向の行に入ります。
+  C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
+  U+2028、`["x direction LR"]` と、`state`、U+2028、
+  `"direction LR" as A` は描きが変わります。
+  `direction` が隙間より前にあるときは、どちらの形でも方向の行が後ろを取るので、
+  ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、
+  `: x` は `A : direction TB : x` に印字します）。
+  ER はアクセシビリティの行と属性のコメントを、
+  requirement はアクセシビリティの行を、方向の行より先に読むので、
+  そこの隙間はほかと同じに印字します。
+  flowchart は、そのようなテキストを含み、方向の文でない行を、
+  丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   state の `classDef` 文は、class の `classDef` 文と `style` 文、
   block の `style` 文と同じに、書かれたまま残します。
   空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
@@ -2133,6 +2142,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   語で始まるスタイルの前にある文字を残します。
   詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
+  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
+  [test: U+2028 before the bracket of a class label with a direction stays]
+  [test: U+2028 before the colon of a line of a state after its direction line]
+  [test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
+  [test: U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value]
+  [test: U+2028 before the comment of an ER attribute that holds direction and a value]
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
   [test: U+2028 between an id and `as`]

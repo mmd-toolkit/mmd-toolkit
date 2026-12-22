@@ -4,21 +4,15 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  lineEndOf,
   lineStartOf,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
-import { holdsDirectionValueAfter } from "./accessibility-lines.ts"
-import {
-  layoutCompactEmptyDescriptionBlock,
-  toAsciiLowerCase,
-  walk,
-} from "./layout.ts"
+import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findSeparatorGapAround,
   findStructuralToken,
   findTokenStartingAt,
-  isSeparatorGapBeforeMark,
   isWhitespace,
   skipRemoved,
   textRead,
@@ -130,11 +124,10 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
 
 /**
  * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
- * printed as spaces and tabs are (`isSeparatorGapBeforeMark`), and no text of
- * the line can read the character differently: the gap stands after a token of
- * the line, and the line holds no direction line, whose rule reads the text
- * before `direction` up to the last U+2028 or U+2029 (see `holdsDirectionLine`;
- * docs/state.md, Line separators).
+ * printed as spaces and tabs are, and no text of the line can read the
+ * character differently: the gap stands after a token of the line, before a
+ * mark, and no direction line can start after it
+ * (`printsSeparatorGapBeforeMarkAsSpaces`; docs/state.md, Line separators).
  */
 function separatorGapBeforeMarkEnd(
   source: Source,
@@ -149,30 +142,9 @@ function separatorGapBeforeMarkEnd(
   )
   return start > line &&
     source.text.slice(line, start).trim() !== "" &&
-    !holdsDirectionLine(source, line, lineEndOf(source, offset)) &&
-    isSeparatorGapBeforeMark(source, start, end)
+    printsSeparatorGapBeforeMarkAsSpaces(source, start, end)
     ? end
     : undefined
-}
-
-/**
- * Whether the text from `line` to `lineEnd` holds `direction`, in any case and
- * also inside a word, followed by whitespace and one of the directions that the
- * direction line of a state diagram reads (see `holdsDirectionValueAfter`).
- */
-function holdsDirectionLine(
-  source: Source,
-  line: number,
-  lineEnd: number,
-): boolean {
-  const lower = toAsciiLowerCase(source.text.slice(line, lineEnd))
-  let from = lower.indexOf("direction")
-  while (from !== -1) {
-    if (holdsDirectionValueAfter(source, line + from + "direction".length))
-      return true
-    from = lower.indexOf("direction", from + 1)
-  }
-  return false
 }
 
 /**

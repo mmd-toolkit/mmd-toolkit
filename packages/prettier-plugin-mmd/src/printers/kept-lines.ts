@@ -1,5 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { Source } from "./source.ts"
 import {
@@ -15,6 +16,7 @@ import {
   findTriviaBetween,
   isAtLineEnd,
   isCssWhitespace,
+  isSeparatorGapBeforeMark,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -2796,4 +2798,129 @@ export function lastKeptSemicolonBefore(source: Source, end: number): number {
     if (!isDroppedSemicolon(source, offset)) return offset
   }
   return -1
+}
+
+/**
+ * How a direction line reads in each diagram type where it takes a whole line
+ * that holds `direction` and a value, also in place of the statement that the
+ * line starts with: the values after the keyword, and whether the keyword and
+ * the values are read in any case (the specification of each, The direction
+ * line; c4.md, Direction rejection). ER and requirement diagrams read their
+ * accessibility lines and attribute comments before the direction line, and a
+ * flowchart keeps such a line as a whole (`graph-kept-lines.ts`).
+ */
+const directionLineRules: ReadonlyMap<string, DirectionLineRule> = new Map([
+  ["C4Diagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
+  ["ClassDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
+  ["StateDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: true }],
+])
+
+interface DirectionLineRule {
+  readonly values: readonly string[]
+  readonly ignoresCase: boolean
+}
+
+/**
+ * Where the last `direction` of each line that a direction line rule reads
+ * starts, or -1, by the start of the line, for each source.
+ */
+const directionKeywordsBySource = new WeakMap<Source, Map<number, number>>()
+
+/**
+ * Whether the line of `offset` holds, from `offset` on, a `direction` that the
+ * direction line of its diagram type reads: the keyword, also inside a word,
+ * whitespace, and a direction value. The line is read without its directives
+ * and comment regions, as the lexer reads it.
+ */
+export function holdsDirectionLine(source: Source, offset: number): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  const line = lineStartOf(source, offset)
+  let found = directionKeywordsBySource.get(source)
+  if (found === undefined) {
+    found = new Map()
+    directionKeywordsBySource.set(source, found)
+  }
+  let keyword = found.get(line)
+  if (keyword === undefined) {
+    keyword = findLastDirectionKeyword(source, line, rule)
+    found.set(line, keyword)
+  }
+  return keyword >= offset
+}
+
+/**
+ * Where the last `direction` that a direction line rule reads in the line at
+ * `line` starts, or -1 (see `holdsDirectionLine`).
+ */
+function findLastDirectionKeyword(
+  source: Source,
+  line: number,
+  rule: DirectionLineRule,
+): number {
+  const segments = readSegments(source, line, lineEndOf(source, line))
+  for (let index = segments.length - 1; index >= 0; index--) {
+    const { text, offsets } = segments[index]
+    const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+    let from = read.lastIndexOf("direction")
+    while (from !== -1) {
+      const after = offsets[from + "direction".length - 1] + 1
+      if (holdsDirectionValueAfter(source, after, rule)) return offsets[from]
+      from = from === 0 ? -1 : read.lastIndexOf("direction", from - 1)
+    }
+  }
+  return -1
+}
+
+/**
+ * Whether the text that follows `offset`, the end of a `direction` that the
+ * lexer reads, starts with whitespace (line feeds included, and the comment
+ * lines and directives that the lexer does not read stand in it) and then one
+ * of the direction values of the rule, not necessarily ending at a word
+ * boundary.
+ */
+function holdsDirectionValueAfter(
+  source: Source,
+  offset: number,
+  rule: DirectionLineRule,
+): boolean {
+  let position = skipRemoved(source, offset)
+  let separated = false
+  while (position < source.text.length && isWhitespace(source.text[position])) {
+    separated = true
+    position = skipRemoved(source, position + 1)
+  }
+  if (!separated) return false
+  const second = skipRemoved(source, position + 1)
+  const value = textRead(
+    source,
+    position,
+    Math.min(second + 1, source.text.length),
+  )
+  return rule.values.some((candidate) =>
+    rule.ignoresCase
+      ? toAsciiLowerCase(value) === toAsciiLowerCase(candidate)
+      : value === candidate,
+  )
+}
+
+/**
+ * Whether the gap from `from` to `to` is one that `isSeparatorGapBeforeMark`
+ * accepts, on a line where reading its U+2028 and U+2029 as spaces cannot make
+ * a direction line: no `direction` that the rule reads follows the gap on the
+ * line. The rule reads the characters before `direction` only up to the last
+ * U+2028 or U+2029, and the characters after its value up to the end of the
+ * line, whatever they are (the specification of each diagram type, The
+ * direction line).
+ */
+export function printsSeparatorGapBeforeMarkAsSpaces(
+  source: Source,
+  from: number,
+  to: number,
+  printedFirst: string = source.text.charAt(to),
+): boolean {
+  return (
+    isSeparatorGapBeforeMark(source, from, to, printedFirst) &&
+    !holdsDirectionLine(source, from)
+  )
 }

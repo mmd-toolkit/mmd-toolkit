@@ -9451,6 +9451,56 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n",
     "stateDiagram-v2\n  A\n  style A fill: red, : b\n",
   ],
+  [
+    "U+2028 before the colon of a line of a state after its direction line",
+    "stateDiagram-v2\nA : direction TB\u2028: x\n",
+    "stateDiagram-v2\n  A : direction TB : x\n",
+  ],
+  [
+    "U+2029 before the colon of a line of a state after its direction line",
+    "stateDiagram-v2\nA : direction TB\u2029: x\n",
+    "stateDiagram-v2\n  A : direction TB : x\n",
+  ],
+  [
+    "U+2028 before the colon of a line of a state after direction and its value",
+    "stateDiagram-v2\nA : x direction LR \u2028 : y\n",
+    "stateDiagram-v2\n  A : x direction LR : y\n",
+  ],
+  [
+    "U+2028 before the initial and final state mark of a state after its direction line",
+    "stateDiagram-v2\nA : direction LR\u2028[*]\n",
+    "stateDiagram-v2\n  A : direction LR [*]\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label with a lower-case direction value",
+    'classDiagram\nclass A\u2028["x direction lr"]\n',
+    'classDiagram\n  class A["x direction lr"]\n',
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a C4 diagram with a capitalized direction",
+    "C4Context\naccTitle\u2028: x Direction LR\n",
+    "C4Context\n  accTitle: x Direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a C4 diagram with direction inside a word and no value",
+    "C4Context\naccTitle\u2028: directionless\n",
+    "C4Context\n  accTitle: directionless\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of an ER diagram with direction and a value",
+    "erDiagram\naccTitle\u2028: direction LR\n",
+    "erDiagram\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value",
+    "requirementDiagram\naccTitle\u2028: direction lr\n",
+    "requirementDiagram\naccTitle: direction lr\n",
+  ],
+  [
+    "U+2028 before the comment of an ER attribute that holds direction and a value",
+    'erDiagram\nA {\nstring b PK\u2028"direction LR"\n}\n',
+    'erDiagram\n  A {\n    string b PK "direction LR"\n  }\n',
+  ],
 ]
 
 /**
@@ -9930,6 +9980,91 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 before the first style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
     "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle\u2028: direction LR\n",
+    "C4Context\n  accTitle\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle\u2029: direction LR\n",
+    "C4Context\n  accTitle\u2029: direction LR\n",
+  ],
+  [
+    "U+2028 between spaces before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle \u2028 : direction LR\n",
+    "C4Context\n  accTitle \u2028 : direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction after a word stays",
+    "C4Context\naccTitle\u2028: x direction  LR\n",
+    "C4Context\n  accTitle\u2028: x direction  LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accDescr line with a direction stays",
+    "C4Context\naccDescr\u2028: direction LR\n",
+    "C4Context\n  accDescr\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with direction and a value inside words stays",
+    "C4Context\naccTitle\u2028: redirection BTx\n",
+    "C4Context\n  accTitle\u2028: redirection BTx\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that a directive splits stays",
+    "C4Context\naccTitle\u2028: dir%%{init: {}}%%ection LR\n",
+    "C4Context\n  accTitle\u2028: dir%%{init: {}}%%ection LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that a directive over two lines splits stays",
+    "C4Context\naccTitle\u2028: dir%%{init:\n{}}%%ection LR\n",
+    "C4Context\n  accTitle\u2028: dir%%{init:\n{}}%%ection LR\n",
+  ],
+  [
+    "U+2028 before the label of a class namespace with a direction stays",
+    'classDiagram\nnamespace N\u2028["x direction LR"] {\nclass A\n}\n',
+    'classDiagram\n  namespace N\u2028["x direction LR"] {\n    class A\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction stays",
+    'classDiagram\nclass A\u2028["x direction LR"]\n',
+    'classDiagram\n  class A\u2028["x direction LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label that is a direction stays",
+    'classDiagram\nclass A\u2028["direction LR"]\n',
+    'classDiagram\n  class A\u2028["direction LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction that a directive splits stays",
+    'classDiagram\nclass A\u2028["x dir%%{init: {}}%%ection LR"]\n',
+    'classDiagram\n  class A\u2028["x dir%%{init: {}}%%ection LR"]\n',
+  ],
+  [
+    "U+2028 before the colon of a class accTitle line with a direction stays",
+    "classDiagram\naccTitle\u2028: direction LR\n",
+    "classDiagram\n  accTitle\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 before the colon of a class accDescr line with a direction stays",
+    "classDiagram\naccDescr\u2029: x direction TB\n",
+    "classDiagram\n  accDescr\u2029: x direction TB\n",
+  ],
+  [
+    "U+2028 before the string of a state statement with a direction that a directive splits stays",
+    'stateDiagram-v2\nstate\u2028"x dir%%{init: {}}%%ection LR" as A\n',
+    'stateDiagram-v2\n  state\u2028"x dir%%{init: {}}%%ection LR" as A\n',
+  ],
+  [
+    "U+2029 before the colon of a state with the direction value BT stays",
+    "stateDiagram-v2\nA\u2029: direction BT\n",
+    "stateDiagram-v2\n  A\u2029: direction BT\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and a value inside words stays",
+    "stateDiagram-v2\nA\u2028: redirection LRx\n",
+    "stateDiagram-v2\n  A\u2028: redirection LRx\n",
   ],
 ]
 

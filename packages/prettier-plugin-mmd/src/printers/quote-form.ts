@@ -18,6 +18,7 @@ import {
   joinsNextLine,
   lineEndOf,
   lineStartOf,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -33,7 +34,6 @@ import {
   isBracketPadding,
   isInlineWhitespace,
   isStructural,
-  isSeparatorGapBeforeMark,
   isSpaceOrTab,
   isWordCharacter,
   isWhitespace,
@@ -1686,7 +1686,7 @@ function respell(
         closing < 1 ||
         !(
           [...tail].every(isSpaceOrTab) ||
-          isSeparatorGapBeforeMark(source, start + closing + 1, end)
+          printsSeparatorGapBeforeMarkAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== written.slice(1, closing) + tail
       )
