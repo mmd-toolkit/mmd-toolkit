@@ -754,6 +754,47 @@ eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept] [fixture:
 flowchart/comments/tab-indented-and-consecutive] [fixture:
 er/directives/before-header] [fixture: radar/hidden-forms/yaml-two-forms]
 
+A third such reason holds for every diagram type, for a part of the text that
+mermaid.js accepts without a message and that changes nothing in the drawing.
+Such parts are:
+
+- a value or a statement that another one replaces or repeats: of
+  `{ North: 4, North: 6 }` in a curve of a radar chart, only the `4` is drawn,
+  and a second `A(Work)` in a use case diagram adds nothing;
+- a text that mermaid.js does not read, such as `prefix` in
+  `prefix direction LR` in a state diagram;
+- a statement about something that is not there, such as `evolve Missing 0.5` in
+  a Wardley map without a component `Missing`;
+- a statement or a text with nothing in it, such as `accDescr {}` and `""`.
+
+Such a part can be a mistake that only its author can correct: the second
+`North` may have been meant as `South`, `Missing` may be a name written wrong,
+and `accDescr {}` may wait for its text. `@mmd-toolkit/eslint-plugin` reports
+many of them for that reason (`radar-no-duplicate-entry`,
+`state-no-ignored-text`, `wardley-no-undef`,
+`journey-no-empty-description-block`). The formatter prints no message, so a
+part that it left out would be gone before its author saw the mistake, with
+whatever else was written in it. So the part is printed, as Prettier prints both
+properties of `{ a: 1, a: 2 }`, both of two declarations of one property in a
+rule of CSS, and an empty function. The reason does not cover a mark that only
+separates or encloses: a `;`, a comma with no item beside it, or the brackets
+around a single item.
+
+[fixture: radar/source-order/duplicate-zero-resolution] [fixture:
+usecase/multiline-values-and-order/repeated-order] [fixture:
+state/whitespace-between-tokens/direction-line-text-kept] [fixture:
+wardley/component-spacing/keyword-evolve] [fixture:
+journey/empty-description-blocks/touching-kept]
+
+Nor are two statements about one thing joined into one: `style A fill: red` and
+`style A color: white` stay two lines, as Prettier keeps two rules of CSS with
+the same selector. Where one statement ends and the next begins is the choice of
+the author and no layout: each line says one thing and is read by itself, and
+where another statement stands between the two, joining them would move one away
+from the place where it was written.
+
+[fixture: venn/style-properties/style-order-kept]
+
 ### Forms decided under rule 4
 
 These forms were decided as AGENTS.md (item 4) says, where none of rules 1 to 3
