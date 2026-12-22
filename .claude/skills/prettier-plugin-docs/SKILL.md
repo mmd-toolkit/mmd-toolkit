@@ -493,6 +493,13 @@ The wrong forms of this section are listed in
   and xychart keep it in the same statement.
 - A claim that no document states something is made after reading the section
   where it would stand and searching every defining document.
+- A sentence that names a construct of a diagram type (the `title` of a diagram,
+  the text of a line that opens a block) is checked on the tree: the parser
+  reads the input of each fixture that the sentence cites, and the statement
+  that holds the text is of the kind that the sentence names. A fixture whose
+  input only looks like the construct backs nothing. Wrong: "the `title` of a
+  sequence diagram, a state diagram, and a user journey", where a state diagram
+  has no `title` line.
 
 ## 5. Reviewing a change of these documents
 
