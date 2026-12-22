@@ -823,7 +823,8 @@ around a single item.
 usecase/multiline-values-and-order/repeated-order] [fixture:
 state/whitespace-between-tokens/direction-line-text-kept] [fixture:
 wardley/component-spacing/keyword-evolve] [fixture:
-journey/empty-description-blocks/touching-kept]
+journey/empty-description-blocks/touching-kept] [fixture:
+xychart/quotes/empty-strings-where-the-grammar-takes-them]
 
 Nor are two statements about one thing joined into one: `style A fill: red` and
 `style A color: white` stay two lines, as Prettier keeps two rules of CSS with

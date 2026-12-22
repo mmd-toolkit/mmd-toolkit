@@ -916,6 +916,7 @@ Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの�
 [fixture: state/whitespace-between-tokens/direction-line-text-kept]
 [fixture: wardley/component-spacing/keyword-evolve]
 [fixture: journey/empty-description-blocks/touching-kept]
+[fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
 
 1 つのものについての 2 つの文を、1 つにまとめることもしない。
 `style A fill: red` と `style A color: white` は 2 行のまま印字する。
