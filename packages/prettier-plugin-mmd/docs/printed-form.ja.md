@@ -341,6 +341,35 @@ XY チャートでは、mermaid.js は、
 Prettier は、JavaScript の `//no space` と `//    spaced   text`、
 YAML の `#    spaced   text` を書かれたまま印字し、落とすのは、
 どの行でもそうするように、行の終わりの空白だけである。
+本文の中の、空白でもタブでもない空白文字も残す。
+Prettier は、JavaScript と CSS のブロックコメントの中と、
+YAML のコメントの中の U+2028 を残す。
+後に本文がないコメントの印は、印だけを印字する。
+Prettier も、後に何もない `//` をそう印字する。
+
+[test: cynefin/comments/comment-ls-native-content] [fixture:
+mindmap/comments/bare-and-brace-lines]
+
+図の本文の中で 2 つの `---` の行にはさまれ、
+mermaid.js が YAML として読まずに捨てる行（円グラフの
+[Hidden yaml](./pie.ja.md#hidden-yaml) を参照）は、
+コメントの行と同じように印字する。
+どの行も桁と中の空白の連なりを保ち、間の空行も残し、
+YAML として読める所も整形しない。
+この行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
+`/* a:   [1,2] */` は、JavaScript でも CSS でも書かれたまま印字される。
+
+[fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
+info/hidden-yaml/yaml-later-qualifying-closer]
+
+フロントマターは、
+Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。
+Prettier が YAML として読めれば整形し（`title:   [a,b]` は `title: [a, b]`）、
+読めなければ書かれたまま印字する（`title:   [`）。
+Prettier が読めるのに書かれたまま残すフロントマターは、図種の文書に挙げてある。
+
+[fixture: gantt/frontmatter-yaml/formatted] [fixture:
+gantt/frontmatter-yaml/malformed-kept]
 
 テキストが描かれるもので、語と語の間に空白とタブの連なりがあっても、
 空白 1 つのときと同じに描かれるなら、語と語の間に空白 1 つを置く。
@@ -639,6 +668,19 @@ ER 図の `"CUSTOMER" ||--o{ "ORDER" : places` は、
 そこまで多く使われている形がないとき、または、
 文書の例にその書き方が 1 つも出てこないときは、規則 3 は形を与えず、
 書かれたまま残す（[規則 4](#4-どの決まりも形を決めない所)を参照）。
+
+テキストと名前の文字は、ここでいう綴りではない。
+文字の大文字小文字、テキストの中の HTML のタグ、線を描く文字（`└─`）、
+エスケープ（パケット図のラベルの `\n`）は、書かれたまま印字する。
+Prettier は、Markdown の段落（`MiXeD <B x='q'>b</B> └─`）でも、
+JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれたまま印字する。
+何も見えない文字や、空白に見える文字を表す符号も、書かれたまま残す。
+`&nbsp;` と、幅のない空白を表す `&#8203;` がこれに当たる。
+符号の代わりにその文字を置くと、読み手には空白が見えるか、何も見えず、
+別の文字があることが分からない。
+
+[fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
+packet/label-content/label-escapes]
 
 ヘッダーの名前の `-beta` は、例外である。
 `-beta` つきの名前と、なしの名前の両方を、
