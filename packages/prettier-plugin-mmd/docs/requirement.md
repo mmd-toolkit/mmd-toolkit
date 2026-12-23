@@ -615,6 +615,11 @@ class-lists/white-space-style-element-class-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
+A class in quotes that is one plain word is printed without them, as a name is
+under [Names](#names).
+
+[fixture: class-lists/quoted-names-and-classes]
+
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
 whitespace around them is part of the class and stays as written. This holds
@@ -2195,14 +2200,51 @@ under [Directives](#directives), and a directive inside a text is part of the
 text.
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
-[fixture: directives/inside-values-kept]
+[fixture: directives/inside-values]
 
-A `text` value that holds a closed directive keeps its quotes. An `id`, a name,
-a `type`, or a `docRef` value that holds one also keeps its quotes.
+An `id`, a `text`, a name, a `type`, a `docRef`, or a class in quotes that holds
+closed directives is printed without its quotes where the text without them is
+printed without quotes under [Fields](#fields), [Names](#names), or
+[Class lists](#class-lists): mermaid.js removes a directive before it reads the
+text, so both forms are read the same (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)), and
+`text: "x%%{init: {}}%%y"` is printed `text: x%%{init: {}}%%y`. A directive at
+an end of the text then stands between two units, so it has a space after other
+text on the line, except after `:::`, and before a unit that follows the text,
+except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
+`requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
+is printed `id: 1%%{x}%%`.
 
-[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
-[fixture: directives/name-in-quotes-kept] [fixture:
-directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
+[fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
+[fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
+[fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
+[fixture: directives/at-ends-of-quoted-names] [fixture:
+directives/at-ends-of-classes] [fixture: directives/at-ends-of-style-names]
+[fixture: directives/multiline-and-two-in-quotes]
+
+The quotes stay in these cases:
+
+- A text that holds a directive that is not closed keeps them, as such a
+  directive is kept as written: without the quotes it takes the whitespace after
+  it, so what follows goes on its line, and then `text: "x%%{init y"` on the
+  line above `}` is rejected, and `style "r%%{init y" fill:#f00` styles another
+  name.
+
+  [fixture: directives/unclosed-in-quotes-kept] [fixture:
+  directives/unclosed-name-in-quotes-kept]
+
+- In a `style`, `classDef`, or `class` statement, a name or a class with a
+  directive inside it keeps them, since the specification rejects the form
+  without them (the divergence
+  [directive-as-token-boundary](../../spec/docs/known-divergences/directive-as-token-boundary.md)).
+
+  [fixture: directives/style-names-in-quotes-kept]
+
+- A text that has a space before the directive at its end keeps them, as a value
+  in quotes keeps the spaces at its ends (see [Fields](#fields)): without the
+  quotes, the space of `text: "a %%{x}%%"` is dropped.
+
+  [fixture: directives/space-before-directive-in-quotes-kept]
 
 An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
 `%%` after its first character keeps its quotes by the correction of

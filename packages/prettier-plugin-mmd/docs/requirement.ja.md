@@ -642,6 +642,11 @@ mermaid.js は、
 [fixture: class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
+引用符で囲まれたクラスが平易な 1 語なら、[名前](#名前) の名前と同じく、
+引用符なしで印字します。
+
+[fixture: class-lists/quoted-names-and-classes]
+
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
 `%%` より後ろはコメントではなく、それらの前後の空白はクラスの一部なので、
@@ -2265,15 +2270,53 @@ Prettier がブロックの中の行をそう印字するためです。
 テキストの中のディレクティブは、テキストの一部です。
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
-[fixture: directives/inside-values-kept]
+[fixture: directives/inside-values]
 
-閉じたディレクティブを含む `text` の値は、引用符を保ちます。
-`id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
+引用符の中に閉じたディレクティブを持つ `id`、`text`、名前、`type`、`docRef`、
+クラスは、ディレクティブを除いた文字列が [フィールド](#フィールド)、
+[名前](#名前)、[クラスの並び](#クラスの並び) で引用符なしになる場合は、
+引用符なしで印字します。
+mermaid.js は文字列を読む前にディレクティブを除くので、
+両方の形は同じに読まれます
+([テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照)。
+`text: "x%%{init: {}}%%y"` は `text: x%%{init: {}}%%y` と印字します。
+文字列の端のディレクティブは、引用符を外すと 2 つの単位の間に立ちます。
+そのため、同じ行の前に文字があれば後ろに空白を置きます (`:::` の後は除きます)。
+後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
+`requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
+と印字し、行末の `id: "1%%{x}%%"` は `id: 1%%{x}%%` と印字します。
 
-[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
-[fixture: directives/name-in-quotes-kept]
-[fixture: directives/type-in-quotes-kept]
-[fixture: directives/docref-in-quotes-kept]
+[fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
+[fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
+[fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
+[fixture: directives/at-ends-of-quoted-names]
+[fixture: directives/at-ends-of-classes]
+[fixture: directives/at-ends-of-style-names]
+[fixture: directives/multiline-and-two-in-quotes]
+
+次の場合は引用符を残します。
+
+- 閉じていないディレクティブを持つ文字列。
+  そのようなディレクティブは書かれたままにします。
+  引用符を外すと、ディレクティブが後の空白を取り込み、
+  後の文字が同じ行に続きます。
+  `}` の前の行の `text: "x%%{init y"` は拒否され、
+  `style "r%%{init y" fill:#f00` は別の名前に様式を付けます。
+
+  [fixture: directives/unclosed-in-quotes-kept]
+  [fixture: directives/unclosed-name-in-quotes-kept]
+
+- `style`、`classDef`、`class` 文で、中にディレクティブがある名前やクラス。
+  引用符なしの形を仕様が拒否します (相違
+  [directive-as-token-boundary](../../spec/docs/known-divergences/directive-as-token-boundary.ja.md))。
+
+  [fixture: directives/style-names-in-quotes-kept]
+
+- 末尾のディレクティブの前に空白がある文字列。
+  引用符の中の値は端の空白を保ちます ([フィールド](#フィールド)を参照)。
+  引用符を外すと、`text: "a %%{x}%%"` の空白は落ちます。
+
+  [fixture: directives/space-before-directive-in-quotes-kept]
 
 引用符つきの `id`、`text`、名前、`type`、`docRef` の値が、
 先頭の文字より後に `%%` を持つときは、引用符を保ちます。
