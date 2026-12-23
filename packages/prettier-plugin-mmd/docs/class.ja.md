@@ -620,9 +620,10 @@ mermaid.js はこれらを独立したトークンとして読み、
 `style A fill   #f00` は `style A fill #f00` と印字します。
 語と語の間に空白があるかどうかは、書かれたまま残します。
 mermaid.js は語をつなぐので、`fill #f00` と `fill#f00` は同じスタイルです。
-接する語は、ほかの隙間と同じように接したままです。
-[ディレクティブ](#ディレクティブ)を参照してください。
-語をつなぐと、どこで語が終わるかが見えなくなるからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの CSS に対して Prettier が印字する形を与えます。
+その形は書かれたままです (`fill: fill#f00;` と `x: fill #f00;`)。
+語をつなぐと、どこで語が終わるかも見えなくなります。
 
 [fixture: whitespace-between-tokens/style-words-comma-spaced]
 [fixture: whitespace-between-tokens/style-words-as-written]

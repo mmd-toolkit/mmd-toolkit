@@ -551,9 +551,10 @@ them, in styles that are words without a `:`, which mermaid.js reads as tokens
 of their own: `style A bold ,italic` is printed `style A bold, italic`, and
 `style A fill   #f00` is printed `style A fill #f00`. Whether whitespace stands
 between two words stays as written: mermaid.js joins the words, so `fill #f00`
-and `fill#f00` are the same style, and a word that touches the next stays
-touching, as a gap does elsewhere (see [Directives](#directives)); joining the
-words would hide where one word ends.
+and `fill#f00` are the same style, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives what Prettier
+prints for the CSS of each, which is as written (`fill: fill#f00;` and
+`x: fill #f00;`); joining the words would also hide where one word ends.
 
 [fixture: whitespace-between-tokens/style-words-comma-spaced] [fixture:
 whitespace-between-tokens/style-words-as-written] [fixture:

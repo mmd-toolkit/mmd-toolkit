@@ -2073,11 +2073,13 @@ touching, the text reads better (see
 arrow-spacing/edge-id-with-labels] [fixture:
 arrow-spacing/edge-id-whitespace-before-arrow-dropped]
 
-A label in quotes between `|` is kept as written, as any label in quotes (see
-[Label inner whitespace](#label-inner-whitespace)), and its `|` touch the arrow
-and the quotes.
+A label in quotes between `|` is a label in quotes like any other:
+[Quotes](#quotes) says where it loses its quotes, and
+[Label inner whitespace](#label-inner-whitespace) what stays inside them. Its
+`|` touch the arrow and the label.
 
-[fixture: arrow-spacing/pipe-label-string-kept]
+[fixture: arrow-spacing/pipe-label-string-kept] [fixture:
+quotes/link-labels-without-quotes]
 
 An edge id that starts as an arrow does (`--`, `==`, `-.`, or dots and then `-`,
 with or without the head `x`, `o`, or `<`, or `~~~` without a head) touches the

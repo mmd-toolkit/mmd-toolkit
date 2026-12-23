@@ -2199,9 +2199,10 @@ railroad-peg-beta
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 コメントだけの通常の前置部分は最上位の整形に従います。
+保つ前置部分のディレクティブも残します。
+Prettier がコメントを書かれた場所に残すのと同じです。
 
 [fixture: railroad/retained-prefix/abnf-leading]
-
 [fixture: railroad/retained-prefix/abnf-second-scan]
 
 [fixture: railroad/retained-prefix/ebnf-leading]

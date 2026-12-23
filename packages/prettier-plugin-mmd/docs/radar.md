@@ -3646,17 +3646,19 @@ each `North` axis, and deleting the earlier entry changes the drawn value to
 `6`. Preserve forward references, duplicate axes/curves/entries, extra named
 entries, zero-first matches, prototype-shaped names and empty common
 assignments. Different curves may use different entry forms; never convert
-positional and named lists. Body order stays as written; axis and curve group
-order stay because reordering them changes the drawing; option group order stays
-as written; entry order and forward references stay as written; duplicate axes
-and curves stay because deleting them changes the drawing; duplicate named
-entries and extra named entries stay as written; zero-first matches stay because
-changing them changes the SVG; prototype-shaped names and empty common
-assignments stay because deleting them changes the drawing. Swapping two names
-of an `axis` statement, two curves of a `curve` statement, two positional
-entries of a curve, or two `title` lines changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text.
+positional and named lists. The two are no spellings of one another: a
+positional value goes to the axis at its place, so it goes to another axis when
+the `axis` names are reordered, and a named entry stays on its axis. Body order
+stays as written; axis and curve group order stay because reordering them
+changes the drawing; option group order stays as written; entry order and
+forward references stay as written; duplicate axes and curves stay because
+deleting them changes the drawing; duplicate named entries and extra named
+entries stay as written; zero-first matches stay because changing them changes
+the SVG; prototype-shaped names and empty common assignments stay because
+deleting them changes the drawing. Swapping two names of an `axis` statement,
+two curves of a `curve` statement, two positional entries of a curve, or two
+`title` lines changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text.
 
 [fixture: radar/source-order/declaration-order-kept]
 
