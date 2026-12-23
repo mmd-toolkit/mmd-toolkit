@@ -790,7 +790,7 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
 [test: ishikawa: U+00A0 after a directive over lines stays]
-[fixture: ishikawa/trailing-whitespace/directive-lines-before-directive-runs-kept]
+[fixture: ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 末尾のディレクティブの前のリテラルが `;` を含んでも、何も変わりません。
 `A;b  %%{z}%%  ` は `A;b %%{z}%%` と印字し、
@@ -1232,7 +1232,14 @@ LF のコメント終端は新しい行を始め、字下げの文字として�
 [corpus fixture: ishikawa/div-header-comment-ps-node]
 
 共通コメント領域が飲み込む接尾部と結合は、領域全体を保ちます。
-コメントの組合せを修復する別の方針を作らず、書かれた境界と親子を保つためです。
+mermaid.js は、そうした領域を改行まで、コメント行として取り除きます。
+そのため、領域の中の U+2028 か U+2029 とその後ろはコメントの本文で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+が書いたまま印字する形を与えます。
+Prettier は JavaScript と CSS のブロックコメントの中の U+2028 を残します。
+領域が結合する行は、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+の節のとおりに印字します。
 保持区間は実際のコメント終端でだけ切り、
 完全なテキストやディレクティブの内部の区切り文字では切りません。
 そのようなコメントを終える U+2028 の代わりに改行を置くと、

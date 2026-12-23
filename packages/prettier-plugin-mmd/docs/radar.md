@@ -599,21 +599,21 @@ one makes it ignore another (see
 has text and no directive stands before its text or inside it, and no U+2028 or
 U+2029 stands inside the text, the directives that end it are printed as
 follows, by what stands before them and after them, except for a line with
-directives in any of these cases: it holds a `;` outside a comment from its
-first directive on (also inside a directive); it holds a `;` inside a comment
-and a U+2028 or U+2029; a U+2028 or U+2029 stands inside or after its first
-directive; a directive holds a line break; or a line between it and the next
-statement holds a `;` inside a comment or a directive. A wide space is one of
-U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and
-U+FEFF. Where item 6 splits a line, none of the other items applies to it:
+directives in any of these cases: it holds a `;` outside a comment and outside
+the directives from its first directive on; it holds a `;` inside a comment and
+a U+2028 or U+2029; a U+2028 or U+2029 stands after its first directive outside
+a directive that a `}%%` closes, or inside one that is not closed; or a line
+between it and the next statement holds a `;` inside a comment. A wide space is
+one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line. A `;` in the text before the first directive is part
-  of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive is part of the text and changes
+  nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
   Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
@@ -687,7 +687,7 @@ directive, the one after the keyword included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so a line that holds one only there is printed under the items
 above, unless a line between it and the next statement holds a `;` inside a
-comment or a directive.
+comment.
 
 Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
@@ -2380,12 +2380,11 @@ item 6 of the title list, and where item 6 of the title list splits it, none of
 the items below applies to it. The colon touches the keyword, so a gap before it
 is printed as no gap even where the line stays as written:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line.
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -2428,7 +2427,7 @@ tabs before a directive, the one after the keyword included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so a line that holds one only there is printed under the items
 above, unless a line between it and the next statement holds a `;` inside a
-comment or a directive.
+comment.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 accessibility-lines/acc-directives-end-tabs-dropped] [fixture:
@@ -3647,17 +3646,19 @@ each `North` axis, and deleting the earlier entry changes the drawn value to
 `6`. Preserve forward references, duplicate axes/curves/entries, extra named
 entries, zero-first matches, prototype-shaped names and empty common
 assignments. Different curves may use different entry forms; never convert
-positional and named lists. Body order stays as written; axis and curve group
-order stay because reordering them changes the drawing; option group order stays
-as written; entry order and forward references stay as written; duplicate axes
-and curves stay because deleting them changes the drawing; duplicate named
-entries and extra named entries stay as written; zero-first matches stay because
-changing them changes the SVG; prototype-shaped names and empty common
-assignments stay because deleting them changes the drawing. Swapping two names
-of an `axis` statement, two curves of a `curve` statement, two positional
-entries of a curve, or two `title` lines changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text.
+positional and named lists. The two are no spellings of one another: a
+positional value goes to the axis at its place, so it goes to another axis when
+the `axis` names are reordered, and a named entry stays on its axis. Body order
+stays as written; axis and curve group order stay because reordering them
+changes the drawing; option group order stays as written; entry order and
+forward references stay as written; duplicate axes and curves stay because
+deleting them changes the drawing; duplicate named entries and extra named
+entries stay as written; zero-first matches stay because changing them changes
+the SVG; prototype-shaped names and empty common assignments stay because
+deleting them changes the drawing. Swapping two names of an `axis` statement,
+two curves of a `curve` statement, two positional entries of a curve, or two
+`title` lines changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3793,10 +3794,11 @@ The node value omits shared trivia, so print its range, not its value. Do not
 promote member gaps to body statements or format hidden YAML/JSON. Preserve
 empty bodies, three fences forming one match, separate matches, later qualifying
 closers and internal global/comment cuts. Ordinary body openers may indent;
-interiors and closers keep their columns. For the body YAML with `not: [yaml` as
-its only interior line, that line and the closing `---` stay at column one,
-since every version that counts rejects the form with both indented two spaces
-(see
+interiors and closers keep their columns, as
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines
+between two `---` lines. For the body YAML with `not: [yaml` as its only
+interior line, that line and the closing `---` stay at column one, since every
+version that counts rejects the form with both indented two spaces (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Never invent a newline before a hidden form. Strings/common values retain their
 hidden-looking content, and failed native forms remain comments.

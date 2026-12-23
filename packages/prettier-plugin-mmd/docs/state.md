@@ -1738,9 +1738,7 @@ space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
-out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)):
-`state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
+out: `state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
 directive is a mark of the kind of a block comment, and Prettier prints a block
 comment that follows something on its line with one space before it and with
 nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
@@ -2440,7 +2438,10 @@ stateDiagram-v2
 A statement written over several lines is printed on one line. In a state
 diagram, a statement may go on to the next line after `state`, after `as`, after
 the position of a note, after `classDef` or `style` and their names, after
-`scale`, after `direction`, and after the `:` of `accTitle` and `accDescr`.
+`scale`, after `direction`, and after the `:` of `accTitle` and `accDescr`. At a
+line break after a keyword, as after `state`, `as`, `scale`, or `direction`,
+rules 1 to 3 give no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [corpus fixture: state/lex-direction-value-next-line] [fixture:
 multi-line-statements/joined] [fixture: multi-line-statements/joined-after-as]

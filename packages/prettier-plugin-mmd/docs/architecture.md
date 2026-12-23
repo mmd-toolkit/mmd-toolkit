@@ -184,21 +184,25 @@ architecture-beta
 
 ### Parent references
 
-Put one space on each side of `in`, without column alignment. This gives
-equivalent padding a consistent spelling while preserving explicit references
-and their absence. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the space for spaces and tabs on each side of `in`: it is a mark between
-two things, as it is in JavaScript, where Prettier prints `[G]in p` as
-`[G] in p` and `a  in   b` as `a in b`, with one space on each side as for any
-other mark between two things. Do not move declarations to resolve parents or
-turn membership into a nested body. Swapping a `group` declaration and its
-parent `group` declaration is rejected.
+Put one space on each side of `in`, without column alignment (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+This gives equivalent padding a consistent spelling while preserving explicit
+references and their absence.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs on each side of `in`: it is a mark between two things, as it is
+in JavaScript, where Prettier prints `[G]in p` as `[G] in p` and `a  in   b` as
+`a in b`, with one space on each side as for any other mark between two things.
+Do not move declarations to resolve parents or turn membership into a nested
+body. Swapping a `group` declaration and its parent `group` declaration is
+rejected.
 
 [fixture: architecture/parent-references/group-parent]
 
 [fixture: architecture/parent-references/junction-parent]
 
 [fixture: architecture/parent-references/service-parent]
+
+[fixture: architecture/parent-references/lined-up-in]
 
 [corpus fixture: architecture/lex-keyword-prefix-ids]
 
@@ -631,8 +635,13 @@ architecture-beta
 ### Arrow labels
 
 Print labelled lines as `a:R <-[label]-> L:b`: the single dashes, whole
-bracketed label and markers form one visual unit. Remove the ordinary exterior
-gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
+bracketed label and markers form one visual unit. Remove the gaps between the
+dashes and the brackets, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space:
+the two dashes are the `--` of a line without a label, and one of them alone is
+no line, while the touching dashes show one line with its label on it (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+Remove also the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
 [Label content](#label-content)), as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
@@ -727,9 +736,11 @@ direction and the gap between the direction and the first member.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
-printed `a b`. Do not align columns, sort members, merge repeated constraints or
-wrap them. Swapping two members of an alignment constraint changes the SVG. The
-gaps do not change authored order or introduce visible EOL.
+printed `a b`. Do not align columns (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)),
+sort members, merge repeated constraints or wrap them. Swapping two members of
+an alignment constraint changes the SVG. The gaps do not change authored order
+or introduce visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 
@@ -769,21 +780,21 @@ content even though the architecture summary does not publish title. Where a
 title has text and no directive stands before its text or inside it, and no
 U+2028 or U+2029 stands inside the text, the directives that end it are printed
 as follows, by what stands before them and after them, except when the line
-holds a `;` outside a comment from its first directive on (also inside a
-directive), when it holds a `;` inside a comment and a U+2028 or U+2029, when a
-U+2028 or U+2029 stands inside or after its first directive, when a directive
-holds a line break, or when a line between it and the next statement holds a `;`
-inside a comment or a directive. A wide space is one of U+000B, U+000C, U+00A0,
-U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6
-splits a line, none of the other items applies to it:
+holds a `;` outside a comment and outside the directives from its first
+directive on, when it holds a `;` inside a comment and a U+2028 or U+2029, when
+a U+2028 or U+2029 stands after its first directive outside a directive that a
+`}%%` closes, or inside one that is not closed, or when a line between it and
+the next statement holds a `;` inside a comment. A wide space is one of U+000B,
+U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
+Where item 6 splits a line, none of the other items applies to it:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line. A `;` in the text before the first directive is part
-  of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive is part of the text and changes
+  nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
   Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
@@ -864,21 +875,21 @@ tabs before a directive, the one after the keyword included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so none of the exceptions listed before item 1 applies to a
 line that holds one only there, unless a line between it and the next statement
-holds a `;` inside a comment or a directive.
+holds a `;` inside a comment.
 
 Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
-no directive holds a `;`, a line break, a U+2028, or a U+2029, and no line
-between it and the next statement holds a `;` inside a comment or a directive,
-the spaces and tabs between the directives and the rest of the text are printed
-as one space, and the spaces and tabs at the end of the line are left out:
-`title %%{x}%%  T  ` is printed `title %%{x}%% T`, and
-`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`. A directive is
-a block comment between the keyword and the text, and Prettier prints one space
-on each side of a block comment between two things: it prints `x = a/* c */+b`
-as `x = a /* c */ + b;`. mermaid.js removes the directives before it reads the
-text, and it draws the title without the whitespace at its start (see
+no directive that is not closed holds a U+2028 or a U+2029, and no line between
+it and the next statement holds a `;` inside a comment, the spaces and tabs
+between the directives and the rest of the text are printed as one space, and
+the spaces and tabs at the end of the line are left out: `title %%{x}%%  T  ` is
+printed `title %%{x}%% T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. A directive is a block comment between the keyword
+and the text, and Prettier prints one space on each side of a block comment
+between two things: it prints `x = a/* c */+b` as `x = a /* c */ + b;`.
+mermaid.js removes the directives before it reads the text, and it draws the
+title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2709,12 +2720,11 @@ exclusions applies is printed as under item 6 of the title list, and where item
 touches the keyword, so a gap before it is printed as no gap even where the line
 stays as written:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line.
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -2760,7 +2770,7 @@ included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so none of the exclusions listed before item 1 of the title
 list applies to a line that holds one only there, unless a line between it and
-the next statement holds a `;` inside a comment or a directive.
+the next statement holds a `;` inside a comment.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 accessibility-lines/acc-directives-end-tabs-dropped] [fixture:

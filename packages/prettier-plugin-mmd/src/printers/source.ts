@@ -1252,6 +1252,44 @@ export function findDirectiveRangesBetween(
 }
 
 /**
+ * The range of the directive that the character at `offset` lies in, also of one
+ * that a comment or a token holds (see `findDirectiveRangesBetween`).
+ */
+export function findDirectiveRangeAt(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  const { directives } = source.root
+  const directive =
+    directives[
+      findFirstIndex(directives, (candidate) => candidate.range[1] > offset)
+    ]
+  return directive !== undefined && directive.range[0] <= offset
+    ? directive.range
+    : undefined
+}
+
+/**
+ * The first offset from `from` on where `character` stands outside every
+ * directive, or the length of the text. mermaid.js removes a directive before
+ * it reads the text, so a line break in one ends no line, and the line rule
+ * reads no `;` in one (common.md, Where a directive is).
+ */
+export function indexOutsideDirectives(
+  source: Source,
+  character: "\n" | ";",
+  from: number,
+): number {
+  let index = source.text.indexOf(character, from)
+  while (index !== -1) {
+    const directive = findDirectiveRangeAt(source, index)
+    if (directive === undefined) return index
+    index = source.text.indexOf(character, directive[1])
+  }
+  return source.text.length
+}
+
+/**
  * The range of the directive that ends at `offset`, also one that a comment or
  * a token holds, which `findDirectiveEndingAt` leaves out (see
  * `findDirectiveRangesBetween`), and one that is not closed, which
