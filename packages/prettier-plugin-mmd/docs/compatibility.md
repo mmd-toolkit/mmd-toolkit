@@ -16027,7 +16027,8 @@ such a value with one space, so `"red  blue"` is not the same without quotes,
 and `"1a"` would be read as a number and a name. A label is printed in quotes
 with the text between its brackets, without the spaces, tabs, and no-break
 spaces next to the brackets; a label of whitespace only, with a `%%`, or with a
-directive or a comment inside stays as written. A text with targets stays as
+directive or a comment inside stays as written. Between quotes, the directive or
+the comment would read as a part of the text. A text with targets stays as
 written, since the examples write none.
 
 [fixture: venn/quotes/names-without-quotes] [fixture:
@@ -21719,7 +21720,8 @@ values remain authored: no tick cap, min/max reorder or replacement from drawing
 configuration. A radar minimum can exceed the maximum: `min 10,max 1` stays as
 written because exchanging its bounds draws the curve at other places (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-and a `ticks` above 32 stays as written. Label StringLiteral spans keep
+and a `ticks` above 32 stays as written, for the reason that
+[Options](./radar.md#options) gives. Label StringLiteral spans keep
 empty/whitespace-only text, escapes, HTML, entities, with a run of spaces and
 tabs inside a label printed as one space; a label between `'` is printed between
 `"` as under

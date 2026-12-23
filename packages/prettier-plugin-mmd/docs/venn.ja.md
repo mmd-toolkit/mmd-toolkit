@@ -672,6 +672,9 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 `set D[" Padded "]` は書かれたままです。
 空白だけのラベル（`[ ]`）、`%%` を含むラベル、
 内部にディレクティブかコメントのあるラベルは、書かれたまま保ちます。
+引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
+ラベルのテキストの一部に見えます。
+ラベルの範囲は、角括弧がすでに示しています。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 

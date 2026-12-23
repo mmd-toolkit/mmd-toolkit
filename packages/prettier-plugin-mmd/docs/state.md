@@ -1581,7 +1581,11 @@ notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
 A note over lines with no text, as in `note right of A` followed by a line
-`end note`, is accepted with the empty text, and prints its two lines.
+`end note`, is accepted with the empty text, and prints its two lines. On one
+line, the same note is `note right of A : `, which mermaid.js rejects without
+the space at its end, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts no space at the
+end of a line.
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 

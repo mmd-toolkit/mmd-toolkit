@@ -1750,6 +1750,10 @@ Prettier がブロックの中の行をそう印字するためです。
 
 本文のない複数行のノートは、`note right of A` の次の行が `end note` の形で、
 空の本文として受理され、2 行を印字します。
+同じノートを 1 行で書くと `note right of A : ` になります。
+mermaid.js は、行の終わりの空白がないその形を拒否します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+行の終わりに空白を置きません。
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
