@@ -2646,6 +2646,12 @@ treeView-beta
   R
 ```
 
+The spaces and tabs at the end of a comment line of the block are dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a
+comment: mermaid.js removes the line before it reads the text.
+
+[fixture: treeview/description-blocks/box-comment-line-spaces]
+
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
 [fixture: treeview/description-blocks/box-redraw-remove-opener-prefixes]

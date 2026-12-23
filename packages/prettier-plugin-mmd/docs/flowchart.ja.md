@@ -4012,6 +4012,8 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [fixture: comments/leading-whitespace-kept]
 [fixture: comments/statement-text-kept] [fixture: comments/directive-text-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
+[fixture:
+multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
 
 入力
 ([comments/indented-input.mmd](../tests/fixtures/flowchart/comments/indented-input.mmd)):

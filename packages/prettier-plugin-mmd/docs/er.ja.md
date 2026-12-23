@@ -2280,6 +2280,12 @@ mermaid.js がディレクティブを取り除いても、その前の空白は
 最後のテキスト行の行末の空白は、上と同じく落とすか、
 同じ行に閉じ括弧が続くときは空白 1 つで印字します。
 
+ブロックの中のコメントの行の末尾の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はコメントの後の空白を落とし、
+mermaid.js はテキストを読む前にその行を取り除くからです。
+
+[fixture: multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
+
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-kept]
 [fixture: er/accessibility-statements/blank-line-run-kept]
 [fixture: er/accessibility-statements/blank-line-run-in-subgraph-kept]

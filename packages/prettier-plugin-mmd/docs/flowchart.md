@@ -3814,7 +3814,8 @@ reads `%%` as a vertex named `%%` and draws a different figure (see
 [fixture: comments/trailing-whitespace-kept] [fixture:
 comments/leading-whitespace-kept] [fixture: comments/statement-text-kept]
 [fixture: comments/directive-text-kept] [fixture:
-comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
+comments/line-ending-ignored-semicolon-trailing-whitespace-removed] [fixture:
+multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
 
 Input
 ([comments/indented-input.mmd](../tests/fixtures/flowchart/comments/indented-input.mmd)):

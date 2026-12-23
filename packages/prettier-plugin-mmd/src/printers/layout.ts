@@ -2,7 +2,7 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout } from "./atoms.ts"
-import { readGapElement } from "./gap.ts"
+import { keepsEndWhitespace, readGapElement } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -693,7 +693,7 @@ export function formatDescriptionBlock(
       source,
       block,
       preservesBodyColumns
-        ? layout
+        ? dropSpacesAfterComments(source, block, layout)
         : indentDescriptionLines(source, block, layout),
     ),
   )
@@ -707,9 +707,9 @@ export function formatDescriptionBlock(
  * starts after it and the Db is the same. The whitespace before a comment or a
  * directive on the line is one space where it is a run or a tab, as a gap
  * before a directive at the end of a printed line is (docs/compatibility.md,
- * Description block indentation and Directives between tokens). The whitespace
- * after a comment is part of the comment and stays, as does a removed line
- * feed.
+ * Description block indentation and Directives between tokens). The spaces and
+ * tabs after a comment are left to `dropSpacesAfterComments`, and a removed
+ * line feed stays.
  */
 function dropOpeningLineWhitespace(
   source: Source,
@@ -821,7 +821,42 @@ export function indentDescriptionLines(
     }
     if (start < atom.end) atoms.push({ ...atom, start })
   }
-  return { ...layout, atoms, keptBreaksBefore, outdented }
+  return dropSpacesAfterComments(source, block, {
+    ...layout,
+    atoms,
+    keptBreaksBefore,
+    outdented,
+  })
+}
+
+/**
+ * Leaves out the spaces and tabs at the end of each comment of the block that
+ * ends its line: mermaid.js removes a comment line before it reads the text,
+ * also in a block whose other lines are kept as written
+ * (docs/printed-form.md, rule 1).
+ */
+function dropSpacesAfterComments(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  const edits: TextEdit[] = []
+  for (const item of findTriviaBetween(source, ...block.range)) {
+    const [from, to] = item.range
+    const written = source.text.slice(from, to)
+    if (item.type !== "Comment" || keepsEndWhitespace(item, written)) continue
+    if (to < source.text.length && source.text[to] !== "\n") continue
+    let trimmed = to
+    while (
+      source.text[trimmed - 1] === " " ||
+      source.text[trimmed - 1] === "\t"
+    )
+      trimmed--
+    if (trimmed < to) edits.push({ range: [trimmed, to], replacement: "" })
+  }
+  const atoms = [...layout.atoms]
+  replaceInAtoms(source, atoms, edits)
+  return { ...layout, atoms }
 }
 
 /**

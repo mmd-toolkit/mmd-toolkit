@@ -2662,6 +2662,12 @@ treeView-beta
   R
 ```
 
+ブロックの中のコメントの行の末尾の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はコメントの後の空白を落とし、
+mermaid.js はテキストを読む前にその行を取り除くからです。
+
+[fixture: treeview/description-blocks/box-comment-line-spaces]
+
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
 [fixture: treeview/description-blocks/box-redraw-remove-opener-prefixes]
