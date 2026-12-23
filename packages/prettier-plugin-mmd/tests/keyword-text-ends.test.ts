@@ -3169,6 +3169,8 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "L:%%{init: {a;\nb}}%% T",
   ],
   [
+    // A `;` in a directive keeps the text of a line of a Wardley map and of a
+    // railroad diagram up to it.
     "without",
     "written",
     "written",
@@ -3177,14 +3179,14 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "written",
     "written",
     "without",
-    "without",
-    "without",
+    "written",
+    "written",
     "trimmed",
     "trimmed",
     "without",
     "written",
-    "without",
-    "without",
+    "written",
+    "written",
   ],
   [
     "without",
@@ -3419,26 +3421,6 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     null,
     "without",
     "without",
-  ],
-  [
-    // A `;` in a directive keeps the text of a line of a Wardley map and of a
-    // railroad diagram up to it.
-    "without",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "without",
-    "written",
-    "written",
-    "trimmed",
-    "trimmed",
-    "without",
-    "written",
-    "written",
-    "written",
   ],
 ]
 
@@ -3947,7 +3929,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a Wardley map with a directive that holds a line break or a semicolon",
-    16,
+    2,
     false,
     "wardley-beta\naccTitle: {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  accTitle: {line}\n  component A [0.5, 0.5]\n",
@@ -3964,7 +3946,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Wardley map with a directive that holds a line break or a semicolon",
-    16,
+    2,
     false,
     "wardley-beta\naccDescr: {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  accDescr: {line}\n  component A [0.5, 0.5]\n",
@@ -3981,7 +3963,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a railroad diagram with a directive that holds a line break or a semicolon",
-    16,
+    2,
     false,
     'railroad-abnf-beta\naccTitle: {line}\nr="a";\n',
     'railroad-abnf-beta\n  accTitle: {line}\n  r = "a";\n',
@@ -3998,7 +3980,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a railroad diagram with a directive that holds a line break or a semicolon",
-    16,
+    2,
     false,
     'railroad-abnf-beta\naccDescr: {line}\nr="a";\n',
     'railroad-abnf-beta\n  accDescr: {line}\n  r = "a";\n',
