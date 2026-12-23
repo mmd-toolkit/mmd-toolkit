@@ -748,10 +748,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 コンマの前後の空白を書かれたままにします。
-`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` は、`:` の後の空白を除いて、
-そのまま印字します。
+`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` と `style A fill,stroke:red`
+は、`:` の後の空白を除いて、そのまま印字します。
 対象にする版のうち最も古い mermaid.js は、state 図に `style` 文を持たず、
 そのような行を、状態と、
 その 1 つの説明として読みます（`a,b,c` は状態 `fill` の説明です）。
@@ -1035,8 +1035,12 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` と `classDef k fill:url( a,b )` は、
-括弧の両端の空白を残します。
+`classDef k fill:url( a,b )` は、
+括弧の両端の空白とタブを取り除いて `classDef k fill: url(a,b)` と印字し、
+スタイルに 2 つ目の `:` がない `style A fill:url( a,b )` はそれを残し、
+`style A fill:url( a,b ),stroke:red` は `style A fill: url(a,b), stroke: red`
+と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2154,7 +2158,7 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。
 対象にする版のうち最も古い mermaid.js が、その行を、状態の説明として、
@@ -3159,10 +3163,12 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 名前だけで宣言した状態、`as` で名前を付けた状態、`;` で終わる遷移、
+複合状態の波括弧の中の `[*]` で終わらない遷移、
 `click` に接するコメントは、接したままにします。
 対象にする版の中に、
 `%%` を文の一部として読む版があるからです（10.9.8 と 11.7.0 は、
-`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を描きます）。
+`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を、
+波括弧の中の `A --> B%% c` では状態 `B%%` を描きます）。
 前に空白を置くと、
 その版の描くものが変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -3170,5 +3176,6 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/touching-after-state-kept]
 [fixture: comments/touching-after-transition-kept]
+[fixture: comments/touching-in-composite-kept]
 
 [fixture: comments/mark-run-one-space]

@@ -282,14 +282,15 @@ a,b,"1&2"
 The value of a link is printed in the shortest form. mermaid.js makes the value
 a number with `parseFloat`, so `1.0`, `+1`, and `.5` are the same value as `1`,
 `1`, and `0.5`, and the label that shows a value is made from the number, not
-from the text. `1.0` is printed `1`, `+1` is `1`, and `.5` is `0.5` (see
+from the text. `1.0` is printed `1`, `+1` is `1`, `.5` is `0.5`, `007` is `7`,
+`-0` is `0`, and `1e0` is `1` (see
 [Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)).
-A value that is no plain decimal stays as written: an exponent (`1e0`), a zero
-at the start of the integer part (`007`), more than 15 digits, `-0`, `1_0` and
-`0x1`, which mermaid.js reads as `1` and `0`, and a value that is no number,
-such as `abc`, which is read as `NaN`. A value in quotes is printed without them
-when its text is plain, and then in the form of the value: `"1.0"` is printed
-`1`, and `"+1"` stays as written, since a `+` is not a plain character.
+A value that is no plain decimal stays as written: an exponent other than zero
+(`1e3`), more than 15 digits, `1_0` and `0x1`, which mermaid.js reads as `1` and
+`0`, and a value that is no number, such as `abc`, which is read as `NaN`. A
+value in quotes is printed without them when its text is plain, and then in the
+form of the value: `"1.0"` is printed `1`, and `"+1"` stays as written, since a
+`+` is not a plain character.
 
 [fixture: quotes/values-in-quotes-without-quotes]
 
@@ -539,9 +540,11 @@ directive touches it (see [Commas](#commas) for a field of spaces only).
 
 A directive inside a field or a string is part of the text and stays. A
 directive that is not closed is kept as written, with the text that goes on its
-line. An argument that starts with a word character ends with that word, also on
-the next line, and the directive takes the whitespace after it, line breaks
-included, so the text after it goes on the line of the directive (see
+line. Only the whitespace that it takes after a word argument at the end of a
+line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `c,d,2` keep the link from `c` to `d`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

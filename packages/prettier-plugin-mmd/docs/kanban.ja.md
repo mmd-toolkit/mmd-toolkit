@@ -1113,7 +1113,8 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/inline] [fixture: comments/header-comment-gap]
 [fixture: comments/comment-after-data-gap]
 [fixture: comments/comment-after-icon-gap] [fixture: comments/percent-values]
-[fixture: comments/touching-directive] [test: kanban: comment-line-ls-taken]
+[fixture: comments/touching-directive]
+[fixture: comments/touching-directive-after-data] [test: kanban: comment-line-ls-taken]
 
 入力
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):
@@ -1155,6 +1156,7 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 裸の id のカードの行のディレクティブの前後の空白は、書かれたまま残します。
 `card%%{wrap}%%` で id とディレクティブの間に空白を置くと、
 SVG の中のカードの node の `id` が `card` から `card ` に変わり、

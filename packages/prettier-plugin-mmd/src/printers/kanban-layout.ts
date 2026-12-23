@@ -15,7 +15,7 @@ import {
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
-import { expectToken, keptAsWritten } from "./layout.ts"
+import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
 import { keptWithDirectiveEnd, keptWithEdits } from "./statement-rules.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -168,11 +168,47 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
-  const spaces = collectCommentSpaces(source, [start, line.range[1]])
-  const wordEdits = [
-    ...collectKanbanWordEdits(source, line.node),
-    ...spaces,
-  ].sort((a, b) => a.range[0] - b.range[0])
+  // The spaces before comments are added after the rest of the line, so that
+  // the atom of the data blocks stays one that they can be formatted in.
+  return addEdits(
+    source,
+    layoutKanbanText(source, line, start),
+    collectCommentSpaces(source, [start, line.range[1]]),
+  )
+}
+
+/** `layout` with `edits` too, each of which inserts text. */
+function addEdits(
+  source: Source,
+  layout: AtomLayout,
+  edits: readonly TextEdit[],
+): AtomLayout {
+  const atoms = [...layout.atoms]
+  for (const edit of edits) {
+    const [at] = edit.range
+    const index = atoms.findIndex((atom) => atom.start <= at && at <= atom.end)
+    const atom = atoms[index]
+    if (atom.doc === undefined) {
+      const before = { ...atom, end: at }
+      const after = { start: at, end: atom.end, edits: [edit] }
+      const doc = printWithEdits(source, [at, atom.end], [edit])
+      atoms.splice(index, 1, before, { ...after, doc })
+    } else if (atom.edits !== undefined) {
+      const all = [...atom.edits, edit].sort((a, b) => a.range[0] - b.range[0])
+      const doc = printWithEdits(source, [atom.start, atom.end], all)
+      atoms[index] = { ...atom, doc, edits: all }
+    }
+  }
+  return { ...layout, atoms }
+}
+
+/** The layout of the line of `line` from `start` on, but for comment spaces. */
+function layoutKanbanText(
+  source: Source,
+  line: KanbanLine,
+  start: number,
+): AtomLayout {
+  const wordEdits = collectKanbanWordEdits(source, line.node)
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
@@ -216,14 +252,7 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const written = source.text.slice(...cssClass.range)
   const text = joinDecorationWords(written)
   if (text === written) {
-    return keptWithDirectiveEnd(
-      source,
-      start,
-      line.range[1],
-      "ends",
-      "kept",
-      spaces,
-    )
+    return keptWithDirectiveEnd(source, start, line.range[1], "ends", "kept")
   }
   // A class of spaces and tabs only is printed as one space: the grammar
   // rejects an empty class (docs/kanban.md, Icons and classes).
@@ -245,18 +274,28 @@ function collectCommentSpaces(
   source: Source,
   [from, to]: Range,
 ): readonly TextEdit[] {
-  return source.root.directives.flatMap((directive) => {
-    const [start, end] = directive.range
-    const text = source.text.slice(start, end)
-    const touched =
-      start >= from &&
-      end < to &&
+  const { comments, directives } = source.root
+  const edits: TextEdit[] = []
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
+    index < directives.length && directives[index].range[1] < to;
+    index++
+  ) {
+    const directive = directives[index]
+    const end = directive.range[1]
+    const text = source.text.slice(...directive.range)
+    const comment =
+      comments[findFirstIndex(comments, (item) => item.range[0] >= end)]
+    if (
       directive.closed &&
       !text.includes("\u2028") &&
       !text.includes("\u2029") &&
-      source.root.comments.some((comment) => comment.range[0] === end)
-    return touched ? [{ range: [end, end] as const, replacement: " " }] : []
-  })
+      comment?.range[0] === end
+    ) {
+      edits.push({ range: [end, end], replacement: " " })
+    }
+  }
+  return edits
 }
 
 /** The edits of the words of an icon or a class line that stays otherwise. */
