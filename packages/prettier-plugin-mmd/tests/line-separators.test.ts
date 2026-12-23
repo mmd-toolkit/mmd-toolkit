@@ -9272,6 +9272,11 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A\n  click A call f()\n",
   ],
   [
+    "U+2028 before the `.` of a class name",
+    "classDiagram\nclass A\u2028.B\n",
+    "classDiagram\n  class A\u2028.B\n",
+  ],
+  [
     "U+2028 before the `:::` of a class",
     "classDiagram\nclass A\u2028:::c\n",
     "classDiagram\n  class A:::c\n",

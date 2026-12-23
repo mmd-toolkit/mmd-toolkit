@@ -41,6 +41,7 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { appendItems } from "./collections.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
@@ -57,6 +58,7 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
+  isInlineWhitespace,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -231,6 +233,7 @@ export function layoutBlockOpening(
   const rules = new Map<number, GapRule>([[opening.range[0], "space"]])
   addDeclarationRules(source, statement, rules)
   addGenericRules(source, statement, opening.range[0], rules)
+  addNameDotRules(source, statement, opening.range[0], rules)
   return {
     atoms: collectAtoms(
       source,
@@ -778,6 +781,62 @@ function addGenericRules(
   }
 }
 
+/**
+ * Adds the rules of the gaps beside the `.` of the class names and namespace
+ * names of a node and of the nodes in it, before `end`: the `.` touches what
+ * stands on either side, whatever whitespace was written there, since
+ * mermaid.js reads a name without it (docs/class.md, Whitespace between
+ * tokens).
+ */
+function addNameDotRules(
+  source: Source,
+  node: Node,
+  end: number,
+  rules: Map<number, GapRule>,
+): void {
+  const gaps = findGapsBesideNameDots(source, node)
+  walk(node, (child) => {
+    appendItems(gaps, findGapsBesideNameDots(source, child))
+  })
+  for (const [from, to] of gaps) {
+    // A gap that holds a directive or a line separator keeps the rule of any
+    // other gap.
+    const text = [...source.text.slice(from, to)]
+    if (to < end && text.every(isInlineWhitespace)) rules.set(to, "none")
+  }
+}
+
+/**
+ * The gaps beside a `.` of the name of a node: between two tokens of name
+ * parts (ast/class.md, ClassIdentifier), or between the name parts and the
+ * backquoted name that they stand before. Each is its start and its end.
+ */
+function findGapsBesideNameDots(
+  source: Source,
+  node: Node,
+): [number, number][] {
+  if (node.type === "ClassIdentifier") {
+    const tokens = findTokensBetween(source, ...node.range).filter(
+      (token) => token.type === "RawText",
+    )
+    return tokens.slice(1).flatMap((next, index) => {
+      const token = tokens[index]
+      return token.value.endsWith(".") || next.value.startsWith(".")
+        ? [[token.range[1], next.range[0]]]
+        : []
+    })
+  }
+  if (
+    (node.type === "ClassName" || node.type === "ClassNamespaceStatement") &&
+    node.prefix !== null &&
+    node.name.type === "StringLiteral" &&
+    textRead(source, ...node.prefix.range).endsWith(".")
+  ) {
+    return [[node.prefix.range[1], node.name.range[0]]]
+  }
+  return []
+}
+
 /** The gap rules of a statement. */
 function statementRules(
   source: Source,
@@ -870,6 +929,7 @@ function statementRules(
       break
   }
   addGenericRules(source, statement, statement.range[1], rules)
+  addNameDotRules(source, statement, statement.range[1], rules)
   return rules
 }
 
