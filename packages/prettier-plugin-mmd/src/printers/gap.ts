@@ -1076,9 +1076,13 @@ function transitionReadsComment(
 ): boolean {
   if (source.text[statement.range[1] - 1] === ";") return true
   const { body } = source.root
+  if (body.type !== "StateDiagram") return false
+  const [start] = statement.range
+  const isTopLevel =
+    body.body[findFirstIndex(body.body, (item) => item.range[0] >= start)] ===
+    statement
   return (
-    body.type === "StateDiagram" &&
-    !body.body.some((item) => item === statement) &&
+    !isTopLevel &&
     statement.to.cssClass === null &&
     statement.to.state.type !== "StateTerminal"
   )
