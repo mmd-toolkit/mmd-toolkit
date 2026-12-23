@@ -1768,6 +1768,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 
 普通の class の部品は `:::Name`、icon は `icon(reference)` に詰めます。
 `icon()` と `icon(:file)` も同様で、名前の綴りは保ちます。
+`:::` は隣の 1 つの名前を修飾するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおり、間に空白を置きません。
 印後を詰めると class がまとまり、icon の内側の空白は文法にありません。
 名前と部品の間、または 2 つの部品の間のディレクティブは、
 [Directives](#directives) のとおりに置きます。

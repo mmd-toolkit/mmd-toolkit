@@ -566,7 +566,10 @@ railroad-peg-beta
 
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
-Compact only the ordinary gap between a complete repeat and its primary. Do not
+Compact only the ordinary gap between a complete repeat and its primary. The
+count modifies the one primary beside it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `i ++` as `i++`. Do not
 fill omitted bounds or replace the repeat with an optional group. A repeat with
 no lower bound (`*"large"`) is printed as written, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat

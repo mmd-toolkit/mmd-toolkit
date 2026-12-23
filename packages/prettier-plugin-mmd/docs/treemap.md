@@ -829,10 +829,13 @@ parentheses of `url(` in CSS as written.
 
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays. A style that holds a `;`, or that has a directive
-on its line, stays too (a `%%` that starts no directive, after the last style
-and before any U+2028 or U+2029, does not keep it: it is part of that style, and
-the statement is formatted as usual, see
+or after the last one, stays: without it, every version that counts draws the
+statement differently (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A style that holds a `;`, or that has a directive on its line, stays too (a `%%`
+that starts no directive, after the last style and before any U+2028 or U+2029,
+does not keep it: it is part of that style, and the statement is formatted as
+usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the

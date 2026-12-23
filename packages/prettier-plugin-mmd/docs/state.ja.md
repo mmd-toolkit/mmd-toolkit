@@ -2324,6 +2324,8 @@ Prettier が YAML の入れ子のマッピングの行を、閉じる行を設�
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残し、
 それぞれの波括弧の内側に空白を 1 つ置きます。
 `accDescr {a} %% c` は `accDescr { a } %% c` と印字します。
+`accDescr:` のコロンの後では、
+対象にする版がどれも `%% c` を説明の一部として読み、描くためです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 [fixture: multi-line-values/block-then-comment-kept]
