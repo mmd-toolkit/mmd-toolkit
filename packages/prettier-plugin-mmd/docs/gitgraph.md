@@ -430,9 +430,12 @@ gitGraph
 ### Order numbers
 
 Print every unsigned order digit as written, including zero, precision-losing
-integers and overflow. The NumericLiteral source, rather than its converted
-double, is printed. Do not reorder branches by their numeric orders. Invalid
-signs, leading zeros, fractions and exponents remain corpus failures.
+integers and overflow. A large number such as `9007199254740993` is already in
+the form that [rule 3](./printed-form.md#3-a-spelling) gives the digits of a
+number, with no zero at its start and no separator, so its digits stay. The
+NumericLiteral source, rather than its converted double, is printed. Do not
+reorder branches by their numeric orders. Invalid signs, leading zeros,
+fractions and exponents remain corpus failures.
 
 [corpus fixture: gitgraph/number-zero] [corpus fixture:
 gitgraph/number-precision] [corpus fixture: gitgraph/number-overflow] [fixture:
@@ -1137,12 +1140,15 @@ Output (escaped): `"gitGraph\n  commit id: \"A\"\n"`.
 
 ### Frontmatter yaml
 
-Send only safe real frontmatter to the existing YAML formatter. Keep delimiter
-padding and malformed, indented, HTML-hazard or delimiter-producing YAML as
-written; with `title: <a` in the frontmatter and `accTitle: b="c">d` below
-`gitGraph`, the accessibility line is printed as written. YAML uses the shared
-positive indentation minimum even at tabWidth zero. If retained preheader hidden
-text exists, keep the entire prefix, including leading LF, comments, bare-line
+Send only safe real frontmatter to the existing YAML formatter. The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep
+malformed, indented, HTML-hazard or delimiter-producing YAML as written; with
+`title: <a` in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the
+accessibility line is printed as written. YAML uses the shared positive
+indentation minimum even at tabWidth zero. If retained preheader hidden text
+exists, keep the entire prefix, including leading LF, comments, bare-line
 trivia, second-scan forms and real/hidden order: removing the leading LF from
 the prefix with `title: Ignored` makes every version that counts draw the title
 `Ignored` where the written form draws none (see
@@ -1184,10 +1190,10 @@ Ordinary accepted files end with one configured newline, including header-only
 input, final operations, bare comments and empty blocks. Prettier ends the text
 with one line break and no blank line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes
-ordinary terminal blank runs. Preserve EOF-reaching global directives, hidden
-closing padding and retained-prefix boundaries; a closed hidden form can gain
-the final LF. This reuses the shared predictable file ending while respecting
-consumed-LF boundaries.
+ordinary terminal blank runs. Preserve hidden closing padding and
+retained-prefix boundaries; a closed hidden form can gain the final LF, and so
+does a directive that is not closed. This reuses the shared predictable file
+ending while respecting consumed-LF boundaries.
 
 [corpus fixture: gitgraph/header-eof] [fixture:
 gitgraph/final-newline/final-commit] [fixture:

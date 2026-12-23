@@ -1984,6 +1984,8 @@ requirementDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `return  x;` を `return x;` と印字し、
 `style  r` は `style r` と印字します。
+続くものの間にも空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 説明ブロックの開始波括弧の前には空白 1 つを置き、
 空の波括弧の中には空白を置きません。
 `accDescr {}` と印字するこの形を、
@@ -2352,6 +2354,9 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
 
 [fixture: colors/colors-in-lower-case]
@@ -2359,6 +2364,8 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
+mermaid.js は requirement 図のスタイルを空白なしで読むので、
+色は `#F9Fab` という語の一部になり、色ではないからです。
 
 [fixture: colors/color-words-as-read]
 
@@ -2437,10 +2444,12 @@ requirementDiagram
 `---` の行の間の YAML は、
 ほかの場所の YAML と同じく（[規則 1](./printed-form.ja.md#1-記号の横の空白)）、
 Prettier の YAML 整形で整形します。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が YAML を読めないときは、書かれたまま残します。
 

@@ -9,7 +9,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { childrenOf, walk } from "./layout.ts"
-import { printsSeparatorGapBeforeMarkAsSpaces } from "./kept-lines.ts"
+import { printsSeparatorGapAsSpaces } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findFirstIndex, isSpaceOrTab } from "./source.ts"
 
@@ -182,7 +182,7 @@ function textOf(source: Source, token: Token | undefined): string {
 
 /**
  * Whether nothing but spaces and tabs lies between consecutive tokens, or a gap
- * that is printed as spaces (`printsSeparatorGapBeforeMarkAsSpaces`).
+ * that is printed as spaces (`printsSeparatorGapAsSpaces`).
  */
 function isOnlyBlanksBetween(
   source: Source,
@@ -193,7 +193,7 @@ function isOnlyBlanksBetween(
     const from = tokens[index - 1].range[1]
     return (
       [...source.text.slice(from, token.range[0])].every(isSpaceOrTab) ||
-      printsSeparatorGapBeforeMarkAsSpaces(source, from, token.range[0])
+      printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })
 }

@@ -1,6 +1,15 @@
 import type { Range } from "@mmd-toolkit/ast"
+import { appendItems } from "./collections.ts"
+import type { TextEdit } from "./layout.ts"
+import { isLineBreak } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import {
+  findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
+  isSpaceOrTab,
+  isWhitespace,
+  skipBlanks,
+} from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 
 /**
@@ -124,4 +133,85 @@ export function printShapeText(source: Source, shape: PaddedShape): string {
     (label.kind === "text" && trimBlanks(text) === "" ? " " : text) +
     source.text.slice(label.range[1], shape.range[1])
   )
+}
+
+/**
+ * The text of an icon or a class with its words one space apart, without the
+ * spaces and tabs at its ends: the words are read as a list of classes, so a
+ * run draws as one space does (docs/compatibility.md, Mindmap texts that are
+ * drawn the same). A text of nothing but spaces and tabs is one space.
+ */
+export function joinDecorationWords(written: string): string {
+  const words = written
+    .split("\t")
+    .join(" ")
+    .split(" ")
+    .filter((word) => word !== "")
+  return words.length === 0 ? " " : words.join(" ")
+}
+
+/**
+ * The text of `whole` with the icon or the class at `inner` as
+ * `joinDecorationWords` gives it, or undefined where it is written so.
+ */
+export function printDecoration(
+  source: Source,
+  whole: Range,
+  inner: Range,
+): string | undefined {
+  const written = source.text.slice(...inner)
+  const text = joinDecorationWords(written)
+  if (text === written) return undefined
+  return (
+    source.text.slice(whole[0], inner[0]) +
+    text +
+    source.text.slice(inner[1], whole[1])
+  )
+}
+
+/**
+ * The edits that print the words of the icon or the class at `[from, to)` one
+ * space apart on a line that stays as written otherwise, such as one with a
+ * comment or a directive (see `joinDecorationWords`). A run beside a closed
+ * directive between two words is one space too, since mermaid.js reads the
+ * words without the directive. The runs before the first word and after the last
+ * one, those beside a line break, and what follows the start of a directive that
+ * is not closed stay.
+ */
+export function collectDecorationWordEdits(
+  source: Source,
+  [from, to]: Range,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let afterWord: TextEdit[] = []
+  let holdsWord = false
+  let offset = from
+  while (offset < to) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) {
+      offset = directive[1]
+      continue
+    }
+    if (findDirectiveRangeStartingAt(source, offset) !== undefined) break
+    const character = source.text[offset]
+    if (!isWhitespace(character)) {
+      appendItems(edits, afterWord)
+      afterWord = []
+      holdsWord = true
+      offset++
+      continue
+    }
+    const end = skipBlanks(source, offset, to)
+    if (
+      holdsWord &&
+      end > offset &&
+      source.text.slice(offset, end) !== " " &&
+      !isLineBreak(source.text[offset - 1]) &&
+      !isLineBreak(source.text[end])
+    ) {
+      afterWord.push({ range: [offset, end], replacement: " " })
+    }
+    offset = Math.max(end, offset + 1)
+  }
+  return edits
 }

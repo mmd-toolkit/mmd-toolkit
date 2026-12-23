@@ -790,6 +790,8 @@ Prettier が CSS のコンマに置く空白と同じにします。
 `font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 名前の末尾でエスケープされた空白は残します。
 キーの `:` の前の余分な空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
@@ -2231,7 +2233,7 @@ flowchart と同じです。
 [corpus fixture: state/div-html-tag-starts-in-frontmatter-description]
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 
 入力
@@ -2322,6 +2324,8 @@ Prettier が YAML の入れ子のマッピングの行を、閉じる行を設�
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残し、
 それぞれの波括弧の内側に空白を 1 つ置きます。
 `accDescr {a} %% c` は `accDescr { a } %% c` と印字します。
+`accDescr:` のコロンの後では、
+対象にする版がどれも `%% c` を説明の一部として読み、描くためです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 [fixture: multi-line-values/block-then-comment-kept]
@@ -2904,6 +2908,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+語の前の U+2028 と U+2029 は、記号の前のものが空白と同じに印字されるのに対し、
+書かれたまま残します。
+`A -->`、U+2028、`B` と、本体を開く `state`、U+2028、`X {` がそうです。
 
 `style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
 語で始まるスタイルの前では、書かれたまま残します。
@@ -2940,6 +2947,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: two U+2028 before marks on a line of a state]
 [test: U+2028 at the start of a line before the bracket of a state stays]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: state: U+2028 before a word]
+[test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 [test: tabs beside U+2028 before the bracket of a state after an arrow]
 [test: no-break spaces beside U+2028 before the bracket of a state after an arrow]
 [test: U+3000 beside U+2028 before the bracket of a state after an arrow]
@@ -2953,6 +2963,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 before the colon of a transition of a state with direction at the end of the text]
 [test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
 [test: U+2028 before the colon of a state with direction in a longer word]
+[test: U+2028 before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a word that no direction value follows]
 [test: U+2028 before the colon of a state with direction and its value on the next line]
 [test: U+2028 before the colon of a state with direction and its value after a comment line]
 [test: U+2028 before the colon of a state with direction in capitals]

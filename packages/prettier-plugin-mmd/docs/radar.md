@@ -615,6 +615,9 @@ U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   at the end of the line. A `;` in the text before the first directive is part
   of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -3739,7 +3742,7 @@ under [Directives](./flowchart.md#directives). When formatting splits units that
 were on the same line, a directive in their gap moves with the following unit:
 its right boundary stays touching or separated, while its left contact is
 broken. Ordinary standalone starts use one body step; multiline interiors and
-EOF-reaching unfinished endings remain written.
+the content of unfinished directives remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -4126,13 +4129,15 @@ radar-beta
 
 ### Frontmatter yaml
 
-Use the shared guarded YAML formatter only for safe real frontmatter. Keep
-delimiter padding, malformed YAML, indented fences, HTML hazards and bodies
-whose formatting would create a fence. At tabWidth zero YAML nesting/block
-scalars use the shared positive minimum indentation. Prettier cannot read
-malformed YAML, and the reasons for the indented fences, the fence that
-formatting would create, the HTML hazards, and the minimum are under
-[Frontmatter](./compatibility.md#frontmatter) and
+Use the shared guarded YAML formatter only for safe real frontmatter. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep malformed
+YAML, indented fences, HTML hazards and bodies whose formatting would create a
+fence. At tabWidth zero YAML nesting/block scalars use the shared positive
+minimum indentation. Prettier cannot read malformed YAML, and the reasons for
+the indented fences, the fence that formatting would create, the HTML hazards,
+and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
 Hidden YAML and retained prefixes stay opaque. This keeps effective data
 separate from ignored text; do not move drawing settings into statement options
@@ -4229,8 +4234,9 @@ Drop ordinary terminal blank lines for a consistent file ending.
 ends a file with one newline and no empty line before it, and
 [pie](./pie.md#final-newline), [packet](./packet.md#final-newline), and
 [kanban](./kanban.md#final-newline) end the text with one line break and drop
-the empty lines before it. Preserve EOF-reaching global-directive endings and
-required hidden/prefix boundaries instead of appending text inside them.
+the empty lines before it. Preserve required hidden/prefix boundaries instead of
+appending text inside them. A directive that is not closed gains the final line
+break too.
 
 [fixture: radar/final-newline/final-comment]
 
