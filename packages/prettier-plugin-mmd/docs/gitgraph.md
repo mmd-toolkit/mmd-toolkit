@@ -1246,9 +1246,11 @@ of the header moves to a line of its own, as in
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form (see [Statements one per line](#statements-one-per-line)). The host
 supplies fence/list/quote indentation and EOL. It trims final payload-line
-padding, including a final hidden-boundary space, but interior hidden boundaries
-remain. The Markdown host gives this final padding of spaces and tabs the form
-of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
+padding, including a final hidden-boundary space. Spaces and tabs after a hidden
+form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+The Markdown host gives this final padding of spaces and tabs the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
 fenced payload ending in `commit%%{}%% ` with no space after the hidden form.
 Check host output and idempotence separately from payload Db, tree and source.
 

@@ -4871,9 +4871,11 @@ output.
 
 Apply the same rules to the dedented payload through the shared Markdown route.
 The host supplies fence/list/quote indentation and EOL. It trims final
-payload-line padding, including final hidden padding, while interior hidden
-boundaries remain necessary. Check host output and idempotence separately from
-payload Db and source preservation.
+payload-line padding, including final hidden padding. Spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Check host output and idempotence separately from payload Db and source
+preservation.
 
 [test: architecture Markdown: top-level]
 

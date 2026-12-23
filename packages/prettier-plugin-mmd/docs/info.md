@@ -477,9 +477,12 @@ lines too. A space between the glued forms of
 after the first directive are rejected by some of the versions that count, and
 the others read none of the three texts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-All four common statements retain hidden textAfter forms, including space/tab,
-spare-LF and EOF boundaries. For example, some of the versions that count reject
-the text without the trailing space after `title Topic%%{}%%` when
+All four common statements retain hidden textAfter forms. The spaces and tabs
+after such a form stay only where the statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)),
+and a spare LF only where the next statement needs it (see
+[Blank lines](#blank-lines)). For example, some of the versions that count
+reject the text without the trailing space after `title Topic%%{}%%` when
 `accTitle: Access` follows on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
