@@ -294,8 +294,8 @@ A directive between the keyword and its text is placed as under
 
 A U+2028 or U+2029 right after an axis or quadrant keyword is the first
 character of the text (see [Line separators](#line-separators)), so one space is
-put before it, while one after `title` stays where it is, except before a `"`
-(see [Line separators](./sequence.md#line-separators)).
+put before it, while one after `title` is printed as one space, as one before a
+word or a mark is (see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 between an axis keyword and its text] [test: U+2029 between a
 quadrant keyword and its text] [test: U+2028 after a title keyword]
@@ -1323,13 +1323,14 @@ the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written. A title, an accessibility text, and the text of a
-description block drop them at their ends, but for a U+2028 or a U+2029 at the
-start of a title or of an accessibility text that text follows, which stays with
-the gap that holds it (`title`, a space, U+2028, and `T` is not changed), and
-which a title of directives only loses where the U+2028 or U+2029 touches the
-directive and nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is
-printed `title %%{x}%%` where a statement follows the title directly or the text
-ends after it). Dropping it there removes an invisible line-separator character
+description block drop them at their ends, one at the start of a title or of an
+accessibility text that text follows stands in the gap after the keyword, which
+is printed as one space (`title`, a space, U+2028, and `T` is printed
+`title T`), one that a directive and then text follow stays, and a title of
+directives only loses one where the U+2028 or U+2029 touches the directive and
+nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
+`title %%{x}%%` where a statement follows the title directly or the text ends
+after it). Dropping it there removes an invisible line-separator character
 before a directive with no title text for it to separate. A gap that holds one
 is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs

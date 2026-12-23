@@ -662,7 +662,8 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、語の前のものと同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: agentflow: U+2028 after the flow word]
 [test: agentflow: U+2029 after the connector word]

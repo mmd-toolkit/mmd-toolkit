@@ -528,11 +528,12 @@ a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 directive, and the directive has a space on each side where the gap has a space,
 as under [Directives](#directives): `(right,  %%{x}%%  down)` and
 `(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
-U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
-U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
-a `,`, the whitespace before it stays as written and the next line stands one
-level deeper: `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs
-before the directive stays too.
+directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
+` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
+gap is printed as one space (see [Line separators](#line-separators)). Where a
+line break follows a directive after a `,`, the whitespace before it stays as
+written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
+break stay. A run of spaces or tabs before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:

@@ -2904,6 +2904,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+語の前の U+2028 と U+2029 は、記号の前のものが空白と同じに印字されるのに対し、
+書かれたまま残します。
+`A -->`、U+2028、`B` と、本体を開く `state`、U+2028、`X {` がそうです。
 
 `style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
 語で始まるスタイルの前では、書かれたまま残します。
@@ -2940,6 +2943,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: two U+2028 before marks on a line of a state]
 [test: U+2028 at the start of a line before the bracket of a state stays]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: state: U+2028 before a word]
+[test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 [test: tabs beside U+2028 before the bracket of a state after an arrow]
 [test: no-break spaces beside U+2028 before the bracket of a state after an arrow]
 [test: U+3000 beside U+2028 before the bracket of a state after an arrow]
@@ -2953,6 +2959,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 before the colon of a transition of a state with direction at the end of the text]
 [test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
 [test: U+2028 before the colon of a state with direction in a longer word]
+[test: U+2028 before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a word that no direction value follows]
 [test: U+2028 before the colon of a state with direction and its value on the next line]
 [test: U+2028 before the colon of a state with direction and its value after a comment line]
 [test: U+2028 before the colon of a state with direction in capitals]

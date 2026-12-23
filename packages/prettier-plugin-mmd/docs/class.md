@@ -348,9 +348,8 @@ every spelling as the same class, so nothing forces the form.
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [test: U+2028 before the `:::` of a class] [test: U+2029 after the `:::` of a
 class]
@@ -434,9 +433,8 @@ whitespace-between-tokens/call-after-generic-touching-spaced]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [fixture: whitespace-between-tokens/strings-beside-directive] [test: U+2028
 between the note keyword and its string] [test: U+2029 between the class of a
@@ -470,7 +468,8 @@ A `;` or a `#` that ends the statement follows
 
 [fixture: whitespace-between-tokens/classdef-names-touching-before-terminator]
 
-A U+2028 or U+2029 after the `,` stays where it is.
+A U+2028 or U+2029 after the `,` is printed as spaces and tabs are, one space
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 after the comma of a classDef statement] [test: U+2029 after the
 comma of a classDef statement]

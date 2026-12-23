@@ -1858,7 +1858,13 @@ The text after a U+2028 or U+2029 that follows the text of an `accTitle:` or an
 are printed as on a line after a line feed, with one space between them where
 the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where spaces or tabs were written.
+between the directive and the comment where whitespace was written: spaces,
+tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
+prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,
+U+202F, U+205F, and each of U+2000 to U+200A between `/*x*/` and `// c` as one
+space too, in every parser of JavaScript (the stylesheet languages reject most
+of them), and every version that counts draws the printed text the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a
 comment] [test: usecase: an accTitle line, U+2028 right after the text, a
@@ -1866,7 +1872,29 @@ directive, two spaces, and a comment] [test: usecase: an accDescr line, U+2028,
 a directive, two spaces, and a comment] [test: usecase: an accTitle line,
 U+2028, a directive touching a comment] [test: usecase: an accTitle line,
 U+2028, a directive, a tab, and a comment] [test: usecase: an accTitle line,
-U+2029, a directive, two spaces, and a comment]
+U+2029, a directive, two spaces, and a comment] [test: usecase: an accTitle
+line, U+2028, a directive, a no-break space, and a comment] [test: usecase: an
+accTitle line, U+2028, a directive, U+3000, and a comment] [test: usecase: an
+accTitle line, U+2028, a directive, a form feed, and a comment] [test: usecase:
+an accTitle line, U+2028, a directive, a vertical tab, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, U+FEFF, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, U+2002, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, two no-break spaces, and a
+comment] [test: usecase: an accTitle line, U+2028, a directive, a space and a
+no-break space, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2000, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2001, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2003, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2004, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2005, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2006, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2007, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2008, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2009, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+200A, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+1680, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+202F, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+205F, and a comment]
 
 ### Directives
 
