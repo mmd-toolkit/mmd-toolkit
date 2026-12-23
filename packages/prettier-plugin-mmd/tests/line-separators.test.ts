@@ -43789,6 +43789,21 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
       'C4Context\n  Person(a, "A")\n  %% c\n',
     ],
     [
+      "a final line of %% alone and a line of a no-break space in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u00a0",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+3000 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u3000",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+2028 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u2028",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
       "a final line of %% alone, two empty lines, and a space in an ishikawa diagram",
       "ishikawa\nR\n  A\n%%\n\n ",
       "ishikawa\n  R\n    A\n    %%\n",

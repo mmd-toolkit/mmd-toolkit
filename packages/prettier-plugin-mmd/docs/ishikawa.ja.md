@@ -1412,14 +1412,18 @@ Prettier は `a = 1;\n\n` を `a = 1;\n` と印字します。
 
 拒否される裸の見出しを、改行の追加で救済しません。
 最後の `%%` だけの行の後の空行は落とします。
-Prettier はテキストの終わりの空行を落とし、
+Prettier はテキストの終わりの空行を落とします。
+そこにある空白だけの行も、U+2028 や U+2029 を含むものまで、
+`%%` だけの行の後でも、テキストつきのコメントの後でも落とします。
+`ishikawa`、` R`、`%%` だけの行、U+3000 1 つの行は、`ishikawa`、`  R`、
+`  %%` を、それぞれ改行を付けて印字します。
 mermaid.js はどちらの文字列も同じに描きます。
 最後のテキストつきのコメントは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 行末の空白とタブを落とします。
 空白でもタブでもない仕様の空白文字（U+00A0、U+3000、U+2028、
-U+2029 を含みます）、U+0085、U+180E、U+200B は、コメントだけの行でも、
-節点の行でも残します。
+U+2029 を含みます）、U+0085、U+180E、U+200B は、コメントのある行では、
+コメントだけの行でも節点の後でも残します。
 空行は落とし、改行 1 つでテキストを終えます。
 語の引数を持つ閉じていないディレクティブは、その語と後ろの空白だけを取り込み、
 その後ろのテキストはディレクティブの行に乗ります。
@@ -1472,6 +1476,9 @@ U+00A0、U+1680、U+2000 から U+200A、U+202F、U+205F、U+3000、U+FEFF と�
 [test: an open directive followed by U+205F]
 [test: a final line of %% alone, two empty lines, and a space in an ishikawa diagram]
 [test: a final line of %% alone and U+2028 in an ishikawa diagram]
+[test: a final line of %% alone and a line of a no-break space in an ishikawa diagram]
+[test: a final line of %% alone and a line of U+3000 in an ishikawa diagram]
+[test: a final line of %% alone and a line of U+2028 in an ishikawa diagram]
 [test: a final comment with text and a tab on a line of its own in an ishikawa diagram]
 [test: a final comment with text and empty lines in an ishikawa diagram]
 [test: a final comment with text and a no-break space on a line of its own in an ishikawa diagram]
