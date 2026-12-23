@@ -2095,9 +2095,9 @@ End ordinary accepted text with one configured newline, including empty bodies,
 rows, common statements, closed blocks and comments. This follows the shared
 file boundary choice. Prettier ends a file with one line break and no blank line
 before it, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that final line break. Value tails remain owned text; an unfinished Root
-directive reaching EOF and a protected body ending keep their source ending. A
-rejected unused indentation run is never repaired.
+that final line break. Value tails remain owned text, and a protected body
+ending keeps its source ending. An unfinished Root directive reaching EOF gains
+the final line break too. A rejected unused indentation run is never repaired.
 
 A final standalone comment line aligns with the last statement. The final
 comment follows the row Lines inside a block of

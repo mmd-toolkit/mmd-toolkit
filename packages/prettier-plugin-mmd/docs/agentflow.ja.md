@@ -2093,7 +2093,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-value] [fixture: directives/directives-align]
 [fixture: agentflow/directives/directive-star-interior-kept]
 
-EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロンを保ちます。
+閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字、最初のstyleの空白、
 ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
@@ -3060,7 +3060,7 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続くディレクティブと値、およびサイズ保護された末尾は保ちます。
+EOFまで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 nullのstyleに必要な空白とコメントの文字は改行の前に保ちます。
 EOF では、`style A` の後の空白 2 つを保ちます。
@@ -3069,8 +3069,9 @@ EOF では、`style A` の後の空白 2 つを保ちます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-未閉鎖ディレクティブの後にある外側の空白には共通の末尾空白規則を使い、
-EOFで終わるディレクティブには値の文字を足しません。
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+テキストがディレクティブの直後で終わるときも、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える改行を足します。
 
 [fixture: final-newline/final-comment]
 [fixture: final-newline/final-open-description]

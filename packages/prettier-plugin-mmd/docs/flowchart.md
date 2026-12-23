@@ -4190,11 +4190,11 @@ The range of a directive that reaches the end of the text ends at its last
 character that is not whitespace (the specification's
 [Comments, directives, and frontmatter](../../spec/docs/ast.md#directives-and-frontmatter)),
 so the whitespace after it is whitespace at the end of the text and is formatted
-as such: the text ends with one line break after the directive. When the text
-ends right after the directive, no line break is added, since mermaid.js would
-read it as part of the directive. The whitespace is at the end of the text, so
-the examples are written as strings, in which `\n` is a line break:
-`"flowchart LR\nA\n%%{init: {}  \n\n"` is printed as
+as such: the text ends with one line break after the directive, also where it
+ended right after the directive, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it. The
+whitespace is at the end of the text, so the examples are written as strings, in
+which `\n` is a line break: `"flowchart LR\nA\n%%{init: {}  \n\n"` is printed as
 `"flowchart LR\n  A\n  %%{init: {}\n"`, and `"flowchart LR\nA\n%%{init: {}"` as
 `"flowchart LR\n  A\n  %%{init: {}"` (the fixtures
 `unclosed-trailing-whitespace` and `unclosed-at-end-of-text-kept` are in the

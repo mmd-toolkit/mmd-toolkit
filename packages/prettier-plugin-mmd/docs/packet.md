@@ -1104,10 +1104,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep EOF-reaching
-global endings, hidden closing padding and required prefix/consumed-LF
-boundaries. A final LF can change raw C4 detection while keeping the specified
-packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep hidden closing
+padding and required prefix/consumed-LF boundaries. A directive that is not
+closed gains the final line break too. A final LF can change raw C4 detection
+while keeping the specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 

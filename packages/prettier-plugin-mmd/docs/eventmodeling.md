@@ -1642,8 +1642,8 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-Keep content, order, multiline interiors, positions inside values and unfinished
-EOF endings. Standalone starts align with the owning body.
+Keep content, order, multiline interiors, positions inside values and the
+content of unfinished directives. Standalone starts align with the owning body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
 at the level of the lines around it, as Prettier prints every line inside a
 block at one level, whatever it holds. Before a clause of a GWT, since the
@@ -1673,7 +1673,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -2135,10 +2135,10 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Required hidden/data closing padding, protected
-source and EOF-reaching unfinished directives retain their lexical endings. This
-shares the file-ending policy without adding LF to directive content or changing
-a block terminal's lookahead.
+character that it already reads. Required hidden/data closing padding and
+protected source retain their lexical endings, and one line break ends the text
+after a directive that is not closed too. This shares the file-ending policy
+without changing a block terminal's lookahead.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]

@@ -2006,7 +2006,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
 
 固有の `@{`、引用のない語、矢印は原子的な単位のままです。
-EOF まで続くディレクティブの末尾と、止めるセミコロンの位置を保ちます。
+EOF まで続くディレクティブの中身と、止めるセミコロンの位置を保ちます。
 固有の引用キーと値はディレクティブの断片を含められます。
 
 [fixture: native-metadata/metadata-key-multiline-directive]
@@ -2297,7 +2297,7 @@ usecase-beta
 ヘッダーだけ、裸のコメント、空のアクセシビリティ行も同じです。
 各規則が残す値の余白を改行の前に保ち、アクセシビリティ行の外側の空白は、
 その規則に従って除きます。
-EOF まで続くディレクティブの値に文字を加えません。
+EOF まで続くディレクティブの後にも、最後の改行を足します。
 
 [test: usecase: terminal-comment-tab] [test: usecase: terminal-a11y-tab]
 

@@ -29,7 +29,7 @@ import { toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   breakAfter,
-  endsInsideOpenText,
+  findOpenString,
   indentationOf,
   joinLines,
   lineBreakBetween,
@@ -1674,7 +1674,7 @@ export function printBlock<Statement extends Positioned>(
             printAsWritten(source, offset, keptEnd),
             !bounds.isTopLevel ||
             source.text.endsWith("\n") ||
-            endsInsideOpenText(source) ||
+            findOpenString(source) !== null ||
             endsInsideValue
               ? ""
               : builders.literalline,
@@ -1687,7 +1687,7 @@ export function printBlock<Statement extends Positioned>(
               triviaEnd,
               !bounds.isTopLevel ||
               source.text.endsWith("\n") ||
-              endsInsideOpenText(source) ||
+              findOpenString(source) !== null ||
               endsInsideValue
                 ? ""
                 : builders.literalline,
@@ -1775,7 +1775,7 @@ export function printDiagramBlock(
   const last = lines.at(-1) ?? header
   const endOfText =
     block.writtenEnd ??
-    (endsInsideOpenText(source) || block.endsInsideValue
+    (findOpenString(source) !== null || block.endsInsideValue
       ? ""
       : breakAfter(last, ""))
   if (lines.length === 0) return [header.doc, endOfText]

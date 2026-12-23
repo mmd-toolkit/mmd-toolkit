@@ -3270,9 +3270,9 @@ bodies, rules, metadata, comments and closed hidden forms. This gives a
 consistent file ending. Prettier ends ordinary JavaScript, CSS, YAML and
 Markdown text with one line break and no trailing blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary
-railroad bodies the same ending. EOF-reaching Root directives, necessary hidden
-padding and protected/prefix endings retain the shared exceptions. Add no space
-after ABNF terminators.
+railroad bodies the same ending. Necessary hidden padding and protected/prefix
+endings retain the shared exceptions, and a directive that is not closed gains
+the final line break too. Add no space after ABNF terminators.
 
 [fixture: railroad/final-newline/abnf-empty]
 

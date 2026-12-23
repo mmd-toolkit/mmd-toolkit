@@ -1175,10 +1175,10 @@ Ordinary accepted files end with one configured newline, including header-only
 input, final operations, bare comments and empty blocks. Prettier ends the text
 with one line break and no blank line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes
-ordinary terminal blank runs. Preserve EOF-reaching global directives, hidden
-closing padding and retained-prefix boundaries; a closed hidden form can gain
-the final LF. This reuses the shared predictable file ending while respecting
-consumed-LF boundaries.
+ordinary terminal blank runs. Preserve hidden closing padding and
+retained-prefix boundaries; a closed hidden form can gain the final LF, and so
+does a directive that is not closed. This reuses the shared predictable file
+ending while respecting consumed-LF boundaries.
 
 [corpus fixture: gitgraph/header-eof] [fixture:
 gitgraph/final-newline/final-commit] [fixture:
