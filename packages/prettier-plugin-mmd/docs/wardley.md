@@ -4108,7 +4108,7 @@ prints a comment line between two lines of the same depth inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line at the start or the end of a pipeline at the level of its
 children, as Prettier prints the lines inside a block; multiline interiors and
-EOF-reaching unfinished endings remain written. The interior of a directive
+the content of unfinished directives remain written. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
@@ -4420,16 +4420,19 @@ Use the shared guarded YAML formatter only for safe real frontmatter. The YAML
 is formatted by Prettier's YAML formatter, as the YAML of any file that Prettier
 formats: `title: 'Map'` is printed `title: "Map"`, and
 `config: {wardley: {width: 600}}` is printed
-`config: { wardley: { width: 600 } }`. Malformed YAML, indented fences,
-delimiter padding, HTML hazards and bodies whose formatting would create a fence
-remain written. [Frontmatter](./compatibility.md#frontmatter) gives the reason
-for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it
-reads the YAML) and for a body that would create a fence (`--- !!map` after
-`%YAML 1.2`, which is accepted and rejected once it is split); the indented
-fences stay as written. YAML uses the shared positive indentation minimum at
-tabWidth zero. Its indentation carries block scalars and nested values: at zero
-width a block scalar is rejected and a diagram is drawn differently where a
-nested `config` value is no longer nested (see
+`config: { wardley: { width: 600 } }`. The `---` lines are printed without the
+spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Malformed
+YAML, indented fences, HTML hazards and bodies whose formatting would create a
+fence remain written. [Frontmatter](./compatibility.md#frontmatter) gives the
+reason for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag
+before it reads the YAML) and for a body that would create a fence (`--- !!map`
+after `%YAML 1.2`, which is accepted and rejected once it is split); the
+indented fences stay as written. YAML uses the shared positive indentation
+minimum at tabWidth zero. Its indentation carries block scalars and nested
+values: at zero width a block scalar is rejected and a diagram is drawn
+differently where a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 keep the complete prefix, including leading LF, passed trivia, second-scan forms
 and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
@@ -4547,9 +4550,9 @@ after the last statement in JavaScript, CSS, and YAML, and
 [radar](./radar.md#final-newline), [pie](./pie.md#final-newline), and
 [gitgraph](./gitgraph.md#final-newline) end a text with one newline. Header-only
 bodies, comments and closed hidden forms follow the same consistent file ending.
-EOF-reaching global endings, retained-prefix boundaries, protected text and
-required hidden closer padding take precedence; label padding is value text
-rather than an extra final blank.
+Retained-prefix boundaries, protected text and required hidden closer padding
+take precedence; label padding is value text rather than an extra final blank. A
+directive that is not closed gains the final line break too.
 
 [corpus fixture: wardley/header-only]
 

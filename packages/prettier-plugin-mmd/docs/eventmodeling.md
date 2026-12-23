@@ -356,9 +356,12 @@ tf 01 evt Alpha [[D]]
 ### Type tags
 
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
-before its body. Retain the presence or absence of a tag and all eight authored
-type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; a directive inside or beside the tag is placed as under
+before its body. With the backquotes directly around the word, a reader sees
+where the name of the type starts and ends, so tight, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Retain the presence or absence of a tag and all eight authored type words. A tag
+does not ask the formatter to parse its payload as JSON or another language; a
+directive inside or beside the tag is placed as under
 [Directives](./flowchart.md#directives), and hidden forms retain their
 boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
 inside a tag or right after it stays touching where it touches, and a run of
@@ -1690,8 +1693,8 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-Keep content, order, multiline interiors, positions inside values and unfinished
-EOF endings. Standalone starts align with the owning body.
+Keep content, order, multiline interiors, positions inside values and the
+content of unfinished directives. Standalone starts align with the owning body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
 at the level of the lines around it, as Prettier prints every line inside a
 block at one level, whatever it holds. Before a clause of a GWT, since the
@@ -1721,7 +1724,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -2003,8 +2006,10 @@ The printer neither adds nor removes quotes. A name has no form in quotes:
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A quote in the body of the data of a frame, in braces on the line or in a block
 of a `data` declaration, stays because removing it changes the drawing; quotes
-in a title stay as written, and quotes in an accessibility value stay because
-removing them changes the accessible text.
+in a title stay as written, since mermaid.js reads a title to the end of its
+line, so they are characters of the title, which
+[rule 3](./printed-form.md#3-a-spelling) keeps as written, and quotes in an
+accessibility value stay because removing them changes the accessible text.
 
 [fixture: quotes/quotes-as-written]
 
@@ -2037,9 +2042,12 @@ data D {
 ### Frontmatter yaml
 
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
-YAML, indented or padded fences, HTML quote hazards and bodies that would create
-a fence stay written under the existing guards. YAML nesting uses a positive
-minimum indentation even at width zero, for the reason that
+YAML, indented fences, HTML quote hazards and bodies that would create a fence
+stay written under the existing guards. The `---` lines are printed without the
+spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
+uses a positive minimum indentation even at width zero, for the reason that
 [Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
 present, retain the complete prefix through the header: promoting native YAML or
 DIRECTIVE into real frontmatter/configuration can change acceptance.
@@ -2054,7 +2062,7 @@ DIRECTIVE into real frontmatter/configuration can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/html-frontmatter-guard-unchanged]
 
-[fixture: eventmodeling/frontmatter-yaml/delimiter-padding-kept]
+[fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
 [fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
 
@@ -2183,10 +2191,10 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Data closing padding, protected source and
-EOF-reaching unfinished directives retain their lexical endings. This shares the
-file-ending policy without adding LF to directive content or changing a block
-terminal's lookahead.
+character that it already reads. Data closing padding and protected source
+retain their lexical endings, and one line break ends the text after a directive
+that is not closed too. This shares the file-ending policy without changing a
+block terminal's lookahead.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]

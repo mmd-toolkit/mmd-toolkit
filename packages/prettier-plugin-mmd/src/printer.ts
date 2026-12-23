@@ -3,6 +3,7 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
+import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
 
 /**
@@ -96,14 +97,21 @@ export const mermaidPrinter: Printer<MermaidAst> = {
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
     if (isPathOfType(path, "Root")) {
+      // Of a text that is printed as written, what stands before the body is
+      // kept too.
+      if (document.textRules?.printsAsWritten === true) {
+        return [
+          printAsWritten(document.source, 0, path.node.body.range[0]),
+          path.call(print, "body"),
+        ]
+      }
       return printRoot(
         path.node,
         () => path.call(print, "body"),
         document.source,
         undefined,
         document.textRules?.plan?.(document.source, options),
-        document.textRules?.printsAsWritten === true ||
-          document.textRules?.keepsPrefix?.(document.source),
+        document.textRules?.keepsPrefix?.(document.source),
       )
     }
     return document.printDiagram(path, options, print, document.source)

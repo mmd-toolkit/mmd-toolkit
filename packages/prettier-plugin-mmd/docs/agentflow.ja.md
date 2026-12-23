@@ -306,6 +306,10 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 空の文字列の後では、名前を書かれたまま残します。
+文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
+12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -347,6 +351,11 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 `connector github @{ protocol: "mcp" }` は
 `connector github@{ protocol: "mcp" }` に、
 `flow F  @{ a: 1 }` は `flow F@{ a: 1 }` と印字します。
+flowchart もノードの `@{` を名前に接して印字します。
+前に空白があると拒否するためです。
+詳しくは [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)
+を参照してください。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を取ります。
 mermaid.js の文書ではデータブロックの `@{` を、
 前の id やタイトルに接して書いています
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290))。
@@ -662,7 +671,8 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、語の前のものと同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: agentflow: U+2028 after the flow word]
 [test: agentflow: U+2029 after the connector word]
@@ -1040,6 +1050,9 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえるとき（`classDef c stroke   : red` と
 `classDef dd stroke  : blue`）、空白 1 つを印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白とタブで `:` の列をそろえる形を与えません。
+Prettier は CSS の `a   : b` を `a: b` と印字します。
 
 [fixture: single-space-gaps/stroke-colon-gap-run]
 [fixture: single-space-gaps/stroke-colon-gap-run-same-width]
@@ -1088,6 +1101,8 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 バックスラッシュの後で `:` の前にある空白も残します。
 その空白の後ろの空白は、
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく除きます。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 
 [fixture: single-space-gaps/style-escaped-space-before-comma]
 [fixture: single-space-gaps/style-backslash-before-comma]
@@ -1304,6 +1319,8 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 パイプの間の文字列は文字を保ち、パイプは矢印と引用符に接します。
 `A  -->  |"x  y"|B` は `A -->|"x  y"| B` と印字します。
+パイプが矢印に接する理由は、
+[矢印の前後の空白](./flowchart.ja.md#矢印の前後の空白)と同じです。
 
 [fixture: edge-labels/pipe-label-string-kept]
 
@@ -2119,7 +2136,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-value] [fixture: directives/directives-align]
 [fixture: agentflow/directives/directive-star-interior-kept]
 
-EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロンを保ちます。
+閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字、最初のstyleの空白、
 ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
@@ -2215,7 +2232,21 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
-コンテナー内のTDは観測でき、字下げでアクセシビリティより先に方向文を読めます。
+外とつながらない `flow` の中に、何段目であっても、
+自分の `direction` の文がなく、メンバーがあり、
+外とつながらない `flow` があるとき、
+外側の `flow` の `TD` は `TB` と印字しません。
+対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+`flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
+`flow` の id と、その中の node との接続も、
+その `flow` を外につなぐものとして数えます。
+
+[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+
+字下げでは、アクセシビリティより先に方向文を読めます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 語、方向の値、前後の無視される文字と、書かれた改行を保ちます。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
@@ -2228,6 +2259,7 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 Prettier は `a = 1;   ` を `a = 1;` と印字します。
 `direction LR %% d;  ` は `direction LR %% d;` と印字します。
 
+[fixture: direction/direction-td-holding-flow]
 [fixture: direction/direction-text]
 [corpus fixture: agentflow/lex-direction-value-priority]
 [fixture: direction/direction-block-directive]
@@ -2447,6 +2479,10 @@ U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとお�
 [test: accessibility blocks: agentflow empty-block-unicode]
 
 保持行とディレクティブの内部は原文の配置を保ちます。
+空の説明ブロックの両方の波括弧に接するディレクティブは、接したまま残します。
+Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
+そのため、波括弧の中のコメントだけには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 
 [fixture: accessibility/empty-block-semicolon-kept]
 [fixture: accessibility/empty-block-directive-kept]
@@ -2812,6 +2848,7 @@ BOMとfrontmatterの共通の制限も適用します。
 と印字します。
 agentflow 図の `style`、`classDef`、`linkStyle` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
+Prettier の CSS 整形が `color: #AABBCC` を `color: #aabbcc` と印字するので、
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 
@@ -3053,7 +3090,10 @@ YAML は、ほかの場所の YAML と同じく、Prettier の YAML 整形で整
 危険な文字は、読みを保つため残します。
 詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
 を参照してください。
-区切り行とその空白、不正なYAML、字下げされた区切り、HTMLタグの開始、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+不正なYAML、字下げされた区切り、HTMLタグの開始、
 整形で区切りが現れる場合を保ちます。
 YAMLにはsignificantIndentationWidthの共通の最小幅1を使います。
 tabWidthが0でも同じで、agentflow本文も同じ最小幅を使います。
@@ -3062,6 +3102,7 @@ frontmatterをまたぐHTMLには本文だけを見る仕様を使い、
 素の mermaid.js の前処理を真似て本文の引用符を変えません。
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard]
+[fixture: frontmatter-yaml/frontmatter-delimiter-padding]
 [fixture: frontmatter-yaml/frontmatter-html-guard]
 [fixture: frontmatter-yaml/frontmatter-indented]
 [fixture: frontmatter-yaml/frontmatter-yaml]
@@ -3088,7 +3129,7 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続くディレクティブと値、およびサイズ保護された末尾は保ちます。
+EOFまで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 null の style に必要な空白は改行の前に保ち、
 コメントの文字は [Comments](#comments) に従います。
@@ -3098,8 +3139,9 @@ EOF では、`style A` の後の空白 2 つを保ちます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-未閉鎖ディレクティブの後にある外側の空白には共通の末尾空白規則を使い、
-EOFで終わるディレクティブには値の文字を足しません。
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+テキストがディレクティブの直後で終わるときも、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える改行を足します。
 
 [fixture: final-newline/final-comment]
 [fixture: final-newline/final-open-description]
@@ -3173,6 +3215,10 @@ tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は�
 消される前置きを保ちます。
 仕様はそれを受理し、`click`を予約語として扱って拒否するflowchartの規則は、
 agentflowには当てません。
+消される部分は描画を何も変えず、書き手だけが直せる誤りのこともあるので、
+印字した方が読みやすくなります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

@@ -206,8 +206,11 @@ usecase-beta
 ### Labels
 
 A markdown label keeps its kind, since markdown changes the label type, and
-every label keeps its interior characters, including empty quoted values. The
-quotes of an empty parenthesized label (`A("")`) stay because the pinned
+every label keeps its interior characters, including empty quoted values. An
+empty markdown label (`"``"`) is drawn differently from an empty quoted one by
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The quotes of an empty parenthesized label (`A("")`) stay because the pinned
 mermaid.js rejects `A()`.
 
 [fixture: labels/label-empty-quotes]
@@ -310,9 +313,11 @@ and `classDef` statements of a use case diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
-element, stays as written: lowercasing its fragment changes the `fill` that the
-browser computes.
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A `#`
+that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an element,
+stays as written: lowercasing its fragment changes the `fill` that the browser
+computes.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -1019,9 +1024,12 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
-version that counts draws the two forms of the head of a json table the same
-(see
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. With a
+space, the `@` would read as apart from the data that it opens, so touching, the
+two read as one opening of the data, and the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Every version that counts draws the two forms of the head of a json table the
+same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A head with a directive between the `@` and the `{` stays as written.
 
@@ -1858,7 +1866,13 @@ The text after a U+2028 or U+2029 that follows the text of an `accTitle:` or an
 are printed as on a line after a line feed, with one space between them where
 the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where spaces or tabs were written.
+between the directive and the comment where whitespace was written: spaces,
+tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
+prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,
+U+202F, U+205F, and each of U+2000 to U+200A between `/*x*/` and `// c` as one
+space too, in every parser of JavaScript (the stylesheet languages reject most
+of them), and every version that counts draws the printed text the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a
 comment] [test: usecase: an accTitle line, U+2028 right after the text, a
@@ -1866,7 +1880,29 @@ directive, two spaces, and a comment] [test: usecase: an accDescr line, U+2028,
 a directive, two spaces, and a comment] [test: usecase: an accTitle line,
 U+2028, a directive touching a comment] [test: usecase: an accTitle line,
 U+2028, a directive, a tab, and a comment] [test: usecase: an accTitle line,
-U+2029, a directive, two spaces, and a comment]
+U+2029, a directive, two spaces, and a comment] [test: usecase: an accTitle
+line, U+2028, a directive, a no-break space, and a comment] [test: usecase: an
+accTitle line, U+2028, a directive, U+3000, and a comment] [test: usecase: an
+accTitle line, U+2028, a directive, a form feed, and a comment] [test: usecase:
+an accTitle line, U+2028, a directive, a vertical tab, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, U+FEFF, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, U+2002, and a comment] [test:
+usecase: an accTitle line, U+2028, a directive, two no-break spaces, and a
+comment] [test: usecase: an accTitle line, U+2028, a directive, a space and a
+no-break space, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2000, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2001, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2003, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2004, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2005, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2006, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2007, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2008, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+2009, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+200A, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+1680, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+202F, and a comment] [test: usecase: an accTitle line, U+2028, a
+directive, U+205F, and a comment]
 
 ### Directives
 
@@ -1898,7 +1934,7 @@ separate JSON id/`@`/brace boundaries.
 json-tables/json-prefix-id-at-multiline-directive]
 
 Native `@{`, unquoted words and arrows stay atomic. EOF-reaching directives keep
-their ending and semicolon stops keep their place; quoted native keys/scalars
+their content and semicolon stops keep their place; quoted native keys/scalars
 may contain directive fragments.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
@@ -2072,10 +2108,15 @@ goes to a line of its own, the colon has one space after it where the statement
 has text, and nothing after it where the value is empty or only whitespace, and
 the whitespace at the end of the text goes. It is the form that the second
 formatting printed from the first form, so that formatting twice changes
-nothing. Comment lines that follow each other count as one comment line, and the
-line after the last of them decides. Where a statement or a `;` stands on the
-line after the comment line, with or without a directive before it, the text of
-the statement, the U+2028 or U+2029, the comment line, and that line stay as
+nothing. An editor can show the U+2028 or U+2029 as a wider gap, as a mark, or
+as nothing, so that the text of the statement would seem to go on into the
+comment; mermaid.js ends the text there, and with a line break in place of the
+character the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Comment lines that follow each other count as one comment line, and the line
+after the last of them decides. Where a statement or a `;` stands on the line
+after the comment line, with or without a directive before it, the text of the
+statement, the U+2028 or U+2029, the comment line, and that line stay as
 written, except that the spaces and tabs at the end of that line are removed and
 those before the text are printed as they are without a comment line. Where that
 line holds no statement and no `;` but whitespace, the statement stays as
@@ -2147,13 +2188,15 @@ line, spaces around it]
 Safe configuration is formatted with Prettier's YAML formatter, as Prettier does
 for YAML anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)),
 while malformed bodies, indented delimiters, HTML tag starts in
-written/formatted YAML and formatted delimiter hazards retain their reading.
-Keep delimiters and closing padding, comments and directives before the header;
-frontmatter title is not an accessibility statement, and usecase clears the
-common title at this pin. YAML uses the shared positive minimum even with
-`tabWidth: 0`, while the body remains zero. HTML cross-frontmatter cases use the
-specified body-only reading without rewriting body quotes to imitate raw
-Mermaid.
+written/formatted YAML and formatted delimiter hazards retain their reading. The
+`---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep comments
+and directives before the header; frontmatter title is not an accessibility
+statement, and usecase clears the common title at this pin. YAML uses the shared
+positive minimum even with `tabWidth: 0`, while the body remains zero. HTML
+cross-frontmatter cases use the specified body-only reading without rewriting
+body quotes to imitate raw Mermaid.
 
 [fixture: frontmatter-yaml/frontmatter-safe] [corpus fixture:
 usecase/div-frontmatter-malformed] [fixture:
@@ -2188,8 +2231,8 @@ usecase-beta
 Reuse the [shared file ending](./c4.md#final-newline): ordinary accepted input
 ends with exactly one configured newline, including header-only input, bare
 comments and empty accessibility lines. Padding kept by each value's rule stays
-before it; accessibility exterior whitespace is trimmed by its rule. An
-EOF-reaching directive gains no character inside its value.
+before it; accessibility exterior whitespace is trimmed by its rule. The final
+line break follows an EOF-reaching directive too.
 
 [test: usecase: terminal-comment-tab] [test: usecase: terminal-a11y-tab]
 

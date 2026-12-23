@@ -197,12 +197,15 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. A directive
-between the `+` and the count is placed as under
-[Directives](./flowchart.md#directives), so it touches both. Hidden forms retain
-their contact and consumed LF. For `+%%{!count}%% 3:"Hidden plus"`, the space
-after the hidden form stays, since some of the versions of mermaid.js that count
-reject `+%%{!count}%%3:"Hidden plus"` (see
+relative length read together. Keep the count digits as written. A large number
+such as `9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. A directive between the
+`+` and the count is placed as under [Directives](./flowchart.md#directives), so
+it touches both. Hidden forms retain their contact and consumed LF. For
+`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
+some of the versions of mermaid.js that count reject
+`+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/relative-plus/plus-tight] [fixture:
@@ -1033,12 +1036,15 @@ packet
 
 ### Frontmatter yaml
 
-Use shared guarded YAML formatting only for safe real frontmatter. Keep
-delimiter padding and malformed, indented-delimiter, HTML-hazard or
-delimiter-producing bodies as written. Equivalent YAML quoting can otherwise
-become invalid after Mermaid HTML conversion. YAML uses a positive indentation
-minimum even at tabWidth zero because nested values and block scalars need
-indentation. Hidden YAML and retained prefixes never enter this formatter.
+Use shared guarded YAML formatting only for safe real frontmatter. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep
+malformed, indented-delimiter, HTML-hazard or delimiter-producing bodies as
+written. Equivalent YAML quoting can otherwise become invalid after Mermaid HTML
+conversion. YAML uses a positive indentation minimum even at tabWidth zero
+because nested values and block scalars need indentation. Hidden YAML and
+retained prefixes never enter this formatter.
 
 [fixture: packet/frontmatter-yaml/frontmatter-safe]
 
@@ -1115,9 +1121,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep EOF-reaching
-global endings and required prefix/consumed-LF boundaries. A final LF can change
-raw C4 detection while keeping the specified packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep required
+prefix/consumed-LF boundaries. A directive that is not closed gains the final
+line break too. A final LF can change raw C4 detection while keeping the
+specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 

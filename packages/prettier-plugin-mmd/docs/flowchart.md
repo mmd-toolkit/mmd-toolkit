@@ -1511,10 +1511,12 @@ up no column. Where successive lines have the same width before the colon
 in one column with one space already, so the longer run adds width and aligns
 nothing. On lines of different widths before the colon whose longer runs put the
 colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`), one space is printed. A version that counts makes
-the style of the label of a link from the styles of the link and puts `color:`
-in the place of the first `fill:` in them, or, in a swimlane diagram, in the
-first style only, and `fill :` is no `fill:` (see
+`linkStyle 1,2 fill  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`. A
+version that counts makes the style of the label of a link from the styles of
+the link and puts `color:` in the place of the first `fill:` in them, or, in a
+swimlane diagram, in the first style only, and `fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -1623,13 +1625,14 @@ In a `style` and a `linkStyle` the `,` ends a style whatever stands before it.
 
 A space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as before any `:`: `style A fill\   :#f00` is printed
-`style A fill\ : #f00`. The whitespace after the space that follows the
-backslash is a gap before a key colon, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. The styles of a statement stay as written where a directive stands
-inside the statement, before the end of its last style, where a style is all
-whitespace, or where a style holds a line break or its line holds a kept `;`. A
-directive in the gap before the first style is placed as under
+`style A fill\ : #f00`. The space that stays is no whitespace beside the colon,
+since CSS reads the character after a backslash as a character of the name. The
+whitespace after the space that follows the backslash is a gap before a key
+colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+for spaces and tabs. The styles of a statement stay as written where a directive
+stands inside the statement, before the end of its last style, where a style is
+all whitespace, or where a style holds a line break or its line holds a kept
+`;`. A directive in the gap before the first style is placed as under
 [Directives](#directives). A directive after the last style is no part of the
 statement, which is formatted as usual. In flowchart and swimlane, a `%%` that
 starts no directive and stands before any U+2028 or U+2029 is part of the style
@@ -2005,9 +2008,9 @@ calls the function `cb"tip"` and the SVG has no `title` attribute, where
 counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A no-break space between the parts is printed as one space. A U+2028 or U+2029
-before the tooltip is printed as the gap of spaces and tabs is, one space,
-except where [Line separators](./sequence.md#line-separators) keeps it; one
-before the id or the callback stays where it is, with the whitespace beside it.
+before the id, the callback, or the tooltip is printed as the gap of spaces and
+tabs is, one space, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
@@ -2015,9 +2018,10 @@ whitespace-between-tokens/swimlane-click-without-call-touching-kept] [test:
 flowchart: no-break spaces between the parts of a click without call] [test:
 flowchart: spaces beside U+2029 between the callback and the tooltip of a click
 without call] [test: flowchart: U+2029 between the callback and the tooltip of a
-click without call] [test: flowchart: U+2028 between the id and the callback of
-a click without call] [test: flowchart: spaces beside U+2028 after the click
-keyword of a click without call]
+click without call] [test: flowchart: U+2028 between the click word and the id]
+[test: flowchart: U+2028 between the id and the callback of a click without
+call] [test: flowchart: spaces beside U+2028 after the click keyword of a click
+without call]
 
 Input
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -2060,7 +2064,10 @@ spaces and tabs on each side of each part, including beside the text.
 arrow-spacing/directive-in-text-between-arrows]
 
 A label between `|` touches the arrow and its `|`, and an edge id touches its
-`@` and the arrow.
+`@` and the arrow. Apart from the arrow, such a label or id would read as a
+thing of its own, while mermaid.js reads each as a part of that arrow, so
+touching, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
 arrow-spacing/edge-id-with-labels] [fixture:
@@ -2942,8 +2949,7 @@ a statement on one line.
 
 A U+2028 or U+2029 before a string among its parts is printed as the gap of
 spaces and tabs is, one space, also after a string that runs over lines, except
-where [Line separators](./sequence.md#line-separators) keeps it; one before the
-callback or another word stays where it is.
+where [Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parts of a flowchart click statement with a string
 over lines] [test: U+2029 between the parts of a flowchart click statement with
@@ -3723,8 +3729,10 @@ column.
 In a multiline block whose text starts on the line of the `{`, one space stands
 inside each brace where spaces or tabs were written there: extra spaces there
 add no information and look accidental, and the width of a tab depends on the
-editor. Text that touches a brace stays touching, and a gap that holds a U+2028
-or a U+2029 stays as written.
+editor. Text that touches a brace stays touching. A gap that holds a U+2028 or a
+U+2029 before the text is printed as one space, as a gap of spaces and tabs is
+(see [Line separators](./sequence.md#line-separators)), and one before the
+closing brace stays as written.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
@@ -4254,11 +4262,11 @@ The range of a directive that reaches the end of the text ends at its last
 character that is not whitespace (the specification's
 [Comments, directives, and frontmatter](../../spec/docs/ast.md#directives-and-frontmatter)),
 so the whitespace after it is whitespace at the end of the text and is formatted
-as such: the text ends with one line break after the directive. When the text
-ends right after the directive, no line break is added, since mermaid.js would
-read it as part of the directive. The whitespace is at the end of the text, so
-the examples are written as strings, in which `\n` is a line break:
-`"flowchart LR\nA\n%%{init: {}  \n\n"` is printed as
+as such: the text ends with one line break after the directive, also where it
+ended right after the directive, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it. The
+whitespace is at the end of the text, so the examples are written as strings, in
+which `\n` is a line break: `"flowchart LR\nA\n%%{init: {}  \n\n"` is printed as
 `"flowchart LR\n  A\n  %%{init: {}\n"`, and `"flowchart LR\nA\n%%{init: {}"` as
 `"flowchart LR\n  A\n  %%{init: {}"` (the fixtures
 `unclosed-trailing-whitespace` and `unclosed-at-end-of-text-kept` are in the
@@ -4274,9 +4282,9 @@ figure differently with `TB` and with `TD`. The dagre layout of such a version
 takes a subgraph out of the figure and lays it out alone, in `LR` where the
 direction of the figure is `TB` and in `TB` where it is not, and it does so for
 a subgraph that has no `direction` statement of its own, has a member, and has
-no link between a vertex inside it and a vertex outside it. So the header stays
-as written where the flowchart has such a subgraph, and is printed `TD`
-otherwise: with no subgraph, with only subgraphs that a link joins to the
+no link that joins a vertex or a subgraph inside it to one outside it. So the
+header stays as written where the flowchart has such a subgraph, and is printed
+`TD` otherwise: with no subgraph, with only subgraphs that a link joins to the
 outside, that have a `direction` statement, or that are empty. The members of a
 subgraph are those that the specification defines (a vertex that an earlier
 subgraph has belongs to that one; a nested subgraph is a member of the one
@@ -4284,7 +4292,7 @@ around it, so its vertices are inside both), except that the value of an
 `accTitle` or `accDescr` statement and a `;`, which the list of the
 specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
-the id of a subgraph, or from it, does not join the subgraph to the outside, and
+the id of the subgraph itself, or from it, does not join it to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
 that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
@@ -4304,6 +4312,7 @@ direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept] [fixture:
 direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
+direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
@@ -4340,19 +4349,35 @@ direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
-`direction` statement in a subgraph as written, so changing it there would
-change the diagram. The header of a swimlane diagram is printed with `TB` for
-`TD`, as the header of an agentflow diagram is (see
-[Header](./agentflow.md#header)); every version that counts for either draws the
-two the same (see
+A `direction` statement is kept as written. Where a subgraph that no link joins
+to the outside holds, at any depth, a subgraph that has no `direction` statement
+of its own, has a member, and that no link joins to the outside, the `TD` of the
+outer one is not printed `TB`, since some of the versions and layouts that count
+lay the inner one out differently with `TD` than with `TB` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In this sentence, a link between the id of a subgraph and a node inside it, as
+`A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
+outside: every version that counts and accepts the `TD` then draws it the same
+as `TB`.
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
+The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
+an agentflow diagram is (see [Header](./agentflow.md#header)); every version
+that counts for either draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
 too (`swimlane-beta%%{init: {}}%% TD` becomes
 `swimlane-beta %%{init: {}}%% TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
-direction/swimlane-header-td-one-form-after-directive]
+direction/swimlane-header-td-one-form-after-directive] [fixture:
+direction/statement-td-kept-holding-subgraph] [fixture:
+direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
+direction/statement-td-kept-holding-subgraph-with-direction] [fixture:
+direction/statement-td-kept-holding-linked-subgraph] [fixture:
+direction/statement-td-kept-holding-deeper-subgraph] [fixture:
+direction/statement-td-kept-in-linked-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
@@ -4373,12 +4398,15 @@ the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
 mermaid.js rejects the form without it. The header is a keyword before the
 direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts one space for spaces and tabs between them. A directive between them is
-placed as under [Directives](#directives), and a U+2028 or U+2029 stays where it
-is.
+placed as under [Directives](#directives). A U+2028 or U+2029 before a letter
+direction is printed as one space (see
+[Line separators](./sequence.md#line-separators)), and one before a symbol stays
+where it is.
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
 direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
-keyword and its direction]
+keyword and its direction] [test: flowchart: U+2028 between the header and its
+direction]
 
 Input
 ([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):
@@ -4712,6 +4740,8 @@ are printed so. A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand
 alone in the value of a style; it is never shortened, and a text that is no
 color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
@@ -5087,7 +5117,10 @@ words of the style that holds them.
 [test: prints a form feed before a comment as one space]
 
 A no-break space before the `%%` is no part of such a run, and it stays as
-written.
+written. CSS counts it as a character of the value, not as whitespace, and
+Prettier prints the no-break space of CSS `a { fill: red\u00a0%% c; }` as
+written, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+written form.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
@@ -5144,14 +5177,19 @@ as YAML is the formatter's job.
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-The `---` lines are kept as written, with the spaces and tabs at the end of
-each.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 The YAML is kept as written when Prettier cannot read it, and when the `---`
-lines are indented: the `---` lines are kept as written, and a body at the first
-column between indented `---` lines would look broken. It is also kept as
+lines are indented: the `---` lines keep their indentation, and a body at the
+first column between indented `---` lines would look broken. It is also kept as
 written when a line of the formatted YAML is a `---` line, which would end the
 frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
 `---` and `!!map` on two lines. It is also kept as written when it contains a
