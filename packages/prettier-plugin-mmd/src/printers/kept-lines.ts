@@ -15,6 +15,7 @@ import {
   findDirectiveRangesBetween,
   findTokensBetween,
   findTriviaBetween,
+  indexOutsideDirectives,
   isAtLineEnd,
   isCssWhitespace,
   isSeparatorGapReadAsSpaces,
@@ -279,6 +280,9 @@ function visitOwnSemicolons(
   }
 
   for (const token of findTokensBetween(source, range[0], range[1])) {
+    // mermaid.js removes a closed directive before the line rule reads the
+    // text, so no `;` of one counts.
+    if (token.type === "Directive" && token.value.endsWith("}%%")) continue
     if (token.value !== ";") {
       visitSemicolonsIn(token.range[0], token.range[1])
     } else if (
@@ -1515,6 +1519,19 @@ export function lineEndOf(
   return Math.min(end, separators[separator] ?? end)
 }
 
+/**
+ * Whether the text from `start` to `end` lies on several of the lines that
+ * mermaid.js reads: a line break inside a directive ends none (see
+ * `indexOutsideDirectives`).
+ */
+export function spansLines(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return indexOutsideDirectives(source, "\n", start) < end
+}
+
 interface LineBreaks {
   readonly lineFeeds: readonly number[]
   readonly separators: readonly number[]
@@ -2464,24 +2481,21 @@ function readStatementLines(
   const firstLine = lineStartOf(source, start)
   const lastLine = lineStartOf(source, end - 1)
   const lines: StatementLine[] = []
-  for (
-    let lineStart = firstLine;
-    lineStart <= lastLine;
-    lineStart = lineEndOf(source, lineStart) + 1
-  ) {
+  for (let lineStart = firstLine; lineStart <= lastLine;) {
     const from =
       lineStart === firstLine && !keptTogether.has(firstLine)
         ? start
         : lineStart
-    const lineEnd = lineEndOf(source, lineStart)
+    const lineEnd = indexOutsideDirectives(source, "\n", lineStart)
     const to =
-      lineStart === lastLine && !keptTogether.has(lastLine)
+      lineEnd >= end && !keptTogether.has(lastLine)
         ? Math.min(end, lineEnd)
         : lineEnd
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
       segments: readSegments(source, from, to),
     })
+    lineStart = lineEnd + 1
   }
   return lines
 }
@@ -2504,7 +2518,7 @@ export function joiningChangesIgnoredSemicolon(
   start: number,
   end: number,
 ): boolean {
-  if (!source.text.slice(start, end).includes("\n")) return false
+  if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
@@ -2543,11 +2557,11 @@ export function findKeptBreaks(
   end: number,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
-  if (!source.text.slice(start, end).includes("\n")) return kept
+  if (!spansLines(source, start, end)) return kept
   for (
-    let at = source.text.indexOf("\n", start);
-    at !== -1 && at < end;
-    at = source.text.indexOf("\n", at + 1)
+    let at = indexOutsideDirectives(source, "\n", start);
+    at < end;
+    at = indexOutsideDirectives(source, "\n", at + 1)
   ) {
     if (isNextToTrivia(source, at, start, end)) kept.add(at)
   }
@@ -2621,7 +2635,7 @@ export function spansKeptBreaks(
   end: number,
 ): boolean {
   return (
-    source.text.slice(start, end).includes("\n") &&
+    spansLines(source, start, end) &&
     (kept.size > 0 || findTriviaBetween(source, start, end).length > 0)
   )
 }

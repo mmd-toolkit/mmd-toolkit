@@ -1222,7 +1222,12 @@ agentflow-beta TB
 Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
 上限未満では、矢印を短くしても長くしても、配置 `dagre` で図が変わります。
 （`A---->B` を `A --> B` にする場合）。
-上限で打ち切った矢印へ短くしません。
+上限を超える矢印も短くしません。
+`A ----------------> B` を、例が書く形の `A --> B` にすると、
+その配置で別の図になります。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 参照辺の長さはドット数です。
 後続のxは頂点の文字になり、未対応の矢印を補いません。
@@ -1440,6 +1445,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 チルダは文字です。
 形、実体参照とHTMLの綴りも保ちます。
 たとえば、`&amp;` を `&` とは印字しません。
+括弧で書いた形はデータブロックにしません。
+`A@{ shape: circle, label: "x" }` は `A(("x"))` と別の図になるためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
 を参照してください。
 
@@ -1467,6 +1477,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: agentflow: every whitespace character of the specification before a comment that ends the label of a vertex]
 [test: agentflow: every whitespace character of the specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that ends the label of a vertex or of an edge]
+[fixture: labels/string-closing-touches]
 
 flow/connector の見出しのタイトルの角括弧の内側の余白は、
 [subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)に従います。
@@ -1647,6 +1658,9 @@ mermaid.js が読むキーでは、図も変わります。
 `flow` の本文でも同じです。
 入れ子の YAML の字下げの差を保ち、単独行の `}` は文の段に揃え、
 本文の後の閉じ括弧はその行と一緒に動かします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
+行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
