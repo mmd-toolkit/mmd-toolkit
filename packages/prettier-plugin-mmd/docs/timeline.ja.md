@@ -482,7 +482,8 @@ event が多いか長ければ、行は折り返さないので、
 mermaid.js の文書の例は、両方を書いています。
 そこで、書き手の選んだ形を残します。
 Prettier も JavaScript のオブジェクトを、
-元のテキストで `{` の後に改行があれば複数行のまま残し、なければ 1 行にします。
+元のテキストで `{` の後に改行があれば複数行のまま残し、なければ、
+行の幅に収まるときに 1 行にします。
 
 [fixture: periods-and-events/events-on-the-period-line]
 [fixture: periods-and-events/events-on-later-lines]

@@ -466,8 +466,8 @@ each, since a line is not wrapped
 ([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 The examples in the documentation of mermaid.js write both. So the choice of the
 author stays, as Prettier keeps an object of JavaScript over several lines where
-the source has a line break after its `{`, and puts it on one line where it has
-none.
+the source has a line break after its `{`, and otherwise puts it on one line
+where it fits.
 
 [fixture: periods-and-events/events-on-the-period-line] [fixture:
 periods-and-events/events-on-later-lines] [fixture:
