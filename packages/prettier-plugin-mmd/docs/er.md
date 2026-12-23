@@ -3269,9 +3269,9 @@ color (see
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 
-An ignored `;` beside another `;` is kept: with one `;` where
-`classDef c fill:#f00;;` and `style A fill:#f00;;` have two, the figure differs
-(see
+An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
+`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
+`style A fill: #f00`, the form without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
