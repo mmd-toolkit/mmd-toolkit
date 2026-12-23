@@ -417,8 +417,9 @@ mermaid.js の文書の例が、ほかのどの形よりも 2 倍以上の頻度
 桁は、どの名前の後にも空白が 1 つ残る最小の桁で、
 それより後ろの空白は何も運ばないので、その桁は残しません。
 作者は長い名前を足し、ほかの名前の空白を整形に任せられます。
-名前の幅は Prettier がテキストに与える幅なので、全角文字は 2 と数え、
-整える空白には半角空白を使い、タブも置き換えます。
+名前の幅は Prettier がテキストに与える幅で、
+Prettier が Markdown の表のセルを詰める幅と同じです。
+そのため全角文字は 2 と数え、整える空白には半角空白を使い、タブも置き換えます。
 
 [fixture: task-data/colon-column-new-longest-name]
 [fixture: task-data/description-padding-tightened]
@@ -486,6 +487,8 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 コロンに接する名前にだけ上の空白 1 つを置きます。
 そろえた行が `printWidth` より長く、元の行よりも長くなるセクションは、
 そのままにします。
+`printWidth` は Prettier が行を収めようとする長さで、
+揃える空白だけで行がその長さを超えるためです。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図は、図の CSS が名前の末尾の空白を描くことがあり、
@@ -528,8 +531,6 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 `%%{init: {}}%% A task: a2, after a1, 2d` になります。
 
 - 名前がディレクティブで終わるとき。
-  ディレクティブの隣の空白は、
-  残すからです（[ディレクティブ](#ディレクティブ)を参照）。
 - その前にディレクティブがあり、両者の間に文がないとき。
 
 次の場合、タスクはデータも含めて全体を書かれたまま残します。
@@ -1017,6 +1018,8 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -1172,6 +1175,8 @@ gantt
 
 `weekday` と `weekend` の文は、キーワード、空白 1 つ、日の順に印字します。
 間の空白や改行がどれだけ書かれていても同じです。
+規則 1 から 3 はそこの改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 `monday` と `friday` は、mermaid.js の文書の例のとおり、小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 それ以外の日は、書かれた大文字小文字を保ち、Db が小文字にします。
@@ -1514,6 +1519,10 @@ Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
 
 後の行に書かれたテキストと、キーワードより後の行に書かれたコロンは、
 1 行に合わせます。
+キーのコロンの前の改行には規則 1 から 3 が形を与えず、そこでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+コロンの後の改行には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 
 [fixture: accessibility-statements/text-on-next-line-joined]
 [fixture: accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1707,6 +1716,9 @@ mermaid.js が複数行にわたって読む文は、
 キーワードとそれが取るものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 後の行にあった値は、キーワードの後に空白 1 つで印字します。
+取るものの前のキーワードの後の改行と、
+`accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
 [fixture: multi-line-statements/blank-lines-between-keyword-and-day]
@@ -2242,6 +2254,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/inside-values-kept] [fixture: directives/over-lines-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。

@@ -111,7 +111,7 @@ export const wardleyCases: readonly WardleyCase[] = [
   {
     name: "wardley/line-terminators-and-unicode/hidden-crlf",
     input: "wardley-beta\r\nsize[7,9]%%{!first\r\n last}%% \r\n",
-    output: "wardley-beta\n  size [7, 9]%%{!first\n last}%% \n",
+    output: "wardley-beta\n  size [7, 9]%%{!first\n last}%%\n",
     options: {},
   },
   {

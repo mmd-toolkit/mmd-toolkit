@@ -839,6 +839,11 @@ mermaid.js は `..>:include`、`..> :include`、`..>: include`、
 `A---->B` を `A --> B` にすると最小の長さが変わり、
 `A<--B` を `B --> A` にすると始点と終点の順序が変わります。
 分割矢印は、Db の長さが固定される場合もダッシュの数を保ちます。
+配置 `dagre` が、`A -- "word" ---- B` を、`A -- "word" -- B` と、
+違う図に描くためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `o` と `x` のマーカーは、別のマーカーやマーカーなしの矢印に置き換えると、
 どちらの配置でも図が変わるため、書かれたままにします。
 
@@ -1146,6 +1151,8 @@ Db の検査は共有のデータブロックの経路に従います。
 文字がある最も浅い行を JSON 文の 1 段内側に置きます。
 
 入れ子のオブジェクトを含め、行どうしの字下げの差を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 単独行の `}` は文の段に揃え、本文の後の閉じ括弧はその行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
@@ -1374,6 +1381,8 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
 Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
 書かれたまま印字します。
+括弧のすぐ内側の空白とタブは取り除きます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: classes-and-styles/declaration-order-and-repetition]
@@ -1677,10 +1686,9 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 `accDescr: a   b style:#x  %%{x;}%%  ;` は、
 `accDescr: a b style:#x %%{x;}%%;` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
-`accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
-ディレクティブが前にあると書かれたままにします。
+テキストの前のディレクティブは、これを何も変えません。
 `accDescr: A  b  %%{z}%%  ` は `accDescr: A b %%{z}%%` と印字し、
-`accDescr: %%{x}%% A  b  %%{z}%%  ` は `accDescr: %%{x}%% A  b %%{z}%%`
+`accDescr: %%{x}%% A  b  %%{z}%%  ` は `accDescr: %%{x}%% A b %%{z}%%`
 と印字します。
 最後のディレクティブの前の隙間は、どちらでも空白 1 つにします。
 `accTitle: %%{x}%% T  %%{init: {`、改行、`}}%%`、空白 2 つは、
@@ -2048,6 +2056,8 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ヘッダー行のディレクティブはヘッダーと同じ行に残します。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
+Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 値側の隙間、CSS の名前と値の範囲、不透明な JSON は、
 [JSON の表](#json-tables) の余白を除いて正確に保ちます。
 独立した JSON の id、`@`、波括弧の境界も含みます。
@@ -2218,6 +2228,13 @@ use case 図の JSON の表の文字列の中の（表の後でテキストが�
 空白に置き換えるとノードのアクセシブルな名前が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+表の波括弧の中で、文字列の外にある U+2028 と U+2029 も、書かれたまま残します。
+JSON は、どちらも空白として読まず、それを持つ表を、対象にする版は、
+どれも拒否します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+整形は、拒否されるテキストを直しません。
 id、隙間、プロパティ、CSS の拒否位置を修復しません。
 ヘッダー前の共通注釈だけが広い空白集合を使います。
 ファイル先頭の BOM とフロントマターの共有の制限も同じです。
@@ -2225,6 +2242,9 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 例えば `"usecase-beta\rA\rA-->B\r"` は、
 `"usecase-beta\n  A\n  A --> B\n"` になります。
 
+[test: use case: a U+2028 before the first key of a JSON table]
+[test: use case: a U+2029 before the first key of a JSON table]
+[test: use case: a U+2028 before the closing brace of a JSON table]
 [test: usecase: eol-cr] [test: usecase: eol-crlf] [test: usecase: eol-output-cr]
 [test: usecase: eol-output-crlf] [test: usecase: unicode-labels]
 [test: usecase: unicode-stereotype] [test: usecase: unicode-native-metadata]

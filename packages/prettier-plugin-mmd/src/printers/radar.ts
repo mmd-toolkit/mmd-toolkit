@@ -17,6 +17,10 @@ export const radarPrinter: FlatHiddenPrinter = createFlatHiddenDiagramPrinter<
   header: layoutRadarHeader,
   statement: layoutRadarStatement,
   suffixes: trailingHiddenForms,
+  needsNoLineEnd: (item) =>
+    item.type === "RadarAxisStatement" ||
+    item.type === "RadarCurveStatement" ||
+    item.type === "RadarOptionsStatement",
 })
 
 /** Group suffixes belong to their last member (ast/radar.md, Gap ownership). */

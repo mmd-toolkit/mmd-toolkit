@@ -18,7 +18,7 @@ import {
   isDirectlyInRuleOfText,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
-import { isWordCharacter } from "./source.ts"
+import { isWordCharacter, readArgument } from "./source.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
 type Mapping = Readonly<Record<string, unknown>>
@@ -133,16 +133,6 @@ function isInitDirective(directive: Directive): boolean {
   return (
     directive.name.endsWith("init") || directive.name.endsWith("initialize")
   )
-}
-
-/**
- * The argument of a directive, without the whitespace around it: what follows
- * its name and the `:` after it.
- */
-function readArgument(directive: Directive): string {
-  const afterName = directive.value.trimStart().slice(directive.name.length)
-  const argument = afterName.trimStart()
-  return (argument.startsWith(":") ? argument.slice(1) : argument).trim()
 }
 
 /** Whether the character ends the line that a `.` of a regular expression reads. */

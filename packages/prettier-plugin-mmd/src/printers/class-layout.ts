@@ -24,6 +24,7 @@ import {
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineStartOf,
+  printsSeparatorGapAsSpaces,
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import { findOpenString } from "./lines.ts"
@@ -246,6 +247,7 @@ export function layoutBlockOpening(
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
+    joinedBefore: findSeparatorsBesideNameDots(source, statement),
   }
 }
 
@@ -426,6 +428,7 @@ export function layoutClassStatement(
     rules: statementRules(source, statement),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    joinedBefore: findSeparatorsBesideNameDots(source, statement),
   }
 }
 
@@ -792,11 +795,33 @@ function addNameDotRules(
   node: Node,
   rules: Map<number, GapRule>,
 ): void {
+  for (const [, to] of findNameDotGaps(source, node)) rules.set(to, "none")
+}
+
+/**
+ * The ends of the gaps beside a `.` of the names of a node whose U+2028 and
+ * U+2029 are left out as spaces are, which is wherever they are printed as
+ * spaces before a word: the `.` or the backquote after such a gap is part of
+ * the name (docs/class.md, Whitespace between tokens).
+ */
+function findSeparatorsBesideNameDots(
+  source: Source,
+  node: Node,
+): ReadonlySet<number> {
+  return new Set(
+    findNameDotGaps(source, node)
+      .filter(([from, to]) => printsSeparatorGapAsSpaces(source, from, to, "a"))
+      .map(([, to]) => to),
+  )
+}
+
+/** The gaps beside a `.` of the names of a node and of the nodes in it. */
+function findNameDotGaps(source: Source, node: Node): [number, number][] {
   const gaps = findGapsBesideNameDots(source, node)
   walk(node, (child) => {
     appendItems(gaps, findGapsBesideNameDots(source, child))
   })
-  for (const [, to] of gaps) rules.set(to, "none")
+  return gaps
 }
 
 /**

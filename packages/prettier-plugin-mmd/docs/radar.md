@@ -448,13 +448,14 @@ radar-beta
 Print NumericLiteral source spans in entries and ticks/max/min. A plain decimal
 is printed in the shortest form (`1.50` is `1.5`, `5.00` is `5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Preserve a zero at the start of the integer part, rounded precision, subnormals,
-underflow and overflow. Reprinting double values can produce exponents or
-Infinity, which radar's number grammar rejects.
+The zeros at the start of the integer part are left out (`007.0` is `7`).
+Preserve rounded precision, subnormals, underflow and overflow. Reprinting
+double values can produce exponents or Infinity, which radar's number grammar
+rejects.
 
 [fixture: radar/numbers/shortest-form]
 
-[fixture: radar/numbers/forms-kept]
+[fixture: radar/numbers/leading-zeros]
 
 [fixture: radar/numbers/raw-number-forms]
 
@@ -478,7 +479,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{0004.5000, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options
@@ -2296,8 +2297,11 @@ chart]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
@@ -3593,17 +3597,19 @@ each `North` axis, and deleting the earlier entry changes the drawn value to
 `6`. Preserve forward references, duplicate axes/curves/entries, extra named
 entries, zero-first matches, prototype-shaped names and empty common
 assignments. Different curves may use different entry forms; never convert
-positional and named lists. Body order stays as written; axis and curve group
-order stay because reordering them changes the drawing; option group order stays
-as written; entry order and forward references stay as written; duplicate axes
-and curves stay because deleting them changes the drawing; duplicate named
-entries and extra named entries stay as written; zero-first matches stay because
-changing them changes the SVG; prototype-shaped names and empty common
-assignments stay because deleting them changes the drawing. Swapping two names
-of an `axis` statement, two curves of a `curve` statement, two positional
-entries of a curve, or two `title` lines changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text.
+positional and named lists. The two are no spellings of one another: a
+positional value goes to the axis at its place, so it goes to another axis when
+the `axis` names are reordered, and a named entry stays on its axis. Body order
+stays as written; axis and curve group order stay because reordering them
+changes the drawing; option group order stays as written; entry order and
+forward references stay as written; duplicate axes and curves stay because
+deleting them changes the drawing; duplicate named entries and extra named
+entries stay as written; zero-first matches stay because changing them changes
+the SVG; prototype-shaped names and empty common assignments stay because
+deleting them changes the drawing. Swapping two names of an `axis` statement,
+two curves of a `curve` statement, two positional entries of a curve, or two
+`title` lines changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3739,10 +3745,11 @@ The node value omits shared trivia, so print its range, not its value. Do not
 promote member gaps to body statements or format hidden YAML/JSON. Preserve
 empty bodies, three fences forming one match, separate matches, later qualifying
 closers and internal global/comment cuts. Ordinary body openers may indent;
-interiors and closers keep their columns. For the body YAML with `not: [yaml` as
-its only interior line, that line and the closing `---` stay at column one,
-since every version that counts rejects the form with both indented two spaces
-(see
+interiors and closers keep their columns, as
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines
+between two `---` lines. For the body YAML with `not: [yaml` as its only
+interior line, that line and the closing `---` stay at column one, since every
+version that counts rejects the form with both indented two spaces (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Never invent a newline before a hidden form. Strings/common values retain their
 hidden-looking content, and failed native forms remain comments.
@@ -3822,12 +3829,15 @@ ends the statement. Some of the versions that count reject `accTitle: T%%{!s}%%`
 followed by a line break and a statement when the space after the hidden form is
 taken away (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep authored boundaries for axis/curve/options too, even though they need no
-EOL. Only the header's own hidden forms use the header-edge exception; a
-statement kept on its line still has a body boundary. Group-final member
-suffixes enter that same shared path. Preserve multiple suffixes, forms after
-visible EOL and closer padding even at EOF; excess exterior blanks use the
-shared blank-line rule.
+Axis, curve, and options statements need no EOL, so the padding after their
+hidden forms is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only the header's own hidden forms use the header-edge exception; a statement
+kept on its line still has a body boundary. Group-final member suffixes enter
+that same shared path. Preserve multiple suffixes, forms after visible EOL and
+closer padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+excess exterior blanks use the shared blank-line rule.
 
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
@@ -4048,9 +4058,9 @@ axis/curve/options statements and description closers, since Prettier prints no
 whitespace at the end of a line in JavaScript, CSS, or YAML. Shared common-line
 trimming handles value edges. Keep physical value continuations,
 directive/hidden interiors, protected segments and retained prefixes; comments
-follow [Comments](#comments). Hidden closer padding remains before another
-statement, where it can decide acceptance. At the end of the text it stays as
-written.
+follow [Comments](#comments). Hidden closer padding remains where a statement
+needs it. At the end of the text it is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 
@@ -4058,7 +4068,7 @@ written.
 
 [fixture: radar/trailing-whitespace/trailing-label-kept]
 
-[fixture: radar/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: radar/trailing-whitespace/trailing-hidden-eof-dropped]
 
 Input (escaped):
 `"radar-beta \t\naxis North \t\ncurve trial{4} \t\nticks 7 \t\naccDescr {Detail} \t\n"`.

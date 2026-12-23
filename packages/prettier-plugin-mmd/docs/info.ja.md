@@ -142,6 +142,12 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 前に空白かタブがある各ディレクティブの前の空白 1 つと、
 題の最後の閉じたディレクティブの後の空白とタブの除去を与えます。
+テキストの 2 つの語の間のディレクティブの両側に書かれた空白 1 つは残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
+Prettier は `x = 1 /* c */ + 2;` を、
+コメントの両側に空白 1 つを置いて印字します。
+
+[fixture: title/title-directive-between-words]
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: info/title/title-trim]
@@ -373,7 +379,10 @@ info が共通値を公開しなくても、大小文字、引用符、エスケ
 [Description blocks](#description-blocks)、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`singleQuote` で引用符を変えず、`printWidth` で値を折り返しません。
+`singleQuote` で引用符を変えず、行は折り返さないので、
+`printWidth` で値を折り返しません。
+詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 値の引用符とバックスラッシュは、テキストの文字で、文字列の構文ではありません。
 テキストの文字は綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 物理的な複数行ブロックは改行を保ちます。
@@ -416,7 +425,10 @@ info
 
 YAML ブロックの `InfoIgnoredText` は原文全体を所有位置に保ちます。
 所有位置は `textBeforeHeader`、`textBeforeShowInfo`、`body`、`textAfter` です。
-範囲外で消費した LF と閉じの余白を EOF でも保ちます。
+範囲外で消費した LF を保ち、閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 必須の境界を削除すると EOL が失われ、次の文が拒否されることがあるためです。
 範囲外の予備の LF と端の空行は [空行](#blank-lines) に従います。
 形の前に改行を足さず、不透明な本文を YAML 整形しません。
@@ -428,6 +440,9 @@ YAML ブロックの `InfoIgnoredText` は原文全体を所有位置に保ち�
 を参照してください。
 空の本文、複数の形、前の不成立の閉じ、
 大域的な処理による分断も原文の範囲を保ちます。
+ヘッダー行で始まるブロックはその行に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
+Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 先に始まった行やブロックの値を隠れた形として読み直しません。
 
 [fixture: info/hidden-yaml/yaml-before-flag]
@@ -483,8 +498,11 @@ showInfo
 
 ディレクティブ型の `InfoIgnoredText` にも同じ原文と境界の保持を適用します。
 `Root` ディレクティブとは別です。
-所有位置、任意の複数行本文、大域的な処理による分断、消費・予備の LF、
-閉じの余白を保ちます。
+所有位置、任意の複数行本文、大域的な処理による分断、消費・予備の LF を保ちます。
+閉じの余白は、文に必要なときに保ちます。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
 本文の通常の単独行の開始記号は、周囲の文の字下げにそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 コメント行を周囲の行と同じ深さに置き、
@@ -497,7 +515,13 @@ showInfo
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-4種類の共通文の `textAfter` は、空白・タブ、予備の LF、EOF の境界を保ちます。
+4種類の共通文は、`textAfter` の隠れた形を保ちます。
+その後の空白とタブは、文に必要なときだけ残します。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
+予備の LF は、次の文に必要なときだけ残します。
+詳しくは [空行](#blank-lines) を参照してください。
 たとえば、`title Topic%%{}%%` の次の行が `accTitle: Access` のとき、
 タイトル行の末尾の空白を削除すると、
 対象にする版の一部が拒否します（詳しくは
@@ -823,8 +847,10 @@ Prettier は行末の空白とタブを除き、
 共通行の外端はタイトルとアクセシビリティの行に従います。
 ディレクティブ、隠れた形の内容、値の継続行、保護区間は保ち、
 コメントは [Comments](#comments) に従います。
-隠れた形の閉じの余白は EOF でも保持します。
-ノードの範囲外であることは、削除が安全であることを意味しません。
+隠れた形の後の空白とタブは、
+文に必要なときだけ残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 
@@ -832,7 +858,7 @@ Prettier は行末の空白とタブを除き、
 
 [fixture: info/trailing-whitespace/trailing-block-value-kept]
 
-[fixture: info/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: info/trailing-whitespace/trailing-hidden-eof-dropped]
 
 入力（エスケープ表記）: `"info showInfo \t\naccDescr {D} \t\n"`
 
@@ -995,7 +1021,7 @@ Prettier は先頭 BOM を除去・復元するため、
 Prettier は文書の終わりに空行を置かず、改行を 1 つ置きます。
 通常の末尾空行を除き、終端改行を 1 つにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-隠れた形の閉じの余白と必要な境界は保ちます。
+必要な境界は保ちます。
 閉じていないディレクティブの後にも、最後の改行を足します。
 C4 を含む EOF コメントへの LF 追加は素の mermaid.js
 の検出を変える場合がありますが、指定された info の読みは保ちます。
@@ -1096,7 +1122,10 @@ Markdown は共有経路で埋め込みを辞退します。
 囲み記号、リスト、引用の字下げと EOL は埋め込み先に任せます。
 実際の埋め込み先は図の本文の Db と原文とは別に確認します。
 Markdown は最終行の隠れた形の境界を含む余白を削除します。
-後続文の前にある途中の隠れた形の余白は保つ必要があります。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
 不正な図の本文は埋め込みを辞退し、埋め込み先のコード保持方針に従います。
 
 [test: info Markdown: top-level]

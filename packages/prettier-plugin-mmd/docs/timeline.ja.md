@@ -217,8 +217,8 @@ mermaid.js の行の規則は、`style` と、その後ろの `:`、
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-`;` が、複数行の `accDescr` ブロックのテキストの最後の行にあり、
-その `}` の後ろに文が続くときも同じです。
+複数行の `accDescr` ブロックのテキストの最後の行に `;` があると、
+その `}` の後ろに続く文も、その行に残ります。
 `accDescr {`、改行、`alpha;}` は、`Phase : done` と同じ行に残ります。
 
 [fixture: statements-one-per-line/description-block-end-line-keeps-next-statement]
@@ -466,6 +466,16 @@ event のテキストは、`:` の後ろに空白 1 つを置いて続けます�
 event は、書かれた行に残します。
 period の行にある event はその行に、後ろの行に書かれた event や、
 period だけの行の後ろの event は、後ろの行に残します。
+どのテキストでも読みやすいと言える形は、2 つのどちらでもありません。
+`2004 : Facebook : Google` のように短い event が 2 つなら 1 行で読みやすく、
+event が多いか長ければ、行は折り返さないので、
+1 行に 1 つのほうが読みやすい形です
+([規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形))。
+mermaid.js の文書の例は、両方を書いています。
+そこで、書き手の選んだ形を残します。
+Prettier も JavaScript のオブジェクトを、
+元のテキストで `{` の後に改行があれば複数行のまま残し、なければ、
+行の幅に収まるときに 1 行にします。
 
 [fixture: periods-and-events/events-on-the-period-line]
 [fixture: periods-and-events/events-on-later-lines]
@@ -475,7 +485,13 @@ period だけの行の後ろの event は、後ろの行に残します。
 最初の `:` が period と同じ行で直後に続くとき、
 後ろの行の event の `:` をその下にそろえます。
 section の中でも、同じ period の `:` は 1 つの桁に置きます。
-整列用の空白では、タブをタブ位置として残し、
+1 つの period の event は、
+最初の `:` の下の 1 つの列にあるほうが読みやすくなります。
+mermaid.js が読むとおり、どの period のものかが分かるためです。
+詳しくは
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)を参照してください。
+タブがどこまで進むかはエディターのタブ幅によるので、整列用の空白では、
+タブをタブ位置として残し、
 全角文字を含む残りのテキストには Prettier の表示幅を使います。
 中にある指令も含め、period に書かれたテキストの幅を数えます。
 そのテキストが印字で表示されるためです。
@@ -517,6 +533,10 @@ period の前に別の文があります。
 
 event 行の間のコメント行と指令の行は、次の event の `:` と同じ列にそろえます。
 `:` が通常の継続行の字下げを使うときは、これらの行も同じ字下げを使います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コメント行を次の行の段に置きます。
+Prettier はメソッドチェーンの 2 つのメンバーの間のコメント行を、
+メンバーと同じ段に印字します。
 ほかの規則が配置を書かれたまま残す所は別で、
 行を動かすと mermaid.js が描くものが変わる所や、
 動かすと mermaid.js がテキストを拒否する所などです。
@@ -702,6 +722,10 @@ event の文の前の空行も同じ隙間なので、
 [fixture: event-statements/empty-lines-before]
 
 period の event と同じく、各 event は書かれた行に残します。
+event の文が 1 行に持つ event は、その行に残します。
+それらはそれぞれが文なのではなく 1 つの文の要素で、
+行は折り返さないからです
+([規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形))。
 後ろの event 行も文の字下げで始め、同列の event が入れ子に見えないようにします。
 event の間のコメント行と指令の行も、同じ字下げを使います。
 section の中でも同じです。
@@ -837,6 +861,8 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
 間にコメント行があるときは、
 その文を書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -1203,6 +1229,10 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 [fixture: accessibility-statements/title-and-accessibility-runs-collapsed]
 
 テキストと `:` が後ろの行にあるときは、キーワードの行に寄せます。
+キーのコロンの前の改行には規則 1 から 3 が形を与えず、そこでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+コロンの後の改行には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 
 [fixture: accessibility-statements/text-on-next-line-joined]
 [fixture: accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1356,6 +1386,9 @@ mermaid.js が複数行にわたって読む文は、字句解析器が改行を
 `title`、`section`、`accTitle:`、`accDescr:` の後ろ、
 `accTitle` と `accDescr` の `:` の前後、そして event の `:` の後ろです。
 event の `:` の後ろの改行は、字句解析器が読む区切りの空白 1 文字です。
+`title` や `section` の後の改行と、
+`accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 Prettier は、キーワードとその値の間に、空白 1 つを置き、
 キーの `:` には前の空白を置かず、後ろに空白 1 つを置きます。
 行をつなぐときのこれらの隙間は、空白とタブについて、
@@ -1883,6 +1916,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
 
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 指令はその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストは指令の行に乗ります。
@@ -2043,6 +2077,7 @@ period、event、title、section の名前、アクセシビリティのテキ�
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
+その文字と前の空白を除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
@@ -2063,9 +2098,9 @@ period の前でも同じです（詳しくは、
 
 ピリオドの中で、U+2028 か U+2029 に続くコメント行の後のディレクティブは、
 コメント行が次の行をその行につなぐので、イベントの行にあります。
-ディレクティブの前の空白は、イベントのテキストの一部です。
-印字は空白を足さないので、行頭に書かれたディレクティブはそこにとどまり、
-前に空白が書かれていれば、ほかのテキストと同じく空白 1 つにします。
+印字はディレクティブの前に空白を足さないので、
+行頭に書かれたディレクティブはそこにとどまり、前に空白が書かれていれば、
+ほかのテキストと同じく空白 1 つにします。
 ディレクティブは、文のほかの行の字下げでは印字しません。
 
 [test: timeline: an event that a comment after U+2028 joins to a directive line, with an event after it]
