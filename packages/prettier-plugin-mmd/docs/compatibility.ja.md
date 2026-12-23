@@ -14784,9 +14784,12 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   空白が囲むテキストがありません。
   ディレクティブの中の改行は、この形を変えません。
   `accDescr { %%{x:`、改行、`1}%% }` は、2 つの空白を落として印字します。
-  U+2028 か U+2029 を含む空白は書かれたまま残し、残すのはその空白だけです。
+  U+2028 か U+2029 を含む空白は書かれたまま残し、
+  state 図以外で残すのはその空白だけです。
   `accDescr {`、U+2028、`%%{init: {}}%% }` は、U+2028 を残し、
   `}` の前の空白を落とします。
+  state 図は、そのような行を、その空白も含めて全体を書かれたまま残します。
+  詳しくは [行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps]
 [corpus fixture: flowchart/db-acc-descr-empty-replaces]

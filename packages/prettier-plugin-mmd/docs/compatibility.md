@@ -14956,8 +14956,11 @@ block holds, or would not be read as the block is:
   ends, and such a block holds no text for it to surround. A line break inside a
   directive changes nothing of this: `accDescr { %%{x:`, a line break, and
   `1}%% }` is printed without the two spaces. Whitespace that holds a U+2028 or
-  a U+2029 stays as written, and only it does: `accDescr {`, a U+2028, and
-  `%%{init: {}}%% }` keeps the U+2028 and leaves out the space before the `}`.
+  a U+2029 stays as written, and in a diagram type other than state only it
+  does: `accDescr {`, a U+2028, and `%%{init: {}}%% }` keeps the U+2028 and
+  leaves out the space before the `}`. A state diagram keeps such a line as
+  written as a whole, that space too (see
+  [Line separators](./state.md#line-separators)).
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
