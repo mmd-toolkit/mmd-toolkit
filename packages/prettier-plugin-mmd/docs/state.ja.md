@@ -1528,6 +1528,23 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 [fixture: notes/markdown-code-kept]
 [fixture: notes/markdown-unordered-list-kept]
 
+mermaid.js は複数行のノートの本文の両端の空白を除くので、
+本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
+何も描きません。
+本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
+ノートに `;`、コメント、ディレクティブがないときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
+前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
+
+[fixture: notes/over-lines-text-ends-trimmed]
+[fixture: notes/over-lines-block-text-ends-trimmed]
+[fixture: notes/prose-trailing-spaces] [fixture: notes/whitespace-only-body]
+[fixture: notes/later-tab-margin-kept]
+[fixture: notes/over-lines-semicolon-text-ends-kept]
+[fixture: notes/over-lines-comment-text-ends-kept]
+[fixture: notes/over-lines-directive-text-ends-kept]
+[fixture: notes/over-lines-directive-on-header-line]
+
 見出しが 1 行に収まり、本文がその次の行から始まり、
 `end note` が行頭の字下げに続くノートでは、単一の段落の内容がある各行を、
 ノートより 1 段深くそろえます。
@@ -1537,8 +1554,7 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 行頭の ASCII 空白を本文の字下げに置き換えます。
 内容がある最初の行だけは、Mermaid が取り除く行頭のタブも対象です。
 後続行の余白にタブがある本文は、この段落の規則から外します。
-そのほかのテキスト、改行、末尾の空白は保ちます。
-段落の前後にある空行と空白だけの行は、原文を正確に保ちます。
+そのほかのテキストと改行、最後以外の行の末尾の空白は保ちます。
 `useTabs` でも本文には ASCII 空白を使い、
 `tabWidth: 0` では行頭の空白をなくします。
 本文の段は、ノートの階層と `tabWidth` で決まります。
@@ -1546,7 +1562,7 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four]
 [fixture: notes/prose-use-tabs] [fixture: notes/prose-zero-width]
 [fixture: notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept]
-[fixture: notes/over-lines-text-ends-kept]
+[fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/later-tab-margin-kept]
 
 段落内で対象になるのは、通常のテキスト、行内の強調、
@@ -1601,8 +1617,8 @@ Mermaid は先頭行の余白を除きますが、後続行の余白は描画に
 
 後続のすべての余白は原文を保ちます。
 たとえば `<pre>` の内側の字下げを変えると、描画も変わる場合があるためです。
-最初の行が空か、
-先頭に ASCII 空白とタブ以外の空白文字がある場合は原文を保ちます。
+最初の行が空か、先頭に ASCII 空白とタブ以外の空白文字がある場合は、
+余白をそろえません。
 
 [fixture: notes/html-note-kept] [fixture: notes/html-pre-first-line]
 [fixture: notes/whitespace-only-body] [fixture: notes/html-break-first-line]
@@ -1723,10 +1739,9 @@ Mermaid がブロックの原文を文字どおりに表示する場合は、
 [test: U+2028 on a later note row] [test: U+2029 on a later note row]
 
 後に内容の行が続く本文行が ASCII 空白 2 個以上で終わる場合は、
-Markdown の強制改行なので、その末尾空白と後続行は原文を保ち、
-条件を満たす先頭行の余白だけをそろえます。
-最後以外の本文行の末尾の空白 1 個と、最後の本文行の末尾の空白は、
-本文の余白をそろえる場合も保ちます。
+Markdown の強制改行なので、その末尾空白と後続行は、
+本文の末尾の空白を除いて原文を保ち、条件を満たす先頭行の余白だけをそろえます。
+最後以外の本文行の末尾の空白 1 個は、本文の余白をそろえる場合も保ちます。
 mermaid.js は仕様のとおり、本文の両端の空白だけを除きます。
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
@@ -1735,7 +1750,6 @@ Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[]
 このため、許可する行頭の ASCII 空白変更は、描画を保つ限定的な Db の例外です。
 パーサー、仕様、記録済み Mermaid の読み取りは変えません。
 ほかの複数行のノート本文は、整列できる先頭行の余白を除き、書かれた列を保ちます。
-両端の空行や空白だけの行も含みます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end note` はノートと同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -1746,7 +1760,7 @@ Prettier がブロックの中の行をそう印字するためです。
 ただし、`%%` の後に空白しかない場合は除きます。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
-[fixture: notes/over-lines-text-ends-kept]
+[fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/over-lines-directive-on-header-line]
 [fixture: notes/over-lines-end-note-indentation-set]
 [fixture: notes/over-lines-in-composite]

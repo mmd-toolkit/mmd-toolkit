@@ -18495,7 +18495,8 @@ state 図では、1 行のノートの id の後を書かれたまま残しま�
 タブは、Mermaid が取り除く、内容がある最初の行の余白だけで許可します。
 後続行のタブを含む余白は原文を保ちます。
 行内の強調、同じ物理行で閉じるコード、行頭ではない正確な `<br/>` も対象です。
-前後の空行は正確に保ちます。
+本文の前後の空白だけの行は、[ノート](./state.ja.md#ノート) のとおり、
+空の行に印字します。
 記号で始まる文字どおりの継続行は、
 原文と出力の両方で必要な空白 4 個以上の余白を保つ場合だけそろえます。
 描画を保ちながら、
@@ -18505,7 +18506,7 @@ state 図では、1 行のノートの id の後を書かれたまま残しま�
 [fixture: state/notes/payment-prose]
 [fixture: state/notes/prose-tab-margin-kept]
 [fixture: state/notes/later-tab-margin-kept]
-[fixture: state/notes/over-lines-text-ends-kept]
+[fixture: state/notes/over-lines-text-ends-trimmed]
 [fixture: state/notes/inline-emphasis-margins]
 [fixture: state/notes/inline-code-margins]
 [fixture: state/notes/inline-br-margins]

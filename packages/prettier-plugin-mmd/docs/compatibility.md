@@ -18530,14 +18530,15 @@ every content line of a single paragraph one level inside the note, using ASCII
 spaces even with `useTabs`. Tabs in the source margin are allowed only in the
 first content line's trimmed margin; later tab margins stay written. Inline
 emphasis, code closed on the same physical line, and noninitial exact `<br/>`
-forms are included. Outer blank rows stay exact. Literal marker continuations
-align only when the source and output both retain the required four-space
-margin. Only permitted ASCII-space prefixes in raw `notes[].text` may differ,
-while rendering stays the same.
+forms are included. Blank rows around the text print as empty lines, as
+[Notes](./state.md#notes) says. Literal marker continuations align only when the
+source and output both retain the required four-space margin. Only permitted
+ASCII-space prefixes in raw `notes[].text` may differ, while rendering stays the
+same.
 
 [fixture: state/notes/payment-prose] [fixture:
 state/notes/prose-tab-margin-kept] [fixture: state/notes/later-tab-margin-kept]
-[fixture: state/notes/over-lines-text-ends-kept] [fixture:
+[fixture: state/notes/over-lines-text-ends-trimmed] [fixture:
 state/notes/inline-emphasis-margins] [fixture: state/notes/inline-code-margins]
 [fixture: state/notes/inline-br-margins] [fixture:
 state/notes/markdown-ordered-list-kept] [fixture:

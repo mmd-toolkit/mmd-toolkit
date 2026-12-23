@@ -56,6 +56,29 @@ describe("state's permitted attached-note margins", () => {
     ).toEqual(beforeDb)
   })
 
+  it.each([
+    {
+      name: "outer blank rows and the end of the last row of a paragraph",
+      before:
+        "stateDiagram-v2\nnote right of A\n \t\n  first\n  second \t\n     \n\nend note\n",
+      after:
+        "stateDiagram-v2\n  note right of A\n\n    first\n    second\n\n\n  end note\n",
+    },
+    {
+      name: "outer blank rows and the end of the last row of a list",
+      before:
+        "stateDiagram-v2\nnote right of A\n  \n  - a\n  - b  \n   \nend note\n",
+      after:
+        "stateDiagram-v2\n  note right of A\n\n  - a\n  - b\n\n  end note\n",
+    },
+  ])("allows dropping the padding of $name", ({ before, after }) => {
+    const beforeDb = dbOfText(before, defaultEmbedded())
+    const afterDb = dbOfText(after, defaultEmbedded())
+    expect(
+      stateDbForFormattingComparison(beforeDb, afterDb, before, after),
+    ).toEqual(beforeDb)
+  })
+
   it("aligns the first markup row while requiring exact raw Db equality", () => {
     const beforeSource =
       "stateDiagram-v2\nPaid\nnote right of Paid\n        Payment<br/>confirmed\n    Receipt sent\nend note\n"
@@ -289,6 +312,17 @@ describe("state's permitted attached-note margins", () => {
         "stateDiagram-v2\nnote right of A\nPayment %%{wrap}%% now\nend note\n",
       after:
         "stateDiagram-v2\nnote right of A\n  Payment %%{wrap}%% now\nend note\n",
+    },
+    {
+      name: "a space dropped at the end of an earlier row",
+      before: "stateDiagram-v2\nnote right of A\nfirst \nsecond\nend note\n",
+      after:
+        "stateDiagram-v2\n  note right of A\n    first\n    second\n  end note\n",
+    },
+    {
+      name: "a body with a semicolon printed without its padding",
+      before: "stateDiagram-v2\nnote right of A\n  x;y  \n  \nend note\n",
+      after: "stateDiagram-v2\nnote right of A\n  x;y\n\nend note\n",
     },
     {
       name: "an inline note",

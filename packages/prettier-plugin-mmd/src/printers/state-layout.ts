@@ -1023,10 +1023,55 @@ function noteTextLines(
     holdsJoiningRegion(source, ...statement.range)
   )
     return null
-  return (
+  return withoutOuterNoteSpaces(
+    source,
+    text,
     paragraphNoteTextLines(source, text, indentation) ??
-    firstNoteTextLine(source, text, indentation)
+      firstNoteTextLine(source, text, indentation) ?? [text],
   )
+}
+
+/**
+ * mermaid.js trims the note text, so the blank rows around the body print as
+ * empty lines and the last row with text ends at its last character (rule 1;
+ * docs/state.md, Notes).
+ */
+function withoutOuterNoteSpaces(
+  source: Source,
+  text: Atom,
+  atoms: readonly Atom[],
+): Atom[] {
+  let contentStart = text.start
+  while (contentStart < text.end && " \t\n".includes(source.text[contentStart]))
+    contentStart++
+  let contentEnd = text.end
+  while (
+    contentEnd > contentStart &&
+    " \t\n".includes(source.text[contentEnd - 1])
+  )
+    contentEnd--
+  const before: Atom[] = []
+  const after: Atom[] = []
+  // The rows with text: from the first of them to the last character.
+  let firstRow = contentEnd
+  for (let offset = text.start + 1; offset <= text.end;) {
+    const nextBreak = source.text.indexOf("\n", offset)
+    const end = nextBreak < 0 ? text.end : Math.min(nextBreak, text.end)
+    const blankRow = { start: offset, end: offset, writtenIndentation: "" }
+    if (end <= contentStart) before.push(blankRow)
+    else if (offset >= contentEnd) after.push(blankRow)
+    else firstRow = Math.min(firstRow, offset)
+    offset = end + 1
+  }
+  const content = atoms.flatMap((atom) => {
+    const start =
+      before.length > 0 ? Math.max(atom.start, firstRow) : atom.start
+    const end = Math.min(atom.end, contentEnd)
+    if (start >= end) return []
+    if (start === atom.start) return [{ ...atom, end }]
+    return [{ ...atom, start, end, writtenIndentation: "" }]
+  })
+  return [...before, ...content, ...after]
 }
 
 /**
