@@ -3854,6 +3854,8 @@ subgraph の中では、その行はほかの同じ種類の行と同じ所に�
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
+[fixture:
+multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]

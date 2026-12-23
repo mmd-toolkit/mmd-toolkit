@@ -2663,6 +2663,9 @@ treeView-beta
 
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
+[fixture: treeview/description-blocks/box-two-directives-line-aligned] [fixture:
+treeview/description-blocks/box-directive-and-comment-line-aligned]
+
 [fixture: treeview/description-blocks/box-redraw-remove-opener-prefixes]
 
 [fixture:
