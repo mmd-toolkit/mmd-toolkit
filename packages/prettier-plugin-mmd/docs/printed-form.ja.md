@@ -213,8 +213,6 @@ JavaScript のテンプレートリテラルの中のテキストは、書かれ
 Prettier がテンプレートリテラルの中の行末の空白を残すのと同じである。
 たとえば、複数行に書いた `click` の呼び出しの引数の引用符の中の行がそうで、
 呼ばれる関数は、その行を引数の一部として受け取る。
-requirement 図の説明の行末の空白もそうで、
-`x` と空白 2 つの後に改行がある説明と、ない説明で、別の説明を描く。
 mermaid.js がその行の空白を Db に持っても、それがなくても同じに描く所では、
 その行は、そのようなテキストではない。
 state 図のノートの本文の 2 行目以降と、
@@ -228,14 +226,16 @@ state 図のノートの本文の 2 行目以降と、
 次の 3 種類の行は、字下げを Db に持つ。
 複数行に書いた flowchart のラベルの文字列の 2 行目以降、flowchart、swimlane、
 ER 図の `subgraph` の中と、
-agentflow 図の `flow` の中の説明ブロックの 2 行目以降、
+agentflow 図の `flow` と `global` の本文の中の説明ブロックの 2 行目以降、
 括弧の中に空白以外がある、複数行に書いた `click` の呼び出しの引数のうち、
 引用符の外にある行（`)` の行も含む）である。
 説明ブロックのテキストは、mermaid.js が端の空白を除いて、
 2 行目以降の列とともに subgraph や flow のノードとしても読む。
+agentflow 図の `global` の本文では、そのテキストが後の flow のメンバーを決める。
 `click` の呼び出しは、字下げによらず同じ引数を受け取る。
 flowchart のラベルの文字列、flowchart、swimlane、
-ER 図の `subgraph` の中と agentflow 図の `flow` の中の説明ブロック、
+ER 図の `subgraph` の中と agentflow 図の `flow` と `global`
+の本文の中の説明ブロック、
 flowchart の `click` の呼び出しの行の字下げを変えた対を記録していて、
 対象にする版のうち、それを受け付けるものは、
 どれもその対を同じに描く（詳しくは
@@ -261,16 +261,14 @@ Db は、そのような呼び出しに、`f()` と同じく引数を持たせ�
 許す種類がないときは、上の 3 種類の行と同じく、その行は書かれたまま残す。
 説明ブロックの `{` と `}` の間の行も、そう置く。
 本文の行は、mermaid.js が字下げなしで読むからである。
-ただし、その `subgraph` や `flow` の中の 2 行目以降は、上の 2 つ目の種類の行で、
-書かれたまま残る。
+ただし、その `subgraph`、`flow`、`global` の本文の中の 2 行目以降は、
+上の 2 つ目の種類の行で、書かれたまま残る。
 コメント行は、mermaid.js が字下げごと取り除くからである。
 ただし、agentflow 図では、そこで `%%` で始まる行はテキストの行である。
 ディレクティブの行は、mermaid.js が取り除くからである。
-ただし、
-その `subgraph` や `flow` の中で 2 つのテキストの行の間にある指令の行は、
+ただし、その `subgraph`、`flow`、
+`global` の本文の中で 2 つのテキストの行の間にある指令の行は、
 その字下げがノードに残る上の 2 つ目の種類の行で、書かれたまま残る。
-agentflow 図の `global` の本文の中の説明ブロックの行も、そう置く。
-そのテキストは後の flow のメンバーを決めるが、その空白は決めないからである。
 state 図のノートの本文の 1 行目も、mermaid.js が字下げなしで読むので、そう置く。
 eventmodeling のノートの本文の行と、
 フレームが読まない `data` ブロックの本文の行も、Db のどの欄も持たないので、
@@ -281,12 +279,14 @@ mermaid.js が字下げごと取り除くので、そう置く。
 その行の間の空行は、表の「空行」の行に従う。
 Prettier が関数の本文の文を印字するのと同じく、空行の連なりは 1 つにし、
 ブロックの頭と終わりには空行を置かない。
-その `subgraph` や `flow` の中では、
+その `subgraph`、`flow`、`global` の本文の中では、
 2 つのテキストの行の間の空行の連なりと空白だけの行は、上の 2 つ目の種類の行で、
 書かれたまま残る。
 テキストの 1 行目の字下げと、ブロックの頭と終わりの空行、空白だけの行、
 ディレクティブの行は、ノードにない。
-説明ブロックの閉じる `}` は、ブロックを開く行と同じ段に置く。
+説明ブロックの閉じる `}` は、`{` のある行と同じ段に置く。
+括弧の間の行は、その行より 1 段深く置く。
+`{` がキーワードの行の後の、自分だけの行にあるときも同じである。
 
 eventmodeling 図の文は、ヘッダーより 1 段深くではなく、桁 1 に置く。
 対象の版の mermaid.js はどれも、
@@ -303,13 +303,6 @@ eventmodeling 図の文は、ヘッダーより 1 段深くではなく、桁 1 
 直すものと述べるこの行の形を直したものである。
 eventmodeling 図の側の決まりは、
 [Indentation](./eventmodeling.ja.md#indentation)にある。
-
-timeline 図の説明ブロックのテキストの行末の空白は、図に説明が出なくても、
-mermaid.js がそれを描くほかの図種と同じく、書かれたまま残す。
-形はほかの図種のものにそろえ、
-図に説明が出ない図種のためだけの例外の種類は作らない。
-この形は、この行の形を直したものである。
-timeline 図の側の決まりは、[複数行の値](./timeline.ja.md#複数行の値)にある。
 
 キーワードは、2 つのものの間に立つ（`a in b`）か、
 取るものの前に立つ（`return x`、`typeof y`、`throw e`、
@@ -346,6 +339,18 @@ XY チャートでは、mermaid.js は、
 1 文字の単位に接する `%%` をその文字と一緒に読むので、
 `title A B%% c` の title は `A` で、`title A B %% c` の title は `AB` になる。
 
+文の部分と部分の間の、自分の行に書かれたコメントやディレクティブは、
+自分の行に残し、その前後の改行も残す。
+Prettier は、そこでコメント行を自分の行に保つ。
+JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`、
+`b` を 3 行で印字する。
+`%%` のコメントには、前後の改行がどちらも必要である。
+同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
+ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
+
+[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+sequence/multi-line-statements/autonumber-directive-continuation]
+
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
 書かれたまま印字する。
 Prettier は、JavaScript の `//no space` と `//    spaced   text`、
@@ -356,9 +361,13 @@ Prettier は、JavaScript と CSS のブロックコメントの中と、
 YAML のコメントの中の U+2028 を残す。
 後に本文がないコメントの印は、印だけを印字する。
 Prettier も、後に何もない `//` をそう印字する。
+コメントの書き方が 2 つ以上ある図種（EBNF の railroad 図の `%% c` と
+`(* c *)`）では、それぞれを書かれたままの書き方で残す。
+Prettier も、JavaScript の `// c` と `/* c */` をそのまま残す。
 
 [test: cynefin/comments/comment-ls-native-content] [fixture:
-mindmap/comments/bare-and-brace-lines]
+mindmap/comments/bare-and-brace-lines] [fixture:
+railroad/comments/ebnf-positions]
 
 図の本文の中で 2 つの `---` の行にはさまれ、
 mermaid.js が YAML として読まずに捨てる行（円グラフの
@@ -406,6 +415,26 @@ Prettier は、`<pre>a   b</pre>` と ``x `a   b` y`` を書かれたまま印�
 図のどのテキストが同じに描かれるかは、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 が述べる。
+
+テキストの中の、そのほかの空白も、書かれたまま印字する。
+引用符のあるなしを問わず、どのテキストでも、
+mermaid.js が空白 1 つと違うように描く連なりがそうである。
+引用符かバッククォートで囲んだテキストでは、描かないテキストの連なり、
+両端の空白、改行と空行も含まれる。
+ただし、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+が空白とタブの連なりを空白 1 つにする所では、文字列の端の連なりと、
+空白とタブだけの文字列も空白 1 つにする。
+radar の図の `["  A  "]` は `[" A "]` と印字する。
+Prettier は、JavaScript、JSON、CSS、YAML の文字列の中身を、
+書かれたまま印字する（`x = "  a  ";`、`content: "  a  ";`）。
+JavaScript のテンプレートリテラルと YAML のブロックスカラーでは、
+改行と空行も保つ。
+そのようなテキストを整形器が変えるときは、その図種の文書がその変更を定める。
+
+[fixture: gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
+gitgraph/blank-lines/blank-string-kept] [fixture:
+pie/labels/label-inner-trim-kept]
 
 行の終わり、テキストの終わり、空行は、JavaScript、CSS、YAML、Markdown で同じで、
 空白とタブだけの行は、4 つとも空行にする。
@@ -688,9 +717,27 @@ JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれ�
 `&nbsp;` と、幅のない空白を表す `&#8203;` がこれに当たる。
 符号の代わりにその文字を置くと、読み手には空白が見えるか、何も見えず、
 別の文字があることが分からない。
+`&amp;` や mermaid.js の `#9829;` のように、
+エディターで見える文字を表す符号も符号のまま、文字は文字のまま印字する。
+`-` に似た記号を名前で示す `&minus;` のように、符号は、
+文字では伝わらないことを読み手に伝える場合がある。
+そのため、どのテキストでも文字のほうが読みやすいとは言えない。
+Prettier は、Markdown の段落の `&hearts;` と `♥` も、
+JavaScript の文字列の `\u2665` と `♥` も、どちらも書かれたまま印字する。
 
-[fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
-packet/label-content/label-escapes]
+[fixture: flowchart/quotes/characters-of-a-text-kept]
+[fixture: packet/label-content/label-escapes]
+[corpus fixture: kanban/db-grid-entity-item-label-quoted]
+[test: info/authored-values/literal-html-entity]
+
+テキストの中の、
+空白でもタブでも LF でもない空白文字（no-break space や U+2028
+など）も同じである。
+Prettier は、JavaScript の文字列でも Markdown の段落でも、
+それを書かれたまま印字する。
+
+[test: mindmap: a no-break space inside the text of a node] [test: cynefin: a
+U+2028 inside a quoted name]
 
 ヘッダーの名前の `-beta` は、例外である。
 `-beta` つきの名前と、なしの名前の両方を、
@@ -843,12 +890,19 @@ U+3000 など）についての理由である。
 何も見せない。
 どれになるかは、文字とエディターによって違う。
 そのため、読み手がそこに見るものは、mermaid.js の読みと合わないことがある。
-mermaid.js は、空白があるときと同じに読むからである。
+mermaid.js は、空白があるときと同じに読み、その文字が文を終わらせる所では、
+改行があるときと同じに読むからである。
 そこで、記号の横、2 つの単位の間、行の始まりと終わり、その文字だけの行では、
-その文字の場所に空白を書いた同じテキストと同じに印字するほうが読みやすい。
+その文字の場所にその空白か改行を書いた、
+同じテキストと同じに印字するほうが読みやすい。
 Venn 図の `title`、改行しない空白、空白、`T` は `title T` と印字し、
 flowchart のサブグラフの `end` の後の U+2028 は落とす。
-整形器がその文字を残す所と、改行に替えて印字する所では、この理由は形を与えない。
+対象にする版のどれかが、どちらに替えても違う図を描く所では、その文字を残す。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照。
+整形ツールは、まだ、このような所のすべてをこの形で印字してはいない。
+今どこでその文字を残すかは、図種の文書が書く。
 
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
@@ -878,10 +932,6 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 どの順序が何かを伝えているかは、テキストからは分からず、並べ替えた後では、
 読み手は元の順序を取り戻せない。
 そのため、同じ種類の項目は、書かれた順のほうが読みやすく、その順に印字する。
-違うキーワードで始まる文と欄は、同じ種類の項目ではない。
-requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
-cynefin 図の `clear` と `complex`、
-円グラフの `title` とセクションがこれに当たる。
 
 [fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
 [fixture: venn/name-lists/name-order-keep]
@@ -890,6 +940,44 @@ cynefin 図の `clear` と `complex`、
 [fixture: flowchart/comments/tab-indented-and-consecutive]
 [fixture: er/directives/before-header]
 [fixture: radar/hidden-forms/yaml-two-forms]
+
+違うキーワードや記号で始まる文と欄は、同じ種類の項目ではない。
+requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
+cynefin 図の `clear` と `complex`、
+円グラフの `title` とセクションがこれに当たる。
+これらも書かれた順に印字する。
+どちらの項目の間にあるディレクティブも、項目を越えて動かさない。
+先に書かれたものは、書いた人が先に見てほしいものかもしれない。
+`commit tag: "v1" id: "A"` のタグがその例である。
+コメントの行は、下の文についてのものか、上の文についてのものか、
+後に続くすべてについてのものかの、どれでもありうる。
+そのどれに当たるかは、テキストからは分からない。
+そのため、文や欄を動かすと、書いた人が伝えたことが失われたり、
+コメントが別のことを述べたりすることがあり、印字したテキストには、
+それに気付く手がかりも残らない。
+円グラフの `title` をセクションの上に置くときのように、
+別の順のほうが読みやすいかもしれない所でも、これは変わらない。
+名前の引用符や `;` を落とすときは、隣にあるものの位置は変わらない。
+Prettier も同じ所に線を引いている。
+import、クラスのメンバー、オブジェクトのキー、HTML の要素の属性、CSS の宣言は、
+書かれた順に印字し、
+[Prettier の文書](https://prettier.io/docs/rationale#what-prettier-is-not-concerned-about)
+は、これらを動かすことを、Prettier が扱わないことに挙げている。
+JavaScript では、ESLint の `sort-keys` のように、
+並べ方を求めるのはリンターなので、書いた人が 1 か所ずつ目にする。
+文の中のディレクティブも、語や記号の途中にあるものを含めて、
+整形した後も残る文字を越えて動かさない。
+Prettier も、`f(1 /* a */, 2)` のコメントを `1` と `,` の間に残す。
+
+[fixture: requirement/fields/order-kept]
+[fixture: radar/source-order/declaration-order-kept]
+[fixture: radar/options/min-max-order-kept]
+[fixture: pie/statements-one-per-line/statement-interleaving]
+[fixture: gitgraph/cherry-pick-options/cherry-spacing]
+[fixture: architecture/source-order/authored-order]
+[fixture: sequence/colors/directive-in-channel]
+[fixture: gantt/comments/directive-in-percent-brace-marker]
+[fixture: xychart/quotes/title-after-directive]
 
 さらにもう 1 つ、どの図種にも当てはまる理由がある。
 mermaid.js が何も知らせずに受け付け、図を何も変えない部分についての理由である。
@@ -919,7 +1007,7 @@ mermaid.js が何も知らせずに受け付け、図を何も変えない部分
 Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの規則の中の、
 同じプロパティの 2 つの宣言、空の関数を、どれも印字する。
 区切るだけ、または囲むだけの記号には、この理由は当てはまらない。
-`;`、隣に項目のないコンマ、1 つだけの項目を囲む括弧がこれに当たる。
+`;`、空の項目のコンマ、1 つだけの項目を囲む括弧がこれに当たる。
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
@@ -937,6 +1025,33 @@ Prettier も、同じセレクターを持つ CSS の 2 つの規則をまとめ
 片方が書かれた場所から離れた所へ動いてしまう。
 
 [fixture: venn/style-properties/style-order-kept]
+
+もう 1 つの、すべての図種に成り立つ理由は、文が続く行と、
+その間のコメント行やディレクティブ行の列についてのものです。
+書かれたまま残す行でなければ、これらの行は、文より 1 段深く置きます。
+ただし、括弧や波括弧を閉じる行は、図種の文書が別に述べる所を除き、
+[規則 1](#1-記号の横の空白)により、開く行と同じ段に置きます。
+部分の中に入れ子になった部分はさらに深く置き、その段は各図種の文書が述べます。
+Prettier が整形する言語は、
+コメントの後ろで文が続く行を同じ形には印字しないので、
+列を与える決まりはありません。
+周りの文の列に置くと、その行はそれだけで 1 つの文に見えますが、
+mermaid.js は上の文の一部として読みます。
+timeline の `2006` の下の `: Zoom` や、
+class 図の `direction` の下の `LR` がそうです。
+C4、state、requirement の図では、ブロックを開く行を `{` で完結させる行は、
+文の最初の行の列に置きます。
+これは決まり 1 が与える形です。
+Prettier は、JavaScript で複数行に書いた関数の `) {`、CSS の `a,` の次の `b {`、
+HTML で複数行に書いた開始タグの `>` を、最初の行の列に置きます。
+
+[fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
+[fixture: c4/directives/directive-inline]
+[fixture: c4/boundary-bodies/opener-directive]
+[fixture: requirement/multi-line-statements/header-directive-continuation]
+[fixture: timeline/periods-and-events/events-on-later-lines]
+[fixture: class/multi-line-statements/comment-inside-kept]
+[fixture: state/multi-line-statements/brace-after-comment-line-kept]
 
 ### 規則 4 で決めた形
 
@@ -956,6 +1071,24 @@ AGENTS.md の 4 にある決め方で決めた形である。
 - flowchart、agentflow、kanban では、
   `printWidth` より広い行にある 1 行のデータブロック（`@{ … }`）を、
   複数行の形のほうが読みやすいとき、1 行に 1 項目ずつ複数行で印字する。
+- `accDescr` ブロックを開く `{` が、
+  独立した行にあるコメントかディレクティブの後で自分の行にあるとき、
+  `{` はそのコメントかディレクティブと同じ段に置き、
+  `}` はその `{` と同じ段に置く。
+  `accDescr` の行だけにディレクティブがあるときは、`{` は文より 1 段内側に置く。
+  これはブロックを持つ全図種で同じだが、treeview の罫線の読み方は除く。
+  罫線の読み方では、字下げされた普通の行を罫線構文が拒否するので、
+  `{` と `}` は文と同じ段に置く。
+  規則 1 は、ここの `{` に形を与えない。
+  Prettier は、コメント行の後の `{` を、
+  JavaScript では開く行と同じ段に残し（`if (a)`、コメント行、`{`）、
+  CSS ではコメントに続けて同じ行に置く（`a`、`/* c */`、`{`）。
+  コメントと同じ段の `{` は、
+  コメントから `}` までのブロック全体をキーワードより 1 段内側に収める。
+  文と同じ段の形は、`{` と `}` を兄弟の文の行の間に置く。
+
+  [fixture: architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+
 - timeline では、period のコロンの桁をそろえる余白を書かれたまま残す。
   `Long : y` の上の `A    : x` は、空白をそのまま持つ。
 - Gantt 図では、
@@ -964,6 +1097,38 @@ AGENTS.md の 4 にある決め方で決めた形である。
   最長の名前の後に空白 1 つを置いた桁にそろえる。
 - use case 図では、ステレオタイプの中の U+2028 か U+2029 と、
   改行もディレクティブも挟まずに続くコメント行の `%%` の間に、空白 1 つを置く。
+
+次の形も決めた形だが、整形ツールはまだ印字しない。
+印字するまでの間は、今どう印字するかを図種の文書が書く。
+
+- どの図種でも、1 行に書いた 2 つの文の間のディレクティブと、
+  見出しとその後の文の間のディレクティブは、それだけの行に置く。
+  ER 図の `C %%{init: {}}%% D` は、`C`、`%%{init: {}}%%`、`D` の 3 行になる。
+  mindmap、kanban、ishikawa では、
+  最初のノードの前にあるディレクティブだけの行を mermaid.js が拒否するので、
+  ディレクティブはそのノードの行の始まりに置く。
+  `mindmap %%{init: {}}%% r` は、`mindmap` と `%%{init: {}}%% r` の 2 行になる。
+  ディレクティブは図全体の設定で、文と同じ行にあると、
+  その文についての注釈に見える。
+  規則 1 は形を与えない。
+  Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
+  CSS では前の文の後に印字する。
+- agentflow 図の `class` 文と、Gantt 図の `includes` と `excludes` の一覧では、
+  空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+- XY チャートでは、1 語で書いた棒の題を、折れ線の題と同じに引用符で囲む。
+  `bar Costs [1, 2]` は `bar "Costs" [1, 2]` になる。
+- Venn 図では、集合を名指すテキストも、
+  ほかの文の同じ部分と同じ所にだけ引用符を付ける。
+  `text "A", B "item"[Note]` は `text A, B item["Note"]` になる。
+  `style "A" fill: red` を `style A fill: red` に、
+  `text "item"[Note]` を `text item["Note"]` にするのと同じである。
+  名前と id とラベルは、どの文でも同じ部分である。
+  この文だけ綴りが違うと、読み手は、そこにない違いを探すことになる。
 
 ## 対象にする mermaid.js の版
 
@@ -1091,6 +1256,9 @@ Db を変えても描くものを変えない整形は、例外とする。
   先頭（quadrant 図の U+2028 と U+2029 を除く）の、
   仕様が空白と定める文字（改行しない空白と U+3000 を含む）。
   [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+  が定める。
+- 説明ブロックの行の行末の空白とタブ。
+  [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、

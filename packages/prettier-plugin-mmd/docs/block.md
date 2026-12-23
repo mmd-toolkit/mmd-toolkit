@@ -496,19 +496,33 @@ printed with the space.
 
 [fixture: shapes/block-arrow-comma-on-kept-line]
 
+A U+2028 or U+2029 before the `)`, before the `,`, or after the `(` of the
+directions is a character of the direction beside it: mermaid.js reads another
+direction, and every version that counts draws another figure where it is left
+out (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[test: U+2028 before the closing parenthesis of the directions of a block arrow
+stays] [test: U+2029 before the closing parenthesis of the directions of a block
+arrow stays] [test: U+2028 after the opening parenthesis of the directions of a
+block arrow stays] [test: U+2028 before the comma between the directions of a
+block arrow] [test: U+2029 before the comma between the directions of a block
+arrow]
+
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
-where it is, as it does in a gap inside a statement (see
+where it is, as the character of the direction beside it (see
 [Line separators](#line-separators)). A line break next to a comment or a
 directive stays: mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)`
 on the next line, where the comment has moved onto the direction's line. Before
 the first direction, before a `,`, and before the `)`, a comment line or a
 directive line stays where it is written, at column one or indented, and the
 next line is not indented; after a `,`, the comment line or the directive line
-and the next line stand one level deeper. After the `(`, before a `,`, and
-before the `)`, a directive on the direction line keeps its surrounding padding,
-and a touching directive stays touching, because removing that padding or
-separating the touching directive changes the drawing in every version that
-counts (see
+and the next line stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. After the `(`, before a `,`, and before the `)`, a
+directive on the direction line keeps its surrounding padding, and a touching
+directive stays touching, because removing that padding or separating the
+touching directive changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
@@ -1583,11 +1597,12 @@ after it on its line, mermaid.js draws another figure for
 `A --> %% target B`, and `A %% w :2`, and rejects `class %% ids A hot`,
 `style %% styled id A fill:red`, and `classDef %% class name hot fill:blue`.
 Place later parts and standalone trivia one continuation level inside the
-statement, also within rows and composites. A text in quotes that spreads over
-several lines stays on its lines: `["first`, a line break, and ` raw"]` draws
-another figure than `["first raw"]`. Preserve first gap-line tails and complete
-directive interiors; block-arrow directions remain as written, except for the
-whitespace after a `,`.
+statement, also within rows and composites.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A text in quotes that spreads over several lines stays
+on its lines: `["first`, a line break, and ` raw"]` draws another figure than
+`["first raw"]`. Preserve first gap-line tails and complete directive interiors;
+block-arrow directions remain as written, except for the whitespace after a `,`.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/comment-line-before-width-kept] [test: block:
@@ -1968,13 +1983,15 @@ keyword from its body: `accDescr{  }` becomes `accDescr {}`.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: block
 Unicode and tab interiors]
 
-A block with a directive or comment line keeps its contents and line breaks,
-with standalone trivia one level inside and its closer at statement level.
+A block with a directive or comment line keeps its contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states, with standalone trivia one level inside and its closer at the level of
+the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. Rule 1 gives these
-standalone trivia lines their depth too, one level inside, as lines inside a
-block whose indentation the Db does not hold.
+level, as Prettier prints the closing line at the level of the line that opens a
+block. Rule 1 gives these standalone trivia lines their depth too, one level
+inside, as lines inside a block whose indentation the Db does not hold.
 
 [fixture: empty-description-blocks/trivia-continuations]
 
@@ -2126,10 +2143,11 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written. Where the
-printer puts a line break instead of the gap, or the gap ends a line, they are
-dropped with it. A comment line after one of them joins the lines of the source
-that mermaid.js reads as one (see
+space is, and a gap that holds one on a line is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it. A comment line after one of them joins the lines
+of the source that mermaid.js reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

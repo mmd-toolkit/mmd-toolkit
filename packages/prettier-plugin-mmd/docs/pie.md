@@ -493,12 +493,12 @@ pie
 
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
-For blocks that keep their braces, body lines stand one step inside the
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-level: mermaid.js reads these lines without their indentation, so they are lines
-inside a block, one level deeper than the line that opens it. The keyword and
-opener use one ordinary space, even when written touching. Prettier puts one
-space before the opening brace of a block, so
+For blocks that keep their braces, body lines stand one step inside the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it. The
+keyword and opener use one ordinary space, even when written touching. Prettier
+puts one space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
 gap for spaces and tabs between `accDescr` and `{`. A gap made only of
 whitespace has that form even across line breaks. Protected trivia and semicolon
@@ -519,18 +519,19 @@ also on separate lines in the second case, makes every version that counts read
 it as a comment, leaving the description empty or just `D`, respectively (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
-statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. The spaces and tabs at the end of
-a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-They stay also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+line that holds the `{`. Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 With a space in place of a no-break space at the end of a line that is not the
@@ -541,25 +542,31 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
-the line breaks between the lines of text. The formatter keeps a run of empty
-lines and the empty lines at the start and the end of the block as written. A
-line of whitespace only becomes an empty line. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. A separate `}`
-aligns with its statement.
+the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A line of whitespace only
+becomes an empty line. The whitespace at the end of the last line of text is
+dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. A separate `}` aligns with the
+line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Directives and shared removed comment regions keep their
-complete source. Trivia-bearing interiors keep their trivia. The first closing
-brace still closes the block, even inside quote/backslash/hidden-looking text.
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Directives and shared removed comment regions keep their complete
+source. Trivia-bearing interiors keep their trivia. The first closing brace
+still closes the block, even inside quote/backslash/hidden-looking text.
 
-[fixture: pie/description-blocks/blank-lines-at-the-ends-kept] [fixture:
+[fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
-pie/description-blocks/blank-line-run-kept] [fixture:
+pie/description-blocks/blank-line-run-collapsed] [fixture:
 pie/description-blocks/block-empty] [fixture:
 pie/description-blocks/block-columns] [fixture:
 pie/description-blocks/block-opener-newline] [fixture:

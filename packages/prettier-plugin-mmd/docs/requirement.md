@@ -46,11 +46,9 @@ it. A header at the first column is easier to find than an indented one.
 
 [fixture: indentation/header-leading-whitespace]
 
-The lines of a text that is kept as written, such as the lines of an `accDescr`
-block, keep their columns. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+The lines of an `accDescr` block and its `}` stand as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states.
 
 [fixture: indentation/description-block-lines-kept]
 
@@ -116,6 +114,8 @@ requirementDiagram
 
 When a header continues across trivia, align the physical line containing its
 opening brace with the initial keyword.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
 level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries.
@@ -862,6 +862,8 @@ Otherwise the line break stays, since some of the versions that count reject
 such a name on the line of the node names (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and the later lines stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -872,6 +874,8 @@ rejects a directive inside a unit.
 
 A line break next to a comment line stays, while the comment and structural
 continuations stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [fixture: styles-and-classes/class-over-lines-with-comment-line-kept]
 
@@ -1382,12 +1386,15 @@ interiors] [fixture: empty-description-blocks/inner-whitespace-collapsed]
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/in-body-over-lines-joined]
 
-A block containing comments or directives keeps their contents and line breaks;
-standalone trivia is one level inside the block and a separate `}` aligns with
-`accDescr`, including an empty block within a requirement or element body.
+A block containing comments or directives keeps their contents, with its empty
+lines as
+[Description block indentation](./compatibility.md#description-block-indentation)
+states; standalone trivia is one level inside the block and a separate `}`
+stands at the level of the line that holds the `{`, including an empty block
+within a requirement or element body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block.
+level, as Prettier prints the closing line at the level of the line that opens a
+block.
 
 [fixture: empty-description-blocks/in-body-with-directive-line] [fixture:
 empty-description-blocks/with-directive-or-comment-line-kept] [fixture:
@@ -1468,12 +1475,14 @@ The text holds `;`, `#`, and `%%` as characters.
 A text written on a later line is printed after the `:` on one line. A comment
 line before the text, between the keyword and the colon or between the colon and
 the text, keeps the line breaks of the statement, and the comment and the later
-lines stand one level deeper. A comment takes the rest of its line, as a line
-comment does in Prettier, so what follows it stands on the next line:
-`accTitle: %% c T` has the title `%% c T`, and `accTitle %% c : T`,
-`accTitle %% c` followed by a line with `: T`, and `accTitle: %% c` followed by
-a line with `T` are rejected. The colon of `accTitle` and `accDescr` is the
-colon of a key (the title and the description of a diagram in
+lines stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A comment takes the rest of its line, as a line comment
+does in Prettier, so what follows it stands on the next line: `accTitle: %% c T`
+has the title `%% c T`, and `accTitle %% c : T`, `accTitle %% c` followed by a
+line with `: T`, and `accTitle: %% c` followed by a line with `T` are rejected.
+The colon of `accTitle` and `accDescr` is the colon of a key (the title and the
+description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the form `accTitle: text`: no whitespace before the colon and one space
@@ -1487,38 +1496,41 @@ accessibility-statements/comment-line-before-colon-kept] [fixture:
 accessibility-statements/description-comment-line-before-colon-kept] [fixture:
 accessibility-statements/description-text-with-comment-line-kept]
 
-Later text lines of an `accDescr { ... }` block stand one level inside its
-statement, replacing only ASCII spaces and tabs immediately after LF.
+Later text lines of an `accDescr { ... }` block stand one level inside the line
+that holds the `{`, replacing only ASCII spaces and tabs immediately after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. mermaid.js discards the
-indentation after a line feed from the description. Line breaks and directive
-interiors stay written. Keep line breaks and interior blank lines, and the
-whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. The spaces and tabs at the end of a line
-of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+indentation after a line feed from the description. Directive interiors stay
+written. Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+empty lines among the lines of text, as it does for the statements of a block: a
+run of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The spaces and tabs
+at the end of a line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops other whitespace at the end of the last line of text, such
 as a no-break space; at the end of another line of text, a no-break space and a
 U+3000 change the accessible text, so they stay as written. The whitespace at
 the end of the last line of text is dropped where the closer stands on a line of
 its own, and is printed as one space where the closer follows it on that line. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
-accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
-accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-tab] [fixture:
 accessibility-statements/block-trailing-before-comment-line] [fixture:
@@ -1527,7 +1539,8 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
-requirement whitespace-before-line-separators-kept]
+requirement whitespace-before-line-separators-kept] [fixture:
+accessibility-statements/blank-line-run-collapsed]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -1657,6 +1670,20 @@ accDescr: direction RL
     direction BT
   }
 ```
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: accessibility-statements/brace-on-a-later-line] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-only] [fixture:
+accessibility-statements/brace-on-a-later-line-directive-only] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-inside-only] [fixture:
+accessibility-statements/brace-on-the-next-line] [fixture:
+accessibility-statements/brace-after-a-directive]
 
 ### Semicolons at the end of a style statement
 
@@ -2390,13 +2417,15 @@ U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own (see
 [Statements one per line](#statements-one-per-line)). A gap inside a statement
-that holds one is printed as written, and so is a text: a name, a class, a
-value, and an accessibility text keep them. Rule 1 names no mark for a gap that
-holds one, so
+that holds one is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are, and so is a text: a name, a class, a value, and an accessibility text keep
+them. Rule 1 names no mark for a gap that holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
-[state](./state.md#line-separators) print such a gap as written. The examples
-are written as strings, in which `\u2028` is U+2028 and `\n` is a line break.
+[state](./state.md#line-separators) print such a gap as written, except where
+they print it as spaces and tabs are. The examples are written as strings, in
+which `\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 after the closing brace of a body] [test: U+2029 after the closing
 brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]

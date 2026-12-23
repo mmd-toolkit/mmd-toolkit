@@ -96,6 +96,8 @@ Prettier がブロックの中の行をそう印字するためです。
 次の行に書かれた `{` は、その行に移します。
 名前と `{` の間にコメントかディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
@@ -610,9 +612,13 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 は、そのまま残します。
+状態参照の `:::` の前の U+2028 と U+2029 は、空白とタブと同じに、
+前の状態に接して印字します。
+ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
+`:::` の後のものは、そのまま残します。
 
 [test: U+2028 before the `:::` of a state]
+[test: U+2029 before the `:::` of a state]
 [test: U+2029 after the `:::` of a state]
 
 mermaid.js が読まない `""` も同じです。
@@ -830,9 +836,13 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
+ただし、`style` 文で `,` と、`:` で始まるスタイルの間にあるものは、
+空白とタブと同じに印字します。
+ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
 
 [test: U+2028 before the comma of a state classDef statement]
 [test: U+2029 after the comma of a state classDef statement]
+[test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
 
 `""` の前に空白が書かれているかどうかは保ちます。
 `state x"" {` の `""` の前に空白を足すと、
@@ -2232,13 +2242,12 @@ stateDiagram-v2
 
 ### 複数行の値
 
-`accDescr { ... }` の本文行は文より 1 段深くそろえます。
+`accDescr { ... }` の本文行は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 mermaid.js は説明から行送り後の字下げを除きます。
 
@@ -2263,7 +2272,9 @@ agentflow、usecase に合わせます。
 [fixture: multi-line-values/empty-description-interiors]
 [test: accessibility revisions: state empty-description-nbsp]
 
-コメントやディレクティブがあるブロックの内容と改行は保ち、
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 閉じられていないブロックは開いたままにします。
 
 [fixture: multi-line-values/empty-description-trivia-kept]
@@ -2323,20 +2334,20 @@ stateDiagram-v2
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2351,6 +2362,28 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: state no-break-space-at-line-ends]
 [test: accessibility blocks: state whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
+
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-start-dropped]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 ### スタイル文の末尾のセミコロン
 
@@ -2600,6 +2633,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 判定するのは `direction`、空白の連続と、`TB`、`BT`、`RL`、`LR` のいずれかで、
 大文字小文字を区別しません。
 値の他のテキストの後にある場合も同じです。
@@ -2629,6 +2664,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 値の前の CRLF と NBSP の字下げも同じ規則に従い、
 設定された改行と継続行の字下げで印字します。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
@@ -2646,6 +2683,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントかディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 テキストの中の空白は、1 行に書いたときと同じ規則に従います。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 詳しくは
@@ -2816,6 +2855,101 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 [test: state exterior separator keeps the line]
 [test: state separator with comment stays written]
 
+行の中のトークンの後で、`:`、`:::`、`[`、`"` の前にある U+2028 と U+2029 は、
+もう 1 つの例外です。
+その隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
+行のそのような文字がすべてそうなら、空白とタブと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+`A`、U+2028、`: a` は `A: a` に印字します。
+`A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
+`state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
+`classDef` 文は、書かれたまま残します。
+mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
+`RL`、`LR` が続くものを、方向の行として読みます。
+空白は改行やコメント行でもかまいません。
+`TB` などは、もっと長い語の始まりでもかまいません。
+ディレクティブが `direction` を分けていてもかまいません。
+方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取ります。
+`state`、U+2028、`"direction LR" as A` と、`A`、U+2028、`: x direction`、改行、
+`LR` は、空白に替えると対象の版すべてで描きが変わります。
+
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かない隙間は、
+ほかと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+`A : direction TB`、U+2028、`: x` は `A : direction TB : x` に印字します。
+`A`、U+2028、`: the direction of travel` は `A: the direction of travel` に、
+`A`、U+2028、`: redirection` は `A: redirection` に印字します。
+`classDef` 文では、`classDef c fill:#f00,stroke`、U+2029、`:#00f` と、
+`classDef c fill:`、U+2029、`#f00` は、
+空白に替えると対象の版すべてで描きが変わります。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+`style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
+語で始まるスタイルの前では、書かれたまま残します。
+`style A`、U+2029、`fill:#f00` と、`style A fill:#f00,`、U+2029、
+`stroke:#00f` は、書かれたまま残ります。
+`,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
+`style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
+
+[test: U+2028 before the string of a state statement with a direction in a composite state stays]
+[test: U+2028 before the colon of a state after a direction line that wins stays]
+[test: U+2028 before the colon of a state that takes a direction line from an earlier one stays]
+[test: U+2028 before the colon of a line of a state after its direction line]
+[test: U+2029 before the colon of a line of a state after its direction line]
+[test: U+2028 before the colon of a line of a state after direction and its value]
+[test: U+2028 before the initial and final state mark of a state after its direction line]
+[test: U+2028 before the string of a state statement with a direction that a directive splits stays]
+[test: U+2029 before the colon of a state with the direction value BT stays]
+[test: U+2028 before the colon of a state with direction and a value inside words stays]
+[test: U+2028 before the string of a state statement]
+[test: U+2028 before the bracket of a state statement]
+[test: U+2028 before the colon of a state]
+[test: U+2029 before the colon of a state]
+[test: U+2028 before the colon of a state after an arrow]
+[test: U+2028 before the bracket of a state after an arrow]
+[test: U+2028 before the string after the state keyword]
+[test: U+2029 before the string after the state keyword]
+[test: U+2028 before the colon of a line of a state that holds direction stays]
+[test: U+2028 before the string of a state statement that holds direction stays]
+[test: U+2029 before the colon in a classDef line of a state stays]
+[test: U+2029 before the bracket of a state after an arrow]
+[test: spaces beside U+2028 before the colon of a state]
+[test: tabs beside U+2028 before the colon of a state]
+[test: two U+2028 before marks on a line of a state]
+[test: U+2028 at the start of a line before the bracket of a state stays]
+[test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: tabs beside U+2028 before the bracket of a state after an arrow]
+[test: no-break spaces beside U+2028 before the bracket of a state after an arrow]
+[test: U+3000 beside U+2028 before the bracket of a state after an arrow]
+[test: spaces beside U+2028 before the bracket of a state after an arrow]
+[test: spaces beside U+2029 before the colon of a state]
+[test: tabs beside U+2029 before the colon of a state]
+[test: no-break spaces beside U+2029 before the string after the state keyword]
+[test: two U+2028 before the marks of one line of a state]
+[test: U+2028 before the colon of a state with a word that ends in direction]
+[test: U+2028 before the colon of a state with direction as a word that no direction value follows]
+[test: U+2029 before the colon of a transition of a state with direction at the end of the text]
+[test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
+[test: U+2028 before the colon of a state with direction in a longer word]
+[test: U+2028 before the colon of a state with direction and its value on the next line]
+[test: U+2028 before the colon of a state with direction and its value after a comment line]
+[test: U+2028 before the colon of a state with direction in capitals]
+[test: U+2028 before the colon of a state with a tab between direction and its value]
+[test: U+2029 before the colon in a classDef line of a state, with a colour after a comma]
+[test: U+2029 after the colon in a classDef line of a state, before a colour]
+[test: U+2029 after the comma of a style statement of a state]
+[test: U+2029 after the colon of a style statement of a state]
+[test: U+2029 before the colon of the second style of a style statement of a state]
+[test: U+2029 before the colon of the first style of a style statement of a state]
+[test: U+2029 inside the value of a style statement of a state]
+[test: U+2029 before the comma of a style statement of a state]
+[test: U+2029 before the first style of a style statement of a state]
+[test: U+2029 at the start of a line before the bracket of a state]
+[test: U+2028 before the colon in a classDef line of a state stays]
+
 それを開く行に持つ composite の文は、その文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
@@ -2942,6 +3076,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
+  ただし、空白とタブと同じに印字する隙間と、
+  `{}` に詰める空の説明ブロックの中は除きます。
+  詳しくは[行区切り文字](#行区切り文字)を参照してください。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。
 
