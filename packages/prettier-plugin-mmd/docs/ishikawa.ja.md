@@ -1242,6 +1242,8 @@ Prettier は JavaScript と CSS のブロックコメントの中の U+2028 を�
 の節のとおりに印字します。
 保持区間は実際のコメント終端でだけ切り、
 完全なテキストやディレクティブの内部の区切り文字では切りません。
+そのようなコメントを終える U+2028 の代わりに改行を置くと、
+そのテキストを受け付ける対象の版では、描く図が変わります。
 
 [test: ishikawa: ls-common-swallows]
 [corpus fixture: ishikawa/div-header-inline-comment-ls-node]

@@ -1981,16 +1981,19 @@ railroad-peg-beta
 ### Hidden boundaries
 
 Outside ordinary IR call gaps, use shared hidden-gap protection for consumed LF
-outside node ranges, closing space/tab and inline contact. Inside those calls,
-keep each complete form as described in [Hidden forms](#hidden-forms). Ordinary
-rules end in required `;`, so do not impose another diagram's visible-EOL
-condition. The shared spare-LF rule applies to body forms; only forms belonging
-to the header itself use the header-edge exception. A statement originally on
-the header line retains its body boundary when moved; shared kept-line rules can
-instead keep a hidden form and its neighbors on that line. Keep both cases
-distinct. A blank line after the line feed that a hidden form of the body takes
-is a blank line between two statements: one is kept, a run of them is printed as
-one, and none is added, as
+outside node ranges, closing space/tab and inline contact. A railroad statement
+needs no line feed after it, so spaces and tabs after a hidden form at the end
+of a line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Inside those calls, keep each complete form as described in
+[Hidden forms](#hidden-forms). Ordinary rules end in required `;`, so do not
+impose another diagram's visible-EOL condition. The shared spare-LF rule applies
+to body forms; only forms belonging to the header itself use the header-edge
+exception. A statement originally on the header line retains its body boundary
+when moved; shared kept-line rules can instead keep a hidden form and its
+neighbors on that line. Keep both cases distinct. A blank line after the line
+feed that a hidden form of the body takes is a blank line between two
+statements: one is kept, a run of them is printed as one, and none is added, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints blank lines
 (`a();`, three blank lines, and `b();` is printed with one blank line).
 

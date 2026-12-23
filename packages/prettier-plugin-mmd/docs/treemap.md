@@ -246,7 +246,12 @@ Commas inside NumericLiteral spans, including trailing commas, remain part of
 the number. A directive beside the comma or the colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the colon from a
 directive after it instead of joining them as `:%%`. A gap that holds a comment
-or a hidden form keeps its contact.
+or a hidden form keeps its contact. The pinned mermaid.js rejects the text with
+a space before the hidden form or the comment there, as in `"a": 1 %% c` and
+`"a" %%{!x}%%: 1`.
+
+[fixture: treemap/separators/hidden-form-contact-kept] [fixture:
+treemap/separators/comment-contact-kept]
 
 [fixture: treemap/separators/colon] [fixture:
 separators/directive-beside-separator]
@@ -309,17 +314,17 @@ treemap
 ### Numbers
 
 A NumericLiteral that is digits with an optional fraction, or a fraction alone,
-is printed in the shortest form: no zero at the end of the fraction and a `0`
-before a `.` at the start (`1.50` is `1.5`, and `.5` is `0.5`; see
+is printed in the shortest form: no zero at the start of the integer part or at
+the end of the fraction, no `.` at the end, and a `0` before a `.` at the start
+(`007` is `7`, `1.50` is `1.5`, `3.` is `3`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Every other source span stays as written: a sign and a `.` at the end stay;
-separators stay; underscores, a second dot, a zero at the start of the integer
-part, and more than 15 digits stay. A large number such as `9007199254740993` is
-already in the form that [rule 3](./printed-form.md#3-a-spelling) gives the
-digits of a number, with no zero at its start and no separator, so its digits
-stay. Do not reprint its numeric value. mermaid.js does not read a second dot
-and the digits after it; dropping them would take a mistake out of the text
-before its author saw it (see
+Every other source span stays as written: a sign stays; separators stay;
+underscores, a second dot, and more than 15 digits stay. A large number such as
+`9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. Do not reprint its
+numeric value. mermaid.js does not read a second dot and the digits after it;
+dropping them would take a mistake out of the text before its author saw it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Mermaid reads `1_000` as 1; other spellings can round, become NaN, overflow or
 underflow. A spelling whose value is NaN or overflows stays because every
@@ -327,8 +332,9 @@ version that counts rejects `NaN` and `Infinity` as a value (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 an underflowing spelling stays as written.
 
-[fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/shortest-form] [fixture:
+treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
+[fixture: treemap/numbers/comma]
 
 [fixture: treemap/numbers/underscore]
 
@@ -718,10 +724,12 @@ the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
 `classDef kk fill: url(a ,  b)`, `classDef kk fill:url(a,b)` is printed
 `classDef kk fill: url(a,b)`, and `classDef kk fill:red /* a ,  b */` is printed
 `classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`,
-`classDef kk fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` after the style, which is part of the last style, or a
-directive inside the parentheses is read as in any other style.
+closing parenthesis is printed as around any other `,`, the spaces and tabs at
+the ends of its parentheses are dropped (`classDef kk fill:url( a,b )` is
+printed `classDef kk fill: url(a,b)`; see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -799,11 +807,13 @@ drawn differently (see
 A form feed at the end of the styles is dropped like a space or a tab, also
 without a `;` after it, except where a character that CSS does not read as
 whitespace (a no-break space or a vertical tab, for instance) is among the
-whitespace at the end. That character ends the last style, and the form feeds
-beside it stay: the spaces and tabs after the last such character are dropped as
-at the end of any style, and a run of them before it is one space. Before a `%%`
-that starts no directive on the same line, a run of spaces, tabs, and form feeds
-is printed as one space (see
+whitespace at the end. That character ends the last style: a space or a line
+break in its place changes what CSS reads (`color:red` followed by a no-break
+space writes no rule for the class, and `font-family:Arial` followed by one
+names another family). The form feeds beside it stay: the spaces and tabs after
+the last such character are dropped as at the end of any style, and a run of
+them before it is one space. Before a `%%` that starts no directive on the same
+line, a run of spaces, tabs, and form feeds is printed as one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between two words of a style, as Prettier prints CSS
@@ -1269,7 +1279,8 @@ one comment line or more and a row, by an empty line, a comment line, and a row,
 by a line of whitespace only and a row, by a directive line that holds a comment
 and a row, or by a directive line that is not bare and a row: one with
 whitespace before or after a directive, a `;`, or whitespace between two
-directives.
+directives. A space or a line break in place of the U+2028 or U+2029 before a
+row draws another figure, in the versions that count that accept the text.
 
 [test:
 treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
@@ -1845,8 +1856,9 @@ with `A` indented by two spaces `B` is its sibling in every version of
 mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A body with such a line is printed as written, as it is for a kept line that
-constrains a row boundary (see [Semicolons](#semicolons)). The same holds for
-two rows on one line with a directive that is not closed between them, since the
+constrains a row boundary (see [Semicolons](#semicolons)), but for the
+whitespace at the end of a line after a word argument. The same holds for two
+rows on one line with a directive that is not closed between them, since the
 directive takes the whitespace after its argument, which is the indentation of
 the second row.
 

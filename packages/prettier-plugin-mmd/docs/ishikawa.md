@@ -1203,7 +1203,9 @@ as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
 CSS. What the region joins is printed as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 says. Kept stretches stop only at actual comment endings, never at a separator
-inside a complete literal or directive.
+inside a complete literal or directive. A line break in place of a U+2028 that
+ends such a comment draws another figure, in the versions that count that accept
+the text.
 
 [test: ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:

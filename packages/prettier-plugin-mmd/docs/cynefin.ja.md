@@ -295,6 +295,15 @@ cynefin-beta
 矢印は分割せず、部品の間を折り返しません。
 名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
+対象にするどの版も、`chaotic --> %%{!x}%%confusion` のように、
+矢印の後のドメインに隠れた形が接する形を拒否し、
+`chaotic %%{!x}%%--> confusion` のように、矢印に接する形は違う図に描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 [fixture: arrow-spacing/directive-beside-arrow]
@@ -336,12 +345,18 @@ cynefin-beta
 空白だけの遷移ラベルは、その空白を除くと SVG が変わるので、残します。
 空のラベルと省略されたラベルは、書かれたまま残します。
 隠れた形の隙間を普通の空白より優先します。
+対象にするどの版も、`chaotic --> confusion %%{!x}%%: "x"` のように、
+コロンが前の隠れた形に接すると、ラベルを違う図に描き、
+`chaotic --> confusion : %%{!x}%%"x"` のように、
+隠れた形が後のラベルに接する形を拒否します。
 ラベルのコロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 端点名と後ろのディレクティブは空白で分かれ、`clear%%{wrap}%%` とつながりません。
 
 [corpus fixture: cynefin/db-empty-texts]
 [fixture: label-colon/directive-beside-colon]
+
+[fixture: cynefin/label-colon/colon-hidden-form-gap-kept]
 
 [fixture: cynefin/label-colon/colon-tabs]
 
@@ -873,10 +888,16 @@ cynefin-beta
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
 を参照してください。
 次の文の前に空行かディレクティブの行があるとき、またテキストの終わりでは、
-その余白を要る対象の版はありません（詳しくは
+その余白を要る対象の版はなく（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）、
+余白は除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
 を参照）。
-領域と項目には可視 EOL は要りません。
+領域と項目には可視 EOL は要らないので、
+その隠れた形の後の余白は除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 普通の端の改行の例外は見出し自身の隠れた形にだけ適用し、
 見出し行の最初の文の後置部分はその文のものとして扱います。
 複数の後置部分と可視 EOL 後の本文形も保ちます。
@@ -1591,7 +1612,10 @@ cynefin 固有の受理を決める設定キーや差異は加えません。
 共有の Markdown 接続で、外側の字下げを除いた図の本文に同じ規則を適用します。
 埋め込み先が囲み・リスト・引用の字下げを決め、最終コード行の余白を削ります。
 内部の隠れた形に要る余白は保護します。
-末尾の隠れた形の余白は埋め込み先が削っても単独整形では保ちます。
+末尾の隠れた形の後には、
+単独整形でも余白を印字しません（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 実際の埋め込み先出力と 3 回の冪等を、単独の図の本文の Db 一致と別に検査します。
 
 [test: cynefin Markdown: top-level]
