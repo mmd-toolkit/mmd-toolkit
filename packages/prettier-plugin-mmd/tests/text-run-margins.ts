@@ -33,6 +33,25 @@ const railroadStringPaths: readonly string[] = [
   ["value", "text", "name"].map((leaf) => `rules.definition.${inside}${leaf}`),
 )
 
+/**
+ * The places of the Db of a C4 diagram that hold a named attribute of a text
+ * that is written away from the place of its name: the value alone under its
+ * name, or inside the text of the place that it stands at (`label.text.descr`).
+ */
+const c4NamedTextPaths: readonly string[] = [
+  "shapes",
+  "boundaries",
+  "rels",
+].flatMap((kind) =>
+  ["label", "techn", "type", "descr"].flatMap((name) => [
+    `${kind}.${name}`,
+    `${kind}.${name}.text`,
+    ...["label", "techn", "type", "descr"].map(
+      (place) => `${kind}.${place}.text.${name}`,
+    ),
+  ]),
+)
+
 const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["agentflow", new Set(["accDescr", "subgraphs.title"])],
   [
@@ -40,22 +59,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     new Set(["accDescr", "groups.title", "nodes.iconText", "nodes.title"]),
   ],
   ["block", new Set(["root.children.classes", "root.children.label"])],
-  [
-    "c4",
-    new Set([
-      "accDescr",
-      "boundaries.descr.text",
-      "boundaries.label.text",
-      "boundaries.type.text",
-      "rels.descr.text",
-      "rels.label.text",
-      "rels.techn.text",
-      "shapes.descr.text",
-      "shapes.label.text",
-      "shapes.techn.text",
-      "title",
-    ]),
-  ],
+  ["c4", new Set(["accDescr", ...c4NamedTextPaths, "title"])],
   ["classDiagram", new Set(["accDescr"])],
   ["cynefin", new Set(["accDescr", "domains.items.label", "title"])],
   ["er", new Set(["accDescr", "entities.attributes.type"])],

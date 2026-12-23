@@ -2031,14 +2031,15 @@ mermaid.js が取り除くコメント行の後のディレクティブだけの
 その行は空白だけの行ではありませんが、字下げすると空白だけの行になります。
 行送りを取るコメントの後では、空白だけの行が、
 コメントが取るものを終わらせます（[コメント](#コメント)を参照）。
-そこにあるディレクティブだけの行は、書かれた字下げのまま残し、
-本文の終わりでも同じです。
-別の字下げにすると、ディレクティブが残す空白だけの行が、できたり、
+そこにあるディレクティブだけの行は、字下げなしで書かれていれば字下げせず、
+字下げがあれば文の字下げにそろえ、本文の終わりでも同じです。
+字下げを加えたり除いたりすると、ディレクティブが残す空白だけの行が、できたり、
 なくなったりするからです。
+字下げの幅を変えても、空白だけの行のままです。
 
 [fixture: directives/after-comment]
-[fixture: directives/after-comment-indentation-kept]
-[fixture: directives/after-comment-at-end-of-text-kept]
+[fixture: directives/after-comment-indentation-aligned]
+[fixture: directives/after-comment-at-end-of-text]
 
 入力
 ([directives/bare-marker-input.mmd](../tests/fixtures/class/directives/bare-marker-input.mmd)):

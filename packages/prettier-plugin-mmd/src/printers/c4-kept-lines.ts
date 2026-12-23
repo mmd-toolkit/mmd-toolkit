@@ -95,7 +95,10 @@ export function findC4KeptLines(source: Source): KeptLines {
  * and terminal gaps. Common standalone comment lines use ordinary alignment
  * (diagrams/c4.md, Comments; docs/c4.md, Blank lines and Comments). Before a
  * statement, or the closing brace of a boundary, the gap stops where the
- * indentation of that line starts (see `findIndentationStart`).
+ * indentation of that line starts (see `findIndentationStart`). The gap is the
+ * ordinary one where it holds only lines of directives, and where it holds only
+ * spaces, tabs, and line breaks at the end of the diagram or after the `}` of a
+ * description block with a text.
  */
 export function c4KeptGapEnd(
   source: Source,
@@ -123,19 +126,81 @@ export function c4KeptGapEnd(
     const firstBreak = following.indexOf("\n")
     if (firstBreak === -1) return false
     if (
-      firstBreak === following.lastIndexOf("\n") &&
-      following.slice(firstBreak + 1).trim() === "" &&
       !following.includes("\u2028") &&
-      !following.includes("\u2029")
+      !following.includes("\u2029") &&
+      holdsOnlyDirectiveLines(source, comment.range[1], keptEnd)
     )
       return false
     const line = lineStartOf(source, comment.range[0])
-    const standalone = findTokensBetween(source, line, comment.range[0]).every(
-      (token) => token.type === "Directive",
+    const tokens = findTokensBetween(source, line, comment.range[0])
+    const previous = tokens.findLast((token) => token.type !== "Directive")
+    if (
+      [...source.text.slice(comment.range[1], end)].every((character) =>
+        " \t\r\n".includes(character),
+      ) &&
+      (!beforeStatement ||
+        (previous !== undefined && endsTextBlock(source, previous.range[1])))
     )
+      return false
+    const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   return takesBreak ? keptEnd : undefined
+}
+
+/**
+ * Whether the lines from the first line break at or after `start` to the line
+ * that `end` stands on, both of which are left out, each hold an indented
+ * directive and nothing else but spaces and tabs. mermaid.js can reject a line
+ * of a directive without indentation there, so such a line stays as written
+ * (docs/compatibility.md, C4 argument units and physical lines).
+ */
+function holdsOnlyDirectiveLines(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  // Each directive becomes one mark that no text holds, with the line breaks
+  // that it holds.
+  const directive = "\u0000"
+  let text = ""
+  let at = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Directive") continue
+    text += source.text.slice(at, item.range[0]) + directive
+    at = item.range[1]
+  }
+  const lines = (text + source.text.slice(at, end)).split("\n")
+  return (
+    lines
+      .slice(1, -1)
+      .every(
+        (line) =>
+          !line.startsWith(directive) &&
+          line.includes(directive) &&
+          line.replaceAll(directive, "").trim() === "",
+      ) && lines.at(-1)?.trim() === ""
+  )
+}
+
+/** Whether a description block with a text of the diagram ends at `end`. */
+function endsTextBlock(source: Source, end: number): boolean {
+  const diagram = source.root.body
+  return diagram.type === "C4Diagram" && holdsTextBlockEnd(diagram.body, end)
+}
+
+/** Whether a description block with a text among the statements, or in a boundary of them, ends at `end`. */
+function holdsTextBlockEnd(
+  statements: readonly C4Statement[],
+  end: number,
+): boolean {
+  return statements.some((statement) =>
+    statement.type === "C4BoundaryStatement"
+      ? holdsTextBlockEnd(statement.body, end)
+      : statement.type === "C4AccDescrBlockStatement" &&
+        statement.value !== null &&
+        statement.range[1] === end,
+  )
 }
 
 /**

@@ -5052,7 +5052,7 @@ const titleFollowRows = [
         tail: "",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: "\n",
+        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: true, other: false },

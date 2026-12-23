@@ -20,6 +20,7 @@ import {
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
+  layoutCompactEmptyDescriptionBlock,
   protectSemicolonPrefixes,
   replaceInAtoms,
   spansLinesThatCannotJoin,
@@ -75,7 +76,10 @@ export interface C4Unit {
 /**
  * Empty blocks introduce no separator. Group their authored adjacency before
  * the shared block printer chooses statement lines (diagrams/c4.md, Empty
- * description blocks; docs/c4.md, Empty description blocks).
+ * description blocks; docs/c4.md, Empty description blocks). A block with a
+ * text ends its line where a statement follows the empty blocks after it: they
+ * then stand on the line of that statement (docs/c4.md, Statements one per
+ * line).
  */
 export function groupC4Units(
   source: Source,
@@ -97,6 +101,30 @@ export function groupC4Units(
         statements: [...previous.statements, statement],
       }
     } else units.push({ range: statement.range, statements: [statement] })
+  }
+  return units.flatMap(splitAfterTextBlocks)
+}
+
+/** Splits a unit after each description block with a text that a statement follows. */
+function splitAfterTextBlocks(unit: C4Unit): C4Unit[] {
+  const { statements } = unit
+  const last = statements.findLastIndex(
+    (statement) => !isEmptyC4Block(statement),
+  )
+  const units: C4Unit[] = []
+  let from = 0
+  for (let index = 0; index < statements.length; index++) {
+    const statement = statements[index]
+    const splits =
+      index < last &&
+      statement.type === "C4AccDescrBlockStatement" &&
+      !isEmptyC4Block(statement)
+    if (!splits && index < statements.length - 1) continue
+    units.push({
+      range: [statements[from].range[0], statement.range[1]],
+      statements: statements.slice(from, index + 1),
+    })
+    from = index + 1
   }
   return units
 }
@@ -161,8 +189,9 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
 
 /**
  * Null blocks before a body use ordinary description columns without changing
- * their adjacency or line breaks. Protected source stays written (ast/c4.md,
- * C4Diagram and C4BoundaryStatement; docs/c4.md, Empty description blocks).
+ * their adjacency, and an empty interior is compacted as in any description
+ * block. Protected source stays written (ast/c4.md, C4Diagram and
+ * C4BoundaryStatement; docs/c4.md, Empty description blocks).
  */
 function indentC4BeforeBody(
   source: Source,
@@ -175,6 +204,11 @@ function indentC4BeforeBody(
     if (text.includes(";") || holdsJoiningRegion(source, ...block.range))
       continue
     aligned = spaceDescriptionOpening(source, block.range[0], aligned)
+    const compacted = compactEmptyInterior(source, block, aligned)
+    if (compacted !== null) {
+      aligned = compacted
+      continue
+    }
     if (!text.includes("\n")) continue
     aligned = indentDescriptionLines(
       source,
@@ -183,6 +217,28 @@ function indentC4BeforeBody(
     )
   }
   return aligned
+}
+
+/**
+ * The layout with nothing between the braces of a null block whose interior is
+ * only whitespace, as `layoutCompactEmptyDescriptionBlock` prints it elsewhere;
+ * null where the block holds text or trivia, or cannot join its lines.
+ */
+function compactEmptyInterior(
+  source: Source,
+  block: C4AccDescrBlockStatement,
+  layout: AtomLayout,
+): AtomLayout | null {
+  const compact = layoutCompactEmptyDescriptionBlock(source, ...block.range)
+  if (block.value !== null || compact === null) return null
+  return {
+    ...layout,
+    rules: new Map([...layout.rules, ...compact.rules]),
+    joinedBefore: new Set([
+      ...(layout.joinedBefore ?? []),
+      ...(compact.joinedBefore ?? []),
+    ]),
+  }
 }
 
 /** The boundary braces, outside arguments and beforeBody blocks. */
@@ -317,8 +373,13 @@ export function layoutC4Call(
       (argument) =>
         argument.range[0] <= previous.start && atom.end <= argument.range[1],
     )
-    if (namedGap && gap.includes("\n")) keptBreaksBefore.add(atom.start)
-    const keepsPhysicalLine = gap.includes("\n") && !afterCall && !namedGap
+    const breaksLine = breaksLineOutsideDirectives(
+      source,
+      previous.end,
+      atom.start,
+    )
+    if (namedGap && breaksLine) keptBreaksBefore.add(atom.start)
+    const keepsPhysicalLine = breaksLine && !afterCall && !namedGap
     const keepsCommaGap =
       beforeComma && !bareEnds.has(previous.end) && before !== "("
     const keepsAdjacentUnits =
@@ -379,6 +440,25 @@ export function layoutC4Call(
   return statement.type === "C4BoundaryStatement" && opening?.value === "{"
     ? alignBlockOpeningLine(source, layout, opening.range[0])
     : layout
+}
+
+/**
+ * Whether a line ends between `from` and `to` outside the directives there. A
+ * line break inside a directive stays with the directive, so the whitespace
+ * beside it is that of a gap on one line (docs/c4.md, Directives).
+ */
+function breaksLineOutsideDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let at = from
+  for (const item of findTriviaBetween(source, from, to)) {
+    if (item.type !== "Directive") continue
+    if (source.text.slice(at, item.range[0]).includes("\n")) return true
+    at = item.range[1]
+  }
+  return source.text.slice(at, to).includes("\n")
 }
 
 /**

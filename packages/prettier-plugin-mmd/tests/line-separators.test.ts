@@ -21796,7 +21796,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ps-empty-block-gap",
     'C4Context accDescr {\u2029}\naccDescr {}Person(a,"A")',
-    'C4Context accDescr {\u2029}\n  accDescr {}Person(a, "A")\n',
+    'C4Context accDescr {}\n  accDescr {}Person(a, "A")\n',
   ],
   [
     "c4: cr-bare-and-named-values",
@@ -43779,7 +43779,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and empty lines in a C4 diagram",
       'C4Context\nPerson(a, "A") %% c\n\n\n',
-      'C4Context\n  Person(a, "A") %% c\n\n\n',
+      'C4Context\n  Person(a, "A") %% c\n',
     ],
     [
       "a final comment on a line of its own and empty lines in a C4 diagram",
@@ -43814,7 +43814,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a last line of one space after a line break in a C4 diagram",
       'C4Context\nPerson(a, "A") %% c\n \n',
-      'C4Context\n  Person(a, "A") %% c\n \n',
+      'C4Context\n  Person(a, "A") %% c\n',
     ],
     [
       "a final comment after a statement and a last line of two spaces without a line break in a kanban board",
@@ -43993,16 +43993,6 @@ const c4GapAfterCommentExamples: readonly (readonly [
   string,
   string,
 ])[] = [
-  [
-    "a comment after the brace of an accDescr block and empty lines in a C4 diagram",
-    'C4Context\naccDescr {\nD\n} %% c\n\n\nPerson(a, "A")\n',
-    'C4Context\n  accDescr {\n    D\n  } %% c\n\n\n  Person(a, "A")\n',
-  ],
-  [
-    "a comment after the brace of an accDescr block and empty lines at the end of a C4 diagram",
-    "C4Context\naccDescr {\nD\n} %% c\n\n\n",
-    "C4Context\n  accDescr {\n    D\n  } %% c\n\n\n",
-  ],
   [
     "a comment after the header and empty lines in a C4 diagram",
     'C4Context %% c\n\n\nPerson(a, "A")\n',
@@ -44407,27 +44397,27 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a final comment after a Rel and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nPerson(b, "B")\nRel(a, b, "x") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x") %% c\n',
   ],
   [
     "a final comment after a System and empty lines in a C4 diagram",
     'C4Context\nSystem(s, "S") %% c\n\n\n',
-    'C4Context\n  System(s, "S") %% c\n\n\n',
+    'C4Context\n  System(s, "S") %% c\n',
   ],
   [
     "a final comment after an UpdateElementStyle and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nUpdateElementStyle(a, "green") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, "green") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, "green") %% c\n',
   ],
   [
     "a final comment after an UpdateLayoutConfig and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nUpdateLayoutConfig($c4ShapeInRow="2") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  UpdateLayoutConfig($c4ShapeInRow = "2") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  UpdateLayoutConfig($c4ShapeInRow = "2") %% c\n',
   ],
   [
     "a final comment after the brace that closes a boundary and empty lines in a C4 diagram",
     'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n\n',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n\n\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
   ],
   [
     "a comment after a title followed by empty lines and a statement in a C4 diagram",
@@ -44544,6 +44534,16 @@ const directiveAndCommentLineExamples: readonly (readonly [
     'C4Context\naccDescr: T  %%{x}%%\u00a0\nPerson(a, "A")\n',
     'C4Context\n  accDescr: T %%{x}%%\n  Person(a, "A")\n',
   ],
+  [
+    "a comment after the brace of an accDescr block and empty lines in a C4 diagram",
+    'C4Context\naccDescr {\nD\n} %% c\n\n\nPerson(a, "A")\n',
+    'C4Context\n  accDescr {\n    D\n  } %% c\n\n  Person(a, "A")\n',
+  ],
+  [
+    "a comment after the brace of an accDescr block and empty lines at the end of a C4 diagram",
+    "C4Context\naccDescr {\nD\n} %% c\n\n\n",
+    "C4Context\n  accDescr {\n    D\n  } %% c\n",
+  ],
 ]
 
 describe("the directives and comments on the lines of a kanban board, a mindmap, and a C4 diagram", () => {
@@ -44570,16 +44570,6 @@ const lastLineAfterCommentExamples: readonly (readonly [
     "a final comment after a statement, two empty lines, and a last line of two spaces in a kanban board",
     "kanban\n  S[x] %% c\n\n\n  ",
     "kanban\n  S[x] %% c\n\n\n  \n",
-  ],
-  [
-    "a final comment after a statement, an empty line, and a last line of one space in a C4 diagram",
-    'C4Context\nPerson(a, "A") %% c\n\n ',
-    'C4Context\n  Person(a, "A") %% c\n\n \n',
-  ],
-  [
-    "a final comment after the brace that closes a boundary, an empty line, and a last line of one space in a C4 diagram",
-    'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n ',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n\n \n',
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a kanban board",
@@ -44685,16 +44675,6 @@ const lastLineAfterCommentExamples: readonly (readonly [
     "a final comment after the brace of an accDescr block and a last line of one space without a line break in a C4 diagram",
     "C4Context\naccDescr {\nT\n} %% c\n ",
     "C4Context\n  accDescr {\n    T\n  } %% c\n",
-  ],
-  [
-    "a final comment after the brace of an accDescr block and a last line of one space after a line break in a C4 diagram",
-    "C4Context\naccDescr {\nT\n} %% c\n \n",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n \n",
-  ],
-  [
-    "a final comment after the brace of an accDescr block, an empty line, and a last line of one space in a C4 diagram",
-    "C4Context\naccDescr {\nT\n} %% c\n\n ",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n\n \n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of a U+2028 without a line break in a C4 diagram",
@@ -44852,6 +44832,26 @@ const lastLineLeftOutAfterCommentExamples: readonly (readonly [
     "a last line of one space after an empty line and a line break after a final comment on a line of its own in a kanban board",
     "kanban\n  S[x]\n%% c\n\n \n",
     "kanban\n  S[x]\n  %% c\n",
+  ],
+  [
+    "a final comment after a statement, an empty line, and a last line of one space in a C4 diagram",
+    'C4Context\nPerson(a, "A") %% c\n\n ',
+    'C4Context\n  Person(a, "A") %% c\n',
+  ],
+  [
+    "a final comment after the brace that closes a boundary, an empty line, and a last line of one space in a C4 diagram",
+    'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n ',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
+  ],
+  [
+    "a final comment after the brace of an accDescr block and a last line of one space after a line break in a C4 diagram",
+    "C4Context\naccDescr {\nT\n} %% c\n \n",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
+  ],
+  [
+    "a final comment after the brace of an accDescr block, an empty line, and a last line of one space in a C4 diagram",
+    "C4Context\naccDescr {\nT\n} %% c\n\n ",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
   ],
 ]
 

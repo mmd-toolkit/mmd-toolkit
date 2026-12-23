@@ -36,7 +36,7 @@ import {
   accessibilityTextSlots,
   blankTextSlots,
   c4ArgumentFields,
-  c4NamedTextFields,
+  c4NameFields,
   c4TextFields,
   c4UnreachedTextFields,
   classAttributeSlots,
@@ -991,29 +991,38 @@ function findTexts(source: Source): Texts {
 
 /**
  * Records the ranges of the texts among the arguments of a C4 statement: a
- * string or a bare literal at the place of a text, and a named attribute of a
- * text at its own place (see `c4ArgumentFields`).
+ * string or a bare literal at the place of a text (see `c4ArgumentFields`), and
+ * a named attribute of a text at any place after the aliases, since mermaid.js
+ * stores its value under its name, not under the place.
  */
 function collectC4Texts(
   node: C4BoundaryStatement | C4ElementStatement | C4RelationshipStatement,
   found: FoundText[],
 ): void {
   const fields = c4ArgumentFields[node.keyword]
+  const unreachedFields = c4UnreachedTextFields[node.type] ?? []
   node.arguments.forEach((argument, index) => {
     const field = fields[index]
-    if (argument === null || field === undefined) return
-    const unreached = c4UnreachedTextFields[node.type]?.includes(field) ?? false
+    if (argument === null) return
     if (
       (argument.type === "StringLiteral" || argument.type === "C4Literal") &&
+      field !== undefined &&
       c4TextFields.has(field)
     ) {
-      found.push({ range: argument.range, blank: false, unreached })
-    } else if (
-      argument.type === "C4NamedAttribute" &&
-      c4NamedTextFields.has(field) &&
-      argument.key?.value === field
-    ) {
-      found.push({ range: argument.value.range, blank: false, unreached })
+      found.push({
+        range: argument.range,
+        blank: false,
+        unreached: unreachedFields.includes(field),
+      })
+    } else if (argument.type === "C4NamedAttribute" && argument.key !== null) {
+      const name = argument.key.value
+      if (!c4NameFields.has(field ?? "") && c4TextFields.has(name)) {
+        found.push({
+          range: argument.value.range,
+          blank: false,
+          unreached: unreachedFields.includes(name),
+        })
+      }
     }
   })
 }

@@ -1120,18 +1120,20 @@ function isC4Text(node: Node, item: Node, index: number): boolean {
 
 /**
  * A name of a C4 diagram that every version of mermaid.js reads the same
- * without quotes: ASCII letters, digits, `_`, `-`, and `.`, with spaces between
- * them. The lexer takes any character but a `,` into an argument without
- * quotes, but a `"` or a `$` at its start begins a string or a key, a `)`
- * there ends the call, and the stages before the lexer give `%%`, `#`, and `;`
- * a meaning.
+ * without quotes. The lexer takes any character but a `,` into an argument
+ * without quotes, but a `$` at its start begins a key, and `%%{` begins a
+ * directive. A name with a `)` keeps its quotes, since the call would look
+ * closed after it, and so does one with whitespace at an end, which the quotes
+ * show to be part of it (docs/c4.md, Quotes).
  */
 function c4Name(text: string): string | undefined {
   return text !== "" &&
     text.trim() === text &&
-    [...text].every(
-      (character) => isWordCharacter(character) || "-. ".includes(character),
-    )
+    !text.startsWith("$") &&
+    !text.includes(",") &&
+    !text.includes(")") &&
+    !text.includes("%%{") &&
+    !holdsLineTerminator(text)
     ? text
     : undefined
 }
