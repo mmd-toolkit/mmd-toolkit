@@ -353,8 +353,8 @@ under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 So `Make tea : 5: Me` is printed `Make tea: 5: Me`.
 
-Where a name of a section has padding before its colon (more than one whitespace
-character, or a tab), the colons of the section are lined up as those of a Gantt
+Where the name of a task of a section has padding before its colon (more than
+one space, or a tab), the colons of the section are lined up as those of a Gantt
 chart are, by
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) (see
 [Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
@@ -366,15 +366,19 @@ colons touch them. The tasks before the first `section` are a section. A task is
 left out of the column where it runs over lines, also by a U+2028 or a U+2029,
 where a directive stands before it on its line or at the end of its description,
 and where its description is `title` or `section`, which whitespace after it
-would turn into that statement. A section where a name holds a tab is left as
-written, and so are one where lining the colons up would make a line longer than
-`printWidth`, as in a Gantt chart, and a journey that declares `white-space`,
-since its CSS may draw the whitespace.
+would turn into that statement; its padding does not make the colons of its
+section be lined up. A section where a name holds a tab is left as written, and
+so is one where lining the colons up would make a line longer than `printWidth`,
+as in a Gantt chart.
 
-In a section that is not lined up, a description that ends with a whitespace
-character other than a space or a tab (`A\u3000 : 5` with U+3000), a description
-that holds a directive, and a task over several lines keep the whitespace before
-their colons.
+A task that is left out of the column, and a task of a section that is not lined
+up, keep the whitespace before their colons where it is padding. One space there
+is left out, except after a description that holds a directive or ends with a
+whitespace character other than a space or a tab (`A\u3000 : 5` with U+3000).
+
+In a journey that declares `white-space`, every task keeps the whitespace before
+its colon as written, whether its section has padding or not, since its CSS may
+draw the whitespace.
 
 [fixture: task-data/description-blank-dropped] [fixture:
 task-data/description-blank-dropped-per-section] [fixture:
@@ -392,7 +396,9 @@ task-data/column-directive-at-description-end-kept] [fixture:
 task-data/column-over-lines-kept] [test: the description of a task of a user
 journey with a directive that holds a line break or a semicolon] [fixture:
 task-data/column-tab-in-name-kept] [fixture: task-data/column-white-space-kept]
-[fixture: task-data/column-too-wide-kept]
+[fixture: task-data/column-too-wide-kept] [fixture:
+task-data/column-left-out-task-padding] [fixture:
+task-data/colon-white-space-one-space-kept]
 
 A description may hold quotes, tags, `%`, and keywords inside it.
 

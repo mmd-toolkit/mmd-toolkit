@@ -359,7 +359,7 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 を参照してください。
 そのため `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
 
-節のどれかの名前が、コロンの前に余白（2 つ以上の空白文字かタブ）を持つ節は、
+節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
 Gantt 図と同じく、コロンの桁をそろえます。
 これは[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与える形です。
 詳しくは [桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
@@ -375,16 +375,20 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 行の中で前にディレクティブがあるタスク、説明がディレクティブで終わるタスク、
 説明が `title` か `section` のタスクは、桁の対象にしません。
 `title` と `section` は、後ろに空白を足すと、その文になるためです。
+桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
 名前にタブを含む節は、書かれたままにします。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、
 書かれたままにします。
-`white-space` を宣言する journey も、CSS が空白を描くことがあるので、
-書かれたままにします。
 
-桁をそろえない節では、
-空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）、
-ディレクティブを含む説明、複数行にわたるタスクは、
-コロンの前の空白を書かれたままにします。
+桁の対象にしないタスクと、桁をそろえない節のタスクは、
+コロンの前の空白が余白なら、書かれたままにします。
+空白 1 つは除きます。
+ただし、ディレクティブを含む説明と、
+空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）の後では、
+残します。
+
+`white-space` を宣言する journey では、CSS が空白を描くことがあるので、
+節に余白があってもなくても、どのタスクもコロンの前の空白を書かれたままにします。
 
 [fixture: task-data/description-blank-dropped]
 [fixture: task-data/description-blank-dropped-per-section]
@@ -404,6 +408,8 @@ Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節
 holds a line break or a semicolon] [fixture: task-data/column-tab-in-name-kept]
 [fixture: task-data/column-white-space-kept]
 [fixture: task-data/column-too-wide-kept]
+[fixture: task-data/column-left-out-task-padding]
+[fixture: task-data/colon-white-space-one-space-kept]
 
 説明には、引用符、タグ、`%`、キーワードを含められます。
 

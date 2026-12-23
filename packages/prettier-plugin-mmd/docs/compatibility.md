@@ -18794,10 +18794,9 @@ See [Task data](./journey.md#task-data) and
   ends of a section name, as in `section  S` with two spaces, stays as written
   because removing it changes the drawing in every version that counts (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  The whitespace before the colon of a task description is lined up in a section
-  whose descriptions are padded and left out elsewhere (see
-  [Task data](./journey.md#task-data)), and the spaces and tabs at the ends of a
-  `title` are left out (see
+  The whitespace before the colon of a task description is lined up, left out,
+  or kept as written as [Task data](./journey.md#task-data) says, and the spaces
+  and tabs at the ends of a `title` are left out (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
   spaces and tabs between a keyword and what it takes, as Prettier prints

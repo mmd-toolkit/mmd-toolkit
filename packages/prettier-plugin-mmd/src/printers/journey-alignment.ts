@@ -42,7 +42,9 @@ const keywordsThatTakeText: ReadonlySet<string> = new Set(["title", "section"])
  * have their colons touching them, since a journey writes its colon so
  * (docs/journey.md, Task data). The whitespace stays as written in a section
  * with padding whose colons are not moved, and before the colon of a task with
- * padding that is no part of its section's tasks.
+ * padding that is no part of its section's tasks. In a journey that declares
+ * `white-space`, it stays as written before the colon of every task, since its
+ * CSS may draw the whitespace.
  */
 export function findJourneyColons(
   source: Source,
@@ -59,10 +61,10 @@ export function findJourneyColons(
   )
     return cached
   const sections = findSections(source, statements, kept, stays)
-  const columns =
-    settingsDeclareWhiteSpace(source) === "none"
-      ? lineUpColons(sections, options, columnOf)
-      : new Map<JourneyTaskStatement, number>()
+  const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
+  const columns = declaresWhiteSpace
+    ? new Map<JourneyTaskStatement, number>()
+    : lineUpColons(sections, options, columnOf)
   const asWritten = new Set<JourneyTaskStatement>()
   for (const section of sections.filter(isPadded))
     for (const row of section)
@@ -71,8 +73,8 @@ export function findJourneyColons(
   for (const statement of statements) {
     if (
       statement.type === "JourneyTaskStatement" &&
-      !rowTasks.has(statement) &&
-      hasPadding(source, statement)
+      (declaresWhiteSpace ||
+        (!rowTasks.has(statement) && hasPadding(source, statement)))
     )
       asWritten.add(statement)
   }
