@@ -664,6 +664,7 @@ export function readGapElement(
     const breaksLine =
       isLineSeparator(character) &&
       (isFollowedByJoiningRegion(source, offset + 1) ||
+        startsLastCommentRegion(source, offset + 1) ||
         (source.commentsEndAtLineSeparators &&
           findCommentEndingAt(source, offset) !== undefined))
     return { element: { kind: "whitespace", breaksLine }, end: offset + 1 }
@@ -812,6 +813,21 @@ function scanLines(
   }
   current.spaceAfter = spacePending
   return lines
+}
+
+/**
+ * Whether the region of a comment line of a state diagram that joins no lines
+ * starts at `offset`: mermaid.js reads the U+2028 or U+2029 before it as a
+ * line end when it removes the region, so a directive of the region stands on a
+ * line of its own (docs/state.md, Line separators).
+ */
+function startsLastCommentRegion(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "StateDiagram" &&
+    source.joiningRegions.some(
+      (region) => region.start === offset && !region.hasTextAfter,
+    )
+  )
 }
 
 /**

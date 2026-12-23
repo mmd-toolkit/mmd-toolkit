@@ -2661,12 +2661,21 @@ changes with it.
 [test: a second description of an alias with spaces after a U+2028]
 
 A comment line that stands after a U+2028 or U+2029, with nothing after it but
-comment lines, directive lines, and lines of whitespace, is the exception: it
-goes to a line of its own, and the character before it is left out, as
+`%%` comment lines, directive lines, and lines of whitespace, is the exception:
+it goes to a line of its own, and the character before it is left out, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 says. `A --> B : x`, a U+2028, and `%% c` at the end of the text are printed
 `A --> B : x` and, on the next line, `%% c`. A line that a `;` keeps stays as
-written.
+written. A closed directive between the character and the comment line stands on
+a line of its own too: once the directives are removed, the comment line starts
+right after the character
+([Comment lines](../../spec/docs/common.md#comment-lines)), so a line ends at
+the character, and it is printed as a line break, as
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+gives for a character that ends a statement. `A`, U+2028, `%%{x}%%`, a line
+break, and `%% c` are printed `A`, `%%{x}%%`, and `%% c` on three lines. A
+directive there that is not closed takes the line break after it, so the line
+before it, the directive, and the comment line stay as written.
 
 [test: state: U+2028 before a comment line at the end of the text] [test: state:
 U+2029 before a comment line at the end of the text] [test: state: U+2028 before
@@ -2674,7 +2683,14 @@ a directive and a comment line at the end of the text] [test: state: U+2028
 before a comment line at the end of the text after a classDef] [test: state:
 U+2028 before a comment line at the end of the text after the header] [test:
 state: U+2028 before a last comment line on a line that a ; keeps] [test: state:
-U+2028 before a comment line that a statement follows]
+U+2028 before a comment line that a statement follows] [test: state: U+2028
+before a comment line that a directive follows] [test: state: U+2028 before a
+comment line that a directive over two lines follows] [test: state: U+2028
+before a comment line that two directives and a comment follow] [test: state:
+U+2028 before a directive line and a comment line] [test: state: U+2028 before a
+comment line that an unclosed directive follows] [test: state: U+2028 before a
+comment line that a number-sign comment follows] [test: state: U+2028 before an
+unclosed directive and a comment line]
 
 Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. A separator outside that interior still keeps the line

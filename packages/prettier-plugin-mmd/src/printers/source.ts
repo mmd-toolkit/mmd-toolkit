@@ -761,8 +761,25 @@ function holdsSemicolonOnLine(text: string, offset: number): boolean {
 }
 
 /**
+ * The ranges that `findReadEnd` passes over: the comment regions, and in a
+ * state diagram also the directives, which mermaid.js removes, so that a
+ * comment line that only they follow joins no line that is read
+ * (docs/state.md, Line separators).
+ */
+function findUnreadRanges(
+  root: Root,
+  regions: readonly Range[],
+): readonly Range[] {
+  if (root.body.type !== "StateDiagram") return regions
+  return mergeRanges([
+    ...regions,
+    ...root.directives.map((directive) => directive.range),
+  ])
+}
+
+/**
  * Where the text that the lexer reads ends: after the last character that is no
- * whitespace and lies in none of the `regions` that mermaid.js removes, and, with
+ * whitespace and lies in none of the `regions` that are not read, and, with
  * `skipsSemicolons`, no `;`.
  */
 function findReadEnd(
@@ -888,9 +905,10 @@ function findCommentRegions(
   // drops them, except one on the line that follows the region, which stays
   // with the line that the region joins
   // (docs/flowchart.md, Semicolons).
-  const readEnd = findReadEnd(text, all, false)
+  const unread = findUnreadRanges(root, all)
+  const readEnd = findReadEnd(text, unread, false)
   const statementEnd = diagramBodiesWithSeparatingSemicolons.has(root.body.type)
-    ? findReadEnd(text, all, true)
+    ? findReadEnd(text, unread, true)
     : readEnd
   const joining: JoiningRegion[] = regions.map((region) => ({
     ...region,

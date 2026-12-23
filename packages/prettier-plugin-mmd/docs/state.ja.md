@@ -2882,7 +2882,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 
 [test: a second description of an alias with spaces after a U+2028]
 
-U+2028 か U+2029 の後ろに立つコメント行は、後に続くのがコメント行、
+U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。
 コメント行は独立した行に移り、その前の文字は出力しません。
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2890,6 +2890,19 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのがコ�
 テキストの末尾の `A --> B : x`、U+2028、`%% c` は、`A --> B : x` と、
 次の行の `%% c` に出力します。
 `;` が保持する行は、書かれたままにします。
+その文字とコメント行の間の閉じたディレクティブも、独立した行に置きます。
+ディレクティブを除くと、
+コメント行はその文字の直後から始まるので
+([コメント行](../../spec/docs/common.ja.md#コメント行))、
+その文字で行が終わります。
+そのため、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が文を終わらせる文字について与えるとおり、改行として印字します。
+`A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
+`%% c` の 3 行になります。
+そこに閉じていないディレクティブがあれば、
+そのディレクティブが後の改行を取り込むので、その前の行、ディレクティブ、
+コメント行は書かれたままにします。
 
 [test: state: U+2028 before a comment line at the end of the text]
 [test: state: U+2029 before a comment line at the end of the text]
@@ -2898,6 +2911,13 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのがコ�
 [test: state: U+2028 before a comment line at the end of the text after the header]
 [test: state: U+2028 before a last comment line on a line that a ; keeps]
 [test: state: U+2028 before a comment line that a statement follows]
+[test: state: U+2028 before a comment line that a directive follows]
+[test: state: U+2028 before a comment line that a directive over two lines follows]
+[test: state: U+2028 before a comment line that two directives and a comment follow]
+[test: state: U+2028 before a directive line and a comment line]
+[test: state: U+2028 before an unclosed directive and a comment line]
+[test: state: U+2028 before a comment line that an unclosed directive follows]
+[test: state: U+2028 before a comment line that a number-sign comment follows]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 その内側以外に区切り文字があれば、行は書かれたまま残します。

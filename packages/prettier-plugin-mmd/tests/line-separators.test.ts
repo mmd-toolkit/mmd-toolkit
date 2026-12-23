@@ -246,6 +246,41 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A;\u2028%% c\n",
   ],
   [
+    "state: U+2028 before a comment line that a directive follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive over two lines follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{init: {\n}}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{init: {\n}}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that two directives and a comment follow",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%% %%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%% %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a directive line and a comment line",
+    "stateDiagram-v2\nA\u2028%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that an unclosed directive follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n%%{x\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n  %%{x\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a number-sign comment follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A : x\u2028%% c\n# d\n",
+  ],
+  [
+    "state: U+2028 before an unclosed directive and a comment line",
+    "stateDiagram-v2\nA : x\u2028%%{x\n%% c\n",
+    "stateDiagram-v2\n  A : x\u2028%%{x\n%% c\n",
+  ],
+  [
     "state: U+2028 before a comment line that a statement follows",
     "stateDiagram-v2\nA\u2028%% c\n\nC\n",
     "stateDiagram-v2\n  A\u2028%% c\n\n  C\n",
