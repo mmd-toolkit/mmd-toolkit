@@ -44110,12 +44110,12 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "a no-break space before the directive that ends the text of a card",
     "kanban\n  S\n    A[x]\u00a0%%{x}%%\n",
-    "kanban\n  S\n    A[x]\u00a0%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "U+3000 before the directive that ends the text of a card",
     "kanban\n  S\n    A[x]\u3000%%{x}%%\n",
-    "kanban\n  S\n    A[x]\u3000%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "a no-break space after the directive that ends the text of a card",
@@ -44135,12 +44135,12 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "U+3000 before the first directive that ends the text of a card, with spaces after the last",
     "kanban\n  S\n    A[x]\u3000%%{x}%%  \n",
-    "kanban\n  S\n    A[x]\u3000%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "a no-break space before the first directive that ends the text of a card, with spaces after the last",
     "kanban\n  S\n    A[x]\u00a0%%{x}%%  \n",
-    "kanban\n  S\n    A[x]\u00a0%%{x}%%\n",
+    "kanban\n  S\n    A[x] %%{x}%%\n",
   ],
   [
     "a no-break space between two directives that end the text of a card",
@@ -44178,9 +44178,29 @@ const kanbanCardDirectiveExamples: readonly (readonly [
     "kanban\n  S\n    t  %%{x}%% u %%{y}%%\n",
   ],
   [
+    "U+2028 inside the directive that ends the text of a card",
+    "kanban\n  S\n    A[x]    %%{x\u2028y}%%  \n",
+    "kanban\n  S\n    A[x] %%{x\u2028y}%%\n",
+  ],
+  [
+    "U+2029 inside the directive that ends the text of a card",
+    "kanban\n  S\n    A[x]    %%{x\u2029y}%%  \n",
+    "kanban\n  S\n    A[x] %%{x\u2029y}%%\n",
+  ],
+  [
+    "a directive on the line of a column with a data block",
+    "kanban\n  A@{ priority: 'High' }  %%{y}%%  \n",
+    "kanban\n  A@{ priority: 'High' } %%{y}%%\n",
+  ],
+  [
+    "a no-break space before the directive on the line of a column",
+    "kanban\n  A[x]\u00a0%%{y}%%\n",
+    "kanban\n  A[x] %%{y}%%\n",
+  ],
+  [
     "spaces after the directive on the line of a column with a shape",
     "kanban\n  A[x] %%{y}%%  \n",
-    "kanban\n  A[x] %%{y}%%  \n",
+    "kanban\n  A[x] %%{y}%%\n",
   ],
   [
     "spaces after the directive on the line of a column with a bare id",
@@ -44337,7 +44357,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a tab after the directive on the line of a column",
     "kanban\n  A[x] %%{y}%%\u0009\n",
-    "kanban\n  A[x] %%{y}%%\u0009\n",
+    "kanban\n  A[x] %%{y}%%\n",
   ],
   [
     "a tab after the directive on the line of a column with a bare id",
@@ -49903,6 +49923,16 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "kanban class line: U+2028 inside the directive of a column",
+    "kanban\n  S\n  :::c  %%{x\u2028y}%%  \n    A\n",
+    "kanban\n  S\n  :::c %%{x\u2028y}%%\n    A\n",
+  ],
+  [
+    "kanban icon line: U+2028 inside the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{x\u2028y}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{x\u2028y}%%\n",
+  ],
+  [
     "kanban class line: U+3000 and spaces after the directive of a card",
     "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
     "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
@@ -49910,12 +49940,12 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%% %% c  \n",
   ],
   [
     "kanban class line: a no-break space before the directive of a card",
     "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%%\n",
   ],
   [
     "kanban class line: a directive with a semicolon of a card",
@@ -49945,7 +49975,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a no-break space before the directive of a card",
     "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%%\n",
   ],
   [
     "kanban icon line: a directive with a semicolon of a card",
@@ -49975,7 +50005,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: U+3000 before the directive of a card",
     "kanban\n  S\n    A\n    :::c\u3000%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    :::c\u3000%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%%\n",
   ],
   [
     "kanban class line: tabs around the directive of a card",
@@ -49995,7 +50025,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: U+3000 before the directive of a card",
     "kanban\n  S\n    A\n    ::icon(z)\u3000%%{wrap}%%  \n",
-    "kanban\n  S\n    A\n    ::icon(z)\u3000%%{wrap}%%\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%%\n",
   ],
   [
     "kanban icon line: tabs around the directive of a card",

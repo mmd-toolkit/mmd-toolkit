@@ -233,26 +233,36 @@ tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
 draws the same node, except where the CSS of the diagram can read the value of a
 `class` attribute (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace inside the text stays. An icon of nothing but spaces and tabs is
-printed as one space, which is the least that keeps it, since `::icon()` draws
-another SVG than `::icon( )` in every version that counts, and mermaid.js reads
-the same text for any number of spaces and tabs (see
+A run of spaces and tabs between two words of either is printed as one space:
+`:::big  red` with two spaces is printed `:::big red`. A line that starts with a
+directive keeps the runs and the spaces and tabs at the ends, as
+[Directives](#directives) says.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words of a text that is drawn the same with a run of spaces between
+them, as Prettier prints `A   B` in a paragraph of Markdown as `A B`. An icon of
+nothing but spaces and tabs is printed as one space, which is the least that
+keeps it, since `::icon()` draws another SVG than `::icon( )` in every version
+that counts, and mermaid.js reads the same text for any number of spaces and
+tabs (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A class of nothing but spaces and tabs is printed `:::` and one space.
 
-[fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
+[fixture: decorations/word-runs-joined] [fixture:
+decorations/whitespace-kept-after-leading-directive] [fixture:
+decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
 
 Where the CSS of the diagram can read the value of a `class` attribute, the text
-of an icon and the text of a class stay as written, with the spaces and tabs at
-their ends and the text of nothing but spaces and tabs, since mermaid.js writes
-them into the attribute (an icon in some of the versions that count) and CSS can
-tell them apart (see
+of an icon and the text of a class stay as written, with the runs between their
+words, the spaces and tabs at their ends and the text of nothing but spaces and
+tabs, since mermaid.js writes them into the attribute (an icon in some of the
+versions that count) and CSS can tell them apart (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The text of a node and the text of its shape are printed as they are printed
 where no such CSS stands.
 
-[fixture: decorations/icon-padding-kept-where-css-reads-class] [fixture:
+[fixture: decorations/word-runs-kept-where-css-reads-class] [fixture:
+decorations/icon-padding-kept-where-css-reads-class] [fixture:
 decorations/icon-tabs-kept-where-css-reads-class] [fixture:
 decorations/class-padding-kept-where-css-reads-class] [fixture:
 decorations/class-tabs-kept-where-css-reads-class] [fixture:
