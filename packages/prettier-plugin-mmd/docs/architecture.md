@@ -2615,8 +2615,11 @@ whose label holds a `;` follows, in a title of an architecture diagram]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:

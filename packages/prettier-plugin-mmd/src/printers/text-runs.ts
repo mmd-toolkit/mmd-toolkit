@@ -867,8 +867,9 @@ function findStartAfterDirectives(
  * The edits of `collapseRunEdits` for what stands at `[start, end)` after the
  * directives at the start of a text. The directives that end it are no part of
  * the text either, as on the line without the leading directives: the runs
- * before each of them are one space. The blanks that end the line are no run
- * between two words and stay as they are.
+ * before each of them are one space, and the blanks that end the line are left
+ * out. A text that a declared `white-space` reaches stays as written, with the
+ * gaps of those directives and the blanks.
  */
 function collapseRunEditsAfterDirectives(
   source: Source,
@@ -879,19 +880,26 @@ function collapseRunEditsAfterDirectives(
   // the directives that follow it.
   if (findTextEnd(source, start, end).semicolon !== null)
     return collapseRunEdits(source, start, end)
+  if (isReachedByWhiteSpace(source, start, end)) return []
   const edits: TextEdit[] = []
+  // A text that reaches over lines keeps what stands at its end.
+  const endsLine =
+    (end === source.text.length || isLineBreak(source.text[end])) &&
+    !source.text.slice(start, end).includes("\n")
   let textEnd = end
   for (;;) {
     let blanksStart = textEnd
     while (blanksStart > start && isSpaceOrTab(source.text[blanksStart - 1]))
       blanksStart--
     const directive = findClosedDirectiveRangeEndingAt(source, blanksStart)
-    if (textEnd < end && blanksStart < textEnd)
-      edits.unshift({ range: [blanksStart, textEnd], replacement: " " })
+    const atLineEnd = textEnd === end && endsLine
+    if (blanksStart < textEnd && (textEnd < end || atLineEnd))
+      edits.unshift({
+        range: [blanksStart, textEnd],
+        replacement: atLineEnd ? "" : " ",
+      })
     if (directive === undefined || directive[0] < start) {
-      const endsLine =
-        end === source.text.length || isLineBreak(source.text[end])
-      if (textEnd < end || endsLine) textEnd = blanksStart
+      if (textEnd < end || atLineEnd) textEnd = blanksStart
       break
     }
     textEnd = directive[0]

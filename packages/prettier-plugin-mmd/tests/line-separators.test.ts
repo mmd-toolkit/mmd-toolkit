@@ -18752,7 +18752,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "two directives with spaces between them that start the text of a title, of an architecture diagram",
     "title %%{x}%%  %%{y}%%  T  ",
-    "title %%{x}%% %%{y}%% T  ",
+    "title %%{x}%% %%{y}%% T",
   ],
   [
     "a directive that starts the text of a title and a directive that ends it, of an architecture diagram",
@@ -18772,7 +18772,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of an architecture diagram",
     "accDescr: %%{x}%%  T  ",
-    "accDescr: %%{x}%% T  ",
+    "accDescr: %%{x}%% T",
   ],
   [
     "a U+2028 inside the directive that starts the text of a title, two spaces and a text after it, spaces at the end, of an architecture diagram",
@@ -28009,7 +28009,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "two directives with spaces between them that start the text of a title, of a radar chart",
     "title %%{x}%%  %%{y}%%  T  ",
-    "title %%{x}%% %%{y}%% T  ",
+    "title %%{x}%% %%{y}%% T",
   ],
   [
     "a directive that starts the text of a title and a directive that ends it, of a radar chart",
@@ -28029,7 +28029,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of a radar chart",
     "accDescr: %%{x}%%  T  ",
-    "accDescr: %%{x}%% T  ",
+    "accDescr: %%{x}%% T",
   ],
   [
     "a U+2028 inside the directive that starts the text of a title, two spaces and a text after it, spaces at the end, of a radar chart",
@@ -37138,7 +37138,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "two directives with spaces between them that start the text of a title, of a Wardley map",
     "title %%{x}%%  %%{y}%%  T  ",
-    "title %%{x}%% %%{y}%% T  ",
+    "title %%{x}%% %%{y}%% T",
   ],
   [
     "a directive that starts the text of a title and a directive that ends it, of a Wardley map",
@@ -37158,7 +37158,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of a Wardley map",
     "accDescr: %%{x}%%  T  ",
-    "accDescr: %%{x}%% T  ",
+    "accDescr: %%{x}%% T",
   ],
   [
     "a U+2028 inside the directive that starts the text of a title, two spaces and a text after it, spaces at the end, of a Wardley map",
@@ -49499,6 +49499,16 @@ describe("a directive that touches the shape of a text, with a character beside 
     "keeps %s",
     async (_name, input, output) => {
       await expectKept(input, output)
+    },
+  )
+})
+
+describe("a directive that holds a U+2028 or U+2029 and starts the text of a title", () => {
+  it.each(["\u2028", "\u2029"])(
+    "keeps the runs of the sequence title after it (%j)",
+    async (separator) => {
+      const text = `sequenceDiagram\n  title %%{init: {${separator}}}%% A  b\n  A ->> B: x\n`
+      await expectKept(text, text)
     },
   )
 })
