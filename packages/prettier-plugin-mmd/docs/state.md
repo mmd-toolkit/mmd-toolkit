@@ -1977,9 +1977,12 @@ the `classDef` statement follows the color rule above.
 colors/style-read-as-description-kept-v1]
 
 A hexadecimal color immediately followed by a `;` that the line rule does not
-ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
-keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
-rule ignores, whether nothing, a space, or a form feed follows that later `;`:
+ignore keeps its case, since lower-casing it changes the figure in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`classDef k fill: #F9F;` and `classDef k fill:#F9F;;` keep `#F9F`. The `;` may
+stand before a directive and a later `;` that the line rule ignores, whether
+nothing, a space, or a form feed follows that later `;`:
 `classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
@@ -2322,7 +2325,10 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept.
+An ignored `;` beside another `;` is kept: with one `;` where
+`classDef c fill:#f00;;` and `style A fill:#f00;;` have two, the figure differs
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

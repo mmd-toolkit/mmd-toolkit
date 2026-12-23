@@ -3230,6 +3230,10 @@ style の続きになります。
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の `;` を 1 つにすると、
+図が変わるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

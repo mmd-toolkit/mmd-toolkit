@@ -2169,6 +2169,10 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/style-read-as-description-kept-v1]
 
 16 進数の色の直後に行規則が無視しない `;` がある場合、大文字と小文字を保ちます。
+小文字にすると 11.7.0、11.17.2、12.0.0、
+12.3.0 が図を違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `classDef k fill: #F9F;` と `classDef k fill:#F9F;;` は `#F9F` を保ちます。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
@@ -2534,6 +2538,10 @@ Db も別のスタイルを持ちます。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の `;` を 1 つにすると、
+図が変わるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

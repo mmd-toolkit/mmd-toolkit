@@ -995,13 +995,17 @@ It stays too when a directive follows it on its line, when a directive stands
 right before the `;` that is a unit of the statement, with or without whitespace
 between, when it is part of the style, as in `classDef zz fill: #f00;`, where
 `#f00;` is an entity, and when another `;` is beside it, with a directive
-between the two or not. Where it is part of the style, as in
-`classDef zz fill: #f00;`, dropping it changes the SVG: the `<style>` of
-`fill: #f00` holds a rule of the class that the `<style>` of `fill: #f00;` does
-not, and the `style` attribute of the leaf holds `#f00` for
-`classDef zz fill #f00` where it holds `&f00;` for `classDef zz fill #f00;`.
+between the two or not: with one `;` where `classDef zz color:#f00;;` has two,
+the figure differs (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where it is part of the style, as in `classDef zz fill: #f00;`, dropping it
+changes the SVG: the `<style>` of `fill: #f00` holds a rule of the class that
+the `<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf
+holds `#f00` for `classDef zz fill #f00` where it holds `&f00;` for
+`classDef zz fill #f00;`.
 
-[fixture: semicolons/class-terminator-comment-kept] [fixture:
+[fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
+semicolons/class-terminator-comment-kept] [fixture:
 semicolons/class-terminator-directive-run-moved] [fixture:
 semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
