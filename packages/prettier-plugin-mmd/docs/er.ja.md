@@ -2733,6 +2733,12 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 書かれたまま残します（[flowchart](./flowchart.ja.md#ディレクティブ)）。
 ほかの場所は、ここでは述べません。
+これらの形が U+2028 か U+2029、または行を書かれたまま残すのは、
+固定した版の mermaid.js では、その文字の代わりに空白か改行を置くと、
+描く図が変わるか拒否されるからです。
+`classDef` の文の名前とその後ろの間では、その文字は名前の一部です。
+代わりに空白を置くと、固定した版の mermaid.js では、
+クラス `c` の entity が違って描かれます。
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]

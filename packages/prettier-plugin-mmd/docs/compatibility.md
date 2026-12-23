@@ -5383,21 +5383,22 @@ diagram, or a treemap; the recorded class `style` and treemap `classDef` pairs
 draw the same figure without it. It is left out like a space or a tab, unless
 one of the characters above is among the whitespace at the end of a statement
 that keeps it. A class diagram, a flowchart, and an agentflow diagram then print
-the line as written, form feeds, spaces, and tabs included. A treemap whose line
-no `;` ends keeps the form feeds, drops the spaces and tabs after the last such
-character, and prints a run of them before it as one space; the whitespace after
-a directive stays as written. The figure is the same without the character for a
-block diagram, a state diagram, and the `style` of an agentflow diagram, so
-there it is removed; in the recorded pairs, the versions that count draw the
-same figure for the `style` of an agentflow diagram without a no-break space, a
-U+3000, a vertical tab, a byte order mark, a form feed, a U+2028, a U+2029, or a
-U+2028 and a U+2029 at the end. The pinned version rejects the text of a
-requirement diagram, a use case diagram, and a Venn diagram with any of the four
-characters, and the text of a quadrant chart with a no-break space, a U+3000, or
-a byte order mark, so the formatter rejects such a text too and leaves it
-unchanged. A vertical tab at the end of a `classDef` of a quadrant chart is
-removed: every version that counts and reads the text without it reads the text
-with it, and draws the same figure (see
+the line as written, form feeds, spaces, and tabs included. In a class diagram,
+a space or a line break in place of that run draws another figure. A treemap
+whose line no `;` ends keeps the form feeds, drops the spaces and tabs after the
+last such character, and prints a run of them before it as one space; the
+whitespace after a directive stays as written. The figure is the same without
+the character for a block diagram, a state diagram, and the `style` of an
+agentflow diagram, so there it is removed; in the recorded pairs, the versions
+that count draw the same figure for the `style` of an agentflow diagram without
+a no-break space, a U+3000, a vertical tab, a byte order mark, a form feed, a
+U+2028, a U+2029, or a U+2028 and a U+2029 at the end. The pinned version
+rejects the text of a requirement diagram, a use case diagram, and a Venn
+diagram with any of the four characters, and the text of a quadrant chart with a
+no-break space, a U+3000, or a byte order mark, so the formatter rejects such a
+text too and leaves it unchanged. A vertical tab at the end of a `classDef` of a
+quadrant chart is removed: every version that counts and reads the text without
+it reads the text with it, and draws the same figure (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
@@ -7190,6 +7191,11 @@ keep the drawn title.
 [test: C4 title: two U+2028 before a directive and a touching comment at the
 end] [test: Gantt title: two U+2028 before a directive and a touching comment at
 the end]
+
+A title of a pie chart or of a C4 diagram that holds a U+2028 beside a directive
+and is kept as written here is kept because, in some of the versions that count,
+a space or a line break in place of the character draws another figure or is
+rejected.
 
 | Follows the title                                                                       | Langium types but a treeView | treeView   | quadrant chart | the other types |
 | --------------------------------------------------------------------------------------- | ---------------------------- | ---------- | -------------- | --------------- |
@@ -19565,10 +19571,12 @@ draws it red, in every version that counts (`classDef cc fill: red`, U+2028, and
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The line also stays as written at the end of the value of the `classDef` of the
 class `treemapNode` of a treemap (`classDef treemapNode fill: red`, U+2028, and
-`%% c`). At the end of the value of a `style` of a class diagram, the line stays
-as written: a line break in place of the character changes the drawing in every
-version that counts, and a space changes the drawing of a `fill`, a `stroke`, or
-a `stroke-width` in the later ones with the `handDrawn` look (see
+`%% c`). A line break in place of the character changes the drawing there in
+11.17.2, 12.0.0, and 12.3.0. At the end of the value of a `style` of a class
+diagram, the line stays as written: a line break in place of the character
+changes the drawing in every version that counts, and a space changes the
+drawing of a `fill`, a `stroke`, or a `stroke-width` in the later ones with the
+`handDrawn` look (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space does not change the drawing of a `color`, since CSS drops the value in
 both forms (see

@@ -1961,7 +1961,8 @@ between the header and a direction]
 At the end of a title and at the end of the last event of a line, U+2028 and
 U+2029 are characters of the text and no spaces or tabs: the spaces after one
 are left out with the other spaces and tabs at the end of the text, and the
-spaces before it stay. Prettier removes spaces and tabs at a line's end, so
+spaces before it stay, as removing the character and them changes the accessible
+text. Prettier removes spaces and tabs at a line's end, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those after
 U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).

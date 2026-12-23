@@ -2645,6 +2645,10 @@ architecture-beta
 
 ### Accessibility lines
 
+An `accDescr:` line that holds a directive beside a U+2028 keeps the U+2028: a
+space or a line break in its place draws another figure in the pinned
+mermaid.js.
+
 Reuse shared `accTitle: value` and `accDescr: value`, except as the paragraphs
 below state, as the [paragraph on a directive before the text](#title) states,
 and as the [Semicolons](#semicolons) section states: the colon touches its

@@ -2016,6 +2016,10 @@ architecture-beta
 
 ### Accessibility lines
 
+ディレクティブが U+2028 に接する `accDescr:` の行は、U+2028 を残します。
+代わりに空白か改行を置くと、固定した版の mermaid.js では、
+描く図が変わるからです。
+
 共有の `accTitle: value` と `accDescr: value` を、下の段落と、
 [ディレクティブが前にある題](#title)と、
 [セミコロン](#semicolons)の節が述べるところを除いて使います。

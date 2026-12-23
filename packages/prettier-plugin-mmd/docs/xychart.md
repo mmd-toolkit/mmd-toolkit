@@ -1012,7 +1012,9 @@ same decision applies to a `;` in another statement on its final line (see
 multi-line-statements/semicolon-inside-joined] [fixture:
 multi-line-statements/semicolon-on-the-last-line-joined]
 
-Comment regions that join physical lines also keep their original layout.
+Comment regions that join physical lines also keep their original layout. Where
+such a region follows a U+2028 in a title, the pinned mermaid.js rejects a space
+or a line break in place of the U+2028.
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept] [test:
 xychart/multi-line-statements/header-comment-region-ls] [test:
