@@ -776,6 +776,8 @@ printed `title T`, and a U+2028 after the `end` of a subgraph of a flowchart is
 left out. Where a version that counts draws another figure with either of them,
 the character stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The formatter does not print this form at every such place yet; the document of
+the diagram type says where it still keeps the character.
 
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
@@ -828,10 +830,9 @@ an HTML element, and the declarations of CSS in the written order, and
 [its documentation](https://prettier.io/docs/rationale#what-prettier-is-not-concerned-about)
 names moving them as something that it is not concerned about. In JavaScript, a
 linter asks for such an order, as `sort-keys` of ESLint does, so that the author
-sees each place. Inside a statement, a directive stays between the two
-characters that it was written between, also in the middle of a word or of a
-mark, as Prettier leaves the comment of `f(1 /* a */, 2)` between the `1` and
-the `,`.
+sees each place. Inside a statement, a directive is not moved past a character
+that stays, also in the middle of a word or of a mark, as Prettier leaves the
+comment of `f(1 /* a */, 2)` between the `1` and the `,`.
 
 [fixture: requirement/fields/order-kept] [fixture:
 radar/source-order/declaration-order-kept] [fixture:
@@ -866,8 +867,8 @@ part that it left out would be gone before its author saw the mistake, with
 whatever else was written in it. So the part is printed, as Prettier prints both
 properties of `{ a: 1, a: 2 }`, both of two declarations of one property in a
 rule of CSS, and an empty function. The reason does not cover a mark that only
-separates or encloses: a `;`, a comma with no item beside it, or the brackets
-around a single item.
+separates or encloses: a `;`, the comma of an empty item, or the brackets around
+a single item.
 
 [fixture: radar/source-order/duplicate-zero-resolution] [fixture:
 usecase/multiline-values-and-order/repeated-order] [fixture:
@@ -912,18 +913,27 @@ and where it does not.
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
+
+The following forms are decided too, and the formatter does not print them yet.
+Until it does, the document of the diagram type says what it prints.
+
 - In every diagram type, a directive between two statements on one line, or
   between the header and a statement after it, stands on a line of its own:
   `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
-  `%%{init: {}}%%`, and `D`. A directive sets options of the whole diagram, and
-  on the line of a statement it reads as a note on that statement. Rule 1 gives
-  no form: Prettier prints a block comment between two statements before the
-  second in JavaScript and after the first in CSS.
-- In a list of an agentflow diagram or of a Gantt chart, a comma with no item
-  beside it is left out: `class ,A,,B, c` is `class A,B c`, and `includes ,a,`
-  is `includes a`. Such a comma separates nothing, and Prettier leaves it out of
-  the arguments of GraphQL, where it means nothing either. A list of commas
-  alone is one comma, since the statement needs a list.
+  `%%{init: {}}%%`, and `D`. In a mindmap, a kanban board, and an ishikawa
+  diagram, mermaid.js rejects such a line before the first node, so the
+  directive stands at the start of the line of that node:
+  `mindmap %%{init: {}}%% r` is the two lines `mindmap` and `%%{init: {}}%% r`.
+  A directive sets options of the whole diagram, and on the line of a statement
+  it reads as a note on that statement. Rule 1 gives no form: Prettier prints a
+  block comment between two statements before the second in JavaScript and after
+  the first in CSS.
+- In the list of a `class` statement of an agentflow diagram and of `includes`
+  and `excludes` in a Gantt chart, an empty item is left out with its comma:
+  `class ,A,,B, c` is `class A,B c`, and `includes ,a,` is `includes a`. Such a
+  comma separates nothing, and Prettier leaves it out of the arguments of
+  GraphQL, where it means nothing either. A list of commas alone is one comma,
+  since the statement needs a list.
 - In an XY chart, the title of a bar that is one word stands in quotes, as the
   title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
 - In a Venn diagram, a text that names its sets has quotes where the same parts

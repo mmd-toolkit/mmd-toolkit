@@ -863,6 +863,8 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照。
+整形ツールは、まだ、このような所のすべてをこの形で印字してはいない。
+今どこでその文字を残すかは、図種の文書が書く。
 
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
@@ -926,7 +928,7 @@ import、クラスのメンバー、オブジェクトのキー、HTML の要素
 JavaScript では、ESLint の `sort-keys` のように、
 並べ方を求めるのはリンターなので、書いた人が 1 か所ずつ目にする。
 文の中のディレクティブも、語や記号の途中にあるものを含めて、
-書かれた 2 つの文字の間に残す。
+整形した後も残る文字を越えて動かさない。
 Prettier も、`f(1 /* a */, 2)` のコメントを `1` と `,` の間に残す。
 
 [fixture: requirement/fields/order-kept]
@@ -967,7 +969,7 @@ mermaid.js が何も知らせずに受け付け、図を何も変えない部分
 Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの規則の中の、
 同じプロパティの 2 つの宣言、空の関数を、どれも印字する。
 区切るだけ、または囲むだけの記号には、この理由は当てはまらない。
-`;`、隣に項目のないコンマ、1 つだけの項目を囲む括弧がこれに当たる。
+`;`、空の項目のコンマ、1 つだけの項目を囲む括弧がこれに当たる。
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
@@ -1012,15 +1014,24 @@ AGENTS.md の 4 にある決め方で決めた形である。
   最長の名前の後に空白 1 つを置いた桁にそろえる。
 - use case 図では、ステレオタイプの中の U+2028 か U+2029 と、
   改行もディレクティブも挟まずに続くコメント行の `%%` の間に、空白 1 つを置く。
+
+次の形も決めた形だが、整形ツールはまだ印字しない。
+印字するまでの間は、今どう印字するかを図種の文書が書く。
+
 - どの図種でも、1 行に書いた 2 つの文の間のディレクティブと、
   見出しとその後の文の間のディレクティブは、それだけの行に置く。
   ER 図の `C %%{init: {}}%% D` は、`C`、`%%{init: {}}%%`、`D` の 3 行になる。
+  mindmap、kanban、ishikawa では、
+  最初のノードの前にあるディレクティブだけの行を mermaid.js が拒否するので、
+  ディレクティブはそのノードの行の始まりに置く。
+  `mindmap %%{init: {}}%% r` は、`mindmap` と `%%{init: {}}%% r` の 2 行になる。
   ディレクティブは図全体の設定で、文と同じ行にあると、
   その文についての注釈に見える。
   規則 1 は形を与えない。
   Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
   CSS では前の文の後に印字する。
-- agentflow 図と Gantt 図の一覧では、隣に項目のないコンマを落とす。
+- agentflow 図の `class` 文と、Gantt 図の `includes` と `excludes` の一覧では、
+  空の項目をそのコンマごと落とす。
   `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。
   このようなコンマは何も区切っていない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
