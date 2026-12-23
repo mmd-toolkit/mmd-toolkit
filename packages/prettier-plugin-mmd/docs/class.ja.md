@@ -136,6 +136,8 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 `class Duck { +swim() }` のように 1 行に書かれた本体も、そのように分けます。
 mermaid.js は、メンバーの行を改行、`{`、`}` で終えるので、
 同じメンバーを読みます。
+この分け方は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は `class A { x = 1 }` を 3 行に印字します。
 
 [fixture: member-bodies/split] [corpus fixture: class/lex-member-body-one-line]
 [corpus fixture: class/lex-member-body-close-on-member-line]
@@ -204,6 +206,9 @@ namespace を閉じる `}` は、それ自体が単独の行に置かれるの�
 内側のクラスの本体の `}` を同じ行に残す理由にはなりません。
 `namespace Alpha { class Beta { +style:#x; } }` は、
 それぞれの `}` を単独の行に置いて印字します。
+閉じる `}` をそれぞれ単独の行に置く形は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、入れ子のブロックの閉じる行をそう印字します。
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept]
 [fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-kept]
@@ -615,9 +620,10 @@ mermaid.js はこれらを独立したトークンとして読み、
 `style A fill   #f00` は `style A fill #f00` と印字します。
 語と語の間に空白があるかどうかは、書かれたまま残します。
 mermaid.js は語をつなぐので、`fill #f00` と `fill#f00` は同じスタイルです。
-接する語は、ほかの隙間と同じように接したままです。
-[ディレクティブ](#ディレクティブ)を参照してください。
-語をつなぐと、どこで語が終わるかが見えなくなるからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの CSS に対して Prettier が印字する形を与えます。
+その形は書かれたままです (`fill: fill#f00;` と `x: fill #f00;`)。
+語をつなぐと、どこで語が終わるかも見えなくなります。
 
 [fixture: whitespace-between-tokens/style-words-comma-spaced]
 [fixture: whitespace-between-tokens/style-words-as-written]
@@ -2392,6 +2398,11 @@ Mermaid が説明からこの字下げを除くためです。
 `note` の文字列の中の改行は、行をつなぐと、描画が変わるため、
 書かれたまま残します。
 バッククォートで囲んだクラス名の中の字下げは、書かれたまま残します。
+改行と字下げを含む名前がクラスを区別し、そこだけが違う 2 つのクラスを、
+対象にするどの版も 2 つのクラスとして描くからです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [corpus fixture: class/lex-string-multi-line]
 
@@ -2652,6 +2663,8 @@ class 図では、改行は文を終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/acc-descr-joined]

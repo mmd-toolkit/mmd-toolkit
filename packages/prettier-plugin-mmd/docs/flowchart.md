@@ -2073,11 +2073,13 @@ touching, the text reads better (see
 arrow-spacing/edge-id-with-labels] [fixture:
 arrow-spacing/edge-id-whitespace-before-arrow-dropped]
 
-A label in quotes between `|` is kept as written, as any label in quotes (see
-[Label inner whitespace](#label-inner-whitespace)), and its `|` touch the arrow
-and the quotes.
+A label in quotes between `|` is a label in quotes like any other:
+[Quotes](#quotes) says where it loses its quotes, and
+[Label inner whitespace](#label-inner-whitespace) what stays inside them. Its
+`|` touch the arrow and the label.
 
-[fixture: arrow-spacing/pipe-label-string-kept]
+[fixture: arrow-spacing/pipe-label-string-kept] [fixture:
+quotes/link-labels-without-quotes]
 
 An edge id that starts as an arrow does (`--`, `==`, `-.`, or dots and then `-`,
 with or without the head `x`, `o`, or `<`, or `~~~` without a head) touches the
@@ -2295,11 +2297,14 @@ Only whitespace on the line of the closing quote is dropped: a line break, a
 comment line, or a directive on that line between the quote and the bracket
 stays, a U+2028 or U+2029 there is dropped with the spaces and tabs, except
 where [Line separators](./sequence.md#line-separators) keeps it, and a bracket
-after a line break stands as a continuation line. A U+2028 or U+2029 at the
-start of a continuation line is read as its indentation, so it is replaced by
-the indentation that the printer gives the line: its indentation shows the
-closing bracket's column without leaving an invisible line or paragraph
-separator at the start of the line.
+after a line break stands as a continuation line. A line break beside a comment
+line stays: mermaid.js reads `%%` as a comment only at the start of a line, and
+reads the comment to the end of its line, so the text before the comment or the
+bracket after it, joined to its line, would change what is read. A U+2028 or
+U+2029 at the start of a continuation line is read as its indentation, so it is
+replaced by the indentation that the printer gives the line: its indentation
+shows the closing bracket's column without leaving an invisible line or
+paragraph separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
@@ -3296,8 +3301,12 @@ flowchart LR
 For an eligible multiline block, move every body line by the same number of
 ASCII spaces until the shallowest line with text stands one level inside its
 statement. This preserves relative indentation, including nested YAML, and can
-move lines inward or outward. A `}` alone on its line aligns with the statement;
-a `}` after body text stays there and moves with that line.
+move lines inward or outward.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the shallowest
+line there, as Prettier prints the lines inside a block, and the lines move by
+the same number, since YAML reads the nesting from the indentation of the lines
+against one another. A `}` alone on its line aligns with the statement; a `}`
+after body text stays there and moves with that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -4451,7 +4460,9 @@ subgraph-header/title-interior-whitespace-dropped]
 
 A line break or a comment line in the brackets stays, as a line of the header:
 the whitespace before the line break is dropped, as at the end of any line, and
-the bracket after it stands as a continuation line.
+the bracket after it stands as a continuation line. The line breaks beside a
+comment line stay for the reason that
+[Label inner whitespace](#label-inner-whitespace) gives.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 

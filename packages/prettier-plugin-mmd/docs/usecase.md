@@ -764,9 +764,12 @@ changing them changes the drawing, with either layout; the dash count stays as
 written because changing it changes the drawing with the layout `dagre`; the dot
 count stays as written. `A---->B` printed as `A --> B` changes the minimum
 length, and `A<--B` printed as `B --> A` changes the order of source and target.
-A split arrow keeps its dash counts even where the Db length is fixed. The `o`
-and `x` markers stay as written because replacing them with another marker or a
-markerless arrow changes the drawing, with either layout.
+A split arrow keeps its dash counts even where the Db length is fixed. That is
+because the layout `dagre` draws `A -- "word" ---- B` apart from
+`A -- "word" -- B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The `o` and `x` markers stay as written because replacing them with another
+marker or a markerless arrow changes the drawing, with either layout.
 
 [corpus fixture: usecase/db-arrows]
 
@@ -1053,8 +1056,10 @@ defined in [Data blocks](./flowchart.md#data-blocks).
 
 When `{` is immediately followed by a newline, shift all body lines by the same
 number of ASCII spaces so the shallowest text stands one level inside the JSON
-statement. Relative indentation, including nested objects, stays unchanged. A
-separate `}` aligns with the statement; a closer after text stays on that line.
+statement. Relative indentation, including nested objects, stays unchanged.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body there,
+as Prettier prints the lines inside a block. A separate `}` aligns with the
+statement; a closer after text stays on that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -2085,24 +2090,31 @@ where the text ends after the table, stays as written: leaving it out changes
 the drawing, and replacing it with a space changes the accessible name of the
 node, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Rejected default id/gap/property/CSS placements are not repaired. Leading common
-trivia alone uses the broader whitespace set. The shared file-leading BOM and
-frontmatter limitation remains. Escaped tests keep these characters out of
-package files. For example, `"usecase-beta\rA\rA-->B\r"` prints
-`"usecase-beta\n  A\n  A --> B\n"`.
+A U+2028 or a U+2029 between the braces of the table and outside its strings
+stays as written too: JSON reads neither as whitespace, every version that
+counts rejects the table that holds one (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and the formatter repairs no rejected text. Rejected default id/gap/property/CSS
+placements are not repaired. Leading common trivia alone uses the broader
+whitespace set. The shared file-leading BOM and frontmatter limitation remains.
+Escaped tests keep these characters out of package files. For example,
+`"usecase-beta\rA\rA-->B\r"` prints `"usecase-beta\n  A\n  A --> B\n"`.
 
-[test: usecase: eol-cr] [test: usecase: eol-crlf] [test: usecase: eol-output-cr]
-[test: usecase: eol-output-crlf] [test: usecase: unicode-labels] [test: usecase:
-unicode-stereotype] [test: usecase: unicode-native-metadata] [test: usecase:
-unicode-json-string] [test: usecase: unicode-a11y] [test: usecase:
-unicode-comment] [test: usecase: unicode-comment-to-lf-kept] [test: usecase:
-unicode-metadata-separator-opaque] [test: usecase: bom-leading] [test: usecase:
-unicode-note] [test: usecase: eol-cr-all-modes] [test: usecase:
-unicode-css-string] [test: usecase: unicode-joined-native-metadata] [test:
-usecase: unicode-semicolon-segments] [test: usecase: crlf-metadata-blank-lines]
-[test: usecase: nbsp-css-string] [test: usecase: unicode-boundary-title] [test:
-usecase: crlf-output-values] [test: use case: a U+2028 inside a string of a JSON
-table at the end of the text]
+[test: use case: a U+2028 before the first key of a JSON table] [test: use case:
+a U+2029 before the first key of a JSON table] [test: use case: a U+2028 before
+the closing brace of a JSON table] [test: usecase: eol-cr] [test: usecase:
+eol-crlf] [test: usecase: eol-output-cr] [test: usecase: eol-output-crlf] [test:
+usecase: unicode-labels] [test: usecase: unicode-stereotype] [test: usecase:
+unicode-native-metadata] [test: usecase: unicode-json-string] [test: usecase:
+unicode-a11y] [test: usecase: unicode-comment] [test: usecase:
+unicode-comment-to-lf-kept] [test: usecase: unicode-metadata-separator-opaque]
+[test: usecase: bom-leading] [test: usecase: unicode-note] [test: usecase:
+eol-cr-all-modes] [test: usecase: unicode-css-string] [test: usecase:
+unicode-joined-native-metadata] [test: usecase: unicode-semicolon-segments]
+[test: usecase: crlf-metadata-blank-lines] [test: usecase: nbsp-css-string]
+[test: usecase: unicode-boundary-title] [test: usecase: crlf-output-values]
+[test: use case: a U+2028 inside a string of a JSON table at the end of the
+text]
 
 A one-line `accTitle:` or `accDescr:` statement whose text ends at a U+2028 or
 U+2029 that a comment line follows is printed as such a statement is printed

@@ -122,7 +122,8 @@ member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 
 A body written on one line, as in `class Duck { +swim() }`, is split so:
 mermaid.js ends a member line at a line break, a `{`, or a `}`, so it reads the
-same members.
+same members. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the split, as Prettier prints `class A { x = 1 }` on three lines.
 
 [fixture: member-bodies/split] [corpus fixture: class/lex-member-body-one-line]
 [corpus fixture: class/lex-member-body-close-on-member-line]
@@ -183,6 +184,8 @@ it, which a line break before the `}` would part from it. The `}` that closes a
 namespace does not keep the `}` of a class body inside it on the line, since it
 stands on a line of its own: `namespace Alpha { class Beta { +style:#x; } }` is
 printed with each `}` on a line of its own.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
+`}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept] [fixture:
 member-bodies/namespace-closing-brace-before-ignored-semicolon-kept] [fixture:
@@ -548,9 +551,10 @@ them, in styles that are words without a `:`, which mermaid.js reads as tokens
 of their own: `style A bold ,italic` is printed `style A bold, italic`, and
 `style A fill   #f00` is printed `style A fill #f00`. Whether whitespace stands
 between two words stays as written: mermaid.js joins the words, so `fill #f00`
-and `fill#f00` are the same style, and a word that touches the next stays
-touching, as a gap does elsewhere (see [Directives](#directives)); joining the
-words would hide where one word ends.
+and `fill#f00` are the same style, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives what Prettier
+prints for the CSS of each, which is as written (`fill: fill#f00;` and
+`x: fill #f00;`); joining the words would also hide where one word ends.
 
 [fixture: whitespace-between-tokens/style-words-comma-spaced] [fixture:
 whitespace-between-tokens/style-words-as-written] [fixture:
@@ -2160,7 +2164,11 @@ than the 2 and 0 that rule 1 gives for a block that opens on the header line.
 Mermaid discards this indentation from the description. A string, a backquoted
 name, and a generic type written over several lines are kept as written. Line
 feeds inside a note string stay as written because joining the lines changes the
-drawing; indentation inside a backquoted class name stays as written.
+drawing; indentation inside a backquoted class name stays as written, since the
+name, its line breaks and indentation included, identifies the class: two
+classes whose names differ only there are drawn as two classes, in every version
+that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: class/lex-string-multi-line]
 
@@ -2430,7 +2438,9 @@ where the text may be: so `direction`, a line break, and `LR` is printed as
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
-the value it takes, is joined onto the line of the keyword too.
+the value it takes, is joined onto the line of the keyword too. Rules 1 to 3
+give that line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/acc-descr-joined] [fixture:

@@ -2035,9 +2035,6 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 テキストの後にディレクティブだけが続くときは、
 空白かタブが前にあるディレクティブごとに空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
-ただし、行のディレクティブのどれかに改行、`;`、U+2028、
-U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `title T  %%{x}%%  ` は `title T %%{x}%%` と、
 `title T  %%{x}%%  %%{y}%%  ` は `title T %%{x}%% %%{y}%%` と印字します。
@@ -2429,9 +2426,6 @@ treeView-beta
 次の行の文字を値に取りません。
 テキストの後にディレクティブだけが続く `accTitle:` と `accDescr:` の行は、
 title の場合と同じに印字します。
-ただし、行のディレクティブのどれかに改行、`;`、U+2028、
-U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `accTitle: T  %%{x}%%  ` は `accTitle: T %%{x}%%` と、
 `accDescr: T  %%{x}%%  %% c` は `accDescr: T %%{x}%% %% c` と印字します。
@@ -3477,7 +3471,7 @@ U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、丸�
 [fixture: trailing-whitespace/directive-lines-touching-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture: trailing-whitespace/directive-then-directive-semicolon-end-blanks-dropped]
-[fixture: trailing-whitespace/directive-lines-before-directive-runs-kept]
+[fixture: trailing-whitespace/directive-lines-before-directive-gap-one-space]
 [fixture: trailing-whitespace/box-directive-lines-end-blanks-dropped]
 [test: treeview: spaces and tabs after a directive over lines with a CRLF]
 [test: treeview: U+00A0 after a directive over lines stays]
@@ -3784,6 +3778,13 @@ U+1680 では絵も変わります。
 第 1 列に置く規則は [Comments](#comments) を参照してください。
 重複する名前も原順に残し、重複を残します。
 兄弟の 2 つの名前を入れ替えると図が変わり、重複を除くと図が変わるためです。
+名前の後に書いた注釈は順を保ち、
+`accTitle` と `title` のような共通の行も順を保ちます。
+入れ替えても、同じに描かれますが、先にあるものは、書き手が、
+先に見せたいものでありえます。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 空値の最後の共通代入は、前の値の反映を抑えるので、空値でも残します。
 `│` だけの行は罫線モードを選ばず、
 mermaid.js は字下げモードのノードとして読みます。
@@ -3796,6 +3797,8 @@ mermaid.js は字下げモードのノードとして読みます。
 
 [corpus fixture: treeview/db-duplicate-names]
 [corpus fixture: treeview/common-repeat-empty]
+[fixture: treeview/repeated-annotations/repeat-mixed]
+[fixture: treeview/title/common-order-all-four]
 
 [corpus fixture: treeview/box-decoration-only]
 

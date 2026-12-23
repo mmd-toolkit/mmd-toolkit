@@ -74,6 +74,8 @@ Prettier はブロックの先頭に空行を残さないので、
 ブロックとそのコロンの間のコメントやディレクティブは、ブロックへの接続か、
 最初の文の前での通常の字下げを保ちます。
 コロンを除いても空行は残りません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、Prettier はコメント行、
+`;` だけの行、`x();` を、コメント行と `x();` の 2 行に印字します。
 閉じていないディレクティブや、
 その引数内のディレクティブがコロンの前にある場合も同じです。
 
@@ -245,6 +247,9 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 操作語の後と通常の参照・オプションの部品の間の空白 1 個は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与える形です。
 桁揃えはしません。
+その理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 引用符なしの名前に必要な境界は残します。
 これらの部品の 2 つの間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -255,6 +260,7 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 [fixture: gitgraph/operation-spacing/gap-branch-bare]
 [fixture: gitgraph/operation-spacing/gap-merge]
 [fixture: gitgraph/operation-spacing/touching-message-tag]
+[fixture: gitgraph/operation-spacing/lined-up-tags]
 [fixture: operation-spacing/directive-between-components]
 
 入力（エスケープ表記）: `"gitGraph commit\"note\"tag:\"v\"\n"`
@@ -578,9 +584,6 @@ gitGraph
 題のテキストの後にディレクティブだけが続くときは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
-ただし、行のディレクティブのどれかに改行、`;`、U+2028、
-U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
