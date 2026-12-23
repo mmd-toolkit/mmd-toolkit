@@ -430,9 +430,12 @@ gitGraph
 ### Order numbers
 
 Print every unsigned order digit as written, including zero, precision-losing
-integers and overflow. The NumericLiteral source, rather than its converted
-double, is printed. Do not reorder branches by their numeric orders. Invalid
-signs, leading zeros, fractions and exponents remain corpus failures.
+integers and overflow. A large number such as `9007199254740993` is already in
+the form that [rule 3](./printed-form.md#3-a-spelling) gives the digits of a
+number, with no zero at its start and no separator, so its digits stay. The
+NumericLiteral source, rather than its converted double, is printed. Do not
+reorder branches by their numeric orders. Invalid signs, leading zeros,
+fractions and exponents remain corpus failures.
 
 [corpus fixture: gitgraph/number-zero] [corpus fixture:
 gitgraph/number-precision] [corpus fixture: gitgraph/number-overflow] [fixture:

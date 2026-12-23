@@ -197,12 +197,15 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. A directive
-between the `+` and the count is placed as under
-[Directives](./flowchart.md#directives), so it touches both. Hidden forms retain
-their contact and consumed LF. For `+%%{!count}%% 3:"Hidden plus"`, the space
-after the hidden form stays, since some of the versions of mermaid.js that count
-reject `+%%{!count}%%3:"Hidden plus"` (see
+relative length read together. Keep the count digits as written. A large number
+such as `9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. A directive between the
+`+` and the count is placed as under [Directives](./flowchart.md#directives), so
+it touches both. Hidden forms retain their contact and consumed LF. For
+`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
+some of the versions of mermaid.js that count reject
+`+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/relative-plus/plus-tight] [fixture:

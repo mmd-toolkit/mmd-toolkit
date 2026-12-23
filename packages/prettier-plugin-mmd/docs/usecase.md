@@ -2072,10 +2072,15 @@ goes to a line of its own, the colon has one space after it where the statement
 has text, and nothing after it where the value is empty or only whitespace, and
 the whitespace at the end of the text goes. It is the form that the second
 formatting printed from the first form, so that formatting twice changes
-nothing. Comment lines that follow each other count as one comment line, and the
-line after the last of them decides. Where a statement or a `;` stands on the
-line after the comment line, with or without a directive before it, the text of
-the statement, the U+2028 or U+2029, the comment line, and that line stay as
+nothing. An editor can show the U+2028 or U+2029 as a wider gap, as a mark, or
+as nothing, so that the text of the statement would seem to go on into the
+comment; mermaid.js ends the text there, and with a line break in place of the
+character the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Comment lines that follow each other count as one comment line, and the line
+after the last of them decides. Where a statement or a `;` stands on the line
+after the comment line, with or without a directive before it, the text of the
+statement, the U+2028 or U+2029, the comment line, and that line stay as
 written, except that the spaces and tabs at the end of that line are removed and
 those before the text are printed as they are without a comment line. Where that
 line holds no statement and no `;` but whitespace, the statement stays as

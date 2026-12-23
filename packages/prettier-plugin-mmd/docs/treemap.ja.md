@@ -335,6 +335,10 @@ treemap
 符号と末尾の `.` は残します。
 区切りは残します。
 アンダースコア、2 つ目の点、整数部の先頭のゼロ、15 桁を超えるものは残します。
+`9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
+数の桁について
+[規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
+桁はそのままです。
 数値フィールドから印字し直しません。
 2 つ目の点とその後ろの数字は、mermaid.js が読みません。
 取り除くと、作者が気づく前に書き間違いが消えるので、残します。
@@ -532,6 +536,12 @@ treemap
 コメントは独立した行になり、そのコメント行、ディレクティブ、続くスタイルは、
 スタイルの前に空白が書かれているかどうかによらず、
 `classDef` より 1 段内側に置きます。
+エディタはこの区切りを、広い隙間や記号で表示することも、
+何も表示しないこともあり、コメント行が `classDef` の行の一部に見えます。
+mermaid.js がそこで読む改行を置いて印字した方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [test: treemap/style-gaps/class-definition-line-separator-directive-comment-class-on-next-line]
 [test: treemap/style-gaps/class-definition-line-separator-directive-comment-row-as-style]

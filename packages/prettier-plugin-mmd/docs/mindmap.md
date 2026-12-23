@@ -1095,11 +1095,15 @@ mindmap
 A diagram comment of a mindmap ends at a U+2028 or a U+2029, and the text after
 it is a new line whose indentation starts with that character. The printer
 writes a line break there, and the line after it is indented with the separator
-counted as one character. In a node text, a shape text, and an icon, they are
-characters of the text and stay. A U+2028 inside the text of a node of a mindmap
-stays as written: leaving it out changes the drawing, and replacing it with a
-space changes the name of the text in the accessibility tree, in every version
-that counts (see
+counted as one character. An editor can show such a separator as a wider gap, as
+a mark, or as nothing, so that a reader does not see where the comment ends;
+printed with the line break that mermaid.js reads there, the text reads better
+(see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+In a node text, a shape text, and an icon, they are characters of the text and
+stay. A U+2028 inside the text of a node of a mindmap stays as written: leaving
+it out changes the drawing, and replacing it with a space changes the name of
+the text in the accessibility tree, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The examples are written as strings, in which `\u2028` is U+2028 and `\n` is a
 line break.
@@ -1112,9 +1116,10 @@ header] [test: mindmap: a U+2028 inside the text of a node]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
 ignores stays at the end of the comment, and a `;` in the text of the node after
-the separator is a character of that text, also after an icon. A wide
-indentation after the separator is written again at the width of its step, and
-with a tab width of 0 or with tabs the line is indented as any other.
+the separator stays, also after an icon: each is a character of a text, which
+[rule 3](./printed-form.md#3-a-spelling) keeps as written. A wide indentation
+after the separator is written again at the width of its step, and with a tab
+width of 0 or with tabs the line is indented as any other.
 
 [test: mindmap: selected-comment-ls-kept] [test: mindmap:
 comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
