@@ -624,7 +624,9 @@ character that shows nothing or that looks like a space: `&nbsp;`, and `&#8203;`
 for a zero-width space. With the character in place of the code, a reader sees a
 space or nothing there, and cannot tell that another character stands in the
 text. A code for a character that an editor does show, such as `&amp;` and the
-`#9829;` of mermaid.js, stays a code, and the character stays the character:
+`#9829;` of mermaid.js, stays a code, and the character stays the character. A
+code can tell a reader what the character does not, as `&minus;` names a sign
+that looks like `-`, so the character does not read better in every text.
 Prettier prints both `&hearts;` and `♥` as written in a paragraph of Markdown,
 and both `\u2665` and `♥` in a string of JavaScript.
 
@@ -924,6 +926,12 @@ and where it does not.
   alone is one comma, since the statement needs a list.
 - In an XY chart, the title of a bar that is one word stands in quotes, as the
   title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
+- In a Venn diagram, a text that names its sets has quotes where the same parts
+  have them in the other statements: `text "A", B "item"[Note]` is
+  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
+  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
+  are the same parts there, and a spelling of their own in this one statement
+  would make a reader look for a difference that is not there.
 
 ## The versions of mermaid.js that count
 
