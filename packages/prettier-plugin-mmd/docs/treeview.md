@@ -383,10 +383,10 @@ is part of that whitespace. mermaid.js then reads the text before the directive
 and the text after what it takes as one line, so a node that ends before the
 directive and the node that follows what it takes share a line. Its rows are
 fixed, as the rows of a line with a `;` that stays are: the body stays as
-written, with the branch characters that stand there. In `├── "one`, `│`,
-`two" %%{wrap`, `Z`, `│`, and `└── tail`, each on a line of its own, the
-directive takes `wrap` and `Z`, the nodes `one` and `│` share a line, and the
-text stays as it is.
+written, with the branch characters that stand there, but for the whitespace at
+the end of a line after a word argument. In `├── "one`, `│`, `two" %%{wrap`,
+`Z`, `│`, and `└── tail`, each on a line of its own, the directive takes `wrap`
+and `Z`, the nodes `one` and `│` share a line, and the text stays as it is.
 
 [fixture:
 treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines]

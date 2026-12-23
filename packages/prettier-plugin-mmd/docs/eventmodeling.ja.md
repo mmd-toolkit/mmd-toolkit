@@ -1783,6 +1783,7 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 複数行の description block の `}` の後にそのディレクティブがあるときも同じで、
 `accDescr {alpha`、改行、`beta} %%{wrap foo`、改行、` tf 23 evt End` は、
 `tf` の前の空白も含めて、そのまま残ります。
+落とすのは、語の引数の後の行末の空白だけです。
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]

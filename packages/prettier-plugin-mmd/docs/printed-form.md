@@ -200,19 +200,22 @@ stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
 reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
 interior too, and so is the text of a directive that is not closed, up to where
 mermaid.js ends the directive, with the whitespace that the directive takes
-after its last word. Prettier prints a comment of Markdown that is not closed
-the same way: `<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as
-written. A whitespace character in an interior that is no space or tab stays, as
-Prettier keeps a U+2028 inside a block comment of JavaScript and CSS. The text
-inside a template literal of JavaScript stays as written, and so does a line of
-a value that spreads over several lines where mermaid.js draws the whitespace of
-that line, as Prettier keeps the whitespace at the end of the lines inside a
-template literal: a line inside the quotes of an argument of a `click` call
-written over lines, which the function gets with the argument. Where mermaid.js
-reads the whitespace of a line into the Db and draws the same without it, the
-line is no such line: the later lines of the body of a note of a state diagram
-and the lines of the body of an eventmodeling `data` block that a frame reads
-are such lines, and where the formatter aligns them, as the rules of
+after its last word; only where the argument is a word is the whitespace at the
+end of a line left out (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+Prettier prints a comment of Markdown that is not closed the same way:
+`<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as written. A
+whitespace character in an interior that is no space or tab stays, as Prettier
+keeps a U+2028 inside a block comment of JavaScript and CSS. The text inside a
+template literal of JavaScript stays as written, and so does a line of a value
+that spreads over several lines where mermaid.js draws the whitespace of that
+line, as Prettier keeps the whitespace at the end of the lines inside a template
+literal: a line inside the quotes of an argument of a `click` call written over
+lines, which the function gets with the argument. Where mermaid.js reads the
+whitespace of a line into the Db and draws the same without it, the line is no
+such line: the later lines of the body of a note of a state diagram and the
+lines of the body of an eventmodeling `data` block that a frame reads are such
+lines, and where the formatter aligns them, as the rules of
 [Notes](./state.md#notes) and of [Data blocks](./eventmodeling.md#data-blocks)
 do, the Db changes and the drawing does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)

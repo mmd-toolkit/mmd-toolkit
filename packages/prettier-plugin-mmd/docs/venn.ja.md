@@ -1354,7 +1354,7 @@ Venn のヘッダー行の文にはその役割がありません。
 セミコロンを保持する行もヘッダーとの関係を保ちます。
 閉じていないディレクティブの引数の後の空白は、
 保護するコメントの隙間に続く行でもディレクティブとともに取り込まれるため、
-そのまま保ちます。
+同じ行で後ろにテキストが続くときは、そのまま保ちます。
 `%%{x y text A t` では `y` と `text` の間の空白を保ちます。
 
 [fixture: venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]

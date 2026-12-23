@@ -1039,17 +1039,17 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n",
   ],
   [
     "U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2029\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2029\nB->>A: y\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n",
   ],
   [
     "U+2028 after a directive that is not closed, before two lines",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\nB->>A: z\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n  B ->> A: z\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n  B ->> A: z\n",
   ],
   [
     "a `;` after U+2029 after a directive that is not closed",
@@ -1172,6 +1172,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  *   the `;` ends it.
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a no-break space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u00a0\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
+  [
+    "an ideographic space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u3000\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
   [
     "U+2028 at the inline closing edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",

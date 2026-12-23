@@ -1237,8 +1237,8 @@ along only because the whitespace after a directive becomes node indentation
 there; a statement on a Venn header line has no such role. A semicolon-kept line
 also keeps its header attachment. The whitespace after the argument of a
 directive that is not closed is taken with it, also on a line that follows a
-protected comment gap, so it stays: `%%{x y text A t` keeps the space between
-`y` and `text`.
+protected comment gap, so it stays where text follows it on the line:
+`%%{x y text A t` keeps the space between `y` and `text`.
 
 [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]
