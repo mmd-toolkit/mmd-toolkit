@@ -1138,18 +1138,21 @@ mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろ�
 区切り文字を 1 文字と数えて字下げします。
 エディタはこの区切りを、広い隙間や記号で表示することも、
 何も表示しないこともあり、読み手にはコメントの終わりが見えません。
-区切り文字のある文を mermaid.js が受理する場合、
-mermaid.js はそこで改行を読むので、
-その改行を置いて印字した方が読みやすくなります。
+改行を置いて印字した方が読みやすくなります。
 詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
+区切り文字のある文を mermaid.js が受理する場合、
+mermaid.js はそこで改行を読みます。
 ヘッダーから数えて奇数個の図のコメントの後で、
 最初のノードがコメントと同じ行に続くときと、
 前の文から数えて 0 でない偶数個の図のコメントの後で、
 後の文がコメントと同じ行に続くときは、mermaid.js は区切り文字のある文を拒否し、
 印字する改行のある文を受理します（宣言済みの相違
 [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)）。
+区切り文字から次の改行までが空白とタブだけで、後に文が続き、
+前の文から数えた図のコメントが奇数個のときは、
+mermaid.js は区切り文字のある文も印字した文も拒否します（同じ相違）。
 ノードのテキスト、形のテキスト、アイコンの中では、これらは文字で、
 そのまま残します。
 mindmap のノードのテキストの中の U+2028 は、書かれたまま残します。
@@ -1161,6 +1164,7 @@ mindmap のノードのテキストの中の U+2028 は、書かれたまま残�
 
 [test: U+2028 after a comment on the header line]
 [test: U+2028 after a comment after a shape]
+[test: U+2028 before a line feed after a comment after a shape]
 [test: U+2028 after a comment after an icon]
 [test: U+2028 after a bare comment between nodes]
 [test: U+2028 inside a node text] [test: U+2029 inside a shape text]

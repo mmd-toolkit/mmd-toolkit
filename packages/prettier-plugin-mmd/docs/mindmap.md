@@ -1097,28 +1097,33 @@ it is a new line whose indentation starts with that character. The printer
 writes a line break there, and the line after it is indented with the separator
 counted as one character. An editor can show such a separator as a wider gap, as
 a mark, or as nothing, so that a reader does not see where the comment ends.
-Where mermaid.js accepts the text with the separator, it reads a line break
-there, and printed with that line break, the text reads better (see
+Printed with a line break, the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Where the first node follows on the line of a comment with an odd number of
-diagram comments since the header, or a later statement follows on the line of a
-comment with an even number of them, not zero, since the statement before,
-mermaid.js rejects the text with the separator and accepts the line break that
-is printed (known divergence
+mermaid.js reads a line break there where it accepts the text with the
+separator. Where the first node follows on the line of a comment with an odd
+number of diagram comments since the header, or a later statement follows on the
+line of a comment with an even number of them, not zero, since the statement
+before, mermaid.js rejects the text with the separator and accepts the line
+break that is printed (known divergence
 [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)).
-In a node text, a shape text, and an icon, they are characters of the text and
-stay. A U+2028 inside the text of a node of a mindmap stays as written: leaving
-it out changes the drawing, and replacing it with a space changes the name of
-the text in the accessibility tree, in every version that counts (see
+Where only spaces and tabs stand between the separator and the next line feed, a
+statement follows, and the number of diagram comments since the statement before
+is odd, mermaid.js rejects the text with the separator and the printed text
+alike (the same divergence). In a node text, a shape text, and an icon, they are
+characters of the text and stay. A U+2028 inside the text of a node of a mindmap
+stays as written: leaving it out changes the drawing, and replacing it with a
+space changes the name of the text in the accessibility tree, in every version
+that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The examples are written as strings, in which `\u2028` is U+2028 and `\n` is a
 line break.
 
 [test: U+2028 after a comment on the header line] [test: U+2028 after a comment
-after a shape] [test: U+2028 after a comment after an icon] [test: U+2028 after
-a bare comment between nodes] [test: U+2028 inside a node text] [test: U+2029
-inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
-header] [test: mindmap: a U+2028 inside the text of a node]
+after a shape] [test: U+2028 before a line feed after a comment after a shape]
+[test: U+2028 after a comment after an icon] [test: U+2028 after a bare comment
+between nodes] [test: U+2028 inside a node text] [test: U+2029 inside a shape
+text] [test: U+2028 inside an icon] [test: U+2028 after the header] [test:
+mindmap: a U+2028 inside the text of a node]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
 ignores stays at the end of the comment. It stands after the `%%` as the rest of
