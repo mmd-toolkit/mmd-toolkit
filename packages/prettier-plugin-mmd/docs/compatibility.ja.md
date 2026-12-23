@@ -8858,8 +8858,8 @@ railroad 図の文字列と特殊シーケンスです。
 `["   "]` は `[" "]` と印字します。
 
 flowchart と swimlane 図の subgraph の題、agentflow 図の flow の題、
-ブロック図の形のラベル、quadrant chart の文字列、xychart の題では、
-空白 1 つが文字列を残せる最小です。
+ブロック図の形のラベルと複合ブロックの題、quadrant chart の文字列、
+xychart の題では、空白 1 つが文字列を残せる最小です。
 parser がそこでは空の文字列を拒否するためです (既知の相違
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md))。
 
@@ -8867,6 +8867,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: flowchart/subgraph-header/swimlane-whitespace-only-title]
 [fixture: agentflow/containers/whitespace-only-flow-title]
 [fixture: block/shapes/whitespace-only-label]
+[fixture: block/shapes/whitespace-only-composite-title]
 [fixture: quadrant/keywords-and-texts/whitespace-only-quadrant]
 [fixture: quadrant/axes/strings]
 [fixture: xychart/text-units/whitespace-only-title]

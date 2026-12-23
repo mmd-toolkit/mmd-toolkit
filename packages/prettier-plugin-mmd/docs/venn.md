@@ -757,9 +757,10 @@ ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
 value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
 outside the parentheses of an rgb/rgba token, is printed as one space, and
 whether whitespace stands between two atoms stays as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space,
-as between values that follow one another: Prettier prints `margin: 1px    2px;`
-in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
+between values that follow one another: Prettier prints `margin: 1px    2px;` in
+CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
+the first is one value and the second two. A comment line inside the parentheses
 (`style A fill:rgb(1,`, a line `%% ) x  y`, and `2,3)`) is removed before the
 value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the

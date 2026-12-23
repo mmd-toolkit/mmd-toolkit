@@ -8748,15 +8748,16 @@ printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
-label of a shape of a block diagram, in the strings of a quadrant chart, and in
-the title of an xychart, since the parser rejects an empty string there (a known
-divergence,
+label of a shape and the title of a composite block of a block diagram, in the
+strings of a quadrant chart, and in the title of an xychart, since the parser
+rejects an empty string there (a known divergence,
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md)).
 
 [fixture: flowchart/subgraph-header/whitespace-only-title] [fixture:
 flowchart/subgraph-header/swimlane-whitespace-only-title] [fixture:
 agentflow/containers/whitespace-only-flow-title] [fixture:
 block/shapes/whitespace-only-label] [fixture:
+block/shapes/whitespace-only-composite-title] [fixture:
 quadrant/keywords-and-texts/whitespace-only-quadrant] [fixture:
 quadrant/axes/strings] [fixture: xychart/text-units/whitespace-only-title]
 
