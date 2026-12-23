@@ -2418,16 +2418,20 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 [corpus fixture: agentflow/db-accdescr-directive-next-line]
 [corpus fixture: agentflow/lex-directive-acctitle-next-line]
 
-例外も同じです。
-[行の保持](#kept-lines)の非区切りの`;`を含む行は、
-アクセシビリティの文字と`;`の脇の空白を保ちます。
-セミコロンが別の文にある場合も同じです。
+非区切りの`;`を含む行に別の文があるときは、アクセシビリティの文字と、
+`;`の脇の空白を、書かれたまま残します。
+[行の保持](#kept-lines)を参照してください。
+行に 1 つだけあるアクセシビリティの文は、値が `;` を含んでいても、
+[`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおりに印字します。
+行の上で文の前や後ろにあるディレクティブは、別の文ではありません。
 複数行に書かれた文は、文を区切る `;` を含んでいても、つなぎます。
 ほかの `;` がない行では、プリンタが文を 1 行ずつに分けて置くので、
 その文だけをつなぎます。
 
 [fixture: accessibility/semicolon-value-kept]
 [fixture: accessibility/neighbour-semicolon-kept]
+[test: a directive after an ignored semicolon in an accessibility line of a graph diagram]
+[test: a directive before a description of a graph diagram that holds a semicolon]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
