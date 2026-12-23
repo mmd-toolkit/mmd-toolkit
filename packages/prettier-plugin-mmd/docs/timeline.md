@@ -516,8 +516,9 @@ periods-and-events/empty-lines-inside] [fixture:
 periods-and-events/directive-line-inside] [fixture:
 periods-and-events/continuation-trivia]
 
-A comment after a period stays on its line, with the whitespace before it, which
-is part of the period.
+A comment after a period stays on its line, with the whitespace written before
+it, which is part of the period. A comment that touches the period has one space
+before it, as other touching comments have (see [Comments](#comments)).
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1703,8 +1704,8 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `x = 1;// c` as `x = 1; // c`. After a period, the whitespace
-before the `#` is part of the period, and stays as it is (see
+Prettier prints `x = 1;// c` as `x = 1; // c`. After a period, whitespace
+written before the `#` is part of the period, and stays as it is (see
 [Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]

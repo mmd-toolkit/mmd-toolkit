@@ -7256,6 +7256,7 @@ mermaid.js の例で数えたタスクのコロンは 10 個すべて前のテ�
 Prettier の `x = { a: 1 };` でキーのコロンが `a` に接する形と同じです。
 タイトルのテキストと、同じ行のその後の `%%` の間に空白かタブがあれば、
 空白 1 つにし、`%%` がテキストに接していれば接したままにします。
+ただし、gitGraph と cynefin の図は、その前に空白を 1 つ置きます。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字（改行しない空白、
 U+3000、U+2003 など）は、
 pie 図を除く Langium の型では空白 1 つにして印字し（radar 図で `T\u3000%% c` は
@@ -7539,9 +7540,12 @@ user journey、timeline、sequence、Venn、C4）の列で示します。
 `%%{x}%%%% c` は、`title` と、次の行の `%%{x}%%%% c` と印字し、
 treeView ではディレクティブを 1 桁目に置き、
 ディレクティブの行をそこに置くのと同じです）。
-そこに空白があったときは、ディレクティブとコメントの間を空白 1 つにし、
+そこに空白があったとき、また gitGraph と cynefin の図では接しているときも、
+ディレクティブとコメントの間を空白 1 つにし（`%%{x}%% %% c`）、
 その後の行は通常どおりに印字します。
 文のない行は、その後でテキストが終わるものです。
+タイトルの行が書かれたまま残り、その後でテキストが終わるとき、timeline は、
+ディレクティブに接するコメントの前に空白を 1 つ置きます（`%%{x}%% %% c`）。
 Gantt 図では、最初の空白文字の後に、タイトルのテキストが必要です。
 最後の行の `title` の後に、U+2028 とディレクティブとコメントが続く場合は、
 U+2028 がそのテキストになります。
@@ -7773,6 +7777,7 @@ Langium の型は表のとおりに `T %% c  %%{x}%%` と印字します。
 ディレクティブと `%%` の間の改行しない空白（`T %%{x}%%\u00a0%% c`）は、
 どの型でも書かれたままです。
 テキストに接する `%%`（`T%% c`）も同じです。
+ただし、gitGraph と cynefin の図は、その前に空白を 1 つ置きます。
 
 [test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group]
 [test: the Db of a radar chart is the same with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it]
@@ -15097,8 +15102,9 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
-architecture、cynefin、info、packet、radar、railroad、Wardley の図では、
+architecture、info、packet、radar、railroad、Wardley の図では、
 原文で `}` と `%%` の間に空白かタブがあれば、
+cynefin の図では `%%` が `}` に接していても、
 コメントは本文の後に空白 1 つを置いて立ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 Prettier が行の中で何かの後にあるコメントを印字するのと同じく、

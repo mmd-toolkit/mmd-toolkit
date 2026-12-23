@@ -7120,14 +7120,15 @@ a no-break space, `: 5: Me`). The first colon follows step 3 of
 colons in the examples of mermaid.js touch the text before them, as the key
 colon touches `a` in Prettier's `x = { a: 1 };`. Where spaces or tabs stand
 between the text of a title and a `%%` that follows it on its line, they are
-printed as one space, and a `%%` that touches the text stays touching. A
-whitespace character that is no space or tab and no U+2028 or U+2029, among them
-a no-break space, U+3000, and U+2003, is printed as one space by the Langium
-types but a pie chart (`T\u3000%% c` is printed `T %% c` in a radar chart), and
-stays as written in a quadrant chart, a Gantt chart, a user journey, a timeline,
-a sequence diagram, a Venn diagram, and a C4 diagram. In the recorded radar
-pairs, the Db of the pinned version and the drawing of every version that counts
-are the same with the one space of the Langium types, since these types end the
+printed as one space, and a `%%` that touches the text stays touching, except
+that a gitGraph and a cynefin diagram print one space before it. A whitespace
+character that is no space or tab and no U+2028 or U+2029, among them a no-break
+space, U+3000, and U+2003, is printed as one space by the Langium types but a
+pie chart (`T\u3000%% c` is printed `T %% c` in a radar chart), and stays as
+written in a quadrant chart, a Gantt chart, a user journey, a timeline, a
+sequence diagram, a Venn diagram, and a C4 diagram. In the recorded radar pairs,
+the Db of the pinned version and the drawing of every version that counts are
+the same with the one space of the Langium types, since these types end the
 title before the comment and lose the whitespace at its end (a radar chart has
 the title `T` for `T`, a form feed, and `%% c`, and for `T %% c`; see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -7387,8 +7388,11 @@ diagram) as columns. `moved` prints the text as if the U+2028 were a line break
 after `title`: `title`, the U+2028, and `%%{x}%%%% c` are printed `title` and
 `%%{x}%%%% c` on the next line (a treeView prints the directive at the first
 column, as it prints a line of a directive there), with one space between the
-directive and the comment where spaces stood there, and the lines after it
+directive and the comment where spaces stood there, and in a gitGraph and a
+cynefin diagram where they touch too (`%%{x}%% %% c`), and the lines after it
 printed as usual. A row without a statement is followed by the end of the text.
+Where the title line stays as written and the text ends after it, a timeline
+prints one space before a comment that touches the directive (`%%{x}%% %% c`).
 When a Gantt chart ends after a `title` line with U+2028 before a directive and
 a comment, the separator supplies the text required after the first whitespace
 character. Moving the directive and comment to another line leaves a bare
@@ -7620,7 +7624,8 @@ Where only a directive follows the `%%` and the text after it
 (`T %% c %%{x}%%`) and the Langium types print `T %% c  %%{x}%%`, as the table
 gives. A no-break space between a directive and a `%%` (`T %%{x}%%\u00a0%% c`)
 stays as written in every type, and so does a `%%` that touches the text
-(`T%% c`).
+(`T%% c`), except in a gitGraph and a cynefin diagram, which print one space
+before it.
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -15239,36 +15244,37 @@ written source is retained after the description.
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
-list below says. In an architecture, cynefin, info, packet, radar, railroad, and
-Wardley diagram it stands one space after the text where the source has spaces
-or tabs between the `}` and the `%%`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
-something on its line (Prettier prints `x = 1;   // c` as `x = 1; // c`):
-`accDescr {a} %% c` and `accDescr {a}   %% c` are printed `accDescr: a %% c`. A
-treemap and a treeView diagram print the comment touching the text,
-`accDescr: a%% c`. The same text written with the colon, `accDescr: a %% c`,
-keeps its space. A statement that follows the block on its line goes to a line
-of its own, as any statement does, where the line does not keep its statements
-together: `accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%% a` and
-`A`, on two lines. The line that counts is the one that the block ends on: a
-block that starts on a line that keeps its statements together and ends on one
-that does not is printed in the form with the colon too, with the statement
-after its `}` on a line of its own, so that `A["x;y"] accDescr {`, `d`, and
-`} Z` are `A["x;y"] accDescr: d` and `Z` at once, and not the block the first
-time and the form with the colon the second. Where the line that the block ends
-on keeps its statements together, as in `} B["x;y"]`, the block stays, because
-changing the flowchart block to `accDescr: d B["x;y"]` changes the accessible
-text in every version that counts. A block on a line that keeps its statements
-together is printed in the form with the colon where it is the last statement of
-the line and only whitespace, comments, and directives follow it:
-`A --> B; accDescr {a;b}` is `A --> B; accDescr: a;b`, and in a C4 diagram a
-block after an empty block, `accDescr {}accDescr {D}`, is
-`accDescr {}accDescr: D`. A `;` that stays on the line after the block, with a
-comment or a directive after it, is none of these: the line rule of mermaid.js
-does not ignore it. Changing the block to the form with the colon changes the
-accessible text in a quadrant diagram (`accDescr {style:#x}; %% #a;`) and in an
-agentflow diagram (`accDescr {style:#x} ; %% #a;`), and in some of the versions
-that count in an XY chart (`accDescr {D}; %% c`), so the block stays (see
+list below says. In an architecture, info, packet, radar, railroad, and Wardley
+diagram it stands one space after the text where the source has spaces or tabs
+between the `}` and the `%%`, and in a cynefin diagram also where the `%%`
+touches the `}`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives a comment after something on its line (Prettier prints `x = 1;   // c` as
+`x = 1; // c`): `accDescr {a} %% c` and `accDescr {a}   %% c` are printed
+`accDescr: a %% c`. A treemap and a treeView diagram print the comment touching
+the text, `accDescr: a%% c`. The same text written with the colon,
+`accDescr: a %% c`, keeps its space. A statement that follows the block on its
+line goes to a line of its own, as any statement does, where the line does not
+keep its statements together: `accDescr { %%{init: {}}%% a } A` is
+`accDescr: %%{init: {}}%% a` and `A`, on two lines. The line that counts is the
+one that the block ends on: a block that starts on a line that keeps its
+statements together and ends on one that does not is printed in the form with
+the colon too, with the statement after its `}` on a line of its own, so that
+`A["x;y"] accDescr {`, `d`, and `} Z` are `A["x;y"] accDescr: d` and `Z` at
+once, and not the block the first time and the form with the colon the second.
+Where the line that the block ends on keeps its statements together, as in
+`} B["x;y"]`, the block stays, because changing the flowchart block to
+`accDescr: d B["x;y"]` changes the accessible text in every version that counts.
+A block on a line that keeps its statements together is printed in the form with
+the colon where it is the last statement of the line and only whitespace,
+comments, and directives follow it: `A --> B; accDescr {a;b}` is
+`A --> B; accDescr: a;b`, and in a C4 diagram a block after an empty block,
+`accDescr {}accDescr {D}`, is `accDescr {}accDescr: D`. A `;` that stays on the
+line after the block, with a comment or a directive after it, is none of these:
+the line rule of mermaid.js does not ignore it. Changing the block to the form
+with the colon changes the accessible text in a quadrant diagram
+(`accDescr {style:#x}; %% #a;`) and in an agentflow diagram
+(`accDescr {style:#x} ; %% #a;`), and in some of the versions that count in an
+XY chart (`accDescr {D}; %% c`), so the block stays (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `;` that a statement after the block holds is none of these: that statement is
 printed on a line of its own with its `;`, and the block is printed in the form

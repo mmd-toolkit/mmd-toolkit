@@ -536,7 +536,9 @@ Prettier は、JavaScript の文の間の連続する空行を 1 つにするの
 [fixture: periods-and-events/continuation-trivia]
 
 period の後ろのコメントは行に残し、
-前の空白は period の一部なので書かれたままです。
+前に書かれた空白は period の一部なので書かれたままです。
+period に接するコメントは、ほかの接するコメントと同じく、
+前に空白を 1 つ置きます（[コメント](#コメント)を参照）。
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1755,7 +1757,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
-period の後ろでは、`#` の前の空白は period の一部なので、
+period の後ろでは、`#` の前に書かれた空白は period の一部なので、
 書かれたままです（[period と event](#period-と-event)を参照）。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
