@@ -2270,6 +2270,12 @@ lines of text stands there too, since mermaid.js removes it with its
 indentation. The whitespace at the end of the last line of text is dropped, or
 printed as one space before a closer on that line, as above.
 
+The spaces and tabs at the end of a comment line of the block are dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a
+comment: mermaid.js removes the line before it reads the text.
+
+[fixture: multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
+
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped] [fixture:
 er/accessibility-statements/blank-line-run-collapsed] [fixture:
 er/accessibility-statements/blank-line-run-in-subgraph-kept] [fixture:
@@ -2353,7 +2359,9 @@ Db does not hold, also in a block without text, as
 of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive keeps its contents.
+block. A block that holds a directive keeps its contents. A block on one line
+that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus

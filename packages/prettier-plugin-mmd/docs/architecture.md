@@ -4012,8 +4012,11 @@ block: the line that holds the `{` is the statement's line or, where a comment
 or a directive stands on a line of its own before the `{`, the line of its own
 that the `{` stands on, which stands at the level of that comment or directive
 (the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
-give that level).
+give that level). A block on one line that holds only directives has no space
+inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
+[fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
@@ -4120,11 +4123,13 @@ it, as Prettier prints the lines inside a block. Inline comments keep their
 line. A comment that touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
-trailing padding for attachment. Native comments end at LF/CR and keep LS/PS as
-content. Earlier values own enclosed percent text; common lines stop at it.
-Removed common regions keep complete source and continuation columns. The first
-column reads better than the written indentation, for the reasons that
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments end at LF/CR and keep LS/PS as content.
+Earlier values own enclosed percent text; common lines stop at it. Removed
+common regions keep complete source and continuation columns. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives. A U+2028 at the end of an `accTitle:` line of an architecture diagram,
 before a comment, stays as written: replacing it with a space, or leaving it
@@ -4459,9 +4464,9 @@ declarations, edges, alignments and description closers.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
 tab is printed `a = 1;`). Keep source inside values and continuation lines,
-comment tails, directive/hidden interiors, retained prefixes and protected
-segments. Hidden closing padding remains even at EOF because trimming it can
-remove visible EOL.
+directive/hidden interiors, retained prefixes and protected segments; comments
+follow [Comments](#comments). Hidden closing padding remains even at EOF because
+trimming it can remove visible EOL.
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 

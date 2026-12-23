@@ -1641,7 +1641,11 @@ Prettier がブロックを閉じる行を印字する形です。
 字下げして書かれていないブロックは行頭に置いて印字し、
 本文はその 1 段内側に置きます。
 詳しくは [タイトル](#title) を参照してください。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: treemap/description-blocks/empty-block-directive-braces]
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
 [fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]
@@ -1886,7 +1890,10 @@ Prettier は `if (a) { … }` の中のコメントと周りの文を同じ段�
 [fixture: treemap/comments/aligned-empty-description]
 [fixture: treemap/comments/aligned-protected-title]
 
-行内のコメントは同じ行に残し、内容、印、末尾、順序、所有位置を保ちます。
+行内のコメントは同じ行に残し、内容、印、順序、所有位置を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 行内のコメント前の空白が次行の字下げなら、次行へ移します。
 その結果コメントが直前の token に接しても、親子を保ちます。
 コメントの前の空白も字下げになるからです。
@@ -2088,7 +2095,7 @@ treemap
 ### Trailing whitespace
 
 全行の末尾を一括で削らず、所有者で決めます。
-名前、コメント、ディレクティブの末尾は保ちます。
+名前とディレクティブの末尾は保ち、コメントは [Comments](#comments) に従います。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、

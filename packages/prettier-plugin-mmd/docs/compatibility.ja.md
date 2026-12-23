@@ -7169,7 +7169,10 @@ of a title]
 `\t` はタブ、「書かれたまま」は書かれたタイトルをそのまま印字することです）。
 Langium の型は、pie、radar、packet、architecture、gitGraph、cynefin、treemap、
 Wardley、treeView、info、railroad です。
-群のどの型も、その列の形を印字します。
+(c) を付けた形は、`%%` がコメントを始めるとき、書かれた行末の空白とタブを、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
+`%%` が値のテキストであるときは、示した形に、
+書かれた行末の空白とタブを残します。
 「pie 図を除く」と付けた行では、pie 図は表の対象外で、
 2 つ目の表の同じ印の付いた行では、
 pie 図と gitGraph の `accDescr:` が対象外です。
@@ -7182,7 +7185,7 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn                     | C4                       |
 | ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
 | `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
-| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c  `              | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u00a0`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u3000`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u2003`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7198,8 +7201,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
 | `T\u00a0%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `T  %% c  `                    | `T %% c  `                      | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
-| `T %%{x}%% %% c  `             | 書かれたまま                    | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
+| `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  `                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\t`                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7211,8 +7214,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T %%{x}%%\u2029  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T%% c`                        | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  %% c  `              | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
-| `%%{x}%%  %%{y}%%  %% c  `     | 書かれたまま                    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c  ` | `%%{x}%% %%{y}%% %% c  ` |
+| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c  ` | `%%{x}%% %%{y}%% %% c  ` |
 | `T %% c %%{x}%%`               | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u00a0%% c`          | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7222,11 +7225,11 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `\u00a0%%{x}%%  `              | 書かれたまま                    | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `  %% c  `                     | `%% c  `                        | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
+| `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| 空白 1 つと `%%{x}%%  %% c  `  | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
-| `%%{x}%%  %% c `               | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
+| 空白 1 つと `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u2003%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7253,8 +7256,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `\u000cT`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u000c`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `\u00a0%%{x}%%  %% c  `        | 書かれたまま                    | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  %% c `               | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
+| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
 | `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 
@@ -7269,8 +7272,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 [test: a radar chart: a U+2028 before a directive that is the whole title, with the text ending after it]
 [test: a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it]
 
-Langium の図種では、タイトルのテキストの後の `%%` はコメントを始め、
-そのコメントの本文は、中の空白の連なりも含めて、
+Langium の図種で、タイトルのテキストの後の `%%` がコメントを始めるときは、
+そのコメントの本文を、中の空白の連なりも含めて、行末の空白とタブを除き、
 書かれたまま保ちます（`title T %% c  %%{x}%%` は `c` の後の空白 2
 つを保ちます）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -7311,17 +7314,18 @@ U+2028 と U+2029 を残して、
 quadrant は文字も空白も除き、Gantt、user journey、timeline、sequence、Venn、
 C4 は空白を除いて文字を残し、Langium の型は両方を残します。
 
-`%%` のテキストだけのタイトル（`  %% c  `）は、Langium の型では、
-そこで読むコメントの後の空白を残して `%% c  ` と印字し、
-ほかの型では `%% c` と印字します。
+`%%` のテキストだけのタイトル（`  %% c  `）は、`%%` がコメントを始める場合は、
+`%% c` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
+コメント行の末尾の空白とタブを除きます。
 `%%` の前の改行しない空白は、Langium の型と quadrant では除き、
 ほかの型では残します。
 
 ディレクティブと `%%` のテキストだけのタイトル（`%%{x}%%  %% c  `、
 ディレクティブが 2 つでも同じ）は、quadrant、Gantt、user journey、timeline、
-sequence では `%%{x}%%%% c` と印字し、
-Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と印字し、
-ほかの型では書かれたままです。
+sequence では `%%{x}%%%% c` と印字し、Langium の型では、
+`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
+Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と印字します。
 これらの形は、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -7329,8 +7333,8 @@ Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と�
 そのタイトルのディレクティブの前の空白とタブ（` %%{x}%%%% c`）は、
 どの型でも除きます。
 ディレクティブと `%%` の間に空白があるとき（`%%{x}%%  %% c `）は、
-Langium の型は書かれたままにし、Venn と C4 は `%%{x}%% %% c ` と印字し、
-ほかの型は `%%{x}%%%% c` と印字します。
+Langium の型は、`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
+Venn と C4 は `%%{x}%% %% c ` と印字し、残りの型は `%%{x}%%%% c` と印字します。
 そのようなタイトルのディレクティブの前の U+2028 か U+2029 は（`title`、空白、
 U+2028、空白、`%%{x}%%%% c`）、コメントがディレクティブに接していても、
 間に空白があっても、タイトルを書かれたまま残すか、
@@ -7601,13 +7605,14 @@ Langium の型は表のとおりに `T %% c  %%{x}%%` と印字します。
 [test: the Db of a Gantt chart, a sequence diagram, a Venn diagram, and a C4 diagram changes without a form feed or a no-break space before a directive and a comment that make the whole title]
 
 タイトルの末尾の `%% c` の後に空白があるとき（`T  %%{x}%%  %% c  `）は、
-Langium の型では `T %%{x}%% %% c  `、quadrant、Gantt、user journey、timeline、
-sequence では `T  %%{x}%%  %% c` と印字し、
+Langium の型で `%%` がコメントを始める場合は `T %%{x}%% %% c`、quadrant、Gantt、
+user journey、timeline、sequence では `T  %%{x}%%  %% c` と印字し、
 Venn と C4 では書かれたままです（最初の表の 2 番目の行）。
-quadrant、Gantt、user journey、timeline、sequence は除きます。
+`%% c` をコメントとして読む Langium の型と、quadrant、Gantt、user journey、
+timeline、sequence は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)では行の終わりに空白がなく、
 タイトルの末尾の空白とタブの例外がその変化を認めます。
-Langium の型、Venn、C4 は書かれたまま残します。
+Venn と C4 は書かれたまま残します。
 ディレクティブの前と `%% c` の前の連続は、
 `%% c` をタイトルのテキストとして読む型（quadrant、Gantt、user journey、
 timeline、sequence、Venn、C4 の図）では残ります。
@@ -7735,9 +7740,10 @@ U+2028 と U+2029 を除くそのような文字を除き、
 U+2028 と U+2029 は残します（表の `\u2028T` と `\u2029T`）。
 pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクティブ、
 ディレクティブ 2 つ、タブの後にコメントがある行では、
-書かれたまま残ります（`T  %%{x}%%  %% c  `、`T`、改行しない空白、`%% c`、
-`T  %% c  `、`T`、改行しない空白、`%%{x}%%%% c`、`T  %%{x}%%  %%{y}%%  %% c`、
-`T`、タブ、U+3000、U+2003、垂直タブ、フォームフィード、U+FEFF、`%% c`）。
+コメントの末尾の空白とタブを除き、書かれたまま残ります（`T  %%{x}%%  %% c  `、
+`T`、改行しない空白、`%% c`、`T  %% c  `、`T`、改行しない空白、`%%{x}%%%% c`、
+`T  %%{x}%%  %%{y}%%  %% c`、`T`、タブ、U+3000、U+2003、垂直タブ、
+フォームフィード、U+FEFF、`%% c`）。
 対象にする版の一部が `%%` とその後ろを title の一部として読み、
 その列の形では異なるテキストを描くためです。
 詳しくは
@@ -7758,7 +7764,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | 書かれた形（`accTitle: ` か `accDescr: ` の後） | Langium の型                                               | quadrant、Gantt、journey、timeline、sequence、C4  |
 | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
 | `T  %%{x}%%  `                                  | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
-| `T  %%{x}%%  %% c  `                            | `T %%{x}%% %% c  `                                         | `T  %%{x}%%  %% c`                                |
+| `T  %%{x}%%  %% c  `                            | `T %%{x}%% %% c` (c)                                       | `T  %%{x}%%  %% c`                                |
 | `T %%{x}%%\u00a0`                               | 書かれたまま                                               | `T %%{x}%%`                                       |
 | `T %%{x}%%\u3000`                               | 書かれたまま                                               | `T %%{x}%%`                                       |
 | `T %%{x}%%\u2003`                               | 書かれたまま                                               | `T %%{x}%%`                                       |
@@ -7774,8 +7780,8 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `T\u2003%%{x}%%`                                | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
 | `T\t%%{x}%%\t`                                  | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
 | `T\u00a0%% c`                                   | `T %% c`（pie 図と gitGraph の `accDescr:` を除く）        | 書かれたまま                                      |
-| `T  %% c  `                                     | `T %% c  `                                                 | `T  %% c`（`accTitle:`）、`T %% c`（`accDescr:`） |
-| `T %%{x}%% %% c  `                              | 書かれたまま                                               | `T %%{x}%% %% c`                                  |
+| `T  %% c  `                                     | `T %% c` (c)                                               | `T  %% c`（`accTitle:`）、`T %% c`（`accDescr:`） |
+| `T %%{x}%% %% c  `                              | `T %%{x}%% %% c` (c)                                       | `T %%{x}%% %% c`                                  |
 | `T\u00a0%%{x}%%%% c`                            | `T %%{x}%%%% c`（pie 図と gitGraph の `accDescr:` を除く） | 書かれたまま                                      |
 | `T %%{x}%%\u2028  `                             | 書かれたまま                                               | `T %%{x}%%`                                       |
 | `T %%{x}%%\u2029  `                             | 書かれたまま                                               | `T %%{x}%%`                                       |
@@ -7792,7 +7798,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `T\u2028`                                       | `T`                                                        | `T`                                               |
 | `T  \u2028`                                     | `T`                                                        | `T`                                               |
 | `T\u2029`                                       | `T`                                                        | `T`                                               |
-| `%%{x}%%  %% c  `                               | 書かれたまま                                               | `%%{x}%%%% c`                                     |
+| `%%{x}%%  %% c  `                               | `%%{x}%%  %% c` (c)                                        | `%%{x}%%%% c`                                     |
 | `%%{x}%%\u00a0%% c`                             | 書かれたまま                                               | `%%{x}%%%% c`                                     |
 | `%%{x}%%\u3000%% c`                             | 書かれたまま                                               | `%%{x}%%%% c`                                     |
 | `%%{x}%%\u2003%% c`                             | 書かれたまま                                               | `%%{x}%%%% c`                                     |
@@ -8781,9 +8787,9 @@ Prettier は `/* c */  x = 1;  ` を `/* c */ x = 1;` と印字します。
 
 | テキスト                                                                                                                                                      | `T  %%{init: {\n}}%%`          | `T  %%{init: {a;b}}%%`         | `T  %%{init: {\u2028}}%%`      | `T  %%{init: {\n}}%%  `        | `T  %%{init: {a;b}}%%  `       | `T  %%{init: {a;\nb}}%%  `     | `T  %%{init: {\u2028}}%%  `    | `%%{init: {\n}}%%  T  `        | `%%{init: {a;b}}%%  T  `       | `%%{init: {a;\nb}}%%  T  `     | `T  %%{init: {\n}}%%  %% c  `  | `T  %%{init: {a;b}}%%  %% c  ` | `T  %%{init: {\n}}%%%% c`      | `T  %%{init: {a;b}}%%%% c`     | `%%{init: {a;b}}%%T  `         | `%%{init: {a;\nb}}%%T  `       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`、`accTitle:`、`accDescr:` | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| Wardley map と railroad diagram の `title`                                                                                                                    | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        |
-| Wardley map と railroad diagram の `accTitle:` と `accDescr:`                                                                                                 | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`、`accTitle:`、`accDescr:` | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
+| Wardley map と railroad diagram の `title`                                                                                                                    | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 書かれたまま                   | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        |
+| Wardley map と railroad diagram の `accTitle:` と `accDescr:`                                                                                                 | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   |
 | quadrant chart の `title`                                                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | `%%{init: {a;\nb}}%%T`         |
 | quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント                | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
 | Gantt chart、user journey、timeline、sequence diagram の `title`、Gantt chart の日付の書式と軸の書式                                                          | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 後ろの空白を除く               | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   |
@@ -15163,10 +15169,26 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   空のブロックはブロックの形を保ちます。
   詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
   を参照してください。
-  ディレクティブだけを持つブロックはブロックのままで、
-  整形ツールは `accDescr {%%{init: {}}%% }` を `accDescr { %%{init: {}}%%}`
-  と印字します。
-  自分の行にあるディレクティブは行を保ちます。
+  ディレクティブだけを持つブロックはブロックのままです。
+  波括弧の内側の、ディレクティブの外に改行がなければ、内側に空白を置きません。
+  `accDescr { %%{init: {}}%% }` は `accDescr {%%{init: {}}%%}` に、
+  `accDescr {%%{x}%%%%{y}%%}` は `accDescr {%%{x}%% %%{y}%%}` に印字します。
+  どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
+  ディレクティブはブロックコメント（`/* c */`）と同じ種類の記号で、
+  Prettier は `x = {  /* c */  };` を `x = {/* c */};` に、
+  `x = a/* c *//* d */+b;` を `x = a /* c */ /* d */ + b;` に印字します。
+  `}` の後のコメントや文は、この形を変えません。
+  ディレクティブの横の、空白とタブ以外の空白文字（改行なし空白など）も省きます。
+  mermaid.js は説明を両端の空白を除いて読み、このようなブロックには、
+  空白が囲むテキストがありません。
+  ディレクティブの中の改行は、この形を変えません。
+  `accDescr { %%{x:`、改行、`1}%% }` は、2 つの空白を落として印字します。
+  U+2028 か U+2029 を含む空白は書かれたまま残し、
+  state 図以外で残すのはその空白だけです。
+  `accDescr {`、U+2028、`%%{init: {}}%% }` は、U+2028 を残し、
+  `}` の前の空白を落とします。
+  state 図は、そのような行を、その空白も含めて全体を書かれたまま残します。
+  詳しくは [行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps]
 [corpus fixture: flowchart/db-acc-descr-empty-replaces]
@@ -15175,6 +15197,33 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: flowchart/accessibility-lines/empty-block-spaced]
 [fixture: flowchart/accessibility-lines/empty-block-directive-kept]
 [fixture: flowchart/accessibility-lines/empty-block-directive-line-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-space-before-removed]
+[fixture: flowchart/accessibility-lines/empty-block-directive-space-after-removed]
+[fixture: flowchart/accessibility-lines/empty-block-two-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-touching-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
+[fixture: flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
+[fixture: state/multi-line-values/empty-description-directive-then-comment]
+[test: graph accessibility: flowchart directive-block-unicode-spaces]
+[test: graph accessibility: flowchart directive-block-line-separator]
+[test: graph accessibility: flowchart directive-block-line-separator-before]
+[test: graph accessibility: flowchart directive-block-line-separator-between]
+[test: graph accessibility: flowchart directive-block-at-text-end]
+[fixture: architecture/description-blocks/empty-block-directive-braces]
+[fixture: block/empty-description-blocks/empty-block-directive-braces]
+[fixture: cynefin/description-blocks/empty-block-directive-braces]
+[fixture: gitgraph/title-and-common-values/empty-block-directive-braces]
+[fixture: info/description-blocks/empty-block-directive-braces]
+[fixture: packet/description-blocks/empty-block-directive-braces]
+[fixture: quadrant/empty-description-blocks/empty-block-directive-braces]
+[fixture: radar/description-blocks/empty-block-directive-braces]
+[fixture: railroad/description-blocks/empty-block-directive-braces]
+[fixture: sequence/multi-line-values/empty-block-directive-braces]
+[fixture: treemap/description-blocks/empty-block-directive-braces]
+[fixture: wardley/accessibility/empty-block-directive-braces]
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 
 - ブロックが閉じていない場合です。
   flowchart では、閉じていない `accDescr {a` を `accDescr: a` に変えると、
@@ -22103,11 +22152,13 @@ ABNF の文字列のバックスラッシュの内容、文字列の HTML や実
 [fixture: railroad/multiline-values/peg-columns]
 [fixture: railroad/predicates/peg-nested]
 
-コメントの形と内容も書かれたままにします。
+コメントの形も書かれたままにします。
 全方言の `%%`、IR の C コメント、EBNF の C と ISO コメント、
 ABNF のセミコロン行コメント、PEG の `#` の行コメントが対象です。
 LS と PS は図固有の行コメントの内容として保ちます。
-コメントのテキストは、mermaid.js が読まないので書かれたまま残します。
+コメントのテキストは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が除く、
+行末の空白とタブを除き、書かれたまま残します。
+`%%` の後が空白だけのときは、その空白を保ちます。
 詳しくは[コメント](./railroad.ja.md#コメント)を参照してください。
 裸の ABNF `;` は句読点であり、終端の直後は LF または EOF にします。
 規則の必須の可視 `;` は安全な場所で定義に付けます。

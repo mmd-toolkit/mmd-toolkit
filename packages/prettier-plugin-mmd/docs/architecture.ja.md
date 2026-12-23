@@ -2959,7 +2959,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 そのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
 [fixture: description-blocks/blank-lines-at-the-start-dropped]
@@ -3073,7 +3077,10 @@ Prettier がブロックの中の行をそう印字するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-付属先を保つため印・内容・末尾空白を保持します。
+印と内容を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 図固有のコメントは LF・CR で終わり、LS・PS は内容です。
 先に始まった値は内側のパーセント文字を所有し、共通行はそこで終わります。
 共通処理が除く領域は原文全体と継続列を保ちます。
@@ -3420,8 +3427,8 @@ architecture-beta
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は行末に空白とタブを印字しません（`a = 1;`
 の後の空白とタブは取り除かれ、`a = 1;` と印字されます）。
-値と継続行、コメント末尾、ディレクティブ・隠れた形の内部、保持する前置部分、
-保護区間は保ちます。
+値と継続行、ディレクティブ・隠れた形の内部、保持する前置部分、保護区間は保ち、
+コメントは [Comments](#comments) に従います。
 隠れた形の閉じの余白は EOF でも保持します。
 両端の空白を除くと可視 EOL が消え得るためです。
 

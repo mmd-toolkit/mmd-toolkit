@@ -1427,18 +1427,20 @@ When units split into separate lines, attach intervening inline comments to the
 following unit, in the same direction as directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 there, as Prettier prints `a(); /* c */ b();` as `a();` and, on the next line,
-`/* c */ b();`. Keep marks, contents, trailing padding and block-comment
-continuation columns. The whitespace at the start of the text of a comment and
-the runs of whitespace inside it stay as written:
+`/* c */ b();`. Keep marks, contents and block-comment continuation columns. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. The whitespace at
-the end of the line of a comment stays as written. Native `//` and `%%` run
-through LS/PS to physical LF. A `%%` comment line inside a data block, a note,
-an `accDescr` block, a slash block comment or a hidden form is part of that
-text. Its columns in a `data` block stay written except for the block-body
-margin adjustment in [Data blocks](#data-blocks): in a `data` block that a frame
-reads, changing the indentation of a column-one comment-looking line changes the
-drawing in some of the versions that count (see
+written, as Prettier prints `//    spaced   text` as written. The spaces and
+tabs at the end of the line of a comment are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native `//` and `%%` run through LS/PS to physical LF.
+A `%%` comment line inside a data block, a note, an `accDescr` block, a slash
+block comment or a hidden form is part of that text. Its columns in a `data`
+block stay written except for the block-body margin adjustment in
+[Data blocks](#data-blocks): in a `data` block that a frame reads, changing the
+indentation of a column-one comment-looking line changes the drawing in some of
+the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its columns in a note stay as written; its columns in an `accDescr` block stay
 as written; its columns in a slash block comment or a hidden form stay as
@@ -1870,8 +1872,8 @@ JavaScript, CSS, and YAML, and
 [radar](./radar.md#trailing-whitespace) drop the whitespace at the end of a
 line. Decide by ownership rather than trimming every physical line. Keep
 metadata values and prefixes, data interiors apart from the permitted margin
-adjustment, comment/directive tails, hidden/data closing boundaries and
-protected stretches.
+adjustment, directive tails, hidden/data closing boundaries and protected
+stretches; comments follow [Comments](#comments).
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 

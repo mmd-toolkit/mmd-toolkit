@@ -1055,10 +1055,12 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Keep marks, contents and
-trailing padding. Native comments end at CR/LF, with LS/PS as content. Shared
-comment-region joins retain interior columns, aligning only the first printed
-line; moving them can change ownership.
+A comment that touches what precedes it stays touching. Keep marks and contents;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments end at CR/LF, with LS/PS as content.
+Shared comment-region joins retain interior columns, aligning only the first
+printed line; moving them can change ownership.
 
 [fixture: cynefin/comments/comment-prefix]
 
@@ -1132,10 +1134,10 @@ items/transitions and description closers. Prettier leaves no spaces or tabs at
 ordinary line ends, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes harmless
 exterior spaces and tabs after completed structural units. Preserve value
-continuations, comments, directive/hidden interiors, required closer padding and
-protected text. Decide by owner: trimming every physical line can change values
-or cause rejection. The spaces and tabs at the end of a line inside a multiline
-quoted item stay as written.
+continuations, directive/hidden interiors, required closer padding and protected
+text; comments follow [Comments](#comments). Decide by owner: trimming every
+physical line can change values or cause rejection. The spaces and tabs at the
+end of a line inside a multiline quoted item stay as written.
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 

@@ -916,7 +916,11 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
 文法がブロックを受け入れるのは、文の始まりと、文の最後の単位の後です。
 mermaid.js は、どこにあってもトークンのないものとして読みます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: quadrant/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed]
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/blank-lines-inside]
@@ -1215,7 +1219,7 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [fixture: comments/comment-mark-in-an-accessibility-text]
 [fixture: comments/comment-lines-and-empty-lines]
 [fixture: comments/bare-percent-comment]
-[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 文の後ろのコメントは文の行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

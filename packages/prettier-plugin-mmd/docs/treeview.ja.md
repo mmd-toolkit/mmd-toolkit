@@ -2696,6 +2696,12 @@ treeView-beta
   R
 ```
 
+ブロックの中のコメントの行の末尾の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はコメントの後の空白を落とし、
+mermaid.js はテキストを読む前にその行を取り除くからです。
+
+[fixture: treeview/description-blocks/box-comment-line-spaces]
+
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
 [fixture: treeview/description-blocks/box-two-directives-line-aligned] [fixture:
@@ -2862,7 +2868,10 @@ Prettier が `if (a) { … }` の中の `// before child` と `b();` のよう�
 [fixture: treeview/comments/aligned-protected-title]
 
 行内のコメントは同じ行に置きます。
-印、内容、末尾と図種固有のコメントの LS・PS を保ちます。
+印、内容と図種固有のコメントの LS・PS を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 
 [test: treeview/comments/standalone-ls] [test: treeview/comments/standalone-ps]
 
@@ -3382,8 +3391,9 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 裸名か description で終わる行では、末尾の空白とタブを除きます。
 mermaid.js は節点の名前と description の両端の空白を除くので、
 除いても Db と図は同じです。
-空白とタブだけの description、引用符で囲む名前の中の空白、
-独立した comment のテキスト、それ以外の空白文字は、書かれたまま保ちます。
+空白とタブだけの description、引用符で囲む名前の中の空白、それ以外の空白文字は、
+書かれたまま保ち、
+独立した comment のテキストは [Comments](#comments) に従います。
 名前や description の後に続くディレクティブの前の隙間は、
 字下げの形でも罫線の形でも空白 1 つにします。
 mermaid.js は値を読む前にディレクティブを取り除き、

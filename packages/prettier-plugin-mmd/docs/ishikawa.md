@@ -358,7 +358,9 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [fixture: ishikawa/comments/comment-header-gap] [fixture:
 ishikawa/comments/comment-header-touch]
 
-Marks, contents and trailing comment spaces remain whole.
+Marks and contents remain whole; spaces and tabs at the end of a comment line
+are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+except where only whitespace follows `%%`.
 
 [fixture: ishikawa/comments/comment-spaces] [fixture:
 ishikawa/comments/comments-bare-braces] [fixture:
@@ -674,12 +676,13 @@ A run of spaces and tabs inside a literal is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 except in a literal in which text stands before a directive and anything but
 spaces, tabs, and directives follows it (see
-[Inline directives](#inline-directives)), while joined continuation columns
-stay, as do comment spaces and directive contents. The directives that end a
-literal, with nothing but spaces and tabs after the last one, are printed with
-one space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, with a run in the literal printed as one space,
-whether spaces or tabs follow the last directive or not (see
+[Inline directives](#inline-directives)), while joined continuation columns and
+directive contents stay; comment spaces follow [Comments](#comments). The
+directives that end a literal, with nothing but spaces and tabs after the last
+one, are printed with one space before each that has spaces or tabs before it,
+and the spaces and tabs after the last one are left out, with a run in the
+literal printed as one space, whether spaces or tabs follow the last directive
+or not (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 Where the runs of the literal stay under
 [Inline directives](#inline-directives), the spaces and tabs before each
@@ -1361,14 +1364,14 @@ ishikawa/final-newline/multiple-final-lf]
 
 Rejected bare headers gain no rescuing newline. A final line of `%%` alone keeps
 the gap after it as written, and one line break ends the text, which the printer
-adds where the gap does not end with one; after a final comment with text, what
-follows its text on its line stays: spaces, tabs, each whitespace character of
-the specification that is no space or tab (a no-break space, a U+3000, U+2028,
-and U+2029 among them), U+0085, U+180E, and U+200B on a line of its own, and on
-the line of a node every one of them but the spaces and tabs; the empty lines
-are dropped, and one line break ends the text. A directive that is not closed
-whose argument is a word takes only that word and the whitespace after it, so
-the text after it goes on its line (see
+adds where the gap does not end with one. After a final comment with text,
+spaces and tabs at the end of its line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); every other
+whitespace character of the specification (a no-break space, U+3000, U+2028, and
+U+2029 among them), U+0085, U+180E, and U+200B stay, on a line of its own and on
+the line of a node; the empty lines are dropped, and one line break ends the
+text. A directive that is not closed whose argument is a word takes only that
+word and the whitespace after it, so the text after it goes on its line (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `y`, `B`, and `C` keep `A`, `B`, and `C`. When a directive that is
 not closed reaches the end of the text, as one whose argument does not start
