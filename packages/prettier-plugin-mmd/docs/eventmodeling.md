@@ -1279,6 +1279,9 @@ cannot remove an enclosing opening's protection on the next formatting.
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: `eventmodeling accDescr {A`, a line break, and
 `B} %%{{native}}%%` stay as they are.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line.
 
 [fixture:
 eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
@@ -1380,12 +1383,15 @@ follows or the text ends.
 diagram]
 
 When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents,
-trailing padding and block-comment continuation columns. The whitespace at the
-start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
-as written, as Prettier prints `//    spaced   text` as written. The whitespace
-at the end of the line of a comment stays as written. Native `//` and `%%` run
+following unit, in the same direction as directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+there, as Prettier prints `a(); /* c */ b();` as `a();` and, on the next line,
+`/* c */ b();`. Keep marks, contents, trailing padding and block-comment
+continuation columns. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written. The whitespace at
+the end of the line of a comment stays as written. Native `//` and `%%` run
 through LS/PS to physical LF. A `%%` comment line inside a data block, a note,
 an `accDescr` block, a slash block comment or a hidden form is part of that
 text. Its columns in a `data` block stay written except for the block-body

@@ -192,10 +192,13 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. Global trivia
-and hidden forms retain their contact and consumed LF. For
-`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
-some of the versions of mermaid.js that count reject
+relative length read together. The plus is a prefix operator, and
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) writes no space after
+it, as Prettier prints `x = + 3;` as `x = +3;`; a directive written between the
+plus and the count does not make it two things. Keep the count digits as
+written. Global trivia and hidden forms retain their contact and consumed LF.
+For `+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays,
+since some of the versions of mermaid.js that count reject
 `+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -204,6 +207,8 @@ some of the versions of mermaid.js that count reject
 [fixture: packet/relative-plus/plus-hidden]
 
 [fixture: packet/relative-plus/plus-global-after]
+
+[fixture: packet/relative-plus/plus-directive-tight]
 
 Input (escaped): `"packet\n+ \t3 :\"Plus\"\n"`.
 

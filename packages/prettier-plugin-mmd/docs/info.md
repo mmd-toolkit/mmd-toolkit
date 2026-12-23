@@ -138,7 +138,12 @@ with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
 printed `x = 1; /* c */`), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before each directive that has spaces or tabs before it, and removes the spaces
-and tabs after the last closed directive of a title.
+and tabs after the last closed directive of a title. The one space written on
+each side of a directive between two words of the text stays:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, as Prettier
+prints `x = 1 /* c */ + 2;` with one space on each side of the comment.
+
+[fixture: title/title-directive-between-words]
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 info/title/title-trim]
@@ -403,7 +408,10 @@ hidden yaml, so indenting a closer gets the text rejected by some of the
 versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
-retain their written extent. Earlier line/block values keep priority over
+retain their written extent. A block that opens on the header line stays there:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it where it
+is, as Prettier keeps a comment that is written after a statement, as in
+`x = 1; // c`, on that line. Earlier line/block values keep priority over
 hidden-looking text.
 
 [fixture: info/hidden-yaml/yaml-before-flag]

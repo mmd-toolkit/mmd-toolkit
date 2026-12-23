@@ -501,14 +501,17 @@ before a later event] [test: U+2029 inside a period before a later event]
 
 Comment lines and directive lines between event lines align with the next event
 colon. When the colons use ordinary continuation indentation, these lines use
-that indentation too. Other rules keep the layout as written where moving a line
-changes what mermaid.js draws, where it makes mermaid.js reject the text, and
-the like. Where mermaid.js draws the same and only the Db holds the text with
-its whitespace, the layout is kept as written unless a kind of exception covers
-the change. A run of empty lines inside the statement becomes one. The blank gap
-follows the Blank lines row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
-consecutive blank lines between JavaScript statements to one.
+that indentation too. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a comment line at the level of the line after it, as Prettier prints a
+comment line between two members of a method chain at the level of the members.
+Other rules keep the layout as written where moving a line changes what
+mermaid.js draws, where it makes mermaid.js reject the text, and the like. Where
+mermaid.js draws the same and only the Db holds the text with its whitespace,
+the layout is kept as written unless a kind of exception covers the change. A
+run of empty lines inside the statement becomes one. The blank gap follows the
+Blank lines row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as Prettier reduces consecutive blank lines between JavaScript statements to
+one.
 
 [fixture: periods-and-events/comment-lines-inside] [fixture:
 periods-and-events/empty-lines-inside] [fixture:

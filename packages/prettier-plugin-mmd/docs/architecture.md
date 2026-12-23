@@ -768,6 +768,9 @@ splits a line, none of the other items applies to it:
   at the end of the line. A `;` in the text before the first directive is part
   of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
+  space, as Prettier prints `x = 1;   /* c */   ` as `x = 1; /* c */`: a
+  directive is a mark of the kind of a block comment.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 

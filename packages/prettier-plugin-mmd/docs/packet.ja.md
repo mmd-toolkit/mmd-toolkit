@@ -204,6 +204,10 @@ packet
 ### Relative plus
 
 接頭記号と相対長をまとめて読めるよう、通常は `+3` と詰めます。
+プラスは前置の演算子で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は後ろに空白を置きません。
+Prettier は `x = + 3;` を `x = +3;` と印字します。
+プラスと数の間にディレクティブがあっても同じです。
 `count` の数字は原綴を保ちます。
 大域的な注釈類と隠れた形の接触状態と消費 LF は保ちます。
 `+%%{!count}%% 3:"Hidden plus"` は、
@@ -218,6 +222,8 @@ packet
 [fixture: packet/relative-plus/plus-hidden]
 
 [fixture: packet/relative-plus/plus-global-after]
+
+[fixture: packet/relative-plus/plus-directive-tight]
 
 入力（エスケープ表記）: `"packet\n+ \t3 :\"Plus\"\n"`
 

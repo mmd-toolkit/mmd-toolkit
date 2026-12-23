@@ -1338,6 +1338,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 説明ブロックが複数行にわたるとき、その `}` の後ろにある隠れた形は、
 同じ行に残ります。
 `eventmodeling accDescr {A`、改行、`B} %%{{native}}%%` は、そのまま残ります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
+Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 
 [fixture: eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
 [fixture: eventmodeling/hidden-forms/header-inline-gwt-item-directive]
@@ -1439,6 +1441,9 @@ U+180E、U+200B を字句解析のエラーで拒否するので、そこでは�
 
 単位を行に分けるとき、
 間の行内のコメントはディレクティブと同じく次の単位へ付けます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く位置で、
+Prettier は `a(); /* c */ b();` を、`a();` と、
+次の行の `/* c */ b();` にします。
 印、内容、末尾空白、ブロックコメントの継続列を保ちます。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

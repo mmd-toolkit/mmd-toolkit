@@ -824,6 +824,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   最初のディレクティブの前のテキストにある `;` はテキストの一部で、
   ここでは何も変えません。
   `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
+  この空白 1 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+  ディレクティブはブロックコメントと同じ種類の印で、
+  Prettier は `x = 1;   /* c */   ` を `x = 1; /* c */` と印字します。
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
