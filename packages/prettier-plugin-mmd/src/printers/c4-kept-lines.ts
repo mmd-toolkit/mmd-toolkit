@@ -11,6 +11,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
   isCommentLine,
@@ -152,10 +153,7 @@ export function findC4DirectiveEndEdits(
   const trivia = [...findTriviaBetween(source, start, end)]
   const lastComment = trivia.findLast((item) => item.type === "Comment")
   const needed = lastComment?.range[1] ?? start
-  const tokens = source.root.tokens.filter(
-    (token) => token.type !== "Directive",
-  )
-  const next = tokens[findFirstIndex(tokens, (token) => token.range[0] >= end)]
+  const next = findStructuralToken(source, end)
   let hasWhitespace =
     next === undefined ||
     source.text[next.range[0]] === "}" ||
