@@ -14191,19 +14191,24 @@ wardley/flows/flow-forward]
 
 ### Numbers in the shortest form
 
-A number is printed with no `+`, no zero at the end of the fraction, no `.` at
-the end, and a `0` before a `.` at the start: `+3` is `3`, `1.50` is `1.5`,
-`2.0` is `2`, `3.` is `3`, and `.5` is `0.5`. This holds for the numbers that
-mermaid.js reads as numbers, in these places only: the value of a section of a
-pie chart; the values of a `bar` and a `line` and the two ends of a range
-(`a --> b`) of an xychart, not the categories; the value of a treemap leaf, in
-the forms digits, digits with a fraction, and a fraction alone (a leaf with a
-sign, with a `.` at its end, or with a `,` or a `_` in it stays as written); the
-`max`, `min`, `ticks`, and curve values of a radar chart; the value of a link of
-a sankey diagram, not a value in quotes or followed by text; and the size after
-the `:` of a Venn set, not the numbers of a `text` or of a style. Of the 300
-numbers in these places in the examples, 297 are in this form and 3 (all in
-xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction.
+A number is printed with no `+`, no zero at the start of the integer part or at
+the end of the fraction, no `.` at the end, a `0` before a `.` at the start, no
+`-` before a zero, and no exponent of zero: `+3` is `3`, `007` is `7`, `1.50` is
+`1.5`, `2.0` is `2`, `3.` is `3`, `.5` is `0.5`, `-0` is `0`, and `1e0` is `1`.
+This holds for the numbers that mermaid.js reads as numbers, in these places
+only: the value of a section of a pie chart; the values of a `bar` and a `line`
+and the two ends of a range (`a --> b`) of an xychart, not the categories; the
+value of a treemap leaf, in the forms digits, digits with a `.` with or without
+a fraction, and a fraction alone (a leaf with a sign or with a `,` or a `_` in
+it stays as written); the `max`, `min`, `ticks`, and curve values of a radar
+chart; the value of a link of a sankey diagram, not a value in quotes or
+followed by text; and the size after the `:` of a Venn set, not the numbers of a
+`text` or of a style. Of the 300 numbers in these places in the examples, 297
+are in this form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a
+zero at the end of the fraction. No number that the examples write in these
+places has a zero at the start of its integer part, is a negative zero, ends
+with a `.`, or has an exponent, so [rule 3](./printed-form.md#3-a-spelling)
+gives the form without them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
 xychart/numbers/range-numbers-one-form] [fixture:
@@ -14212,7 +14217,11 @@ xychart/numbers/values-one-form] [fixture: treemap/numbers/shortest-form]
 [fixture: radar/numbers/raw-option-numbers] [fixture:
 venn/sizes-and-numbers/absent-zero-signs] [fixture:
 venn/sizes-and-numbers/size-spaces] [fixture: sankey/values/shortest-form]
-[fixture: sankey/values/shortest-form-with-trivia]
+[fixture: sankey/values/shortest-form-with-trivia] [fixture:
+pie/numbers/leading-zeros] [fixture: radar/numbers/leading-zeros] [fixture:
+treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
+[fixture: pie/numbers/number-spellings] [fixture: sankey/values/forms-kept]
+[fixture: wardley/numbers/decimal-leading-zero]
 
 These numbers were also drawn with the settings that write a number as text
 (`showData` of a pie chart, `showDataLabel` of an xychart, the value labels of a
@@ -14227,37 +14236,28 @@ and the label that shows it is made from that number
 not from the text that was written. A number stays as written where mermaid.js
 reads it as text (the `text A 1.50` of a Venn diagram, the value of a style, a
 category `007` or `1.50` of the x-axis of an xychart), where it has an exponent
-(`1e3`), where it is no plain decimal (`abc`, `1_0`, `0x1` as the value of a
-sankey link), and in a diagram type that this section does not list, apart from
-what the paragraph below names: the coordinates of a Wardley map have a zero at
-the end of the fraction in 76 of its 162 decimals. A number of more than 15
-digits stays as written.
+other than zero (`1e3`), where it is no plain decimal (`abc`, `1_0`, `0x1` as
+the value of a sankey link), and in a diagram type that this section does not
+list, apart from what the paragraph below names: the coordinates of a Wardley
+map have a zero at the end of the fraction in 76 of its 162 decimals, so only
+the zeros at the start of their integer part are left out (`[000.30,01.00]` is
+printed `[0.30, 1.00]`), which the examples do not write. A number of more than
+15 digits stays as written.
 
 [fixture: venn/sizes-and-numbers/text-number-forms] [fixture:
 venn/sizes-and-numbers/text-and-style-numbers-kept] [fixture:
 xychart/numbers/forms-kept] [fixture:
-xychart/numbers/category-trailing-zero-kept] [fixture: pie/numbers/forms-kept]
-[fixture: radar/numbers/forms-kept] [fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: sankey/values/forms-kept]
+xychart/numbers/category-trailing-zero-kept] [fixture: sankey/values/forms-kept]
 [fixture: wardley/numbers/forms-kept] [fixture: treemap/numbers/precision]
 [fixture: gitgraph/order-numbers/precision-digits] [fixture:
 packet/numbers/number-precision]
 
 The formatter prints these spellings as written: a zero at the start of the
-integer part (`007`) in the places of this section, in the score of a task of a
-user journey, in the `radius` of a quadrant chart, in the coordinates of a
-Wardley map, and in the counts of a railroad ABNF repeat; a `-0` in the places
-of this section; an exponent (`1e0`) in the value of a sankey link; and a `.` at
-the end (`3.`) of a treemap leaf.
+integer part (`007`) in the score of a task of a user journey, in the `radius`
+of a quadrant chart, and in the counts of a railroad ABNF repeat.
 
 [fixture: journey/task-data/score-forms-kept] [fixture:
-pie/numbers/number-spellings] [fixture: xychart/numbers/forms-kept] [fixture:
-treemap/numbers/forms-kept] [fixture: treemap/numbers/trailing-dot-kept]
-[fixture: radar/numbers/forms-kept] [fixture:
-venn/sizes-and-numbers/absent-zero-signs] [fixture:
-wardley/numbers/decimal-leading-zero] [fixture: railroad/repeats/abnf-spellings]
-[fixture: quadrant/styles/style-colon-padding] [fixture:
-sankey/values/forms-kept]
+railroad/repeats/abnf-spellings] [fixture: quadrant/styles/style-colon-padding]
 
 ### The direction of a header
 
@@ -21711,11 +21711,11 @@ another one repeats. A colon right after the header word is removed, with the
 whitespace before it (see
 [The colon after a header](#the-colon-after-a-header)). NumericLiteral source
 spans that are plain decimals are printed in the shortest form, and the others
-preserve a zero at the start of the integer part, rounded precision, subnormals,
-underflow and overflow rather than printing converted double values. Option
-values remain authored: no tick cap, min/max reorder or replacement from drawing
-configuration. A radar minimum can exceed the maximum: `min 10,max 1` stays as
-written because exchanging its bounds draws the curve at other places (see
+preserve rounded precision, subnormals, underflow and overflow rather than
+printing converted double values. Option values remain authored: no tick cap,
+min/max reorder or replacement from drawing configuration. A radar minimum can
+exceed the maximum: `min 10,max 1` stays as written because exchanging its
+bounds draws the curve at other places (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and a `ticks` above 32 stays as written. Label StringLiteral spans keep
 empty/whitespace-only text, escapes, HTML, entities, with a run of spaces and

@@ -500,7 +500,7 @@ Output
 
 ```mmd
 venn-beta
-  set A["L"] : 002.00
+  set A["L"] : 2
     text item[" Label "]
 ```
 
@@ -692,11 +692,12 @@ sizes-and-numbers/colon-of-a-size-directive]
 A size that is a plain decimal is printed in the shortest form (`+5` is `5`,
 `-.5` is `-0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-A zero at the start of the integer part and signed zero retain their spelling.
-An overflowing decimal size has the numeric value `Infinity` in the Db, but
-mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
-keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the drawing in every version that counts (see
+The zeros at the start of the integer part are left out and a negative zero is
+printed `0` (`007` is `7`, `-0` is `0`). An overflowing decimal size has the
+numeric value `Infinity` in the Db, but mermaid.js rejects `Infinity` written as
+a size. The overflowing size therefore keeps its decimal spelling. Numeric text
+ids also retain their spelling because rewriting them changes the drawing in
+every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 the numbers of a `text` or `style` statement (`text A 1.50`, `opacity:0.50`)
 retain their spelling too. Absent size and written zero remain distinct written
@@ -733,9 +734,9 @@ Output
 
 ```mmd
 venn-beta
-  set A : +02.50
+  set A : 2.5
   set B : -0.5
-  union A, B : 007
+  union A, B : 7
     text 007
 ```
 

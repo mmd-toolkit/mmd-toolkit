@@ -328,13 +328,14 @@ treemap
 
 `NumericLiteral` が数字の並びに任意の小数部を続けた形か、小数部だけの形なら、
 最短の形で印字します。
-小数部の末尾のゼロを除き、先頭の `.` の前には `0` を置きます。
-`1.50` は `1.5`、`.5` は `0.5` になります。
+整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.` を除き、
+先頭の `.` の前には `0` を置きます。
+`007` は `7`、`1.50` は `1.5`、`3.` は `3`、`.5` は `0.5` になります。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 それ以外の原文の範囲はすべて書かれたままにします。
-符号と末尾の `.` は残します。
+符号は残します。
 区切りは残します。
-アンダースコア、2 つ目の点、整数部の先頭のゼロ、15 桁を超えるものは残します。
+アンダースコア、2 つ目の点、15 桁を超えるものは残します。
 `9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
 数の桁について
 [規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
@@ -354,8 +355,10 @@ Mermaid は `1_000` を 1 と読みます。
 を参照してください。
 小さすぎる値に丸められる綴りは書かれたままです。
 
-[fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/shortest-form]
+[fixture: treemap/numbers/leading-zeros]
+[fixture: treemap/numbers/trailing-dot-left-out]
+[fixture: treemap/numbers/comma]
 
 [fixture: treemap/numbers/underscore]
 

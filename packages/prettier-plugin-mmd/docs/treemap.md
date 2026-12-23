@@ -309,17 +309,17 @@ treemap
 ### Numbers
 
 A NumericLiteral that is digits with an optional fraction, or a fraction alone,
-is printed in the shortest form: no zero at the end of the fraction and a `0`
-before a `.` at the start (`1.50` is `1.5`, and `.5` is `0.5`; see
+is printed in the shortest form: no zero at the start of the integer part or at
+the end of the fraction, no `.` at the end, and a `0` before a `.` at the start
+(`007` is `7`, `1.50` is `1.5`, `3.` is `3`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Every other source span stays as written: a sign and a `.` at the end stay;
-separators stay; underscores, a second dot, a zero at the start of the integer
-part, and more than 15 digits stay. A large number such as `9007199254740993` is
-already in the form that [rule 3](./printed-form.md#3-a-spelling) gives the
-digits of a number, with no zero at its start and no separator, so its digits
-stay. Do not reprint its numeric value. mermaid.js does not read a second dot
-and the digits after it; dropping them would take a mistake out of the text
-before its author saw it (see
+Every other source span stays as written: a sign stays; separators stay;
+underscores, a second dot, and more than 15 digits stay. A large number such as
+`9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. Do not reprint its
+numeric value. mermaid.js does not read a second dot and the digits after it;
+dropping them would take a mistake out of the text before its author saw it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Mermaid reads `1_000` as 1; other spellings can round, become NaN, overflow or
 underflow. A spelling whose value is NaN or overflows stays because every
@@ -327,8 +327,9 @@ version that counts rejects `NaN` and `Infinity` as a value (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 an underflowing spelling stays as written.
 
-[fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/shortest-form] [fixture:
+treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
+[fixture: treemap/numbers/comma]
 
 [fixture: treemap/numbers/underscore]
 
