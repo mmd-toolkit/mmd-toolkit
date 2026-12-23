@@ -2053,7 +2053,8 @@ mermaid.js は呼び出しを読む前に、ディレクティブを取り除く
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-括弧の間の U+2028 と U+2029 は、そのまま残します。
+括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between the parentheses of a blank flowchart callback]
 [test: U+2029 between the parentheses of a blank flowchart callback]
@@ -2082,12 +2083,21 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-各部の間の改行しない空白は空白 1 つにして印字し、U+2028 と U+2029 は、
+各部の間の改行しない空白は空白 1 つにして印字します。
+ツールチップの前の U+2028 と U+2029 は、空白とタブの隙間と同じに、
+空白 1 つにして印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+ID やコールバックの前の U+2028 と U+2029 は、
 その横の空白も含めて書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]
 [fixture: whitespace-between-tokens/swimlane-click-without-call-touching-kept]
+[test: flowchart: no-break spaces between the parts of a click without call]
+[test: flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2028 between the id and the callback of a click without call]
+[test: flowchart: spaces beside U+2028 after the click keyword of a click without call]
 
 入力
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -2370,7 +2380,9 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 [fixture: label-inner-whitespace/string-closing-touches]
 
 落とすのは、閉じの引用符と同じ行にある空白だけで、引用符と括弧の間の改行、
-コメント行、ディレクティブと、その行にある U+2028 と U+2029 は残り、
+コメント行、ディレクティブは残り、
+その行にある U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 改行の後の括弧は継続行になります。
 継続行の先頭にある U+2028 と U+2029 は字下げとして読まれるので、
 印字が行に与える字下げに置き換わり、
@@ -2384,8 +2396,10 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 [test: U+2029 at the start of the continuation line that closes a flowchart label]
 
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
-`A-->|"x" |B` は `A -->|"x"| B` と印字し、引用符と `|` の間のディレクティブ、
-U+2028、U+2029 は残します。
+`A-->|"x" |B` は `A -->|"x"| B` と印字し、
+引用符と `|` の間のディレクティブは残し、
+U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches]
 [test: U+2028 between the closing quote and the `|` of a flowchart edge label]
@@ -3041,7 +3055,10 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: multi-line-statements/click-string-over-lines-semicolon-kept]
 [fixture: multi-line-statements/click-string-over-lines-comment-and-empty-line]
 
-部品の間の U+2028 と U+2029 は、複数行の文字列の後でも、そのまま残します。
+文字列の前にある U+2028 と U+2029 は、複数行の文字列の後でも、
+空白とタブの隙間と同じに 1 つの空白に印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+コールバックなどの語の前にあるものは、そのまま残します。
 
 [test: U+2028 between the parts of a flowchart click statement with a string over lines]
 [test: U+2029 between the parts of a flowchart click statement with a string over lines]
@@ -4524,8 +4541,9 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
-括弧の中の行にある U+2028 と U+2029 は残り、
-継続行の先頭にあるものは字下げとして読まれます。
+`]` の前の U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+タイトルの中にあるものは残り、継続行の先頭にあるものは字下げとして読まれます。
 
 [test: U+2028 in the title of a flowchart subgraph header]
 [test: U+2029 in the title of a flowchart subgraph header]
@@ -4573,7 +4591,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字し、
 [fixture: subgraph-header/title-beside-directive]
 [fixture: subgraph-header/title-beside-directive-runs]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between a subgraph name and its title]
 [test: U+2029 and spaces between a subgraph name and its title]

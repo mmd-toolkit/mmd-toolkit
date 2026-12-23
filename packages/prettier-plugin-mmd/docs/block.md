@@ -493,8 +493,21 @@ printed with the space.
 
 [fixture: shapes/block-arrow-comma-on-kept-line]
 
+A U+2028 or U+2029 before the `)`, before the `,`, or after the `(` of the
+directions is a character of the direction beside it: mermaid.js reads another
+direction, and every version that counts draws another figure where it is left
+out (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[test: U+2028 before the closing parenthesis of the directions of a block arrow
+stays] [test: U+2029 before the closing parenthesis of the directions of a block
+arrow stays] [test: U+2028 after the opening parenthesis of the directions of a
+block arrow stays] [test: U+2028 before the comma between the directions of a
+block arrow] [test: U+2029 before the comma between the directions of a block
+arrow]
+
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
-where it is, as it does in a gap inside a statement (see
+where it is, as the character of the direction beside it (see
 [Line separators](#line-separators)). A line break next to a comment or a
 directive stays: mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)`
 on the next line, where the comment has moved onto the direction's line. Before
@@ -2121,10 +2134,11 @@ block-beta
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a block diagram, as a
-space is, and a gap that holds one on a line is printed as written. Where the
-printer puts a line break instead of the gap, or the gap ends a line, they are
-dropped with it. A comment line after one of them joins the lines of the source
-that mermaid.js reads as one (see
+space is, and a gap that holds one on a line is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are. Where the printer puts a line break instead of the gap, or the gap ends a
+line, they are dropped with it. A comment line after one of them joins the lines
+of the source that mermaid.js reads as one (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 where text follows it, and the whitespace and the line breaks of the statements
 on those lines are kept as written. What follows the comment line decides the

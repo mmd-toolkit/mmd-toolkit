@@ -6,6 +6,7 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -18,7 +19,7 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
-import { mergeRespelledAtoms } from "./spelling.ts"
+import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -388,10 +389,13 @@ export function printAtoms(
         // A U+2028 or U+2029 is not whitespace to every rule of mermaid.js,
         // which reads `class A`, U+2028, and ` direction LR` as one name,
         // and the same with a space as a statement and a direction: the gap
-        // stays as written. A gap between a `:` and a `#` of a line that the
-        // line rule may read keeps whether it holds whitespace, which decides
-        // whether the rule ignores a `;` (see `isInsideStyleRuleStretch`): one
-        // space where it holds some, none where the tokens touch.
+        // stays as written, except before a mark that no word can follow, on a
+        // line where no direction line can start after the gap
+        // (`printsSeparatorGapBeforeMarkAsSpaces`), where mermaid.js reads it
+        // as it reads spaces. A gap between a `:` and a `#` of a line that the line rule
+        // may read keeps whether it holds whitespace, which decides whether
+        // the rule ignores a `;` (see `isInsideStyleRuleStretch`): one space
+        // where it holds some, none where the tokens touch.
         const inStyleRuleStretch = isInsideStyleRuleStretch(
           source,
           previous.end,
@@ -399,7 +403,18 @@ export function printAtoms(
         )
         current.push(
           (written.includes("\u2028") || written.includes("\u2029")) &&
-            layout.joinedBefore?.has(atom.start) !== true
+            layout.joinedBefore?.has(atom.start) !== true &&
+            (inStyleRuleStretch ||
+              !printsSeparatorGapBeforeMarkAsSpaces(
+                source,
+                previous.end,
+                atom.start,
+                atom.doc === undefined
+                  ? writtenWithRespellings(source, atom.start, atom.end).charAt(
+                      0,
+                    )
+                  : source.text.charAt(atom.start),
+              ))
             ? written
             : inStyleRuleStretch
               ? written === ""

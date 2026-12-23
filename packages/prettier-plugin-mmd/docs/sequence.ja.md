@@ -382,11 +382,14 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: whitespace-between-tokens/details-wrap-prefix-one-space]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 はそのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、そのまま残します。
+ただし、[行区切り](#行区切り)が空白とタブと同じに印字する所は除きます。
 
 [fixture: whitespace-between-tokens/block-text-beside-directive]
 [test: U+2028 between a block keyword and its text]
 [test: U+2029 between a wrap prefix and its text]
+[test: U+2028 before the bracket that starts the text of a block of a sequence diagram]
+[test: U+2029 before the string that starts the text of a box of a sequence diagram]
 
 2 人の参加者にまたがるノートの id の間の `,` は、
 `Note over A, B` のように前の id に接して、後ろに空白を 1 つ置きます。
@@ -2079,15 +2082,189 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
 
 - 文の 2 つの部分の間（すべての図種）。
-  間の空白に U+2028 か U+2029 があるときは、書かれたまま残します。
-  この文字は、
-  mermaid.js のすべての規則で空白として読まれるわけではないからです（`class A`、
-  U+2028、` direction LR` は 1 つの名前で、`class A`、改行、
+  U+2028 か U+2029 を含み、その隣は空白、タブ、
+  行を終わらせない空白だけの隙間は、後ろの部分が印字される形で `[`、`]`、`(`、
+  `)`、`|`、`"`、`:` のどれかで始まるとき、空白とタブの隙間と同じに印字し、
+  その文字は残しません（flowchart の `A["x"`、U+2028、`]` は `A[x]` に、
+  sequence の `A ->> B`、U+2028、`: x` は `A ->> B: x` に印字します）。
+  mermaid.js はこの位置の文字を空白と同じに読み、
+  書かれた文を受け付ける対象の版はすべて、
+  印字した文を同じに描くからです（選べるレイアウトのどれでも）。
+  文字の隣が何もなくても、空白、タブ、no-break space、U+3000、
+  ほかの空白文字でも同じです。
+  flowchart の `click` で、U+2028 か U+2029 の後にツールチップがあり、
+  その文字の隣に空白、タブ、ほかの空白があるものは、
+  12 より前の版が書かれた形を拒否し、印字した形を描くので、
+  それらの版は書かれた形を残す理由になりません。
+  文字の隣に何もない形は、それらの版も書かれた形を受け付け、
+  印字した形と同じに描きます。
+  この文字は編集画面で見えず、隙間がないようにも行の区切りのようにも見えるので、
+  2 つの部分がくっついたり行が切れたりして見えますが、
+  空白の隙間はそのとおりに読めます。
+  これは、どの決まりも形を与えない所で、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が決める、
+  読みやすい形です。
+  それ以外の隙間は書かれたまま残します。
+  この文字は mermaid.js
+  のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
+  ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
+  語の前、`{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
+  空白に替えると、対象の版すべてで描きが変わり、
+  requirement では一部の版で変わります）、隙間にディレクティブがある所、
+  行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
+  U+2028、`x:#y;#z` は、空白に替えると、
+  受け付ける対象の版すべてで描きが変わります。
+  [セミコロン](./flowchart.ja.md#セミコロン)を参照）が、これに当たります。
+  C4、class、state の図で、隙間より後ろに、
+  ほかの U+2028 と U+2029 を挟まずに `direction`、空白、
+  その図種の方向の値が続くときも、記号の前の隙間を書かれたまま残します。
+  語の中にある場合と、ディレクティブが `direction` を分ける場合も同じです。
+  方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取るので、
+  その文字を空白に替えると、隙間の前の文字も方向の行に入ります。
+  C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
+  U+2028、`["x direction LR"]` と、`state`、U+2028、
+  `"direction LR" as A` は描きが変わります。
+  class の namespace の本体、複合状態の中の `state` 文の引用符で囲んだ名前の前、
+  手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
+  書かれたまま残します。
+  `direction` が隙間より前にあるときと、
+  ほかの U+2028 か U+2029 より後ろにあるときは、
+  ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、
+  `: x` は `A : direction TB : x` に印字します）。
+  行の規則が `;` を無視する行でも、記号の前の隙間を書かれたまま残します。
+  書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
+  どちらかで無視する場合です。
+  `class style`、U+2028、`["a:#f;b"]` は、
+  空白に替えるとラベルの `;` が消えます。
+  `A->>B`、U+2028、`: style x:#f00;` も残します。
+  行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
+  この項目では印字しません。
+  state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
+  `:`、`:::` の前にある形でないとき、記号の前の隙間も含めて、行全体を残します。
+  ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
+  `A`、U+2028、`: a`、U+2028、` b` は、
+  書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
+  ER はアクセシビリティの行と属性のコメントを、
+  requirement はアクセシビリティの行を、方向の行より先に読むので、
+  そこの隙間はほかと同じに印字します。
+  flowchart は、そのようなテキストを含み、方向の文でない行を、
+  丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
+  state の `classDef` 文は、class の `classDef` 文と `style` 文、
+  block の `style` 文と同じに、書かれたまま残します。
+  空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
+  block では 10.9.8 と 11.7.0 で変わるからです（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照してください）。
+  block の `classDef` 文も、書かれたまま残します。
+  それぞれの形の節が、書かれたまま残すと述べる文、メンバー、余白、行の隙間も、
+  同じく残します。
+  たとえば sequence の中央接続の `(`
+  の前（[矢印の前後の空白](#矢印の前後の空白)）、
+  block の矢印の方向の `)` の前（[形](./block.ja.md#形)）と、flowchart、
+  swimlane、agentflow の `style`、`classDef`、`linkStyle` 文の、
+  `,` に続く `:` の前がそうです。
+  state の `style` 文は、スタイルの中、最初のスタイルの前、
+  語で始まるスタイルの前にある文字を残します。
+  詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
+  [test: U+2028 before the colon of a C4 accTitle line with a direction past another separator]
+  [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays]
+  [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
+  [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
+  [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
+  [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+  [test: U+2029 before the colon in a classDef line of a block diagram stays]
+  [test: U+2028 between an id and `()`]
+  [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart style stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart classDef stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart linkStyle stays]
+  [test: U+2028 before a style that starts with a colon in a swimlane style stays]
+  [test: U+2028 before a style that starts with a colon in an agentflow classDef stays]
+  [test: state multiline Unicode interior]
+  [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
+  [test: U+2028 before the string of a state statement with a direction in a composite state stays]
+  [test: U+2028 before the colon of a state after a direction line that wins stays]
+  [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
+  [test: U+2028 before the bracket of a class label with a direction stays]
+  [test: U+2028 before the colon of a line of a state after its direction line]
+  [test: U+2028 before the colon of an accTitle line of an ER diagram with direction and a value]
+  [test: U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value]
+  [test: U+2028 before the comment of an ER attribute that holds direction and a value]
   [test: U+2028 between an id and an arrow]
   [test: U+2029 between an arrow and an id]
   [test: U+2028 between an id and `as`]
+  [test: U+2028 between the closing quote and the bracket of a flowchart label]
+  [test: U+2028 before the `:::` of a class]
+  [test: U+2028 before the string of a Gantt click statement]
+  [test: U+2028 before the second colon of a task]
+  [test: U+2028 before the string of the title of a quadrant chart]
+  [test: U+2028 before the string of an accTitle line of a requirement diagram]
+  [test: U+2028 before the bracket of a plot]
+  [test: U+2028 between an id and its shape]
+  [test: U+2028 before the colon of an accTitle line of a C4 diagram]
+  [test: U+2028 before the comment of an ER attribute]
+  [test: U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2028 before the bracket of a state statement]
+  [test: U+2028 before the second colon of an event of a timeline]
+  [test: agentflow: U+2028 inside the brackets of a flow title]
+  [test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+  [test: U+2028 after the string of a flowchart click statement with a string over lines]
+  [test: U+2028 before a style rule of a timeline stays, since the line rule cuts the rule at it]
+  [test: U+2028 before a brace of an accDescr block of a class diagram stays]
+  [test: U+2029 before a brace of an accDescr block of a requirement diagram stays]
+  [test: U+2028 before a word after a class name stays]
+  [test: U+2028 before the data block of a participant of a sequence diagram stays]
+  [test: U+2028 between the flow word and the name of an agentflow stays]
+  [test: a tab before U+2028 before the bracket of a flowchart label]
+  [test: a no-break space before U+2028 before the bracket of a flowchart label]
+  [test: U+3000 before U+2028 before the bracket of a flowchart label]
+  [test: a vertical tab before U+2028 before the bracket of a flowchart label]
+  [test: a form feed before U+2028 before the bracket of a flowchart label]
+  [test: U+FEFF before U+2028 before the bracket of a flowchart label]
+  [test: U+2002 before U+2028 before the bracket of a flowchart label]
+  [test: a tab after U+2028 before the bracket of a flowchart label]
+  [test: a no-break space after U+2028 before the bracket of a flowchart label]
+  [test: U+3000 after U+2028 before the bracket of a flowchart label]
+  [test: a vertical tab after U+2028 before the bracket of a flowchart label]
+  [test: a form feed after U+2028 before the bracket of a flowchart label]
+  [test: U+FEFF after U+2028 before the bracket of a flowchart label]
+  [test: U+2002 after U+2028 before the bracket of a flowchart label]
+  [test: a tab before U+2028 before the colon of a message of a sequence diagram]
+  [test: a no-break space before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+3000 before U+2028 before the colon of a message of a sequence diagram]
+  [test: a vertical tab before U+2028 before the colon of a message of a sequence diagram]
+  [test: a form feed before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2002 before U+2028 before the colon of a message of a sequence diagram]
+  [test: a tab after U+2028 before the colon of a message of a sequence diagram]
+  [test: a no-break space after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+3000 after U+2028 before the colon of a message of a sequence diagram]
+  [test: a vertical tab after U+2028 before the colon of a message of a sequence diagram]
+  [test: a form feed after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2002 after U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2029 between an id and its shape of a block diagram]
+  [test: U+2029 before the bar of the label of a flowchart edge]
+  [test: U+2029 before the colon of a width of a block diagram]
+  [test: U+2029 before the colon of an item of a requirement]
+  [test: U+2028 before the tooltip of a click]
+  [test: tabs beside U+2028 before the tooltip of a click]
+  [test: no-break spaces beside U+2028 before the tooltip of a click]
+  [test: U+2028 and a space between an id and its shape of a block diagram]
+  [test: U+2028 and a space before the bar of the label of a flowchart edge]
+  [test: U+2028 and spaces between the parentheses of a blank flowchart callback]
+  [test: U+2029 and a space before the bracket of a flowchart label]
+  [test: U+2029 and a space before the colon of a message of a sequence diagram]
+  [test: a tab beside U+2029 before the tooltip of a click]
+  [test: no-break spaces beside U+2029 before the tooltip of a click]
+  [test: U+3000 beside U+2028 before the tooltip of a click]
+  [test: U+2028 before the colon in a classDef line of a state stays]
+  [test: U+2029 before the colon in a classDef line of a class diagram stays]
+  [test: U+2029 before the colon in a classDef line of a block diagram stays]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

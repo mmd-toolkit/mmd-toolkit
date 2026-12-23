@@ -532,9 +532,22 @@ mermaid.js は向きの後の空白と、
 
 [fixture: shapes/block-arrow-comma-on-kept-line]
 
+方向の `)` の前、`,` の前、`(` の後にある U+2028 と U+2029 は、
+隣の方向の文字です。
+mermaid.js は別の方向として読み、対象にするどの版でも、
+取り除くと別の図を描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
+[test: U+2029 before the closing parenthesis of the directions of a block arrow stays]
+[test: U+2028 after the opening parenthesis of the directions of a block arrow stays]
+[test: U+2028 before the comma between the directions of a block arrow]
+[test: U+2029 before the comma between the directions of a block arrow]
+
 そこにあるコメント行やディレクティブは行ごと残り、U+2028 と U+2029 は、
-文の中の隙間では同じく、
-そのまま残します（[行区切り文字](#行区切り文字)を参照）。
+隣の方向の文字として、そのまま残します（[行区切り文字](#行区切り文字)を参照）。
 コメントやディレクティブの隣の改行は残します。
 mermaid.js は、
 コメントを方向の行へ移した `c<["c"]>(right, %% c` と次の行の `down)`
@@ -2234,7 +2247,9 @@ block-beta
 ### 行区切り文字
 
 U+2028 と U+2029 は、ブロック図の単位の間の空白で、空白と同じです。
-それを含む、行の中の隙間は、書かれたまま印字します。
+それを含む、行の中の隙間は、
+[行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+書かれたまま印字します。
 隙間の代わりに印字が改行を置く所と、行末の隙間では、一緒に落とします。
 それらの後のコメント行は、mermaid.js が 1 行として読む行をつなぎ（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)

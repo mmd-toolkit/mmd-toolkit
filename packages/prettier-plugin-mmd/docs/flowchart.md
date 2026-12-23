@@ -1974,7 +1974,8 @@ break between the parentheses and a comment line there.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-A U+2028 or U+2029 between them stays where it is.
+A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between the parentheses of a blank flowchart callback] [test:
 U+2029 between the parentheses of a blank flowchart callback]
@@ -1998,12 +1999,20 @@ calls the function `cb"tip"` and the SVG has no `title` attribute, where
 `click A cb "tip"` calls `cb` and has `title="tip"` in every version that
 counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A no-break space between the parts is printed as one space, and a U+2028 or
-U+2029 stays where it is, with the whitespace beside it.
+A no-break space between the parts is printed as one space. A U+2028 or U+2029
+before the tooltip is printed as the gap of spaces and tabs is, one space,
+except where [Line separators](./sequence.md#line-separators) keeps it; one
+before the id or the callback stays where it is, with the whitespace beside it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
-whitespace-between-tokens/swimlane-click-without-call-touching-kept]
+whitespace-between-tokens/swimlane-click-without-call-touching-kept] [test:
+flowchart: no-break spaces between the parts of a click without call] [test:
+flowchart: spaces beside U+2029 between the callback and the tooltip of a click
+without call] [test: flowchart: U+2029 between the callback and the tooltip of a
+click without call] [test: flowchart: U+2028 between the id and the callback of
+a click without call] [test: flowchart: spaces beside U+2028 after the click
+keyword of a click without call]
 
 Input
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -2271,12 +2280,14 @@ and tabs, as Prettier prints `f( "x" )` as `f("x");`.
 label-inner-whitespace/string-closing-touches]
 
 Only whitespace on the line of the closing quote is dropped: a line break, a
-comment line, a directive, or a U+2028 or U+2029 on that line between the quote
-and the bracket stays, and a bracket after a line break stands as a continuation
-line. A U+2028 or U+2029 at the start of a continuation line is read as its
-indentation, so it is replaced by the indentation that the printer gives the
-line: its indentation shows the closing bracket's column without leaving an
-invisible line or paragraph separator at the start of the line.
+comment line, or a directive on that line between the quote and the bracket
+stays, a U+2028 or U+2029 there is dropped with the spaces and tabs, except
+where [Line separators](./sequence.md#line-separators) keeps it, and a bracket
+after a line break stands as a continuation line. A U+2028 or U+2029 at the
+start of a continuation line is read as its indentation, so it is replaced by
+the indentation that the printer gives the line: its indentation shows the
+closing bracket's column without leaving an invisible line or paragraph
+separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
@@ -2286,8 +2297,9 @@ U+2028 at the start of the continuation line that closes a flowchart label]
 label]
 
 The closing `|` of the label of a link touches the closing quote in the same
-way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive, or a U+2028 or
-U+2029, between the quote and the `|` stays.
+way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive between the quote
+and the `|` stays, while a U+2028 or U+2029 there is dropped with the spaces and
+tabs, except where [Line separators](./sequence.md#line-separators) keeps it.
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches] [test: U+2028
 between the closing quote and the `|` of a flowchart edge label]
@@ -2908,8 +2920,10 @@ a statement on one line.
 [fixture: multi-line-statements/click-string-over-lines-semicolon-kept]
 [fixture: multi-line-statements/click-string-over-lines-comment-and-empty-line]
 
-A U+2028 or U+2029 between its parts stays where it is, also after a string that
-runs over lines.
+A U+2028 or U+2029 before a string among its parts is printed as the gap of
+spaces and tabs is, one space, also after a string that runs over lines, except
+where [Line separators](./sequence.md#line-separators) keeps it; one before the
+callback or another word stays where it is.
 
 [test: U+2028 between the parts of a flowchart click statement with a string
 over lines] [test: U+2029 between the parts of a flowchart click statement with
@@ -4308,8 +4322,10 @@ the bracket after it stands as a continuation line.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
-A U+2028 or U+2029 on a line of the brackets stays where it is, and one at the
-start of a continuation line is read as its indentation.
+A U+2028 or U+2029 before the `]` is left out as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps it, one inside the
+title stays where it is, and one at the start of a continuation line is read as
+its indentation.
 
 [test: U+2028 in the title of a flowchart subgraph header] [test: U+2029 in the
 title of a flowchart subgraph header]
@@ -4352,7 +4368,8 @@ A directive in the gap is placed as under [Directives](#directives).
 [fixture: subgraph-header/title-beside-directive] [fixture:
 subgraph-header/title-beside-directive-runs]
 
-A U+2028 or U+2029 in the gap stays where it is.
+A U+2028 or U+2029 in the gap is left out as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it.
 
 [test: U+2028 between a subgraph name and its title] [test: U+2029 and spaces
 between a subgraph name and its title]
