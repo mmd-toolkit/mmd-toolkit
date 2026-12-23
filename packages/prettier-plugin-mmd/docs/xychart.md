@@ -542,10 +542,10 @@ A number of a range or of a plot is read by value and printed in the shortest
 form: `+3` is `3`, `1.50` is `1.5`, and `.5` is `0.5` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 The same digits in a category or in a title are text (`x-axis [007, .5]` has the
-categories `007` and `.5`), and stay as written; so do a number with a zero at
-the start of its integer part (`007`) and `-0`. A title of one word gets quotes
-around its digits (`title 007` is printed `title "007"`), as any title of one
-word does (see [Quotes](#quotes)).
+categories `007` and `.5`), and stay as written. In a range or a plot, `007` is
+printed `7` and `-0` is printed `0`. A title of one word gets quotes around its
+digits (`title 007` is printed `title "007"`), as any title of one word does
+(see [Quotes](#quotes)).
 
 [fixture: numbers/range-numbers-one-form] [fixture: numbers/values-one-form]
 [fixture: numbers/forms-kept] [fixture: numbers/categories-are-texts] [fixture:
@@ -564,7 +564,7 @@ Output
 
 ```mmd
 xychart
-  line [0.5, 007, -0, 1.5, 3]
+  line [0.5, 7, 0, 1.5, 3]
 ```
 
 ### Quotes
@@ -1016,7 +1016,9 @@ same decision applies to a `;` in another statement on its final line (see
 multi-line-statements/semicolon-inside-joined] [fixture:
 multi-line-statements/semicolon-on-the-last-line-joined]
 
-Comment regions that join physical lines also keep their original layout.
+Comment regions that join physical lines also keep their original layout. Where
+such a region follows a U+2028 in a title, the pinned mermaid.js rejects a space
+or a line break in place of the U+2028.
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept] [test:
 xychart/multi-line-statements/header-comment-region-ls] [test:

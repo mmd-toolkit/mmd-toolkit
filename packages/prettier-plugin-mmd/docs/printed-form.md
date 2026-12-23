@@ -200,19 +200,22 @@ stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
 reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
 interior too, and so is the text of a directive that is not closed, up to where
 mermaid.js ends the directive, with the whitespace that the directive takes
-after its last word. Prettier prints a comment of Markdown that is not closed
-the same way: `<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as
-written. A whitespace character in an interior that is no space or tab stays, as
-Prettier keeps a U+2028 inside a block comment of JavaScript and CSS. The text
-inside a template literal of JavaScript stays as written, and so does a line of
-a value that spreads over several lines where mermaid.js draws the whitespace of
-that line, as Prettier keeps the whitespace at the end of the lines inside a
-template literal: a line inside the quotes of an argument of a `click` call
-written over lines, which the function gets with the argument. Where mermaid.js
-reads the whitespace of a line into the Db and draws the same without it, the
-line is no such line: the later lines of the body of a note of a state diagram
-and the lines of the body of an eventmodeling `data` block that a frame reads
-are such lines, and where the formatter aligns them, as the rules of
+after its last word; only where the argument is a word is the whitespace at the
+end of a line left out (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+Prettier prints a comment of Markdown that is not closed the same way:
+`<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as written. A
+whitespace character in an interior that is no space or tab stays, as Prettier
+keeps a U+2028 inside a block comment of JavaScript and CSS. The text inside a
+template literal of JavaScript stays as written, and so does a line of a value
+that spreads over several lines where mermaid.js draws the whitespace of that
+line, as Prettier keeps the whitespace at the end of the lines inside a template
+literal: a line inside the quotes of an argument of a `click` call written over
+lines, which the function gets with the argument. Where mermaid.js reads the
+whitespace of a line into the Db and draws the same without it, the line is no
+such line: the later lines of the body of a note of a state diagram and the
+lines of the body of an eventmodeling `data` block that a frame reads are such
+lines, and where the formatter aligns them, as the rules of
 [Notes](./state.md#notes) and of [Data blocks](./eventmodeling.md#data-blocks)
 do, the Db changes and the drawing does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
@@ -1050,6 +1053,38 @@ Until it does, the document of the diagram type says what it prints.
   `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
   are the same parts there, and a spelling of their own in this one statement
   would make a reader look for a difference that is not there.
+- In a C4 diagram, a text written as a positional argument that is printed as
+  written today (the description of a node and of a relationship, the arguments
+  of `RelIndex` after the index and the two ends, the sprite, the tags, the
+  link, and the tags at the third place of `Enterprise_Boundary`,
+  `System_Boundary`, and `Container_Boundary`) stands in quotes wherever the
+  label of an element would (see [Quotes](./c4.md#quotes)):
+  `Person(a, "A", "D", sprite,)` is `Person(a, "A", "D", "sprite",)`. Every
+  version that counts draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The label of an element stands in quotes already, so without quotes on the
+  rest, whether a text of a call has quotes would depend on how it was written;
+  in quotes, every text of a call reads as one kind of thing.
+- A closed description block with text over lines has its braces on lines of
+  their own: the two lines `accDescr {first` and `second}` are the four lines
+  `accDescr {`, `first`, `second`, and `}`, which stand as
+  [rule 1](#1-the-whitespace-beside-a-mark) says for the lines of a block. Every
+  version that counts draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  On lines of their own, the braces show where the description starts and where
+  it ends. Three kinds of blocks keep their braces where they are written, since
+  moving them changes what is drawn:
+  - a block of an eventmodeling diagram, which every version that counts reads
+    as text, the keyword and the braces included (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+  - a block that stands after the direction on the header line of a timeline
+    diagram, whose lines some of the versions that count draw as the text of
+    periods (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+  - outside an agentflow diagram, a block with text that starts with `%%` on the
+    line of its `{`, which mermaid.js removes as a comment once it stands on a
+    line of its own (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 ## The versions of mermaid.js that count
 

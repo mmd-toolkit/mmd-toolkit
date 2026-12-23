@@ -1200,7 +1200,9 @@ ishikawa/div-header-comment-ps-node]
 Common comment regions instead keep swallowed suffixes and joins whole. This
 preserves authored boundaries and nesting without a separate comment-pair repair
 policy; kept stretches stop only at actual comment endings, never at a separator
-inside a complete literal or directive.
+inside a complete literal or directive. A line break in place of a U+2028 that
+ends such a comment draws another figure, in the versions that count that accept
+the text.
 
 [test: ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
