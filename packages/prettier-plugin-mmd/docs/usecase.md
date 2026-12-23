@@ -1538,13 +1538,14 @@ it: `accTitle: a   b style:#x  ;  ;` and a no-break space is printed
 no-break space is printed `accDescr: a b style:#x ;;`. Before a directive it is
 the gap, which is printed as one space: `accDescr: a   b style:#x  ;  ;`, a
 no-break space, and `%%{x}%%` is printed `accDescr: a b style:#x ;; %%{x}%%`.
-Before a comment it keeps the line as written. A comment after the last `;`, or
-a U+2028 or U+2029 before it, keeps the line as written:
-`accDescr: a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule
-ignores after a directive that holds a line break or a `;` is printed right
-after the directive, with the spaces and tabs between them left out:
-`accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
-printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
+Before a comment it stays. A U+2028 or U+2029 before the last `;` keeps the line
+as written. A comment after the last `;` does not:
+`accDescr: a   b style:#x  ;  ;  %% c` is printed
+`accDescr: a b style:#x ; ; %% c`, and an `accTitle:` line keeps its runs. A `;`
+that the line rule ignores after a directive that holds a line break or a `;` is
+printed right after the directive, with the spaces and tabs between them left
+out: `accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;`
+is printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
 `accDescr: a   b style:#x  %%{x;}%%  ;` is printed
 `accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
 thing only: the runs of an `accDescr:` text, which are printed as one space,

@@ -552,7 +552,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
-        trimmedLines.has(line) &&
+        (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
@@ -560,6 +560,38 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/** The `title` and accessibility statements of each source. */
+const commonStatementsBySource = new WeakMap<Source, readonly Node[]>()
+
+/**
+ * Whether the `;` at `offset` stands at the end of a `title`, `accTitle`, or
+ * `accDescr` statement: nothing but whitespace and `;` lies between the
+ * statement and it on its line. No printer drops a `;` there or prints another
+ * statement on that line, so the `;` asks for nothing but its own place
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+function endsCommonStatement(source: Source, offset: number): boolean {
+  let statements = commonStatementsBySource.get(source)
+  if (statements === undefined) {
+    statements = findNodes(
+      source.root,
+      ({ type }) =>
+        type.endsWith("TitleStatement") || type.endsWith("AccDescrStatement"),
+    )
+    commonStatementsBySource.set(source, statements)
+  }
+  const line = lineStartOf(source, offset)
+  return statements.some((statement) => {
+    const [start, end] = statement.range
+    if (start >= offset || lineStartOf(source, start) !== line) return false
+    for (let at = end; at < offset; at++) {
+      const character = source.text[at]
+      if (character !== ";" && !isWhitespace(character)) return false
+    }
+    return true
+  })
 }
 
 /**
@@ -673,7 +705,10 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons)
-    if (isNextToSemicolon(source, offset))
+    if (
+      isNextToSemicolon(source, offset) &&
+      !endsCommonStatement(source, offset)
+    )
       lines.add(lineStartOf(source, offset))
   return lines
 }

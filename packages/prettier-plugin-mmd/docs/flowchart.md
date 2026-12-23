@@ -2677,12 +2677,16 @@ accessibility-lines/next-line-directive-kept] [fixture:
 accessibility-lines/title-directive-continuation]
 
 The compact form does not override
-[Statements one per line](#statements-one-per-line): a line holding a
-non-separator `;`, including one in the value or another statement, keeps the
-accessibility text and the whitespace beside its `;` as written. A statement
-written over several lines is kept as written when joining its lines, with one
-space or with nothing, could change which `;` the line rule ignores; any other
-statement over several lines is joined as usual, also when it holds a `;`.
+[Statements one per line](#statements-one-per-line): where another statement
+stands on a line that holds a non-separator `;`, the accessibility text and the
+whitespace beside its `;` stay as written. An accessibility statement that
+stands alone on its line is printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, also where
+its value holds a `;` (`accDescr: a  b;c  d` is printed `accDescr: a b;c d`). A
+statement written over several lines is kept as written when joining its lines,
+with one space or with nothing, could change which `;` the line rule ignores;
+any other statement over several lines is joined as usual, also when it holds a
+`;`.
 
 [fixture: accessibility-lines/semicolon-value-kept] [fixture:
 accessibility-lines/neighbour-semicolon-kept]

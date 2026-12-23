@@ -155,6 +155,23 @@ function withoutEndRuns(text: string): string {
 }
 
 /**
+ * Whether `printed` is `written` with no run of spaces and tabs longer than it
+ * was there, and the same characters otherwise, where `written` has no
+ * whitespace at its ends. The ends are another exception
+ * (keyword-text-margins.ts).
+ */
+function onlyShortensRuns(written: string, printed: string): boolean {
+  const before = written.match(/[\t ]+/gu) ?? []
+  const after = printed.match(/[\t ]+/gu) ?? []
+  return (
+    written === withoutBlanks(written) &&
+    withoutRuns(written) === withoutRuns(printed) &&
+    before.length === after.length &&
+    after.every((run, index) => run.length <= (before[index]?.length ?? 0))
+  )
+}
+
+/**
  * Checks the texts of a formatted diagram even though their runs of spaces and
  * tabs became one space. mermaid.js keeps the runs in the Db and draws the text
  * without them (docs/compatibility.md, Runs of whitespace in a text that are
@@ -165,6 +182,7 @@ export function textRunDbForFormattingComparison(
   before: DbSummary | null,
   after: DbSummary | null,
   diagramType: string,
+  holdsIgnoredSemicolon = false,
 ): DbSummary | null {
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
@@ -174,6 +192,10 @@ export function textRunDbForFormattingComparison(
     // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written
     if (withoutEndRuns(written) === printed) return written
+    // The text that mermaid.js reads once it has removed an ignored `;` joins
+    // the runs on both sides of it, each of which is printed shorter.
+    if (holdsIgnoredSemicolon && onlyShortensRuns(written, printed))
+      return written
     // A text that also lost the whitespace at its ends, or kept one space at an
     // end where it had a run, gets its runs back: mermaid.js draws a text
     // without the whitespace at its ends and without the runs in it. The ends

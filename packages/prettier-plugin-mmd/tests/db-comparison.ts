@@ -139,7 +139,8 @@ function restoreDifferences(
   afterSource: string,
   kinds: string[] | undefined,
 ): DbSummary | null {
-  const type = parse(beforeSource).diagramType
+  const root = parse(beforeSource)
+  const type = root.diagramType
   let compared = after
 
   /** Takes the Db that the function of `kind` restored. */
@@ -181,7 +182,12 @@ function restoreDifferences(
   if (textRunDiagramTypes.has(type))
     restored(
       "compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same",
-      textRunDbForFormattingComparison(before, compared, type),
+      textRunDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        root.tokens.some((token) => token.type === "IgnoredSemicolon"),
+      ),
     )
   if (keywordTextDiagramTypes.has(type))
     restored(

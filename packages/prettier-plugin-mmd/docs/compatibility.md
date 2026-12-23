@@ -9675,14 +9675,13 @@ These stay as written:
 
   [fixture: block/styles/class-name-runs-kept-selector-contains]
 
-- A text that holds a `;` that the line rule ignores (see
-  [Lines that hold a `;`](#lines-that-hold-a-)), and a text before an ignored
-  `;` that stands next to another `;` (see
-  [A line that a `;` ends](#a-line-that-a--ends)): `title a  b style:#x;  c` and
-  `title a  style:#b;;` are not changed. A `;` that the rule does not ignore
-  keeps no run, except in the places of the next item, and neither does one
-  ignored `;` after the text: `title a  b;  c` is printed `title a b; c`, and
-  `title a  style:#b;` is printed `title a style:#b;`. Where a `#` starts a
+- A text before an ignored `;` that stands next to another `;` (see
+  [A line that a `;` ends](#a-line-that-a--ends)), in a statement that is no
+  title and no accessibility line: `A->>B: a  style:#b;;` is not changed. A `;`
+  keeps no run by itself, whether the rule ignores it or not, except in the
+  places of the next item: `title a  b;  c` is printed `title a b; c`,
+  `title a  style:#x;  c` is printed `title a style:#x; c`, and
+  `title a  style:#b;;` is printed `title a style:#b;;`. Where a `#` starts a
   comment, the text ends before it, and an ignored `;` in the comment is not in
   the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
   so is the `title` of a sequence diagram and of a user journey. What another
@@ -16782,6 +16781,23 @@ another `;`, and change a label or an entity: `A[style:#x;];` has the label
 [corpus fixture: common/entity-style-separator-ignored] [corpus fixture:
 common/entity-style-label-semicolon-ignored]
 
+Formatting therefore keeps two things of a line that the rule reads: whether
+whitespace stands between the `:` and the `#`, though not how much of it, and
+where lines break, so no text of a line with a `;` moves to another line and two
+lines are not joined. The rule reads no other whitespace, so the rest is printed
+by the ordinary rules, also where the line holds two `;`, or text after the one
+that the rule ignores.
+
+[fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
+architecture/semicolons/accdescr-text-after-ignored-semicolon] [fixture:
+architecture/semicolons/title-two-semicolons-after-runs] [fixture:
+radar/semicolons/title-text-after-ignored-semicolon] [fixture:
+radar/semicolons/accdescr-text-after-ignored-semicolon] [fixture:
+radar/semicolons/title-two-semicolons-after-runs] [test: runs before the `;`
+that the line rule ignores and U+2028 after it, in a title of an architecture
+diagram] [test: runs before the `;` that the line rule ignores and U+2028 after
+it, in a title of a radar chart]
+
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
 other than one that separates statements or ends a statement therefore keeps its
 statements on it and its `;` where they are, whether the rule applies to it or
@@ -16859,13 +16875,13 @@ and `%%{y}%%` is printed `a b style:#x; %%{y}%%`, and with the no-break space at
 the end of its line it is printed `a b style:#x;`, as it is with a space there.
 Where the text keeps such a character at its end (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)),
-as the `title` of a timeline, a Gantt chart, and a user journey, and the
-`title`, `accTitle:`, and `accDescr:` lines of an ishikawa diagram do, the `;`
-and what follows it stay as written, with the whitespace before the `;`, so that
-a second formatting reads the same line: `title a   b style:#x  ;` followed by a
-no-break space is not changed in a timeline. In the title of a user journey,
-where spaces and tabs, directives, or a comment follow the `;`, the line is
-printed as the other titles are: `title a   b style:#x  ;` is printed
+as the `title` of a timeline, a Gantt chart, a user journey, and an ishikawa
+diagram does, the `;` and the character are part of the text, and the line is
+printed as one with text after the `;` is, a run of spaces and tabs as one
+space: `title a   b style:#x  ;` followed by a no-break space is printed
+`title a b style:#x ;` followed by it in a timeline. In the title of a user
+journey, where spaces and tabs, directives, or a comment follow the `;`, the
+line is printed as the other titles are: `title a   b style:#x  ;` is printed
 `title a b style:#x;`, `title a   b style:#x  ;  %%{x}%%` is printed
 `title a b style:#x; %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
 `title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
@@ -16885,33 +16901,33 @@ changes the drawing in every version that counts where another section has the
 name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
-that the line rule does not ignore is part of the text and stays with the
-whitespace before it. What follows it on its line does not decide the runs
-inside the text either: a pie title `a   b;  c` followed by `%%{x}%%` and two
-spaces is printed `a b; c%%{x}%%`, as it is with nothing after the text. A
-directive inside the text before the `;` keeps the runs of the text, as it does
-in a line where nothing follows the `;`, and a directive that stands between the
-text and the `;` is a directive at the end of the text, whatever follows the
-`;`: a pie title `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
+that the line rule does not ignore is part of the text and stays where it is.
+What follows it on its line does not decide the runs inside the text either: a
+pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
+`a b; c%%{x}%%`, as it is with nothing after the text. A directive inside the
+text before the `;` keeps the runs of the text, as it does in a line where
+nothing follows the `;`, and a directive that stands between the text and the
+`;` is a directive at the end of the text, whatever follows the `;`: a pie title
+`a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
 `a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
 is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
-last directive. A U+2028 or U+2029 after the `;` is a character of the text, and
-the line rule reads the text up to it as the line (see
-[A line that a `;` ends](#a-line-that-a--ends)), so the `;` does not end the
-text and the line stays as written, with the whitespace on both sides of the
-`;`: a pie title `a   b style:#x  ;` followed by U+2028 stays as it is. The
-`accTitle:` and `accDescr:` lines of a C4 and a use case diagram are the
-exception, as they leave out a U+2028 or U+2029 at their end, with a `;` before
-it or not (see [Accessibility lines](./c4.md#accessibility-lines)): the `;` ends
-their text, and the line is printed as it is without the character,
-`accTitle: a   b style:#x  ;` followed by U+2028 as `accTitle: a   b style:#x;`
-and `accDescr: a   b style:#x  ;` followed by U+2028 as
-`accDescr: a b style:#x;`. A U+200B between the `;` and the U+2028 is a
-character of the text and no whitespace, so the `;` does not end the text there
-either, and the line keeps the runs of the text and the whitespace before the
-`;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
-`accTitle: a   b style:#x  ;` followed by the U+200B, and a directive after the
-U+2028 is one space after the U+200B.
+last directive. A U+2028 or U+2029 after the `;` ends the line that the rule
+reads (see [A line that a `;` ends](#a-line-that-a--ends)), so it stays where it
+is, with the `;` before it. The `title`, `accTitle:`, and `accDescr:` lines
+print the text before it as they do where nothing follows the `;`: a pie title
+`a   b style:#x  ;` followed by U+2028 is printed `title a b style:#x;` followed
+by the U+2028. The `accTitle:` and `accDescr:` lines of a C4, use case,
+timeline, Gantt, and user journey diagram leave out a U+2028 or U+2029 at their
+end, as they do without the `;` (see
+[Accessibility lines](./c4.md#accessibility-lines)):
+`accTitle: a   b style:#x  ;` followed by U+2028 is printed
+`accTitle: a   b style:#x;` in a C4 diagram. Any other line stays as written,
+with the whitespace on both sides of the `;`. A U+200B between the `;` and the
+U+2028 is a character of the text and no whitespace, so the `;` does not end the
+text, and the `;` and the U+200B stay, with the whitespace before them:
+`accDescr: a   b style:#x  ;`, U+200B, and U+2028 is printed
+`accDescr: a b style:#x ;` followed by the U+200B in a C4 diagram, and a
+directive after the U+2028 is one space after the U+200B.
 
 [test: a no-break space between an ignored semicolon and a directive] [test: a
 directive before an ignored semicolon, and a no-break space between it and a

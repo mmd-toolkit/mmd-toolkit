@@ -2236,12 +2236,15 @@ accessibility/title-directive-continuation] [corpus fixture:
 agentflow/db-accdescr-directive-next-line] [corpus fixture:
 agentflow/lex-directive-acctitle-next-line]
 
-The same exceptions apply: non-separator `;` lines under
-[Kept lines](#kept-lines) retain the accessibility text and whitespace beside
-`;`, including when the semicolon is in another statement. A statement written
-over several lines is joined also when it holds a `;` that separates statements:
-on a line that holds no other `;`, the printer puts the statements on lines of
-their own, so only the statement itself is joined.
+Where another statement stands on a line that holds a non-separator `;`, the
+accessibility text and the whitespace beside `;` stay as written (see
+[Kept lines](#kept-lines)). An accessibility statement that stands alone on its
+line is printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, also where
+its value holds a `;`. A statement written over several lines is joined also
+when it holds a `;` that separates statements: on a line that holds no other
+`;`, the printer puts the statements on lines of their own, so only the
+statement itself is joined.
 
 [fixture: accessibility/semicolon-value-kept] [fixture:
 accessibility/neighbour-semicolon-kept]

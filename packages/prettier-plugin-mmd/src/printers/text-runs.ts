@@ -611,6 +611,27 @@ function findHeadEnd(source: Source, start: number, end: number): number {
 }
 
 /**
+ * Whether the text from `from` to `to` holds a character that mermaid.js
+ * removes before it reads it and that is no `;` that the line rule ignores.
+ * Such a `;` keeps no run: a run printed as one space leaves whitespace where
+ * there was some, so the rule ignores the same `;` in the printed line
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+function holdsRemovedBesidesSemicolons(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let position = from
+  for (const semicolon of source.ignoredSemicolons) {
+    if (semicolon < position || semicolon >= to) continue
+    if (holdsRemoved(source, position, semicolon)) return true
+    position = semicolon + 1
+  }
+  return holdsRemoved(source, position, to)
+}
+
+/**
  * What decides the runs of the text at `[start, end)`, which a `;` that the
  * line rule ignores may end (see `findTextEnd`): where the text ends, where its
  * head ends, and whether the text keeps its runs as written. The head is the
@@ -639,7 +660,7 @@ function readRunsOfText(
     semicolon === null ? textEnd : findHeadEnd(source, start, textEnd)
   const text = source.text.slice(start, textEnd)
   const keepsHead =
-    holdsRemoved(source, start, headEnd) ||
+    holdsRemovedBesidesSemicolons(source, start, headEnd) ||
     findTriviaBetween(source, start, headEnd).length > 0
   const keepsCharacters =
     text.includes("<") ||

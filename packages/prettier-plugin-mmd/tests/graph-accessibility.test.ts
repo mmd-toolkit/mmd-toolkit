@@ -30,7 +30,7 @@ const cases = [
   {
     name: "graph accessibility: flowchart unicode-semicolon-kept",
     input: "flowchart LR\naccTitle : one\u00a0;\u2028two\nA",
-    output: "flowchart LR\n  accTitle : one\u00a0;\u2028two\n  A\n",
+    output: "flowchart LR\n  accTitle: one\u00a0;\u2028two\n  A\n",
   },
   {
     name: "graph accessibility: agentflow cr-lines",
@@ -55,7 +55,7 @@ const cases = [
   {
     name: "graph accessibility: agentflow unicode-semicolon-kept",
     input: "agentflow-beta TB\naccTitle : one\u00a0;\u2028two\nA",
-    output: "agentflow-beta TB\n  accTitle : one\u00a0;\u2028two\n  A\n",
+    output: "agentflow-beta TB\n  accTitle: one\u00a0;\u2028two\n  A\n",
   },
   {
     name: "graph accessibility: flowchart directive-block-unicode-spaces",

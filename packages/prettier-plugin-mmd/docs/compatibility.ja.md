@@ -9755,15 +9755,15 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: block/styles/class-name-runs-kept-selector-contains]
 
-- 行の規則が無視する `;` を含むテキストと、
-  無視される `;` が別の `;` と隣り合うときの、その前のテキスト。
-  詳しくは[`;` を含む行](#-を含む行)と
-  [`;` が終わらせる行](#-が終わらせる行)を参照してください。
-  `title a  b style:#x;  c` と `title a  style:#b;;` は変えません。
-  規則が無視しない `;` は、次の項目の場所を除いて、連なりを残しません。
-  テキストの後に 1 つだけある、無視される `;` も残しません。
+- 無視される `;` が別の `;` と隣り合うときの、その前のテキストのうち、
+  title でもアクセシビリティの行でもない文のものは、変えません。
+  詳しくは[`;` が終わらせる行](#-が終わらせる行)を参照してください。
+  `A->>B: a  style:#b;;` がその例です。
+  `;` があるだけでは、規則が無視するかどうかによらず、次の項目の場所を除いて、
+  連なりを残しません。
   `title a  b;  c` は `title a b; c` と、
-  `title a  style:#b;` は `title a style:#b;` と印字します。
+  `title a  style:#x;  c` は `title a style:#x; c` と、
+  `title a  style:#b;;` は `title a style:#b;;` と印字します。
   `#` がコメントを始める所では、テキストはその前で終わり、
   コメントの中の無視される `;` はテキストの中にありません。
   `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、
@@ -16748,6 +16748,23 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [corpus fixture: common/entity-style-separator-ignored]
 [corpus fixture: common/entity-style-label-semicolon-ignored]
 
+そこで整形は、規則が読む行について 2 つを保ちます。
+`:` と `#` の間に空白があるかないか（数は変えることがあります）と、
+行がどこで分かれるかです。
+`;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
+規則はほかの空白を読まないので、残りは通常の規則で印字します。
+行に `;` が 2 つあるときも、
+規則が無視する `;` の後ろにテキストがあるときも同じです。
+
+[fixture: architecture/semicolons/title-text-after-ignored-semicolon]
+[fixture: architecture/semicolons/accdescr-text-after-ignored-semicolon]
+[fixture: architecture/semicolons/title-two-semicolons-after-runs]
+[test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of an architecture diagram]
+[fixture: radar/semicolons/title-text-after-ignored-semicolon]
+[fixture: radar/semicolons/accdescr-text-after-ignored-semicolon]
+[fixture: radar/semicolons/title-two-semicolons-after-runs]
+[test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
+
 どちらも受理されるので、変化は図にしか現れません。
 そのため、文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
@@ -16840,12 +16857,13 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 後ろにあるのが空白のときと同じです。
 テキストが末尾でその文字を残すところでは（詳しくは
 [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
-を参照）、`;` とその後ろを、`;` の前の空白も含めて、書かれたままにします。
-2 回目の整形が同じ行を読むようにするためです。
-timeline、Gantt、user journey の各図の `title` と、ishikawa 図の `title`、
-`accTitle:`、`accDescr:` の行がそれに当たり、
-`title a   b style:#x  ;` の後ろに no-break space があるものは、
-timeline 図では変わりません。
+を参照）、`;` とその文字はテキストの一部なので、
+`;` の後ろにテキストがある行と同じに印字し、
+空白とタブの連なりは空白 1 つにします。
+timeline、Gantt、user journey の各図の `title` と、
+ishikawa 図の `title` がそれに当たり、
+timeline 図の `title a   b style:#x  ;` と no-break space は、
+`title a b style:#x ;` と no-break space と印字します。
 user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレクティブ、
 コメントのいずれかのときは、ほかのタイトルと同じに印字します。
 `title a   b style:#x  ;` は `title a b style:#x;` と、
@@ -16874,7 +16892,7 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 整形ツールは `todayMarker style:#x; ` の末尾の空白も残します。
-行の規則が無視しない `;` はテキストの一部で、前の空白とともに残ります。
+行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
 テキストの後ろに何もないときと同じく、`a b; c%%{x}%%` と印字します。
@@ -16887,25 +16905,27 @@ pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
 `a   b style:#x  %%{x}%%  ;  %%{y}%%` は `a b style:#x %%{x}%%; %%{y}%%`
 と印字します。
 最後のディレクティブの後ろに何もないときと同じです。
-`;` の後ろの U+2028 や U+2029 はテキストの文字で、
-行の規則はその文字までを行として読みます（詳しくは
+`;` の後ろの U+2028 や U+2029 は、
+規則が読む行を終わらせます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
-そのため `;` はテキストを終わらせず、
-行は `;` の両側の空白も含めて書かれたままです。
-pie 図のタイトル `a   b style:#x  ;` と U+2028 は、そのままです。
-C4 図と use case 図の `accTitle:` と `accDescr:` の行は例外で、
-行末の U+2028 や U+2029 を印字しないので（詳しくは
-[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
-`;` がテキストを終わらせ、行はその文字がないときと同じに印字します。
-`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;` と、
-`accDescr: a   b style:#x  ;` と U+2028 は `accDescr: a b style:#x;`
+そのためその文字は、前の `;` とともにその位置に残ります。
+`title`、`accTitle:`、`accDescr:` の行は、その前のテキストを、
+`;` の後ろに何もないときと同じに印字します。
+pie 図のタイトル `a   b style:#x  ;` と U+2028 は、
+`title a b style:#x;` と U+2028 と印字します。
+C4、use case、timeline、Gantt、
+user journey の各図の `accTitle:` と `accDescr:` の行は、
+`;` がないときと同じく、
+行末の U+2028 や U+2029 を印字しません（詳しくは
+[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）。
+C4 図の `accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;`
 と印字します。
+ほかの行は、`;` の両側の空白も含めて書かれたままです。
 `;` と U+2028 の間の U+200B はテキストの文字で、空白ではないので、
-そこでも `;` はテキストを終わらせず、
-行はテキストの連なりと `;` の前の空白を保ちます。
-`accTitle: a   b style:#x  ;` と U+200B と U+2028 は、
-`accTitle: a   b style:#x  ;` と U+200B と印字し、
-U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで置きます。
+`;` はテキストを終わらせず、`;` と U+200B は前の空白とともに残ります。
+C4 図の `accDescr: a   b style:#x  ;` と U+200B と U+2028 は
+`accDescr: a b style:#x ;` と U+200B と印字し、U+2028 の後ろのディレクティブは、
+U+200B の後ろに空白 1 つで置きます。
 
 [test: a no-break space between an ignored semicolon and a directive]
 [test: a directive before an ignored semicolon, and a no-break space between it and a directive]

@@ -5712,8 +5712,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\u2028",
-    accTitle: "a   b style:#x  ;  ;",
-    accDescr: "a   b style:#x  ;  ;",
+    accTitle: "a   b style:#x  ;;",
+    accDescr: "a b style:#x ;;",
     usecase: {
       accTitle: "a   b style:#x  ;;",
       accDescr: "a b style:#x ;;",
@@ -5722,8 +5722,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "spaces beside U+2028 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  \u2028  ",
-    accTitle: "a   b style:#x  ;  ;",
-    accDescr: "a   b style:#x  ;  ;",
+    accTitle: "a   b style:#x  ;;",
+    accDescr: "a b style:#x ;;",
     usecase: {
       accTitle: "a   b style:#x  ;;",
       accDescr: "a b style:#x ;;",
@@ -5732,8 +5732,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2029 after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\u2029",
-    accTitle: "a   b style:#x  ;  ;",
-    accDescr: "a   b style:#x  ;  ;",
+    accTitle: "a   b style:#x  ;;",
+    accDescr: "a b style:#x ;;",
     usecase: {
       accTitle: "a   b style:#x  ;;",
       accDescr: "a b style:#x ;;",
@@ -5742,8 +5742,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;  ",
-    accTitle: "a   b style:#x  ;  ;",
-    accDescr: "a   b style:#x  ;  ;",
+    accTitle: "a   b style:#x  ;;",
+    accDescr: "a b style:#x ;;",
     usecase: {
       accTitle: "a   b style:#x  ;;",
       accDescr: "a b style:#x ;;",
@@ -5752,8 +5752,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "a tab after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\t",
-    accTitle: "a   b style:#x  ;  ;",
-    accDescr: "a   b style:#x  ;  ;",
+    accTitle: "a   b style:#x  ;;",
+    accDescr: "a b style:#x ;;",
     usecase: {
       accTitle: "a   b style:#x  ;;",
       accDescr: "a b style:#x ;;",
@@ -5780,8 +5780,8 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  ;\u2028  %%{x}%%  ",
-    accTitle: "a   b style:#x  ;  ; %%{x}%%",
-    accDescr: "a   b style:#x  ;  ; %%{x}%%",
+    accTitle: "a   b style:#x  ;; %%{x}%%",
+    accDescr: "a b style:#x ;; %%{x}%%",
     usecase: {
       accTitle: "a   b style:#x  ;; %%{x}%%",
       accDescr: "a b style:#x ;; %%{x}%%",
@@ -5791,7 +5791,7 @@ const semicolonThenSeparatorRows: readonly {
     name: "U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line",
     written: "a   b style:#x  ;\u200b\u2028%%{x}%% ",
     accTitle: "a   b style:#x  ;\u200b %%{x}%%",
-    accDescr: "a   b style:#x  ;\u200b %%{x}%%",
+    accDescr: "a b style:#x ;\u200b %%{x}%%",
   },
   {
     name: "a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line",
@@ -5803,7 +5803,7 @@ const semicolonThenSeparatorRows: readonly {
     name: "U+200B and U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u200b\u2028",
     accTitle: "a   b style:#x  ;\u200b",
-    accDescr: "a   b style:#x  ;\u200b",
+    accDescr: "a b style:#x ;\u200b",
   },
 ]
 
@@ -6106,28 +6106,28 @@ describe.each([
     header: "timeline",
     written: "2020 : e",
     printed: "  2020 : e",
-    runs: "a   b",
+    beforeSemicolon: " ",
   },
   {
     type: "a Gantt chart",
     header: "gantt",
     written: "Task : a1, 2024-01-01, 1d",
     printed: "  Task : a1, 2024-01-01, 1d",
-    runs: "a   b",
+    beforeSemicolon: " ",
   },
   {
     type: "a user journey",
     header: "journey",
     written: "section S",
     printed: "  section S",
-    runs: "a b",
+    beforeSemicolon: "  ",
   },
   {
     type: "an ishikawa diagram",
     header: "ishikawa",
     written: "  Effect",
     printed: "    Effect",
-    runs: "a   b",
+    beforeSemicolon: " ",
   },
 ])("the title of $type with an ignored semicolon and whitespace", (entry) => {
   it.each([
@@ -6150,16 +6150,19 @@ describe.each([
   ])("keeps %s as written", async (_name, tail) => {
     await expectKept(
       `${entry.header}\ntitle a   b style:#x  ;${tail}\n${entry.written}\n`,
-      `${entry.header}\n  title ${entry.runs} style:#x  ;${tail}\n${entry.printed}\n`,
+      `${entry.header}\n  title a b style:#x${entry.beforeSemicolon};${tail}\n${entry.printed}\n`,
     )
   })
 })
 
 /**
- * A U+2028 or U+2029 after a `;` that the line rule ignores is a character of
- * the text, which the formatter does not trim at its end, so the line stays as
- * written in every type that has the lines but a C4 and a use case diagram,
- * which leave the character out (docs/compatibility.md, Lines that hold a `;`).
+ * A U+2028 or U+2029 after a `;` that the line rule ignores ends the line that
+ * the rule reads, and the text before it is printed as without the `;`. The
+ * `accTitle:` and `accDescr:` lines of a timeline, a Gantt chart, and a user
+ * journey leave the character out at their end, as they do without the `;`
+ * The `title` of a
+ * timeline and a Gantt chart keeps the character at its end, and the line stays
+ * as written (docs/compatibility.md, Lines that hold a `;`).
  */
 const semicolonLineSeparatorRows = [
   {
@@ -6178,13 +6181,21 @@ describe.each(
   ),
 )(
   "the text lines of $type with an ignored semicolon and a line separator",
-  ({ header, indent, body, keywords }) => {
+  ({ type, header, indent, body, keywords }) => {
     describe.each(keywords)("%s", (keyword) => {
       it.each(semicolonLineSeparatorRows)("keeps $name", async (row) => {
-        const line = `${keyword} a   b style:#x  ;${row.separator}`
+        const words = keyword === "accTitle:" ? "a   b" : "a b"
+        const trimmed =
+          keyword !== "title" &&
+          ["a timeline", "a Gantt chart", "a user journey"].includes(type)
+        const keptTitle =
+          keyword === "title" && ["a timeline", "a Gantt chart"].includes(type)
+        const printed = keptTitle
+          ? `${keyword} a   b style:#x  ;${row.separator}`
+          : `${keyword} ${words} style:#x;${trimmed ? "" : row.separator}`
         await expectKept(
-          `${[header, line, ...body].join("\n")}\n`,
-          `${[header, `${indent}${line}`, ...body.map((l) => `  ${l}`)].join(
+          `${[header, `${keyword} a   b style:#x  ;${row.separator}`, ...body].join("\n")}\n`,
+          `${[header, `${indent}${printed}`, ...body.map((l) => `  ${l}`)].join(
             "\n",
           )}\n`,
         )

@@ -1222,8 +1222,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a no-break space and a comment after the last of the two semicolons of an accDescr line",
     id: "usecase/direction-and-accessibility/accdescr-two-semicolons-no-break-space-and-comment-after-the-last-kept",
     input: "usecase-beta\naccDescr: a   b style:#x  ;  ;\u00a0%% c\nactor B\n",
-    output:
-      "usecase-beta\n  accDescr: a   b style:#x  ;  ;\u00a0%% c\n  actor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x ; ;\u00a0%% c\n  actor B\n",
     options: {},
   },
 ]
