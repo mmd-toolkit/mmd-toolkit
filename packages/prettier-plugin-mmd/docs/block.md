@@ -2130,9 +2130,9 @@ block-beta
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
-[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written, as Prettier leaves the frontmatter of a Markdown
-file that is no valid YAML.
+[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); the YAML of a frontmatter
+that is no valid YAML stays as written, as Prettier leaves the frontmatter of a
+Markdown file that is no valid YAML.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

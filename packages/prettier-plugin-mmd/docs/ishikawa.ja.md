@@ -1332,7 +1332,9 @@ ishikawa
 ### Frontmatter YAML
 
 共有のガード付き Prettier YAML 整形で、安全な設定を整形します。
-区切りと閉じる行の余白は保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-yaml]
 [fixture: ishikawa/frontmatter-yaml/frontmatter-width-config]

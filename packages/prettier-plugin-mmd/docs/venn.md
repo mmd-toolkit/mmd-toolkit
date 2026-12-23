@@ -1500,11 +1500,13 @@ Escaped input and output:
 
 ### Frontmatter YAML
 
-Frontmatter uses the shared guarded YAML formatter, as Prettier prints YAML.
-Delimiters, closing-line padding, comments/directives before the header and
-title overrides retain their roles; malformed, indented, HTML-sensitive and
-delimiter-hazard YAML stays as written, including ineffective accessibility
-metadata.
+Frontmatter uses the shared guarded YAML formatter, as Prettier prints YAML. The
+`---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
+Comments/directives before the header and title overrides retain their roles;
+malformed, indented, HTML-sensitive and delimiter-hazard YAML stays as written,
+including ineffective accessibility metadata.
 
 [corpus fixture: venn/frontmatter-invalid] [fixture:
 venn/frontmatter-yaml/closing-delimiter-padding] [corpus fixture:

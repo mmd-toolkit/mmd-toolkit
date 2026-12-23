@@ -363,12 +363,29 @@ Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
 [fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
-接している `.` は、両側の名前に接したままです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+クラス名と名前空間名の `.` は、
+横に U+2028 と U+2029 以外の空白が書かれていても両側に接して印字し、
+横のディレクティブも両側に接します。
+`class A . B` は `class A.B`、``class A . `b c` `` は ``class A.`b c` ``、
+`class A . %%{init: {}}%% B` は `class A.%%{init: {}}%%B` と印字します。
+mermaid.js はその空白を除いて名前を読み、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 メンバーアクセスのドットの横に空白を置かない形を与えます。
-Prettier が `x = a . b;` を `x = a.b;` と印字するのと同じです。
+Prettier は `x = a . b;` を `x = a.b;` と印字します。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`.` の横の U+2028 と U+2029 は書かれたまま保ちます。
 
 [fixture: whitespace-between-tokens/dot-touching-kept]
+[fixture: whitespace-between-tokens/dot-spaced]
+[fixture: whitespace-between-tokens/dot-spaced-before-backquoted-name]
+[fixture: whitespace-between-tokens/dot-spaced-beside-directive]
+[test: class name dots: a no-break space beside a dot]
+[test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。
@@ -2317,7 +2334,7 @@ flowchart と同じです。
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/less-than-before-other-formatted]
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

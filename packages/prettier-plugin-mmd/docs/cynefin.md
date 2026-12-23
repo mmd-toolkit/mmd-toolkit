@@ -321,13 +321,16 @@ whitespace before the colon (step 3 of
 write a space after the colon write a space before it (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Retain an absent label, an empty quoted label and a whitespace-only label as
-distinct authored forms. A whitespace-only transition label stays because
-removing its space changes the SVG; empty and absent labels stay as written.
-Hidden gaps override ordinary spacing. Every version that counts draws the label
-otherwise where the colon touches a hidden form before it, as in
-`chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that touches
-the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A directive
-beside the label colon is placed as under
+distinct authored forms. An empty quoted label is a text with nothing in it,
+which is printed as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says, and no rule adds a label where there is none. A whitespace-only transition
+label stays because removing its space changes the SVG; empty and absent labels
+stay as written. Hidden gaps override ordinary spacing. Every version that
+counts draws the label otherwise where the colon touches a hidden form before
+it, as in `chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that
+touches the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A
+directive beside the label colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the endpoint name
 from a directive after it instead of joining them as `clear%%{wrap}%%`.
 
@@ -1345,11 +1348,14 @@ cynefin-beta
 ### Frontmatter yaml
 
 Use shared guarded YAML formatting only for safe real frontmatter, choosing the
-Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences,
-delimiter padding, HTML hazards and bodies whose formatting could create a fence
-under the shared guards. YAML nesting/block scalars use a positive minimum at
-tabWidth zero. Retained/native YAML remains source text; preserve the empty
-title reset to the frontmatter fallback.
+Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences, HTML
+hazards and bodies whose formatting could create a fence under the shared
+guards. The `---` lines are printed without the spaces and tabs at their ends,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML
+nesting/block scalars use a positive minimum at tabWidth zero. Retained/native
+YAML remains source text; preserve the empty title reset to the frontmatter
+fallback.
 
 [fixture: cynefin/frontmatter-yaml/frontmatter-safe-yaml]
 

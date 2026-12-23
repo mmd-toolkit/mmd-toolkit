@@ -1043,12 +1043,15 @@ packet
 
 ### Frontmatter yaml
 
-Use shared guarded YAML formatting only for safe real frontmatter. Keep
-delimiter padding and malformed, indented-delimiter, HTML-hazard or
-delimiter-producing bodies as written. Equivalent YAML quoting can otherwise
-become invalid after Mermaid HTML conversion. YAML uses a positive indentation
-minimum even at tabWidth zero because nested values and block scalars need
-indentation. Hidden YAML and retained prefixes never enter this formatter.
+Use shared guarded YAML formatting only for safe real frontmatter. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep
+malformed, indented-delimiter, HTML-hazard or delimiter-producing bodies as
+written. Equivalent YAML quoting can otherwise become invalid after Mermaid HTML
+conversion. YAML uses a positive indentation minimum even at tabWidth zero
+because nested values and block scalars need indentation. Hidden YAML and
+retained prefixes never enter this formatter.
 
 [fixture: packet/frontmatter-yaml/frontmatter-safe]
 
