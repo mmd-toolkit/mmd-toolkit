@@ -1511,10 +1511,12 @@ up no column. Where successive lines have the same width before the colon
 in one column with one space already, so the longer run adds width and aligns
 nothing. On lines of different widths before the colon whose longer runs put the
 colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`), one space is printed. A version that counts makes
-the style of the label of a link from the styles of the link and puts `color:`
-in the place of the first `fill:` in them, or, in a swimlane diagram, in the
-first style only, and `fill :` is no `fill:` (see
+`linkStyle 1,2 fill  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`. A
+version that counts makes the style of the label of a link from the styles of
+the link and puts `color:` in the place of the first `fill:` in them, or, in a
+swimlane diagram, in the first style only, and `fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).

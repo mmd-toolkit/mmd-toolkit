@@ -539,7 +539,11 @@ predicate is a mark that modifies its operand, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `! a` as `!a`. Keep groups,
 postfixes and nested predicates inside groups. Tight prefix spacing shows the
-operand; the Db label is not a replacement expression.
+operand; the Db label is not a replacement expression. The group around a nested
+predicate cannot go: an operand takes only one `&` or `!`, so `& ! "inner"` is
+rejected.
+
+[corpus fixture: railroad/peg-gram-double-prefix]
 
 [fixture: railroad/predicates/peg-nested]
 

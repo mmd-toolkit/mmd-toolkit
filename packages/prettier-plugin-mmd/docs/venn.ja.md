@@ -223,6 +223,9 @@ venn-beta
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+続くものの間の空白とタブの連なりに、空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text]
 [fixture: venn/statements-one-per-line/directive-in-declaration-group]

@@ -204,6 +204,9 @@ state. A title takes the rest of its line as its value, so statement-looking
 words after `title` cannot be split out, and swallowed fragments stay with their
 written line neighbours. Where whitespace stands between statements that stay
 together on a line, it is one space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
+between things that follow one another for spaces and tabs, as Prettier prints
+`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text] [fixture:
 venn/statements-one-per-line/directive-in-declaration-group] [corpus fixture:

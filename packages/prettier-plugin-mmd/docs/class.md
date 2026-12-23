@@ -306,7 +306,9 @@ arrow, a colon, the name before the `(` of a callback, `:::`, and the like), a
 run of spaces and tabs between two tokens becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`. Tokens that touch keep touching, as in a flowchart.
+`return x;`. It gives one between things that follow one another, as Prettier
+prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS. Tokens that touch
+keep touching, as in a flowchart.
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed] [fixture:

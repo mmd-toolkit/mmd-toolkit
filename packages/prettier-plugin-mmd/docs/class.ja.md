@@ -327,6 +327,8 @@ classDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 キーワードとそれが取るものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
+続くものの間にも空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 接しているトークンは flowchart と同じく接したまま残します。
 下の規則が別の形を与える例は、文字列、矢印、コロン、
 コールバックの `(` の前の名前、`:::` などです。

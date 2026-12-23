@@ -345,6 +345,11 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 `connector github @{ protocol: "mcp" }` は
 `connector github@{ protocol: "mcp" }` に、
 `flow F  @{ a: 1 }` は `flow F@{ a: 1 }` と印字します。
+flowchart もノードの `@{` を名前に接して印字します。
+前に空白があると拒否するためです。
+詳しくは [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)
+を参照してください。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を取ります。
 mermaid.js の文書ではデータブロックの `@{` を、
 前の id やタイトルに接して書いています
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290))。
@@ -1038,6 +1043,9 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえるとき（`classDef c stroke   : red` と
 `classDef dd stroke  : blue`）、空白 1 つを印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白とタブで `:` の列をそろえる形を与えません。
+Prettier は CSS の `a   : b` を `a: b` と印字します。
 
 [fixture: single-space-gaps/stroke-colon-gap-run]
 [fixture: single-space-gaps/stroke-colon-gap-run-same-width]

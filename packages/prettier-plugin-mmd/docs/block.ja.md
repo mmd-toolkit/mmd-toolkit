@@ -509,6 +509,10 @@ Prettier は前にだけ空白を置いたコロンを印字しないので、�
 
 ブロック矢印 `<["x"]>` は id に接し、
 `(` は前の `>` に接します（`C<["z"]>(right)`）。
+空白とタブについて、
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は TypeScript の `Array <string>` を `Array<string>` と、
+JavaScript の `f (a)` を `f(a)` と印字します。
 括弧の中の向きは、書かれたまま印字します。
 mermaid.js は向きの後の空白と、
 最初の向きの前の空白を保つので（`(right down)` の向きは `right ` で、

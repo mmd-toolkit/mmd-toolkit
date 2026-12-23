@@ -453,6 +453,9 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+`:::` は 2 つのものの間の印ですが、
+そこに[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形の
+`A ::: c1: [0.3, 0.6]` は拒否されます。
 `:` は、前にどんな空白が書かれていても、クラス名に接します。
 理由は、次の文が述べるとおりです。
 座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
@@ -471,6 +474,7 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 
+[corpus fixture: quadrant/gram-class-spaces-around-marker]
 [fixture: points/colon-touches-the-name]
 [fixture: points/spaces-inside-the-brackets]
 [fixture: points/name-whitespace-at-the-ends-dropped]

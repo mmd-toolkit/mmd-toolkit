@@ -320,8 +320,12 @@ U+2029 between a connector name and its title]
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `connector github@{ protocol: "mcp" }`, and `flow F  @{ a: 1 }` is printed
-`flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
-block touching the id or title before it
+`flow F@{ a: 1 }`. A flowchart prints the `@{` of a node touching its name too,
+since it rejects a space there (see
+[Whitespace between tokens](./flowchart.md#whitespace-between-tokens)), and
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+that form. The documentation of mermaid.js writes the `@{` of a data block
+touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
 A name that holds a directive is kept as written, as above. A `%%` that touches
 the name is part of it and no comment, so the `@{` touches that name as well:
@@ -986,6 +990,8 @@ their colons stand in one column with one space already, so the longer run adds
 width and aligns nothing. On lines of different widths before the colon whose
 longer runs put the colons in one column (`classDef c stroke   : red` and
 `classDef dd stroke  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`.
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
 single-space-gaps/stroke-colon-gap-run-same-width] [fixture:

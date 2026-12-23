@@ -566,6 +566,10 @@ Prettier が `! a` を `!a` と印字するのと同じです。
 グループ、後置演算子、グループ内の入れ子の先読み条件も残します。
 前置記号の間隔を詰めて適用先を示します。
 Db のラベルは式の代わりにはなりません。
+1 つの項に付く `&` と `!` は 1 つだけで、`& ! "inner"` は拒否されるので、
+中の先読み条件を囲むグループは外せません。
+
+[corpus fixture: railroad/peg-gram-double-prefix]
 
 [fixture: railroad/predicates/peg-nested]
 
