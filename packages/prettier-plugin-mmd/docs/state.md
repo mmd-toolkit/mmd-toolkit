@@ -1574,10 +1574,13 @@ A line ending in two or more ASCII spaces before another content line is a
 Markdown hard break: keep its trailing spaces and subsequent body lines as
 written, but for the whitespace at the end of the text, aligning only the
 trimmed first-row margin when eligible. One trailing space on an earlier line
-stays written when the body margin is aligned. mermaid.js removes only the
+stays written when the body margin is aligned: some versions that count give the
+space a width where they wrap the text of a note, so removing it can change the
+width of the note or move a word to another line. mermaid.js removes only the
 text's outer whitespace, as the specification records.
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/over-lines-wide-line-space-kept]
 
 Mermaid preserves leading whitespace after internal newlines in raw
 `notes[].text`. The permitted ASCII-space prefix changes are therefore a limited

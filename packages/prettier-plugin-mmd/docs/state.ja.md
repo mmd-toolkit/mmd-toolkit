@@ -1742,9 +1742,12 @@ Mermaid がブロックの原文を文字どおりに表示する場合は、
 Markdown の強制改行なので、その末尾空白と後続行は、
 本文の末尾の空白を除いて原文を保ち、条件を満たす先頭行の余白だけをそろえます。
 最後以外の本文行の末尾の空白 1 個は、本文の余白をそろえる場合も保ちます。
+対象にする版の一部は、ノートの本文を折り返すとき、その空白に幅を与えます。
+取り除くと、ノートの幅が変わったり、語が別の行へ移ったりするからです。
 mermaid.js は仕様のとおり、本文の両端の空白だけを除きます。
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/over-lines-wide-line-space-kept]
 
 Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[].text` 値に残します。
 このため、許可する行頭の ASCII 空白変更は、描画を保つ限定的な Db の例外です。
