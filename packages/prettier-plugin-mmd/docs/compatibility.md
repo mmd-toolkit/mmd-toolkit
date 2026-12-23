@@ -21431,8 +21431,9 @@ Pie uses zero body indentation at `tabWidth: 0`; YAML retains its shared
 positive minimum. Every semicolon remains, and the stretch that the line rule
 reads is protected. Physical EOL/BOM and final-newline handling are shared.
 Markdown hosts trim final code-block-line padding, including final hidden
-boundary padding; interior hidden boundary padding remains necessary before a
-later statement.
+boundary padding; spaces and tabs after a hidden form inside the payload stay
+only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: pie/indentation/indent-zero] [fixture:
 pie/frontmatter-yaml/frontmatter-zero] [fixture:
@@ -21510,7 +21511,9 @@ next physical line. Shared description-block layout keeps interior brace
 contacts, empty blocks and trivia, and aligns ordinary body indentation under
 [Description block indentation](#description-block-indentation). Physical EOL,
 BOM and final newline use the shared host path. Markdown trims final payload
-padding; interior hidden padding stays necessary.
+padding; spaces and tabs after a hidden form inside the payload stay only where
+a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: gitgraph/title-next-line] [fixture:
 gitgraph/title-and-common-values/a11y-no-next-line] [fixture:
@@ -21666,8 +21669,9 @@ opaque content and attachment; removing init can change row configuration. All
 semicolons remain, using shared segment protection for crossing values/trivia
 and header/body groups: removing selected semicolons changes the drawing. Their
 triggers stay in place. Physical EOL, BOM, final-newline and Markdown handling
-are shared. Markdown trims final payload-line padding; interior hidden padding
-stays necessary.
+are shared. Markdown trims final payload-line padding; spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/title/title-no-next] [fixture:
 packet/accessibility-lines/a11y-empty-next] [fixture:
@@ -21753,7 +21757,9 @@ acceptance-setting configuration key and is detected before C4; no C4 detection
 exception is added. Raw rejection supplies no raw Db or invented effects. Parser
 failures report standalone syntax errors without repaired output and decline
 Markdown embedding. Markdown's host trims the final payload line's padding;
-interior hidden padding remains necessary.
+spaces and tabs after a hidden form inside the payload stay only where a
+statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: architecture/div-directive-name] [corpus fixture:
 architecture/div-semicolon-parent-id] [corpus fixture:
@@ -22769,8 +22775,10 @@ atomic cuts, frontmatter HTML, opaque embedded data, passed bare-percent trivia
 and C4 words. Raw rejection supplies no raw Db; Cynefin adds no divergence or
 acceptance-setting key. Standalone parse failures leave files unchanged through
 a syntax error; Markdown declines embedding. CR/CRLF and leading BOM follow
-shared host limits. Markdown trims final code-line hidden padding; standalone
-formatting retains it, and required internal padding stays protected.
+shared host limits. Markdown trims final code-line hidden padding, and
+standalone formatting prints none; spaces and tabs after a hidden form inside
+the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: cynefin/directive-arrow-inside] [corpus fixture:
 cynefin/semicolon-arrow-inside] [test:
@@ -22867,10 +22875,11 @@ eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
 Every source occurrence remains, including model entities, notes, GWT, unused or
 later same-name data, repeated references, type words and inline data alongside
 a reference. GWT's clauses/items use the shared range-ended body path. Hidden
-YAML and native DIRECTIVE print once at their original owner; consumed LF and
-closing padding are protected by the shared hidden rules. A retained pre-header
-form keeps the complete prefix so it cannot become real frontmatter. Safe real
-frontmatter alone uses the guarded YAML formatter.
+YAML and native DIRECTIVE print once at their original owner; consumed LF is
+protected by the shared hidden rules, and spaces and tabs after the form follow
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form). A
+retained pre-header form keeps the complete prefix so it cannot become real
+frontmatter. Safe real frontmatter alone uses the guarded YAML formatter.
 
 [fixture: eventmodeling/source-order/all-occurrences-retained] [fixture:
 eventmodeling/hidden-forms/hidden-gwt-clause-item-owners] [fixture:

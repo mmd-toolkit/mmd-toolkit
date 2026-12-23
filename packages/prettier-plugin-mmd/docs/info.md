@@ -465,8 +465,10 @@ showInfo
 
 Apply the same source and boundary preservation to directive-kind
 InfoIgnoredText, separately from Root directives. Preserve its owner,
-arbitrary/multiline body, global cuts, consumed/spare LF and closing padding; an
-ordinary standalone body opener stands at the surrounding statements' level,
+arbitrary/multiline body, global cuts, and consumed/spare LF, and the closing
+padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+an ordinary standalone body opener stands at the surrounding statements' level,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment
 line at the level of the lines around it and applies that level to directive
 lines too. A space between the glued forms of
@@ -1037,9 +1039,11 @@ repaired output is supplied.
 Use the [shared Markdown path](./compatibility.md#markdown-code-blocks): apply
 info rules to the dedented payload, leaving fence/list/quote indentation and EOL
 to the host. Check actual hosts separately from payload Db and source. Markdown
-trims final code-block-line padding; interior hidden padding must remain before
-later statements. Invalid payloads decline embedding and follow the host's
-unchanged-code formatting policy.
+trims final code-block-line padding; spaces and tabs after a hidden form inside
+the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Invalid payloads decline embedding and follow the host's unchanged-code
+formatting policy.
 
 [test: info Markdown: top-level]
 

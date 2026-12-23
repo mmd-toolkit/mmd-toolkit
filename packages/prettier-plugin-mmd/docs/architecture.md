@@ -4740,8 +4740,10 @@ predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
 empty lines at the end. One line break ends the text after a directive that is
-not closed too. Hidden closing padding keeps its shared boundary behavior; a
-closed hidden form can gain LF.
+not closed too. Spaces and tabs after a hidden form are left out at the end of
+the text (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+a closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 

@@ -1190,8 +1190,10 @@ Apply packet rules to the dedented payload through the shared Markdown route;
 the host supplies fence/list/quote indentation and EOL. Check actual host
 output/idempotence separately from payload Db, tree and source. Markdown trims
 final code-block-line padding, and the formatter prints no space after a final
-hidden form; interior hidden padding stays necessary. Rejected payloads follow
-the host unchanged-code path.
+hidden form; spaces and tabs after a hidden form inside the payload stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Rejected payloads follow the host unchanged-code path.
 
 [test: packet Markdown: top-level]
 
