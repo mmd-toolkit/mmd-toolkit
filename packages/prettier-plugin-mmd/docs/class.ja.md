@@ -387,6 +387,10 @@ U+2028 と U+2029 は、そのまま残します。
 `<<interface>>Class01` と `<< interface>>Class01` は `<<interface>> Class01`
 になります。
 注釈は、区切りの外に空白 1 つを置き、内側には何も置かずに印字します。
+内側の空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、型引数を囲む記号の内側に空白を置かず、
+TypeScript の `Array<  string  >` を `Array<string>` と印字します。
 本体の外の注釈は mermaid.js が文字を trim するので、
 どの書き方も同じ Db になります。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、

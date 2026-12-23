@@ -207,6 +207,16 @@ CSS は書かれたまま印字するので、この行はその内部に形を�
 ほかの道具が設定として読むコメントも、Prettier は同じく書かれたまま印字する。
 ESLint が設定として読む `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/`
 と `/* global   a,   b */` は、JavaScript で書かれたまま残る。
+cynefin 図の `%%{!note}%%` のように、
+mermaid.js がディレクティブとして読まずに捨てる `%%{` と `}%%`
+の間のテキストも、このような内部である。
+閉じていないディレクティブのテキストも同じで、
+mermaid.js がそのディレクティブを終える所までが内部である。
+最後の語の後にディレクティブが取る空白も、その中に入る。
+Prettier は、閉じていない Markdown のコメントを同じように印字する。
+`<!-- x:   [a,b]`、空行 2 つ、`   y  `、`  z` は、書かれたまま残る。
+内部にある、空白でもタブでもない空白文字も残す。
+Prettier は、JavaScript と CSS のブロックコメントの中の U+2028 を残す。
 JavaScript のテンプレートリテラルの中のテキストは、書かれたまま残る。
 複数行にわたる値の行も、mermaid.js がその行の空白を描く所では、
 同じく書かれたまま残る。
@@ -251,6 +261,9 @@ flowchart の `click` の呼び出しの行の字下げを変えた対を記録�
 Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
+er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
+a Gantt date format with a run on each side]
 
 字下げを変えても mermaid.js が描くものが変わらない行は、
 この行のブロックの中の行で、ブロックの中のどの行とも同じく、
@@ -359,6 +372,21 @@ Prettier も、後に何もない `//` をそう印字する。
 
 [test: cynefin/comments/comment-ls-native-content] [fixture:
 mindmap/comments/bare-and-brace-lines]
+
+2 つの記号の間に書くコメントは、書かれた記号のまま印字する。
+eventmodeling 図と railroad 図の `/* c */` と、
+railroad 図の EBNF の `(* c *)` がそうである。
+`%%` で始まるコメントは、その別の綴りではなく、別の種類のコメントである。
+`%%` のコメントは行の終わりまで続くので、行の中で何かの前に置くことも、
+複数の行にわたることもできない。
+Prettier もこの 2 種類を分けたままにし、`// c` もコメントである SCSS で、
+1 行だけの `/* c */` を書かれたまま印字する。
+EBNF の 2 組の記号については、[規則 3](#3-綴り)はどちらも選ばない。
+mermaid.js の文書は、W3C の記法のコメント `/* … */` と、
+ISO 14977 のコメント `(* … *)` を同じ回数だけ書いている。
+
+[fixture: eventmodeling/comments/mixed-directive-order] [fixture:
+railroad/comments/ebnf-positions]
 
 図の本文の中で 2 つの `---` の行にはさまれ、
 mermaid.js が YAML として読まずに捨てる行（円グラフの
