@@ -58,7 +58,6 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
-  isInlineWhitespace,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -233,7 +232,7 @@ export function layoutBlockOpening(
   const rules = new Map<number, GapRule>([[opening.range[0], "space"]])
   addDeclarationRules(source, statement, rules)
   addGenericRules(source, statement, opening.range[0], rules)
-  addNameDotRules(source, statement, opening.range[0], rules)
+  addNameDotRules(source, statement, rules)
   return {
     atoms: collectAtoms(
       source,
@@ -783,27 +782,21 @@ function addGenericRules(
 
 /**
  * Adds the rules of the gaps beside the `.` of the class names and namespace
- * names of a node and of the nodes in it, before `end`: the `.` touches what
- * stands on either side, whatever whitespace was written there, since
+ * names of a node and of the nodes in it: the `.` touches what stands on either
+ * side, whatever whitespace was written there, also beside a directive, since
  * mermaid.js reads a name without it (docs/class.md, Whitespace between
  * tokens).
  */
 function addNameDotRules(
   source: Source,
   node: Node,
-  end: number,
   rules: Map<number, GapRule>,
 ): void {
   const gaps = findGapsBesideNameDots(source, node)
   walk(node, (child) => {
     appendItems(gaps, findGapsBesideNameDots(source, child))
   })
-  for (const [from, to] of gaps) {
-    // A gap that holds a directive or a line separator keeps the rule of any
-    // other gap.
-    const text = [...source.text.slice(from, to)]
-    if (to < end && text.every(isInlineWhitespace)) rules.set(to, "none")
-  }
+  for (const [, to] of gaps) rules.set(to, "none")
 }
 
 /**
@@ -929,7 +922,7 @@ function statementRules(
       break
   }
   addGenericRules(source, statement, statement.range[1], rules)
-  addNameDotRules(source, statement, statement.range[1], rules)
+  addNameDotRules(source, statement, rules)
   return rules
 }
 

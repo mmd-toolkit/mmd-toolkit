@@ -362,10 +362,10 @@ Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
 クラス名と名前空間名の `.` は、
-U+2028 と U+2029 以外の空白だけが横に書かれている所では、
-両側に接して印字します。
-`class A . B` は `class A.B`、
-``class A . `b c` `` は ``class A.`b c` `` と印字します。
+横に U+2028 と U+2029 以外の空白が書かれていても両側に接して印字し、
+横のディレクティブも両側に接します。
+`class A . B` は `class A.B`、``class A . `b c` `` は ``class A.`b c` ``、
+`class A . %%{init: {}}%% B` は `class A.%%{init: {}}%%B` と印字します。
 mermaid.js はその空白を除いて名前を読み、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 メンバーアクセスのドットの横に空白を置かない形を与えます。
@@ -383,6 +383,7 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 [fixture: whitespace-between-tokens/dot-spaced-beside-directive]
 [test: class name dots: a no-break space beside a dot]
 [test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。

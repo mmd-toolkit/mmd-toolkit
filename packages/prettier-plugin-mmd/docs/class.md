@@ -333,10 +333,12 @@ version that counts (see the same section).
 whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
-A `.` of a class name or a namespace name touches what stands on either side
-where only whitespace other than U+2028 and U+2029 is written there:
-`class A . B` is printed `class A.B`, and ``class A . `b c` `` is printed
-``class A.`b c` ``. mermaid.js reads the name without that whitespace, and
+A `.` of a class name or a namespace name touches what stands on either side,
+whatever whitespace other than U+2028 and U+2029 is written there, and a
+directive beside it touches both: `class A . B` is printed `class A.B`,
+``class A . `b c` `` is printed ``class A.`b c` ``, and
+`class A . %%{init: {}}%% B` is printed `class A.%%{init: {}}%%B`. mermaid.js
+reads the name without that whitespace, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
 member access with no whitespace beside it, as Prettier prints `x = a . b;` as
 `x = a.b;`. Every version that counts that accepts the text draws the written
@@ -349,6 +351,7 @@ whitespace-between-tokens/dot-spaced] [fixture:
 whitespace-between-tokens/dot-spaced-before-backquoted-name] [fixture:
 whitespace-between-tokens/dot-spaced-beside-directive] [test: class name dots: a
 no-break space beside a dot] [test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
