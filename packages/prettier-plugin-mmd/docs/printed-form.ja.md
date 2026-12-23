@@ -394,11 +394,15 @@ mermaid.js が YAML として読まずに捨てる行（円グラフの
 コメントの行と同じように印字する。
 どの行も桁と中の空白の連なりを保ち、間の空行も残し、
 YAML として読める所も整形しない。
-この行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
+閉じる `---` も行の先頭に残す。
+mermaid.js は、行の中で前に何もない `---` だけを、
+これらの行の終わりとして読むからである。
+間の行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
 `/* a:   [1,2] */` は、JavaScript でも CSS でも書かれたまま印字される。
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
-info/hidden-yaml/yaml-later-qualifying-closer]
+info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
+pie/hidden-yaml/yaml-closer-indent-kept]
 
 フロントマターは、
 Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。

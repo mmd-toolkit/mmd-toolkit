@@ -352,12 +352,15 @@ The lines between two `---` lines in the body of a diagram, which mermaid.js
 leaves out without reading them as YAML (see [Hidden yaml](./pie.md#hidden-yaml)
 of a pie chart), are printed as the lines of a comment are: each keeps its
 column and the runs of whitespace in it, the empty lines among them stay, and
-nothing in them is formatted, also where they could be read as YAML. They need
-not be YAML (`x: [`), and Prettier does not format what a comment holds:
+nothing in them is formatted, also where they could be read as YAML. The closing
+`---` stays in the first column too, since mermaid.js ends these lines only at a
+`---` that nothing precedes on its line. The lines between the two need not be
+YAML (`x: [`), and Prettier does not format what a comment holds:
 `/* a:   [1,2] */` is printed as written in JavaScript and CSS.
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
-info/hidden-yaml/yaml-later-qualifying-closer]
+info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
+pie/hidden-yaml/yaml-closer-indent-kept]
 
 The frontmatter is printed as Prettier prints the front matter of Markdown and
 CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
