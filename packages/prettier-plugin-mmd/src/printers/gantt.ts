@@ -1,6 +1,6 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
-import { findColonColumns } from "./gantt-alignment.ts"
+import { findColonSpaces } from "./gantt-alignment.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import { findGanttPrintedEnd, layoutGanttStatement } from "./gantt-layout.ts"
 import { layoutKeywordHeader } from "./layout.ts"
@@ -26,7 +26,7 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
       source,
       statement,
       end,
-      findColonColumns(
+      findColonSpaces(
         source,
         source.root.body.type === "GanttDiagram" ? source.root.body.body : [],
         findGanttKeptLines(source),

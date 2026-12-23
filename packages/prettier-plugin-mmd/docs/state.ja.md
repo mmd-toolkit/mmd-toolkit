@@ -1916,8 +1916,6 @@ mermaid.js は、説明を末尾のスペースとタブを除いて描きます
 を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
-ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -2650,6 +2648,9 @@ stateDiagram-v2
 state 図で文が次の行に続けられるのは、`state` の後、`as` の後、
 ノートの位置の後、`classDef` と `style` とその名前の後、`scale` の後、
 `direction` の後、`accTitle` と `accDescr` の `:` の後です。
+`state`、`as`、`scale`、`direction` のような、キーワードの後の改行には、
+規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [corpus fixture: state/lex-direction-value-next-line]
 [fixture: multi-line-statements/joined]

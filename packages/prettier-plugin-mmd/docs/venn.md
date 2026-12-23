@@ -424,7 +424,7 @@ is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
 `set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
 read by the rule, so it makes no stretch:
 `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
-`set "style:"[#x]%%{init:{"a":";"}}%%`.
+`set "style:"["#x"]%%{init:{"a":";"}}%%`.
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
 
@@ -924,7 +924,9 @@ A kept semicolon between a declaration and its same-line explicit text stays,
 just as it does before another declaration. On that line, the `;` marks where
 the declaration ends and the `text` statement begins; without it the two
 statements run together. The label therefore keeps the same line-rule context on
-the next formatting.
+the next formatting. Nor does that `text` statement go to a line of its own:
+every version that counts rejects `text A t` there (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: line-rule-and-kept-lines/semicolon-before-explicit-text]
 
@@ -1064,6 +1066,8 @@ Indentation on the next source line belongs to the value, so `title` LF `  T`
 prints as `title T`, unless the frontmatter or directives of the diagram declare
 `white-space` for the title (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Rules 1 to 3 give that line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: venn/title/title-white-space-next-line-indent-kept] [fixture:
 venn/title/title-white-space-frontmatter-next-line-indent-kept] [fixture:
@@ -1112,12 +1116,9 @@ the title, a title with a directive or `%%` text is printed as the Venn column
 of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
-directive are left out, unless a directive of the line holds a U+2028 or a
-U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-After the text, a `%%` that starts no directive and the text after it are part
-of the title, so the spaces and tabs before the `%%` and inside the `%%` text
-are runs inside the text, printed as one space as
+directive are left out. After the text, a `%%` that starts no directive and the
+text after it are part of the title, so the spaces and tabs before the `%%` and
+inside the `%%` text are runs inside the text, printed as one space as
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 gives, and the spaces and tabs after the `%%` text are left out:
 `title T  %% c  ` is printed `title T %% c`, and `title A  b  %% c   d  ` is
