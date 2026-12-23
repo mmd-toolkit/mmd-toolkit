@@ -542,10 +542,10 @@ A number of a range or of a plot is read by value and printed in the shortest
 form: `+3` is `3`, `1.50` is `1.5`, and `.5` is `0.5` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 The same digits in a category or in a title are text (`x-axis [007, .5]` has the
-categories `007` and `.5`), and stay as written; so do a number with a zero at
-the start of its integer part (`007`) and `-0`. A title of one word gets quotes
-around its digits (`title 007` is printed `title "007"`), as any title of one
-word does (see [Quotes](#quotes)).
+categories `007` and `.5`), and stay as written. In a range or a plot, `007` is
+printed `7` and `-0` is printed `0`. A title of one word gets quotes around its
+digits (`title 007` is printed `title "007"`), as any title of one word does
+(see [Quotes](#quotes)).
 
 [fixture: numbers/range-numbers-one-form] [fixture: numbers/values-one-form]
 [fixture: numbers/forms-kept] [fixture: numbers/categories-are-texts] [fixture:
@@ -564,7 +564,7 @@ Output
 
 ```mmd
 xychart
-  line [0.5, 007, -0, 1.5, 3]
+  line [0.5, 7, 0, 1.5, 3]
 ```
 
 ### Quotes
@@ -586,12 +586,13 @@ and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
 title of a bar stays as written, since the examples write none, and so does a
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
-writes as it is. Any other string and a markdown string are printed as written:
-their quotes, their text, the line breaks inside them, and the runs of spaces
-and tabs inside them stay. The title of a chart is the exception: a run of
-spaces and tabs inside it, in a string or in a markdown string, is printed as
-one space, as in the `title` of other diagram types, unless the title is one of
-the texts that
+writes as it is. The quotes of a bar title written in quotes stay: it then has
+the form of the title of a line, and the lines of the plots read alike. Any
+other string and a markdown string are printed as written: their quotes, their
+text, the line breaks inside them, and the runs of spaces and tabs inside them
+stay. The title of a chart is the exception: a run of spaces and tabs inside it,
+in a string or in a markdown string, is printed as one space, as in the `title`
+of other diagram types, unless the title is one of the texts that
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps as written: then the whole title stays as written. The text of the title
 is what stands between its quotes. A directive inside the quotes keeps the title
@@ -1015,7 +1016,9 @@ same decision applies to a `;` in another statement on its final line (see
 multi-line-statements/semicolon-inside-joined] [fixture:
 multi-line-statements/semicolon-on-the-last-line-joined]
 
-Comment regions that join physical lines also keep their original layout.
+Comment regions that join physical lines also keep their original layout. Where
+such a region follows a U+2028 in a title, the pinned mermaid.js rejects a space
+or a line break in place of the U+2028.
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept] [test:
 xychart/multi-line-statements/header-comment-region-ls] [test:
@@ -1282,9 +1285,10 @@ xychart
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
-[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written. The title value of the frontmatter stays as
-written; its orientation setting stays because changing it changes the drawing.
+[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); the YAML of a frontmatter
+that is no valid YAML stays as written. The title value of the frontmatter stays
+as written; its orientation setting stays because changing it changes the
+drawing.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:

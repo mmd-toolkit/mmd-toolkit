@@ -22,3 +22,17 @@ export function withoutBlanks(text: string): string {
   while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   return text.slice(start, end)
 }
+
+/**
+ * The words of an icon or a class, one space apart: what two texts share that
+ * differ only by spaces and tabs at their ends and in runs between words.
+ */
+export function decorationWords(text: unknown): unknown {
+  if (typeof text !== "string") return text
+  return text
+    .split("\t")
+    .join(" ")
+    .split(" ")
+    .filter((word) => word !== "")
+    .join(" ")
+}

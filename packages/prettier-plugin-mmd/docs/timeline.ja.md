@@ -520,6 +520,10 @@ period の前に別の文があります。
 
 event 行の間のコメント行と指令の行は、次の event の `:` と同じ列にそろえます。
 `:` が通常の継続行の字下げを使うときは、これらの行も同じ字下げを使います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コメント行を次の行の段に置きます。
+Prettier はメソッドチェーンの 2 つのメンバーの間のコメント行を、
+メンバーと同じ段に印字します。
 ほかの規則が配置を書かれたまま残す所は別で、
 行を動かすと mermaid.js が描くものが変わる所や、
 動かすと mermaid.js がテキストを拒否する所などです。
@@ -1673,9 +1677,9 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 
-[test: timeline: U+2028 beside the braces of a description block]
+[test: timeline: U+2028 after the opening brace of a description block]
 
-[test: timeline: U+2029 beside the braces of a description block]
+[test: timeline: U+2029 after the opening brace of a description block]
 
 [test: timeline: a no-break space beside the braces of a description block]
 
@@ -1886,6 +1890,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
 
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 指令はその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストは指令の行に乗ります。
@@ -1955,10 +1960,12 @@ timeline
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が読めない YAML は、書かれたまま残します。
 
@@ -2044,6 +2051,7 @@ period、event、title、section の名前、アクセシビリティのテキ�
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
+その文字と前の空白を除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
@@ -2090,7 +2098,17 @@ period の前でも同じです（詳しくは、
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空白かタブが書かれていた所で、指令とコメントの間を空白 1 つにする形を与えます。
+ディレクティブとコメントの間に書かれていた空白（空白、タブ、
+U+2028 と U+2029 以外の空白文字）を空白 1 つにする形を与えます。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、
+U+1680、U+202F、U+205F、U+2000 から U+200A のすべても、
+`/*x*/` と `// c` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 空行を挟まずに次の行から 2 つのコメント行が続くときは、
 行を書かれたまま残します。
 行を分けると図が変わるため、行を書かれたまま残します。
@@ -2108,6 +2126,27 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [test: timeline: a hash comment line, U+2028, a directive touching a comment]
 [test: timeline: a percent comment line, U+2028, a directive, a tab, and a comment]
 [test: timeline: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a no-break space, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+3000, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a form feed, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a vertical tab, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+FEFF, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2002, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, two no-break spaces, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a space and a no-break space, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2000, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2001, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2003, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2004, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2005, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2006, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2007, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2008, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2009, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+200A, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+1680, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+202F, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+205F, and a comment]
 
 ### 空白文字
 

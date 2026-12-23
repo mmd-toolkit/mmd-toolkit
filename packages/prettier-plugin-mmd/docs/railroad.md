@@ -541,7 +541,11 @@ predicate is a mark that modifies its operand, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `! a` as `!a`. Keep groups,
 postfixes and nested predicates inside groups. Tight prefix spacing shows the
-operand; the Db label is not a replacement expression.
+operand; the Db label is not a replacement expression. The group around a nested
+predicate cannot go: an operand takes only one `&` or `!`, so `& ! "inner"` is
+rejected.
+
+[corpus fixture: railroad/peg-gram-double-prefix]
 
 [fixture: railroad/predicates/peg-nested]
 
@@ -562,7 +566,10 @@ railroad-peg-beta
 
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
-Compact only the ordinary gap between a complete repeat and its primary. Do not
+Compact only the ordinary gap between a complete repeat and its primary. The
+count modifies the one primary beside it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
+between them for spaces and tabs, as Prettier prints `i ++` as `i++`. Do not
 fill omitted bounds or replace the repeat with an optional group. A repeat with
 no lower bound (`*"large"`) is printed as written, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
@@ -1103,10 +1110,12 @@ one space between `title` and a nonempty value for spaces and tabs, as Prettier
 prints `return  x` as `return x;`, and drops the spaces and tabs at the end of
 the line, so an empty value prints bare `title`. Keep quote-looking content and
 escape spelling, and print a run of spaces and tabs inside the value as one
-space. Do not read a value from the next physical line: `title`, a line break,
-and `r=terminal("x");` joined as `title r=terminal("x");` make the rule `r` the
-text of the title: the Db of the pinned version changes, and so does the figure
-in every version that counts (see
+space. A quote or a backslash there is a character of the title, and the
+characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)). Do not read a value from the next
+physical line: `title`, a line break, and `r=terminal("x");` joined as
+`title r=terminal("x");` make the rule `r` the text of the title: the Db of the
+pinned version changes, and so does the figure in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A bare title prefix followed by a rule becomes two statements, keeping the rule
 out of the title. The two stand on lines of their own as every statement does
@@ -1972,16 +1981,19 @@ railroad-peg-beta
 ### Hidden boundaries
 
 Outside ordinary IR call gaps, use shared hidden-gap protection for consumed LF
-outside node ranges, closing space/tab and inline contact. Inside those calls,
-keep each complete form as described in [Hidden forms](#hidden-forms). Ordinary
-rules end in required `;`, so do not impose another diagram's visible-EOL
-condition. The shared spare-LF rule applies to body forms; only forms belonging
-to the header itself use the header-edge exception. A statement originally on
-the header line retains its body boundary when moved; shared kept-line rules can
-instead keep a hidden form and its neighbors on that line. Keep both cases
-distinct. A blank line after the line feed that a hidden form of the body takes
-is a blank line between two statements: one is kept, a run of them is printed as
-one, and none is added, as
+outside node ranges, closing space/tab and inline contact. A railroad statement
+needs no line feed after it, so spaces and tabs after a hidden form at the end
+of a line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Inside those calls, keep each complete form as described in
+[Hidden forms](#hidden-forms). Ordinary rules end in required `;`, so do not
+impose another diagram's visible-EOL condition. The shared spare-LF rule applies
+to body forms; only forms belonging to the header itself use the header-edge
+exception. A statement originally on the header line retains its body boundary
+when moved; shared kept-line rules can instead keep a hidden form and its
+neighbors on that line. Keep both cases distinct. A blank line after the line
+feed that a hidden form of the body takes is a blank line between two
+statements: one is kept, a run of them is printed as one, and none is added, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints blank lines
 (`a();`, three blank lines, and `b();` is printed with one blank line).
 
@@ -3020,15 +3032,17 @@ railroad-peg-beta
 ### Frontmatter yaml
 
 Only safe real leading frontmatter uses the shared guarded YAML formatter. It
-chooses the YAML that Prettier prints while preserving embedded effects.
-Malformed YAML, indented fences, closer padding, HTML-quote hazards, fences that
-formatting would create in the body and retained-prefix YAML stay written. An
-indented fence, a fence line that formatting would create, and an HTML-quote
-hazard stay written for the reasons under
-[Frontmatter](./compatibility.md#frontmatter). The YAML that is formatted is
-printed as Prettier prints YAML, with `key: value` for the colon of a key (rule
-1). YAML nesting and block scalars use the shared positive minimum at tabWidth
-zero. Native hidden YAML is opaque and never enters this path.
+chooses the YAML that Prettier prints while preserving embedded effects. The
+`---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Malformed
+YAML, indented fences, HTML-quote hazards, fences that formatting would create
+in the body and retained-prefix YAML stay written. An indented fence, a fence
+line that formatting would create, and an HTML-quote hazard stay written for the
+reasons under [Frontmatter](./compatibility.md#frontmatter). The YAML that is
+formatted is printed as Prettier prints YAML, with `key: value` for the colon of
+a key (rule 1). YAML nesting and block scalars use the shared positive minimum
+at tabWidth zero. Native hidden YAML is opaque and never enters this path.
 
 [fixture: railroad/frontmatter-yaml/abnf-padding]
 
@@ -3279,9 +3293,9 @@ bodies, rules, metadata, comments and closed hidden forms. This gives a
 consistent file ending. Prettier ends ordinary JavaScript, CSS, YAML and
 Markdown text with one line break and no trailing blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary
-railroad bodies the same ending. EOF-reaching Root directives, necessary hidden
-padding and protected/prefix endings retain the shared exceptions. Add no space
-after ABNF terminators.
+railroad bodies the same ending. Necessary hidden padding and protected/prefix
+endings retain the shared exceptions, and a directive that is not closed gains
+the final line break too. Add no space after ABNF terminators.
 
 [fixture: railroad/final-newline/abnf-empty]
 

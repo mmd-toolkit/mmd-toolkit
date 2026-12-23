@@ -30,7 +30,7 @@ import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   breakAfter,
-  endsInsideOpenText,
+  findOpenString,
   indentationOf,
   joinLines,
   lineBreakBetween,
@@ -933,14 +933,30 @@ export function printBlock<Statement extends Positioned>(
     return gap.leadingPercentBraceGaps !== null
   }
 
-  /** A break after the last trivia item in this gap, if the diagram retains it. */
+  /**
+   * A break after the last trivia item in this gap, if the diagram retains it.
+   * Directives on the line of what follows them are read through, so that it
+   * is the break before their line.
+   */
   function triviaBreakBefore(end: number, terminal = false): Doc | undefined {
     if (rules.triviaLineBreak === undefined) return undefined
-    const after = findFirstIndex(source.trivia, (item) => item.range[1] > end)
+    let stop = end
+    let after = findFirstIndex(source.trivia, (item) => item.range[1] > end)
+    for (;;) {
+      const item = source.trivia[after - 1]
+      if (
+        item?.type !== "Directive" ||
+        item.range[0] < offset ||
+        source.text.slice(item.range[1], stop).includes("\n")
+      )
+        break
+      stop = item.range[0]
+      after--
+    }
     const item = source.trivia[after - 1]
     const previous =
       item !== undefined && offset <= item.range[1] ? item : undefined
-    return rules.triviaLineBreak(previous?.range[1] ?? offset, end, terminal)
+    return rules.triviaLineBreak(previous?.range[1] ?? offset, stop, terminal)
   }
 
   /**
@@ -1687,7 +1703,7 @@ export function printBlock<Statement extends Positioned>(
             printKeptGap(offset, keptEnd),
             !bounds.isTopLevel ||
             source.text.endsWith("\n") ||
-            endsInsideOpenText(source) ||
+            findOpenString(source) !== null ||
             endsInsideValue
               ? ""
               : builders.literalline,
@@ -1700,7 +1716,7 @@ export function printBlock<Statement extends Positioned>(
               triviaEnd,
               !bounds.isTopLevel ||
               source.text.endsWith("\n") ||
-              endsInsideOpenText(source) ||
+              findOpenString(source) !== null ||
               endsInsideValue
                 ? ""
                 : builders.literalline,
@@ -1788,7 +1804,7 @@ export function printDiagramBlock(
   const last = lines.at(-1) ?? header
   const endOfText =
     block.writtenEnd ??
-    (endsInsideOpenText(source) || block.endsInsideValue
+    (findOpenString(source) !== null || block.endsInsideValue
       ? ""
       : breakAfter(last, ""))
   if (lines.length === 0) return [header.doc, endOfText]

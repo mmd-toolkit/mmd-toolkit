@@ -1817,6 +1817,10 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 [fixture: subgraphs/title-beside-directive-runs]
 
 そこにある U+2028 と U+2029 は、そのまま残します。
+空白にすると、対象にする版の一部が違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 between an ER subgraph name and its title]
 [test: U+2029 between an ER subgraph name and its title]
@@ -2016,11 +2020,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `stroke-dasharray: 5 5` は引き続き `stroke-dasharray:55` で、Db は変わりません。
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
+最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
+スタイル内部の改行区切り、最初の style 以降のコメントやディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
+[fixture: styles-and-classes/styles-after-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
 [fixture: styles-and-classes/style-names]
@@ -2336,6 +2342,7 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
 ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2747,6 +2754,17 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 書かれたまま残します（[flowchart](./flowchart.ja.md#ディレクティブ)）。
 ほかの場所は、ここでは述べません。
+サブグラフの名前とその題の間でその文字が残るのは、対象にする版のいくつかが、
+文字を除いた行 `S%%{x}%%["t"]` を違う図に描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+これらのほかの形が U+2028 か U+2029、または行を書かれたまま残すのは、
+固定した版の mermaid.js では、その文字の代わりに空白か改行を置くと、
+描く図が変わるか拒否されるからです。
+`classDef` の文の名前とその後ろの間では、その文字は名前の一部です。
+代わりに空白を置くと、固定した版の mermaid.js では、
+クラス `c` の entity が違って描かれます。
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
@@ -2858,6 +2876,7 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive with a space after it in the gap between the type and the name of an ER attribute]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -2962,6 +2981,8 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。
+mermaid.js は ER 図のスタイルを空白なしで読むので、
+色は `#F9Fab` という語の一部になり、色ではないからです。
 `style A fill:#F9F ;`、改行、`ab` も、
 行の規則が無視する `;` の次の行まで文が続くので、書かれたまま残します。
 
@@ -3015,11 +3036,13 @@ erDiagram
 `---` の行の間の YAML は Prettier の YAML 整形で整形するので、
 その中の印はどれも、Prettier がその横に印字する空白を持ちます。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-`---` の行は、各行末の空白とタブも含めて、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
 [fixture: frontmatter-yaml/config-formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が読めない YAML、字下げされた `---` の行、
 整形後の YAML の行が `---` の行になる場合、および、`<` の後に文字、数字、
@@ -3543,9 +3566,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accDescr` のテキストの中の空白とタブの連なりは空白 1 つで印字し、
 `accTitle` のテキストの中の連なりは書かれたまま残します。
 詳しくは [アクセシビリティの文](#アクセシビリティの文) を参照してください。
-style の中の空白は、下で述べるとおり書かれたまま残します。
-1 行に書いた style は、語と語の間の連なりを、
-空白 1 つで印字します（[スタイルとクラス](#スタイルとクラス)を参照）。
+テキストに `;` がない `classDef` と `style` の文の style は、
+間にコメントやディレクティブがなければ、1 行に書いたときと同じに印字します。
+コロン、style の語と語の間の連なり、色は、
+[スタイルとクラス](#スタイルとクラス)のとおりです。
+`;` がある文の style の中の空白は、下で述べるとおり書かれたまま残します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -3567,7 +3592,8 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 コンマの後ろの垂直タブ、フォームフィード、ほかの幅のある空白（U+1680、
 U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 コンマの前の垂直タブとフォームフィードも、空白 1 つに印字します。
-行末の連なりと、スタイルのコロンの周りと、スタイルのテキストの中の連なりと、
+`;` がある文では、行末の連なりと、スタイルのコロンの周りと、
+スタイルのテキストの中の連なりと、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
 U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
@@ -3594,8 +3620,8 @@ U+00A0、U+2028、U+2029 が、
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-styles-after-directive]
+[fixture: multi-line-statements/style-styles-after-directive]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
@@ -3896,11 +3922,9 @@ erDiagram
 
 ### 行区切り文字
 
-U+2028 や U+2029 を含む空白は、トークンの間で、書かれたまま残します。
-ただし、`accTitle` 行と `accDescr` 行の `:` の前と、属性のコメントの前は、
-空白とタブと同じに印字します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-それを含む名前も書かれたまま残します。
+U+2028 や U+2029 を含む空白は、トークンの間で、
+[行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+書かれたまま残し、それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、

@@ -284,7 +284,10 @@ included, as under the rules below. After `click`, that whitespace ends the
 click id, so changing `flow F click [T]` to `flow F click[T]` changes the
 drawing in every version that counts with the default layout `elk` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-after an empty string, the name stays as written.
+after an empty string, the name stays as written: without the string, or, in a
+flow heading, with another run of spaces before or after it, 12.0.0 and 12.3.0
+draw another figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -322,8 +325,12 @@ U+2029 between a connector name and its title]
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `connector github@{ protocol: "mcp" }`, and `flow F  @{ a: 1 }` is printed
-`flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
-block touching the id or title before it
+`flow F@{ a: 1 }`. A flowchart prints the `@{` of a node touching its name too,
+since it rejects a space there (see
+[Whitespace between tokens](./flowchart.md#whitespace-between-tokens)), and
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+that form. The documentation of mermaid.js writes the `@{` of a data block
+touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
 A name that holds a directive is kept as written, as above. A `%%` that touches
 the name is part of it and no comment, so the `@{` touches that name as well:
@@ -656,7 +663,8 @@ written, as above.
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-A U+2028 or U+2029 in the gap stays where it is.
+A U+2028 or U+2029 in the gap is printed as one space, as one before a word is
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: agentflow: U+2028 after the flow word] [test: agentflow: U+2029 after the
 connector word]
@@ -988,6 +996,8 @@ their colons stand in one column with one space already, so the longer run adds
 width and aligns nothing. On lines of different widths before the colon whose
 longer runs put the colons in one column (`classDef c stroke   : red` and
 `classDef dd stroke  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`.
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
 single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
@@ -1032,6 +1042,8 @@ drawing in every version that counts (see
 in a `style` and a `linkStyle` the `,` ends a style whatever stands before it. A
 space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
+The space that stays is no whitespace beside the colon, since CSS reads the
+character after a backslash as a character of the name.
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
@@ -1219,7 +1231,8 @@ with a space changes the edge text in the Db, so both stay as written.
 edge-labels/split-pipe-content]
 
 A string between pipes keeps its text, and the pipes touch the arrow and the
-quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`.
+quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
+arrow for the reason that [Arrow spacing](./flowchart.md#arrow-spacing) gives.
 
 [fixture: edge-labels/pipe-label-string-kept]
 
@@ -1832,9 +1845,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. An empty line inside a quoted label stays as written because
 removing it changes the drawing, with either layout. The empty lines inside a
-metadata block and inside a directive change nothing that is drawn. Agentflow
-comments leave LF and do not consume following blanks; no blank-line-pairing
-divergence applies. Default size branches override ordinary blank layout.
+metadata block and inside a directive change nothing that is drawn. One empty
+line between two entries of a data block stays: it is where rule 1 leaves it, as
+Prettier keeps one empty line between two properties of a JavaScript object.
+
+[fixture: blank-lines/data-block-entry-gap-kept]
+
+Agentflow comments leave LF and do not consume following blanks; no
+blank-line-pairing divergence applies. Default size branches override ordinary
+blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]
@@ -1982,10 +2001,11 @@ directives/label-starting-apart-directive-touching-kept] [fixture:
 directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-kept]
 
-Keep unclosed EOF endings and semicolons that stop a directive. Name text,
-first-style whitespace and the padding before a label comment that the label
-goes on after override generic gap collapse. Token-internal directives remain
-specified failures; formatting never repairs accepted text or data placements.
+Keep the content of a directive that is not closed, and the semicolons that stop
+a directive. Name text, first-style whitespace and the padding before a label
+comment that the label goes on after override generic gap collapse.
+Token-internal directives remain specified failures; formatting never repairs
+accepted text or data placements.
 
 [fixture: directives/directive-eof]
 
@@ -2067,22 +2087,34 @@ use the count of Unicode characters.
 ### Direction
 
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
-[Indentation](./flowchart.md#indentation) exception for the same reasons: TD is
-observable within a container, and indentation can make a line become a
-direction statement before its accessibility text is read. Keep the written
-keyword, direction value, ignored text before and after it, and authored line
-breaks. Mermaid chooses a direction by its ordered direction alternatives and
-the last matching occurrence within that alternative; formatting does not
-replace that choice with the last direction-looking word. Normalize only
-ordinary gaps. `direction` is a keyword before the value it takes.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
-spaces and tabs between them. The spaces and tabs at the end of the line, after
-the ignored text, are removed, since
+[Indentation](./flowchart.md#indentation) exception for the same reasons. Where
+a `flow` that no link joins to the outside holds, at any depth, a `flow` that
+has no `direction` statement of its own, has a member, and that no link joins to
+the outside, the `TD` of the outer one is not printed `TB`, since some of the
+versions and layouts that count lay the inner one out differently with `TD` than
+with `TB`. A link joins a `flow` to the outside as
+[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
+a link between the id of a `flow` and a node inside it.
+
+[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+
+Indentation can make a line become a direction statement before its
+accessibility text is read (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep the written keyword, direction value, ignored text before and after it, and
+authored line breaks. Mermaid chooses a direction by its ordered direction
+alternatives and the last matching occurrence within that alternative;
+formatting does not replace that choice with the last direction-looking word.
+Normalize only ordinary gaps. `direction` is a keyword before the value it
+takes. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+for spaces and tabs between them. The spaces and tabs at the end of the line,
+after the ignored text, are removed, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
 `direction LR %% d;  ` is printed `direction LR %% d;`.
 
-[fixture: direction/direction-text] [corpus fixture:
+[fixture: direction/direction-td-holding-flow] [fixture:
+direction/direction-text] [corpus fixture:
 agentflow/lex-direction-value-priority] [fixture:
 direction/direction-block-directive] [fixture: direction/direction-gaps]
 [fixture: direction/direction-keyword-directive] [fixture:
@@ -2282,7 +2314,11 @@ Accepted NBSP/U+2028/U+2029 interior whitespace also disappears.
 
 [test: accessibility blocks: agentflow empty-block-unicode]
 
-Kept lines and directive interiors retain their authored layout.
+Kept lines and directive interiors retain their authored layout. A directive
+that touches both braces of an empty description block stays touching them. That
+is the form that rule 1 gives a comment alone in braces, as Prettier prints
+`x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [fixture: accessibility/empty-block-semicolon-kept] [fixture:
 accessibility/empty-block-directive-kept]
@@ -2626,7 +2662,8 @@ it: `style A fill:#F9F,stroke:#ABCDEF` is printed
 `style A fill: #f9f, stroke: #abcdef`. The colors in the styles of the `style`,
 `classDef`, and `linkStyle` statements of an agentflow diagram are printed so. A
 color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
-value of a style; it is never shortened, and a text that is no color stays as
+value of a style; it is never shortened, as Prettier's CSS formatter prints
+`color: #AABBCC` as `color: #aabbcc`, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
@@ -2856,15 +2893,18 @@ agentflow-beta TB
 The YAML is formatted with Prettier's YAML formatter, as Prettier does for YAML
 anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), while
 hazardous text must retain its reading (see
-[Frontmatter](./compatibility.md#frontmatter)). Preserve delimiter
-lines/padding; retain malformed YAML, indented delimiters, HTML-tag starts and
-formatted delimiter hazards. YAML uses the shared significantIndentationWidth
-minimum of one even at tabWidth zero, as do Agentflow bodies. Frontmatter
-title/config is separate from accessibility and opaque metadata. Use the
-specified body-only HTML reading across frontmatter; do not requote body text to
-imitate raw preprocessing.
+[Frontmatter](./compatibility.md#frontmatter)). The `---` lines are printed
+without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Retain
+malformed YAML, indented delimiters, HTML-tag starts and formatted delimiter
+hazards. YAML uses the shared significantIndentationWidth minimum of one even at
+tabWidth zero, as do Agentflow bodies. Frontmatter title/config is separate from
+accessibility and opaque metadata. Use the specified body-only HTML reading
+across frontmatter; do not requote body text to imitate raw preprocessing.
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard] [fixture:
+frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
 frontmatter-yaml/frontmatter-html-guard] [fixture:
 frontmatter-yaml/frontmatter-indented] [fixture:
 frontmatter-yaml/frontmatter-yaml] [fixture:
@@ -2890,16 +2930,16 @@ agentflow-beta TB
 
 Reuse [Blank lines](./flowchart.md#blank-lines) and
 [Directives](./flowchart.md#directives): ordinary accepted files, including
-header-only input, end with one configured newline. Preserve EOF-reaching
-directive/value endings and size-retained endings, since adding a value
-character or crossing the size branch changes the reading. Whitespace required
-for an empty style stays before the newline; comment text follows
-[Comments](#comments). At EOF, `style A` with two trailing spaces stays, since
-every version of mermaid.js that counts rejects `style A` without them (see
+header-only input, end with one configured newline. Preserve EOF-reaching value
+endings and size-retained endings, since adding a value character or crossing
+the size branch changes the reading. Whitespace required for an empty style
+stays before the newline; comment text follows [Comments](#comments). At EOF,
+`style A` with two trailing spaces stays, since every version of mermaid.js that
+counts rejects `style A` without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An open directive with trailing exterior whitespace uses the shared
-final-whitespace handling; an open directive ending at EOF gains no value
-character.
+One line break ends the text after a directive that is not closed too, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, also where
+the text ended right after the directive.
 
 [fixture: final-newline/final-comment] [fixture:
 final-newline/final-open-description] [fixture:
@@ -2966,7 +3006,9 @@ callback name or target. The single whitespace characters required before
 tooltips and targets stay written; terminal empty descriptions are following
 statements. The erased prefixes are kept; the specification accepts them, and
 flowchart's rule for the reserved word `click`, which rejects such input, does
-not apply to Agentflow.
+not apply to Agentflow. An erased part changes nothing in the drawing and can be
+a mistake that only its author can correct, so it reads better printed (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

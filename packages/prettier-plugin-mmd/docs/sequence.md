@@ -375,8 +375,8 @@ whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
 whitespace-between-tokens/details-wrap-prefix-one-space]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
-U+2029 in a gap with no directive stays where it is, except where
-[Line separators](#line-separators) prints it as spaces and tabs are.
+U+2029 in a gap with no directive is printed as one space, except where
+[Line separators](#line-separators) keeps it.
 
 [fixture: whitespace-between-tokens/block-text-beside-directive] [test: U+2028
 between a block keyword and its text] [test: U+2029 between a wrap prefix and
@@ -676,10 +676,17 @@ whitespace, one that is not closed included, and the whitespace on both sides of
 it stays: `participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the
 line, with no comment after it, is an ordinary gap, printed
 `participant E@{z} %%{init: {}}%%`. A directive after the last unit of a line
-has one space before it where spaces or tabs were written, under
+has one space before it where whitespace was written (spaces, tabs, or another
+whitespace character that is no U+2028 or U+2029), under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`x = a;   /*c*/` as `x = a; /*c*/`. A block with one of these characters or with
-a line break is printed as above (see
+`x = a;   /*c*/` as `x = a; /*c*/`. Prettier prints a no-break space, a form
+feed, a vertical tab, U+3000, U+FEFF, U+1680, U+202F, U+205F, and each of U+2000
+to U+200A between `x = a;` and `/*c*/` as one space too, in every parser of
+JavaScript (the stylesheet languages reject most of them), and every version
+that counts draws the printed text the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A block with one of these characters or with a line break is printed as above
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/data-block-name-gap-before-kept] [fixture:
@@ -697,7 +704,57 @@ whitespace-between-tokens/data-block-name-created-comment-gap-kept] [fixture:
 whitespace-between-tokens/data-block-hash-comment-one-space] [test: data blocks:
 sequence name block with a no-break space before a comment] [test: data blocks:
 sequence name block with an ideographic space before a comment] [test: data
-blocks: sequence name block with a form feed before a comment]
+blocks: sequence name block with a form feed before a comment] [test: sequence:
+the data block of a participant, a no-break space, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+3000, and a directive
+that ends the line] [test: sequence: the data block of a participant, a form
+feed, and a directive that ends the line] [test: sequence: the data block of a
+participant, a vertical tab, and a directive that ends the line] [test:
+sequence: the data block of a participant, U+FEFF, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+2002, and a directive
+that ends the line] [test: sequence: the data block of a participant, two
+no-break spaces, and a directive that ends the line] [test: sequence: the data
+block of a participant, a space and a no-break space, and a directive that ends
+the line] [test: sequence: the data block of a participant, U+2000, and a
+directive that ends the line] [test: sequence: the data block of a participant,
+U+2001, and a directive that ends the line] [test: sequence: the data block of a
+participant, U+2003, and a directive that ends the line] [test: sequence: the
+data block of a participant, U+2004, and a directive that ends the line] [test:
+sequence: the data block of a participant, U+2005, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+2006, and a directive
+that ends the line] [test: sequence: the data block of a participant, U+2007,
+and a directive that ends the line] [test: sequence: the data block of a
+participant, U+2008, and a directive that ends the line] [test: sequence: the
+data block of a participant, U+2009, and a directive that ends the line] [test:
+sequence: the data block of a participant, U+200A, and a directive that ends the
+line] [test: sequence: the data block of a participant, U+1680, and a directive
+that ends the line] [test: sequence: the data block of a participant, U+202F,
+and a directive that ends the line] [test: sequence: the data block of a
+participant, U+205F, and a directive that ends the line] [test: sequence: the
+text of a message, a no-break space, and a directive that ends the line] [test:
+sequence: the text of a message, U+3000, and a directive that ends the line]
+[test: sequence: the text of a message, a form feed, and a directive that ends
+the line] [test: sequence: the text of a message, a vertical tab, and a
+directive that ends the line] [test: sequence: the text of a message, U+FEFF,
+and a directive that ends the line] [test: sequence: the text of a message,
+U+2002, and a directive that ends the line] [test: sequence: the text of a
+message, two no-break spaces, and a directive that ends the line] [test:
+sequence: the text of a message, a space and a no-break space, and a directive
+that ends the line] [test: sequence: the text of a message, U+2000, and a
+directive that ends the line] [test: sequence: the text of a message, U+2001,
+and a directive that ends the line] [test: sequence: the text of a message,
+U+2003, and a directive that ends the line] [test: sequence: the text of a
+message, U+2004, and a directive that ends the line] [test: sequence: the text
+of a message, U+2005, and a directive that ends the line] [test: sequence: the
+text of a message, U+2006, and a directive that ends the line] [test: sequence:
+the text of a message, U+2007, and a directive that ends the line] [test:
+sequence: the text of a message, U+2008, and a directive that ends the line]
+[test: sequence: the text of a message, U+2009, and a directive that ends the
+line] [test: sequence: the text of a message, U+200A, and a directive that ends
+the line] [test: sequence: the text of a message, U+1680, and a directive that
+ends the line] [test: sequence: the text of a message, U+202F, and a directive
+that ends the line] [test: sequence: the text of a message, U+205F, and a
+directive that ends the line]
 
 A line that mermaid.js reads as nothing, such as `)` alone, is kept and stands
 at the level of the statements around it.
@@ -834,28 +891,36 @@ alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
 browser-compat-data records no first version; the printer touches these as well.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
-`box rgb (33,66,99) Team`, and a `rect` with more text than the function.
-Whether there is whitespace before a comma, immediately after the opening `(`,
-and immediately before the closing `)` stays as written, and a run of spaces and
-tabs there is printed as one space, as between any two tokens (see
-[Whitespace between tokens](#whitespace-between-tokens)).
+`box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
+and tabs before a comma, immediately after the opening `(`, and immediately
+before the closing `)` of such a function are dropped:
+`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
+units, and after a comma it stands between two spaces (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)):
+`rect rgb( 1 %%{init: {}}%% ,2,3)` is printed `rect rgb(1%%{init: {}}%%, 2, 3)`,
+and `rect rgb(1,%%{init: {}}%%2,3)` is printed
+`rect rgb(1, %%{init: {}}%% 2, 3)`.
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-printed-as-one-space] [fixture:
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped] [fixture:
+directives/color-function-gaps] [fixture:
+colors/function-directive-touching-comma] [fixture:
 colors/function-single-tab-printed-as-one-space] [fixture:
-colors/function-comma-runs-printed-as-one-space] [fixture:
-colors/function-open-paren-single-tab-printed-as-one-space] [fixture:
-colors/function-before-comma-single-tab-printed-as-one-space] [fixture:
-colors/function-close-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-comma-runs-printed-as-comma-space] [fixture:
+colors/function-open-paren-single-tab-dropped] [fixture:
+colors/function-before-comma-single-tab-dropped] [fixture:
+colors/function-close-paren-single-tab-dropped] [fixture:
 colors/function-after-comma-tab-run-printed-as-one-space] [fixture:
 colors/function-after-comma-space-tab-mix-printed-as-one-space] [fixture:
-colors/rect-leading-and-comma-padding-kept] [fixture:
-colors/rect-open-paren-padding-kept] [fixture:
-colors/rect-close-paren-padding-kept] [fixture:
-colors/box-open-paren-padding-kept] [fixture:
-colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
-[fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comment-marks-and-directives]
+colors/rect-leading-and-comma-padding-dropped] [fixture:
+colors/rect-open-paren-padding-dropped] [fixture:
+colors/rect-close-paren-padding-dropped] [fixture:
+colors/box-open-paren-padding-dropped] [fixture:
+colors/box-close-paren-padding-dropped] [fixture:
+colors/box-comma-padding-dropped] [fixture: colors/functions-as-written]
+[fixture: colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -1005,8 +1070,11 @@ followed by `B: a` on the next line.
 [fixture: arrow-spacing/touching-over-line-breaks-joined] [fixture:
 arrow-spacing/touching-with-comment-line-kept]
 
-A U+2028 or U+2029 in a gap on one line stays where it is, with the whitespace
-beside it.
+A U+2028 or U+2029 in a gap on one line before a word is printed as the gap of
+spaces and tabs is (see [Line separators](#line-separators)): the `+` touches
+its target, so `+`, U+2028, and `B` is printed `+B`, and `Note over A ,`,
+U+2028, and ` B` is printed `Note over A, B`. One beside a `()` and one before
+the `,` of a note stay where they are, with the whitespace beside them.
 
 [test: U+2028 between a `+` and an id] [test: U+2029 between a `-` and an id]
 [test: U+2028 between an id and `()`] [test: U+2029 between `()` and an id]
@@ -1981,7 +2049,8 @@ characters as escapes too (see
   a space or a line break, the free text would reach the rest of the text. After
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
-  of the directive; the formatter keeps the character as written (see
+  of the directive; the formatter keeps the character as written where text
+  follows it on its line, and leaves it out at the end of a line (see
   [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
   This holds in every diagram type.
 
@@ -2042,65 +2111,79 @@ characters as escapes too (see
 - Between two parts of a statement, in every diagram type: a gap that holds a
   U+2028 or U+2029, with spaces, tabs, or other whitespace that ends no line
   beside it, is printed as the gap of spaces and tabs is where the part after it
-  starts with `[`, `]`, `(`, `)`, `|`, `"`, or `:` as the printer prints it
-  (`A["x"`, U+2028, and `]` in a flowchart is printed `A[x]`, and `A ->> B`,
-  U+2028, and `: x` in a sequence diagram is printed `A ->> B: x`). mermaid.js
-  reads the character there as it reads a space, and every version that counts
-  that accepts the written text draws the printed text the same, in each layout
-  it can select, whether none, a space, a tab, a no-break space, U+3000, or
-  another whitespace character stands beside the character. A flowchart `click`
-  with a tooltip after a U+2028 or U+2029 that has spaces, tabs, or other
-  whitespace beside it is rejected as written by the versions before 12, which
-  draw the printed form, so those versions give no reason to keep the written
-  form; with nothing beside the character they accept the written form and draw
-  it the same as the printed form. The character is invisible in an editor, and
-  shows as no space or as a line break, so that two parts look joined or a line
-  looks broken, while the spaces read as the gap that they are, which is the
-  form that reads better where no rule gives one (see
+  starts with a mark (`[`, `]`, `(`, `)`, `|`, `"`, or `:`) or with a word (an
+  ASCII letter, an ASCII digit, `_`, or a character above U+007F that is no
+  whitespace) as the printer prints it (`A["x"`, U+2028, and `]` in a flowchart
+  is printed `A[x]`, `A ->> B`, U+2028, and `: x` in a sequence diagram is
+  printed `A ->> B: x`, and `flowchart`, U+2028, and `LR` is printed
+  `flowchart LR`). mermaid.js reads the character there as it reads a space, and
+  every version that counts that accepts the written text draws the printed text
+  the same, in each layout it can select, whether none, a space, a tab, a
+  no-break space, U+3000, or another whitespace character stands beside the
+  character (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  A flowchart `click` with a tooltip after a U+2028 or U+2029 that has spaces,
+  tabs, or other whitespace beside it is rejected as written by the versions
+  before 12, which draw the printed form, so those versions give no reason to
+  keep the written form; with nothing beside the character they accept the
+  written form and draw it the same as the printed form. The character is
+  invisible in an editor, and shows as no space or as a line break, so that two
+  parts look joined or a line looks broken, while the spaces read as the gap
+  that they are, which is the form that reads better where no rule gives one
+  (see
   [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
   Elsewhere the gap stays as written, since the character is not whitespace to
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
   while `class A`, a line break, and ` direction LR` is a statement and a
-  direction): before a word, before a `{` (`accDescr`, U+2028, and
+  direction). The gap stays before a `{` (`accDescr`, U+2028, and
   `{ direction RL }` is drawn differently with a space in every version that
-  counts in a class diagram, and in some of them in a requirement diagram),
-  where a directive stands in the gap, and where the line rule that ignores a
-  `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
-  in a timeline is drawn differently with a space in every version that counts
-  that accepts it; see [Semicolons](./flowchart.md#semicolons)). A gap before a
-  mark stays as written too where, in a C4, class, or state diagram,
-  `direction`, whitespace, and a direction value of the diagram type follow the
-  gap with no other U+2028 or U+2029 between, also inside words and where a
-  directive splits `direction`. The direction line takes the whole line from the
-  last U+2028 or U+2029 before `direction`, so a space in place of the character
-  gives it the text before the gap too: a C4 `accTitle`, U+2028, and
-  `: direction LR` is then rejected, and `class A`, U+2028, and
-  `["x direction LR"]`, and `state`, U+2028, and `"direction LR" as A`, are
-  drawn differently. The gap stays as written also in the body of a class
-  namespace, before the quoted name of a `state` statement in a composite state,
-  and where an earlier direction line wins, as in `A : direction TB`, U+2028,
-  and `: direction LR`. Where `direction` stands before the gap or past another
-  U+2028 or U+2029, the gap is printed as any other: `A : direction TB`, U+2028,
-  and `: x` in a state diagram is printed `A : direction TB : x`. A gap before a
-  mark stays as written on a line where the line rule ignores a `;` too, as the
-  line is written or with a space in place of each U+2028 and U+2029:
+  counts in a class diagram, and in some of them in a requirement diagram) and
+  before any other character that is no mark and no word, where a directive
+  stands in the gap, and where the line rule that ignores a `;` reads the gap
+  between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is
+  drawn differently with a space in every version that counts that accepts it;
+  see [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as
+  written too where, in a C4, class, or state diagram, `direction`, whitespace,
+  and a direction value of the diagram type follow the gap with no other U+2028
+  or U+2029 between, also inside words and where a directive splits `direction`.
+  The direction line takes the whole line from the last U+2028 or U+2029 before
+  `direction`, so a space in place of the character gives it the text before the
+  gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
+  `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
+  `"direction LR" as A`, are drawn differently. The gap stays as written also in
+  the body of a class namespace, before the quoted name of a `state` statement
+  in a composite state, and where an earlier direction line wins, as in
+  `A : direction TB`, U+2028, and `: direction LR`. Where `direction` stands
+  before the gap or past another U+2028 or U+2029, the gap before a mark is
+  printed as any other: `A : direction TB`, U+2028, and `: x` in a state diagram
+  is printed `A : direction TB : x`. A U+2028 or U+2029 before the first part of
+  a line stands between no two parts, and this item does not print it. A state
+  diagram keeps a whole line, its gaps before marks too, where one of its U+2028
+  and U+2029 does not stand after a token of the line and before a `"`, a `[`, a
+  `:`, or a `:::`, those inside an empty description block aside, which is
+  printed `{}`: `A`, U+2028, `: a`, U+2028, and ` b` stays (see
+  [Line separators](./state.md#line-separators)). ER diagrams read their
+  accessibility lines and attribute comments, and requirement diagrams their
+  accessibility lines, before the direction line, so the gaps before a mark
+  there are printed as any other. A flowchart keeps as a whole a line that holds
+  such a text and is not a direction statement (see
+  [Indentation](./flowchart.md#indentation)). A gap before a word stays as
+  written on every line of a C4, class, ER, flowchart, and requirement diagram
+  that holds a direction line, which is `direction`, whitespace, and a direction
+  value of the diagram type, also inside words and where a directive splits
+  `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
+  ` direction TB]` in a flowchart, are drawn differently with a space in every
+  version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
+  is rejected with a space by every version that counts. A gap before a mark or
+  a word stays as written on a line where the line rule ignores a `;` too, as
+  the line is written or with a space in place of each U+2028 and U+2029:
   `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with a
-  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. A U+2028 or
-  U+2029 before the first part of a line stands between no two parts, and this
-  item does not print it. A state diagram keeps a whole line, its gaps before
-  marks too, where one of its U+2028 and U+2029 does not stand after a token of
-  the line and before a `"`, a `[`, a `:`, or a `:::`, those inside an empty
-  description block aside, which is printed `{}`: `A`, U+2028, `: a`, U+2028,
-  and ` b` stays (see [Line separators](./state.md#line-separators)). ER
-  diagrams read their accessibility lines and attribute comments, and
-  requirement diagrams their accessibility lines, before the direction line, so
-  the gaps there are printed as any other. A flowchart keeps as a whole a line
-  that holds such a text and is not a direction statement (see
-  [Indentation](./flowchart.md#indentation)). The `classDef` statement of a
-  state diagram stays as written, like the `classDef` and `style` statements of
-  a class diagram and the `style` statement of a block diagram: a space in place
-  of the character draws another figure in every version that counts that
-  accepts both forms, and for the block diagram in 10.9.8 and 11.7.0 (see
+  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. The
+  `classDef` statement of a state diagram stays as written, like the `classDef`
+  and `style` statements of a class diagram and the `style` statement of a block
+  diagram: a space in place of the character draws another figure in every
+  version that counts that accepts both forms, and for the block diagram in
+  10.9.8 and 11.7.0 (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The `classDef` statement of a block diagram stays as written too. So do the
   gaps of a statement, a member, a padding, or a line that the section of its
@@ -2113,101 +2196,162 @@ characters as escapes too (see
   style, and before a style that starts with a word (see
   [Line separators](./state.md#line-separators)).
 
-  [test: U+2028 before the colon of a C4 accTitle line with a direction past
-  another separator] [test: U+2028 before the bracket of a class label with a
-  direction that an ignored semicolon splits stays] [test: U+2028 before the
-  colon of a C4 accTitle line with a direction that an ignored semicolon splits
-  stays] [test: U+2028 before the bracket of a class label with a direction that
-  a classDef semicolon splits stays] [test: U+2028 before the bracket of a class
-  label whose semicolon the line rule would then ignore stays] [test: U+2028
-  before the colon of a sequence message on a line with an ignored semicolon
-  stays] [test: U+2028 before a mark and U+2028 before a word on a line of a
-  state stays] [test: U+2029 before the colon in a classDef line of a block
-  diagram stays] [test: U+2028 between an id and `()`] [test: U+2028 before the
-  closing parenthesis of the directions of a block arrow stays] [test: U+2028
-  before a style that starts with a colon in a flowchart style stays] [test:
-  U+2028 before a style that starts with a colon in a flowchart classDef stays]
-  [test: U+2028 before a style that starts with a colon in a flowchart linkStyle
-  stays] [test: U+2028 before a style that starts with a colon in a swimlane
-  style stays] [test: U+2028 before a style that starts with a colon in an
-  agentflow classDef stays] [test: state multiline Unicode interior] [test:
-  U+2028 before the bracket of a class label with a direction in a namespace
-  stays] [test: U+2028 before the string of a state statement with a direction
-  in a composite state stays] [test: U+2028 before the colon of a state after a
-  direction line that wins stays] [test: U+2028 before the string of a flowchart
-  accTitle line with a direction stays] [test: U+2028 before the colon of a C4
-  accTitle line with a direction stays] [test: U+2028 before the bracket of a
-  class label with a direction stays] [test: U+2028 before the colon of a line
-  of a state after its direction line] [test: U+2028 before the colon of an
-  accTitle line of an ER diagram with direction and a value] [test: U+2028
-  before the colon of an accTitle line of a requirement diagram with direction
-  and a value] [test: U+2028 before the comment of an ER attribute that holds
-  direction and a value] [test: U+2028 between an id and an arrow] [test: U+2029
-  between an arrow and an id] [test: U+2028 between an id and `as`] [test:
-  U+2028 between the closing quote and the bracket of a flowchart label] [test:
-  U+2028 before the `:::` of a class] [test: U+2028 before the string of a Gantt
-  click statement] [test: U+2028 before the second colon of a task] [test:
-  U+2028 before the string of the title of a quadrant chart] [test: U+2028
-  before the string of an accTitle line of a requirement diagram] [test: U+2028
-  before the bracket of a plot] [test: U+2028 between an id and its shape]
-  [test: U+2028 before the colon of an accTitle line of a C4 diagram] [test:
-  U+2028 before the comment of an ER attribute] [test: U+2028 before the colon
-  of a message of a sequence diagram] [test: U+2028 before the bracket of a
-  state statement] [test: U+2028 before the second colon of an event of a
-  timeline] [test: agentflow: U+2028 inside the brackets of a flow title] [test:
-  flowchart: U+2029 between the callback and the tooltip of a click without
-  call] [test: U+2028 after the string of a flowchart click statement with a
-  string over lines] [test: U+2028 before a style rule of a timeline stays,
-  since the line rule cuts the rule at it] [test: U+2028 before a brace of an
-  accDescr block of a class diagram stays] [test: U+2029 before a brace of an
-  accDescr block of a requirement diagram stays] [test: U+2028 before a word
-  after a class name stays] [test: U+2028 before the data block of a participant
-  of a sequence diagram stays] [test: U+2028 between the flow word and the name
-  of an agentflow stays] [test: a tab before U+2028 before the bracket of a
-  flowchart label] [test: a no-break space before U+2028 before the bracket of a
-  flowchart label] [test: U+3000 before U+2028 before the bracket of a flowchart
-  label] [test: a vertical tab before U+2028 before the bracket of a flowchart
-  label] [test: a form feed before U+2028 before the bracket of a flowchart
-  label] [test: U+FEFF before U+2028 before the bracket of a flowchart label]
-  [test: U+2002 before U+2028 before the bracket of a flowchart label] [test: a
-  tab after U+2028 before the bracket of a flowchart label] [test: a no-break
-  space after U+2028 before the bracket of a flowchart label] [test: U+3000
-  after U+2028 before the bracket of a flowchart label] [test: a vertical tab
-  after U+2028 before the bracket of a flowchart label] [test: a form feed after
-  U+2028 before the bracket of a flowchart label] [test: U+FEFF after U+2028
-  before the bracket of a flowchart label] [test: U+2002 after U+2028 before the
-  bracket of a flowchart label] [test: a tab before U+2028 before the colon of a
-  message of a sequence diagram] [test: a no-break space before U+2028 before
-  the colon of a message of a sequence diagram] [test: U+3000 before U+2028
-  before the colon of a message of a sequence diagram] [test: a vertical tab
-  before U+2028 before the colon of a message of a sequence diagram] [test: a
-  form feed before U+2028 before the colon of a message of a sequence diagram]
-  [test: U+FEFF before U+2028 before the colon of a message of a sequence
-  diagram] [test: U+2002 before U+2028 before the colon of a message of a
-  sequence diagram] [test: a tab after U+2028 before the colon of a message of a
-  sequence diagram] [test: a no-break space after U+2028 before the colon of a
-  message of a sequence diagram] [test: U+3000 after U+2028 before the colon of
-  a message of a sequence diagram] [test: a vertical tab after U+2028 before the
-  colon of a message of a sequence diagram] [test: a form feed after U+2028
-  before the colon of a message of a sequence diagram] [test: U+FEFF after
+  The gaps between the words of a text stay as written: each diagram type says
+  which texts it has and why their gaps stay (for example
+  [Line separators of a Gantt chart](./gantt.md#line-separators)). The gap
+  between the keyword of a statement and its text is a gap before a word, and is
+  printed, but for the title of a sequence diagram and of a C4 diagram, where it
+  stays as written. In an XY chart the title and the titles of the axes are no
+  such texts: a gap before their words is printed. In a state diagram a gap
+  before a word stays as written, where the gap before a mark is printed. The
+  statements that stand on the line of the header of a timeline that has a
+  direction stay as written, since a version that reads no direction draws their
+  text as the text of a period (`timeline TD title`, U+2028, and `T` is drawn
+  differently with a space in 10.9.8 and 11.7.0), and so does the word `as` that
+  ends a participant or an actor of a sequence diagram (`participant A`, U+2028,
+  and `as` is drawn differently with a space in 10.9.8 and 11.7.0).
+
+  [test: U+2028 before a direction that a directive splits, in a class diagram,
+  stays] [test: U+2028 before a class name with a direction that a directive
+  splits stays] [test: U+2028 before a word that starts like direction in a
+  class diagram] [test: U+2028 before a word that starts like direction in a
+  flowchart] [test: U+2028 before a word that starts like direction in a C4
+  accTitle line] [test: U+2028 before the colon of a C4 accTitle line with a
+  direction past another separator] [test: U+2028 before the bracket of a class
+  label with a direction that an ignored semicolon splits stays] [test: U+2028
+  before the colon of a C4 accTitle line with a direction that an ignored
+  semicolon splits stays] [test: U+2028 before the bracket of a class label with
+  a direction that a classDef semicolon splits stays] [test: U+2028 before the
+  bracket of a class label whose semicolon the line rule would then ignore
+  stays] [test: U+2028 before the colon of a sequence message on a line with an
+  ignored semicolon stays] [test: U+2028 before a mark and U+2028 before a word
+  on a line of a state stays] [test: U+2028 between an id and `()`] [test:
+  U+2028 before the closing parenthesis of the directions of a block arrow
+  stays] [test: U+2028 before a style that starts with a colon in a flowchart
+  style stays] [test: U+2028 before a style that starts with a colon in a
+  flowchart classDef stays] [test: U+2028 before a style that starts with a
+  colon in a flowchart linkStyle stays] [test: U+2028 before a style that starts
+  with a colon in a swimlane style stays] [test: U+2028 before a style that
+  starts with a colon in an agentflow classDef stays] [test: state multiline
+  Unicode interior] [test: U+2028 before the bracket of a class label with a
+  direction in a namespace stays] [test: U+2028 before the string of a state
+  statement with a direction in a composite state stays] [test: U+2028 before
+  the colon of a state after a direction line that wins stays] [test: U+2028
+  before the string of a flowchart accTitle line with a direction stays] [test:
+  U+2028 before the colon of a C4 accTitle line with a direction stays] [test:
+  U+2028 before the bracket of a class label with a direction stays] [test:
+  U+2028 before the colon of a line of a state after its direction line] [test:
+  U+2028 before the colon of an accTitle line of an ER diagram with direction
+  and a value] [test: U+2028 before the colon of an accTitle line of a
+  requirement diagram with direction and a value] [test: U+2028 before the
+  comment of an ER attribute that holds direction and a value] [test: U+2028
+  between an id and an arrow] [test: U+2029 between an arrow and an id] [test:
+  U+2028 between an id and `as`] [test: U+2028 between the closing quote and the
+  bracket of a flowchart label] [test: U+2028 before the `:::` of a class]
+  [test: U+2028 before the string of a Gantt click statement] [test: U+2028
+  before the second colon of a task] [test: U+2028 before the string of the
+  title of a quadrant chart] [test: U+2028 before the string of an accTitle line
+  of a requirement diagram] [test: U+2028 before the bracket of a plot] [test:
+  U+2028 between an id and its shape] [test: U+2028 before the colon of an
+  accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
+  attribute] [test: U+2028 before the colon of a message of a sequence diagram]
+  [test: U+2028 before the bracket of a state statement] [test: U+2028 before
+  the second colon of an event of a timeline] [test: agentflow: U+2028 inside
+  the brackets of a flow title] [test: flowchart: U+2029 between the callback
+  and the tooltip of a click without call] [test: U+2028 after the string of a
+  flowchart click statement with a string over lines] [test: U+2028 before a
+  style rule of a timeline stays, since the line rule cuts the rule at it]
+  [test: U+2028 before a brace of an accDescr block of a class diagram stays]
+  [test: U+2029 before a brace of an accDescr block of a requirement diagram
+  stays] [test: U+2028 before a word after a class name stays] [test: U+2028
+  before the data block of a participant of a sequence diagram stays] [test:
+  U+2028 between the flow word and the name of an agentflow] [test: a tab before
+  U+2028 before the bracket of a flowchart label] [test: a no-break space before
+  U+2028 before the bracket of a flowchart label] [test: U+3000 before U+2028
+  before the bracket of a flowchart label] [test: a vertical tab before U+2028
+  before the bracket of a flowchart label] [test: a form feed before U+2028
+  before the bracket of a flowchart label] [test: U+FEFF before U+2028 before
+  the bracket of a flowchart label] [test: U+2002 before U+2028 before the
+  bracket of a flowchart label] [test: a tab after U+2028 before the bracket of
+  a flowchart label] [test: a no-break space after U+2028 before the bracket of
+  a flowchart label] [test: U+3000 after U+2028 before the bracket of a
+  flowchart label] [test: a vertical tab after U+2028 before the bracket of a
+  flowchart label] [test: a form feed after U+2028 before the bracket of a
+  flowchart label] [test: U+FEFF after U+2028 before the bracket of a flowchart
+  label] [test: U+2002 after U+2028 before the bracket of a flowchart label]
+  [test: a tab before U+2028 before the colon of a message of a sequence
+  diagram] [test: a no-break space before U+2028 before the colon of a message
+  of a sequence diagram] [test: U+3000 before U+2028 before the colon of a
+  message of a sequence diagram] [test: a vertical tab before U+2028 before the
+  colon of a message of a sequence diagram] [test: a form feed before U+2028
+  before the colon of a message of a sequence diagram] [test: U+FEFF before
   U+2028 before the colon of a message of a sequence diagram] [test: U+2002
-  after U+2028 before the colon of a message of a sequence diagram] [test:
-  U+2029 between an id and its shape of a block diagram] [test: U+2029 before
-  the bar of the label of a flowchart edge] [test: U+2029 before the colon of a
-  width of a block diagram] [test: U+2029 before the colon of an item of a
-  requirement] [test: U+2028 before the tooltip of a click] [test: tabs beside
-  U+2028 before the tooltip of a click] [test: no-break spaces beside U+2028
-  before the tooltip of a click] [test: U+2028 and a space between an id and its
-  shape of a block diagram] [test: U+2028 and a space before the bar of the
-  label of a flowchart edge] [test: U+2028 and spaces between the parentheses of
-  a blank flowchart callback] [test: U+2029 and a space before the bracket of a
-  flowchart label] [test: U+2029 and a space before the colon of a message of a
-  sequence diagram] [test: a tab beside U+2029 before the tooltip of a click]
-  [test: no-break spaces beside U+2029 before the tooltip of a click] [test:
-  U+3000 beside U+2028 before the tooltip of a click] [test: U+2028 before the
-  colon in a classDef line of a state stays] [test: U+2029 before the colon in a
-  classDef line of a class diagram stays] [test: U+2029 before the colon in a
-  classDef line of a block diagram stays]
+  before U+2028 before the colon of a message of a sequence diagram] [test: a
+  tab after U+2028 before the colon of a message of a sequence diagram] [test: a
+  no-break space after U+2028 before the colon of a message of a sequence
+  diagram] [test: U+3000 after U+2028 before the colon of a message of a
+  sequence diagram] [test: a vertical tab after U+2028 before the colon of a
+  message of a sequence diagram] [test: a form feed after U+2028 before the
+  colon of a message of a sequence diagram] [test: U+FEFF after U+2028 before
+  the colon of a message of a sequence diagram] [test: U+2002 after U+2028
+  before the colon of a message of a sequence diagram] [test: U+2029 between an
+  id and its shape of a block diagram] [test: U+2029 before the bar of the label
+  of a flowchart edge] [test: U+2029 before the colon of a width of a block
+  diagram] [test: U+2029 before the colon of an item of a requirement] [test:
+  U+2028 before the tooltip of a click] [test: tabs beside U+2028 before the
+  tooltip of a click] [test: no-break spaces beside U+2028 before the tooltip of
+  a click] [test: U+2028 and a space between an id and its shape of a block
+  diagram] [test: U+2028 and a space before the bar of the label of a flowchart
+  edge] [test: U+2028 and spaces between the parentheses of a blank flowchart
+  callback] [test: U+2029 and a space before the bracket of a flowchart label]
+  [test: U+2029 and a space before the colon of a message of a sequence diagram]
+  [test: a tab beside U+2029 before the tooltip of a click] [test: no-break
+  spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
+  U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
+  classDef line of a state stays] [test: U+2029 before the colon in a classDef
+  line of a class diagram stays] [test: U+2029 before the colon in a classDef
+  line of a block diagram stays] [test: flowchart: U+2028 between the header and
+  its direction] [test: sequence: U+2028 between the title word and its text]
+  [test: c4: U+2028 between the title word and its text] [test: flowchart:
+  U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword
+  and an id] [test: agentflow: U+2028 between the flow word and its id] [test:
+  block: U+2028 between an arrow and an id] [test: c4: U+2028 between the colon
+  of an accTitle line and its text] [test: class: U+2028 between the class word
+  and a name] [test: er: U+2028 between the colon of an accDescr line and its
+  text] [test: gantt: U+2028 between the title word and its text] [test:
+  journey: U+2028 between the title word and its text] [test: quadrant: U+2028
+  between the title word and its text] [test: requirement: U+2028 between the
+  colon of an accTitle line and its text] [test: sequence: U+2028 between the
+  actor word and an id] [test: swimlane: U+2028 between the subgraph word and
+  its id] [test: timeline: U+2028 between the title word and its text] [test:
+  flowchart: U+2029 between an arrow and an id] [test: flowchart: U+2028 with a
+  space before it between an arrow and an id] [test: flowchart: U+2028 with a
+  space after it between an arrow and an id] [test: flowchart: U+2028 with a tab
+  on each side between an arrow and an id] [test: flowchart: U+2028 and a
+  no-break space between an arrow and an id] [test: flowchart: two U+2028
+  between an arrow and an id] [test: flowchart: U+2028 before an id that starts
+  with a digit] [test: flowchart: U+2028 before an id that starts with an
+  underscore] [test: flowchart: U+2028 before an id that starts with a letter
+  that is no ASCII letter] [test: flowchart: U+2028 before an id that starts
+  with a Japanese character] [test: sequence: U+2028 before an as that has an
+  alias after it] [test: sequence: U+2028 after an as] [test: flowchart: U+2028
+  before a word, with a directive in the gap] [test: flowchart: U+2028 before
+  the word that follows a directive] [test: class: U+2028 before the brace of an
+  accDescr block] [test: block: U+2028 in a classDef line, before a declaration]
+  [test: class: U+2028 on a line that holds direction] [test: flowchart: U+2028
+  before a text that holds direction] [test: er: U+2028 on a line that holds
+  direction] [test: requirement: U+2028 before the brace of a requirement]
+  [test: requirement: U+2028 on a line that holds direction] [test: c4: U+2028
+  before a title that holds direction] [test: state: U+2028 before a string that
+  holds direction] [test: state: U+2028 before a word] [test: state: U+2028
+  between an arrow and an id] [test: gantt: U+2028 between two words of a title]
+  [test: sequence: U+2028 between two words of the text of a message] [test:
+  timeline: U+2028 between two words of a title] [test: timeline: U+2028 in a
+  title on the line of the header] [test: timeline: U+2028 between the direction
+  and a title on the line of the header] [test: sequence: U+2028 before an as
+  that ends a participant] [test: sequence: U+2028 before an as that ends an
+  actor] [test: timeline: U+2028 before the word of a style line, where the line
+  rule cuts the rule]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so
@@ -2273,20 +2417,15 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive has a space on each side where the gap has a space. In the gaps of a
-color function of a `rect` or of the color of a `box`, it is placed otherwise:
-after the `(`, before a comma, and before the `)`, the whitespace on both sides
-of the directive stays as written, a run too (see [Colors](#colors)), and after
-a comma, which is printed with one space after it, the whitespace after the
-directive stays as written (see [Colors](#colors)). In a function that stays as
-written, such as one in capitals (`RGB(`), the directive stays as written with
-it.
+directive has a space on each side where the gap has a space. The gaps of the
+color function of a `rect` or of a `box` are such gaps (see [Colors](#colors)).
+In a function that stays as written, such as one in capitals (`RGB(`), the
+directive stays as written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
-[fixture: directives/block-lines-kept] [fixture:
-directives/color-function-gaps-kept] [fixture:
-directives/function-as-written-directive-kept]
+[fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
+[fixture: directives/function-as-written-directive-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
@@ -2372,7 +2511,7 @@ Prettier does for YAML anywhere
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/html-tag-kept]
 
 Input

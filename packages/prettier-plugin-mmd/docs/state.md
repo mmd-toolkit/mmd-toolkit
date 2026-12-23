@@ -708,13 +708,13 @@ but keeps the whitespace around the `:` in the Db; the figure is the same (see
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-A `style` statement whose styles after the first hold no `:` keeps the
-whitespace around its commas (`style A fill:rgb(1,2,3)` and `style A fill:a,b,c`
-are printed as they are, apart from the space after the `:`): the oldest version
-of mermaid.js that counts has no `style` statement in a state diagram and reads
-such a line as states and the description of one (`a,b,c` is the description of
-the state `fill`), which it draws as it is, so a space after a comma changes the
-text; it rejects a line with a second `:` (see
+A `style` statement whose styles hold no second `:` keeps the whitespace around
+its commas (`style A fill:rgb(1,2,3)`, `style A fill:a,b,c`, and
+`style A fill,stroke:red` are printed as they are, apart from the space after
+the `:`): the oldest version of mermaid.js that counts has no `style` statement
+in a state diagram and reads such a line as states and the description of one
+(`a,b,c` is the description of the state `fill`), which it draws as it is, so a
+space after a comma changes the text; it rejects a line with a second `:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `,` that a string holds is no exception: `style A content:"a , b"` is printed
 `style A content: "a , b"`, and the other versions that count draw it the same
@@ -738,9 +738,11 @@ A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma for
 spaces and tabs as Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
 `font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
-the whitespace after that space goes. An escaped space at the end of a style
-name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-any further spaces and tabs before the key colon.
+the whitespace after that space goes. The space that stays is no whitespace
+beside the colon, since CSS reads the character after a backslash as a character
+of the name. An escaped space at the end of a style name stays.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes any further
+spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -943,19 +945,23 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, `style A fill:url( a,b )` and `classDef k fill:url( a,b )` keep the
-whitespace at the ends of their parentheses, and a `%%` after the style, which
-is part of the last style, or a directive inside the parentheses is read as in
-any other style. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this form for spaces and tabs beside a `,`: Prettier prints a `,` of a CSS
-declaration inside `url(` and inside a comment as written (`url(a ,  b)` and
-`url(a,b)` stay), and a `,` in `rgb(` with none before it and one space after
-it. The form with one space after the `,` is no other way of writing `url(a,b)`
-in a `style`: 10.9.8 reads the line as states and the description of one, which
-it draws as it is, so `style A fill:url(a,b)` draws differently from
-`style A fill:url(a, b)` and from `style A fill:url( a,b )` there; the other
-versions that count draw each pair the same, and so does every version that
-counts for a `classDef` (see
+other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
+without the spaces and tabs at the ends of its parentheses,
+`style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
+`style A fill:url( a,b ),stroke:red` is printed
+`style A fill: url(a,b), stroke: red` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. The form with one
+space after the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8
+reads the line as states and the description of one, which it draws as it is, so
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` and from
+`style A fill:url( a,b )` there; the other versions that count draw each pair
+the same, and so does every version that counts for a `classDef` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
@@ -1965,11 +1971,10 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
 
-A `style` statement whose styles after the first hold no `:` keeps its colors as
-written (`style A fill:#ABC` is printed `style A fill: #ABC`), because the
-oldest version of mermaid.js that counts draws the line as text, as a
-description of a state (see
-[Whitespace between tokens](#whitespace-between-tokens) and
+A `style` statement whose styles hold no second `:` keeps its colors as written
+(`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest
+version of mermaid.js that counts draws the line as text, as a description of a
+state (see [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 the `classDef` statement follows the color rule above.
 
@@ -2044,7 +2049,7 @@ YAML formatter where that is safe (see
 state/div-html-tag-starts-in-frontmatter-description] [fixture:
 frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/indented-delimiters-kept]
 
 Input
@@ -2128,7 +2133,9 @@ multi-line-values/floating-note-empty-line-kept]
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block, with one space
-inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`.
+inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`. After
+the colon of `accDescr:`, every version that counts would read `%% c` as a part
+of the description, and draw it.
 
 [fixture: multi-line-values/block-text-on-one-line-padded] [fixture:
 multi-line-values/block-then-comment-kept]
@@ -2684,6 +2691,9 @@ statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
 `classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
 every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 before a word stays as written, where one before a mark is
+printed as spaces are: `A -->`, U+2028, and `B` stays, and so does `state`,
+U+2028, and `X {` that opens a body.
 
 In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
 before the first style, and before a style that starts with a word: `style A`,
@@ -2730,21 +2740,25 @@ that no direction value follows] [test: U+2029 before the colon of a transition
 of a state with direction at the end of the text] [test: U+2029 before the colon
 of a style that follows a comma in a style statement of a state] [test: U+2028
 before the colon of a state with direction in a longer word] [test: U+2028
-before the colon of a state with direction and its value on the next line]
-[test: U+2028 before the colon of a state with direction and its value after a
-comment line] [test: U+2028 before the colon of a state with direction in
-capitals] [test: U+2028 before the colon of a state with a tab between direction
-and its value] [test: U+2029 before the colon in a classDef line of a state,
-with a colour after a comma] [test: U+2029 after the colon in a classDef line of
-a state, before a colour] [test: U+2029 after the comma of a style statement of
-a state] [test: U+2029 after the colon of a style statement of a state] [test:
-U+2029 before the colon of the second style of a style statement of a state]
-[test: U+2029 before the colon of the first style of a style statement of a
-state] [test: U+2029 inside the value of a style statement of a state] [test:
-U+2029 before the comma of a style statement of a state] [test: U+2029 before
-the first style of a style statement of a state] [test: U+2029 at the start of a
-line before the bracket of a state] [test: U+2028 before the colon in a classDef
-line of a state stays]
+before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a
+word that no direction value follows] [test: U+2028 before the colon of a state
+with direction and its value on the next line] [test: U+2028 before the colon of
+a state with direction and its value after a comment line] [test: U+2028 before
+the colon of a state with direction in capitals] [test: U+2028 before the colon
+of a state with a tab between direction and its value] [test: U+2029 before the
+colon in a classDef line of a state, with a colour after a comma] [test: U+2029
+after the colon in a classDef line of a state, before a colour] [test: U+2029
+after the comma of a style statement of a state] [test: U+2029 after the colon
+of a style statement of a state] [test: U+2029 before the colon of the second
+style of a style statement of a state] [test: U+2029 before the colon of the
+first style of a style statement of a state] [test: U+2029 inside the value of a
+style statement of a state] [test: U+2029 before the comma of a style statement
+of a state] [test: U+2029 before the first style of a style statement of a
+state] [test: U+2029 at the start of a line before the bracket of a state]
+[test: U+2028 before the colon in a classDef line of a state stays] [test:
+state: U+2028 before a word] [test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and

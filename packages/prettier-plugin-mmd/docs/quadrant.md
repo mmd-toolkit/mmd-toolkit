@@ -294,8 +294,8 @@ A directive between the keyword and its text is placed as under
 
 A U+2028 or U+2029 right after an axis or quadrant keyword is the first
 character of the text (see [Line separators](#line-separators)), so one space is
-put before it, while one after `title` stays where it is, except before a `"`
-(see [Line separators](./sequence.md#line-separators)).
+put before it, while one after `title` is printed as one space, as one before a
+word or a mark is (see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 between an axis keyword and its text] [test: U+2029 between a
 quadrant keyword and its text] [test: U+2028 after a title keyword]
@@ -427,11 +427,14 @@ class name touches the `:::` (`A:::c1: [0.3, 0.6]`): some of the versions that
 count read `A:::c1: [0.3, 0.6]` and reject `A::: c1: [0.3, 0.6]`, with a space
 after the `:::`, so none is written. See
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count).
-The `:` touches the class name, whatever whitespace was written before it, as
-the following sentences say. The coordinates are kept as written (`0.30` stays
-`0.30`), apart from the whitespace at their ends, which is dropped. The name
-before the `:` is a text like any other: the whitespace at its ends is dropped,
-and a run of spaces and tabs inside it is printed as one space (see
+`:::` stands between two things, but the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives there,
+`A ::: c1: [0.3, 0.6]`, is rejected. The `:` touches the class name, whatever
+whitespace was written before it, as the following sentences say. The
+coordinates are kept as written (`0.30` stays `0.30`), apart from the whitespace
+at their ends, which is dropped. The name before the `:` is a text like any
+other: the whitespace at its ends is dropped, and a run of spaces and tabs
+inside it is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Each line adds a point, so the colon is not the colon of a key, and the examples
 in the documentation of mermaid.js decide the whitespace before it (step 3 of
@@ -441,9 +444,9 @@ writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)),
 as in `Campaign A: [0.3, 0.6]` and `Campaign B:::class1: [0.8, 0.1]`.
 
-[fixture: points/colon-touches-the-name] [fixture:
-points/spaces-inside-the-brackets] [fixture:
-points/name-whitespace-at-the-ends-dropped] [fixture:
+[corpus fixture: quadrant/gram-class-spaces-around-marker] [fixture:
+points/colon-touches-the-name] [fixture: points/spaces-inside-the-brackets]
+[fixture: points/name-whitespace-at-the-ends-dropped] [fixture:
 points/name-inner-runs-collapsed] [fixture: points/string-names] [fixture:
 points/class-name] [fixture: points/coordinates-as-written] [fixture:
 points/trailing-whitespace-dropped]
@@ -872,7 +875,10 @@ Unicode and tab interiors]
 Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
 defines. A directive that touches both braces of such a block stays touching
-them. It stands on a line of its own, also after the header and after another
+them. That is the form that rule 1 gives a comment alone in braces, as Prettier
+prints `x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
+The block stands on a line of its own, also after the header and after another
 statement, where the grammar takes it: mermaid.js reads it as nothing wherever
 it stands, and the grammar takes it where a statement starts and after the last
 unit of a statement. A block on one line that holds only directives has no space
@@ -1279,8 +1285,8 @@ quadrantChart
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as Prettier does for YAML
-anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); a
-frontmatter that is no valid YAML stays as written. The title value of the
+anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the YAML
+of a frontmatter that is no valid YAML stays as written. The title value of the
 frontmatter stays as written.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
@@ -1323,17 +1329,21 @@ the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written. A title, an accessibility text, and the text of a
-description block drop them at their ends, but for a U+2028 or a U+2029 at the
-start of a title or of an accessibility text that text follows, which stays with
-the gap that holds it (`title`, a space, U+2028, and `T` is not changed), and
-which a title of directives only loses where the U+2028 or U+2029 touches the
-directive and nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is
-printed `title %%{x}%%` where a statement follows the title directly or the text
-ends after it). Dropping it there removes an invisible line-separator character
+description block drop them at their ends, one at the start of a title or of an
+accessibility text that text follows stands in the gap after the keyword, which
+is printed as one space (`title`, a space, U+2028, and `T` is printed
+`title T`), one that a directive and then text follow stays, and a title of
+directives only loses one where the U+2028 or U+2029 touches the directive and
+nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
+`title %%{x}%%` where a statement follows the title directly or the text ends
+after it). Dropping it there removes an invisible line-separator character
 before a directive with no title text for it to separate. A gap that holds one
 is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are, and so is the text that holds one.
+are, and so is the text that holds one. Every version that counts draws a U+2028
+between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`
+is drawn wider than `quadrant-1 a b` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

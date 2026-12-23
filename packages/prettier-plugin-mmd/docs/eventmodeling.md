@@ -356,9 +356,12 @@ tf 01 evt Alpha [[D]]
 ### Type tags
 
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
-before its body. Retain the presence or absence of a tag and all eight authored
-type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; a directive inside or beside the tag is placed as under
+before its body. With the backquotes directly around the word, a reader sees
+where the name of the type starts and ends, so tight, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Retain the presence or absence of a tag and all eight authored type words. A tag
+does not ask the formatter to parse its payload as JSON or another language; a
+directive inside or beside the tag is placed as under
 [Directives](./flowchart.md#directives), and hidden forms retain their
 boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
 inside a tag or right after it stays touching where it touches, and a run of
@@ -1298,8 +1301,11 @@ eventmodeling accDescr
 Print each IgnoredText once from its source range at its AST owner. Keep
 pre-header/body forms, required and optional named gaps, qualified-name tails,
 tags and GWT clause/item gaps. Do not parse retained YAML or native DIRECTIVE as
-configuration. The shared hidden path preserves internal columns, consumed LF
-and closing lookahead padding; ordinary body openers align with their body.
+configuration. The shared hidden path preserves internal columns and consumed
+LF; ordinary body openers align with their body. A frame, a model entity, a
+`gwt` statement, and an accessibility block need no line feed after them, so
+spaces and tabs after a hidden form at the end of their line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line that
 opens a hidden form in the body at the level of the lines around it, as Prettier
 prints every line inside a block at one level, whatever it holds. Its later
@@ -1320,6 +1326,9 @@ cannot remove an enclosing opening's protection on the next formatting.
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: `eventmodeling accDescr {A`, a line break, and
 `B} %%{{native}}%%` stay as they are.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line.
 
 [fixture:
 eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
@@ -1352,7 +1361,9 @@ eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]
 
 [fixture: eventmodeling/hidden-forms/adjacent-yaml-closer-source-whole]
 
-[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-retained]
+[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-dropped]
+
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
 [fixture: eventmodeling/hidden-forms/no-spare-lf-required-before-ordinary-frame]
 
@@ -1421,9 +1432,12 @@ follows or the text ends.
 diagram]
 
 When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents and
-block-comment continuation columns. The whitespace at the start of the text of a
-comment and the runs of whitespace inside it stay as written:
+following unit, in the same direction as directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+there, as Prettier prints `a(); /* c */ b();` as `a();` and, on the next line,
+`/* c */ b();`. Keep marks, contents and block-comment continuation columns. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
@@ -1685,8 +1699,8 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-Keep content, order, multiline interiors, positions inside values and unfinished
-EOF endings. Standalone starts align with the owning body.
+Keep content, order, multiline interiors, positions inside values and the
+content of unfinished directives. Standalone starts align with the owning body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
 at the level of the lines around it, as Prettier prints every line inside a
 block at one level, whatever it holds. Before a clause of a GWT, since the
@@ -1705,7 +1719,8 @@ breaks included, so the next line goes on its line, which is printed as written
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 also where the directive stands after the `}` of a description block over
 several lines: `accDescr {alpha`, a line break, `beta} %%{wrap foo`, a line
-break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`.
+break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`;
+only whitespace at the end of a line after the word argument is left out.
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
@@ -1716,7 +1731,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -1998,8 +2013,10 @@ The printer neither adds nor removes quotes. A name has no form in quotes:
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A quote in the body of the data of a frame, in braces on the line or in a block
 of a `data` declaration, stays because removing it changes the drawing; quotes
-in a title stay as written, and quotes in an accessibility value stay because
-removing them changes the accessible text.
+in a title stay as written, since mermaid.js reads a title to the end of its
+line, so they are characters of the title, which
+[rule 3](./printed-form.md#3-a-spelling) keeps as written, and quotes in an
+accessibility value stay because removing them changes the accessible text.
 
 [fixture: quotes/quotes-as-written]
 
@@ -2032,9 +2049,12 @@ data D {
 ### Frontmatter yaml
 
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
-YAML, indented or padded fences, HTML quote hazards and bodies that would create
-a fence stay written under the existing guards. YAML nesting uses a positive
-minimum indentation even at width zero, for the reason that
+YAML, indented fences, HTML quote hazards and bodies that would create a fence
+stay written under the existing guards. The `---` lines are printed without the
+spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
+uses a positive minimum indentation even at width zero, for the reason that
 [Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
 present, retain the complete prefix through the header: promoting native YAML or
 DIRECTIVE into real frontmatter/configuration can change acceptance.
@@ -2049,7 +2069,7 @@ DIRECTIVE into real frontmatter/configuration can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/html-frontmatter-guard-unchanged]
 
-[fixture: eventmodeling/frontmatter-yaml/delimiter-padding-kept]
+[fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
 [fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
 
@@ -2178,17 +2198,17 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Required hidden/data closing padding, protected
-source and EOF-reaching unfinished directives retain their lexical endings. This
-shares the file-ending policy without adding LF to directive content or changing
-a block terminal's lookahead.
+character that it already reads. Data closing padding and protected source
+retain their lexical endings, and one line break ends the text after a directive
+that is not closed too. This shares the file-ending policy without changing a
+block terminal's lookahead.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]
 
 [fixture: eventmodeling/final-newline/final-native-comment-newline]
 
-[fixture: eventmodeling/final-newline/final-hidden-closer-padding-kept]
+[fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 

@@ -425,8 +425,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%% T",
       quadrant: "%%{x}%% T",
       gantt: "%%{x}%% T",
-      venn: "%%{x}%% T  ",
-      c4: "%%{x}%% T  ",
+      venn: "%%{x}%% T",
+      c4: "%%{x}%% T",
     },
   },
   {
@@ -621,8 +621,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -632,8 +632,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %%{y}%%  %% c",
       quadrant: "%%{x}%% %%{y}%%%% c",
       gantt: "%%{x}%% %%{y}%%%% c",
-      venn: "%%{x}%% %%{y}%% %% c  ",
-      c4: "%%{x}%% %%{y}%% %% c  ",
+      venn: "%%{x}%% %%{y}%% %% c",
+      c4: "%%{x}%% %%{y}%% %% c",
     },
   },
   {
@@ -852,6 +852,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u2028T",
     printed: {
       langium: "T",
+      quadrant: "T",
     },
   },
   {
@@ -859,6 +860,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u2029T",
     printed: {
       langium: "T",
+      quadrant: "T",
     },
   },
   {
@@ -953,6 +955,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "\u00a0%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "\u00a0%%{x}%%  %% c",
+      venn: "\u00a0%%{x}%%  %% c",
+      c4: "\u00a0%%{x}%%  %% c",
     },
   },
   {
@@ -962,8 +966,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: " %%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -1037,32 +1041,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "pie\ntitle T  %%{x",
-    "pie\n  title T %%{x",
+    "pie\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "pie\ntitle T\u0009%%{x",
-    "pie\n  title T %%{x",
+    "pie\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "pie\ntitle T\u00a0%%{x",
-    "pie\n  title T %%{x",
+    "pie\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "pie\ntitle T\u3000%%{x",
-    "pie\n  title T %%{x",
+    "pie\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "pie\ntitle T\u2003%%{x",
-    "pie\n  title T %%{x",
+    "pie\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "pie\ntitle T  %%{x  y",
-    "pie\n  title T %%{x  y",
+    "pie\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1107,32 +1111,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "radar-beta\ntitle T  %%{x",
-    "radar-beta\n  title T %%{x",
+    "radar-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "radar-beta\ntitle T\u0009%%{x",
-    "radar-beta\n  title T %%{x",
+    "radar-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "radar-beta\ntitle T\u00a0%%{x",
-    "radar-beta\n  title T %%{x",
+    "radar-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "radar-beta\ntitle T\u3000%%{x",
-    "radar-beta\n  title T %%{x",
+    "radar-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "radar-beta\ntitle T\u2003%%{x",
-    "radar-beta\n  title T %%{x",
+    "radar-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "radar-beta\ntitle T  %%{x  y",
-    "radar-beta\n  title T %%{x  y",
+    "radar-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1177,32 +1181,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "packet-beta\ntitle T  %%{x",
-    "packet-beta\n  title T %%{x",
+    "packet-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "packet-beta\ntitle T\u0009%%{x",
-    "packet-beta\n  title T %%{x",
+    "packet-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "packet-beta\ntitle T\u00a0%%{x",
-    "packet-beta\n  title T %%{x",
+    "packet-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "packet-beta\ntitle T\u3000%%{x",
-    "packet-beta\n  title T %%{x",
+    "packet-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "packet-beta\ntitle T\u2003%%{x",
-    "packet-beta\n  title T %%{x",
+    "packet-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "packet-beta\ntitle T  %%{x  y",
-    "packet-beta\n  title T %%{x  y",
+    "packet-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1247,32 +1251,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "architecture-beta\ntitle T  %%{x",
-    "architecture-beta\n  title T %%{x",
+    "architecture-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "architecture-beta\ntitle T\u0009%%{x",
-    "architecture-beta\n  title T %%{x",
+    "architecture-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "architecture-beta\ntitle T\u00a0%%{x",
-    "architecture-beta\n  title T %%{x",
+    "architecture-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "architecture-beta\ntitle T\u3000%%{x",
-    "architecture-beta\n  title T %%{x",
+    "architecture-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "architecture-beta\ntitle T\u2003%%{x",
-    "architecture-beta\n  title T %%{x",
+    "architecture-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "architecture-beta\ntitle T  %%{x  y",
-    "architecture-beta\n  title T %%{x  y",
+    "architecture-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1317,32 +1321,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "gitGraph\ntitle T  %%{x",
-    "gitGraph\n  title T %%{x",
+    "gitGraph\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "gitGraph\ntitle T\u0009%%{x",
-    "gitGraph\n  title T %%{x",
+    "gitGraph\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "gitGraph\ntitle T\u00a0%%{x",
-    "gitGraph\n  title T %%{x",
+    "gitGraph\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "gitGraph\ntitle T\u3000%%{x",
-    "gitGraph\n  title T %%{x",
+    "gitGraph\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "gitGraph\ntitle T\u2003%%{x",
-    "gitGraph\n  title T %%{x",
+    "gitGraph\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "gitGraph\ntitle T  %%{x  y",
-    "gitGraph\n  title T %%{x  y",
+    "gitGraph\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1387,32 +1391,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "cynefin-beta\ntitle T  %%{x",
-    "cynefin-beta\n  title T %%{x",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "cynefin-beta\ntitle T\u0009%%{x",
-    "cynefin-beta\n  title T %%{x",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "cynefin-beta\ntitle T\u00a0%%{x",
-    "cynefin-beta\n  title T %%{x",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "cynefin-beta\ntitle T\u3000%%{x",
-    "cynefin-beta\n  title T %%{x",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "cynefin-beta\ntitle T\u2003%%{x",
-    "cynefin-beta\n  title T %%{x",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "cynefin-beta\ntitle T  %%{x  y",
-    "cynefin-beta\n  title T %%{x  y",
+    "cynefin-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1457,32 +1461,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "treemap-beta\ntitle T  %%{x",
-    "treemap\ntitle T %%{x",
+    "treemap\ntitle T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "treemap-beta\ntitle T\u0009%%{x",
-    "treemap\ntitle T %%{x",
+    "treemap\ntitle T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "treemap-beta\ntitle T\u00a0%%{x",
-    "treemap\ntitle T %%{x",
+    "treemap\ntitle T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "treemap-beta\ntitle T\u3000%%{x",
-    "treemap\ntitle T %%{x",
+    "treemap\ntitle T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "treemap-beta\ntitle T\u2003%%{x",
-    "treemap\ntitle T %%{x",
+    "treemap\ntitle T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "treemap-beta\ntitle T  %%{x  y",
-    "treemap\ntitle T %%{x  y",
+    "treemap\ntitle T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1527,32 +1531,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "wardley-beta\ntitle T  %%{x",
-    "wardley-beta\n  title T %%{x",
+    "wardley-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "wardley-beta\ntitle T\u0009%%{x",
-    "wardley-beta\n  title T %%{x",
+    "wardley-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "wardley-beta\ntitle T\u00a0%%{x",
-    "wardley-beta\n  title T %%{x",
+    "wardley-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "wardley-beta\ntitle T\u3000%%{x",
-    "wardley-beta\n  title T %%{x",
+    "wardley-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "wardley-beta\ntitle T\u2003%%{x",
-    "wardley-beta\n  title T %%{x",
+    "wardley-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "wardley-beta\ntitle T  %%{x  y",
-    "wardley-beta\n  title T %%{x  y",
+    "wardley-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1597,32 +1601,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "treeView-beta\ntitle T  %%{x",
-    "treeView-beta\n  title T %%{x",
+    "treeView-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "treeView-beta\ntitle T\u0009%%{x",
-    "treeView-beta\n  title T %%{x",
+    "treeView-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "treeView-beta\ntitle T\u00a0%%{x",
-    "treeView-beta\n  title T %%{x",
+    "treeView-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "treeView-beta\ntitle T\u3000%%{x",
-    "treeView-beta\n  title T %%{x",
+    "treeView-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "treeView-beta\ntitle T\u2003%%{x",
-    "treeView-beta\n  title T %%{x",
+    "treeView-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "treeView-beta\ntitle T  %%{x  y",
-    "treeView-beta\n  title T %%{x  y",
+    "treeView-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1667,32 +1671,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "info\ntitle T  %%{x",
-    "info\n  title T %%{x",
+    "info\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "info\ntitle T\u0009%%{x",
-    "info\n  title T %%{x",
+    "info\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "info\ntitle T\u00a0%%{x",
-    "info\n  title T %%{x",
+    "info\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "info\ntitle T\u3000%%{x",
-    "info\n  title T %%{x",
+    "info\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "info\ntitle T\u2003%%{x",
-    "info\n  title T %%{x",
+    "info\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "info\ntitle T  %%{x  y",
-    "info\n  title T %%{x  y",
+    "info\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1737,32 +1741,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T  %%{x",
-    "railroad-abnf-beta\n  title T %%{x",
+    "railroad-abnf-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T\u0009%%{x",
-    "railroad-abnf-beta\n  title T %%{x",
+    "railroad-abnf-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T\u00a0%%{x",
-    "railroad-abnf-beta\n  title T %%{x",
+    "railroad-abnf-beta\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T\u3000%%{x",
-    "railroad-abnf-beta\n  title T %%{x",
+    "railroad-abnf-beta\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T\u2003%%{x",
-    "railroad-abnf-beta\n  title T %%{x",
+    "railroad-abnf-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "railroad-abnf-beta\ntitle T  %%{x  y",
-    "railroad-abnf-beta\n  title T %%{x  y",
+    "railroad-abnf-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1807,32 +1811,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "quadrantChart\ntitle T  %%{x",
-    "quadrantChart\n  title T %%{x",
+    "quadrantChart\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "quadrantChart\ntitle T\u0009%%{x",
-    "quadrantChart\n  title T %%{x",
+    "quadrantChart\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "quadrantChart\ntitle T\u00a0%%{x",
-    "quadrantChart\n  title T %%{x",
+    "quadrantChart\n  title T %%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "quadrantChart\ntitle T\u3000%%{x",
-    "quadrantChart\n  title T %%{x",
+    "quadrantChart\n  title T %%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "quadrantChart\ntitle T\u2003%%{x",
-    "quadrantChart\n  title T %%{x",
+    "quadrantChart\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "quadrantChart\ntitle T  %%{x  y",
-    "quadrantChart\n  title T %%{x  y",
+    "quadrantChart\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1877,32 +1881,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "gantt\ntitle T  %%{x",
-    "gantt\n  title T %%{x",
+    "gantt\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "gantt\ntitle T\u0009%%{x",
-    "gantt\n  title T %%{x",
+    "gantt\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "gantt\ntitle T\u00a0%%{x",
-    "gantt\n  title T\u00a0%%{x",
+    "gantt\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "gantt\ntitle T\u3000%%{x",
-    "gantt\n  title T\u3000%%{x",
+    "gantt\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "gantt\ntitle T\u2003%%{x",
-    "gantt\n  title T\u2003%%{x",
+    "gantt\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "gantt\ntitle T  %%{x  y",
-    "gantt\n  title T %%{x  y",
+    "gantt\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -1947,32 +1951,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "journey\ntitle T  %%{x",
-    "journey\n  title T %%{x",
+    "journey\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "journey\ntitle T\u0009%%{x",
-    "journey\n  title T %%{x",
+    "journey\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "journey\ntitle T\u00a0%%{x",
-    "journey\n  title T\u00a0%%{x",
+    "journey\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "journey\ntitle T\u3000%%{x",
-    "journey\n  title T\u3000%%{x",
+    "journey\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "journey\ntitle T\u2003%%{x",
-    "journey\n  title T\u2003%%{x",
+    "journey\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "journey\ntitle T  %%{x  y",
-    "journey\n  title T %%{x  y",
+    "journey\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -2017,32 +2021,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "timeline\ntitle T  %%{x",
-    "timeline\n  title T %%{x",
+    "timeline\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "timeline\ntitle T\u0009%%{x",
-    "timeline\n  title T %%{x",
+    "timeline\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "timeline\ntitle T\u00a0%%{x",
-    "timeline\n  title T\u00a0%%{x",
+    "timeline\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "timeline\ntitle T\u3000%%{x",
-    "timeline\n  title T\u3000%%{x",
+    "timeline\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "timeline\ntitle T\u2003%%{x",
-    "timeline\n  title T\u2003%%{x",
+    "timeline\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "timeline\ntitle T  %%{x  y",
-    "timeline\n  title T %%{x  y",
+    "timeline\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -2087,32 +2091,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "sequenceDiagram\ntitle T  %%{x",
-    "sequenceDiagram\n  title T %%{x",
+    "sequenceDiagram\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "sequenceDiagram\ntitle T\u0009%%{x",
-    "sequenceDiagram\n  title T %%{x",
+    "sequenceDiagram\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "sequenceDiagram\ntitle T\u00a0%%{x",
-    "sequenceDiagram\n  title T\u00a0%%{x",
+    "sequenceDiagram\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "sequenceDiagram\ntitle T\u3000%%{x",
-    "sequenceDiagram\n  title T\u3000%%{x",
+    "sequenceDiagram\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "sequenceDiagram\ntitle T\u2003%%{x",
-    "sequenceDiagram\n  title T\u2003%%{x",
+    "sequenceDiagram\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "sequenceDiagram\ntitle T  %%{x  y",
-    "sequenceDiagram\n  title T %%{x  y",
+    "sequenceDiagram\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -2157,32 +2161,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "venn-beta\ntitle T  %%{x",
-    "venn-beta\n  title T %%{x",
+    "venn-beta\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "venn-beta\ntitle T\u0009%%{x",
-    "venn-beta\n  title T %%{x",
+    "venn-beta\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "venn-beta\ntitle T\u00a0%%{x",
-    "venn-beta\n  title T\u00a0%%{x",
+    "venn-beta\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "venn-beta\ntitle T\u3000%%{x",
-    "venn-beta\n  title T\u3000%%{x",
+    "venn-beta\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "venn-beta\ntitle T\u2003%%{x",
-    "venn-beta\n  title T\u2003%%{x",
+    "venn-beta\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "venn-beta\ntitle T  %%{x  y",
-    "venn-beta\n  title T %%{x  y",
+    "venn-beta\n  title T %%{x  y\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, before a statement",
@@ -2227,32 +2231,32 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
     "C4Context\ntitle T  %%{x",
-    "C4Context\n  title T %%{x",
+    "C4Context\n  title T %%{x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, at the end of the text",
     "C4Context\ntitle T\u0009%%{x",
-    "C4Context\n  title T %%{x",
+    "C4Context\n  title T %%{x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, at the end of the text",
     "C4Context\ntitle T\u00a0%%{x",
-    "C4Context\n  title T\u00a0%%{x",
+    "C4Context\n  title T\u00a0%%{x\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, at the end of the text",
     "C4Context\ntitle T\u3000%%{x",
-    "C4Context\n  title T\u3000%%{x",
+    "C4Context\n  title T\u3000%%{x\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, at the end of the text",
     "C4Context\ntitle T\u2003%%{x",
-    "C4Context\n  title T\u2003%%{x",
+    "C4Context\n  title T\u2003%%{x\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, at the end of the text",
     "C4Context\ntitle T  %%{x  y",
-    "C4Context\n  title T %%{x  y",
+    "C4Context\n  title T %%{x  y\n",
   ],
 ]
 
@@ -2306,6 +2310,8 @@ interface AccessibilityDirectiveCase {
   readonly written: string
   /** What the Langium types print; the written value when it is missing. */
   readonly langium?: string
+  /** The `accDescr:` line of a Langium type, where it differs. */
+  readonly langiumAccDescr?: string
   /** What the other types print for an `accTitle:` line; the written value when it is missing. */
   readonly otherAccTitle?: string
   /** What the other types print for an `accDescr:` line; the written value when it is missing. */
@@ -2369,6 +2375,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     otherAccTitle: "%%{x}%% T",
     otherAccDescr: "%%{x}%% T",
     langium: "%%{x}%% T  ",
+    langiumAccDescr: "%%{x}%% T",
   },
   {
     name: "text after a directive and spaces at the end of an accessibility line",
@@ -2571,11 +2578,15 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     name: "U+2028 at the start of an accessibility line",
     written: "\u2028T",
     langium: "T",
+    otherAccTitle: "T",
+    otherAccDescr: "T",
   },
   {
     name: "U+2029 at the start of an accessibility line",
     written: "\u2029T",
     langium: "T",
+    otherAccTitle: "T",
+    otherAccDescr: "T",
   },
 ]
 
@@ -2597,7 +2608,11 @@ function printedLine(
   isLangium: boolean,
   line: (typeof accessibilityLines)[number],
 ): string {
-  if (isLangium) return row.langium ?? row.written
+  if (isLangium) {
+    const langium =
+      line === "accDescr:" ? (row.langiumAccDescr ?? row.langium) : row.langium
+    return langium ?? row.written
+  }
   const printed = line === "accTitle:" ? row.otherAccTitle : row.otherAccDescr
   return printed ?? row.written
 }
@@ -2953,11 +2968,7 @@ describe("a whitespace character that is no space or tab at the start, at the en
     for (const { group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
         const written = `${character}T`
-        const keptHere =
-          group === "gantt" ||
-          group === "venn" ||
-          group === "c4" ||
-          (group === "quadrant" && ["\u2028", "\u2029"].includes(character))
+        const keptHere = group === "gantt" || group === "venn" || group === "c4"
         await expectKept(
           input.replace("{title}", written),
           output.replace("{title}", keptHere ? written : "T"),
@@ -3001,18 +3012,13 @@ describe("a whitespace character that is no space or tab at the start, at the en
         "a Gantt chart",
         "a C4 diagram",
       ]) {
-        const { isLangium, input, output } = accessibilityLineTypes.find(
+        const { input, output } = accessibilityLineTypes.find(
           (type) => type.name === name,
         )!
         for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
-          const atStart = `${character}T`
-          const startKept =
-            !isLangium && ["\u2028", "\u2029"].includes(character)
           await expectKept(
-            input.replace("{line}", line).replace("{title}", atStart),
-            output
-              .replace("{line}", line)
-              .replace("{title}", startKept ? atStart : "T"),
+            input.replace("{line}", line).replace("{title}", `${character}T`),
+            output.replace("{line}", line).replace("{title}", "T"),
           )
           await expectKept(
             input.replace("{line}", line).replace("{title}", `T${character}`),
@@ -3045,6 +3051,9 @@ describe("a whitespace character that is no space or tab before the first direct
         let printed = written
         if (group === "quadrant") printed = "%%{x}%%%% c"
         if (group === "gantt") printed = `${character}%%{x}%%  %% c`
+        // A Venn and a C4 title leave out the blanks at the end of the line.
+        if (group === "venn" || group === "c4")
+          printed = withoutSpacesAndTabsAtTheEnd(printed)
         await expectKept(
           input.replace("{title}", written),
           output.replace(
@@ -3479,10 +3488,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3530,10 +3539,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3581,10 +3590,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3632,10 +3641,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3683,10 +3692,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3734,10 +3743,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3785,10 +3794,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3836,10 +3845,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3887,10 +3896,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3955,10 +3964,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3989,10 +3998,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4363,10 +4372,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4380,10 +4389,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4397,10 +4406,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [

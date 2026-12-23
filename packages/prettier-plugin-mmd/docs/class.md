@@ -306,7 +306,9 @@ arrow, a colon, the name before the `(` of a callback, `:::`, and the like), a
 run of spaces and tabs between two tokens becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`. Tokens that touch keep touching, as in a flowchart.
+`return x;`. It gives one between things that follow one another, as Prettier
+prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS. Tokens that touch
+keep touching, as in a flowchart.
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed] [fixture:
@@ -333,12 +335,31 @@ version that counts (see the same section).
 whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
-A `.` that touches the names beside it stays touching:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
-member access with no whitespace beside it, as Prettier prints `x = a . b;` as
-`x = a.b;`.
+A `.` of a class name or a namespace name touches what stands on either side,
+whatever whitespace is written there, and a directive beside it touches both:
+`class A . B` is printed `class A.B`, ``class A . `b c` `` is printed
+``class A.`b c` ``, and `class A . %%{init: {}}%% B` is printed
+`class A.%%{init: {}}%%B`. mermaid.js reads the name without that whitespace,
+and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of
+a member access with no whitespace beside it, as Prettier prints `x = a . b;` as
+`x = a.b;`. Every version that counts that accepts the text draws the written
+and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or a U+2029 beside the `.`, in a gap with no directive, is left out
+too. This holds also before the `.` and before a backquote after it, although
+[Line separators](./sequence.md#line-separators) keeps such a character before
+one that is no mark and starts no word: both are a part of the name. It stays
+only on a line where one before a word stays.
 
-[fixture: whitespace-between-tokens/dot-touching-kept]
+[fixture: whitespace-between-tokens/dot-touching-kept] [fixture:
+whitespace-between-tokens/dot-spaced] [fixture:
+whitespace-between-tokens/dot-spaced-before-backquoted-name] [fixture:
+whitespace-between-tokens/dot-spaced-beside-directive] [test: class name dots: a
+no-break space beside a dot] [test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name] [test: U+2028 between the `.` of a
+class name and a backquoted name] [test: U+2029 before the `.` of a namespace
+name] [test: U+2028 after the `.` of a class name on a line that the line rule
+reads by its separators]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -348,9 +369,8 @@ every spelling as the same class, so nothing forces the form.
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [test: U+2028 before the `:::` of a class] [test: U+2029 after the `:::` of a
 class]
@@ -434,9 +454,8 @@ whitespace-between-tokens/call-after-generic-touching-spaced]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [fixture: whitespace-between-tokens/strings-beside-directive] [test: U+2028
 between the note keyword and its string] [test: U+2029 between the class of a
@@ -470,7 +489,8 @@ A `;` or a `#` that ends the statement follows
 
 [fixture: whitespace-between-tokens/classdef-names-touching-before-terminator]
 
-A U+2028 or U+2029 after the `,` stays where it is.
+A U+2028 or U+2029 after the `,` is printed as spaces and tabs are, one space
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 after the comma of a classDef statement] [test: U+2029 after the
 comma of a classDef statement]
@@ -776,12 +796,14 @@ the whitespace around it: `style A fill:url(a ,  b)` is printed
 `style A fill: red /* a ,  b */`. A `,` after the comment or after the closing
 parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
-`style A fill: url(a ,  b:  c), stroke: blue`. The whitespace at the ends of the
-parentheses of `url(` stays too: `style A fill:url( a,b )` is printed
-`style A fill: url( a,b )`. A `%%` after the style is part of the last style,
-outside the parentheses: `style A fill:url(a ,  b) %% c` is printed
-`style A fill: url(a ,  b) %% c`, and a directive inside the parentheses leaves
-the statement as written, as it does inside any other style.
+`style A fill: url(a ,  b:  c), stroke: blue`. The spaces and tabs at the ends
+of the parentheses of `url(` are dropped: `style A fill:url( a,b )` is printed
+`style A fill: url(a,b)` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+A `%%` after the style is part of the last style, outside the parentheses:
+`style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
+a directive inside the parentheses leaves the statement as written, as it does
+inside any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -972,10 +994,10 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `classDef k fill:red /* a ,  b */` is printed
 `classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`,
-`classDef k fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` after the style, which is part of the last style, or a
-directive inside the parentheses is read as in a `style`.
+closing parenthesis is printed as around any other `,`, the spaces and tabs at
+the ends of its parentheses are dropped (`classDef k fill:url( a,b )` is printed
+`classDef k fill: url(a,b)`), and a `%%` after the style, which is part of the
+last style, or a directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`, as for a `style`. The form with one space after
 the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
@@ -1457,16 +1479,20 @@ between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
 [fixture: member-lines/attribute-classifier-touches] [fixture:
 member-lines/attribute-classifier-tab-touches]
 
-An attribute line, and the name and the parameters of a method, keep the runs of
-spaces and tabs between their words: some of the versions of mermaid.js that
-count draw the runs when a long text wraps, and the formatter does not know the
-width at which it wraps (see
+An attribute line, and the name, the parameters, and the return type of a
+method, keep the runs of spaces and tabs between their words: some of the
+versions of mermaid.js that count draw the runs when a long text wraps, and the
+formatter does not know the width at which it wraps (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: member-lines/long-attribute-runs-kept] [fixture:
 member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
+[fixture: member-lines/return-type-runs-kept] [fixture:
+member-lines/long-return-type-runs-kept] [fixture:
+member-lines/return-type-html-labels-false-runs-kept] [fixture:
+member-lines/return-type-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
@@ -1897,7 +1923,9 @@ A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The exception for hexadecimal colors changes only their case. A `#` that is no
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). The
+exception for hexadecimal colors changes only their case. A `#` that is no
 color, such as the `#ABC` of `url(#ABC)`, which refers to an element, stays as
 written: lowercasing its fragment changes the `fill` that the browser computes.
 
@@ -2087,7 +2115,7 @@ YAML formatter where that is safe (see
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/less-than-before-other-formatted] [fixture:
 frontmatter-yaml/comment-after-frontmatter-before-header]

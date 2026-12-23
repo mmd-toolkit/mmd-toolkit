@@ -509,6 +509,10 @@ Prettier は前にだけ空白を置いたコロンを印字しないので、�
 
 ブロック矢印 `<["x"]>` は id に接し、
 `(` は前の `>` に接します（`C<["z"]>(right)`）。
+空白とタブについて、
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は TypeScript の `Array <string>` を `Array<string>` と、
+JavaScript の `f (a)` を `f(a)` と印字します。
 括弧の中の向きは、書かれたまま印字します。
 mermaid.js は向きの後の空白と、
 最初の向きの前の空白を保つので（`(right down)` の向きは `right ` で、
@@ -572,8 +576,10 @@ mermaid.js は、
 [指令](#指令)と同じです。
 `(right,  %%{x}%%  down)` と `(right,%%{x}%%down)` は `(right, %%{x}%% down)`
 になります。
-隙間に U+2028 か U+2029 があるときは、ディレクティブがあっても書かれたままです。
+隙間にディレクティブと U+2028 か U+2029 があるときは、書かれたままです。
 `(right,`、U+2028、` %%{x}%% down)` はそのままです。
+ディレクティブのない隙間の `,` の後の U+2028 と U+2029 は、
+空白 1 つに印字します（[行区切り文字](#行区切り文字)）。
 `,` の後のディレクティブの後に改行があるときは、その前の空白は書かれたままで、
 次の行は 1 段深く置きます。
 `(right,  %%{x}%%` と改行はそのままです。
@@ -843,6 +849,18 @@ Db が保つその id のテキストだからです。
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+辺のラベルは、語の間の空白とタブの連なりを残します。
+対象にする版の mermaid.js の一部は、長いラベルを折り返すと連なりを描き、
+整形器は折り返す幅を知りません。
+`flowchart.htmlLabels: false` では、
+長さによらず描く版もあります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept]
+[fixture: edges/link-label-tabs-kept]
+
 入力
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 
@@ -1029,6 +1047,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
 キーの `:` の前に空白は置かないからです（空白とタブについては上の規則 1）。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 
 [fixture: styles/style-backslash-before-comma]
 [fixture: styles/style-colon-escaped-space-kept]
@@ -1355,7 +1375,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` は括弧の両端の空白を残します。
+括弧の両端の空白とタブは取り除きます。
+`style A fill:url( a,b )` は `style A fill: url(a,b)` と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2233,7 +2255,7 @@ block-beta
 
 フロントマターは、ほかの図と同じに Prettier が YAML として整形します（詳しくは、
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml) を参照）。
-正しい YAML でないフロントマターは、書かれたまま残します。
+正しい YAML でないフロントマターの YAML は、書かれたまま残します。
 Prettier も、Markdown ファイルの正しい YAML でないフロントマターを、
 そのまま残します。
 

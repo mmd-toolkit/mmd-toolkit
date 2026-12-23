@@ -11,6 +11,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { isSpaceOrTab } from "./source.ts"
 
 /**
  * A diagram's constraint on the completed layout, before it is applied.
@@ -46,11 +47,11 @@ export function printRoot(
   let frontmatterDoc: Doc | undefined
   if (root.frontmatter !== null) {
     const end = findFrontmatterEnd(source, root.frontmatter)
-    frontmatterDoc = printFrontmatter(source, root.frontmatter, end, yamlDoc)
+    frontmatterDoc = printFrontmatter(source, root.frontmatter, yamlDoc)
     lines.push({
       doc: frontmatterDoc,
       blankBefore: false,
-      endsWithWhitespace: end > root.frontmatter.range[1],
+      endsWithWhitespace: false,
     })
     offset = end
     // The text after the frontmatter is read with a tag that starts there, so
@@ -118,33 +119,38 @@ export function printRoot(
 
 /**
  * Where the frontmatter ends for the printer: after the closing `---` and the
- * spaces and tabs that follow it on its line, which are printed as written
- * like the opening delimiter line (docs/flowchart.md, Frontmatter YAML).
+ * spaces and tabs that follow it on its line, which are not printed
+ * (docs/flowchart.md, Frontmatter YAML).
  */
 function findFrontmatterEnd(source: Source, frontmatter: Frontmatter): number {
   let end = frontmatter.range[1]
-  while (source.text[end] === " " || source.text[end] === "\t") end++
+  while (isSpaceOrTab(source.text[end])) end++
   return end
 }
 
 /**
- * Prints the frontmatter: its delimiter lines as written, with the indent
- * before them, since the closing line must repeat the opening line's indent
- * character for character (common.md, Frontmatter); and its body, formatted
- * as YAML (`yamlDoc`) or as written. The frontmatter starts the text, and
- * its range starts at the opening `---`, after the indent (ast.md,
- * Frontmatter), so the text is printed as written from its start.
+ * Prints the frontmatter: its delimiter lines with the indent before them,
+ * since the closing line must repeat the opening line's indent character for
+ * character (common.md, Frontmatter), and without the spaces and tabs at their
+ * ends; and its body, formatted as YAML (`yamlDoc`) or as written. The
+ * frontmatter starts the text, and its range starts at the opening `---`, after
+ * the indent (ast.md, Frontmatter), so the text is printed as written from its
+ * start.
  */
 function printFrontmatter(
   source: Source,
   frontmatter: Frontmatter,
-  end: number,
   yamlDoc: Doc | undefined,
 ): Doc {
   const [valueStart, valueEnd] = frontmatter.valueRange
+  // Blank lines can stand between the opening line and the body.
+  const openingNewline = source.text.indexOf("\n", frontmatter.range[0])
+  let openingEnd = openingNewline
+  while (isSpaceOrTab(source.text[openingEnd - 1])) openingEnd--
   return [
-    printAsWritten(source, 0, valueStart),
+    printAsWritten(source, 0, openingEnd),
+    printAsWritten(source, openingNewline, valueStart),
     yamlDoc ?? printAsWritten(source, valueStart, valueEnd),
-    printAsWritten(source, valueEnd, end),
+    printAsWritten(source, valueEnd, frontmatter.range[1]),
   ]
 }

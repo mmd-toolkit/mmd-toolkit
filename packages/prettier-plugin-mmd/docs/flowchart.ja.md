@@ -1558,6 +1558,9 @@ mermaid.js がラベルのスタイルとして読みません。
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえる形（`linkStyle 0 fill    : red` と
 `linkStyle 1,2 fill  : blue`）も、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白とタブで `:` の列をそろえる形を与えません。
+Prettier は CSS の `a   : b` を `a: b` と印字します。
 対象にする版に、辺のラベルのスタイルを辺のスタイルから作り、
 その中の最初の `fill:` を `color:` に置き換えるものがあります。
 swimlane 図では、最初のスタイルの中だけを置き換えます。
@@ -1679,6 +1682,8 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 バックスラッシュの後で `:` の前にある空白も残し、その空白の後ろの空白は、
 ほかの `:` の前と同じく除きます。
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
@@ -2089,11 +2094,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 各部の間の改行しない空白は空白 1 つにして印字します。
-ツールチップの前の U+2028 と U+2029 は、空白とタブの隙間と同じに、
-空白 1 つにして印字します。
+ID、コールバック、ツールチップの前の U+2028 と U+2029 は、
+空白とタブの隙間と同じに、空白 1 つにして印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-ID やコールバックの前の U+2028 と U+2029 は、
-その横の空白も含めて書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]
@@ -2101,6 +2104,7 @@ ID やコールバックの前の U+2028 と U+2029 は、
 [test: flowchart: no-break spaces between the parts of a click without call]
 [test: flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call]
 [test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2028 between the click word and the id]
 [test: flowchart: U+2028 between the id and the callback of a click without call]
 [test: flowchart: spaces beside U+2028 after the click keyword of a click without call]
 
@@ -2149,6 +2153,12 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
+矢印から離すと、ラベルや id は別のものに読めますが、
+mermaid.js はどちらもその矢印の一部として読むので、
+接している方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds]
 [fixture: arrow-spacing/edge-id-with-labels]
@@ -3077,7 +3087,6 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 文字列の前にある U+2028 と U+2029 は、複数行の文字列の後でも、
 空白とタブの隙間と同じに 1 つの空白に印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-コールバックなどの語の前にあるものは、そのまま残します。
 
 [test: U+2028 between the parts of a flowchart click statement with a string over lines]
 [test: U+2029 between the parts of a flowchart click statement with a string over lines]
@@ -3918,8 +3927,10 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
 空白を重ねてもテキストと波括弧の区切りは変わらず、
 余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
-波括弧に接したテキストは接したまま残し、
-U+2028 か U+2029 を含む隙間は書かれたまま残します。
+波括弧に接したテキストは接したまま残します。
+テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+閉じる波括弧の前にあるものは、書かれたまま残します。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
 [fixture: multi-line-values/accdescr-inline-edges-tabs]
@@ -4457,6 +4468,7 @@ flowchart %%{init: {}}%% LR
 ```
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -4481,7 +4493,8 @@ flowchart %%{init: {}}%% LR
 [コメント、ディレクティブ、フロントマター](../../spec/docs/ast.ja.md#ディレクティブとフロントマター)）。
 そのため、その後の空白はテキストの末尾の空白で、そのとおりに整形します。
 テキストは、ディレクティブの後の改行 1 つで終わります。
-テキストがディレクティブの直後で終わるときは、改行を足しません。
+ディレクティブの直後で終わるテキストにも、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える改行 1 つを足します。
 足した改行を、mermaid.js がディレクティブの一部として読むからです。
 空白がテキストの末尾にあるので、例は、`\n` を改行とする文字列で書きます。
 `"flowchart LR\nA\n%%{init: {}  \n\n"` は `"flowchart LR\n  A\n  %%{init: {}\n"`
@@ -4501,7 +4514,7 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 そのような版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
 図の向きが `TB` のときは `LR`、そうでないときは `TB` で並べます。
 取り出すのは、自分の `direction` の文がなく、メンバーがあり、
-中の頂点と外の頂点を結ぶ接続がない subgraph です。
+中の頂点か subgraph と、外のものを結ぶ接続がない subgraph です。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
@@ -4512,7 +4525,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 ただし、仕様の一覧にある `accTitle` や `accDescr` の文の値と `;` は、
 図のノードではないので、それだけを持つ subgraph は空として扱います。
 `click` が同じ id を挙げても同じです。
-subgraph の id への接続、id からの接続は、その subgraph を外につなぎません。
+その subgraph 自身の id への接続と、id からの接続は、
+その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
 ほかの対象にする版は、2 つで同じに描きます。
 各版の既定の配置と、
@@ -4535,6 +4549,7 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
+[fixture: direction/header-tb-link-to-nested-subgraph-id]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
@@ -4572,8 +4587,21 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
-mermaid.js は subgraph の中の `direction` の文の `TD` を、
-書かれたとおりに保つので、そこで変えると図が変わります。
+外とつながらない subgraph の中に、何段目であっても、
+自分の `direction` の文がなく、メンバーがあり、
+外とつながらない subgraph があるとき、
+外側の subgraph の `direction` の `TD` は `TB` と印字しません。
+対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+この文では、subgraph の id と、その中の node との接続も、
+その subgraph を外につなぐものとして数えます。
+`A` を持つ `subgraph I` に対する `A --> I` がその例です。
+その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
@@ -4586,6 +4614,12 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 
 [fixture: direction/swimlane-header-td-one-form]
 [fixture: direction/swimlane-header-td-one-form-after-directive]
+[fixture: direction/statement-td-kept-holding-subgraph]
+[fixture: direction/swimlane-statement-td-kept-holding-subgraph]
+[fixture: direction/statement-td-kept-holding-subgraph-with-direction]
+[fixture: direction/statement-td-kept-holding-linked-subgraph]
+[fixture: direction/statement-td-kept-holding-deeper-subgraph]
+[fixture: direction/statement-td-kept-in-linked-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
@@ -4608,11 +4642,14 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
 その間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-U+2028 と U+2029 はそのまま残します。
+文字で書く方向の前にある U+2028 と U+2029 は、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+記号の前にあるものは、書かれたまま残します。
 
 [fixture: direction/header-symbol-touching-spaced]
 [fixture: direction/header-symbol-beside-directive-kept]
 [test: U+2029 between the graph keyword and its direction]
+[test: flowchart: U+2028 between the header and its direction]
 
 入力
 ([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):
@@ -4965,6 +5002,9 @@ flowchart と swimlane 図の `style`、`classDef`、
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -5372,6 +5412,10 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [test: prints a form feed before a comment as one space]
 
 `%%` の前のノーブレークスペースは、その連なりに入らず、書かれたまま残します。
+CSS はこれを空白ではなく値の文字として数え、
+Prettier は CSS の `a { fill: red\u00a0%% c; }`
+のノーブレークスペースを書かれたまま印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は書かれた形を与えます。
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
@@ -5428,13 +5472,19 @@ Prettier の YAML 整形で整形します。
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-`---` の行は、行末の空白とタブも含めて、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 Prettier が YAML として読めないときと、`---` の行が字下げされているときは、
 YAML を書かれたまま残します。
-`---` の行は書かれたまま残すので、
+`---` の行の字下げは残すので、
 字下げされた `---` の行の間で本文だけが 1 桁目にあると、崩れて見えるからです。
 整形した YAML の行に `---` の行があって、
 フロントマターを途中で終わらせるときも、書かれたまま残します。

@@ -283,7 +283,14 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives).
+under [Directives](./flowchart.md#directives). A gap after a hidden form stays
+where the form would touch what follows it: every version that counts rejects a
+hidden form that touches the domain after the arrow, as in
+`chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
+arrow, as in `chaotic %%{!x}%%--> confusion` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -314,15 +321,23 @@ whitespace before the colon (step 3 of
 write a space after the colon write a space before it (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Retain an absent label, an empty quoted label and a whitespace-only label as
-distinct authored forms. A whitespace-only transition label stays because
-removing its space changes the SVG; empty and absent labels stay as written.
-Hidden gaps override ordinary spacing. A directive beside the label colon is
-placed as under [Directives](./flowchart.md#directives), so a space separates
-the endpoint name from a directive after it instead of joining them as
-`clear%%{wrap}%%`.
+distinct authored forms. An empty quoted label is a text with nothing in it,
+which is printed as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says, and no rule adds a label where there is none. A whitespace-only transition
+label stays because removing its space changes the SVG; empty and absent labels
+stay as written. Hidden gaps override ordinary spacing. Every version that
+counts draws the label otherwise where the colon touches a hidden form before
+it, as in `chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that
+touches the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A
+directive beside the label colon is placed as under
+[Directives](./flowchart.md#directives), so a space separates the endpoint name
+from a directive after it instead of joining them as `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts] [fixture:
 label-colon/directive-beside-colon]
+
+[fixture: cynefin/label-colon/colon-hidden-form-gap-kept]
 
 [fixture: cynefin/label-colon/colon-tabs]
 
@@ -658,7 +673,11 @@ block description's line breaks form part of its value in mermaid.js. The
 whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
-their complete source. The interior of a directive stays as written under
+their complete source. A directive that touches both braces of an empty block
+stays touching them. That is the form that rule 1 gives a comment alone in
+braces, as Prettier prints `x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
+The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -818,10 +837,15 @@ rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Where an empty line or a directive line stands before the next statement, and at
 the end of the text, no version that counts needs the padding (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Domains and items need no visible EOL. Only the header’s own hidden forms use
-its ordinary edge-break exception; a first statement’s suffix remains its suffix
-on the header line. Preserve multiple suffixes and body forms after visible EOL.
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and it is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Domains and items need no visible EOL, so the padding after their hidden forms
+is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only the header’s own hidden forms use its ordinary edge-break exception; a
+first statement’s suffix remains its suffix on the header line. Preserve
+multiple suffixes and body forms after visible EOL.
 
 [fixture:
 cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
@@ -998,10 +1022,10 @@ between items. Ordinary standalone directives stand at the depth of their
 surrounding body, including the additional body level between domain items.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. Multiline interiors and unfinished EOF
-endings remain written. Reordering directives or editing their JSON can change
-the text that common removal joins; native hidden directives remain separate
-forms.
+Prettier prints the lines inside a block. Multiline interiors and the content of
+an unfinished directive remain written. Reordering directives or editing their
+JSON can change the text that common removal joins; native hidden directives
+remain separate forms.
 
 [fixture: cynefin/global-directives/header-to-body] [fixture:
 cynefin/global-directives/directive-star-interior-kept]
@@ -1329,11 +1353,14 @@ cynefin-beta
 ### Frontmatter yaml
 
 Use shared guarded YAML formatting only for safe real frontmatter, choosing the
-Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences,
-delimiter padding, HTML hazards and bodies whose formatting could create a fence
-under the shared guards. YAML nesting/block scalars use a positive minimum at
-tabWidth zero. Retained/native YAML remains source text; preserve the empty
-title reset to the frontmatter fallback.
+Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences, HTML
+hazards and bodies whose formatting could create a fence under the shared
+guards. The `---` lines are printed without the spaces and tabs at their ends,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML
+nesting/block scalars use a positive minimum at tabWidth zero. Retained/native
+YAML remains source text; preserve the empty title reset to the frontmatter
+fallback.
 
 [fixture: cynefin/frontmatter-yaml/frontmatter-safe-yaml]
 
@@ -1447,8 +1474,9 @@ domains, final comments and closed hidden forms. Remove ordinary terminal blanks
 for a consistent file ending. Prettier ends ordinary text with one line break
 and no terminal blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary
-accepted files the same ending. Unfinished global directives, retained-prefix
-boundaries, required hidden padding and protected endings take precedence.
+accepted files the same ending. Retained-prefix boundaries, required hidden
+padding and protected endings take precedence. One line break ends the text
+after a directive that is not closed too.
 
 [fixture: cynefin/final-newline/final-newline-domain]
 
@@ -1504,9 +1532,10 @@ leaving rejected payloads to the host.
 Apply these rules to dedented payloads through the shared Markdown connection.
 The host supplies fence/list/quote indentation and trims final code-line
 padding. Required internal hidden padding remains protected; standalone
-formatting keeps final hidden padding even when the host trims it. Test actual
-host output and three-pass idempotence separately from standalone payload Db
-equality.
+formatting prints no padding after a final hidden form, as
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)
+gives. Test actual host output and three-pass idempotence separately from
+standalone payload Db equality.
 
 [test: cynefin Markdown: top-level]
 

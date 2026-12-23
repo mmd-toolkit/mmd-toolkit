@@ -474,13 +474,16 @@ shapes/directive-between-the-id-and-the-shape] [fixture:
 shapes/comment-line-between-the-id-and-the-shape-kept]
 
 A block arrow `<["x"]>` touches its id, and `(` touches the `>` before it
-(`C<["z"]>(right)`). The directions inside the parentheses are printed as
-written: mermaid.js keeps the whitespace after a direction and before the first
-one (`(right down)` has the direction `right ` and `( up)` has ` up`), so
-whitespace there is in the Db, and so is the lack of a `,` (`(rightdown)` has
-the directions `right` and `down`). The whitespace after a `,` is in no
-direction; one space stands there: `(right,down)` and `(right, down)` are
-printed `(right, down)`, as rule 1 gives for spaces and tabs after a comma (see
+(`C<["z"]>(right)`). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this for spaces and tabs, as Prettier prints `Array <string>` in
+TypeScript as `Array<string>`, and `f (a)` in JavaScript as `f(a)`. The
+directions inside the parentheses are printed as written: mermaid.js keeps the
+whitespace after a direction and before the first one (`(right down)` has the
+direction `right ` and `( up)` has ` up`), so whitespace there is in the Db, and
+so is the lack of a `,` (`(rightdown)` has the directions `right` and `down`).
+The whitespace after a `,` is in no direction; one space stands there:
+`(right,down)` and `(right, down)` are printed `(right, down)`, as rule 1 gives
+for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
 whether it holds whitespace, so no space is added there: in
@@ -528,11 +531,12 @@ a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 directive, and the directive has a space on each side where the gap has a space,
 as under [Directives](#directives): `(right,  %%{x}%%  down)` and
 `(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
-U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
-U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
-a `,`, the whitespace before it stays as written and the next line stands one
-level deeper: `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs
-before the directive stays too.
+directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
+` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
+gap is printed as one space (see [Line separators](#line-separators)). Where a
+line break follows a directive after a `,`, the whitespace before it stays as
+written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
+break stay. A run of spaces or tabs before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:
@@ -779,6 +783,16 @@ not read the chain better than mermaid.js does; that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+The label of a link keeps the runs of spaces and tabs between its words: some of
+the versions of mermaid.js that count draw the run when a long label wraps, and
+the formatter does not know the width at which it wraps, and some draw it at any
+length with `flowchart.htmlLabels: false` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept] [fixture:
+edges/link-label-tabs-kept]
+
 Input
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 
@@ -935,7 +949,9 @@ words of the style that holds them.
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes, since no whitespace stands before the
-colon of a key (rule 1 for spaces and tabs, as above).
+colon of a key (rule 1 for spaces and tabs, as above). The space that stays is
+no whitespace beside the colon, since CSS reads the character after a backslash
+as a character of the name.
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
@@ -1229,9 +1245,11 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` after the style, which is part of the last style, or a
-directive inside the parentheses is read as in any other style.
+other `,`, the spaces and tabs at the ends of its parentheses are dropped
+(`style A fill:url( a,b )` is printed `style A fill: url(a,b)`; see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -2114,9 +2132,9 @@ block-beta
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
-[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written, as Prettier leaves the frontmatter of a Markdown
-file that is no valid YAML.
+[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); the YAML of a frontmatter
+that is no valid YAML stays as written, as Prettier leaves the frontmatter of a
+Markdown file that is no valid YAML.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

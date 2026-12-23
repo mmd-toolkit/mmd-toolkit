@@ -753,10 +753,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 コンマの前後の空白を書かれたままにします。
-`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` は、`:` の後の空白を除いて、
-そのまま印字します。
+`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` と `style A fill,stroke:red`
+は、`:` の後の空白を除いて、そのまま印字します。
 対象にする版のうち最も古い mermaid.js は、state 図に `style` 文を持たず、
 そのような行を、状態と、
 その 1 つの説明として読みます（`a,b,c` は状態 `fill` の説明です）。
@@ -795,6 +795,8 @@ Prettier が CSS のコンマに置く空白と同じにします。
 `font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 名前の末尾でエスケープされた空白は残します。
 キーの `:` の前の余分な空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
@@ -1038,8 +1040,12 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` と `classDef k fill:url( a,b )` は、
-括弧の両端の空白を残します。
+`classDef k fill:url( a,b )` は、
+括弧の両端の空白とタブを取り除いて `classDef k fill: url(a,b)` と印字し、
+スタイルに 2 つ目の `:` がない `style A fill:url( a,b )` はそれを残し、
+`style A fill:url( a,b ),stroke:red` は `style A fill: url(a,b), stroke: red`
+と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2155,7 +2161,7 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。
 対象にする版のうち最も古い mermaid.js が、その行を、状態の説明として、
@@ -2236,7 +2242,7 @@ flowchart と同じです。
 [corpus fixture: state/div-html-tag-starts-in-frontmatter-description]
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 
 入力
@@ -2327,6 +2333,8 @@ Prettier が YAML の入れ子のマッピングの行を、閉じる行を設�
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残し、
 それぞれの波括弧の内側に空白を 1 つ置きます。
 `accDescr {a} %% c` は `accDescr { a } %% c` と印字します。
+`accDescr:` のコロンの後では、
+対象にする版がどれも `%% c` を説明の一部として読み、描くためです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 [fixture: multi-line-values/block-then-comment-kept]
@@ -2909,6 +2917,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+語の前の U+2028 と U+2029 は、記号の前のものが空白と同じに印字されるのに対し、
+書かれたまま残します。
+`A -->`、U+2028、`B` と、本体を開く `state`、U+2028、`X {` がそうです。
 
 `style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
 語で始まるスタイルの前では、書かれたまま残します。
@@ -2945,6 +2956,9 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: two U+2028 before marks on a line of a state]
 [test: U+2028 at the start of a line before the bracket of a state stays]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: state: U+2028 before a word]
+[test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 [test: tabs beside U+2028 before the bracket of a state after an arrow]
 [test: no-break spaces beside U+2028 before the bracket of a state after an arrow]
 [test: U+3000 beside U+2028 before the bracket of a state after an arrow]
@@ -2958,6 +2972,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 before the colon of a transition of a state with direction at the end of the text]
 [test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
 [test: U+2028 before the colon of a state with direction in a longer word]
+[test: U+2028 before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a word that no direction value follows]
 [test: U+2028 before the colon of a state with direction and its value on the next line]
 [test: U+2028 before the colon of a state with direction and its value after a comment line]
 [test: U+2028 before the colon of a state with direction in capitals]

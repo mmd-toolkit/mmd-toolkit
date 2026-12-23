@@ -390,6 +390,11 @@ tf 01 evt Alpha [[D]]
 ### Type tags
 
 型タグの内側は `` `json` `` と詰め、本文の前は普通の空白 1 個にします。
+バッククォートが語をじかに囲むと、型の名前の始まりと終わりが分かるので、
+詰めた方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 タグの有無と全 8 種の型語は原文どおり残します。
 タグは本文を JSON などとして解釈する指示ではなく、
 タグの中や横のディレクティブは、
@@ -1364,8 +1369,13 @@ eventmodeling accDescr
 見出し前・本文、必須・任意の名前付きの隙間、修飾名の末尾、tag、
 GWT 節・項目の隙間を保ちます。
 保持 YAML と図固有の `DIRECTIVE` を設定として解釈しません。
-隠れた形を扱う共有経路が内部の列、消費 LF、閉じの先読み空白を保ち、
+隠れた形を扱う共有経路が内部の列と消費 LF を保ち、
 普通の本文開始記号は本文の段に揃えます。
+フレーム、モデルのエンティティ、`gwt` 文、アクセシビリティのブロックは、
+後の改行を必要としないので、
+その行の末尾の隠れた形の後の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、本文で隠れた形を開く行を、
 周りの行と同じ段に置きます。
 Prettier は、ブロックの中の行を、何を持つ行でも同じ段に印字するためです。
@@ -1390,6 +1400,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 説明ブロックが複数行にわたるとき、その `}` の後ろにある隠れた形は、
 同じ行に残ります。
 `eventmodeling accDescr {A`、改行、`B} %%{{native}}%%` は、そのまま残ります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
+Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 
 [fixture: eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
 [fixture: eventmodeling/hidden-forms/header-inline-gwt-item-directive]
@@ -1420,7 +1432,9 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 [fixture: eventmodeling/hidden-forms/adjacent-yaml-closer-source-whole]
 
-[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-retained]
+[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-dropped]
+
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
 [fixture: eventmodeling/hidden-forms/no-spare-lf-required-before-ordinary-frame]
 
@@ -1491,6 +1505,9 @@ U+180E、U+200B を字句解析のエラーで拒否するので、そこでは�
 
 単位を行に分けるとき、
 間の行内のコメントはディレクティブと同じく次の単位へ付けます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く位置で、
+Prettier は `a(); /* c */ b();` を、`a();` と、
+次の行の `/* c */ b();` にします。
 印、内容、ブロックコメントの継続列を保ちます。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -1757,7 +1774,7 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-内容、順序、複数行の内部、値の中の位置、未完 EOF の終端を保ちます。
+内容、順序、複数行の内部、値の中の位置、未完のディレクティブの中身を保ちます。
 独立した開始は所属本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブの行を周りの行と同じ段に置きます。
@@ -1778,6 +1795,7 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 複数行の description block の `}` の後にそのディレクティブがあるときも同じで、
 `accDescr {alpha`、改行、`beta} %%{wrap foo`、改行、` tf 23 evt End` は、
 `tf` の前の空白も含めて、そのまま残ります。
+落とすのは、語の引数の後の行末の空白だけです。
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
@@ -1788,7 +1806,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -2069,6 +2087,8 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 フレームのデータの本文（行内の波括弧の中か、
 `data` 宣言のブロック内）の引用符は、除くと図が変わるので残します。
 タイトルの引用符は、書かれたまま残します。
+mermaid.js はタイトルを行の終わりまで読むので、引用符はタイトルの文字で、
+[規則 3](./printed-form.ja.md#3-綴り)は、文字を書かれたまま残します。
 アクセシビリティの値の引用符は、
 除くとアクセシビリティのテキストが変わるので残します。
 
@@ -2103,8 +2123,11 @@ data D {
 ### Frontmatter yaml
 
 安全な本物の先頭フロントマターだけに共有 YAML 整形処理を使います。
-壊れた YAML、字下げ・空白付き囲み、HTML 引用符の危険、
+壊れた YAML、字下げした囲み、HTML 引用符の危険、
 囲みを作る本文は既存保護条件により原文を保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 YAML の入れ子は幅 0 でも正の最小字下げを使います。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)にあります。
 `textBeforeHeader` があれば見出しまでの前置部分全体を保ちます。
@@ -2121,7 +2144,7 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 
 [fixture: eventmodeling/frontmatter-yaml/html-frontmatter-guard-unchanged]
 
-[fixture: eventmodeling/frontmatter-yaml/delimiter-padding-kept]
+[fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
 [fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
 
@@ -2249,17 +2272,16 @@ mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
 を参照してください。
 末尾の LF はすでに読む文字です。
-必要な隠れた形・data の閉じの空白、保護原文、
-EOF に達する未完ディレクティブは字句上の終端を保ちます。
-共有の末尾方針に揃えつつ、ディレクティブ内容への LF 追加や、
-ブロック終端トークンの先読みの変更を避けます。
+data の閉じの空白と保護原文は字句上の終端を保ち、
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+共有の末尾方針に揃えつつ、ブロック終端トークンの先読みの変更を避けます。
 
 [fixture: eventmodeling/final-newline/final-common-line-newline]
 [fixture: eventmodeling/final-newline/final-blank-run-removed]
 
 [fixture: eventmodeling/final-newline/final-native-comment-newline]
 
-[fixture: eventmodeling/final-newline/final-hidden-closer-padding-kept]
+[fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 

@@ -226,6 +226,9 @@ venn-beta
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+続くものの間の空白とタブの連なりに、空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text]
 [fixture: venn/statements-one-per-line/directive-in-declaration-group]
@@ -551,7 +554,7 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 
 ```mmd
 venn-beta
-  set A["L"] : 002.00
+  set A["L"] : 2
     text item[" Label "]
 ```
 
@@ -564,6 +567,9 @@ Venn 図の `style` 文のプロパティの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 `#` と 5 桁か 7 桁の 16 進数だけのスタイルの値は色ではないので、
 その綴りを書かれたまま保ちます。
 
@@ -582,12 +588,26 @@ Venn 図の `style` 文のプロパティの色が対象です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 詳しくは、
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照してください。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、
-空白とタブの連なりも含めて、書かれたままです。
-大文字の関数（`RGB(1,2,3)`）と、複数行にわたる関数も、書かれたままです。
+こうした関数の、コンマの前、開き括弧 `(` の直後、
+閉じ括弧 `)` の直前にある空白とタブは、取り除きます。
+`style A fill:rgb( 1 ,2,3 )` は `style A fill: rgb(1, 2, 3)` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
+Prettier は `f( a , b )` を `f(a, b);` と印字します。
+そこにあるディレクティブは、両側の字句に接し、コンマの後のディレクティブは、
+両側に空白を 1 つずつ置きます。
+詳しくは
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+を参照してください。
+`style A fill:rgb( 1 %%{init: {}}%% ,2,3)` は、
+`style A fill: rgb(1%%{init: {}}%%, 2, 3)` と印字し、
+`style A fill:rgb(1,%%{init: {}}%%2,3)` は、
+`style A fill: rgb(1, %%{init: {}}%% 2, 3)` と印字します。
+大文字の関数（`RGB(1,2,3)`）と、複数行にわたる関数は、書かれたままです。
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-kept]
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped]
+[fixture: venn/directives/color-function-gaps]
+[fixture: colors/function-directive-touching-comma]
 [fixture: colors/functions-as-written]
 
 入力
@@ -746,7 +766,8 @@ Prettier がこの種類の記号の両側に印字するとおり、空白を 1
 通常の十進数のサイズは、最短の形で印字します。
 `+5` は `5`、`-.5` は `-0.5` にします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
-整数部の先頭のゼロと符号つきゼロの綴りを保ちます。
+整数部の先頭のゼロは除き、負のゼロは `0` と印字します。
+`007` は `7`、`-0` は `0` になります。
 mermaid.js は桁あふれした十進数のサイズを、Db に `Infinity` として保存しますが、
 サイズを `Infinity` と書くと拒否します。
 そのため、桁あふれしたサイズは十進数の綴りを保ちます。
@@ -791,24 +812,24 @@ mermaid.js は、サイズのない集合の Db のサイズを 10 とし、
 
 ```mmd
 venn-beta
-  set A : +02.50
+  set A : 2.5
   set B : -0.5
-  union A, B : 007
+  union A, B : 7
     text 007
 ```
 
 ### Style properties
 
 色関数のコンマ前後の空白を決めるときは、ディレクティブを越えて読みます。
-コンマの後の空白 1 つは、コンマに続くディレクティブの前に、
-そこにあった空白の代わりに置きます。
-ディレクティブの内容とその後の空白は、書かれたまま残します。
-`rgb(1,%%{x}%%  2,3)` は `rgb(1, %%{x}%%  2, 3)` と印字します。
+コンマに続くディレクティブは、そこにあった空白の代わりに、
+2 つの空白の間に置きます。
+ディレクティブの内容は、中の `)` も含めて書かれたまま残します。
+`rgb(1,%%{x}%%  2,3)` は `rgb(1, %%{x}%% 2, 3)` と印字します。
 コンマの後の空白とタブに与える空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
-[fixture: style-properties/word-run-directive-parenthesis-kept]
+[fixture: style-properties/color-function-directive-with-parenthesis]
 
 プロパティは `key: value` と印字します。
 コロンの前に空白はなく、後に空白が 1 つあります。
@@ -826,10 +847,11 @@ mermaid.js の行の規則は、コロンとハッシュの間に空白がある
 裸の値は、書かれた 1 つの `VennLiteral` です。
 単位の間の空白とタブの連続は、rgb・rgba の括弧の外では空白 1 つにします。
 単位と単位の間に空白があるかどうかは、書かれたまま保ちます。
-単位の間の空白 1 つは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+この 2 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 続けて並ぶ値の間と同じで、
-Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し、
+`1red` と `1 red` はそれぞれ書かれたまま印字します。
+前者は 1 つの値で、後者は 2 つの値だからです。
 括弧の中のコメント行（`style A fill:rgb(1,`、`%% ) x  y` の行、`2,3)`）は、
 値を読む前に除かれるので、その文字（`)` も）は値の一部ではなく、
 書かれたまま残ります。
@@ -837,7 +859,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
-rgb・rgba のトークン全体は、成分間の隙間も含め、書かれたまま保ちます。
+rgb・rgba の括弧の中の空白は、[色](#色)のとおりに印字します。
 引用符つきの値は、[Quotes](#quotes)のとおり、引用符なしで印字します。
 キーの大小文字は、変えると対象にするどの版でも図が変わるので保ちます。
 詳しくは
@@ -868,7 +890,7 @@ rgb・rgba のトークン全体は、成分間の隙間も含め、書かれた
 [fixture: venn/style-properties/colon-directive-before-hash-kept]
 [corpus fixture: venn/db-form-style-rgb]
 [fixture: venn/style-properties/style-color-space-differs]
-[fixture: venn/style-properties/word-run-directive-parenthesis-kept]
+[fixture: venn/style-properties/color-function-directive-with-parenthesis]
 [fixture: venn/style-properties/style-parentheses-comment-line-kept]
 [fixture: venn/style-properties/style-common-comment]
 [fixture: venn/style-properties/style-order-kept]
@@ -1209,7 +1231,7 @@ Venn 図のディレクティブか `%%` のテキストのあるタイトルは
 タイトルは書かれたまま残ります。
 `title T %%{x}%% U` と空白 2 つは変えません。
 先頭のディレクティブの後の空白は、空白 1 つで印字します。
-`title %%{x}%%  T  ` は `title %%{x}%% T  ` と印字します。
+`title %%{x}%%  T  ` は `title %%{x}%% T` と印字します。
 最初の表の Venn の列のとおりです。
 タイトルを始める閉じていないディレクティブは、
 改行と次の行の最初の語を引数に取ることがあるので（詳しくは
@@ -1301,12 +1323,7 @@ venn-beta
 を参照）。
 行内のディレクティブは行、順序、内容を保ち、隙間の中では、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-ただし、色関数の隙間では違います。
-`(` の直後、コンマの前、`)` の直前では、
-空白を書かれたまま残すので（[色](#色)を参照）、
-ディレクティブの両側の空白を書かれたまま残します。
-コンマの後では（[Style properties](#style-properties) を参照）、
-コンマの後を空白 1 つにして、ディレクティブの後の空白を書かれたまま残します。
+色関数の隙間も同じです。
 書かれたまま残す関数（[色](#色)を参照）、
 つまり大文字の関数（`RGB(`）や行をまたぐ関数では、
 ディレクティブも関数といっしょに書かれたまま残します。
@@ -1320,9 +1337,9 @@ venn-beta
 図が変わります。
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon]
-[fixture: venn/directives/color-function-gaps-kept]
+[fixture: venn/directives/color-function-gaps]
 [fixture: venn/directives/function-as-written-directive-kept]
-[fixture: venn/style-properties/word-run-directive-parenthesis-kept]
+[fixture: venn/style-properties/color-function-directive-with-parenthesis]
 [fixture: venn/directives/directive-in-value]
 [fixture: venn/directives/declaration-trailing-directive]
 
@@ -1347,7 +1364,7 @@ Venn のヘッダー行の文にはその役割がありません。
 セミコロンを保持する行もヘッダーとの関係を保ちます。
 閉じていないディレクティブの引数の後の空白は、
 保護するコメントの隙間に続く行でもディレクティブとともに取り込まれるため、
-そのまま保ちます。
+同じ行で後ろにテキストが続くときは、そのまま保ちます。
 `%%{x y text A t` では `y` と `text` の間の空白を保ちます。
 
 [fixture: venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]
@@ -1625,8 +1642,10 @@ FF を本文の隙間として受理はしません。
 
 フロントマターには共通の保護つき YAML 整形を使い、
 Prettier が YAML を印字する形にします。
-区切り、閉じる行の余白、ヘッダー前のコメントとディレクティブ、
-title の上書きの役割を保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+ヘッダー前のコメントとディレクティブ、title の上書きの役割を保ちます。
 不正、字下げつき、HTML に影響するもの、区切りが変わる YAML は保ちます。
 効果のないアクセシビリティのメタデータも残します。
 
@@ -1672,8 +1691,8 @@ Prettier は JavaScript、CSS、YAML、Markdown で、
 通常のテキストを改行 1 つで終え、末尾に空行を残しません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 通常の入力の末尾にもこの形を与えます。
-保護するコメントの隙間と末尾までの閉じないディレクティブは終端を保ち、
-値の末尾空白も残します。
+保護するコメントの隙間は終端を保ち、値の末尾空白も残します。
+末尾までの閉じないディレクティブの後にも、最後の改行を足します。
 Markdown は同じ Venn の規則の外側にフェンスとコンテナーの字下げを付けます。
 
 [fixture: venn/final-newline/bounded-argument-eof]

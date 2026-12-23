@@ -422,6 +422,10 @@
   and the examples of its documentation write the colors of a `sequenceDiagram`
   with the space, so the same color came out in two forms. Now these colors have a
   space after each comma, giving each color one form.
+  
+  > **NOTE:**\
+  > Overturned in the next release: these color functions are also printed
+  > without spaces or tabs after the `(` and before a comma or the `)`.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `TB` in the header of a `flowchart` as `TD`: `flowchart TB` becomes
   `flowchart TD`. Before, since 0.6.0, the direction stayed as written, because
@@ -1113,6 +1117,11 @@
   `classDef c stroke-dasharray: 5 5`. A style that starts with a `:`, or whose `:`
   follows an escaped space, is printed like the others: `style A :  red   x`
   becomes `style A : red x`.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the spaces and tabs just inside a
+  > parenthesis of a style, those of `url(` and of a venn color function
+  > included, are left out, as in `style A fill: url(a,b)`.
 
 - [#72](https://github.com/mmd-toolkit/mmd-toolkit/pull/72) [`a8d4172`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a8d4172fb7f48e1d9c6eb5ff6703a4484c05c58a) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Leave out the whitespace at the end of the line of a flowchart `subgraph` whose
   name has several words, and print the whitespace between the name and a
