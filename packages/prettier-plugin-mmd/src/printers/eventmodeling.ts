@@ -23,6 +23,12 @@ export const eventmodelingPrinter: FlatHiddenPrinter =
           region.end <= item.range[0] &&
           source.text.slice(region.end, item.range[0]).trim() === "",
       ),
+    needsNoLineEnd: (item) =>
+      item.type === "EventmodelingTimeFrameStatement" ||
+      item.type === "EventmodelingResetFrameStatement" ||
+      item.type === "EventmodelingModelEntityStatement" ||
+      item.type === "EventmodelingGwtStatement" ||
+      item.type === "EventmodelingAccDescrBlockStatement",
     retainsClosingBoundary: (item) =>
       classifyEventmodelingStatement(item).kind === "data",
     prefixes: (item) => ("textBefore" in item ? item.textBefore : []),
