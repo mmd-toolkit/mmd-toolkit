@@ -1811,6 +1811,10 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 [fixture: subgraphs/title-beside-directive-runs]
 
 そこにある U+2028 と U+2029 は、そのまま残します。
+空白にすると、対象にする版の一部が違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 between an ER subgraph name and its title]
 [test: U+2029 between an ER subgraph name and its title]
@@ -2956,6 +2960,8 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。
+mermaid.js は ER 図のスタイルを空白なしで読むので、
+色は `#F9Fab` という語の一部になり、色ではないからです。
 `style A fill:#F9F ;`、改行、`ab` も、
 行の規則が無視する `;` の次の行まで文が続くので、書かれたまま残します。
 

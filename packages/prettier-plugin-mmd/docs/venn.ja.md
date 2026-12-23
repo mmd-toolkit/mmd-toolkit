@@ -226,6 +226,9 @@ venn-beta
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+続くものの間の空白とタブの連なりに、空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text]
 [fixture: venn/statements-one-per-line/directive-in-declaration-group]
@@ -564,6 +567,9 @@ Venn 図の `style` 文のプロパティの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 `#` と 5 桁か 7 桁の 16 進数だけのスタイルの値は色ではないので、
 その綴りを書かれたまま保ちます。
 

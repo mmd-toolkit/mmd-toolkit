@@ -674,6 +674,9 @@ architecture-beta
 1 つのダッシュ、角括弧ラベル全体、印を視覚上の1単位にします。
 通常の外側の隙間と、ラベルの括弧に接する空白、タブ、改行しない空白を、
 group や service のタイトルと同じく除きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は `f( a )` を `f(a);` と印字します。
 [ラベルの内容](#label-content) を参照してください。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
@@ -831,6 +834,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   最初のディレクティブの前のテキストにある `;` はテキストの一部で、
   ここでは何も変えません。
   `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+  各コメントの前を空白 1 つにし、行末の空白を落として印字します。
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 

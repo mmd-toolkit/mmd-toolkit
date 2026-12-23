@@ -663,6 +663,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   最初のディレクティブの前のテキストにある `;` はテキストの一部で、
   ここでは何も変えません。
   `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+  各コメントの前を空白 1 つにし、行末の空白を落として印字します。
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 

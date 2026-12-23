@@ -1558,6 +1558,9 @@ mermaid.js がラベルのスタイルとして読みません。
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえる形（`linkStyle 0 fill    : red` と
 `linkStyle 1,2 fill  : blue`）も、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白とタブで `:` の列をそろえる形を与えません。
+Prettier は CSS の `a   : b` を `a: b` と印字します。
 対象にする版に、辺のラベルのスタイルを辺のスタイルから作り、
 その中の最初の `fill:` を `color:` に置き換えるものがあります。
 swimlane 図では、最初のスタイルの中だけを置き換えます。
@@ -1679,6 +1682,8 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 バックスラッシュの後で `:` の前にある空白も残し、その空白の後ろの空白は、
 ほかの `:` の前と同じく除きます。
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
@@ -4497,7 +4502,7 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 そのような版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
 図の向きが `TB` のときは `LR`、そうでないときは `TB` で並べます。
 取り出すのは、自分の `direction` の文がなく、メンバーがあり、
-中の頂点と外の頂点を結ぶ接続がない subgraph です。
+中の頂点か subgraph と、外のものを結ぶ接続がない subgraph です。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
@@ -4508,7 +4513,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 ただし、仕様の一覧にある `accTitle` や `accDescr` の文の値と `;` は、
 図のノードではないので、それだけを持つ subgraph は空として扱います。
 `click` が同じ id を挙げても同じです。
-subgraph の id への接続、id からの接続は、その subgraph を外につなぎません。
+その subgraph 自身の id への接続と、id からの接続は、
+その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
 ほかの対象にする版は、2 つで同じに描きます。
 各版の既定の配置と、
@@ -4531,6 +4537,7 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
+[fixture: direction/header-tb-link-to-nested-subgraph-id]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
@@ -4568,8 +4575,21 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
-mermaid.js は subgraph の中の `direction` の文の `TD` を、
-書かれたとおりに保つので、そこで変えると図が変わります。
+外とつながらない subgraph の中に、何段目であっても、
+自分の `direction` の文がなく、メンバーがあり、
+外とつながらない subgraph があるとき、
+外側の subgraph の `direction` の `TD` は `TB` と印字しません。
+対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+この文では、subgraph の id と、その中の node との接続も、
+その subgraph を外につなぐものとして数えます。
+`A` を持つ `subgraph I` に対する `A --> I` がその例です。
+その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
@@ -4582,6 +4602,12 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 
 [fixture: direction/swimlane-header-td-one-form]
 [fixture: direction/swimlane-header-td-one-form-after-directive]
+[fixture: direction/statement-td-kept-holding-subgraph]
+[fixture: direction/swimlane-statement-td-kept-holding-subgraph]
+[fixture: direction/statement-td-kept-holding-subgraph-with-direction]
+[fixture: direction/statement-td-kept-holding-linked-subgraph]
+[fixture: direction/statement-td-kept-holding-deeper-subgraph]
+[fixture: direction/statement-td-kept-in-linked-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
@@ -4964,6 +4990,9 @@ flowchart と swimlane 図の `style`、`classDef`、
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -5371,6 +5400,10 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [test: prints a form feed before a comment as one space]
 
 `%%` の前のノーブレークスペースは、その連なりに入らず、書かれたまま残します。
+CSS はこれを空白ではなく値の文字として数え、
+Prettier は CSS の `a { fill: red\u00a0%% c; }`
+のノーブレークスペースを書かれたまま印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は書かれた形を与えます。
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 

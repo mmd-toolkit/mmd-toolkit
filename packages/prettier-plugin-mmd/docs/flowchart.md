@@ -1511,10 +1511,12 @@ up no column. Where successive lines have the same width before the colon
 in one column with one space already, so the longer run adds width and aligns
 nothing. On lines of different widths before the colon whose longer runs put the
 colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`), one space is printed. A version that counts makes
-the style of the label of a link from the styles of the link and puts `color:`
-in the place of the first `fill:` in them, or, in a swimlane diagram, in the
-first style only, and `fill :` is no `fill:` (see
+`linkStyle 1,2 fill  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`. A
+version that counts makes the style of the label of a link from the styles of
+the link and puts `color:` in the place of the first `fill:` in them, or, in a
+swimlane diagram, in the first style only, and `fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -1623,13 +1625,14 @@ In a `style` and a `linkStyle` the `,` ends a style whatever stands before it.
 
 A space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as before any `:`: `style A fill\   :#f00` is printed
-`style A fill\ : #f00`. The whitespace after the space that follows the
-backslash is a gap before a key colon, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. The styles of a statement stay as written where a directive stands
-inside the statement, before the end of its last style, where a style is all
-whitespace, or where a style holds a line break or its line holds a kept `;`. A
-directive in the gap before the first style is placed as under
+`style A fill\ : #f00`. The space that stays is no whitespace beside the colon,
+since CSS reads the character after a backslash as a character of the name. The
+whitespace after the space that follows the backslash is a gap before a key
+colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+for spaces and tabs. The styles of a statement stay as written where a directive
+stands inside the statement, before the end of its last style, where a style is
+all whitespace, or where a style holds a line break or its line holds a kept
+`;`. A directive in the gap before the first style is placed as under
 [Directives](#directives). A directive after the last style is no part of the
 statement, which is formatted as usual. In flowchart and swimlane, a `%%` that
 starts no directive and stands before any U+2028 or U+2029 is part of the style
@@ -4276,9 +4279,9 @@ figure differently with `TB` and with `TD`. The dagre layout of such a version
 takes a subgraph out of the figure and lays it out alone, in `LR` where the
 direction of the figure is `TB` and in `TB` where it is not, and it does so for
 a subgraph that has no `direction` statement of its own, has a member, and has
-no link between a vertex inside it and a vertex outside it. So the header stays
-as written where the flowchart has such a subgraph, and is printed `TD`
-otherwise: with no subgraph, with only subgraphs that a link joins to the
+no link that joins a vertex or a subgraph inside it to one outside it. So the
+header stays as written where the flowchart has such a subgraph, and is printed
+`TD` otherwise: with no subgraph, with only subgraphs that a link joins to the
 outside, that have a `direction` statement, or that are empty. The members of a
 subgraph are those that the specification defines (a vertex that an earlier
 subgraph has belongs to that one; a nested subgraph is a member of the one
@@ -4286,7 +4289,7 @@ around it, so its vertices are inside both), except that the value of an
 `accTitle` or `accDescr` statement and a `;`, which the list of the
 specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
-the id of a subgraph, or from it, does not join the subgraph to the outside, and
+the id of the subgraph itself, or from it, does not join it to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
 that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
@@ -4306,6 +4309,7 @@ direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept] [fixture:
 direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
+direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
@@ -4342,19 +4346,35 @@ direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
-`direction` statement in a subgraph as written, so changing it there would
-change the diagram. The header of a swimlane diagram is printed with `TB` for
-`TD`, as the header of an agentflow diagram is (see
-[Header](./agentflow.md#header)); every version that counts for either draws the
-two the same (see
+A `direction` statement is kept as written. Where a subgraph that no link joins
+to the outside holds, at any depth, a subgraph that has no `direction` statement
+of its own, has a member, and that no link joins to the outside, the `TD` of the
+outer one is not printed `TB`, since some of the versions and layouts that count
+lay the inner one out differently with `TD` than with `TB` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In this sentence, a link between the id of a subgraph and a node inside it, as
+`A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
+outside: every version that counts and accepts the `TD` then draws it the same
+as `TB`.
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
+The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
+an agentflow diagram is (see [Header](./agentflow.md#header)); every version
+that counts for either draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
 too (`swimlane-beta%%{init: {}}%% TD` becomes
 `swimlane-beta %%{init: {}}%% TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
-direction/swimlane-header-td-one-form-after-directive]
+direction/swimlane-header-td-one-form-after-directive] [fixture:
+direction/statement-td-kept-holding-subgraph] [fixture:
+direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
+direction/statement-td-kept-holding-subgraph-with-direction] [fixture:
+direction/statement-td-kept-holding-linked-subgraph] [fixture:
+direction/statement-td-kept-holding-deeper-subgraph] [fixture:
+direction/statement-td-kept-in-linked-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
@@ -4717,6 +4737,8 @@ are printed so. A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand
 alone in the value of a style; it is never shortened, and a text that is no
 color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
@@ -5092,7 +5114,10 @@ words of the style that holds them.
 [test: prints a form feed before a comment as one space]
 
 A no-break space before the `%%` is no part of such a run, and it stays as
-written.
+written. CSS counts it as a character of the value, not as whitespace, and
+Prettier prints the no-break space of CSS `a { fill: red\u00a0%% c; }` as
+written, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+written form.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 

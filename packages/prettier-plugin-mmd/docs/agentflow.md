@@ -322,8 +322,12 @@ U+2029 between a connector name and its title]
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `connector github@{ protocol: "mcp" }`, and `flow F  @{ a: 1 }` is printed
-`flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
-block touching the id or title before it
+`flow F@{ a: 1 }`. A flowchart prints the `@{` of a node touching its name too,
+since it rejects a space there (see
+[Whitespace between tokens](./flowchart.md#whitespace-between-tokens)), and
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+that form. The documentation of mermaid.js writes the `@{` of a data block
+touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
 A name that holds a directive is kept as written, as above. A `%%` that touches
 the name is part of it and no comment, so the `@{` touches that name as well:
@@ -989,6 +993,8 @@ their colons stand in one column with one space already, so the longer run adds
 width and aligns nothing. On lines of different widths before the colon whose
 longer runs put the colons in one column (`classDef c stroke   : red` and
 `classDef dd stroke  : blue`), one space is printed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no column of
+colons for spaces and tabs: Prettier prints `a   : b` in CSS as `a: b`.
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
 single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
@@ -1033,6 +1039,8 @@ drawing in every version that counts (see
 in a `style` and a `linkStyle` the `,` ends a style whatever stands before it. A
 space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
+The space that stays is no whitespace beside the colon, since CSS reads the
+character after a backslash as a character of the name.
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
@@ -2068,22 +2076,34 @@ use the count of Unicode characters.
 ### Direction
 
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
-[Indentation](./flowchart.md#indentation) exception for the same reasons: TD is
-observable within a container, and indentation can make a line become a
-direction statement before its accessibility text is read. Keep the written
-keyword, direction value, ignored text before and after it, and authored line
-breaks. Mermaid chooses a direction by its ordered direction alternatives and
-the last matching occurrence within that alternative; formatting does not
-replace that choice with the last direction-looking word. Normalize only
-ordinary gaps. `direction` is a keyword before the value it takes.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
-spaces and tabs between them. The spaces and tabs at the end of the line, after
-the ignored text, are removed, since
+[Indentation](./flowchart.md#indentation) exception for the same reasons. Where
+a `flow` that no link joins to the outside holds, at any depth, a `flow` that
+has no `direction` statement of its own, has a member, and that no link joins to
+the outside, the `TD` of the outer one is not printed `TB`, since some of the
+versions and layouts that count lay the inner one out differently with `TD` than
+with `TB`. A link joins a `flow` to the outside as
+[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
+a link between the id of a `flow` and a node inside it.
+
+[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+
+Indentation can make a line become a direction statement before its
+accessibility text is read (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep the written keyword, direction value, ignored text before and after it, and
+authored line breaks. Mermaid chooses a direction by its ordered direction
+alternatives and the last matching occurrence within that alternative;
+formatting does not replace that choice with the last direction-looking word.
+Normalize only ordinary gaps. `direction` is a keyword before the value it
+takes. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+for spaces and tabs between them. The spaces and tabs at the end of the line,
+after the ignored text, are removed, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
 `direction LR %% d;  ` is printed `direction LR %% d;`.
 
-[fixture: direction/direction-text] [corpus fixture:
+[fixture: direction/direction-td-holding-flow] [fixture:
+direction/direction-text] [corpus fixture:
 agentflow/lex-direction-value-priority] [fixture:
 direction/direction-block-directive] [fixture: direction/direction-gaps]
 [fixture: direction/direction-keyword-directive] [fixture:
@@ -2283,7 +2303,11 @@ Accepted NBSP/U+2028/U+2029 interior whitespace also disappears.
 
 [test: accessibility blocks: agentflow empty-block-unicode]
 
-Kept lines and directive interiors retain their authored layout.
+Kept lines and directive interiors retain their authored layout. A directive
+that touches both braces of an empty description block stays touching them. That
+is the form that rule 1 gives a comment alone in braces, as Prettier prints
+`x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [fixture: accessibility/empty-block-semicolon-kept] [fixture:
 accessibility/empty-block-directive-kept]

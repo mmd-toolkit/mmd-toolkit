@@ -658,7 +658,11 @@ block description's line breaks form part of its value in mermaid.js. The
 whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
-their complete source. The interior of a directive stays as written under
+their complete source. A directive that touches both braces of an empty block
+stays touching them. That is the form that rule 1 gives a comment alone in
+braces, as Prettier prints `x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
+The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,

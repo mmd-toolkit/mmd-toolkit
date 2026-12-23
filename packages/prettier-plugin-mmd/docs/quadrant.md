@@ -427,11 +427,14 @@ class name touches the `:::` (`A:::c1: [0.3, 0.6]`): some of the versions that
 count read `A:::c1: [0.3, 0.6]` and reject `A::: c1: [0.3, 0.6]`, with a space
 after the `:::`, so none is written. See
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count).
-The `:` touches the class name, whatever whitespace was written before it, as
-the following sentences say. The coordinates are kept as written (`0.30` stays
-`0.30`), apart from the whitespace at their ends, which is dropped. The name
-before the `:` is a text like any other: the whitespace at its ends is dropped,
-and a run of spaces and tabs inside it is printed as one space (see
+`:::` stands between two things, but the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives there,
+`A ::: c1: [0.3, 0.6]`, is rejected. The `:` touches the class name, whatever
+whitespace was written before it, as the following sentences say. The
+coordinates are kept as written (`0.30` stays `0.30`), apart from the whitespace
+at their ends, which is dropped. The name before the `:` is a text like any
+other: the whitespace at its ends is dropped, and a run of spaces and tabs
+inside it is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Each line adds a point, so the colon is not the colon of a key, and the examples
 in the documentation of mermaid.js decide the whitespace before it (step 3 of
@@ -441,9 +444,9 @@ writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)),
 as in `Campaign A: [0.3, 0.6]` and `Campaign B:::class1: [0.8, 0.1]`.
 
-[fixture: points/colon-touches-the-name] [fixture:
-points/spaces-inside-the-brackets] [fixture:
-points/name-whitespace-at-the-ends-dropped] [fixture:
+[corpus fixture: quadrant/gram-class-spaces-around-marker] [fixture:
+points/colon-touches-the-name] [fixture: points/spaces-inside-the-brackets]
+[fixture: points/name-whitespace-at-the-ends-dropped] [fixture:
 points/name-inner-runs-collapsed] [fixture: points/string-names] [fixture:
 points/class-name] [fixture: points/coordinates-as-written] [fixture:
 points/trailing-whitespace-dropped]
@@ -872,7 +875,10 @@ Unicode and tab interiors]
 Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
 defines. A directive that touches both braces of such a block stays touching
-them. It stands on a line of its own, also after the header and after another
+them. That is the form that rule 1 gives a comment alone in braces, as Prettier
+prints `x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
+The block stands on a line of its own, also after the header and after another
 statement, where the grammar takes it: mermaid.js reads it as nothing wherever
 it stands, and the grammar takes it where a statement starts and after the last
 unit of a statement. A block on one line that holds only directives has no space

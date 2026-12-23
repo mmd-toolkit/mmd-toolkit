@@ -732,9 +732,11 @@ A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma for
 spaces and tabs as Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
 `font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
-the whitespace after that space goes. An escaped space at the end of a style
-name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-any further spaces and tabs before the key colon.
+the whitespace after that space goes. The space that stays is no whitespace
+beside the colon, since CSS reads the character after a backslash as a character
+of the name. An escaped space at the end of a style name stays.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes any further
+spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 

@@ -5720,6 +5720,11 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap\n  root\n    a[x] %% c\n   y\n",
   ],
   [
+    "U+2028 before a line feed after a comment after a shape",
+    "mindmap\n  root\n    a[x] %% c\u2028\n    b\n",
+    "mindmap\n  root\n    a[x] %% c\n\n    b\n",
+  ],
+  [
     "U+2028 after a comment after an icon",
     "mindmap\n  root\n    a\n    ::icon(x) %% c\u2028    b\n",
     "mindmap\n  root\n    a\n    ::icon(x) %% c\n     b\n",

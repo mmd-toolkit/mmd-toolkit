@@ -1998,8 +1998,10 @@ The printer neither adds nor removes quotes. A name has no form in quotes:
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A quote in the body of the data of a frame, in braces on the line or in a block
 of a `data` declaration, stays because removing it changes the drawing; quotes
-in a title stay as written, and quotes in an accessibility value stay because
-removing them changes the accessible text.
+in a title stay as written, since mermaid.js reads a title to the end of its
+line, so they are characters of the title, which
+[rule 3](./printed-form.md#3-a-spelling) keeps as written, and quotes in an
+accessibility value stay because removing them changes the accessible text.
 
 [fixture: quotes/quotes-as-written]
 
