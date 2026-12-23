@@ -2014,13 +2014,15 @@ native style units whatever whitespace separates them: `stroke-dasharray: 5 5`
 still means `stroke-dasharray:55`, so the Db does not change. For example,
 `fill   : navy, stroke  : black` becomes `fill: navy, stroke: black`. A header
 or exterior line break that ordinarily joins does not delay this spacing until
-another formatting. Style interiors containing line separators, owned trivia,
-and statements with a kept semicolon on their physical line retain the existing
-style layout. The keywords `style` and `classDef` keep the case in which they
-are written (see
+another formatting. A comment or a directive before the first style does not
+keep the styles from being printed so. Style interiors containing line
+separators, a comment or a directive from the first style on, and statements
+with a kept semicolon on their physical line retain the existing style layout.
+The keywords `style` and `classDef` keep the case in which they are written (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
-[fixture: styles-and-classes/style-unit-padding] [fixture:
+[fixture: styles-and-classes/styles-after-directive] [fixture:
+styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
 [fixture: styles-and-classes/class-lists] [fixture:
 styles-and-classes/styles-as-written] [fixture:
@@ -2309,7 +2311,7 @@ which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
 any other directive line of the block, as above. At the start of the block it
 stands one level inside the block, and among the lines of text it stays as
-written.
+written, but for the whitespace at the end of its line after a word argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2704,7 +2706,16 @@ the text after it stand on the next line. The fourth form is after `direction`,
 after the colon of `accTitle`, and after the keyword of a `style` or a
 `classDef` statement, where the gap stays as written: rule 2 gives that form,
 since [flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or
-U+2029 at these places as written. The other places are not stated here.
+U+2029 at these places as written. The other places are not stated here. Between
+the name of a subgraph and its title, the character stays, since some of the
+versions that count draw the line without it, `S%%{x}%%["t"]`, differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
+they do so because, in the pinned mermaid.js, a space or a line break in place
+of the character draws another figure or is rejected. Between the name of a
+`classDef` statement and what follows it, the character is part of the name:
+with a space in its place, an entity of the class `c` draws otherwise in the
+pinned mermaid.js.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
@@ -2888,9 +2899,11 @@ directive with a space after it in the gap between the type and the name of an
 ER attribute]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -3597,11 +3610,13 @@ before the first line break of each gap stays unchanged, and the whitespace
 inside the text of an accessibility statement follows the rules of its text,
 here as on one line: a run of spaces and tabs inside the text of an `accDescr`
 is printed as one space, and that of an `accTitle` stays as written (see
-[Accessibility statements](#accessibility-statements)). The whitespace inside a
-style stays as written, as said below, where on one line a run between two words
-of a style is printed as one space (see
-[Styles and classes](#styles-and-classes)). A line break next to a comment or a
-directive stays, and so does the whitespace before it, as
+[Accessibility statements](#accessibility-statements)). The styles of a
+`classDef` or `style` statement whose text holds no `;` are printed as on one
+line, where no comment or directive stands between them: the colon, a run
+between two words of a style, and the colors are those of
+[Styles and classes](#styles-and-classes). The whitespace inside a style of a
+statement that holds a `;` stays as written, as said below. A line break next to
+a comment or a directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -3618,14 +3633,14 @@ of spaces, tabs, no-break spaces, and U+3000 after a comma between two styles,
 and a run of spaces and tabs before it, as one space, on the first line and on
 the lines after it. A vertical tab, a form feed, and every other wide space
 (U+1680, U+2000 to U+200A, U+202F, U+205F, and U+FEFF) after a comma are printed
-as one space too, and so are a vertical tab and a form feed before it. The
-statement keeps a run at the end of a line, a run around the colon of a style, a
-run inside the text of a style, and a wide space (a no-break space, U+1680,
-U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma
-as written, with its color. The run at the end of the line of `classDef` and of
-`style` stays before a comment line, since some of the versions that count
-reject `classDef c` and `style` followed directly by a line break, and the
-others read neither text (see
+as one space too, and so are a vertical tab and a form feed before it. A
+statement that holds a `;` keeps a run at the end of a line, a run around the
+colon of a style, a run inside the text of a style, and a wide space (a no-break
+space, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028
+before a comma as written, with its color. The run at the end of the line of
+`classDef` and of `style` stays before a comment line, since some of the
+versions that count reject `classDef c` and `style` followed directly by a line
+break, and the others read neither text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its colors are printed as under [Colors](#colors) where a comma follows the
 color, also after whitespace and a line break, and for the last color of the
@@ -3645,8 +3660,8 @@ U+2028, or a U+2029 separates from the `;` that ends the text of the style
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-kept] [fixture:
-multi-line-statements/style-runs-after-directive-kept] [fixture:
+multi-line-statements/classdef-styles-after-directive] [fixture:
+multi-line-statements/style-styles-after-directive] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
