@@ -1069,20 +1069,11 @@ export function keptWithDirectiveEnd(
   source: Source,
   start: number,
   end: number,
-  separatorInDirective: "ends" | "removed" = "ends",
   gapBeforeFirstDirective: "kept" | "oneSpace" = "kept",
   textEdits: readonly TextEdit[] = [],
 ): AtomLayout {
   const layout = keptWithEdits(source, start, end, textEdits)
-  if (
-    !endsWithDirectives(
-      source,
-      [start, end],
-      isSpaceOrTab,
-      separatorInDirective,
-    )
-  )
-    return layout
+  if (!endsWithDirectives(source, [start, end])) return layout
   let edits = collectTextEndEdits(source, start, end, "kept")
   if (gapBeforeFirstDirective === "oneSpace") {
     // A no-break space and the like looks like a space, so the gap before the

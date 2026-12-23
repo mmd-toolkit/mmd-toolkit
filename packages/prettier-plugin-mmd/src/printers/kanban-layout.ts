@@ -183,7 +183,6 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
           source,
           start,
           line.range[1],
-          "removed",
           "oneSpace",
           wordEdits,
         )
@@ -192,14 +191,7 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
       // column and its decorations keep as written (docs/kanban.md, Final
       // newline).
       return line.depth === 2
-        ? keptWithDirectiveEnd(
-            source,
-            start,
-            line.range[1],
-            "ends",
-            "kept",
-            wordEdits,
-          )
+        ? keptWithDirectiveEnd(source, start, line.range[1], "kept", wordEdits)
         : keptWithEdits(source, start, line.range[1], wordEdits)
     }
     return {
