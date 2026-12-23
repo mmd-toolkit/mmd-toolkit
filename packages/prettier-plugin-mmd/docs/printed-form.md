@@ -527,13 +527,20 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that lines the colons of a timeline or of a user journey up stays
-  as written. [Periods and events](./timeline.md#periods-and-events) and
-  [Task data](./journey.md#task-data) define it. In a timeline it is a form
+- The padding that lines the colons of a timeline up stays as written.
+  [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
-  [Forms decided under rule 4](#forms-decided-under-rule-4)). A user journey has
-  it by [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have): its task is a
-  text, a colon, and data, as the period of a timeline is.
+  [Forms decided under rule 4](#forms-decided-under-rule-4)).
+- The tasks of a user journey are not lined up, and the colon touches the
+  description, as step 3 of [Which kind a colon is](#which-kind-a-colon-is)
+  gives it, so `Make tea    : 5: Me` is `Make tea: 5: Me`: a form decided under
+  [rule 4](#4-where-none-of-these-rules-gives-a-form). A change of one task then
+  changes no other line, while in a column that is kept or made, a longer name
+  moves every line or leaves the column broken. The examples of a journey in the
+  documentation of mermaid.js line no colons up, where the colons of a Gantt
+  chart are written with whitespace before them. The formatter does not print
+  this form yet: [Task data](./journey.md#task-data) says where it keeps the
+  padding.
 - Where the padding stands between two parts of a statement and in no text, as
   before the `in` of an architecture diagram, the `tag:` of a commit, the colon
   of a packet block, and the name of an attribute in an ER diagram, the lines
@@ -544,7 +551,7 @@ of its diagram type.
   or made, a longer name moves every line or leaves the column broken. The
   examples in the documentation of mermaid.js line none of these up.
 
-In the first two, the line begins with a text of the author, and mermaid.js
+In the first three, the line begins with a text of the author, and mermaid.js
 reads the padding as the end of that text: the task `Make tea    : 5` is the
 text `Make tea    ` in the Db. In the last, the padding is in no text.
 
@@ -1008,6 +1015,10 @@ and where it does not.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
+- In a user journey, the tasks of a section are not lined up:
+  `Make tea    : 5: Me` is `Make tea: 5: Me`. The formatter does not print this
+  form yet (see
+  [Padding that lines a column up](#padding-that-lines-a-column-up)).
 - Padding between two parts of a statement lines nothing up:
   `service a     in p` above `service bbbbb in p` in an architecture diagram
   loses its padding (see
