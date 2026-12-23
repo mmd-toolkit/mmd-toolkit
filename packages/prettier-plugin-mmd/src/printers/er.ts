@@ -41,6 +41,7 @@ import {
   touchesKeywordWithDash,
   layoutAttribute,
   layoutBlockOpening,
+  opensJoinedLine,
   layoutErStatement,
   layoutSubgraphOpening,
 } from "./er-layout.ts"
@@ -320,8 +321,17 @@ function printAttributeBlock(
     },
     attributeBlockRules(source),
   )
+  // An attribute on the line of its `{` stands after one space, as Prettier
+  // prints the inside of braces on one line, also where the source has none,
+  // unless a joining region keeps that line (docs/er.md, Attribute blocks).
+  const after = source.text[opening.range[1]]
+  const touchesBrace =
+    block.continuesOpeningLine &&
+    !isWhitespace(after) &&
+    after !== "%" &&
+    !opensJoinedLine(source, statement, opening)
   return printClosedBlock(
-    openingLine(opened, block, false),
+    openingLine(touchesBrace ? [opened, " "] : opened, block, false),
     block,
     closing.value,
     depth,

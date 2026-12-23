@@ -279,12 +279,12 @@ and so is the line of a subgraph header that holds an empty description block
 and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
 holds `direction`; the statements of such a line stay together on it. A block on
 it is printed as a block. An attribute on the line of its `{` stays there where
-that line is one of these lines: after one space where the source has whitespace
-between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it. The spaces and tabs after a `{` that
-ends its line are dropped. A block written on one line stays on one line, with
-one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
-holds a `;`, where its `}` goes to a line of its own.
+that line is one of these lines, after one space, also where the source has none
+there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+inside of braces on one line. The spaces and tabs after a `{` that ends its line
+are dropped. A block written on one line stays on one line, with one space
+before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
+that holds a `;`, where its `}` goes to a line of its own.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:

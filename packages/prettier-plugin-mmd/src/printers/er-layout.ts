@@ -420,6 +420,22 @@ export function findSubgraphHeaderEnd(
 }
 
 /**
+ * Whether a joining region joins the line that opens an attribute block, which
+ * is then printed as written up to what follows its `{`.
+ */
+export function opensJoinedLine(
+  source: Source,
+  statement: ErEntityStatement,
+  opening: Token,
+): boolean {
+  return holdsJoiningRegion(
+    source,
+    lineStartOf(source, statement.range[0]),
+    opening.range[1],
+  )
+}
+
+/**
  * The layout of the line that opens an attribute block, from the start of
  * the entity statement to the end of its `{`: its name, alias, and classes.
  * One space stands before the `{` (docs/er.md, Attribute blocks).
@@ -429,13 +445,7 @@ export function layoutBlockOpening(
   statement: ErEntityStatement,
   opening: Token,
 ): AtomLayout {
-  if (
-    holdsJoiningRegion(
-      source,
-      lineStartOf(source, statement.range[0]),
-      opening.range[1],
-    )
-  ) {
+  if (opensJoinedLine(source, statement, opening)) {
     return keptAsWritten(statement.range[0], opening.range[1])
   }
   const rules = entityHeaderRules(source, statement)
