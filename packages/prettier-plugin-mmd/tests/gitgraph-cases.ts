@@ -18,7 +18,7 @@ export const gitgraphCases: readonly GitgraphCase[] = [
   {
     name: "gitgraph/hidden-directives/hidden-physical-multiline",
     input: "gitGraph\n%%{!\nA\u2028B\u2029C\n}%% \ncommit\n",
-    output: "gitGraph\n  %%{!\nA\u2028B\u2029C\n}%% \n  commit\n",
+    output: "gitGraph\n  %%{!\nA\u2028B\u2029C\n}%%\n  commit\n",
     options: {},
   },
   {

@@ -123,6 +123,12 @@ interface StyleReading {
    */
   readonly joinsFormFeeds: boolean
   /**
+   * The printer leaves out the spaces and tabs just inside a parenthesis, so
+   * they are no margin: everywhere but in a `style` of a state diagram whose
+   * styles hold no second `:`.
+   */
+  readonly dropsParenthesisPadding: boolean
+  /**
    * The style is one of a node of an agentflow diagram, which mermaid.js draws
    * without any whitespace at the end of the last style, and the printer
    * leaves all of it out, so whitespace of every kind there is no margin; in
@@ -148,12 +154,16 @@ function withoutStyleMargins(
     splitsLabelStyles,
     collapsesWordGaps,
     joinsFormFeeds,
+    dropsParenthesisPadding,
     dropsEveryWhitespaceAtEnd,
   }: StyleReading,
 ): string {
-  const style = collapsesWordGaps
+  const collapsed = collapsesWordGaps
     ? withoutWordRuns(written, joinsFormFeeds)
     : written
+  const style = dropsParenthesisPadding
+    ? withoutParenthesisPadding(collapsed)
+    : collapsed
   const trimmed = trimCssWhitespaceStart(
     dropsEveryWhitespaceAtEnd ? style.trimEnd() : trimCssWhitespaceEnd(style),
   )
@@ -210,6 +220,12 @@ function isCssWhitespace(character: string | undefined): boolean {
   )
 }
 
+/** Whether the styles hold a second `:`, which 10.9.8 rejects in a `style` of a state diagram. */
+function holdsSecondColon(styles: readonly unknown[]): boolean {
+  const text = styles.map(String).join(",")
+  return text.indexOf(":") !== text.lastIndexOf(":")
+}
+
 /** The text without the CSS whitespace at its start. */
 function trimCssWhitespaceStart(text: string): string {
   let start = 0
@@ -262,6 +278,49 @@ function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
     position = next
   }
   return result
+}
+
+/**
+ * The text of a style without the spaces and tabs just inside its parentheses
+ * and at the ends of the parentheses of `url(`, which the printer leaves out
+ * and CSS does not read. A string, a comment, and an escape keep their text.
+ */
+function withoutParenthesisPadding(text: string): string {
+  let result = ""
+  let position = 0
+  while (position < text.length) {
+    const regionEnd = endOfRegion(text, position)
+    if (regionEnd !== undefined) {
+      let region = text.slice(position, regionEnd)
+      if (region.slice(0, 4).toLowerCase() === "url(") {
+        let first = 4
+        while (region[first] === " " || region[first] === "\t") first++
+        region = region.slice(0, 4) + region.slice(first)
+        if (region.endsWith(")"))
+          region = `${trimBlanksEnd(region.slice(0, -1))})`
+      }
+      result += region
+      position = regionEnd
+      continue
+    }
+    const character = text[position]
+    if (character === ")") result = trimBlanksEnd(result)
+    result += character
+    position++
+    if (character === "(")
+      while (text[position] === " " || text[position] === "\t") position++
+  }
+  return result
+}
+
+/**
+ * The text without the spaces and tabs at its end, where no backslash makes one
+ * of them a character.
+ */
+function trimBlanksEnd(text: string): string {
+  let end = text.length
+  while (end > 0 && (text[end - 1] === " " || text[end - 1] === "\t")) end--
+  return escapesNext(text.slice(0, end)) ? text : text.slice(0, end)
 }
 
 /**
@@ -445,6 +504,10 @@ export function styleDbForFormattingComparison(
           path.at(-2) === "children",
         collapsesWordGaps: runCollapsingDiagramTypes.has(diagramType),
         joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
+        dropsParenthesisPadding:
+          diagramType !== "stateDiagram" ||
+          path.at(-2) === "classDefs" ||
+          holdsSecondColon(writtenList ?? []),
         dropsEveryWhitespaceAtEnd:
           diagramType === "agentflow" &&
           key === "styles" &&

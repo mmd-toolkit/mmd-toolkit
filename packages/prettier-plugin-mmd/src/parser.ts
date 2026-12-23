@@ -6,7 +6,10 @@ import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
-import { createSource } from "./printers/source.ts"
+import {
+  createSource,
+  trimLineEndsAfterWordArguments,
+} from "./printers/source.ts"
 
 /**
  * A document whose diagram type has a printer. Prettier walks from this node
@@ -63,7 +66,13 @@ export class NotFormattedError extends Error {
  * rethrown unchanged.
  */
 export function parseDocument(text: string): FormattedDocument {
-  const document = parseText(text)
+  const written = parseText(text)
+  // Whitespace at the ends of the lines that a directive takes after a word is
+  // left out before the text is printed. mermaid.js reads both texts the same,
+  // so an error in reading the shorter one is a fault of the plugin and is
+  // thrown.
+  const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
+  const document = trimmed === undefined ? written : parseText(trimmed)
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line). Text
