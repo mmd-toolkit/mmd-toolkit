@@ -40,16 +40,16 @@ interface TaskRow {
 interface Alignment {
   readonly printWidth: number
   readonly tabWidth: number
-  /** The column, counted from the start of the name, of the colons to move. */
-  readonly columns: ReadonlyMap<GanttTaskStatement, number>
+  /** The spaces before the colon of each task whose colon the printer sets. */
+  readonly spaces: ReadonlyMap<GanttTaskStatement, number>
 }
 
 const alignmentBySource = new WeakMap<Source, Alignment>()
 
 /**
- * The column, counted from the start of the name, at which the printer puts the
- * colon of a task, for the tasks whose colons it moves: the tasks of a section
- * where a name has padding before its colon (more than one whitespace
+ * The number of spaces that the printer puts before the colon of a task, which
+ * put it in its column, for the tasks whose colons it moves: the tasks of a
+ * section where a name has padding before its colon (more than one whitespace
  * character, or a tab), whether the colons are in one column or not
  * (docs/gantt.md, Task data). Mermaid keeps the whitespace before the colon in
  * the name of the task, and draws the same figure (docs/compatibility.md,
@@ -72,18 +72,20 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * whitespace.
  *
  * A task is no part of a section's tasks where the diagram keeps its line as
- * written (`kept.verbatim`), where it runs over lines, where it does not start
- * its printed line (see `startsItsPrintedLine`), where its name ends with a
- * directive, or where its name is a keyword once the directives are taken out
- * of it. A task whose line a comment region joins to the next line is a task of
+ * written (`kept.verbatim`), where it does not start its printed line (see
+ * `startsItsPrintedLine`), where its name ends with a directive, or where its
+ * name is a keyword once the directives are taken out of it. A task whose line a comment region joins to the next line is a task of
  * its section too, but the printer prints its line as written, so its colon
  * stays where it is; the colons of a section that holds one in another column
  * than the others get are lined up apart from the sections of that column (see
  * `holdsColonApartFrom`). A section where a name holds a tab is left as it is:
  * a tab reaches the next tab stop of the editor, so no width that Prettier
- * counts lines the colons up. The width of a name, and of the rest of the task up to the next statement on its line,
- * is the width as written, so a directive in the name counts, as the colons are
- * lined up in the text.
+ * counts lines the colons up. The width of a name, and of the rest of the task
+ * up to the next statement on its line, is the width as written, so a directive
+ * in the name counts, as the colons are lined up in the text. A directive in a name can hold line breaks: the lines
+ * inside it are printed as written, so the width of such a name is counted from
+ * the start of the line that holds the colon, less the indentation that the
+ * first line of a task has (see `findNameWidth`).
  *
  * A name that touches its colon, and is in no section whose colons are moved,
  * gets one space before it: its column is one more than the width of its name.
@@ -92,7 +94,7 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * data). The tasks that are left as written, and the charts that declare
  * `white-space`, are left out as above.
  */
-export function findColonColumns(
+export function findColonSpaces(
   source: Source,
   statements: readonly GanttStatement[],
   kept: KeptLines,
@@ -105,14 +107,14 @@ export function findColonColumns(
     cached.printWidth === options.printWidth &&
     cached.tabWidth === options.tabWidth
   )
-    return cached.columns
-  const columns = new Map<GanttTaskStatement, number>()
+    return cached.spaces
+  const spaces = new Map<GanttTaskStatement, number>()
   alignmentBySource.set(source, {
     printWidth: options.printWidth,
     tabWidth: options.tabWidth,
-    columns,
+    spaces,
   })
-  if (settingsDeclareWhiteSpace(source) !== "none") return columns
+  if (settingsDeclareWhiteSpace(source) !== "none") return spaces
 
   /** Sets the column of the tasks of the sections, where every line fits. */
   function align(
@@ -132,10 +134,16 @@ export function findColonColumns(
     )
     if (!fits) return
     for (const section of sections)
-      for (const row of section) columns.set(row.task, column)
+      for (const row of section) spaces.set(row.task, column - row.nameWidth)
   }
 
-  const taskSections = findSections(source, statements, kept, stays)
+  const taskSections = findSections(
+    source,
+    statements,
+    kept,
+    stays,
+    options.tabWidth,
+  )
   // The tasks before the first section stand one level less deep.
   const [before, ...after] = withoutUnalignableSections(taskSections)
   if (isPadded(before)) align([before], longestName(before) + 1, 1)
@@ -177,9 +185,8 @@ export function findColonColumns(
     align(group, maxOf([...group, ...unchanged].map(longestName)) + 1, 2)
   }
   for (const row of taskSections.flat())
-    if (touchesItsColon(row) && !columns.has(row.task))
-      columns.set(row.task, row.nameWidth + 1)
-  return columns
+    if (touchesItsColon(row) && !spaces.has(row.task)) spaces.set(row.task, 1)
+  return spaces
 }
 
 /**
@@ -232,12 +239,15 @@ function findSections(
   statements: readonly GanttStatement[],
   kept: KeptLines,
   stays: KeptLines,
+  tabWidth: number,
 ): TaskRow[][] {
   const sections: TaskRow[][] = [[]]
   for (const statement of statements) {
     if (statement.type === "GanttSectionStatement") sections.push([])
     else if (statement.type === "GanttTaskStatement") {
-      const row = toRow(source, statement, kept, stays)
+      // The tasks before the first section stand one level deep, the others two.
+      const indentWidth = (sections.length === 1 ? 1 : 2) * tabWidth
+      const row = toRow(source, statement, kept, stays, indentWidth)
       if (row !== null) sections.at(-1)!.push(row)
     }
   }
@@ -322,12 +332,32 @@ function withoutDirectives(source: Source, from: number, to: number): string {
   return text + source.text.slice(at, to)
 }
 
+/**
+ * The width that puts a colon where it stands: that of the name from `from` to
+ * `nameEnd`, or, where a directive in the name holds a line break, that of the
+ * line of the colon up to `nameEnd`, which is printed as written, less the
+ * indentation of the first line of the task.
+ */
+function findNameWidth(
+  source: Source,
+  from: number,
+  nameEnd: number,
+  indentWidth: number,
+): number {
+  const name = source.text.slice(from, nameEnd)
+  const lastBreak = name.lastIndexOf("\n")
+  return lastBreak === -1
+    ? util.getStringWidth(name)
+    : util.getStringWidth(name.slice(lastBreak + 1)) - indentWidth
+}
+
 /** The row of a task whose line the printer may align, or null. */
 function toRow(
   source: Source,
   task: GanttTaskStatement,
   kept: KeptLines,
   stays: KeptLines,
+  indentWidth: number,
 ): TaskRow | null {
   // A task whose name does not stand at the start of its printed line is left,
   // since its colon would not line up with the others. This also leaves the
@@ -337,7 +367,6 @@ function toRow(
   // only come from a statement before it on the line.
   if (
     kept.verbatim.has(lineStartOf(source, task.range[0])) ||
-    source.text.slice(task.range[0], task.range[1]).includes("\n") ||
     !startsItsPrintedLine(source, task.range[0], kept)
   )
     return null
@@ -364,7 +393,7 @@ function toRow(
   )
     return null
   const padding = source.text.slice(nameEnd, colon)
-  const nameWidth = util.getStringWidth(source.text.slice(from, nameEnd))
+  const nameWidth = findNameWidth(source, from, nameEnd, indentWidth)
   // The statements after the task on its line are printed on lines of their
   // own, unless the line is one whose statements stay together.
   let dataEnd = lineEndOf(source, colon)

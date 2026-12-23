@@ -146,14 +146,7 @@ export function layoutMindmapLine(
     return line.type === "MindmapClassStatement" &&
       holdsReadableClassText(source, line)
       ? keptAsWritten(line.range[0], end)
-      : keptWithDirectiveEnd(
-          source,
-          line.range[0],
-          end,
-          "ends",
-          "kept",
-          wordEdits,
-        )
+      : keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],

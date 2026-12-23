@@ -758,7 +758,7 @@ ishikawa/trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture:
 ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
 [test: ishikawa: U+00A0 after a directive over lines stays] [fixture:
-ishikawa/trailing-whitespace/directive-lines-before-directive-runs-kept]
+ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 A `;` in the literal before the directives that end it changes nothing:
 `A;b  %%{z}%%  ` is printed `A;b %%{z}%%`, and the runs of the literal are

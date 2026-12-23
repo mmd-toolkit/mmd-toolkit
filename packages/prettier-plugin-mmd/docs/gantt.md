@@ -504,6 +504,17 @@ task-data/colon-column-white-space-kept] [fixture:
 task-data/colon-touching-name-white-space-kept] [fixture:
 task-data/colon-column-white-space-comment-aligned]
 
+A directive in a name can hold line breaks. The lines inside it are printed as
+written, so the colon of such a task stands in the column of the others on its
+own line: the width of its name is counted from the start of that line, less the
+indentation that the first line of a task has. In a section whose colons are not
+moved, a name of this kind that touches its colon gets one space, as any other.
+
+[fixture: task-data/colon-column-task-directive-over-lines-aligned] [fixture:
+task-data/colon-column-task-directive-over-lines-touching-aligned] [fixture:
+task-data/colon-column-task-directive-over-lines-padded-aligned] [fixture:
+task-data/colon-touching-task-directive-over-lines-spaced]
+
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their
 column, and a name that touches its colon gets no space, where its name ends
@@ -513,23 +524,21 @@ between. Its colon and its data are printed as those of any other task:
 `%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
 data too, where the printer prints its line as written (see
 [Statements one per line](#statements-one-per-line) and the data of whitespace
-only below), where it runs over lines, and where a statement stands before it on
-a line that stays together, since that line stays as it is. A statement before
-it on any other line is printed on a line of its own, with the directives around
-it, so the task then starts its line. Where the task does not start its line,
-its name does not start the line, so its colon would not line up with the
-others, and the whitespace before its colon could lie where the line rule of
-mermaid.js reads it: the rule reads the whitespace after a `:` that follows
-`style` or `classDef`, a name holds no `:`, and so a `:` before the colon of the
-task can only come from a statement before it (see
+only below), and where a statement stands before it on a line that stays
+together, since that line stays as it is. A statement before it on any other
+line is printed on a line of its own, with the directives around it, so the task
+then starts its line. Where the task does not start its line, its name does not
+start the line, so its colon would not line up with the others, and the
+whitespace before its colon could lie where the line rule of mermaid.js reads
+it: the rule reads the whitespace after a `:` that follows `style` or
+`classDef`, a name holds no `:`, and so a `:` before the colon of the task can
+only come from a statement before it (see
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: task-data/colon-column-line-as-written-kept] [fixture:
-task-data/colon-column-task-over-lines-kept] [fixture:
 task-data/colon-column-task-after-statement-kept] [fixture:
 task-data/colon-column-name-ending-with-directive-kept] [fixture:
 task-data/colon-touching-name-line-as-written-kept] [fixture:
-task-data/colon-touching-task-over-lines-kept] [fixture:
 task-data/colon-touching-task-after-statement-kept] [fixture:
 task-data/colon-touching-task-after-directive-kept] [fixture:
 task-data/colon-touching-name-ending-with-directive-kept]

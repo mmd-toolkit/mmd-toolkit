@@ -1129,10 +1129,7 @@ builds in the pinned version and the figure change. The comparison Db of the
 tests omits body titles, which gives no permission to rewrite their contents.
 Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the last directive of a title stand at the end of the
 line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
@@ -1250,10 +1247,7 @@ in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the last directive of an accessibility value stand at
 the end of the line, where
