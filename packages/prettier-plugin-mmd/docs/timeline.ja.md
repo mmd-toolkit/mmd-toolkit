@@ -535,9 +535,11 @@ period の前に別の文があります。
 [test: U+2029 inside a period before a later event]
 
 event 行の間のコメント行と指令の行は、次の event の `:` と同じ列にそろえます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-Prettier がコメント行を周りの行の段に印字するのと同じです。
 `:` が通常の継続行の字下げを使うときは、これらの行も同じ字下げを使います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コメント行を次の行の段に置きます。
+Prettier はメソッドチェーンの 2 つのメンバーの間のコメント行を、
+メンバーと同じ段に印字します。
 ほかの規則が配置を書かれたまま残す所は別で、
 行を動かすと mermaid.js が描くものが変わる所や、
 動かすと mermaid.js がテキストを拒否する所などです。
@@ -1917,6 +1919,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
 
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 指令はその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストは指令の行に乗ります。
@@ -1986,10 +1989,12 @@ timeline
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が読めない YAML は、書かれたまま残します。
 
@@ -2075,6 +2080,7 @@ period、event、title、section の名前、アクセシビリティのテキ�
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
+その文字と前の空白を除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)

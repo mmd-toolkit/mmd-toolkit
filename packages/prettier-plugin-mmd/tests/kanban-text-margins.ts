@@ -1,5 +1,5 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
-import { objectOf, withoutBlanks } from "./db-values.ts"
+import { decorationWords, objectOf, withoutBlanks } from "./db-values.ts"
 
 /** The diagram types whose card texts the formatter prints with fewer blanks. */
 export const kanbanTextDiagramTypes: ReadonlySet<string> = new Set(["kanban"])
@@ -8,13 +8,13 @@ export const kanbanTextDiagramTypes: ReadonlySet<string> = new Set(["kanban"])
  * Checks the texts of the nodes of a formatted kanban board even though the
  * whitespace that is not drawn changed (docs/compatibility.md, Mindmap texts
  * that are drawn the same). The icon of a node that differs from the written
- * one only by the spaces and tabs at its ends, and a label of nothing but
- * spaces and tabs that is one space now, are restored from the written Db. The
- * padding of a label is drawn once the label reaches its maximum width, so a
- * label that differs otherwise fails, and so do the id of a column and the id
- * of a card: the `id` of the node of a card in the SVG holds its id with its
- * spaces, and mermaid.js tells two columns apart by theirs. Every other
- * difference stays.
+ * one only by the spaces and tabs at its ends and by its runs between words,
+ * and a label of nothing but spaces and tabs that is one space now, are
+ * restored from the written Db. The padding of a label is drawn once the label
+ * reaches its maximum width, so a label that differs otherwise fails, and so do
+ * the id of a column and the id of a card: the `id` of the node of a card in
+ * the SVG holds its id with its spaces, and mermaid.js tells two columns apart
+ * by theirs. Every other difference stays.
  */
 export function kanbanDbForFormattingComparison(
   before: DbSummary | null,
@@ -37,7 +37,7 @@ export function kanbanDbForFormattingComparison(
       if (
         typeof writtenIcon === "string" &&
         typeof printedIcon === "string" &&
-        withoutBlanks(writtenIcon) === withoutBlanks(printedIcon)
+        decorationWords(writtenIcon) === decorationWords(printedIcon)
       )
         restored.icon = writtenIcon
       const writtenLabel = writtenNode.label

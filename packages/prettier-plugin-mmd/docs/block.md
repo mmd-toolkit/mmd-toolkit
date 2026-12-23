@@ -783,6 +783,16 @@ not read the chain better than mermaid.js does; that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+The label of a link keeps the runs of spaces and tabs between its words: some of
+the versions of mermaid.js that count draw the run when a long label wraps, and
+the formatter does not know the width at which it wraps, and some draw it at any
+length with `flowchart.htmlLabels: false` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept] [fixture:
+edges/link-label-tabs-kept]
+
 Input
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 
@@ -1235,9 +1245,11 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, `style A fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` after the style, which is part of the last style, or a
-directive inside the parentheses is read as in any other style.
+other `,`, the spaces and tabs at the ends of its parentheses are dropped
+(`style A fill:url( a,b )` is printed `style A fill: url(a,b)`; see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -2120,9 +2132,9 @@ block-beta
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
-[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written, as Prettier leaves the frontmatter of a Markdown
-file that is no valid YAML.
+[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); the YAML of a frontmatter
+that is no valid YAML stays as written, as Prettier leaves the frontmatter of a
+Markdown file that is no valid YAML.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

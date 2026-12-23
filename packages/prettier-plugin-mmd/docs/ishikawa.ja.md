@@ -1235,6 +1235,8 @@ LF のコメント終端は新しい行を始め、字下げの文字として�
 コメントの組合せを修復する別の方針を作らず、書かれた境界と親子を保つためです。
 保持区間は実際のコメント終端でだけ切り、
 完全なテキストやディレクティブの内部の区切り文字では切りません。
+そのようなコメントを終える U+2028 の代わりに改行を置くと、
+そのテキストを受け付ける対象の版では、描く図が変わります。
 
 [test: ishikawa: ls-common-swallows]
 [corpus fixture: ishikawa/div-header-inline-comment-ls-node]
@@ -1330,7 +1332,9 @@ ishikawa
 ### Frontmatter YAML
 
 共有のガード付き Prettier YAML 整形で、安全な設定を整形します。
-区切りと閉じる行の余白は保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-yaml]
 [fixture: ishikawa/frontmatter-yaml/frontmatter-width-config]

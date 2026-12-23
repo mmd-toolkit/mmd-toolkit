@@ -483,14 +483,14 @@ radar-beta
 項目と ticks・max・min の数は `NumericLiteral` の原文の範囲を印字します。
 普通の十進表記は最短の形で印字し、`1.50` は `1.5`、`5.00` は `5` にします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-整数部の先頭のゼロ、丸められる精度、非正規化数、過小値の丸め、
-桁あふれの綴りを保ちます。
+整数部の先頭のゼロは除き、`007.0` は `7` にします。
+丸められる精度、非正規化数、過小値の丸め、桁あふれの綴りを保ちます。
 倍精度浮動小数点数値からの再出力は、
 radar が拒否する指数表記や `Infinity` を出すこともあるためです。
 
 [fixture: radar/numbers/shortest-form]
 
-[fixture: radar/numbers/forms-kept]
+[fixture: radar/numbers/leading-zeros]
 
 [fixture: radar/numbers/raw-number-forms]
 
@@ -514,7 +514,7 @@ radar が拒否する指数表記や `Infinity` を出すこともあるため�
 
 ```mmd
 radar-beta
-  curve trial{0004.5000, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options
@@ -1833,8 +1833,12 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 空白で 2 つ目のディレクティブと離れているときも、
 `accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
 後ろに空白を 1 つ置きます。
-そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
-`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+そこで変えるのはテキストまでの隙間だけです。
+title と `accDescr:` の行は、行末の空白とタブを除きます。
+mermaid.js の描画は同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を置きません。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` と印字します。
+`accTitle:` の行は残します。
 `accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
 
 [fixture: title/title-directives-apart-then-text-space-added]
@@ -3084,11 +3088,17 @@ EOF 自身も文を終えます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-EOL が不要な axis・curve・options でも、書かれた境界を保ちます。
+axis・curve・options は EOL が不要なので、
+隠れた形の後の余白は除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し端の例外は見出し自身の隠れた形だけに適用します。
 その行に残る文も本文の境界を持ちます。
 群の最後の構成要素の後置部分も同じ共有処理へ渡します。
-複数後置部分、可視 EOL 後の形、EOF の閉じ記号後の空白も保ちます。
+複数後置部分、可視 EOL 後の形、閉じ記号後の空白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 外側の余分な空行は共有の空行規則に従います。
 
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
@@ -3309,9 +3319,10 @@ Prettier が JavaScript、CSS、YAML で行末に空白を残さないためで�
 共通の行値は、共有の規則に従って両端の空白を除きます。
 値の物理継続行、ディレクティブ・隠れた形の内部、保護区間、
 保持する前置部分は残し、コメントは [Comments](#comments) に従います。
-隠れた形の閉じ記号後の空白は、次の文の前では残します。
-受理を左右しうるためです。
-テキストの終わりでは、書かれたまま残します。
+隠れた形の閉じ記号後の空白は、文が必要とする所で残します。
+テキストの終わりでは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 
@@ -3319,7 +3330,7 @@ Prettier が JavaScript、CSS、YAML で行末に空白を残さないためで�
 
 [fixture: radar/trailing-whitespace/trailing-label-kept]
 
-[fixture: radar/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: radar/trailing-whitespace/trailing-hidden-eof-dropped]
 
 入力（エスケープ表記）:
 `"radar-beta \t\naxis North \t\ncurve trial{4} \t\nticks 7 \t\naccDescr {Detail} \t\n"`
@@ -3338,7 +3349,10 @@ radar-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけ共有の保護つき YAML 整形を使います。
-区切りの空白、不正な YAML、字下げされた囲み記号、HTML の危険、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+不正な YAML、字下げされた囲み記号、HTML の危険、
 整形で囲み記号が生じる本文は保ちます。
 `tabWidth` 0 でも YAML の入れ子とブロックスカラーは共有の正の最小幅を使います。
 Prettier は不正な YAML を読めません。

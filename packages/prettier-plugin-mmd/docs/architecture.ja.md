@@ -153,6 +153,15 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ラベルの `[` の前に隠れた形があるときも、その後の隙間を保ちます。
+対象にするどの版も、`service a (cloud) %%{!x}%%[A]` を、
+空白のある形とは違う図に描き、`service %%{!x}%%a[A]` は拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: architecture/declaration-spacing/label-hidden-form-gap-kept]
+[fixture: architecture/declaration-spacing/id-hidden-form-gap-kept]
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -606,13 +615,14 @@ architecture-beta
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 両側に接します。
 隠れた形の境界は詰めずに保ちます。
-コロンの前に隠れた形があるとき（`a %%{!x}%%  :R`）、隠れた形の後の隙間は、
-書かれたまま残します。
-隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
-対象にするどの版でも拒否されるためです。
+辺の単位の前に隠れた形があるとき、隠れた形の後の隙間は、書かれたまま残します。
+`a %%{!x}%%:R`、`a: %%{!x}%%R`、`a:R %%{!x}%%--` のように、
+隠れた形が後のものに接する形は、対象にするどの版でも拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+
+[fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -2004,8 +2014,12 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 空白で 2 つ目のディレクティブと離れているときも、
 `accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
 後ろに空白を 1 つ置きます。
-そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
-`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+そこで変えるのはテキストまでの隙間だけです。
+title と `accDescr:` の行は、行末の空白とタブを除きます。
+mermaid.js の描画は同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を置きません。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` と印字します。
+`accTitle:` の行は残します。
 `accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
 
 [fixture: title/title-directives-apart-then-text-space-added]
@@ -2049,6 +2063,10 @@ architecture-beta
 ```
 
 ### Accessibility lines
+
+ディレクティブが U+2028 に接する `accDescr:` の行は、U+2028 を残します。
+代わりに空白か改行を置くと、固定した版の mermaid.js では、
+描く図が変わるからです。
 
 共有の `accTitle: value` と `accDescr: value` を、下の段落と、
 [ディレクティブが前にある題](#title)と、
@@ -2852,6 +2870,10 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 開始前の単なる空白は結合し、実際の注釈類は改行を保ちます。
 
 コメントやディレクティブの隣の改行は残します。
+文の部品の間で、後に何も続かない独立した行に書かれたコメントやディレクティブは、
+独立した行のまま残すという形を、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、そこのコメント行を残します。
 `accDescr` の後に U+2028 か U+2029 があるときは、
 その前に空白があってもなくても、コメントが続けばそれを改行で印字し、
 コメントは 1 段深い独立した行に置き、独立した行であることが、
@@ -3421,8 +3443,10 @@ Prettier は行末に空白とタブを印字しません（`a = 1;`
 の後の空白とタブは取り除かれ、`a = 1;` と印字されます）。
 値と継続行、ディレクティブ・隠れた形の内部、保持する前置部分、保護区間は保ち、
 コメントは [Comments](#comments) に従います。
-隠れた形の閉じの余白は EOF でも保持します。
-両端の空白を除くと可視 EOL が消え得るためです。
+隠れた形の後の空白とタブは、
+文に必要なときだけ残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 
@@ -3446,8 +3470,10 @@ architecture-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけを、共有の保護条件付きの YAML 整形で整えます。
-不正な YAML、字下げした囲み、区切りの余白、HTML の危険、
-整形で囲みができる本文は保ちます。
+不正な YAML、字下げした囲み、HTML の危険、整形で囲みができる本文は保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 `tabWidth` が 0 のとき、mermaid.js は、字下げのないブロックスカラーを拒否し、
 入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
@@ -3462,7 +3488,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
+[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
@@ -3711,7 +3737,10 @@ Prettier は JavaScript のファイルの先頭の BOM を残します。
 Prettier は改行がないファイルに改行を 1 個加え、末尾の空行は除いて、
 改行 1 個で終えます。
 閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
-隠れた形の閉じの余白は、共有の境界の挙動を保ちます。
+テキストの終わりの隠れた形の後の空白とタブは除きます。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
 閉じた隠れた形には LF を加えられます。
 
 [fixture: architecture/final-newline/ending-comment]
@@ -3845,8 +3874,11 @@ Markdown は埋め込みを辞退します。
 
 共有の Markdown 経路で字下げを除いた図の本文に同じ規則を適用します。
 囲み・リスト・引用の字下げと EOL は埋め込み先が用意します。
-最後の隠れた形の余白を含め、図の本文の最終行の余白は埋め込み先が除きますが、
-内部の隠れた形の境界は必要です。
+最後の隠れた形の余白を含め、図の本文の最終行の余白は埋め込み先が除きます。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
 埋め込み先の出力と冪等性は図の本文の Db・原文保持と別に確認します。
 
 [test: architecture Markdown: top-level]

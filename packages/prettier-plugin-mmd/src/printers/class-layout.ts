@@ -24,6 +24,7 @@ import {
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineStartOf,
+  printsSeparatorGapAsSpaces,
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import { findOpenString } from "./lines.ts"
@@ -41,6 +42,7 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { appendItems } from "./collections.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
@@ -231,6 +233,7 @@ export function layoutBlockOpening(
   const rules = new Map<number, GapRule>([[opening.range[0], "space"]])
   addDeclarationRules(source, statement, rules)
   addGenericRules(source, statement, opening.range[0], rules)
+  addNameDotRules(source, statement, rules)
   return {
     atoms: collectAtoms(
       source,
@@ -244,6 +247,7 @@ export function layoutBlockOpening(
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
+    joinedBefore: findSeparatorsBesideNameDots(source, statement),
   }
 }
 
@@ -424,6 +428,7 @@ export function layoutClassStatement(
     rules: statementRules(source, statement),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    joinedBefore: findSeparatorsBesideNameDots(source, statement),
   }
 }
 
@@ -778,6 +783,78 @@ function addGenericRules(
   }
 }
 
+/**
+ * Adds the rules of the gaps beside the `.` of the class names and namespace
+ * names of a node and of the nodes in it: the `.` touches what stands on either
+ * side, whatever whitespace was written there, also beside a directive, since
+ * mermaid.js reads a name without it (docs/class.md, Whitespace between
+ * tokens).
+ */
+function addNameDotRules(
+  source: Source,
+  node: Node,
+  rules: Map<number, GapRule>,
+): void {
+  for (const [, to] of findNameDotGaps(source, node)) rules.set(to, "none")
+}
+
+/**
+ * The ends of the gaps beside a `.` of the names of a node whose U+2028 and
+ * U+2029 are left out as spaces are, which is wherever they are printed as
+ * spaces before a word: the `.` or the backquote after such a gap is part of
+ * the name (docs/class.md, Whitespace between tokens).
+ */
+function findSeparatorsBesideNameDots(
+  source: Source,
+  node: Node,
+): ReadonlySet<number> {
+  return new Set(
+    findNameDotGaps(source, node)
+      .filter(([from, to]) => printsSeparatorGapAsSpaces(source, from, to, "a"))
+      .map(([, to]) => to),
+  )
+}
+
+/** The gaps beside a `.` of the names of a node and of the nodes in it. */
+function findNameDotGaps(source: Source, node: Node): [number, number][] {
+  const gaps = findGapsBesideNameDots(source, node)
+  walk(node, (child) => {
+    appendItems(gaps, findGapsBesideNameDots(source, child))
+  })
+  return gaps
+}
+
+/**
+ * The gaps beside a `.` of the name of a node: between two tokens of name
+ * parts (ast/class.md, ClassIdentifier), or between the name parts and the
+ * backquoted name that they stand before. Each is its start and its end.
+ */
+function findGapsBesideNameDots(
+  source: Source,
+  node: Node,
+): [number, number][] {
+  if (node.type === "ClassIdentifier") {
+    const tokens = findTokensBetween(source, ...node.range).filter(
+      (token) => token.type === "RawText",
+    )
+    return tokens.slice(1).flatMap((next, index) => {
+      const token = tokens[index]
+      return token.value.endsWith(".") || next.value.startsWith(".")
+        ? [[token.range[1], next.range[0]]]
+        : []
+    })
+  }
+  if (
+    (node.type === "ClassName" || node.type === "ClassNamespaceStatement") &&
+    node.prefix !== null &&
+    node.name.type === "StringLiteral" &&
+    textRead(source, ...node.prefix.range).endsWith(".")
+  ) {
+    return [[node.prefix.range[1], node.name.range[0]]]
+  }
+  return []
+}
+
 /** The gap rules of a statement. */
 function statementRules(
   source: Source,
@@ -870,6 +947,7 @@ function statementRules(
       break
   }
   addGenericRules(source, statement, statement.range[1], rules)
+  addNameDotRules(source, statement, rules)
   return rules
 }
 

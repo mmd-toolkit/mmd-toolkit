@@ -284,7 +284,10 @@ included, as under the rules below. After `click`, that whitespace ends the
 click id, so changing `flow F click [T]` to `flow F click[T]` changes the
 drawing in every version that counts with the default layout `elk` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-after an empty string, the name stays as written.
+after an empty string, the name stays as written: without the string, or, in a
+flow heading, with another run of spaces before or after it, 12.0.0 and 12.3.0
+draw another figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -1228,7 +1231,8 @@ with a space changes the edge text in the Db, so both stay as written.
 edge-labels/split-pipe-content]
 
 A string between pipes keeps its text, and the pipes touch the arrow and the
-quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`.
+quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
+arrow for the reason that [Arrow spacing](./flowchart.md#arrow-spacing) gives.
 
 [fixture: edge-labels/pipe-label-string-kept]
 
@@ -1845,9 +1849,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. An empty line inside a quoted label stays as written because
 removing it changes the drawing, with either layout. The empty lines inside a
-metadata block and inside a directive change nothing that is drawn. Agentflow
-comments leave LF and do not consume following blanks; no blank-line-pairing
-divergence applies. Default size branches override ordinary blank layout.
+metadata block and inside a directive change nothing that is drawn. One empty
+line between two entries of a data block stays: it is where rule 1 leaves it, as
+Prettier keeps one empty line between two properties of a JavaScript object.
+
+[fixture: blank-lines/data-block-entry-gap-kept]
+
+Agentflow comments leave LF and do not consume following blanks; no
+blank-line-pairing divergence applies. Default size branches override ordinary
+blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]
@@ -2656,7 +2666,8 @@ it: `style A fill:#F9F,stroke:#ABCDEF` is printed
 `style A fill: #f9f, stroke: #abcdef`. The colors in the styles of the `style`,
 `classDef`, and `linkStyle` statements of an agentflow diagram are printed so. A
 color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
-value of a style; it is never shortened, and a text that is no color stays as
+value of a style; it is never shortened, as Prettier's CSS formatter prints
+`color: #AABBCC` as `color: #aabbcc`, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
@@ -2886,15 +2897,18 @@ agentflow-beta TB
 The YAML is formatted with Prettier's YAML formatter, as Prettier does for YAML
 anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), while
 hazardous text must retain its reading (see
-[Frontmatter](./compatibility.md#frontmatter)). Preserve delimiter
-lines/padding; retain malformed YAML, indented delimiters, HTML-tag starts and
-formatted delimiter hazards. YAML uses the shared significantIndentationWidth
-minimum of one even at tabWidth zero, as do Agentflow bodies. Frontmatter
-title/config is separate from accessibility and opaque metadata. Use the
-specified body-only HTML reading across frontmatter; do not requote body text to
-imitate raw preprocessing.
+[Frontmatter](./compatibility.md#frontmatter)). The `---` lines are printed
+without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Retain
+malformed YAML, indented delimiters, HTML-tag starts and formatted delimiter
+hazards. YAML uses the shared significantIndentationWidth minimum of one even at
+tabWidth zero, as do Agentflow bodies. Frontmatter title/config is separate from
+accessibility and opaque metadata. Use the specified body-only HTML reading
+across frontmatter; do not requote body text to imitate raw preprocessing.
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard] [fixture:
+frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
 frontmatter-yaml/frontmatter-html-guard] [fixture:
 frontmatter-yaml/frontmatter-indented] [fixture:
 frontmatter-yaml/frontmatter-yaml] [fixture:
@@ -2996,7 +3010,9 @@ callback name or target. The single whitespace characters required before
 tooltips and targets stay written; terminal empty descriptions are following
 statements. The erased prefixes are kept; the specification accepts them, and
 flowchart's rule for the reserved word `click`, which rejects such input, does
-not apply to Agentflow.
+not apply to Agentflow. An erased part changes nothing in the drawing and can be
+a mistake that only its author can correct, so it reads better printed (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

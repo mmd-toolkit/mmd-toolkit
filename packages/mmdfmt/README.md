@@ -447,7 +447,8 @@ The eight options are:
 - `embeddedLanguageFormatting`, `singleQuote`, `bracketSpacing`, `proseWrap`,
   and `trailingComma` apply to the YAML frontmatter of a diagram, as they do
   when Prettier formats it with `prettier-plugin-mmd`.
-  `embeddedLanguageFormatting: "off"` leaves the frontmatter as written.
+  `embeddedLanguageFormatting: "off"` leaves the YAML of the frontmatter as
+  written.
 
 `mmdfmt` reads no other option, not even one that a later version of Prettier
 adds. The range (`rangeStart` and `rangeEnd`), `cursorOffset`, the pragma
@@ -539,8 +540,8 @@ on Markdown and `.mmd` files:
   file. `mmdfmt` formats the diagrams under all four. It does not read the first
   three: it decides itself which files it formats (the patterns, and
   `.gitignore`), and it formats whole diagrams. It reads
-  `embeddedLanguageFormatting` for the frontmatter of a diagram only, which it
-  then leaves as written.
+  `embeddedLanguageFormatting` for the frontmatter of a diagram only, whose YAML
+  it then leaves as written.
 
 The command differs from Prettier's CLI too: it does not read `.prettierignore`,
 has no `--ignore-path`, `--ignore-unknown`, or formatting options of its own,

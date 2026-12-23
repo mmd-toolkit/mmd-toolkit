@@ -2285,6 +2285,7 @@ mermaid.js はどちらの形も同じテキストとして読みます。
 [fixture: directives/percent-signs-in-quotes-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -2454,10 +2455,12 @@ requirementDiagram
 `---` の行の間の YAML は、
 ほかの場所の YAML と同じく（[規則 1](./printed-form.ja.md#1-記号の横の空白)）、
 Prettier の YAML 整形で整形します。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が YAML を読めないときは、書かれたまま残します。
 
@@ -2590,6 +2593,7 @@ mermaid.js がそのテキストを拒否するからです。
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 閉じていないディレクティブがあるときは、行を書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a directive, two spaces, and a comment]
 [test: requirement: a hash comment line with two ignored semicolons, U+2028, a directive, two spaces, and a comment]

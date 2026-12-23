@@ -425,10 +425,11 @@ wardley-beta
 ### Numbers
 
 Print NumericLiteral source spans without converting their double values back to
-text. Preserve decimal leading/trailing zeros, precision, rounded boundaries,
-subnormal values, underflow and overflow where accepted. Converting 01.00 to 1
-can reject a decimal-only position; numbers are not converted to percent.
-Rejected leading-zero integers are not repaired.
+text. The zeros at the start of the integer part of a coordinate are left out
+(`000.30` is `0.30`). Preserve decimal trailing zeros, precision, rounded
+boundaries, subnormal values, underflow and overflow where accepted. Converting
+01.00 to 1 can reject a decimal-only position; numbers are not converted to
+percent. Rejected leading-zero integers are not repaired.
 
 [fixture: wardley/numbers/decimal-leading-zero]
 
@@ -451,7 +452,7 @@ Output
 
 ```mmd
 wardley-beta
-  component Digits [000.30, 01.00]
+  component Digits [0.30, 1.00]
 ```
 
 [corpus fixture: wardley/number-int-leading-zero]
@@ -2655,8 +2656,11 @@ holds a `;` follows, in a title of a Wardley map]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
@@ -3968,11 +3972,13 @@ wardley-beta
 ### Hidden boundaries
 
 Use the shared hidden-gap and block rules for consumed LF outside ranges, inline
-contact and closer space/tab, including EOF padding. A suffix that consumes LF
-needs a spare visible LF before another statement, since every version that
-counts rejects the text without it; closer padding can instead keep the first LF
-visible. This is one of the places where mermaid.js decides against the
-whitespace of rule 1 (see
+contact and closer space/tab, apart from padding at the end of a line that no
+statement needs (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+A suffix that consumes LF needs a spare visible LF before another statement,
+since every version that counts rejects the text without it; closer padding can
+instead keep the first LF visible. This is one of the places where mermaid.js
+decides against the whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -4418,16 +4424,19 @@ Use the shared guarded YAML formatter only for safe real frontmatter. The YAML
 is formatted by Prettier's YAML formatter, as the YAML of any file that Prettier
 formats: `title: 'Map'` is printed `title: "Map"`, and
 `config: {wardley: {width: 600}}` is printed
-`config: { wardley: { width: 600 } }`. Malformed YAML, indented fences,
-delimiter padding, HTML hazards and bodies whose formatting would create a fence
-remain written. [Frontmatter](./compatibility.md#frontmatter) gives the reason
-for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it
-reads the YAML) and for a body that would create a fence (`--- !!map` after
-`%YAML 1.2`, which is accepted and rejected once it is split); the indented
-fences stay as written. YAML uses the shared positive indentation minimum at
-tabWidth zero. Its indentation carries block scalars and nested values: at zero
-width a block scalar is rejected and a diagram is drawn differently where a
-nested `config` value is no longer nested (see
+`config: { wardley: { width: 600 } }`. The `---` lines are printed without the
+spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Malformed
+YAML, indented fences, HTML hazards and bodies whose formatting would create a
+fence remain written. [Frontmatter](./compatibility.md#frontmatter) gives the
+reason for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag
+before it reads the YAML) and for a body that would create a fence (`--- !!map`
+after `%YAML 1.2`, which is accepted and rejected once it is split); the
+indented fences stay as written. YAML uses the shared positive indentation
+minimum at tabWidth zero. Its indentation carries block scalars and nested
+values: at zero width a block scalar is rejected and a diagram is drawn
+differently where a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 keep the complete prefix, including leading LF, passed trivia, second-scan forms
 and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
