@@ -13,4 +13,5 @@ export const railroadPrinter: FlatHiddenPrinter =
     ignoredType: "RailroadIgnoredText",
     header: layoutRailroadHeader,
     statement: layoutRailroadStatement,
+    needsNoLineEnd: () => true,
   })
