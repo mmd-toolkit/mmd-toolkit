@@ -12088,6 +12088,10 @@ flowchart、swimlane、agentflow、class、Gantt の図の `click` の呼び出�
 `click A call f("Alpha Beta")` と `click A call f(a b)` は、
 空白 1 つを含む引数を渡します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録)を参照）。
+引数の中の U+2028 も残します。
+空白、タブ、改行のどれでもない空白文字は、
+[テキストの中](./printed-form.ja.md#木が丸ごと持つテキスト)では、
+書かれたまま印字するからです。
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
 [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-spaced]
@@ -20085,7 +20089,9 @@ Venn の図コメントは LF か末尾まで続きます。
 title の最初の区切りです。
 CR と CRLF は共通の改行処理を使います。
 値の Unicode 文字は保ち、不正な通常の隙間は拒否のままです。
-Venn の裸のラベルの中の U+00A0 は、書かれたまま残します。
+Venn の裸のラベルの中の U+00A0 は、
+[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)と同じく、
+書かれたまま残します。
 
 失敗、Markdown、フロントマター、最後の改行は共通の経路に従います。
 仕様の単位境界の乖離は失敗のままで、

@@ -931,8 +931,9 @@ cynefin-beta
 
 When textBeforeHeader is nonempty, use the shared keepsPrefix rule to retain the
 complete prefix through the header keyword. Preserve leading LF, passed trivia,
-second-scan directives and real/retained YAML order, with the leading LF before
-ignored YAML kept under
+second-scan directives and real/retained YAML order (the interior of a directive
+stays as written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives), with the leading LF before ignored YAML kept under
 [the rule for versions that count](./printed-form.md#the-versions-of-mermaidjs-that-count),
 which keeps a form when a counting version reads or draws its alternative
 differently. Cleaning that prefix can promote ignored YAML to effective

@@ -1007,6 +1007,8 @@ Prettier が通常の行末の空白とタブを除くので、
 無視された部分の内部・共通領域の継続・セミコロンの保護範囲は残します。
 隠れた形の閉じ境界の空白はノード外でも EOL を保つ場合があるため、
 EOF も含め残します。
+複数行のラベルは、Prettier が文字列の内容を書かれたまま印字するので、
+行を保ちます。
 
 [fixture: pie/trailing-whitespace/trailing-exterior]
 [fixture: pie/trailing-whitespace/trailing-values]

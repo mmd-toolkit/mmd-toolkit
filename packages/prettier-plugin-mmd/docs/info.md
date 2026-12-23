@@ -831,9 +831,10 @@ info
 
 Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order: every version that counts that accepts the written
-text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [` (see
+forms and real/hidden order (the interior of a directive stays as written, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives): every version
+that counts that accepts the written text rejects removing the leading LF from a
+hidden YAML block whose body is `x: [` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 but a prefix containing only a directive is also kept complete. Real frontmatter
 supplies YAML properties to mermaid.js and a following hidden YAML block does
