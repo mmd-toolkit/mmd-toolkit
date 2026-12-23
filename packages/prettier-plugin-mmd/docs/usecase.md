@@ -1548,10 +1548,9 @@ after the directive, with the spaces and tabs between them left out:
 `accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
 printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
 `accDescr: a   b style:#x  %%{x;}%%  ;` is printed
-`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
-thing only: the runs of an `accDescr:` text, which are printed as one space,
-stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
-`accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
+`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change none
+of this: `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+`accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
 printed `accTitle: %%{x}%% T %%{init: {`, a line break, and `}}%%`. The gap

@@ -7457,6 +7457,85 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%  U  %%{y}%%  `      | 書かれたまま                    | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
+| `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T\u00a0%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
+| `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  `                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t`                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %%{y}%%  `           | 書かれたまま                    | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
+| `T %%{x}%%\u2028  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2029  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
+| `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T%% c`                        | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c`   | `%%{x}%% %%{y}%% %% c`   |
+| `T %% c %%{x}%%`               | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0%% c`          | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  `              | 書かれたまま                    | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
+| `\u00a0%% c`                   | `%% c`                          | `%% c`                 | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| 空白 1 つと `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
+| `T\u3000%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000b%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\ufeff%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  \u2028`                    | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2029`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u3000%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u2003%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t%% c`                | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\u2028T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
+| `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000b%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000c%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\ufeff%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2028%%{x}%% T`              | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%% T`              | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000cT`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`    | `\u00a0%%{x}%%  %% c`    |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+|                                |                                 |                        |                                    |                          |                          | base |
+| 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn                     | C4                       |
+| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
+| `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u3000`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2003`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
 | `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
@@ -7508,8 +7587,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u3000%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u2003%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\t%% c`                | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
-| `\u2028T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `\u2029T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2028T`                      | `T`                             | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029T`                      | `T`                             | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
 | `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7590,7 +7669,7 @@ C4 は空白を除いて文字を残し、Langium の型は両方を残します
 ディレクティブが 2 つでも同じ）は、quadrant、Gantt、user journey、timeline、
 sequence では `%%{x}%%%% c` と印字し、Langium の型では、
 `%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と印字します。
+Venn と C4 では `%%{x}%% %% c` と印字します。
 これらの形は、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -7599,7 +7678,7 @@ Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と�
 どの型でも除きます。
 ディレクティブと `%%` の間に空白があるとき（`%%{x}%%  %% c `）は、
 Langium の型は、`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 は `%%{x}%% %% c ` と印字し、残りの型は `%%{x}%%%% c` と印字します。
+Venn と C4 は `%%{x}%% %% c` と印字し、残りの型は `%%{x}%%%% c` と印字します。
 そのようなタイトルのディレクティブの前の U+2028 か U+2029 は（`title`、空白、
 U+2028、空白、`%%{x}%%%% c`）、コメントがディレクティブに接していても、
 間に空白があっても、タイトルを書かれたまま残すか、
@@ -7813,9 +7892,9 @@ Gantt、user journey、timeline、sequence、Venn、C4 の図では、
 タイトルの先頭の空白とタブについての例外はそれを認めません。
 どの図も、それを除くと別のタイトルを描きます。
 フォームフィードでも改行しない空白でも同じです。
-`%% c` の前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、Langium の型、Venn、
-C4 は書かれたままにし、quadrant は `%%{x}%%%% c` と印字し、Gantt、user journey、
-timeline、sequence は、文字と `%% c` の前の空白を残して、
+`%% c` の前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、
+quadrant は `%%{x}%%%% c` と印字し、Langium の型、Venn、C4、Gantt、
+user journey、timeline、sequence は、文字と `%% c` の前の空白を残して、
 その後の空白を除きます。
 ディレクティブと `%%` の間のタブは、quadrant では除き、
 その文字がディレクティブの前にないときは Gantt、user journey、timeline、
@@ -8030,7 +8109,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `%%{x}%%\u00a0T %%{y}%%`                        | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`                  | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%% U`                      | 書かれたまま                                               | `%%{x}%% T %%{y}%% U`                             |
-| `%%{x}%%  T  `                                  | `%%{x}%% T  `                                              | `%%{x}%% T`                                       |
+| `%%{x}%%  T  `                                  | `%%{x}%% T  `（`accTitle:`）、`%%{x}%% T`（`accDescr:`）   | `%%{x}%% T`                                       |
 | `T %%{x}%% U  `                                 | 書かれたまま                                               | `T %%{x}%% U`                                     |
 | `T %%{x}%%\u00a0U  `                            | 書かれたまま                                               | `T %%{x}%%\u00a0U`                                |
 | `T %%{x}%%  U  %%{y}%%  `                       | 書かれたまま                                               | `T %%{x}%%  U %%{y}%%`                            |
@@ -8313,6 +8392,16 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: info/title/title-directives-end-blanks-dropped]
 [fixture: railroad/title/title-directives-end-blanks-dropped]
 [fixture: pie/accessibility-lines/acc-directives-end-blanks-dropped]
+[fixture: pie/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: packet/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: treemap/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: radar/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/accdescr-leading-directive-end-blanks-dropped]
+[fixture: architecture/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: cynefin/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: wardley/accessibility/accdescr-leading-directive-end-blanks-dropped]
+[fixture: treeview/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: info/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
 [fixture: radar/accessibility-lines/acc-directives-end-blanks-dropped]
 [fixture: packet/accessibility-lines/acc-directives-end-blanks-dropped]
 [fixture: architecture/accessibility-lines/acc-directives-end-blanks-dropped]
@@ -8396,14 +8485,16 @@ Gantt 図のタイトルは、宣言が末尾を描くので、
 シーケンス図のタイトル。
 テキストの中の U+2028 か U+2029: ここに挙げた行のうち ishikawa
 図のリテラルを除く行。
-シーケンス図のタイトルでは、
-テキストの前にあるディレクティブがテキストの中にあります。
-mermaid.js がこのタイトルをキーワードから読むためで、
-そのディレクティブの後のテキストは、それだけでは書かれたままになりません。
-`title %%{x}%%  A  b  %%{z}%%` は `title %%{x}%% A  b  %%{z}%%` と印字します。
-最後のディレクティブの後に空白が続くときは、
-その前の空白とタブの連なりも空白 1 つにして、
-`title %%{x}%%  A  b  %%{z}%%  ` を `title %%{x}%% A b %%{z}%%` と印字します。
+シーケンス図のタイトルでは、テキストの前にディレクティブがあっても、
+テキストは書かれたままになりません。
+`title %%{x}%%  A  b  %%{z}%%` も `title %%{x}%%  A  b  %%{z}%%  ` も
+`title %%{x}%% A b %%{z}%%` と印字します。
+mermaid.js はタイトルを読む前にディレクティブを取り除き、
+どの対象の版もタイトルの中の連なりを空白 1 つと同じに描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+ディレクティブの脇にはブロックコメントの脇と同じ空白 1 つを与え、
+行末には空白もタブも残しません。
+Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字します。
 改行を含み、テキストを終えるディレクティブは、
 後に空白が続くときだけテキストの一部になり、
 そのときだけテキストを書かれたままにします。
@@ -8441,7 +8532,7 @@ Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くと�
 [fixture: timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
 [fixture: sequence/title/title-between-words-directive-gap-kept]
 [fixture: sequence/title/title-between-words-directive-blanks-gap-one-space]
-[fixture: sequence/title/title-leading-directive-gap-kept]
+[fixture: sequence/title/title-leading-directive-gap-one-space]
 [fixture: sequence/title/title-leading-directive-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-ending-line-break-directive-blanks-kept]
@@ -8478,7 +8569,7 @@ Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くと�
 [fixture: timeline/titles-and-sections/title-ignored-semicolon-blanks-gap-one-space]
 [fixture: journey/titles-and-sections/title-white-space-text-gap-kept]
 [fixture: journey/titles-and-sections/title-white-space-text-blanks-gap-one-space]
-[fixture: sequence/title/title-leading-directive-inner-run-gap-kept]
+[fixture: sequence/title/title-leading-directive-inner-run-runs-collapsed]
 [fixture: sequence/title/title-leading-directive-inner-run-blanks-runs-collapsed]
 [fixture: venn/title/title-ending-line-break-directive-blanks-runs-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-lines-end-blanks-dropped]
@@ -8969,10 +9060,13 @@ Prettier は `return  x;` を `return x;` と印字します。
 最後のディレクティブとテキストの間の空白とタブを、Gantt 図、ユーザージャーニー、
 タイムライン、シーケンス図で空白 1 つにします。
 `title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b %%{z}%%` と印字します。
-Venn 図と C4 図はそこを空白 1 つにし、タイトルのそれ以外を書かれたままにします。
-C4 図の `accDescription` も同じです。
-`title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b  %%{z}%%  `
-と印字します。
+Venn 図と C4 図は、そこと末尾のディレクティブの前を空白 1 つにし、
+テキストの末尾の空白は除きます。
+C4 図では `title` と `accDescription` の両方がそうです。
+`title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b %%{z}%%` と印字します。
+宣言された [`white-space`](#同じに描かれるテキスト中の空白の連なり) が届く題は、
+末尾の空白まで書かれたまま残します。
+mermaid.js がその空白を描くためです。
 usecase 図では、`accTitle:` の行の末尾のディレクティブは、
 テキストの前にディレクティブがあっても同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  ` は `accTitle: %%{x}%% T %%{y}%%` と印字します。
@@ -8992,11 +9086,16 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 [fixture: sequence/title/title-padding-trailing-directive-blanks-dropped]
 [fixture: sequence/title/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-padding-trailing-directive-blanks-dropped]
-[fixture: venn/title/title-directive-padding-trailing-directive-blanks-kept]
+[fixture: venn/title/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/title-padding-trailing-directive-blanks-dropped]
-[fixture: c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/description-padding-trailing-directive-blanks-dropped]
-[fixture: c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-dropped]
+[fixture: venn/title/title-leading-directive-end-blanks-dropped]
+[fixture: c4/title-and-accdescription/title-leading-directive-end-blanks-dropped]
+[fixture: c4/title-and-accdescription/description-leading-directive-end-blanks-dropped]
+[fixture: venn/title/title-white-space-theme-css-leading-directive-kept]
+[fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture: usecase/direction-and-accessibility/acctitle-directive-before-text-trailing-directive-blanks-dropped]
 [fixture: usecase/direction-and-accessibility/acctitle-directives-before-text-trailing-directive-blanks-dropped]
 
@@ -12007,25 +12106,27 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 この宣言がある図でも表のとおりに印字します。
 ブラウザがその先頭の空白を落とすからです。
 
-| テキスト                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram の `title`                                                                                                                                                                            | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | 書かれたまま           | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| sequence diagram、Venn diagram、C4 diagram の `title`、C4 diagram の `accDescription`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、use case diagram の `accDescr:` の行                                                          | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                                                                                                                                                                              | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                     | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                   | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                     | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
-| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | `%%{init: {a;b}}%%+x  y` |
-| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
+| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram の `title`、flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| sequence diagram の `title`、use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                                                                  | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | 書かれたまま             |
+| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | 書かれたまま             |
+| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
+| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
+| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | `%%{init: {a;b}}%%+x  y` |
+| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart]
 [test: runs after a directive at the start of the text of a radar chart]
@@ -12314,193 +12415,88 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 その後のノーブレークスペースか U+2028、テキストの中の連なりのどれかを残し、
 ディレクティブのないテキストの行は、それを残さないからです。
 
-| テキスト                                                                                                                                                                                      | 列                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`                            | U+2028、空白をはさんだ 2 つのディレクティブ |
-| quadrant chart、Gantt chart、user journey、timeline の `title`、quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                   | 改行を含むディレクティブ                    |
-| sequence diagram、Venn diagram、C4 diagram の `title`、ishikawa diagram の `accDescr:` の行、Wardley map のリンクのテキスト                                                                   | U+2028 のほかのすべての列                   |
-| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、use case diagram の `accDescr:` の行 | すべての列                                  |
-| mindmap のノードのテキスト                                                                                                                                                                    | タブ、ノーブレークスペース、U+2028          |
-| flowchart と agentflow diagram の `accDescr:` の行                                                                                                                                            | U+2028                                      |
+| テキスト                                                                                                                                                                                                               | 列                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
+| quadrant chart、Gantt chart、user journey、timeline、sequence diagram の `title`、quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                          | 改行を含むディレクティブ                               |
+| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行                                                                           | ノーブレークスペース、U+2028                           |
+| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                    | ノーブレークスペース、U+2028、`;` を含むディレクティブ |
+| use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
+| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                   | U+2028 のほかのすべての列                              |
+| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行か `;` を含むディレクティブ      |
+| mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a pie chart that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the title of a Gantt chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the label of a quadrant of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a sequence diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a sequence diagram that starts with two directives that touch, and the same text without the directive]
+
 [test: the title of a sequence diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a Venn diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a Venn diagram that starts with two directives that touch, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a pie chart that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the text of a mindmap node that starts with a directive and a tab, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a space, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a tab, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: a member line of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a radar chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a radar chart that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a packet diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a packet diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of an architecture diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of an architecture diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a gitGraph that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a gitGraph that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a cynefin diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a cynefin diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a treemap that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a treemap that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a treeView that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a treeView that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of an info diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of an info diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a railroad diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a user journey that starts with a directive that holds a line break, and the same text without the directive]
 [test: the title of a timeline that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a C4 diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a C4 diagram that starts with two directives that touch, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a gitGraph that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a gitGraph that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a radar chart that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a radar chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a packet diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a packet diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of an architecture diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of an architecture diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a cynefin diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a cynefin diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a treemap that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a treemap that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a Wardley map that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
+
 [test: the accDescr line of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a treeView that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a treeView that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of an info diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of an info diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a railroad diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive that holds a line break, and the same text without the directive]
+
 [test: the accDescr line of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the accDescr line of an agentflow diagram that starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive]
@@ -12512,23 +12508,15 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a use case diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with two directives that touch, and the same text without the directive]
+
 [test: the accDescr line of a use case diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and a space, and the same text without the directive]
+
 [test: the link text of a Wardley map that starts with a directive and two spaces, and the same text without the directive]
 [test: the link text of a Wardley map that starts with a directive and a tab, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and a no-break space, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and nothing, and the same text without the directive]
-[test: the link text of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the link text of a Wardley map that starts with two directives that touch, and the same text without the directive]
+
 [test: the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
 [test: the link text of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
@@ -12544,10 +12532,6 @@ Venn diagram の `title` を始めるディレクティブの後ろのノーブ�
 空白に替えたテキストを、上の表が与えるとおりに印字すると、対象にするどの版でも、
 別の画素と別の SVG で描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-
-[test: the title of a sequence diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a no-break space, and the same text without the directive]
 
 class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
 その表に載っていて、この空白は、空白かタブが書かれたときは、
@@ -12605,8 +12589,6 @@ mermaid.js は、空白のある形からも、テキストに接する形から
 ディレクティブの後ろにテキストがないとき、コメントがあるとき、
 別のディレクティブの後ろにあるときは、その行を書かれたままにします。
 
-[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: nothing after a directive that holds a semicolon at the start of the text of a Wardley map]
 [test: nothing after a directive that holds a semicolon at the start of the text of a railroad diagram]
 [test: two spaces after a directive that holds a semicolon at the start of the text of a Wardley map]
@@ -14781,7 +14763,7 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 `accDescr { a b style:#x %%{x}%%; }` と、
 `accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` は
 `accDescr { a b style:#x %%{x}%%; %%{y}%% }` と印字します。
-本文の最初の語の前にディレクティブがある形は、本文の連なりを残し、
+本文の最初の語の前にディレクティブがある形も、本文の連なりは空白 1 つにし、
 `;` の後ろは上と同じに印字します。
 そのディレクティブの隣の空白は、図種で違います。
 use case 図と treeView 図は、木が `{` の後ろの空白を本文に含めるので、
@@ -14790,8 +14772,8 @@ use case 図と treeView 図は、木が `{` の後ろの空白を本文に含�
 最初の語に接して印字します。
 原文の空白が何であっても同じです。
 `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` を、
-その 2 図種では `accDescr {  %%{x}%%  a   b style:#x; %%{y}%% }` と、
-ほかの 9 図種では `accDescr { %%{x}%%a   b style:#x; %%{y}%% }` と印字します。
+その 2 図種では `accDescr {  %%{x}%%  a b style:#x; %%{y}%% }` と、
+ほかの 9 図種では `accDescr { %%{x}%%a b style:#x; %%{y}%% }` と印字します。
 ディレクティブの両側がスペース 2 つでなくタブのときは、
 その 2 図種はタブを書かれたままにし、9 図種はスペースのときと同じに印字します。
 
@@ -15620,7 +15602,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   state 図は、どちらかを含む行を書かれたまま印字します。
   （[行区切り文字を含む state の行](#行区切り文字を含む-state-の行)）。
 
-  [test: accessibility blocks: state text-with-ls-kept]
+[test: accessibility blocks: state text-with-ls-kept]
 
 - イベントモデリング図か、ishikawa 図の場合です。
   イベントモデリング図の説明は、書かれたまま残します。
@@ -18762,30 +18744,30 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   取り除くと、対象にする版の一部で図が変わるためです。
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
 
-  [test: er/statements-one-per-line/R63-er-ascii-after-LS-e]
-  [test: er/statements-one-per-line/R44-er-after-separator-LS-e]
-  [test: er/statements-one-per-line/R44-er-after-separator-PS-e]
-  [test: er/statements-one-per-line/R74-er-LS-g-comment]
-  [test: er/statements-one-per-line/R74-er-LS-g-directive]
-  [test: er/statements-one-per-line/R74-er-PS-g-comment]
-  [test: er/statements-one-per-line/R74-er-PS-g-directive]
+[test: er/statements-one-per-line/R63-er-ascii-after-LS-e]
+[test: er/statements-one-per-line/R44-er-after-separator-LS-e]
+[test: er/statements-one-per-line/R44-er-after-separator-PS-e]
+[test: er/statements-one-per-line/R74-er-LS-g-comment]
+[test: er/statements-one-per-line/R74-er-LS-g-directive]
+[test: er/statements-one-per-line/R74-er-PS-g-comment]
+[test: er/statements-one-per-line/R74-er-PS-g-directive]
 
-  対象にする版の一部は 1 つの名前として読み、描画が違います。
-  ほかの版は、ASCII 外の文字がある形を拒否するか、両方の形を同じに描きます。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
-  `class`、`classDef`、`style`、`direction` は、
-  そうした文字があってもなくても同じに描きます。
-  キーワードとその後ろの間にディレクティブがあっても、変わりません。
+対象にする版の一部は 1 つの名前として読み、描画が違います。
+ほかの版は、ASCII 外の文字がある形を拒否するか、両方の形を同じに描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
+`class`、`classDef`、`style`、`direction` は、
+そうした文字があってもなくても同じに描きます。
+キーワードとその後ろの間にディレクティブがあっても、変わりません。
 
-  [fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/subgraph-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/end-directive-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
-  [corpus fixture: er/lex-keyword-end-then-e-acute]
-  [corpus fixture: er/lex-keyword-subgraph-then-e-acute]
-  [corpus fixture: er/db-subgraph-direction-after-nested-end-line-separator]
+[fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/subgraph-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/end-directive-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
+[corpus fixture: er/lex-keyword-end-then-e-acute]
+[corpus fixture: er/lex-keyword-subgraph-then-e-acute]
+[corpus fixture: er/db-subgraph-direction-after-nested-end-line-separator]
 
 - U+2028 か U+2029 で始まる文のうち、後ろに文が続き、対象にする版の一部が、
   その行を空白の終わりから `class` の文、または方向の行として読むものです。
@@ -18801,74 +18783,73 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
 
-  [test: er/statements-one-per-line/R45-er-class-LS-d]
-  [test: er/statements-one-per-line/R45-er-class-LS-e]
-  [test: er/statements-one-per-line/R45-er-class-PS-d]
-  [test: er/statements-one-per-line/R45-er-class-PS-e]
-  [test: er/statements-one-per-line/R45-er-second-name-LS-d]
-  [test: er/statements-one-per-line/R45-er-second-name-LS-e]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-LS-d]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-LS-e]
-  [test: er/statements-one-per-line/R45-er-second-name-PS-d]
-  [test: er/statements-one-per-line/R45-er-second-name-PS-e]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-PS-d]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-PS-e]
-  [test: er/statements-one-per-line/class-names-after-directive-ls]
-  [test: er/statements-one-per-line/class-second-name-after-directive-ps]
+[test: er/statements-one-per-line/R45-er-class-LS-d]
+[test: er/statements-one-per-line/R45-er-class-LS-e]
+[test: er/statements-one-per-line/R45-er-class-PS-d]
+[test: er/statements-one-per-line/R45-er-class-PS-e]
+[test: er/statements-one-per-line/R45-er-second-name-LS-d]
+[test: er/statements-one-per-line/R45-er-second-name-LS-e]
+[test: er/statements-one-per-line/R45-er-nonascii-name-LS-d]
+[test: er/statements-one-per-line/R45-er-nonascii-name-LS-e]
+[test: er/statements-one-per-line/R45-er-second-name-PS-d]
+[test: er/statements-one-per-line/R45-er-second-name-PS-e]
+[test: er/statements-one-per-line/R45-er-nonascii-name-PS-d]
+[test: er/statements-one-per-line/R45-er-nonascii-name-PS-e]
+[test: er/statements-one-per-line/class-names-after-directive-ls]
+[test: er/statements-one-per-line/class-second-name-after-directive-ps]
 
-  引用符つきの名前や、別名・クラス・属性のある名前は、名前に数えません。
-  `class "A" "a"` は、1 行でも別の行でも拒否されます。
-  方向の行の規則は、`direction`、空白、方向（`TB`、`BT`、`RL`、`LR`。
-  大文字小文字は問いません。空白は改行を含められます）を含む、
-  次の行末までを 1 つの行として取ります。
-  `A direction LR` と `A B direction LR` は、
-  その版では実体 `A` のない方向の行で、別の行に置くと `A` が実体になります。
-  最初の文の終わりが `direction` で、
-  値の後ろに文が続く場合（`direction LR B`）も同じで、
-  値のある行を書かれたまま印字します。
-  `direction` と値だけの場合（`direction LR`、値が次の行にあって、
-  後ろに何もない場合）は、別の行に置いても同じ方向の行です。
-  ほかの語（`classes`、`directionX`、名前）で始まる文は、
-  別の行に置いても同じに描かれます。
-  名前の中にある U+2028（`B` U+2028 `class A a`、
-  `B` U+2028 `C direction LR`）は、規則の取る範囲がその区切りで終わるので、
-  同じです。
-  語を含むディレクティブも、mermaid.js が先に取り除くので、同じです。
-  条件は行だけを読み、ほかの文が何を宣言するかは読みません。
-  後ろの文が実体 `A` をもう一度宣言する場合は、どちらの形も同じに描かれますが、
-  行は書かれたままにします。
+引用符つきの名前や、別名・クラス・属性のある名前は、名前に数えません。
+`class "A" "a"` は、1 行でも別の行でも拒否されます。
+方向の行の規則は、`direction`、空白、方向（`TB`、`BT`、`RL`、`LR`。
+大文字小文字は問いません。空白は改行を含められます）を含む、
+次の行末までを 1 つの行として取ります。
+`A direction LR` と `A B direction LR` は、その版では実体 `A` のない方向の行で、
+別の行に置くと `A` が実体になります。
+最初の文の終わりが `direction` で、
+値の後ろに文が続く場合（`direction LR B`）も同じで、
+値のある行を書かれたまま印字します。
+`direction` と値だけの場合（`direction LR`、値が次の行にあって、
+後ろに何もない場合）は、別の行に置いても同じ方向の行です。
+ほかの語（`classes`、`directionX`、名前）で始まる文は、
+別の行に置いても同じに描かれます。
+名前の中にある U+2028（`B` U+2028 `class A a`、`B` U+2028 `C direction LR`）は、
+規則の取る範囲がその区切りで終わるので、同じです。
+語を含むディレクティブも、mermaid.js が先に取り除くので、同じです。
+条件は行だけを読み、ほかの文が何を宣言するかは読みません。
+後ろの文が実体 `A` をもう一度宣言する場合は、どちらの形も同じに描かれますが、
+行は書かれたままにします。
 
-  [test: a line of two ER statements that starts with U+2028]
-  [test: a line that starts with U+2029 and class, and two more statements]
-  [test: a line that starts with U+2028 and direction, and two more statements]
-  [test: a statement with U+2028 and class after a space, and two more statements]
-  [test: a line that starts with U+2028 and a name, and one more statement]
-  [test: a line that starts with U+2028 and a word that starts like class]
-  [test: a line that starts with U+2028 and a word that starts like direction]
-  [test: a line that starts with U+2028, a name, and a direction line]
-  [test: a line that starts with U+2029, two names, and a direction line]
-  [test: a line that starts with U+2028, a relationship, and a direction line]
-  [test: a direction line after a name and a name that starts with U+2028]
-  [test: a line that starts with U+2028 and direction, and a value on the next line that a statement follows]
-  [test: a line that starts with U+2028, a name, and a direction line with a directive before its value]
-  [test: a line that starts with U+2028, a name, and a direction line in upper case]
-  [test: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
-  [test: a line that starts with U+2028 and CLASS in upper case, and two more statements]
-  [test: a line in an ER subgraph that starts with U+2028, a name, and a direction line]
-  [test: a line that starts with U+2028 and direction, and its value alone]
-  [test: a line that starts with U+2028 and a name that ends with direction, and its value alone]
-  [test: a line that starts with U+2028 and direction, and a value glued to a letter]
-  [test: a line that starts with U+2028 and direction, and a relationship that starts with its value]
-  [test: a line that starts with U+2028, a name, and direction without a direction]
-  [test: a line that starts with U+2028, a name, a second U+2028, and a direction line]
-  [test: a line that starts with U+2028 and direction, its value, and a statement on the next line]
-  [test: a line that starts with U+2028 and a name, and a directive that holds a direction]
-  [test: a line that starts with U+2028 and class, and one more statement]
-  [test: a line that starts with U+2028 and class, and a name on the next line]
-  [test: a line that starts with U+2028 and class, and two names in quotes]
-  [test: a line that starts with U+2028 and class, and a name with a class]
-  [test: a line that starts with U+2028, a space, and class]
-  [test: a line that starts with U+2028, a space, a name, and a direction line]
+[test: a line of two ER statements that starts with U+2028]
+[test: a line that starts with U+2029 and class, and two more statements]
+[test: a line that starts with U+2028 and direction, and two more statements]
+[test: a statement with U+2028 and class after a space, and two more statements]
+[test: a line that starts with U+2028 and a name, and one more statement]
+[test: a line that starts with U+2028 and a word that starts like class]
+[test: a line that starts with U+2028 and a word that starts like direction]
+[test: a line that starts with U+2028, a name, and a direction line]
+[test: a line that starts with U+2029, two names, and a direction line]
+[test: a line that starts with U+2028, a relationship, and a direction line]
+[test: a direction line after a name and a name that starts with U+2028]
+[test: a line that starts with U+2028 and direction, and a value on the next line that a statement follows]
+[test: a line that starts with U+2028, a name, and a direction line with a directive before its value]
+[test: a line that starts with U+2028, a name, and a direction line in upper case]
+[test: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
+[test: a line that starts with U+2028 and CLASS in upper case, and two more statements]
+[test: a line in an ER subgraph that starts with U+2028, a name, and a direction line]
+[test: a line that starts with U+2028 and direction, and its value alone]
+[test: a line that starts with U+2028 and a name that ends with direction, and its value alone]
+[test: a line that starts with U+2028 and direction, and a value glued to a letter]
+[test: a line that starts with U+2028 and direction, and a relationship that starts with its value]
+[test: a line that starts with U+2028, a name, and direction without a direction]
+[test: a line that starts with U+2028, a name, a second U+2028, and a direction line]
+[test: a line that starts with U+2028 and direction, its value, and a statement on the next line]
+[test: a line that starts with U+2028 and a name, and a directive that holds a direction]
+[test: a line that starts with U+2028 and class, and one more statement]
+[test: a line that starts with U+2028 and class, and a name on the next line]
+[test: a line that starts with U+2028 and class, and two names in quotes]
+[test: a line that starts with U+2028 and class, and a name with a class]
+[test: a line that starts with U+2028, a space, and class]
+[test: a line that starts with U+2028, a space, a name, and a direction line]
 
 - 1 行にある複数の属性のうち、
   別の属性の後にある属性が `~` を 2 つ持つ形（`int a List~int~ b`）です。
@@ -19028,7 +19009,7 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   その後ろの語末の大文字のシグマは `ς` になります。
   空白など、ほかの空白の後ろなら `σ` です。
 
-  [test: U+FEFF between the items of a list]
+[test: U+FEFF between the items of a list]
 
 - 呼び出しの名前の、中の空白。
   `f ()` と `f()` は 2 つの関数を呼びますが、引数の空白は 1 つの形で印字します。
@@ -19244,7 +19225,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 - U+2028 か U+2029 で終わる図のコメント。
   その後ろのテキストは新しい行なので、そこに改行を書きます。
 
-  [test: U+2028 after a comment after a shape]
+[test: U+2028 after a comment after a shape]
 
 - mermaid.js が拒否する空行（既知の差異
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)）。
@@ -19484,7 +19465,7 @@ mermaid.js は sankey 図を CSV として読みます。
 - テキストの末尾にあるタブ、U+00A0、U+3000、U+2028、U+2029、U+FEFF は、
   mermaid.js がそこでだけ受理するもので、落とします。
 
-  [test: U+3000 at the end of the text without a line feed]
+[test: U+3000 at the end of the text without a line feed]
 
 ## 単位、引用符、字句解析器で決まる XY チャートの行
 
@@ -19594,7 +19575,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
   書かれたまま印字します。
 
-  [test: U+2028 between the words of a title]
+[test: U+2028 between the words of a title]
 
 - 既知の差異 `title-digit-after-axis-statement` の入力は、仕様は受理し、
   mermaid.js は拒否します。
@@ -19708,11 +19689,11 @@ mermaid.js は sankey 図を CSV として読みます。
   アクセシビリティツリーでのテキストの名前が変わります（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
-  [test: U+2028 between the words of a text]
-  [test: U+2028 around the arrow of an axis]
-  [test: quadrant: a U+2028 inside the title]
-  [test: U+2028 before the string of the title of a quadrant chart]
-  [test: U+2028 before the string with a text of the title of a quadrant chart]
+[test: U+2028 between the words of a text]
+[test: U+2028 around the arrow of an axis]
+[test: quadrant: a U+2028 inside the title]
+[test: U+2028 before the string of the title of a quadrant chart]
+[test: U+2028 before the string with a text of the title of a quadrant chart]
 
 通常の点とクラスのスタイルは `name: value` と印字します。
 スタイルのプロパティは、名前に 1 つの値を与えるので、
@@ -19803,7 +19784,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
   書かれたまま印字します。
 
-  [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
+[test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 
 ## U+2028 か U+2029 の後のコメント行
 
@@ -20510,29 +20491,29 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   そのような行の CRLF の改行は、
   ほかの所と同じく LF で印字します（[行末](#行末)を参照）。
 
-  [test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-  [test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-  [test: a statement on the line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a statement before a name on its line, with a comment line after U+2028 inside the name of an ER entity]
-  [test: two comment lines with text between them after U+2028 inside the name of an ER entity]
-  [test: two comment lines with text between them after U+2028 inside the name of a class]
-  [test: a comment line after U+2028 inside the name of an ER entity, with CRLF line breaks]
-  [test: a comment line after U+2028 inside the name of a class, with CRLF line breaks]
+[test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
+[test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
+[test: a statement on the line after a comment line after U+2028 inside the name of an ER entity]
+[test: a statement before a name on its line, with a comment line after U+2028 inside the name of an ER entity]
+[test: two comment lines with text between them after U+2028 inside the name of an ER entity]
+[test: two comment lines with text between them after U+2028 inside the name of a class]
+[test: a comment line after U+2028 inside the name of an ER entity, with CRLF line breaks]
+[test: a comment line after U+2028 inside the name of a class, with CRLF line breaks]
 
 - 空行、空白だけの行、単独の行にあるディレクティブは、
   その後にコメント行が続くとき、領域に入ります。
   領域と一緒に取り除かれ、数も順序も問わず、行はそれをまたいで続きます。
 
-  [test: an empty line and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: two empty lines and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: an empty line and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: two empty lines and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: a directive line and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of a class]
+[test: an empty line and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: two empty lines and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: an empty line and a comment line after a comment line after U+2028 inside the name of a class]
+[test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of a class]
+[test: two empty lines and a comment line after a comment line after U+2028 inside the name of a class]
+[test: a directive line and a comment line after a comment line after U+2028 inside the name of a class]
+[test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of a class]
 
 - その後にコメント行が続かないとき、それらは行を終わらせます。
   空行、空白だけの行、単独の行にあるディレクティブ（その行の終わりで）、
@@ -20544,12 +20525,12 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   文の残りには、flowchart の辺の残り、requirement のブロック、
   xychart の向きがあります。
 
-  [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
-  [test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
-  [test: an empty line after a comment line after U+2028, and the block of a requirement on the next line]
-  [test: a directive line after a comment line after U+2028, and the block of a requirement on the next line]
-  [test: an empty line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
-  [test: a directive line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
+[test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
+[test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
+[test: an empty line after a comment line after U+2028, and the block of a requirement on the next line]
+[test: a directive line after a comment line after U+2028, and the block of a requirement on the next line]
+[test: an empty line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
+[test: a directive line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
 
 - ディレクティブの中の U+2028 や U+2029
   はディレクティブと一緒に取り除かれるため、図のコメントを終わらせることも、
@@ -20557,7 +20538,7 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   そのようなディレクティブの前後にあるコメントの断片は、1 つのコメントのまま、
   書かれたまま印字します。
 
-  [test: a diagram comment joined past a closed directive that holds U+2028]
+[test: a diagram comment joined past a closed directive that holds U+2028]
 
 ## フロントマター
 

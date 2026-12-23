@@ -1128,9 +1128,9 @@ without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
 U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
-space (`title %%{x}%%  T  ` is printed `title %%{x}%% T  `), as the Venn column
-of the first table gives. A directive that starts the title and is not closed
-can take line breaks and the first word of the next line as its argument (see
+space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
+the first table gives. A directive that starts the title and is not closed can
+take line breaks and the first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and
