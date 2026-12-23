@@ -509,7 +509,22 @@ of its diagram type.
   as written. [Periods and events](./timeline.md#periods-and-events) and
   [Task data](./journey.md#task-data) define it. In a timeline it is a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
-  [Forms decided under rule 4](#forms-decided-under-rule-4)).
+  [Forms decided under rule 4](#forms-decided-under-rule-4)). A user journey has
+  it by [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have): its task is a
+  text, a colon, and data, as the period of a timeline is.
+- Where the padding stands between two parts of a statement and in no text, as
+  before the `in` of an architecture diagram, the `tag:` of a commit, the colon
+  of a packet block, and the name of an attribute in an ER diagram, the lines
+  are not lined up, and the gap is printed as the rule for its mark gives it: a
+  form decided under [rule 4](#4-where-none-of-these-rules-gives-a-form). So
+  `service a     in p` above `service bbbbb in p` is printed `service a in p`. A
+  change of one line then changes no other line, while in a column that is kept
+  or made, a longer name moves every line or leaves the column broken. The
+  examples in the documentation of mermaid.js line none of these up.
+
+In the first two, the line begins with a text of the author, and mermaid.js
+reads the padding as the end of that text: the task `Make tea    : 5` is the
+text `Make tea    ` in the Db. In the last, the padding is in no text.
 
 Another way of lining lines up is decided as under
 [4](#4-where-none-of-these-rules-gives-a-form).
@@ -907,6 +922,10 @@ and where it does not.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
+- Padding between two parts of a statement lines nothing up:
+  `service a     in p` above `service bbbbb in p` in an architecture diagram
+  loses its padding (see
+  [Padding that lines a column up](#padding-that-lines-a-column-up)).
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.

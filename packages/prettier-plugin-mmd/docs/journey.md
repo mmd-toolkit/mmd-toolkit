@@ -352,12 +352,13 @@ before them (step 3 of
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 So `Make tea : 5: Me` is printed `Make tea: 5: Me`. The padding that lines the
-colons up stays: in a section where some description has two spaces or tabs, or
-more, before its colon, every task of the section stays as written (the tasks
-before the first `section` are a section). A description that ends with a
-whitespace character other than a space or a tab (`A\u3000 : 5` with U+3000), a
-description that holds a directive, and a task over several lines also stay as
-written.
+colons up stays, as in a timeline (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
+in a section where some description has two spaces or tabs, or more, before its
+colon, every task of the section stays as written (the tasks before the first
+`section` are a section). A description that ends with a whitespace character
+other than a space or a tab (`A\u3000 : 5` with U+3000), a description that
+holds a directive, and a task over several lines also stay as written.
 
 [fixture: task-data/description-blank-dropped] [fixture:
 task-data/description-blank-dropped-per-section] [fixture:

@@ -459,7 +459,15 @@ form.
 
 An event stays on the line on which it was written: events after the period on
 its line stay on that line, and an event written on a later line, or after a
-period that stands alone on its line, stays on a later line.
+period that stands alone on its line, stays on a later line. Neither form reads
+better in every text: two short events read well on one line, as in
+`2004 : Facebook : Google`, while many events or long ones read better on a line
+each, since a line is not wrapped
+([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+The examples in the documentation of mermaid.js write both. So the choice of the
+author stays, as Prettier keeps an object of JavaScript over several lines where
+the source has a line break after its `{`, and puts it on one line where it has
+none.
 
 [fixture: periods-and-events/events-on-the-period-line] [fixture:
 periods-and-events/events-on-later-lines] [fixture:
@@ -694,10 +702,13 @@ there too.
 event-statements/directive-line-before] [fixture:
 event-statements/empty-lines-before]
 
-As for a period, each event stays on the line on which it was written. Later
-event lines use the statement's indentation, so peer events do not look nested.
-Comment lines and directive lines between those events use the same indentation.
-This also applies within a section.
+As for a period, each event stays on the line on which it was written. Events
+that an event statement holds on one line stay on it: they are items of one
+statement, not statements of their own, and a line is not wrapped
+([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Later event lines use the statement's indentation, so peer events do not look
+nested. Comment lines and directive lines between those events use the same
+indentation. This also applies within a section.
 
 [fixture: event-statements/several-events] [fixture:
 event-statements/events-of-an-event-statement-on-the-line] [fixture:

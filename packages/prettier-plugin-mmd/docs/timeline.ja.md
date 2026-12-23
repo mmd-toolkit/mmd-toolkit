@@ -474,6 +474,15 @@ event のテキストは、`:` の後ろに空白 1 つを置いて続けます�
 event は、書かれた行に残します。
 period の行にある event はその行に、後ろの行に書かれた event や、
 period だけの行の後ろの event は、後ろの行に残します。
+どのテキストでも読みやすいと言える形は、2 つのどちらでもありません。
+`2004 : Facebook : Google` のように短い event が 2 つなら 1 行で読みやすく、
+event が多いか長ければ、行は折り返さないので、
+1 行に 1 つのほうが読みやすい形です
+([規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形))。
+mermaid.js の文書の例は、両方を書いています。
+そこで、書き手の選んだ形を残します。
+Prettier も JavaScript のオブジェクトを、
+元のテキストで `{` の後に改行があれば複数行のまま残し、なければ 1 行にします。
 
 [fixture: periods-and-events/events-on-the-period-line]
 [fixture: periods-and-events/events-on-later-lines]
@@ -718,6 +727,10 @@ event の文の前の空行も同じ隙間なので、
 [fixture: event-statements/empty-lines-before]
 
 period の event と同じく、各 event は書かれた行に残します。
+event の文が 1 行に持つ event は、その行に残します。
+それらはそれぞれが文なのではなく 1 つの文の要素で、
+行は折り返さないからです
+([規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形))。
 後ろの event 行も文の字下げで始め、同列の event が入れ子に見えないようにします。
 event の間のコメント行と指令の行も、同じ字下げを使います。
 section の中でも同じです。

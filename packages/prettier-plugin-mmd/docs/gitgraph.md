@@ -230,15 +230,17 @@ when authored components touch. Prettier puts one space after a keyword before
 what it takes, as in `return x;`, and between successive values in a CSS
 declaration. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the same one-space gaps for spaces and tabs after an operation keyword and
-between ordinary reference and option components. Do not align columns. Bare
-names retain their required boundaries. Gaps containing comments, global
+between ordinary reference and option components. Do not align columns (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+Bare names retain their required boundaries. Gaps containing comments, global
 directives or hidden forms retain their attachment and physical boundaries.
 
 [corpus fixture: gitgraph/gram-commit-glued-options] [fixture:
 gitgraph/operation-spacing/gap-branch-quoted] [fixture:
 gitgraph/operation-spacing/gap-branch-bare] [fixture:
 gitgraph/operation-spacing/gap-merge] [fixture:
-gitgraph/operation-spacing/touching-message-tag]
+gitgraph/operation-spacing/touching-message-tag] [fixture:
+gitgraph/operation-spacing/lined-up-tags]
 
 Input (escaped): `"gitGraph commit\"note\"tag:\"v\"\n"`.
 

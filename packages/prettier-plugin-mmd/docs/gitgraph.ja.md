@@ -247,6 +247,9 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 操作語の後と通常の参照・オプションの部品の間の空白 1 個は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与える形です。
 桁揃えはしません。
+その理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 引用符なしの名前に必要な境界は残します。
 コメント・大域的なディレクティブ・隠れた形を含む隙間は、
 接触と物理境界を保持します。
@@ -256,6 +259,7 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 [fixture: gitgraph/operation-spacing/gap-branch-bare]
 [fixture: gitgraph/operation-spacing/gap-merge]
 [fixture: gitgraph/operation-spacing/touching-message-tag]
+[fixture: gitgraph/operation-spacing/lined-up-tags]
 
 入力（エスケープ表記）: `"gitGraph commit\"note\"tag:\"v\"\n"`
 
