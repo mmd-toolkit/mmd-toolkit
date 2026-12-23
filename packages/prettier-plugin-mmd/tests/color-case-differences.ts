@@ -84,9 +84,12 @@ function endOfString(text: string, quoteAt: number): number {
  * hexadecimal digits that start the text or follow whitespace, a `:`, a `,`, or
  * a `(`, and end the text or are followed by whitespace, a `,`, a `)`, or a
  * `!`. Nothing inside a string, a comment, the parentheses of `url(`, or after
- * a backslash is one (docs/compatibility.md, Colors that are drawn the same).
+ * a backslash is one. Where `trimsEnd`, the whitespace at the end of the text,
+ * also a no-break space, a U+2028, and the other characters that `trim` takes,
+ * is no part of the color (docs/compatibility.md, Colors that are drawn the
+ * same).
  */
-function colorRanges(text: string): [number, number][] {
+function colorRanges(text: string, trimsEnd = false): [number, number][] {
   const ranges: [number, number][] = []
   let position = 0
   while (position < text.length) {
@@ -116,7 +119,10 @@ function colorRanges(text: string): [number, number][] {
       if (
         (digits === 3 || digits === 4 || digits === 6 || digits === 8) &&
         (before === undefined || isSpace(before) || ":,(".includes(before)) &&
-        (after === undefined || isSpace(after) || ",)!".includes(after))
+        (after === undefined ||
+          isSpace(after) ||
+          ",)!".includes(after) ||
+          (trimsEnd && text.slice(end).trim() === ""))
       )
         ranges.push([position, end])
       position = end
@@ -130,7 +136,11 @@ function colorRanges(text: string): [number, number][] {
  * text has, where the two have the same number of colors and each printed
  * color is the written one in lower case; any other text is returned as it is.
  */
-function withWrittenColors(written: string, printed: string): string {
+function withWrittenColors(
+  written: string,
+  printed: string,
+  trimsEnd: boolean,
+): string {
   // A removed end is not part of the color word. Where the printed text ends
   // in CSS whitespace only (a gap before a directive can print a space in place
   // of a character), the written text loses all the whitespace at its end that
@@ -143,8 +153,8 @@ function withWrittenColors(written: string, printed: string): string {
   const writtenText = [...printedTail].every(isSpace)
     ? written.trimEnd()
     : written
-  const writtenColors = colorRanges(writtenText)
-  const printedColors = colorRanges(printed)
+  const writtenColors = colorRanges(writtenText, trimsEnd)
+  const printedColors = colorRanges(printed, trimsEnd)
   if (writtenColors.length !== printedColors.length) return printed
   let result = ""
   let at = 0
@@ -286,7 +296,8 @@ export function colorCaseDbForFormattingComparison(
     return withWrittenSequenceColors(before, after)
   return restoreStrings(before, after, (written, printed, path) => {
     if (!holdsStyle(path, diagramType)) return printed
-    const colors = withWrittenColors(written, printed)
+    // An ER diagram draws each style without the whitespace at its ends.
+    const colors = withWrittenColors(written, printed, diagramType === "er")
     // The value of a property of a Venn style holds the text of its color
     // function as written.
     return diagramType === "venn"

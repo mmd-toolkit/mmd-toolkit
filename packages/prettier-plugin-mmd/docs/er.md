@@ -561,23 +561,15 @@ they do on a plain line. The cardinalities and the line of a relationship are
 printed as symbols, as on a plain line, with the whitespace between them as
 written: `A only one to zero or more B` is printed `A || -- o{ B`. The colors of
 a style or a class definition on such a line are printed as under
-[Colors](#colors) where a comma follows the color on its line, also after
-whitespace, and for the last color of the last line of the statement, where no
-`;` that the line rule ignores follows it: there a color is in lower case. A
-color stays as written where characters follow it after whitespace, also after a
-comment line, and where a comment region follows it on its line, also where a
-comma starts the line after the comment line and where the text ends after it.
-Where more text of the style follows the color, the U+2028 or U+2029 that the
-text of the style keeps after the color makes it a word that the character
+[Colors](#colors): a color is in lower case where a `,` follows it, or the text
+of the style ends after it, with no other characters between than those that
+mermaid.js trims from a style, also where a comment line stands between them. A
+color stays as written where other characters follow it, also after a comment
+line: where more text of the style follows the color, the U+2028 or U+2029 that
+the text of the style keeps after the color makes it a word that the character
 touches (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-Where the text of the style ends after the color (a U+2028 or a U+2029, `%% c`,
-a line break, and a `;`), the formatter keeps that color as written. A color
-that a `;` that the line rule ignores touches, or that a wide space other than
-the vertical tab and the form feed, a U+2028, or a U+2029 separates from it,
-stays as written; a color that a space, a tab, a vertical tab, or a form feed
-separates from the `;` is printed as under Colors where no comment region
-follows it on its line. The whitespace inside the styles stays as written
+The whitespace inside the styles stays as written
 (`style A fill:#F00,   stroke:#ABC`, U+2028, and `%% c` keep the run after the
 comma).
 
@@ -3019,6 +3011,17 @@ ER diagram without its whitespace, so the color is then part of the word
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]
 
+The renderer of mermaid.js trims each style of an ER diagram of the whitespace
+that JavaScript trims, such as a no-break space or a U+3000, and the color takes
+effect. So a color that only such characters separate from a `,` or from the end
+of the style is in lower case: `style A fill:#F9F` followed by a no-break space
+is printed `style A fill: #f9f` followed by that space. With more text after
+such a character, the character stands inside the style and the color stays.
+
+[test: ER the color before a no-break space at the end of a style is printed in
+lower case] [test: ER the color before a U+3000 and a comma is printed in lower
+case] [test: ER a color before a no-break space and more text stays as written]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/er/colors/colors-in-lower-case-input.mmd)):
 
@@ -3652,29 +3655,22 @@ as one space too, and so are a vertical tab and a form feed before it. A
 statement that holds a `;` keeps a run at the end of a line, a run around the
 colon of a style, a run inside the text of a style, and a wide space (a no-break
 space, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028
-before a comma as written, with its color. The run at the end of the line of
-`classDef` and of `style` stays before a comment line, since some of the
-versions that count reject `classDef c` and `style` followed directly by a line
-break, and the others read neither text (see
+before a comma as written; its colors are printed as said below. The run at the
+end of the line of `classDef` and of `style` stays before a comment line, since
+some of the versions that count reject `classDef c` and `style` followed
+directly by a line break, and the others read neither text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Its colors are printed as under [Colors](#colors) where a comma follows the
-color, also after whitespace and a line break, and for the last color of the
-statement where no `;` follows it on its line. A color that characters follow
-after whitespace stays as written, as under Colors, and so does a color that a
-`;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a color that a wide space
-other than the vertical tab and the form feed, a U+2028, or a U+2029 separates
-from the `;`. A `;` that stays on the line after a color makes the two an entity
-code to mermaid.js, so that the letters of `#ABC;` are the name of the entity
-and not the digits of a color, and they are not lowercased, as [Colors](#colors)
-says of a text that is no color. A color that a space, a tab, a vertical tab, or
-a form feed separates from the `;` is printed as under Colors where no comment
-region follows it on its line: where one does, the color stays as written, since
-the U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches where more text of the style follows (see
-[Attribute spacing](#attribute-spacing)). A color that a no-break space, a
-U+2028, or a U+2029 separates from the `;` that ends the text of the style
-(`fill:#ABC`, the character, and the `;`, after the lines `classDef c` and
-`%% c`) is printed as written.
+Its colors are printed as under [Colors](#colors): a color is in lower case
+where a `,` or the end of the text of the style follows it, with no other
+characters between than whitespace, also where a `;` that ends the text of the
+style stands after that whitespace. A color that characters follow after
+whitespace stays as written, as under Colors, and so does a color that a `;`
+that stays on the line after it touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`):
+mermaid.js reads the two as an entity code, so that the letters of `#ABC;` are
+the name of the entity and not the digits of a color, as [Colors](#colors) says
+of a text that is no color. A color before a comment region is printed by what
+follows the region in the text of the style, as
+[Attribute spacing](#attribute-spacing) says.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
@@ -3749,82 +3745,85 @@ cuts] [test: a tab between a color and the semicolon that the line rule ignores
 in a style statement that a comment line after U+2028 cuts] [test: a tab before
 a comma in a class definition that whitespace and a line break join is printed
 as one space] [test: U+2028 before a comma in a class definition that whitespace
-and a line break join stays as written, with the color] [test: a color before a
-semicolon after whitespace in a style statement that a comment line after U+2028
-cuts] [test: a color before a semicolon followed by a second semicolon in a
-style statement that a comment line after U+2028 cuts] [test: a color before a
-semicolon followed by a space and a second semicolon in a style statement that a
-comment line after U+2028 cuts] [test: a color before a semicolon that touches
-it in a style statement that a comment line after U+2028 cuts] [test: a color
-before a semicolon after whitespace in a class definition that whitespace and a
-line break join] [test: a color before a semicolon followed by a second
+and a line break join stays as written, and the color is in lower case] [test: a
+color before a semicolon after whitespace in a style statement that a comment
+line after U+2028 cuts] [test: a color before a semicolon followed by a second
+semicolon in a style statement that a comment line after U+2028 cuts] [test: a
+color before a semicolon followed by a space and a second semicolon in a style
+statement that a comment line after U+2028 cuts] [test: a color before a
+semicolon that touches it in a style statement that a comment line after U+2028
+cuts] [test: a color before a semicolon after whitespace in a class definition
+that whitespace and a line break join] [test: a color before a semicolon
+followed by a second semicolon in a class definition that whitespace and a line
+break join] [test: a color before a semicolon followed by a space and a second
 semicolon in a class definition that whitespace and a line break join] [test: a
-color before a semicolon followed by a space and a second semicolon in a class
-definition that whitespace and a line break join] [test: a color before a
-semicolon that touches it in a class definition that whitespace and a line break
-join] [test: two no-break spaces after a comma in a class definition that
-whitespace and a line break join is printed as one space] [test: U+3000 after a
-comma in a class definition that whitespace and a line break join is printed as
-one space] [test: two tabs after a comma in a class definition that whitespace
-and a line break join is printed as one space] [test: a no-break space before a
+color before a semicolon that touches it in a class definition that whitespace
+and a line break join] [test: two no-break spaces after a comma in a class
+definition that whitespace and a line break join is printed as one space] [test:
+U+3000 after a comma in a class definition that whitespace and a line break join
+is printed as one space] [test: two tabs after a comma in a class definition
+that whitespace and a line break join is printed as one space] [test: a no-break
+space before a comma in a class definition that whitespace and a line break join
+stays as written, and the color is in lower case] [test: U+3000 before a comma
+in a class definition that whitespace and a line break join stays as written,
+and the color is in lower case] [test: a color that a line break separates from
+a semicolon on a line of its own is printed in lower case in a style] [test: a
+vertical tab before a comma in a class definition that whitespace and a line
+break join is printed as one space] [test: a form feed before a comma in a class
+definition that whitespace and a line break join is printed as one space] [test:
+U+1680 before a comma in a class definition that whitespace and a line break
+join stays as written, and the color is in lower case] [test: U+2000 before a
 comma in a class definition that whitespace and a line break join stays as
-written, with the color] [test: U+3000 before a comma in a class definition that
-whitespace and a line break join stays as written, with the color] [test: a
-color that a line break separates from a semicolon on a line of its own is
-printed in lower case in a style] [test: a vertical tab before a comma in a
-class definition that whitespace and a line break join is printed as one space]
-[test: a form feed before a comma in a class definition that whitespace and a
-line break join is printed as one space] [test: U+1680 before a comma in a class
-definition that whitespace and a line break join stays as written, with the
-color] [test: U+2000 before a comma in a class definition that whitespace and a
-line break join stays as written, with the color] [test: U+2001 before a comma
-in a class definition that whitespace and a line break join stays as written,
-with the color] [test: U+2002 before a comma in a class definition that
-whitespace and a line break join stays as written, with the color] [test: U+2003
+written, and the color is in lower case] [test: U+2001 before a comma in a class
+definition that whitespace and a line break join stays as written, and the color
+is in lower case] [test: U+2002 before a comma in a class definition that
+whitespace and a line break join stays as written, and the color is in lower
+case] [test: U+2003 before a comma in a class definition that whitespace and a
+line break join stays as written, and the color is in lower case] [test: U+2004
 before a comma in a class definition that whitespace and a line break join stays
-as written, with the color] [test: U+2004 before a comma in a class definition
-that whitespace and a line break join stays as written, with the color] [test:
-U+2005 before a comma in a class definition that whitespace and a line break
-join stays as written, with the color] [test: U+2006 before a comma in a class
-definition that whitespace and a line break join stays as written, with the
-color] [test: U+2007 before a comma in a class definition that whitespace and a
-line break join stays as written, with the color] [test: U+2008 before a comma
-in a class definition that whitespace and a line break join stays as written,
-with the color] [test: U+2009 before a comma in a class definition that
-whitespace and a line break join stays as written, with the color] [test: U+200A
+as written, and the color is in lower case] [test: U+2005 before a comma in a
+class definition that whitespace and a line break join stays as written, and the
+color is in lower case] [test: U+2006 before a comma in a class definition that
+whitespace and a line break join stays as written, and the color is in lower
+case] [test: U+2007 before a comma in a class definition that whitespace and a
+line break join stays as written, and the color is in lower case] [test: U+2008
 before a comma in a class definition that whitespace and a line break join stays
-as written, with the color] [test: U+202F before a comma in a class definition
-that whitespace and a line break join stays as written, with the color] [test:
-U+205F before a comma in a class definition that whitespace and a line break
-join stays as written, with the color] [test: U+FEFF before a comma in a class
-definition that whitespace and a line break join stays as written, with the
-color] [test: a vertical tab after a comma in a class definition that whitespace
-and a line break join is printed as one space] [test: a form feed after a comma
-in a class definition that whitespace and a line break join is printed as one
-space] [test: a no-break space after a comma in a class definition that
-whitespace and a line break join is printed as one space] [test: U+1680 after a
-comma in a class definition that whitespace and a line break join is printed as
-one space] [test: U+2000 after a comma in a class definition that whitespace and
-a line break join is printed as one space] [test: U+2001 after a comma in a
-class definition that whitespace and a line break join is printed as one space]
-[test: U+2002 after a comma in a class definition that whitespace and a line
-break join is printed as one space] [test: U+2003 after a comma in a class
+as written, and the color is in lower case] [test: U+2009 before a comma in a
+class definition that whitespace and a line break join stays as written, and the
+color is in lower case] [test: U+200A before a comma in a class definition that
+whitespace and a line break join stays as written, and the color is in lower
+case] [test: U+202F before a comma in a class definition that whitespace and a
+line break join stays as written, and the color is in lower case] [test: U+205F
+before a comma in a class definition that whitespace and a line break join stays
+as written, and the color is in lower case] [test: U+FEFF before a comma in a
+class definition that whitespace and a line break join stays as written, and the
+color is in lower case] [test: a vertical tab after a comma in a class
 definition that whitespace and a line break join is printed as one space] [test:
-U+2004 after a comma in a class definition that whitespace and a line break join
-is printed as one space] [test: U+2005 after a comma in a class definition that
-whitespace and a line break join is printed as one space] [test: U+2006 after a
-comma in a class definition that whitespace and a line break join is printed as
-one space] [test: U+2007 after a comma in a class definition that whitespace and
-a line break join is printed as one space] [test: U+2008 after a comma in a
-class definition that whitespace and a line break join is printed as one space]
-[test: U+2009 after a comma in a class definition that whitespace and a line
-break join is printed as one space] [test: U+200A after a comma in a class
+a form feed after a comma in a class definition that whitespace and a line break
+join is printed as one space] [test: a no-break space after a comma in a class
 definition that whitespace and a line break join is printed as one space] [test:
-U+202F after a comma in a class definition that whitespace and a line break join
-is printed as one space] [test: U+205F after a comma in a class definition that
-whitespace and a line break join is printed as one space] [test: U+FEFF after a
+U+1680 after a comma in a class definition that whitespace and a line break join
+is printed as one space] [test: U+2000 after a comma in a class definition that
+whitespace and a line break join is printed as one space] [test: U+2001 after a
 comma in a class definition that whitespace and a line break join is printed as
-one space]
+one space] [test: U+2002 after a comma in a class definition that whitespace and
+a line break join is printed as one space] [test: U+2003 after a comma in a
+class definition that whitespace and a line break join is printed as one space]
+[test: U+2004 after a comma in a class definition that whitespace and a line
+break join is printed as one space] [test: U+2005 after a comma in a class
+definition that whitespace and a line break join is printed as one space] [test:
+U+2006 after a comma in a class definition that whitespace and a line break join
+is printed as one space] [test: U+2007 after a comma in a class definition that
+whitespace and a line break join is printed as one space] [test: U+2008 after a
+comma in a class definition that whitespace and a line break join is printed as
+one space] [test: U+2009 after a comma in a class definition that whitespace and
+a line break join is printed as one space] [test: U+200A after a comma in a
+class definition that whitespace and a line break join is printed as one space]
+[test: U+202F after a comma in a class definition that whitespace and a line
+break join is printed as one space] [test: U+205F after a comma in a class
+definition that whitespace and a line break join is printed as one space] [test:
+U+FEFF after a comma in a class definition that whitespace and a line break join
+is printed as one space]
 
 A name that goes on across a joining region is part of such a statement: `A`,
 U+2028, `%% c`, and a line `Bar` are the one name `A`, U+2028, `Bar`. It makes

@@ -216,6 +216,21 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
   [
+    "ER the color before a no-break space at the end of a style is printed in lower case",
+    "erDiagram\nA\nstyle A fill:#F00\u00a0\n",
+    "erDiagram\n  A\n  style A fill: #f00\u00a0\n",
+  ],
+  [
+    "ER the color before a U+3000 and a comma is printed in lower case",
+    "erDiagram\nA\nstyle A fill:#F00\u3000,stroke:#ABC\n",
+    "erDiagram\n  A\n  style A fill: #f00\u3000, stroke: #abc\n",
+  ],
+  [
+    "ER a color before a no-break space and more text stays as written",
+    "erDiagram\nA\nstyle A fill:#F00\u00a0ab\n",
+    "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
+  ],
+  [
     "ignored semicolon trailing blanks: pie/nbsp",
     'pie\naccDescr: style fill:#f00 "A":1 ;\u00a0\n',
     'pie\n  accDescr: style fill:#f00 "A":1;\n',
@@ -2830,17 +2845,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comment line after U+2028 and a comma at the start of the next line in a style",
     "erDiagram\nA\nstyle A fill:#F00,stroke:#ABC\u2028%% c\n,x:1\n",
-    "erDiagram\n  A\n  style A fill:#f00,stroke:#ABC\u2028%% c\n,x:1\n",
+    "erDiagram\n  A\n  style A fill:#f00,stroke:#abc\u2028%% c\n,x:1\n",
   ],
   [
     "a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n",
   ],
   [
     "the last color of a style before a comment line after U+2028 at the end of the text",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n",
   ],
   [
     "a color before the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
@@ -2850,7 +2865,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition",
     "erDiagram\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "erDiagram\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
+    "erDiagram\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
     "a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
@@ -2860,7 +2875,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\nx\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\n  x\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n  x\n",
   ],
   [
     "a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written",
@@ -2955,7 +2970,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon that the line rule ignores on the line after a comment line after U+2028 in a style, where a comma starts the line",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "a run of spaces after a comma at the end of a line of a class definition that whitespace and a line break join stays as written",
@@ -3845,22 +3860,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC ;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc ;\n",
   ],
   [
     "a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;;\n",
   ],
   [
     "a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC; ;\n",
   ],
   [
     "a color before a semicolon that touches it in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "a color before a semicolon after whitespace in a class definition that whitespace and a line break join",
@@ -3898,14 +3913,14 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00, stroke:#ABC;\n",
   ],
   [
-    "a no-break space before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "a no-break space before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u00a0,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u00a0,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u00a0,stroke:#ABC;\n",
   ],
   [
-    "U+3000 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+3000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u3000,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u3000,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u3000,stroke:#ABC;\n",
   ],
   [
     "a color before a comma in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case",
@@ -4160,107 +4175,107 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u00a0;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u00a0;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u00a0;\n",
   ],
   [
     "U+1680 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u1680;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u1680;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u1680;\n",
   ],
   [
     "U+2000 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2000;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2000;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2000;\n",
   ],
   [
     "U+2001 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2001;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2001;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2001;\n",
   ],
   [
     "U+2002 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2002;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2002;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2002;\n",
   ],
   [
     "U+2003 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2003;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2003;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2003;\n",
   ],
   [
     "U+2004 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2004;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2004;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2004;\n",
   ],
   [
     "U+2005 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2005;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2005;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2005;\n",
   ],
   [
     "U+2006 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2006;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2006;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2006;\n",
   ],
   [
     "U+2007 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2007;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2007;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2007;\n",
   ],
   [
     "U+2008 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2008;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2008;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2008;\n",
   ],
   [
     "U+2009 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2009;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2009;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2009;\n",
   ],
   [
     "U+200A between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u200a;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u200a;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u200a;\n",
   ],
   [
     "U+202F between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u202f;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u202f;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u202f;\n",
   ],
   [
     "U+205F between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u205f;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u205f;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u205f;\n",
   ],
   [
     "U+3000 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u3000;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u3000;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u3000;\n",
   ],
   [
     "U+FEFF between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\ufeff;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\ufeff;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\ufeff;\n",
   ],
   [
     "U+2028 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2028;\n",
-    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#DEF\u2028;\n",
+    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#def\u2028;\n",
   ],
   [
     "U+2029 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2029;\n",
-    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#DEF\u2029;\n",
+    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#def\u2029;\n",
   ],
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\u00a0;\n",
   ],
   [
     "a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\t;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\t;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\t;\n",
   ],
   [
     "a tab before a comma in a class definition that whitespace and a line break join is printed as one space",
@@ -4268,9 +4283,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00 ,stroke:#ABC;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2028 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c fill:#F00\u2028,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c fill:#f00\u2028,stroke:#ABC;\n",
   ],
   [
     "a color before a comma after a tab in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case",
@@ -4530,7 +4545,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#F00\u2028%% c\n,stroke:#abc\n  B\n",
+    "erDiagram\n  A\n  classDef c fill:#f00\u2028%% c\n,stroke:#abc\n  B\n",
   ],
   [
     "a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case",
@@ -4553,79 +4568,79 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00 ,stroke:#ABC;\n",
   ],
   [
-    "U+1680 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+1680 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u1680,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u1680,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u1680,stroke:#ABC;\n",
   ],
   [
-    "U+2000 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2000,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2000,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2000,stroke:#ABC;\n",
   ],
   [
-    "U+2001 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2001 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2001,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2001,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2001,stroke:#ABC;\n",
   ],
   [
-    "U+2002 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2002 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2002,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2002,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2002,stroke:#ABC;\n",
   ],
   [
-    "U+2003 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2003 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2003,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2003,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2003,stroke:#ABC;\n",
   ],
   [
-    "U+2004 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2004 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2004,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2004,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2004,stroke:#ABC;\n",
   ],
   [
-    "U+2005 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2005 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2005,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2005,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2005,stroke:#ABC;\n",
   ],
   [
-    "U+2006 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2006 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2006,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2006,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2006,stroke:#ABC;\n",
   ],
   [
-    "U+2007 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2007 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2007,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2007,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2007,stroke:#ABC;\n",
   ],
   [
-    "U+2008 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2008 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2008,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2008,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2008,stroke:#ABC;\n",
   ],
   [
-    "U+2009 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2009 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2009,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2009,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2009,stroke:#ABC;\n",
   ],
   [
-    "U+200A before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+200A before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u200a,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u200a,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u200a,stroke:#ABC;\n",
   ],
   [
-    "U+202F before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+202F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u202f,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u202f,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u202f,stroke:#ABC;\n",
   ],
   [
-    "U+205F before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+205F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u205f,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u205f,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u205f,stroke:#ABC;\n",
   ],
   [
-    "U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\ufeff,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\ufeff,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\ufeff,stroke:#ABC;\n",
   ],
   [
     "a vertical tab after a comma in a class definition that whitespace and a line break join is printed as one space",
@@ -41346,7 +41361,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%%{x}%%\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#ABC\u2028%%{x}%%\n  B\n",
+      "erDiagram\n  A\n  style A fill:red, stroke:#abc\u2028%%{x}%%\n  B\n",
     ],
   ])("%s", async (_title, input, expected) => {
     const output = await format(input)

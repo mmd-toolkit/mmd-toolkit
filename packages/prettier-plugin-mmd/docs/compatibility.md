@@ -13551,11 +13551,12 @@ form feed, the three that CSS reads as whitespace) makes it a word that the
 character touches, and the color stays, except where the printer removes that
 character at the end of the statement: the color then ends the printed text and
 is printed in lower case at once, so that a second formatting changes nothing.
-In an ER diagram the color stays for that reason only where more text of the
-style follows it: a `;` or the character then touches the color. Where the text
-of the style ends after a color and a U+00A0, a U+2028, or a U+2029 (with a
-comment region, a line break, and a `;` that the line rule ignores between
-them), the formatter prints the color as written.
+The renderer of an ER diagram trims each style of the whitespace that JavaScript
+trims, and the color takes effect, so there a color that only such characters
+separate from a `,` or from the end of the text of the style is printed in lower
+case, also with a comment region, a line break, and a `;` that the line rule
+ignores between them. It stays only where more text of the style follows it: a
+`;` or the character then touches the color.
 
 [fixture: er/colors/color-words-as-read] [fixture:
 er/colors/color-word-over-ignored-semicolon] [fixture:
