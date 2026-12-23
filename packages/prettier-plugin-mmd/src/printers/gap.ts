@@ -23,6 +23,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
+  skipRemoved,
   standsAgainst,
   textRead,
 } from "./source.ts"
@@ -1025,8 +1026,49 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
     commentSpacedBodies.has(source.root.body.type) &&
     !isFirstOnItsLine(source, item.range[0]) &&
     !isWhitespace(source.text[item.range[0] - 1]) &&
-    !belongsToDirective(source, item.range[0])
+    !belongsToDirective(source, item.range[0]) &&
+    !isOnALineReadToItsEnd(source, item.range[0])
   )
+}
+
+/**
+ * Whether a version that counts reads a `%%` that touches the statement before
+ * `offset` as a part of it, so that a space printed before the `%%` changes
+ * what that version draws: a state without a description, a state named with
+ * `as`, or a `click` of a state diagram (docs/state.md, Kept as written), and
+ * an `accTitle:` or an `accDescr:` line of a gitGraph (docs/gitgraph.md,
+ * Comments).
+ */
+function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset)
+  if (
+    statement === undefined ||
+    skipRemoved(source, statement.range[1]) !== offset
+  ) {
+    return false
+  }
+  return (
+    // Those versions reject a state with `:::`.
+    (statement.type === "StateDefinitionStatement" &&
+      statement.reference.cssClass === null) ||
+    (statement.type === "StateAliasDefinitionStatement" &&
+      statement.body === null) ||
+    statement.type === "StateClickStatement" ||
+    statement.type === "GitgraphAccTitleStatement" ||
+    statement.type === "GitgraphAccDescrStatement"
+  )
+}
+
+/** The innermost statement that starts last before `offset`. */
+function findStatementBefore(parent: Node, offset: number): Node | undefined {
+  if (!("body" in parent) || !Array.isArray(parent.body)) return undefined
+  const statements = parent.body as readonly Node[]
+  const statement =
+    statements[
+      findFirstIndex(statements, (item) => item.range[0] >= offset) - 1
+    ]
+  if (statement === undefined) return undefined
+  return findStatementBefore(statement, offset) ?? statement
 }
 
 /**

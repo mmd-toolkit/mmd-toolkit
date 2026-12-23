@@ -871,6 +871,15 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [corpus fixture: gitgraph/comment-between-mark-characters]
 [corpus fixture: gitgraph/comment-native-ls-content]
 
+`accTitle:` と `accDescr:` の行のテキストに接するコメントは、
+接したままにします。
+10.9.8 が行の終わりまでを読むので、`%%` の前の空白は、
+その版が描くテキストの一部になるためです（詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照）。
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`
 

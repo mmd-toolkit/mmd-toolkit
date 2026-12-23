@@ -837,6 +837,13 @@ gitgraph/comments/comment-in-values] [corpus fixture: gitgraph/comment-string]
 [corpus fixture: gitgraph/comment-between-mark-characters] [corpus fixture:
 gitgraph/comment-native-ls-content]
 
+On an `accTitle:` or an `accDescr:` line, a comment that touches the text stays
+touching: 10.9.8 reads the line to its end, so a space before the `%%` would be
+a part of the text that it draws (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 Input (escaped):
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`.
 

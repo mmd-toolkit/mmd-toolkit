@@ -2913,4 +2913,12 @@ A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`.
 
+A comment stays touching where it touches a state declared by its name alone, a
+state named with `as`, or a `click`: a version that counts reads the `%%` as a
+part of the statement (10.9.8 and 11.7.0 draw no state `T` for `T%% c`), so a
+space before it would change what that version draws (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: comments/touching-after-state-kept]
+
 [fixture: comments/mark-run-one-space]

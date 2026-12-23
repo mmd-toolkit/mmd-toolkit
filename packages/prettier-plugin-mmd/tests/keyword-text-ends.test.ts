@@ -2677,20 +2677,15 @@ describe.each(
       input: input.replace("title {title}", "accTitle: {title}"),
       output: output.replace("title {title}", "accTitle: {title}"),
     })),
-)("the accTitle line of $name with a comment", ({ name, input, output }) => {
+)("the accTitle line of $name with a comment", ({ input, output }) => {
   it.each(
-    titleDirectiveCases.filter((row) =>
-      accessibilityCommentRows.includes(row.name),
+    titleDirectiveCases.filter(({ name }) =>
+      accessibilityCommentRows.includes(name),
     ),
   )("prints $name", async (row) => {
-    const printed = withoutSpacesAndTabsAtTheEnd(row.written)
     await expectKept(
       input.replace("{title}", row.written),
-      output.replace(
-        "{title}",
-        // A gitGraph prints a space before a comment that touches a directive.
-        name === "a gitGraph" ? printed.replace("%%%% c", "%% %% c") : printed,
-      ),
+      output.replace("{title}", withoutSpacesAndTabsAtTheEnd(row.written)),
     )
   })
 })
@@ -3670,7 +3665,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T  %%{x}%%  %% c",
-      "T  %%{x}%% %% c",
+      "T  %%{x}%%%% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -3687,7 +3682,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T %%{x}%% %% c",
-      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -4537,7 +4532,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%%  T",
       "T %%{x}%% %% c",
-      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%%T",
     ],
   ],
