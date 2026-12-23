@@ -129,10 +129,7 @@ Trivia-bearing values, hidden suffixes and semicolon protection retain their
 source boundaries. `title T%% c` is printed as written. Where only directives
 follow the text of a title, they are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
-out, unless a directive of the line holds a line break, a `;`, a U+2028, or a
-U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -202,10 +199,7 @@ each statement its own line, as a
 accessibility line and the next statement on separate lines; hidden suffixes and
 protected gaps remain. Where only directives follow the text of the value, they
 are printed with one space before each that has spaces or tabs before it, and
-the spaces and tabs after the last one are left out, unless a directive of the
-line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -360,8 +354,10 @@ line (see [Accessibility lines](#accessibility-lines),
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The runs inside an `accTitle:` text, and the lines of a block with several lines
 of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
-does not wrap values. A quote or a backslash in a value is a character of its
-text and no string syntax, and the characters of a text are no spelling (see
+does not wrap values, since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+quote or a backslash in a value is a character of its text and no string syntax,
+and the characters of a text are no spelling (see
 [A spelling](./printed-form.md#3-a-spelling)). Physical multiline block content
 retains line breaks, with body margins following
 [Description blocks](#description-blocks).

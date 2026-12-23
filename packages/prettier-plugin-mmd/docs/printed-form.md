@@ -235,11 +235,9 @@ diagram, or an ER diagram, inside a `flow` and in the `global` body of an
 agentflow diagram, and of the lines of a `click` call of a flowchart, every
 version that counts and accepts them draws the pair the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-No kind of exception covers a change of them:
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. These lines are kept as written. The
-lines of a call whose parentheses hold only whitespace are not among them: the
-Db gives such a call no arguments, as it gives `f()`.
+These lines are printed as written. The lines of a call whose parentheses hold
+only whitespace are not among them: the Db gives such a call no arguments, as it
+gives `f()`.
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
 [fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
@@ -249,17 +247,18 @@ a Gantt date format with a run on each side]
 A line whose indentation does not change what mermaid.js draws is a line inside
 a block of this row, and it stands one level deeper than the line that opens the
 block, whatever its written indentation, as every line inside a block does.
-Where putting the line there changes the Db, a kind of exception of
-[The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
-must allow the change; where none does, as for the three kinds of lines above,
-the line is kept as written. So do the lines between the `{` and the `}` of a
-description block, each because mermaid.js reads it without its indentation or
-removes it: its text lines; its comment lines (in an agentflow diagram, a line
-there that starts with `%%` is a line of text); and its directive lines. The
-exceptions are lines of the second kind above, which stay as written: inside a
-`subgraph` of a flowchart, a swimlane diagram, or an ER diagram, inside a
-`flow`, and in the `global` body of an agentflow diagram, the later lines of
-text, and a directive line between two lines of text. So do the first line of
+Where putting the line there changes the Db, the change is of a kind of
+exception of
+[The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db).
+The three kinds of lines above are printed as written instead. The lines between
+the `{` and the `}` of a description block stand one level deeper too, each
+because mermaid.js reads it without its indentation or removes it: its text
+lines; its comment lines (in an agentflow diagram, a line there that starts with
+`%%` is a line of text); and its directive lines. The exceptions are lines of
+the second kind above, which stay as written: inside a `subgraph` of a
+flowchart, a swimlane diagram, or an ER diagram, inside a `flow`, and in the
+`global` body of an agentflow diagram, the later lines of text, and a directive
+line between two lines of text. Also one level deeper stand the first line of
 the body of a note of a state diagram, which mermaid.js reads without its
 indentation; the lines of the body of an eventmodeling note and of a `data`
 block that no frame reads, which no field of the Db holds; and a comment line
@@ -564,11 +563,40 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that lines the colons of a timeline or of a user journey up stays
-  as written. [Periods and events](./timeline.md#periods-and-events) and
-  [Task data](./journey.md#task-data) define it. In a timeline it is a form
+- The padding that lines the colons of a timeline up stays as written.
+  [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
+- The tasks of a section of a user journey are lined up as those of a section of
+  a Gantt chart are, by
+  [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have): a task of either is
+  a line of its own under its section, a name, a colon, and data. Only a form
+  that its own document gives a reason counts there, and the column of a Gantt
+  chart has one (see [Task data](./gantt.md#task-data)), while the padding of a
+  timeline, which stays as written, has none. So where a name of a section has
+  padding before its colon, the colons of the section stand in one column, one
+  space after its longest name, and sections share a column as those of a Gantt
+  chart do. Elsewhere a colon touches the description, as step 3 of
+  [Which kind a colon is](#which-kind-a-colon-is) gives it. Where the names that
+  share a column all have one width, as the one name of a journey of one task
+  does, a space after them could not be told from no padding, and a second
+  formatting would close it, so the colons touch them: `Make tea    : 5: Me` as
+  the only task of a journey is `Make tea: 5: Me`. The formatter does not print
+  this form yet: [Task data](./journey.md#task-data) says where it keeps the
+  padding.
+- Where the padding stands between two parts of a statement and in no text, as
+  before the `in` of an architecture diagram, the `tag:` of a commit, the colon
+  of a packet block, and the name of an attribute in an ER diagram, the lines
+  are not lined up, and the gap is printed as the rule for its mark gives it: a
+  form decided under [rule 4](#4-where-none-of-these-rules-gives-a-form). So
+  `service a     in p` above `service bbbbb in p` is printed `service a in p`. A
+  change of one line then changes no other line, while in a column that is kept
+  or made, a longer name moves every line or leaves the column broken. The
+  examples in the documentation of mermaid.js line none of these up.
+
+In the first three, the line begins with a text of the author, and mermaid.js
+reads the padding as the end of that text: the task `Make tea    : 5` is the
+text `Make tea    ` in the Db. In the last, the padding is in no text.
 
 Another way of lining lines up is decided as under
 [4](#4-where-none-of-these-rules-gives-a-form).
@@ -980,6 +1008,18 @@ timeline/periods-and-events/events-on-later-lines] [fixture:
 class/multi-line-statements/comment-inside-kept] [fixture:
 state/multi-line-statements/brace-after-comment-line-kept]
 
+Another such reason holds for every diagram type, for a line break inside a
+statement that mermaid.js reads the same without, where none of rules 1 to 3
+gives the break a form, as after a keyword before what it takes, or before the
+colon of a key. The statement reads better on one line: on a line of its own,
+`LR` after `direction`, `: T` after `accTitle`, or `:::c` after a string reads
+as a statement of its own, while mermaid.js reads it as a part of the statement
+above.
+
+[fixture: class/multi-line-statements/joined] [fixture:
+journey/multi-line-statements/value-on-next-line-joined] [fixture:
+requirement/statements-one-per-line/string-continued-after-styles]
+
 ### Forms decided under rule 4
 
 These forms were decided as AGENTS.md (item 4) says, where none of rules 1 to 3
@@ -1021,6 +1061,10 @@ and where it does not.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
+- Padding between two parts of a statement lines nothing up:
+  `service a     in p` above `service bbbbb in p` in an architecture diagram
+  loses its padding (see
+  [Padding that lines a column up](#padding-that-lines-a-column-up)).
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
@@ -1035,10 +1079,12 @@ Until it does, the document of the diagram type says what it prints.
   diagram, mermaid.js rejects such a line before the first node, so the
   directive stands at the start of the line of that node:
   `mindmap %%{init: {}}%% r` is the two lines `mindmap` and `%%{init: {}}%% r`.
-  A directive sets options of the whole diagram, and on the line of a statement
-  it reads as a note on that statement. Rule 1 gives no form: Prettier prints a
-  block comment between two statements before the second in JavaScript and after
-  the first in CSS.
+  In a treemap, and in a treeView diagram read by indentation, the line of the
+  directive starts at the first column, since mermaid.js rejects an indented one
+  there. A directive sets options of the whole diagram, and on the line of a
+  statement it reads as a note on that statement. Rule 1 gives no form: Prettier
+  prints a block comment between two statements before the second in JavaScript
+  and after the first in CSS.
 - In the list of a `class` statement of an agentflow diagram and of `includes`
   and `excludes` in a Gantt chart, an empty item is left out with its comma:
   `class ,A,,B, c` is `class A,B c`, and `includes ,a,` is `includes a`. Such a

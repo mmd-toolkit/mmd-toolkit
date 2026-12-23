@@ -317,7 +317,6 @@ export function layoutCommonLine(
       source,
       [value!.range[0], tail?.semicolon ?? value!.range[1]],
       isSpaceOrTab,
-      "ends",
       true,
     )
   let valueStart = value?.range[0] ?? delimiter.range[1]
