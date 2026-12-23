@@ -575,9 +575,11 @@ the diagram declare
 for the title, which draws them: they stay as written there, and so do the runs
 inside the title (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`title   My trip  ` is printed `title My trip`, and `title    My  trip  ` where
-one stands is printed `title    My  trip`. The spaces and tabs at the end of the
-value stand at the end of the line, where
+A directive before the text of the title gets no space there either where it
+touches the text (`title %%{init: {}}%%T` is not changed), since the space would
+add a blank that is drawn. `title   My trip  ` is printed `title My trip`, and
+`title    My  trip  ` where one stands is printed `title    My  trip`. The
+spaces and tabs at the end of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line. The name of a `section`
 is printed as written, the whitespace at its start and at its end included:
@@ -590,6 +592,7 @@ version of mermaid.js that counts rejects `title` with nothing after it, and for
 `title   #b c` it rejects `title #b c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/title-blank-before-hash-kept] [fixture:
@@ -1305,8 +1308,8 @@ journey # c
 
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
-printed as without the directive, and the directive stands after its space and
-touches the unit that follows it. Within a line,
+printed as without the directive, and the directive has a space on each side
+where the gap has a space. Within a line,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 follows [flowchart directives](./flowchart.md#directives), which use the
 ordinary gap once. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1400,7 +1403,7 @@ Output
 ```mmd
 journey
   A %%{init: {}}%%: 5
-  B: %%{init: {}}%%5
+  B: %%{init: {}}%% 5
   C: 5%%{init: {}}%%: Me
 ```
 

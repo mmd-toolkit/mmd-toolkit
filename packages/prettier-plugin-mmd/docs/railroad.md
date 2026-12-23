@@ -855,7 +855,9 @@ containing `style` or `classDef`, and ignored semicolons, retain their protected
 layout. EBNF, ABNF and PEG keep an authored line break after the assignment of
 an outermost choice and before its `|` or `/` separators. The continuation uses
 one extra level. The separator stays with the following alternative: a plain
-line break after it still joins. Other expression padding remains compact, and
+line break after it still joins. Prettier starts each line of a union type of
+TypeScript that it breaks with the `|`, also where the `|` was written at the
+end of the line before. Other expression padding remains compact, and
 single-line rules gain no new breaks. Rule 1 gives the compact padding for
 spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
 braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
@@ -1831,7 +1833,7 @@ Output
 
 ```mmd
 railroad-beta
-  r %%{wrap}%%= %%{wrap}%%terminal("a%%{wrap}%%last");
+  r %%{wrap}%% = %%{wrap}%% terminal("a%%{wrap}%%last");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr = %%{wrap}%% \"global\";"`.
@@ -1841,7 +1843,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = %%{wrap}%%"global";
+  r = %%{wrap}%% "global";
 ```
 
 Input (escaped):

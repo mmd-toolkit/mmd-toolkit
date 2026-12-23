@@ -1626,16 +1626,17 @@ that space goes, as before any `:`: `style A fill\   :#f00` is printed
 `style A fill\ : #f00`. The whitespace after the space that follows the
 backslash is a gap before a key colon, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. A statement stays as written where a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A directive after the
-last style is no part of the statement, which is formatted as usual. In
-flowchart and swimlane, a `%%` that starts no directive and stands before any
-U+2028 or U+2029 is part of the style that holds it, and the whitespace inside
-that style is printed as in any other style: `style B fill:green   %%   note` is
-printed `style B fill: green %% note`, and
-`style B fill:red %%   note,   stroke:blue` is printed
-`style B fill: red %% note, stroke: blue` (see
+and tabs. The styles of a statement stay as written where a directive stands
+inside the statement, before the end of its last style, where a style is all
+whitespace, or where a style holds a line break or its line holds a kept `;`. A
+directive in the gap before the first style is placed as under
+[Directives](#directives). A directive after the last style is no part of the
+statement, which is formatted as usual. In flowchart and swimlane, a `%%` that
+starts no directive and stands before any U+2028 or U+2029 is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
@@ -1648,7 +1649,8 @@ whitespace-between-tokens/style-escaped-space-before-comma] [fixture:
 whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/string-comma-directive-kept] [fixture:
-whitespace-between-tokens/swimlane-string-comma-directive-kept]
+whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
+whitespace-between-tokens/style-directive-before-the-styles]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -1675,11 +1677,14 @@ the exception, kept as written (see [Direction](#direction)).
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced] [fixture:
 whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
-In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
-first style, which the statement rule of mermaid.js reads, becomes one space,
-which stands before a directive there, as under [Directives](#directives):
-`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`.
-The first style follows one space in [ER](./er.md#styles-and-classes) and
+In a `style`, `linkStyle`, or `classDef` statement, the whitespace before the
+first style, which the statement rule of mermaid.js reads, becomes one space. A
+directive before the first style has a space on each side, as in any gap of one
+space (see [Directives](#directives)): `style A %%{init: {}}%%fill:red` is
+printed `style A %%{init: {}}%% fill:red`, and
+`classDef c %%{init: {}}%%fill:red` is printed
+`classDef c %%{init: {}}%% fill:red`. The first style follows one space in
+[ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same first-style gap here. A run of spaces and tabs between the words of a
@@ -1899,11 +1904,11 @@ Output
 ```mmd
 flowchart LR
   A
-  style A %%{init: {}}%%%%{init: {}}%%fill:red
-  classDef a,b %%{init: {}}%%%%{init: {}}%%fill:red
+  style A %%{init: {}}%% %%{init: {}}%% fill:red
+  classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
   A --> A
-  linkStyle 0 %%{init: {}}%%fill:red
-  linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
+  linkStyle 0 %%{init: {}}%% fill:red
+  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke:red
 ```
 
 The name of the function after `call` is kept as written, with the whitespace
@@ -2431,7 +2436,7 @@ flowchart LR
   B( -x- )
   C(( -x ))
   D[/ "x /]
-  H[ %%{init: {}}%%/x/ ]
+  H[ %%{init: {}}%% /x/ ]
   I{ -x }
   J> x@ ]
 ```
@@ -4000,15 +4005,25 @@ directives/after-end-on-same-line] [fixture:
 directives/after-last-statement-without-line-break]
 
 mermaid.js removes a directive from the text before it reads it, so the
-whitespace that remains is that of the two sides of the directive together: a
-unit such as `note for`, or the text after `title`, reads exactly one whitespace
-character, and a space on each side of a directive would leave two. The gap
-therefore prints as its ordinary rule prints it without the directive, and the
-directive stands after the space of that rule, touching the unit that follows
-it: `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
-`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%%--> B`.
+whitespace that remains is that of the two sides of the directive together. The
+gap prints as its ordinary rule prints it without the directive, and where that
+rule is one space, the directive stands between two spaces, as Prettier prints a
+block comment between two operators (`x = a/*c*/+b` is printed
+`x = a /*c*/ + b;`): `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
+`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`.
 
-[fixture: directives/whitespace-on-both-sides] [fixture:
+A unit such as `note for` or the `href` of `click A href` reads exactly one
+whitespace character, and a space on each side of a directive would leave two.
+mermaid.js rejects `click A %%{init: {}}%% href "u"` in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The directive then stands after the one space and touches the unit that follows
+it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
+and `click A%%{init: {}}%% href "u"` is printed
+`click A %%{init: {}}%%href "u"`.
+
+[fixture: directives/count-sensitive-click-href] [fixture:
+directives/whitespace-on-both-sides] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-token]
 [fixture: directives/header-keyword-touching] [fixture:
 directives/meets-empty-description-block] [fixture:
@@ -4022,9 +4037,56 @@ Prettier prints `m( /*x*/  );` as `m(/*x*/);`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-Directives in one gap touch each other.
+A label has no whitespace inside its opening bracket or its first `|`, and where
+the label is printed without quotes, a directive there touches the bracket or
+the `|` and has one space after it, as Prettier prints a block comment after an
+opening bracket (`a = [/* c */b]` is printed `a = [/* c */ b];`, `f(/* c */b)`
+is printed `f(/* c */ b);`, and `x = { k: /* c */b }` is printed
+`x = { k: /* c */ b };`): `A[%%{init: {}}%%T]` is printed `A[%%{init: {}}%% T]`,
+`A -->|%%{init: {}}%%t| B` is printed `A -->|%%{init: {}}%% t| B`, and
+`subgraph S[%%{init: {}}%%T]` is printed `subgraph S[%%{init: {}}%% T]`. Several
+directives stand one space apart, and a label in quotes that is printed without
+them follows the same rule: `E[%%{init: {}}%%"c"]` is printed
+`E[%%{init: {}}%% c]`. mermaid.js drops the whitespace at the start of a label,
+so the Db is the same, and every version that counts draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the whitespace before a label is kept as written, the gap stays as written
+(see [Label inner whitespace](#label-inner-whitespace)):
+`A -->|%%{init: {}}%%-y| B` is not changed. A label that is printed in quotes
+starts with its quote, and mermaid.js rejects a space between a directive and
+the quote, as in `A[%%{init: {}}%% "a]b"]`, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so the directive touches the quote: `A[%%{init: {}}%%"a]b"]` is not changed.
 
-[fixture: directives/several-in-gap]
+[fixture: directives/quoted-label-directive-touching-quote-kept] [fixture:
+directives/shape-label-directive-touching-text-space-added] [fixture:
+directives/link-label-directive-touching-text-space-added] [fixture:
+directives/subgraph-title-directive-touching-text-space-added] [fixture:
+directives/quoted-label-directive-touching-quote-dropped-space-added] [fixture:
+directives/swimlane-shape-label-directive-touching-text-space-added] [fixture:
+directives/label-starting-apart-directive-touching-kept]
+
+Where the ordinary gap is one space, as after the colon of `accTitle:` and
+`accDescr:` and between `direction` and its value, a directive has a space on
+each side: `accTitle: %%{init: {}}%%T` is printed `accTitle: %%{init: {}}%% T`,
+and `direction %%{init: {}}%%LR` is printed `direction %%{init: {}}%% LR`. The
+ordinary gap after the colon, with no directive in it, is one space because the
+other 23 diagram types put one space there, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+counts. mermaid.js removes the directive, so that every version that counts
+draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: accessibility-lines/colon-with-directive-before-the-text] [fixture:
+accessibility-lines/swimlane-colon-with-directive-before-the-text] [fixture:
+directives/direction-directive-touching-value-space-added]
+
+Directives in one gap stand one space apart where each has a space on both
+sides, as Prettier prints `x = a /*c*//*d*/ + b;` as `x = a /*c*/ /*d*/ + b;`,
+and touch each other elsewhere.
+
+[fixture: directives/several-in-gap] [fixture:
+class/directives/count-sensitive-unit-several-directives]
 
 A gap whose whitespace the line rule of mermaid.js may read (see
 [Semicolons](#semicolons)) keeps the whitespace written on each side of the
@@ -4063,9 +4125,9 @@ a `:` and a `#` of a flowchart]
 A `;` that the line rule ignores (see [Semicolons](#semicolons)) in the gap of a
 directive stays in the order written, and the space of the rule stands before
 the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
-`A[style:#x] --> B; %%{init: {}}%%--> C`, and
+`A[style:#x] --> B; %%{init: {}}%% --> C`, and
 `A[style:#x] --> B %%{init: {}}%% ; --> C` is printed
-`A[style:#x] --> B %%{init: {}}%%;--> C`.
+`A[style:#x] --> B %%{init: {}}%%; --> C`.
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
@@ -4140,7 +4202,7 @@ Output
 
 ```mmd
 flowchart LR
-  A %%{init: {}}%%--> B
+  A %%{init: {}}%% --> B
 ```
 
 Input
@@ -4158,11 +4220,11 @@ Output
 ([directives/whitespace-on-each-side-output.mmd](../tests/fixtures/flowchart/directives/whitespace-on-each-side-output.mmd)):
 
 ```mmd
-flowchart %%{init: {}}%%LR
+flowchart %%{init: {}}%% LR
   A
-  style A %%{init: {}}%%fill:red
+  style A %%{init: {}}%% fill:red
   click A %%{init: {}}%%href "u"
-  B %%{init: {}}%%--> C
+  B %%{init: {}}%% --> C
 ```
 
 A directive that is not closed is kept as written, with the text that goes on
@@ -4281,7 +4343,8 @@ change the diagram. The header of a swimlane diagram is printed with `TB` for
 two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `TD` that stands after a directive which follows the header is printed `TB`
-too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
+too (`swimlane-beta%%{init: {}}%% TD` becomes
+`swimlane-beta %%{init: {}}%% TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive]

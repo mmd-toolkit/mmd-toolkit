@@ -897,6 +897,8 @@ railroad-peg-beta
 EBNF、ABNF、PEG では、最外周の選択の代入直後と、
 `|` や `/` の前に作者が書いた改行を保ち、続きは 1 段深く置きます。
 区切り記号は後の選択肢とまとめるため、その直後の通常の改行はつなげます。
+Prettier も、TypeScript の union 型を複数の行に分けるときは、
+`|` が前の行の終わりに書かれていても、各行を `|` で始めます。
 他の式の余白は詰め、1 行の規則に改行は足しません。
 規則 1 が、空白とタブに詰めた余白を与えます。
 Prettier は、値だけを入れた括弧、角括弧、
@@ -1910,7 +1912,7 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ```mmd
 railroad-beta
-  r %%{wrap}%%= %%{wrap}%%terminal("a%%{wrap}%%last");
+  r %%{wrap}%% = %%{wrap}%% terminal("a%%{wrap}%%last");
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr = %%{wrap}%% \"global\";"`。
@@ -1920,7 +1922,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r = %%{wrap}%%"global";
+  r = %%{wrap}%% "global";
 ```
 
 入力（エスケープ表記）:

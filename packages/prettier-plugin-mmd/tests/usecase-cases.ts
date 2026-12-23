@@ -307,7 +307,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a comment region in an endpoint stereotype, a directive before the target",
     id: "usecase/comments/comment-region-directive",
     input: "usecase-beta\nA   -->%%{x}%%   B <<first\u2028%% c\n last>>\n",
-    output: "usecase-beta\n  A --> %%{x}%%B <<first\u2028 %% c\n last>>\n",
+    output: "usecase-beta\n  A --> %%{x}%% B <<first\u2028 %% c\n last>>\n",
     options: {},
   },
   {
