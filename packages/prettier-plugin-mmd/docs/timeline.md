@@ -494,9 +494,11 @@ periods-and-events/colon-alignment-ignored-semicolon-touching-period] [fixture:
 periods-and-events/colon-alignment-ignored-semicolon-wide]
 
 When the first colon is on a later line, or a directive separates it from the
-period, retain the ordinary continuation indentation of one level. Periods whose
-written text contains a line break, U+2028 or U+2029 also keep that indentation,
-since those characters can affect how a line is displayed.
+period, retain the ordinary continuation indentation of one level.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Periods whose written text contains a line break, U+2028
+or U+2029 also keep that indentation, since those characters can affect how a
+line is displayed.
 
 [fixture: periods-and-events/event-on-the-line-after-the-period] [fixture:
 periods-and-events/colon-alignment-directive-boundary] [fixture:
@@ -953,10 +955,12 @@ version that counts for timeline draws the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A period that stays on the line of the header has its later events at the
 ordinary continuation indentation, since its colon is not at the column of a
-period on a line of its own. A direction on a line of its own is a period. The
-line breaks that count are the ones that mermaid.js reads, so a directive that
-spans lines is no break: `timeline TD%%{init:`, a line break, and
-`{}}%% title T` is `timeline TD title T`, and the text stays.
+period on a line of its own.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A direction on a line of its own is a period. The line
+breaks that count are the ones that mermaid.js reads, so a directive that spans
+lines is no break: `timeline TD%%{init:`, a line break, and `{}}%% title T` is
+`timeline TD title T`, and the text stays.
 
 [fixture: header-and-direction/second-word-stays-on-the-header-line] [fixture:
 header-and-direction/direction-then-period-stays] [fixture:
@@ -1340,9 +1344,11 @@ colon at the start of a later line, and keep their line breaks (see
 
 In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
 later structural parts and standalone trivia one continuation level inside the
-statement, also under a section. A comment takes the rest of its line, as a line
-comment does in Prettier, so the part after it stands on the next line; with the
-part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
+statement, also under a section.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A comment takes the rest of its line, as a line comment
+does in Prettier, so the part after it stands on the next line; with the part
+after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
 period. Preserve each first gap-line tail and complete directive interiors. The
 interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the

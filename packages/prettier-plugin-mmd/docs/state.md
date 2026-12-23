@@ -98,8 +98,10 @@ spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 `class A {}`. Comments or directives between the name and the brace keep the
 line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper. The line that holds the `{` of a block, with its name
-or on a line of its own, stands at the level of its statement.
+stands one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. The line that holds the `{` of a block, with its name or
+on a line of its own, stands at the level of its statement.
 
 [fixture: composite-states/split] [fixture:
 composite-states/brace-after-one-space] [fixture:
@@ -2396,9 +2398,11 @@ multi-line-statements/empty-line-inside-joined]
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
-case-insensitively, even after other value text. Every version that counts reads
-the joined text as a direction statement, draws the diagram in that direction,
-and has no title or description (see
+case-insensitively, even after other value text.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Every version that counts reads the joined text as a
+direction statement, draws the diagram in that direction, and has no title or
+description (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the line break preserves the title or description instead of changing the
 diagram's direction. Thus `"accTitle:\n direction LR"` prints
@@ -2421,6 +2425,8 @@ multi-line-statements/next-line-direction-td-joined]
 
 CRLF before the value and NBSP indentation follow the same rule, printed with
 the configured line ending and continuation indentation.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
@@ -2436,9 +2442,11 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper. The whitespace
-inside a text follows the rules of its text, here as on one line: a run of
-spaces and tabs inside the text of an `accDescr` is printed as one space (see
+continuations and intervening trivia stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. The whitespace inside a text follows the rules of its
+text, here as on one line: a run of spaces and tabs inside the text of an
+`accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
 gives), of a transition label, and of a note stays as written. The whitespace

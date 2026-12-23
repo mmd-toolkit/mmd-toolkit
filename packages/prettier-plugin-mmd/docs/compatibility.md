@@ -880,6 +880,7 @@ drawing shows that no version that counts needs the form.
 | [mindmap](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                                   | spaces or tabs inside the brackets of a long shape text                                                                                                                                                                                                                                                                      | the text without them                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 draw the form without them differently                                                                                                   | [fixture: mindmap/shapes/inner-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [mindmap](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                                   | a tab at the start of a shape text                                                                                                                                                                                                                                                                                           | the text without it                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form without it differently                                                          | [fixture: mindmap/shapes/inner-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [mindmap](./mindmap.md#indentation)                                                                   | a child indented under its root, at `tabWidth: 0`                                                                                                                                                                                                                                                                            | the child at the column of the root                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: mindmap/indentation/tab-width-0]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [mindmap](./mindmap.md#indentation)                                                                   | a step of another width than one level above a node that has children                                                                                                                                                                                                                                                        | one level for that step                                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                                                          | [fixture: mindmap/indentation/step-widths-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [mindmap](./mindmap.md#decorations)                                                                   | `::icon( )`                                                                                                                                                                                                                                                                                                                  | `::icon()`                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8 and 11.7.0 draw the other form differently; 11.17.2, 12.0.0 and 12.3.0 draw different SVG                                         | [fixture: mindmap/decorations/blank-icon-and-class-one-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [mindmap](./compatibility.md#the-quotes-of-a-text)                                                    | `a["x)"]`                                                                                                                                                                                                                                                                                                                    | `a[x)]`                                                                                                                 | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                         | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [mindmap](./compatibility.md#the-quotes-of-a-text)                                                    | `h("-x")`, `f(-"x"-)`                                                                                                                                                                                                                                                                                                        | the text without the quotes                                                                                             | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                               | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -16100,13 +16101,15 @@ are rejected, and in a C4 diagram `accTitle: %% c Text` has the title
 `%% c Text`. The comment line stays between the two parts that it separates. In
 every diagram type that refers to this section, the comment stays between the
 two parts, and the comment line and the part after it stand one level deeper
-than the statement. Other rules keep the layout as written where moving a line
-changes what mermaid.js draws, where it makes mermaid.js reject the text, and
-the like. Where mermaid.js draws the same and only the Db holds the text with
-its whitespace, the layout is kept as written unless a kind of exception covers
-the change. Keep each first gap-line tail, including whitespace needed before
-LF, and keep value and directive interiors whole. Joining comment regions,
-semicolon protections and diagram-specific value boundaries still take
+than the statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Other rules keep the layout as written where moving a
+line changes what mermaid.js draws, where it makes mermaid.js reject the text,
+and the like. Where mermaid.js draws the same and only the Db holds the text
+with its whitespace, the layout is kept as written unless a kind of exception
+covers the change. Keep each first gap-line tail, including whitespace needed
+before LF, and keep value and directive interiors whole. Joining comment
+regions, semicolon protections and diagram-specific value boundaries still take
 precedence.
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
@@ -18833,6 +18836,8 @@ Formatting changes most whitespace of an XY chart. See
   structural continuations align under
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement.
+  [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+  reason for that column.
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept]
@@ -18931,6 +18936,8 @@ and [Quotes](./quadrant.md#quotes).
   required line breaks while structural continuations align under
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement.
+  [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+  reason for that column.
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept] [fixture:
@@ -20113,7 +20120,9 @@ c4/boundary-bodies/empty-beforebody-comment-columns]
 
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
 and standalone trivia use continuation indentation; they stand one level deeper
-than the statement. Own-line directives in description blocks align with the
+than the statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Own-line directives in description blocks align with the
 body, keeping directive contents and contact unchanged. Own-line directives
 stand one level deeper than the line that opens the description block under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
@@ -21131,7 +21140,9 @@ treemap/comments/native-nonword] [fixture: treemap/comments/unclosed-directive]
 [fixture: treemap/comments/mixed-directives]
 
 In a class-style separator, standalone trivia and style continuation align one
-step inside `classDef`. The style text and the protected semicolon segments of a
+step inside `classDef`.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. The style text and the protected semicolon segments of a
 statement over several lines remain unchanged.
 
 [fixture: treemap/style-gaps/css-comment] [fixture:
@@ -21559,9 +21570,11 @@ contents, internal contacts and written trivia line breaks. Native hidden forms
 remain complete opaque items, including global directives inside them, while the
 grammar around them receives structural indentation. After a line break
 following a constructor, both parentheses use continuation indentation, with
-their arguments one level deeper. Semicolons inside values do not prevent this
-layout; lines containing `style` or `classDef` and ignored semicolons retain
-their protected layout. EBNF, ABNF and PEG keep their flat layout.
+their arguments one level deeper (see [Comments](./railroad.md#comments)).
+Semicolons inside values do not prevent this layout; lines containing `style` or
+`classDef` and ignored semicolons retain their protected layout. EBNF, ABNF and
+PEG keep their flat layout. A line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
 railroad/comments/ir-leaf-boundary-comments] [fixture:

@@ -104,9 +104,11 @@ header, as Prettier prints the lines inside a block. The default is two spaces;
 tabWidth four uses four and tabWidth zero uses zero because columns have no
 grammatical meaning. useTabs uses one tab, even at width zero. Structural
 continuation lines and standalone trivia inside a rule use two steps; a separate
-structural closer or terminator aligns with the statement. Nested IR calls use
-their argument levels as described in [Long lines](#long-lines). Other written
-value columns, hidden interiors and retained prefixes keep their own columns.
+structural closer or terminator aligns with the statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for the column of the continuation lines. Nested IR calls use their
+argument levels as described in [Long lines](#long-lines). Other written value
+columns, hidden interiors and retained prefixes keep their own columns.
 Semicolon-protected segments start at one body step; their later lines keep
 their written columns because these belong to the protected text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
@@ -1505,13 +1507,14 @@ between two things, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
 empty line between standalone argument comments. A comment between the
 constructor and its opening parenthesis stays between them; a line break there
-indents both parentheses as a continuation, with the arguments one level deeper.
-Within an IR call gap written on one line, put one space on both sides of
-comments between a constructor and its opener, setting the comment apart from
-both instead of joining all three into `terminal/* call */(`. Comments before an
-argument use that argument's ordinary separator before them and one space after
-them. Comments before a comma or closer use one space before them and none after
-them; the closing parenthesis stands on its own line.
+indents both parentheses as a continuation, with the arguments one level deeper,
+since at the column of the constructor `(` reads as another argument of the call
+around it. Within an IR call gap written on one line, put one space on both
+sides of comments between a constructor and its opener, setting the comment
+apart from both instead of joining all three into `terminal/* call */(`.
+Comments before an argument use that argument's ordinary separator before them
+and one space after them. Comments before a comma or closer use one space before
+them and none after them; the closing parenthesis stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing

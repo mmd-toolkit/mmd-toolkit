@@ -846,6 +846,28 @@ from the place where it was written.
 
 [fixture: venn/style-properties/style-order-kept]
 
+Another such reason holds for every diagram type, for the column of the lines on
+which a statement goes on, and of the comment lines and the directive lines
+between them. Where they are not kept as written, these lines stand one level
+deeper than the statement. The languages that Prettier formats do not print a
+line of a statement alike where a comment stands before it, so no rule gives the
+column. At the column of the statements around it, such a line reads as a
+statement of its own, while mermaid.js reads it as a part of the statement
+above, as `: Zoom` under `2006` in a timeline, or `LR` under `direction` in a
+class diagram. In a C4, a state, and a requirement diagram, the line that
+completes the line that opens a block, with its `{`, stands at the column of the
+first line of the statement, as rule 1 gives it: Prettier puts the `) {` of a
+function written over lines in JavaScript, the `b {` after `a,` in CSS, and the
+`>` of a start tag written over lines in HTML at the column of their first line.
+
+[fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
+[fixture: c4/directives/directive-inline] [fixture:
+c4/boundary-bodies/opener-directive] [fixture:
+requirement/multi-line-statements/header-directive-continuation] [fixture:
+timeline/periods-and-events/events-on-later-lines] [fixture:
+class/multi-line-statements/comment-inside-kept] [fixture:
+state/multi-line-statements/brace-after-comment-line-kept]
+
 ### Forms decided under rule 4
 
 These forms were decided as AGENTS.md (item 4) says, where none of rules 1 to 3
