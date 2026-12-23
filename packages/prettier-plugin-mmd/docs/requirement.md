@@ -1918,9 +1918,10 @@ flowchart (see
 braces of an empty description block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after a keyword before what it takes, as Prettier prints
-`return  x;` as `return x;`: `style  r` is printed `style r`. The opening brace
-of a description block takes one preceding space, and empty braces take no
-interior whitespace under
+`return  x;` as `return x;`: `style  r` is printed `style r`. It gives one
+between things that follow one another, as Prettier prints `margin: 1px    2px;`
+as `margin: 1px 2px;` in CSS. The opening brace of a description block takes one
+preceding space, and empty braces take no interior whitespace under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
 giving `accDescr {}`.
 
@@ -2277,13 +2278,17 @@ and `classDef` statements of a requirement diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A word such as `#ABCDE`, which is no color, keeps its case.
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
+word such as `#ABCDE`, which is no color, keeps its case.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
 A color that characters follow after a space stays as written:
-`style r fill:#F9F ab` is printed `style r fill: #F9F ab`.
+`style r fill:#F9F ab` is printed `style r fill: #F9F ab`. mermaid.js reads the
+style of a requirement diagram without its spaces, so the color is then part of
+the word `#F9Fab`, which is no color.
 
 [fixture: colors/color-words-as-read]
 
@@ -2362,10 +2367,12 @@ requirementDiagram
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
-are kept as written, with the spaces and tabs at the end of each.
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 

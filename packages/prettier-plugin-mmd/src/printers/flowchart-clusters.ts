@@ -31,15 +31,15 @@ interface Facts {
 /**
  * Whether the flowchart has a subgraph that the dagre layout of some versions
  * that count draws in the opposite direction of the figure: a subgraph without
- * a direction of its own, with a member, and without a link that joins a
- * vertex inside it to one outside it. That layout takes such a subgraph out of
- * the figure and lays it out alone, in `LR` where the figure is `TB` and in
- * `TB` where it is not, so the figure drawn with `TB` and with `TD` differs
+ * a direction of its own, with a member, and without a link that joins a vertex
+ * or a subgraph inside it to one outside it. That layout takes such a subgraph
+ * out of the figure and lays it out alone, in `LR` where the figure is `TB` and
+ * in `TB` where it is not, so the figure drawn with `TB` and with `TD` differs
  * there (docs/flowchart.md, Direction; docs/compatibility.md, Forms kept for
- * versions of mermaid.js that count). A link to the id of the subgraph does
- * not join the subgraph to the outside, and a link from a vertex inside it to
- * its id is counted as no link to the outside, as the layout of the first of
- * those versions counts it.
+ * versions of mermaid.js that count). A link to the id of the subgraph does not
+ * join the subgraph to the outside, and a link from a vertex inside it to its
+ * id is counted as no link to the outside, as the layout of the first of those
+ * versions counts it.
  *
  * The members of a subgraph and its id follow the specification (diagrams/
  * flowchart.md, Subgraph members), except that the list of the specification

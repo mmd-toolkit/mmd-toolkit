@@ -377,9 +377,9 @@ pie/hidden-yaml/yaml-closer-indent-kept]
 
 The frontmatter is printed as Prettier prints the front matter of Markdown and
 CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
-`title: [a, b]`), and as written where it does not (`title:   [`). The documents
-of the diagram types name the frontmatter that Prettier reads and that stays as
-written.
+`title: [a, b]`), and its YAML as written where it does not (`title:   [`). The
+documents of the diagram types name the YAML that Prettier reads and that stays
+as written.
 
 [fixture: gantt/frontmatter-yaml/formatted] [fixture:
 gantt/frontmatter-yaml/malformed-kept]
@@ -731,7 +731,10 @@ whose form reads worse than another form that draws the same. It does not reach
 a tree written with indentation, which rule 3 prints with indentation: not every
 such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
-name in quotes or an annotation on a line of its own.
+name in quotes or an annotation on a line of its own. It does not reach a
+diagram that only decorations, and no branch of the tree, write with box-drawing
+characters either: there is no structure for the characters to show, so rule 3
+prints it with indentation (see [Decorations](./treeview.md#decorations)).
 
 The symbols of the cardinalities of a relationship of an ER diagram are another
 exception. Each cardinality is printed as the symbol of its side, so that the
@@ -1162,9 +1165,9 @@ are:
   and tabs before its first colon, and the whitespace of the specification (a
   no-break space and U+3000 among it) at the end of the title of the Langium
   types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
-  in a quadrant chart, and the spaces that follow the directives at the start of
-  an event of a timeline and of the description of an `accDescr:` line of an
-  eventmodeling diagram, defined in
+  that a directive and then text follow in a quadrant chart, and the spaces that
+  follow the directives at the start of an event of a timeline and of the
+  description of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);

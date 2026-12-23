@@ -429,8 +429,8 @@ pie/hidden-yaml/yaml-closer-indent-kept]
 フロントマターは、
 Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。
 Prettier が YAML として読めれば整形し（`title:   [a,b]` は `title: [a, b]`）、
-読めなければ書かれたまま印字する（`title:   [`）。
-Prettier が読めるのに書かれたまま残すフロントマターは、図種の文書に挙げてある。
+読めなければ YAML を書かれたまま印字する（`title:   [`）。
+Prettier が読めるのに書かれたまま残す YAML は、図種の文書に挙げてある。
 
 [fixture: gantt/frontmatter-yaml/formatted] [fixture:
 gantt/frontmatter-yaml/malformed-kept]
@@ -825,6 +825,9 @@ mermaid.js の文書の木の図 13 件のうち、10 件は字下げで書か�
 そのような木のすべてに罫線の形があるわけではない。
 罫線の図では、引用名の 2 行目や別行の注釈のように、
 枝の前置部分がないまま続く字下げされた行を mermaid.js が拒否するからである。
+この形は、木の枝がなく、装飾だけが罫線文字を書いている図にも及ばない。
+文字が示す構造がないので、
+規則 3 のとおり字下げで印字する（[装飾](./treeview.ja.md#decorations)を参照）。
 
 ER 図の関係のカーディナリティの記号も例外である。
 カーディナリティは、その側の記号で印字し、両端が線をはさんで向き合うようにする。
@@ -1300,8 +1303,8 @@ Db を変えても描くものを変えない整形は、例外とする。
   Gantt 図のタスクの名前、user journey のタスクの説明の、末尾の空白とタブ。
   user journey のタスクの説明の末尾の空白とタブは、
   最初のコロンの前の空白とタブである。
-  Langium の型と quadrant 図のタイトルの末尾と、
-  先頭（quadrant 図の U+2028 と U+2029 を除く）の、
+  Langium の型と quadrant 図のタイトルの末尾と、先頭（quadrant 図の、
+  ディレクティブ、テキストの順に続く U+2028 と U+2029 を除く）の、
   仕様が空白と定める文字（改行しない空白と U+3000 を含む）。
   timeline の出来事と、eventmodeling の図の `accDescr:` の行の説明の、
   先頭にあるディレクティブの後の空白。

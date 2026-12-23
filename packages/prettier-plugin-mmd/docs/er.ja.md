@@ -1811,6 +1811,10 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 [fixture: subgraphs/title-beside-directive-runs]
 
 そこにある U+2028 と U+2029 は、そのまま残します。
+空白にすると、対象にする版の一部が違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 between an ER subgraph name and its title]
 [test: U+2029 between an ER subgraph name and its title]
@@ -2956,6 +2960,8 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。
+mermaid.js は ER 図のスタイルを空白なしで読むので、
+色は `#F9Fab` という語の一部になり、色ではないからです。
 `style A fill:#F9F ;`、改行、`ab` も、
 行の規則が無視する `;` の次の行まで文が続くので、書かれたまま残します。
 
@@ -3009,11 +3015,13 @@ erDiagram
 `---` の行の間の YAML は Prettier の YAML 整形で整形するので、
 その中の印はどれも、Prettier がその横に印字する空白を持ちます。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-`---` の行は、各行末の空白とタブも含めて、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
 [fixture: frontmatter-yaml/config-formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が読めない YAML、字下げされた `---` の行、
 整形後の YAML の行が `---` の行になる場合、および、`<` の後に文字、数字、
@@ -3890,11 +3898,9 @@ erDiagram
 
 ### 行区切り文字
 
-U+2028 や U+2029 を含む空白は、トークンの間で、書かれたまま残します。
-ただし、`accTitle` 行と `accDescr` 行の `:` の前と、属性のコメントの前は、
-空白とタブと同じに印字します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-それを含む名前も書かれたまま残します。
+U+2028 や U+2029 を含む空白は、トークンの間で、
+[行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
+書かれたまま残し、それを含む名前も同じです。
 ER 図では、空白そのものを読む規則を除き、これらは名前の文字です。
 ER 図のエンティティの名前の中の U+2028 は、書かれたまま残します。
 U+2028 を消すと、

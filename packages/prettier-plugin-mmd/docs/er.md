@@ -1824,7 +1824,9 @@ A directive between the name and the `[` is placed as under
 [fixture: subgraphs/title-beside-directive] [fixture:
 subgraphs/title-beside-directive-runs]
 
-A U+2028 or U+2029 there stays as written.
+A U+2028 or U+2029 there stays as written: with a space in its place, some of
+the versions that count draw a different figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between an ER subgraph name and its title] [test: U+2029 between
 an ER subgraph name and its title]
@@ -2988,7 +2990,9 @@ colors/words-that-are-not-colors-as-written]
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
-that the line rule ignores) stays as written.
+that the line rule ignores) stays as written. mermaid.js reads the style of an
+ER diagram without its whitespace, so the color is then part of the word
+`#F9Fab`, which is no color.
 
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]
@@ -3039,12 +3043,14 @@ erDiagram
 
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, so
 that every mark in it has the whitespace that Prettier prints beside it
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `---`
-lines are kept as written, with the spaces and tabs at the end of each.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
 frontmatter-yaml/config-formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it, when the `---` lines
 are indented, and when a line of the formatted YAML would be a `---` line, and
@@ -4054,14 +4060,12 @@ erDiagram
 
 ### Line separators
 
-Whitespace that holds U+2028 or U+2029 is kept as written between tokens, but
-before the `:` of an `accTitle` or `accDescr` line and before the comment of an
-attribute, where it is printed as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps it. A name that holds one
-is kept as written too: in an ER diagram they are characters of a name, except
-where a rule reads whitespace itself. A U+2028 inside the name of an entity of
-an ER diagram stays as written: leaving it out changes the drawing in every
-version that counts (see
+Whitespace that holds U+2028 or U+2029 is kept as written between tokens, except
+where [Line separators](./sequence.md#line-separators) prints it as spaces and
+tabs are, and so is a name that holds one: in an ER diagram they are characters
+of a name, except where a rule reads whitespace itself. A U+2028 inside the name
+of an entity of an ER diagram stays as written: leaving it out changes the
+drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Replacing it with a space changes the drawing in some of the versions that count
 (see
