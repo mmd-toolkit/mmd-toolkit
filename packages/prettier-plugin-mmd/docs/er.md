@@ -2301,7 +2301,7 @@ which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
 any other directive line of the block, as above. At the start of the block it
 stands one level inside the block, and among the lines of text it stays as
-written.
+written, but for the whitespace at the end of its line after a word argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2880,9 +2880,11 @@ directive with a space after it in the gap between the type and the name of an
 ER attribute]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

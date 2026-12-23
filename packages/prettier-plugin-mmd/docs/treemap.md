@@ -1830,8 +1830,9 @@ with `A` indented by two spaces `B` is its sibling in every version of
 mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A body with such a line is printed as written, as it is for a kept line that
-constrains a row boundary (see [Semicolons](#semicolons)). The same holds for
-two rows on one line with a directive that is not closed between them, since the
+constrains a row boundary (see [Semicolons](#semicolons)), but for the
+whitespace at the end of a line after a word argument. The same holds for two
+rows on one line with a directive that is not closed between them, since the
 directive takes the whitespace after its argument, which is the indentation of
 the second row.
 

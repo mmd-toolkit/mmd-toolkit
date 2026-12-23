@@ -1886,6 +1886,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
 
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 指令はその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストは指令の行に乗ります。

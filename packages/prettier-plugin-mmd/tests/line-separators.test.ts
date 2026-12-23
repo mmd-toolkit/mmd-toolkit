@@ -1218,6 +1218,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a no-break space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u00a0\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
+  [
+    "an ideographic space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u3000\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
+  [
     "U+2028 at the inline opening edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  \u2028  first\nsecond  }\nA\n",
     "flowchart LR\n  accDescr {  \u2028  first\n    second }\n  A\n",

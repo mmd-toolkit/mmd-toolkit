@@ -17388,6 +17388,8 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
 その行は、その上にあるものごと、書かれたまま印字します。
 そのために `;` は要りません。
+ただし、語の引数の後にディレクティブが取る空白は、下で述べるとおり、
+改行の前とテキストの末尾では落とします。
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
@@ -17484,9 +17486,10 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-語の引数の後では、行の終わりの空白を印字しません。
+行が、語の引数の後にディレクティブが取る空白で終わるときは、
+その空白を印字しません。
 半角空白とタブは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える行末の形です。
+行末の形を与える [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って落とし、
 U+2028、U+2029 などのほかの空白文字は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)の理由で落とします。
 mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
@@ -17495,6 +17498,10 @@ mermaid.js は引数の後の空白をすべてディレクティブと一緒に
 改行と次の行の字下げは残ります。
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
+[fixture:
+flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
+[test: a no-break space at the end of a line after a word argument]
+[test: an ideographic space at the end of a line after a word argument]
 
 [test: U+2028 after a directive that is not closed]
 [test: U+2029 after a directive that is not closed]

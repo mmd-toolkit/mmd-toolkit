@@ -1703,7 +1703,8 @@ breaks included, so the next line goes on its line, which is printed as written
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 also where the directive stands after the `}` of a description block over
 several lines: `accDescr {alpha`, a line break, `beta} %%{wrap foo`, a line
-break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`.
+break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`;
+only whitespace at the end of a line after the word argument is left out.
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]

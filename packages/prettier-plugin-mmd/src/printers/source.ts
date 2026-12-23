@@ -600,23 +600,13 @@ function findTakenWhitespace(
 }
 
 /**
- * Whether the argument of a directive is a word: the first character after the
- * name and its colon is a word character (common.md, Where a directive is).
+ * The argument of a directive, without the whitespace around it: what follows
+ * its name and the `:` after it.
  */
-function hasWordArgument(value: string): boolean {
-  let at = 0
-
-  /** Moves past the whitespace at `at`. */
-  function skipWhitespace(): void {
-    while (at < value.length && isWhitespace(value[at])) at++
-  }
-
-  skipWhitespace()
-  while (isWordCharacter(value[at])) at++
-  skipWhitespace()
-  if (value[at] === ":") at++
-  skipWhitespace()
-  return isWordCharacter(value[at])
+export function readArgument(directive: Directive): string {
+  const afterName = directive.value.trimStart().slice(directive.name.length)
+  const argument = afterName.trimStart()
+  return (argument.startsWith(":") ? argument.slice(1) : argument).trim()
 }
 
 /**
@@ -636,7 +626,10 @@ export function trimLineEndsAfterWordArguments(
   let copied = 0
   for (const directive of directives) {
     const taken = findTakenWhitespace(text, directive)
-    if (taken === undefined || !hasWordArgument(directive.value)) continue
+    // The argument is a word where it starts with a word character
+    // (common.md, Where a directive is).
+    if (taken === undefined || !isWordCharacter(readArgument(directive)[0]))
+      continue
     let lineStart = taken.start
     for (let at = taken.start; at <= taken.end; at++) {
       if (at < text.length && text[at] !== "\n") continue
@@ -654,16 +647,18 @@ export function trimLineEndsAfterWordArguments(
 }
 
 /**
- * Makes the directive as the printers read it. The whitespace that a
- * directive that is not closed takes, line breaks included, is part of it:
- * mermaid.js removes it with the directive (common.md, Where a directive is),
- * so what follows goes on the line of the directive, and the whitespace is
- * printed as written. The free text of an argument stops before a U+2028 or
- * U+2029, which is no whitespace to it: with the character printed as a
- * space, the argument would reach past it, and take the statements that
- * follow, up to the next `}%%` or the end of the text. Whitespace that runs to
- * the end of the text joins nothing, so there only what reaches its last
- * U+2028 or U+2029 is part of the directive.
+ * Makes the directive as the printers read it. The whitespace that a directive
+ * that is not closed takes, line breaks included, is part of it: mermaid.js
+ * removes it with the directive (common.md, Where a directive is), so what
+ * follows goes on the line of the directive, and the whitespace is printed as
+ * written, except at the ends of lines after a word argument, where
+ * `trimLineEndsAfterWordArguments` has left it out before the text is read. The
+ * free text of an argument stops before a U+2028 or U+2029, which is no
+ * whitespace to it: with the character printed as a space, the argument would
+ * reach past it, and take the statements that follow, up to the next `}%%` or
+ * the end of the text. Whitespace that runs to the end of the text joins
+ * nothing, so there only what reaches its last U+2028 or U+2029 is part of the
+ * directive.
  */
 function extendDirective(
   text: string,

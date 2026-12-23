@@ -539,9 +539,11 @@ directive touches it (see [Commas](#commas) for a field of spaces only).
 
 A directive inside a field or a string is part of the text and stays. A
 directive that is not closed is kept as written, with the text that goes on its
-line. An argument that starts with a word character ends with that word, also on
-the next line, and the directive takes the whitespace after it, line breaks
-included, so the text after it goes on the line of the directive (see
+line. Only the whitespace that it takes after a word argument at the end of a
+line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `c,d,2` keep the link from `c` to `d`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

@@ -951,9 +951,11 @@ the directive that closes the shape of a mindmap shape text] [test: U+2029 after
 the directive that opens the shape of a mindmap shape text]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 a line `    %%{x`, a line `y`, and a line `    b` keep the node `b`, with the
 whitespace before the directive as its indentation. Any other argument, as in

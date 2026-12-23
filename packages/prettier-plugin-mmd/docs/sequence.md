@@ -1981,7 +1981,8 @@ characters as escapes too (see
   a space or a line break, the free text would reach the rest of the text. After
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
-  of the directive; the formatter keeps the character as written (see
+  of the directive; the formatter keeps the character as written where text
+  follows it on its line, and leaves it out at the end of a line (see
   [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
   This holds in every diagram type.
 

@@ -17541,7 +17541,8 @@ next line goes on the line of the directive, as it does after a comment line
 (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 The line is printed as written, with what stands on it, and no `;` is needed for
-that.
+that; only the whitespace that the directive takes after a word argument is left
+out before a line break and at the end of the text, as below.
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
@@ -17607,9 +17608,10 @@ closed: flowchart, swimlane, agentflow, sequence, state, and xychart read it as
 a block with an empty description, treeView reads `accDescr {` as the name of a
 node, and the other diagram types reject it. The formatter keeps every line of
 the block after the opening line as written where the `}` goes on the line of
-the directive. Where the directive takes the `}`, it prints the line of the
-directive at the level of the statement, and agentflow keeps the block as
-written.
+the directive. There too, the whitespace that the directive takes after a word
+argument at the end of a line is left out. Where the directive takes the `}`, it
+prints the line of the directive at the level of the statement, and agentflow
+keeps the block as written.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
@@ -17635,16 +17637,20 @@ classes `AclassD` and `B`, and with a space in place of the U+2028, only `A`.
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-After a word argument, the whitespace at the end of a line is left out: spaces
-and tabs as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-end of a line, and a U+2028, a U+2029, or another whitespace character for the
-reason of
+Where a line ends with the whitespace that a directive takes after a word
+argument, that whitespace is left out: spaces and tabs as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line, and a U+2028, a U+2029, or another whitespace character for the reason of
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 mermaid.js removes all the whitespace after the argument with the directive, so
 it draws the same: `%%{x y`, U+2028, a line break, and `A` are printed `%%{x y`,
 a line break, and `A`. The line break and the indentation of the next line stay.
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
+[fixture:
+flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
+[test: a no-break space at the end of a line after a word argument] [test: an
+ideographic space at the end of a line after a word argument]
 
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
