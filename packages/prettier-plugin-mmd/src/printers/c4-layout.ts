@@ -26,7 +26,11 @@ import {
   spaceDescriptionOpening,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import {
+  collapseRunEdits,
+  editsBesides,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -504,18 +508,27 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     // which drops them (docs/c4.md, Title and accDescription).
     const atoms: Atom[] = [{ start, end }]
     const { value } = statement
-    if (
-      value !== null &&
-      !(
+    if (value !== null) {
+      const afterKeyword =
         statement.type === "C4TitleStatement" &&
         isReachedByWhiteSpace(source, ...value.range)
-      )
-    )
+          ? []
+          : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
+      // The runs of the text after the directives at its start are one space,
+      // as without the directives (docs/compatibility.md, Runs of whitespace
+      // in a text that are drawn the same).
       replaceInAtoms(
         source,
         atoms,
-        trimmedTextDirectiveEdits(source, [separator, value.range[1]]),
+        [
+          ...afterKeyword,
+          ...editsBesides(
+            afterKeyword,
+            collapseRunEdits(source, separator, value.range[1]),
+          ),
+        ].sort((a, b) => a.range[0] - b.range[0]),
       )
+    }
     return { ...keptAsWritten(start, end), atoms }
   }
   if (

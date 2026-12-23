@@ -500,7 +500,7 @@ Output
 
 ```mmd
 venn-beta
-  set A["L"] : 002.00
+  set A["L"] : 2
     text item[" Label "]
 ```
 
@@ -531,14 +531,23 @@ each comma: `style A fill:rgb(1,2,3)` is printed `style A fill: rgb(1, 2, 3)`.
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The whitespace before a comma, immediately after the opening `(`, and
-immediately before the closing `)` stays as written, a run of spaces and tabs
-too, and so does a function in capitals (`RGB(1,2,3)`) or one that runs over
-lines.
+Spaces and tabs before a comma, immediately after the opening `(`, and
+immediately before the closing `)` of such a function are dropped:
+`style A fill:rgb( 1 ,2,3 )` is printed `style A fill: rgb(1, 2, 3)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
+units, and after a comma it stands between two spaces (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)):
+`style A fill:rgb( 1 %%{init: {}}%% ,2,3)` is printed
+`style A fill: rgb(1%%{init: {}}%%, 2, 3)`, and
+`style A fill:rgb(1,%%{init: {}}%%2,3)` is printed
+`style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function in capitals
+(`RGB(1,2,3)`) or one that runs over lines stays as written.
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-kept] [fixture:
-colors/functions-as-written]
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped] [fixture:
+venn/directives/color-function-gaps] [fixture:
+colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):
@@ -692,11 +701,12 @@ sizes-and-numbers/colon-of-a-size-directive]
 A size that is a plain decimal is printed in the shortest form (`+5` is `5`,
 `-.5` is `-0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-A zero at the start of the integer part and signed zero retain their spelling.
-An overflowing decimal size has the numeric value `Infinity` in the Db, but
-mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
-keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the drawing in every version that counts (see
+The zeros at the start of the integer part are left out and a negative zero is
+printed `0` (`007` is `7`, `-0` is `0`). An overflowing decimal size has the
+numeric value `Infinity` in the Db, but mermaid.js rejects `Infinity` written as
+a size. The overflowing size therefore keeps its decimal spelling. Numeric text
+ids also retain their spelling because rewriting them changes the drawing in
+every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 the numbers of a `text` or `style` statement (`text A 1.50`, `opacity:0.50`)
 retain their spelling too. Absent size and written zero remain distinct written
@@ -733,23 +743,22 @@ Output
 
 ```mmd
 venn-beta
-  set A : +02.50
+  set A : 2.5
   set B : -0.5
-  union A, B : 007
+  union A, B : 7
     text 007
 ```
 
 ### Style properties
 
-Color-function comma spacing reads through directives: the one space after a
-comma stands before a directive that follows the comma, in place of the
-whitespace that was there, and the contents of the directive and the whitespace
-after it stay as written (`rgb(1,%%{x}%%  2,3)` is printed
-`rgb(1, %%{x}%%  2, 3)`).
+Color-function comma spacing reads through directives: a directive that follows
+a comma stands between two spaces, in place of the whitespace that was there,
+and its contents stay as written, a `)` among them (`rgb(1,%%{x}%%  2,3)` is
+printed `rgb(1, %%{x}%% 2, 3)`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`.
 
-[fixture: style-properties/word-run-directive-parenthesis-kept]
+[fixture: style-properties/color-function-directive-with-parenthesis]
 
 A property is printed `key: value`, with no space before the colon and one after
 it, and the properties are separated by a comma and one space
@@ -764,18 +773,20 @@ ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
 value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
 outside the parentheses of an rgb/rgba token, is printed as one space, and
 whether whitespace stands between two atoms stays as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space,
-as between values that follow one another: Prettier prints `margin: 1px    2px;`
-in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
+between values that follow one another: Prettier prints `margin: 1px    2px;` in
+CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
+the first is one value and the second two. A comment line inside the parentheses
 (`style A fill:rgb(1,`, a line `%% ) x  y`, and `2,3)`) is removed before the
 value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
 runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. Whole rgb/rgba
-tokens, including their component gaps, stay as written; a quoted value is
-printed without quotes as [Quotes](#quotes) says; key case stays because
-changing it changes the drawing in every version that counts (see
+written, as Prettier prints `//    spaced   text` as written. The whitespace
+inside the parentheses of an rgb/rgba token is printed as [Colors](#colors)
+says; a quoted value is printed without quotes as [Quotes](#quotes) says; key
+case stays because changing it changes the drawing in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 repetitions and separate statements stay as written. A kept prefix overrides
 punctuation spacing so colon-to-hash gaps cannot change semicolon selection.
@@ -800,7 +811,7 @@ venn/style-properties/style-color-kept] [fixture:
 venn/style-properties/colon-directive-before-hash-kept] [corpus fixture:
 venn/db-form-style-rgb] [fixture:
 venn/style-properties/style-color-space-differs] [fixture:
-venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
+venn/style-properties/color-function-directive-with-parenthesis] [fixture:
 venn/style-properties/style-parentheses-comment-line-kept] [fixture:
 venn/style-properties/style-common-comment] [fixture:
 venn/style-properties/style-order-kept] [fixture:
@@ -1114,9 +1125,9 @@ without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
 U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
-space (`title %%{x}%%  T  ` is printed `title %%{x}%% T  `), as the Venn column
-of the first table gives. A directive that starts the title and is not closed
-can take line breaks and the first word of the next line as its argument (see
+space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
+the first table gives. A directive that starts the title and is not closed can
+take line breaks and the first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and
@@ -1196,23 +1207,19 @@ venn-beta
 Standalone directives align with nearby statements (see
 [Indentation](#indentation)); inline directives retain their containing line,
 order and contents, and are placed in their gaps as under
-[Directives](./flowchart.md#directives), except in the gaps of a color function.
-After its `(`, before a comma, and before its `)`, where the whitespace stays as
-written (see [Colors](#colors)), the whitespace on both sides of a directive
-stays as written; after a comma, which is printed with one space after it, the
-whitespace after a directive stays as written (see
-[Style properties](#style-properties)). In a function that stays as written, in
-capitals (`RGB(`) or over lines, a directive stays as written with the function
-(see [Colors](#colors)). A leading directive retains the positive versus zero
-logical indentation of implicit versus explicit text, choosing exterior
-indentation before the first directive while keeping its internal gap relations.
-Directives inside a label, unclosed directives and directives at the end of the
-text keep their boundaries; no embedded data is reformatted. Swapping two inline
-`init` directives that set the same option changes the drawing.
+[Directives](./flowchart.md#directives), those of a color function included. In
+a function that stays as written, in capitals (`RGB(`) or over lines, a
+directive stays as written with the function (see [Colors](#colors)). A leading
+directive retains the positive versus zero logical indentation of implicit
+versus explicit text, choosing exterior indentation before the first directive
+while keeping its internal gap relations. Directives inside a label, unclosed
+directives and directives at the end of the text keep their boundaries; no
+embedded data is reformatted. Swapping two inline `init` directives that set the
+same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
-venn/directives/color-function-gaps-kept] [fixture:
-venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
+venn/directives/color-function-gaps] [fixture:
+venn/style-properties/color-function-directive-with-parenthesis] [fixture:
 venn/directives/function-as-written-directive-kept] [fixture:
 venn/directives/directive-in-value] [fixture:
 venn/directives/declaration-trailing-directive]
@@ -1233,8 +1240,8 @@ along only because the whitespace after a directive becomes node indentation
 there; a statement on a Venn header line has no such role. A semicolon-kept line
 also keeps its header attachment. The whitespace after the argument of a
 directive that is not closed is taken with it, also on a line that follows a
-protected comment gap, so it stays: `%%{x y text A t` keeps the space between
-`y` and `text`.
+protected comment gap, so it stays where text follows it on the line:
+`%%{x y text A t` keeps the space between `y` and `text`.
 
 [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]

@@ -1042,11 +1042,12 @@ and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
 first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
-stay exactly as written. The whitespace around a directive on the line of a card
-with a bare id stays as written: in `card%%{wrap}%%`, a space between the id and
-the directive changes the `id` of the node of the card in the SVG, from `card`
-to `card `, and so does a space after the directive, in every version that
-counts (see
+stay exactly as written, but for the whitespace at the ends of lines after a
+word argument. The whitespace around a directive on the line of a card with a
+bare id stays as written: in `card%%{wrap}%%`, a space between the id and the
+directive changes the `id` of the node of the card in the SVG, from `card` to
+`card `, and so does a space after the directive, in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A directive right after the opener of the shape of a label, or right before its
 closer, stays touching the label. mermaid.js removes the directive before it
