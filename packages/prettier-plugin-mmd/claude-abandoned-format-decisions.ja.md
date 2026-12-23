@@ -3048,14 +3048,13 @@ xychartである。
 それぞれの理由は、fixture とともに図種の規則に書き、その形はこの一覧から外す。
 理由を探し、まだ書かれていない理由が見つかった形をこの節に足す。
 
-4件の形は、規則の文書にまだ書かれていない理由を持つ。
+3件の形は、規則の文書にまだ書かれていない理由を持つ。
 
 | 図種         | 規則の文書                                                                                                                                                                                   | 書かれた形                                                                                  |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | architecture | [Arrow labels（architecture.ja.md）](./docs/architecture.ja.md#arrow-labels) 「引用符付きの空値と、空白とタブの連なりも含め、ラベルの残りの範囲を保ちます。」                                | `architecture-beta\nservice a(server)[A]\nservice b(server)[B]\na:R -[Alpha   Beta]- L:b\n` |
 | block        | [辺（block.ja.md）](./docs/block.ja.md#辺) （文なし）                                                                                                                                        | `block-beta\nA B\nA -- \"Edge   label\" --> B\n`                                            |
 | class        | [メンバーの行（class.ja.md）](./docs/class.ja.md#メンバーの行) 「メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。」 「総称型のつづりと分類記号に伴う末尾も保ちます。」 | `classDiagram\nclass A {\n+m(p) Ret   Type\n}\n`                                            |
-| requirement  | [クラスの並び（requirement.ja.md）](./docs/requirement.ja.md#クラスの並び) 「クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。」 「その空白はクラスの一部です。」             | `requirementDiagram\nelement e:::c  d {\n}\nclassDef \"c d\" fill:red\n`                    |
 
 ## まだ理由を探しているか、走らせていない形
 

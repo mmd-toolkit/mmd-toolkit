@@ -3034,14 +3034,13 @@ Each reason is written into the rules of the diagram type, with its fixture, and
 the form leaves this list. A form is added here after a search finds its
 unwritten reason.
 
-4 forms have a reason that no rules document states yet.
+3 forms have a reason that no rules document states yet.
 
 | Diagram      | Rules document                                                                                                                                                                                                     | Written form                                                                                |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | architecture | [Arrow labels (architecture.md)](./docs/architecture.md#arrow-labels) "Preserve the rest of the label range, including empty quoted content and runs of spaces and tabs."                                          | `architecture-beta\nservice a(server)[A]\nservice b(server)[B]\na:R -[Alpha   Beta]- L:b\n` |
 | block        | [Edges (block.md)](./docs/block.md#edges) (no sentence)                                                                                                                                                            | `block-beta\nA B\nA -- \"Edge   label\" --> B\n`                                            |
 | class        | [Member lines (class.md)](./docs/class.md#member-lines) "Methods preserve their name, parameter and return-type contents, including generic spelling, classifier-related tails, and the runs between their words." | `classDiagram\nclass A {\n+m(p) Ret   Type\n}\n`                                            |
-| requirement  | [Class lists (requirement.md)](./docs/requirement.md#class-lists) "A class is a string, or an unquoted text that may hold whitespace between its words, which is part of the class."                               | `requirementDiagram\nelement e:::c  d {\n}\nclassDef \"c d\" fill:red\n`                    |
 
 ## Forms whose reason is still being searched for, or that have not been run
 
