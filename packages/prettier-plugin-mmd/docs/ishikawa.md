@@ -1251,8 +1251,8 @@ ishikawa/lex-three-per-em-positions] [corpus fixture: ishikawa/lex-vt-positions]
 The characters of a literal that are no spaces or tabs stay as written values,
 inside the literal and at its end (a run of spaces and tabs inside a literal is
 printed as one space, as [Trailing whitespace](#trailing-whitespace) says). NEL,
-zero-width space, NUL and supplementary text remain literal text. The characters
-stay since
+zero-width space, NUL and supplementary text remain literal text. A character
+inside a literal stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written.
 
