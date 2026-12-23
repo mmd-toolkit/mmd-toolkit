@@ -7417,7 +7417,8 @@ period が `title` か `section` の語のときは、コロンを接したま�
 を参照してください。
 user journey のタスクの説明は、最初のコロンの前の空白とタブを除きます。
 `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
-説明をそろえてコロンの桁をそろえた節は、書かれたままにします。
+説明の後に余白がある節では、コロンを 1 つの桁にそろえます。
+詳しくは[タスクのデータ](./journey.ja.md#タスクのデータ)を参照してください。
 空白でもタブでもない文字がその中にあるときも、書かれたままにします（`Make tea`、
 改行しない空白、`: 5: Me`）。
 最初のコロンは、
@@ -7470,7 +7471,7 @@ kanban ボードのカードのテキスト（図が依存する列とカード�
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
 user journey
-のタスクの説明（説明にディレクティブがあるタスクは書かれたまま残します。
+のタスクの説明（説明の終わりにディレクティブがあるタスクは書かれたまま残します。
 [タスクのデータ](./journey.ja.md#タスクのデータ)を参照）、
 別名を持つ state の 2 つ目の説明に当てはまります。
 [mindmap](./mindmap.ja.md#ディレクティブ) のノードの形、アイコン、
@@ -8533,7 +8534,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: journey/task-data/description-blank-dropped-per-section]
 [fixture: journey/task-data/description-blank-directive-kept]
 [fixture: journey/task-data/description-blank-over-lines-kept]
-[fixture: journey/task-data/description-padding-space-tab-kept]
+[fixture: journey/task-data/description-padding-space-tab-aligned]
 [fixture: timeline/titles-and-sections/title-padding-dropped]
 [fixture: timeline/titles-and-sections/title-blank-kept]
 [fixture: sequence/title/text-padding-dropped]
@@ -19062,24 +19063,26 @@ mermaid.js は、journey の一部の値の空白を持ち、一部の行を、
 [タスクのデータ](./journey.ja.md#タスクのデータ)と
 [タイトルとセクション](./journey.ja.md#タイトルとセクション)を参照してください。
 
-- `section` の名前の両端の空白と、
-  桁をそろえた節にあるタスクの説明のテキストとコロンの間の空白。
+- `section` の名前の両端の空白。
   空白 2 つの `section  S` のようなセクション名の両端の空白は、
   除くと対象にするどの版でも描画が変わるため、書かれたまま残します。
-  `Make tea  : 5` のようなタスクのコロンをそろえる空白も、書かれたまま残します。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
-  桁をそろえない節の説明のコロンの前の空白と、
+  タスクの説明のコロンの前の空白は、
+  [タスクのデータ](./journey.ja.md#タスクのデータ)のとおりに、桁をそろえるか、
+  除くか、書かれたままにします。
   `title` の両端の空白とタブは除きます。
-  （[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。
+  詳しくは
+  [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
+  を参照してください。
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードと、
   それが取るものとの間の空白とタブを、空白 1 つにします。
   journey の空でない `title` の値の前も、同じです。
   Prettier は `return  x` を `return x;` と印字します。
 
   [fixture: journey/titles-and-sections/title-trailing-dropped-section-kept]
-  [fixture: journey/task-data/description-padding-kept]
+  [fixture: journey/task-data/description-padding-aligned]
 
 - `section` の後の `#` の前の空白。
   名前の一部ですが、タスクのデータの後では値に入りません。
