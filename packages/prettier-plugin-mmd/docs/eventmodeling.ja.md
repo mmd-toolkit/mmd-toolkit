@@ -321,9 +321,12 @@ Prettier は `x = a/*c*/+/*d*/b;` を `x = a /*c*/ + /*d*/ b;` と印字しま�
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-隠れた形の隙間と大域的な注釈類は保護された境界を保ちます。
+これらの部品の 2 つの間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+隠れた形の隙間は保護された境界を保ちます。
 
 [fixture: eventmodeling/source-references/arrows-touching]
+[fixture: eventmodeling/source-references/directive-between-parts]
 
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
@@ -389,7 +392,9 @@ tf 01 evt Alpha [[D]]
 型タグの内側は `` `json` `` と詰め、本文の前は普通の空白 1 個にします。
 タグの有無と全 8 種の型語は原文どおり残します。
 タグは本文を JSON などとして解釈する指示ではなく、
-隠れた形と大域的な注釈類の境界は保ちます。
+タグの中や横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+隠れた形の境界は保ちます。
 `` `/*a*/json/*b*/`/*c*/{x} `` は書かれたまま印字します。
 タグの中のコメントと、タグの直後のコメントは、接していれば接したまま残し、
 その前の空白とタブの連なりは、開始のバッククォートの直後でも、
@@ -413,6 +418,7 @@ U+2029 （[Comments](#comments) を参照）も空白 1 つにします。
 U+2029 の行があります。
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
+[fixture: eventmodeling/type-tags/directive-beside-tag]
 
 [fixture: eventmodeling/type-tags/block-tag-parts]
 
@@ -663,6 +669,7 @@ entity Shop.Buy
 
 GWT の見出しがコメントやディレクティブの後に続く場合、通常の継続の字下げを使い、
 注釈類と参照元フレームの行を `gwt` より 1 段深く置きます。
+Prettier が文の部分の間のコメント行をその行に残すので、
 書かれた順序とコメントの形は保ちます。
 節キーワードは、[Indentation](#indentation) と同じ理由で引き続き 1 段、
 項目は 2 段です。
@@ -676,7 +683,8 @@ GWT の見出しがコメントやディレクティブの後に続く場合、�
 同じ行で項目の後ろにあるディレクティブは、その行に残ります。
 `given evt A %%{{tail}}%%` は 1 行のままです。
 
-[fixture: eventmodeling/gwt-clauses-and-items/clause-after-header-directive-with-tail-directive]
+[fixture:
+eventmodeling/gwt-clauses-and-items/clause-after-header-directive-with-tail-directive]
 
 `gwt 99` は第 1 列、節キーワードはさらに 1 段深くします。
 理由は [Indentation](#indentation) と同じです。
@@ -820,7 +828,8 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 
 [fixture: eventmodeling/declarations-and-notes/data-name-title-keep-lf]
 
-[fixture: eventmodeling/declarations-and-notes/header-inline-multiline-directive]
+[fixture:
+eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
@@ -1048,13 +1057,16 @@ data D {
 大域的なディレクティブと選ばれたセミコロンを挟む場合は、
 除去によってつながる空白が決まるため、間の原文区間全体を保ちます。
 失った連なりを後で再構築しません。
+文の中で変えるのは、[Title](#title)が述べる、
+ディレクティブの後ろの空白だけです。
 ここでは共有アクセシビリティ配置を通しません。
 EM 終端トークンは他図種の変換済み共通の終端トークンと異なり、
 キーワード・区切り・前置空白まで値として保つためです。
 `accTitle` の設定関数が一部の前置空白を落としても、
 共通文全体を保持して不統一な例外を避けます。
 
-[fixture: eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
+[fixture:
+eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
 
 [fixture: eventmodeling/common-boundaries/acctitle-prefix-leading-stripped-by-setter]
 
@@ -1084,6 +1096,44 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 次の物理行から値を取りません。
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
+
+空白を 1 つ足す所が 1 つあります。
+`title` のテキストか、
+`accDescr:` のコロンの後のテキストの先頭のディレクティブで、
+ディレクティブの前に空白があり、ディレクティブがそのテキストに接するときの、
+ディレクティブの後ろです。
+`eventmodeling title %%{init: {}}%%T` は `eventmodeling title %%{init: {}}%% T`
+と印字し、
+`eventmodeling accDescr: %%{init: {}}%%D` は
+`eventmodeling accDescr: %%{init: {}}%% D` と印字します。
+ディレクティブは 2 つの物の間のブロックコメントで、
+Prettier は 2 つの物の間のブロックコメントの両側に空白を 1
+つずつ置きます（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+この空白は、読み手に届くものを何も変えません。
+eventmodeling はタイトルを描かず、
+ブラウザが計算する説明は空白の連なりを 1 つとして読むからです。
+mermaid.js が読む `accDescr:` の行の説明には、この空白が入ります。
+これは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+が定める種類の Db の違いです。
+
+[fixture: eventmodeling/title/header-line-title-directive-space-added]
+[fixture: eventmodeling/title/frame-line-title-directive-space-added]
+[fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
+
+`accDescr:` のコロンに接するディレクティブは、書かれたまま残します。
+後ろに空白を足すと、説明が `accDescr:D` から `accDescr: D` に変わるからです。
+`accTitle:` は書かれたまま残します。
+ブラウザがツールチップとして見せるので、空白が描かれるからです。
+ディレクティブの後ろに `%%` のコメントしかない `title` は、
+ディレクティブの後ろにテキストがないので、書かれたまま残します。
+
+[fixture:
+eventmodeling/title/header-line-accdescr-directive-touching-colon-kept]
+[fixture: eventmodeling/title/header-line-acctitle-directive-kept]
+[fixture: eventmodeling/title/header-line-title-directive-before-comment-kept]
 
 `title`、`accDescr:`、`accDescr { }` ブロックのテキストの中の、
 空白とタブの連なりは、その文がどこにあっても書かれたまま印字します。
@@ -1208,6 +1258,8 @@ tf 01 evt Alpha
 
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
+例外は、`accDescr:` のテキストの先頭のディレクティブの後ろに足す空白だけで、
+[Title](#title) が述べます。
 見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
 `accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
 書かれたまま残します。
@@ -1695,7 +1747,8 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、
 ディレクティブを次の単位へ付け、右側の接触・分離を保ちます。
 
-[fixture: eventmodeling/global-directives/directive-follows-split-next-statement]
+[fixture:
+eventmodeling/global-directives/directive-follows-split-next-statement]
 
 [fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
 [fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
@@ -1724,16 +1777,19 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 `accDescr {alpha`、改行、`beta} %%{wrap foo`、改行、` tf 23 evt End` は、
 `tf` の前の空白も含めて、そのまま残ります。
 
-[fixture: eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
+[fixture:
+eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
 [fixture: eventmodeling/global-directives/directive-same-line-contacts]
 
 [fixture: eventmodeling/global-directives/directive-in-value-exact]
 
-[fixture: eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
+[fixture:
+eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
 [fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
 
-[fixture: eventmodeling/global-directives/standalone-directive-before-normal-frame]
+[fixture:
+eventmodeling/global-directives/standalone-directive-before-normal-frame]
 
 入力（エスケープ表記）:
 `"eventmodeling tf%%{wrap}%% 01 evt Alpha%%{wrap}%%->>%%{wrap}%%02"`
@@ -1743,7 +1799,7 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 
 ```mmd
 eventmodeling
-tf %%{wrap}%%01 evt Alpha %%{wrap}%%->> %%{wrap}%%02
+tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ```
 
 ### Semicolons
@@ -1966,14 +2022,20 @@ entity Shop.Buy
 [fixture: eventmodeling/long-lines/later-line-after-a-joined-semicolon-stretch-deeper]
 [test: a later line after a `%%` comment after U+2028 inside a statement of an eventmodeling diagram stands one level deeper]
 [test: a later line whose `;` follows U+2028 in an eventmodeling statement that joining could change stands one level deeper]
-[fixture: eventmodeling/declarations-and-notes/header-inline-multiline-directive]
-[fixture: eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
-[fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-an-unclosed-directive-kept]
-[fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-a-closed-directive-deeper]
-[fixture: eventmodeling/long-lines/later-lines-before-an-unclosed-directive-and-a-semicolon-deeper]
+[fixture:
+eventmodeling/declarations-and-notes/header-inline-multiline-directive]
+[fixture:
+eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
+[fixture:
+eventmodeling/long-lines/later-lines-of-a-statement-with-an-unclosed-directive-kept]
+[fixture:
+eventmodeling/long-lines/later-lines-of-a-statement-with-a-closed-directive-deeper]
+[fixture:
+eventmodeling/long-lines/later-lines-before-an-unclosed-directive-and-a-semicolon-deeper]
 [fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-adjacent-semicolons-kept]
 [fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-spaced-semicolons-kept]
-[fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-semicolons-kept]
+[fixture:
+eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-semicolons-kept]
 [fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-semicolons-apart-deeper]
 [test: a later line whose `;` comes before U+2028 in an eventmodeling statement that joining could change stays where it is written]
 [test: an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written]

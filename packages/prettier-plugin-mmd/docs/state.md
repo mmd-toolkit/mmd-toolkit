@@ -627,6 +627,16 @@ whitespace-between-tokens/style-comment-runs-kept] [fixture:
 whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
 
+A directive before the first style of a `classDef` or a `style` statement has
+one space on each side, as under [Directives](#directives):
+`style A %%{init: {}}%%fill:#f00` is printed `style A %%{init: {}}%% fill:#f00`.
+mermaid.js removes the directive, and every version that counts that reads the
+statement draws both forms the same.
+
+[fixture: whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed] [fixture:
+whitespace-between-tokens/classdef-directive-space-added]
+
 The colon of a key in a style is the first `:` that no backslash escapes and no
 string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
 text of a string or of the parentheses of `url(` as characters of a value, and
@@ -752,9 +762,11 @@ prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-A statement stays as written where a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A directive after the last style is no
+The styles of a statement stay as written where a directive stands inside the
+statement, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive in
+the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. A `%%` that starts no
 directive and stands before any U+2028 or U+2029 is part of the style that holds
 it, and the whitespace inside that style is printed as in any other style:
@@ -768,7 +780,9 @@ whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-form
 [fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
 whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
-whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
+whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed]
 
 A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
 and a style of a `style` statement that starts with a `:`, which is printed as
@@ -1886,7 +1900,7 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive stands after its space and touches the unit that follows it.
+directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-statement] [fixture: directives/whitespace-on-each-side]
@@ -1920,7 +1934,7 @@ stateDiagram-v2
     %%{init: {}}%%
     B
   }
-  Foo %%{init: {}}%%--> B
+  Foo %%{init: {}}%% --> B
 ```
 
 A directive line before the header stands at the first column, which reads

@@ -291,9 +291,12 @@ between two things one space on each side for spaces and tabs, as Prettier
 prints `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form
 is drawn the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Hidden gaps and global trivia keep their protected boundaries.
+A directive between two of these parts is placed as under
+[Directives](./flowchart.md#directives), and hidden gaps keep their protected
+boundaries.
 
-[fixture: eventmodeling/source-references/arrows-touching]
+[fixture: eventmodeling/source-references/arrows-touching] [fixture:
+eventmodeling/source-references/directive-between-parts]
 
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
@@ -355,14 +358,15 @@ tf 01 evt Alpha [[D]]
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
 before its body. Retain the presence or absence of a tag and all eight authored
 type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; hidden forms and global trivia retain their boundaries.
-`` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment inside a tag or
-right after it stays touching where it touches, and a run of spaces and tabs
-before it becomes one space, also right after the opening backtick.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
-between two things one space on each side for spaces and tabs, as Prettier
-prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form
-is drawn the same in every version that counts (see
+another language; a directive inside or beside the tag is placed as under
+[Directives](./flowchart.md#directives), and hidden forms retain their
+boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
+inside a tag or right after it stays touching where it touches, and a run of
+spaces and tabs before it becomes one space, also right after the opening
+backtick. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
+comment between two things one space on each side for spaces and tabs, as
+Prettier prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the
+touching form is drawn the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A run of spaces and tabs after a comment inside the tag becomes one space too,
 which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
@@ -374,7 +378,8 @@ right after the opening backtick, after a comment inside the tag, and before and
 after a comment that follows the tag also becomes one space; each of these
 places has a row for a no-break space, U+3000, U+2028, and U+2029.
 
-[fixture: eventmodeling/type-tags/inline-tag-parts]
+[fixture: eventmodeling/type-tags/inline-tag-parts] [fixture:
+eventmodeling/type-tags/directive-beside-tag]
 
 [fixture: eventmodeling/type-tags/block-tag-parts]
 
@@ -615,9 +620,10 @@ entity Shop.Buy
 
 A GWT header continued after a comment or directive uses ordinary continuation
 indentation: the trivia and source-frame line stand one level inside `gwt`. Keep
-their written order and comment form. Clause keywords still use one level, for
-the reason under [Indentation](#indentation), and items two; the source-frame
-line is not a new top-level statement.
+their written order and comment form, since Prettier keeps a comment line on its
+own line between the parts of a statement. Clause keywords still use one level,
+for the reason under [Indentation](#indentation), and items two; the
+source-frame line is not a new top-level statement.
 
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
@@ -979,11 +985,12 @@ Keep a common statement's complete source, the immediately preceding ASCII
 space/tab run and its connection to the unit that lets the lexer read it.
 Preserve the entire intervening source interval across global directives,
 selected semicolons; these removals decide which padding joins. Do not
-reconstruct a run after losing it. The shared accessibility layout is
-deliberately bypassed here: EM terminals retain keyword, delimiter and leading
-padding as values, unlike the converted common terminals of other diagrams. Even
-when accTitle's setter strips some leading padding, retaining all common forms
-avoids inconsistent exceptions.
+reconstruct a run after losing it. Inside the statement, the one change is the
+space after a directive that [Title](#title) gives. The shared accessibility
+layout is deliberately bypassed here: EM terminals retain keyword, delimiter and
+leading padding as values, unlike the converted common terminals of other
+diagrams. Even when accTitle's setter strips some leading padding, retaining all
+common forms avoids inconsistent exceptions.
 
 [fixture:
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
@@ -1019,6 +1026,38 @@ including quotes, empty titles and overwritten occurrences. Do not take a value
 from the next physical line.
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
+
+One space is added in one place: after a directive that starts the text of a
+`title`, or the text after the colon of an `accDescr:`, where whitespace stands
+before the directive and the directive touches that text.
+`eventmodeling title %%{init: {}}%%T` is printed
+`eventmodeling title %%{init: {}}%% T`, and
+`eventmodeling accDescr: %%{init: {}}%%D` is printed
+`eventmodeling accDescr: %%{init: {}}%% D`. The directive is a block comment
+between two things, and Prettier prints one space on each side of a block
+comment between two things (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+The space changes nothing that reaches a reader: eventmodeling draws no title,
+and the description that the browser computes reads a run of spaces as one. The
+description of an `accDescr:` line that mermaid.js reads gains the space, a
+difference of the Db of the kind that
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
+defines.
+
+[fixture: eventmodeling/title/header-line-title-directive-space-added] [fixture:
+eventmodeling/title/frame-line-title-directive-space-added] [fixture:
+eventmodeling/title/header-line-accdescr-directive-space-added]
+
+A directive that touches the colon of an `accDescr:` stays as written, since a
+space after it would change the description from `accDescr:D` to `accDescr: D`.
+An `accTitle:` stays as written, since the browser shows it as a tooltip, which
+draws the space. A `title` whose directive only a `%%` comment follows has no
+text after the directive, and stays as written.
+
+[fixture:
+eventmodeling/title/header-line-accdescr-directive-touching-colon-kept]
+[fixture: eventmodeling/title/header-line-acctitle-directive-kept] [fixture:
+eventmodeling/title/header-line-title-directive-before-comment-kept]
 
 A run of spaces and tabs inside the text of a `title`, of an `accDescr:`, or of
 an `accDescr { }` block is printed as written, wherever the statement stands: on
@@ -1161,10 +1200,12 @@ tf 01 evt Alpha
 
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
-text. The padding between the header and an `accTitle` or an `accDescr` stays as
-written. The padding after the colon of an `accTitle` and the runs of spaces and
-tabs inside its text stay as written, since every version that counts draws them
-in the title that the browser shows as a tooltip (see
+text. The one exception is the space after a directive that starts the text of
+an `accDescr:` (see [Title](#title)). The padding between the header and an
+`accTitle` or an `accDescr` stays as written. The padding after the colon of an
+`accTitle` and the runs of spaces and tabs inside its text stay as written,
+since every version that counts draws them in the title that the browser shows
+as a tooltip (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1686,7 +1727,7 @@ Output
 
 ```mmd
 eventmodeling
-tf %%{wrap}%%01 evt Alpha %%{wrap}%%->> %%{wrap}%%02
+tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ```
 
 ### Semicolons

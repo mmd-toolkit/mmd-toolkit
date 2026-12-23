@@ -340,6 +340,20 @@ Contents:
   browser (`CSS.supports` answers false in Chromium 153, Firefox 155, and the
   WebKit 26.6 of Playwright 1.63.0), and the text is read as a whole, like
   `Group`. A form that no browser reads shows no difference between versions.
+- "The text after `title` reads exactly one whitespace character, and a space on
+  each side of a directive would leave two", and "a margin of a text which the
+  Db holds with its blanks", given as the reason the directive stands after one
+  space and touches the text after it (`title %%{x}%%T`, `accDescr`, `accTitle`,
+  the text of a class, state, requirement, quadrant, sequence, pie, radar,
+  Wardley, architecture, treeView, and C4 line, the weekend and weekday of a
+  Gantt chart, the event of a timeline). Only the reading holds: the Db keeps
+  the margin, and the text is drawn the same with a space after the directive
+  and without it in every version that counts for the type (29 inputs and 26
+  forms, drawn in 12.3.0, 12.0.0, 11.17.2, and 10.9.8). A form is kept as
+  written only where the other form is rejected or drawn otherwise: `note for`,
+  the `href` of `click A href`, the name of a quadrant `classDef`, the node
+  after the label of an agentflow link, the name of a section, the
+  `tickInterval` of a Gantt chart, and its `todayMarker` `off`.
 - "Rule 1 gives the form: Prettier prints the inside of a comment in CSS as
   written", given as the reason for the runs in a CSS comment that is not closed
   (the `style` of a flowchart, `style A fill:red /* Alpha  Beta`). Prettier
@@ -917,6 +931,10 @@ Contents:
   a line of only a `;` and a line that starts with a `;` and holds two
   directives with whitespace between them, and the second is not dropped: its
   `;` stays at the first column.
+- A row of the table of the texts that start after a directive, that lists "the
+  `title` of a block diagram" as such a text: a block diagram reads `title t` as
+  two ids, so the directive after `title` stands in the gap between two ids and
+  has a space on each side.
 - A sentence that defines the colon of a key as "the first `:` that no backslash
   escapes and no comment holds", where the printer also skips the `:` in a
   string and in the parentheses of `url(`: a definition lists every region that
@@ -1868,6 +1886,15 @@ Contents:
   document of the diagram type keep for another reason stays; it does not list
   the other reasons as if they were all of them. Such a sentence is run once
   with each reason of the section.
+- A statement of what every diagram type prints for a directive at the start of
+  a text, made from runs of some types: the title, `accTitle:`, and `accDescr:`
+  lines of the Langium types, C4 titles, flowchart `style` values, and the
+  `style` and `classDef` values of a state diagram still printed the directive
+  touching the text.
+- A table row that gives one printed form for statements of several diagram
+  types, one of which is printed otherwise: the `accDescr:` line of a flowchart
+  and an agentflow diagram stood in the row whose directive stays touching,
+  while both print a space after it.
 
 ## 4. Reviewing a change of these documents
 

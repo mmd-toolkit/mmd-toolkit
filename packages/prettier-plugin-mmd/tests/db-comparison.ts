@@ -154,6 +154,10 @@ function restoreDifferences(
       "eventmodeling.md#data-blocks",
       eventmodelingDbForFormattingComparison(before, after),
     )
+    restored(
+      "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
+      keywordTextDbForFormattingComparison(before, compared, type),
+    )
     return compared
   }
   if (type === "stateDiagram")

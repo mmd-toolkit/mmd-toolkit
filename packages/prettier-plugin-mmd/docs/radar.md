@@ -692,11 +692,14 @@ Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
 none of the excluded cases above applies to the line, the spaces and tabs
-between the directives and the rest of the text are left out, with the spaces
-and tabs at the end of the line: `title %%{x}%%  T  ` is printed
-`title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
-text, and it draws the title without the whitespace at its start (see
+between the directives and the rest of the text are printed as one space, and
+the spaces and tabs at the end of the line are left out: `title %%{x}%%  T  ` is
+printed `title %%{x}%% T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. A directive is a block comment between the keyword
+and the text, and Prettier prints one space on each side of a block comment
+between two things: it prints `x = a/* c */+b` as `x = a /* c */ + b;`.
+mermaid.js removes the directives before it reads the text, and it draws the
+title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2313,6 +2316,16 @@ chart]
 [fixture: radar/title/title-quote-raw]
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
+
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
 
 Input (escaped): `"radar-beta\ntitle\t  Topic  words\t \n"`.
 

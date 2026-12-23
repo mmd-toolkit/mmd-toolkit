@@ -518,7 +518,9 @@ Prettier はブロックの開き括弧の前に、空白 1 つを置くので�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 語と `{` の間の空白とタブの形を決めます。
 `accDescr` と `{` の間が空白だけなら、改行を含んでも同じ形にします。
-保護対象の注釈類やセミコロンの配置では、その隙間を保ちます。
+1 行の中で `accDescr` と `{` の間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+そこのコメント行とセミコロンの配置では、隙間を保ちます。
 開き括弧の前が空白だけなら改行や Unicode の境界も結合できます。
 コメント・ディレクティブの改行は残します。
 `accDescr`、`%% c`、`{D}` を別行に置く形を残すのは、
@@ -592,6 +594,7 @@ Prettier がブロックを閉じる行を印字する形です。
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: pie/description-blocks/brace-on-a-later-line]
+[fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 
 [fixture: pie/description-blocks/block-runs]
 [fixture: pie/description-blocks/blank-line-run-collapsed]
@@ -1015,6 +1018,8 @@ Prettier が通常の行末の空白とタブを除くので、
 無視された部分の内部・共通領域の継続・セミコロンの保護範囲は残します。
 隠れた形の閉じ境界の空白はノード外でも EOL を保つ場合があるため、
 EOF も含め残します。
+複数行のラベルは、Prettier が文字列の内容を書かれたまま印字するので、
+行を保ちます。
 
 [fixture: pie/trailing-whitespace/trailing-exterior]
 [fixture: pie/trailing-whitespace/trailing-values]

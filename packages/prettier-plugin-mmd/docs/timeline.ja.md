@@ -383,9 +383,9 @@ timeline
 
 ### period と event
 
-期間とイベントは、行の最後のイベントの末尾の空白とタブと、
-`:` の前に足す空白を除き、テキストと `:` の間の空白も含め、
-書かれたまま印字します。
+期間とイベントは、行の最後のイベントの末尾の空白とタブ、`:` の前に足す空白、
+ディレクティブとイベントのテキストの間に足す空白を除き、
+テキストと `:` の間の空白も含め、書かれたまま印字します。
 mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 period の末尾の空白（`:` の前の空白）と、
@@ -775,6 +775,9 @@ Db はそれらを持ちますが、図では描かれません。
 書かれたまま残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+そのような図では、テキストの前のディレクティブがテキストに接していても、
+空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 その宣言がない図では、値の末尾の空白とタブは行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末の空白とタブを落とすのと同じく、そこに何も置きません。
@@ -813,6 +816,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-white-space-start-blanks-kept]
 [fixture: titles-and-sections/title-white-space-end-blanks-kept]
 [fixture: titles-and-sections/title-white-space-directive-end-blanks-kept]
@@ -1019,11 +1023,17 @@ timeline について対象にする版は、
 方向を読まない版は、この 2 つをテキストの 2 つの語として読み、
 間に空白とタブの連なりがあっても、空白 1 つのときと同じに描きます。
 行末のコメントの前の隙間と、行の中の指令のまわりの隙間も、同じように印字します。
+ただし `timeline` と方向の間の指令は、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+`timeline %%{x}%%TD` は `timeline %%{x}%% TD` と印字します。
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted]
 [test: U+00A0 between the direction and a text on the header line]
 [test: a run of spaces and tabs around U+00A0 between the direction and a text on the header line]
+[fixture: header-and-direction/directive-touching-the-direction]
+[fixture: header-and-direction/directive-touching-after-space]
+[fixture: header-and-direction/directive-before-the-direction]
 
 方向の後ろ、ヘッダーの行で始まる説明ブロックも、このテキストの一部です。
 複数行にわたるブロックの各行と、その `}` の後ろにある同じ行の文も同じです。
@@ -1176,7 +1186,7 @@ title T
 ([header-and-direction/directive-before-the-direction-output.mmd](../tests/fixtures/timeline/header-and-direction/directive-before-the-direction-output.mmd)):
 
 ```mmd
-timeline %%{init: {}}%%TD
+timeline %%{init: {}}%% TD
   title T
 ```
 
@@ -1821,8 +1831,8 @@ timeline
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]
@@ -1855,6 +1865,22 @@ Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
+
+イベントの `:` とそのテキストの間にディレクティブがあるときは、
+`:` の後のほかの隙間と同じに、ディレクティブの両側に空白を 1 つずつ置きます。
+`b : %%{init: {}}%%e` は `b : %%{init: {}}%% e` と印字します。
+イベントのテキストは、足した空白を読みます。
+その空白は Db にあり、
+図には描かれません（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+
+[fixture: directives/event-directive-touching-text-space-added]
+[fixture: directives/event-directive-and-tab-after-touching-colon-space-added]
+[fixture: directives/event-two-directives-touching-text-space-added]
+[fixture: directives/later-event-directive-touching-text-space-added]
+[fixture: directives/continuation-event-directive-touching-text-space-added]
+[fixture: directives/first-event-directive-touching-text-before-continuation-space-added]
 
 閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
@@ -1917,7 +1943,7 @@ c : e%%{init: {}}%%: f
 ```mmd
 timeline
   a %%{init: {}}%%: e
-  b : %%{init: {}}%%e
+  b : %%{init: {}}%% e
   c : e %%{init: {}}%%: f
 ```
 
@@ -1935,6 +1961,7 @@ Prettier が読めない YAML は、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
+Prettier は整形するテキストのコメントを消さないので、
 フロントマターとヘッダーの間のコメント行は残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
