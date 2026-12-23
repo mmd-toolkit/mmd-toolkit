@@ -15891,14 +15891,15 @@ with a tab, a line break, or a space other than the ASCII space between them or
 at the start of its line, or that is not followed by a `,` on its line, stays
 without them; a tab or another space after a `,` or a `(` is replaced by one
 space and does not stop it. The description of a node and of a relationship, the
-arguments of `RelIndex`, the sprite, the tags, the link, the settings of an
-update, and the tags that stand at the third place of `Enterprise_Boundary`,
-`System_Boundary`, and `Container_Boundary` are written as named attributes in
-the examples, or not at all, and stay as written, and so does a named attribute,
-whose value is a string in every form and whose key holds the quotes. For a bare
-color pair such as `UpdateElementStyle(a, red, white,)`, keeping both colors
-bare shows their shared role; adding quotes to only `red` would make two
-settings of the same kind look different (see [Quotes](./c4.md#quotes)).
+arguments of `RelIndex`, the sprite, the tags, the link, and the tags that stand
+at the third place of `Enterprise_Boundary`, `System_Boundary`, and
+`Container_Boundary` stay as written. The settings of an update are written as
+named attributes in the examples, or not at all, and stay as written, and so
+does a named attribute, whose value is a string in every form and whose key
+holds the quotes. For a bare color pair such as
+`UpdateElementStyle(a, red, white,)`, keeping both colors bare shows their
+shared role; adding quotes to only `red` would make two settings of the same
+kind look different (see [Quotes](./c4.md#quotes)).
 
 [fixture: c4/quotes/style-colors-as-written]
 
