@@ -1,7 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
-import type { Atom, AtomLayout, BlankLineLimit } from "./atoms.ts"
+import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { readGapElement } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import {
@@ -19,6 +19,7 @@ import {
 import { appendItems } from "./collections.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -311,7 +312,7 @@ export function layoutEmptyDescriptionBlock(
     atoms: collectAtoms(source, start, end, [], []).filter(
       (atom) => source.text.slice(atom.start, atom.end).trim() !== "",
     ),
-    rules: descriptionOpeningRules(source, start, opening),
+    rules: descriptionBraceRules(source, start, opening),
     outdented: new Set(),
     lineBreaks: formatsTriviaLines ? "kept" : "joined",
   }
@@ -482,7 +483,7 @@ export function layoutDescriptionBlock(
           options.keepsTrailingTrivia,
         ),
       ),
-      rules: descriptionOpeningRules(source, start, options.opening),
+      rules: descriptionBraceRules(source, start, options.opening),
       outdented: closing === null ? new Set() : new Set([closing]),
       lineBreaks: "kept",
     }
@@ -497,14 +498,17 @@ export function layoutDescriptionBlock(
 }
 
 /**
- * Separate the description keyword from its brace in ordinary whitespace;
- * interior contacts remain authored (docs/info.md, Description blocks).
+ * The rules of the braces of a description block. The keyword and the `{` are
+ * apart in ordinary whitespace. A directive is the same kind of mark as a
+ * block comment, so braces on one line that hold directives and no text are
+ * printed as `{/*c*\/}` is (docs/printed-form.md, rule 1); beside a text, the
+ * whitespace remains authored (docs/info.md, Description blocks).
  */
-export function descriptionOpeningRules(
+export function descriptionBraceRules(
   source: Source,
   start: number,
   opening?: number,
-): Map<number, "space"> {
+): Map<number, GapRule> {
   const keyword = expectToken(
     findTokenStartingAt(source, start),
     "the description keyword",
@@ -514,7 +518,41 @@ export function descriptionOpeningRules(
     "the description opener",
   )
   expectValue(brace, "{")
-  return new Map([[brace.range[0], "space"]])
+  const rules = new Map<number, GapRule>([[brace.range[0], "space"]])
+  const { tokens } = source.root
+  let index = findFirstIndex(
+    tokens,
+    (token) => token.range[0] >= brace.range[1],
+  )
+  // The tree of some diagram types holds a text between the braces, which is
+  // empty or of whitespace where the braces hold no other. The braces are on one
+  // line where no line break stands outside the directives.
+  let holdsDirective = false
+  let previousEnd = brace.range[1]
+  let holdsLineBreak = false
+  while (
+    tokens[index]?.type === "Directive" ||
+    tokens[index]?.value.trim() === ""
+  ) {
+    const token = tokens[index]
+    if (token.type === "Directive") {
+      holdsDirective = true
+      holdsLineBreak ||= source.text
+        .slice(previousEnd, token.range[0])
+        .includes("\n")
+      previousEnd = token.range[1]
+    }
+    index++
+  }
+  const next = tokens[index]
+  if (
+    holdsDirective &&
+    !holdsLineBreak &&
+    next?.value === "}" &&
+    !source.text.slice(previousEnd, next.range[0]).includes("\n")
+  )
+    rules.set(next.range[0], "braced-directives")
+  return rules
 }
 
 /**

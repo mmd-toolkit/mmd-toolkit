@@ -948,7 +948,11 @@ Prettier は中身のない `{}` の内側に、空白を置きません。
 説明ブロック内の独立したコメント行とディレクティブ行を開始行より 1 段深く、
 閉じる `}` を開始行と同じ段に置きます。
 Prettier がブロック内の行と、ブロックを閉じる行を印字する形です。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed]
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/blank-lines-inside]

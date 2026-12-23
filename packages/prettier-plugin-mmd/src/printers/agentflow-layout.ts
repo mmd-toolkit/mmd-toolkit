@@ -24,7 +24,7 @@ import { findLineStartBetween } from "./data-blocks.ts"
 import {
   collectAtoms,
   collectValueNodes,
-  descriptionOpeningRules,
+  descriptionBraceRules,
   expectToken,
   findAccDescrBlockClosing,
   findAccDescrBlockStretches,
@@ -912,7 +912,7 @@ export function layoutStatement(
     case "AgentflowAccDescrBlockStatement":
       appendItems(kept, findAccDescrBlockStretches(source, statement))
       if (!statement.closed) return keptAsWritten(start, end)
-      for (const [position, rule] of descriptionOpeningRules(source, start))
+      for (const [position, rule] of descriptionBraceRules(source, start))
         rules.set(position, rule)
       break
     case "AgentflowVertexStatement": {
