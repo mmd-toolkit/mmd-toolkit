@@ -1401,15 +1401,12 @@ treeview.
 
 ### D92. Whether other characters of comment text are printed as written
 
-3 forms in architecture, c4, cynefin, gantt, gitgraph, info, journey, packet,
-pie, quadrant, radar, railroad, sankey, sequence, timeline, treemap, treeview,
-venn, wardley.
+2 forms in c4, sankey.
 
-| Diagram                                                                                                                                                 | Rules document                                                                                                                                                                                                                                                                                 | Written form                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| architecture, c4, cynefin, gantt, gitgraph, info, journey, packet, pie, quadrant, radar, railroad, sequence, timeline, treemap, treeview, venn, wardley | [Texts after a keyword that are drawn the same (compatibility.md)](./docs/compatibility.md#texts-after-a-keyword-that-are-drawn-the-same) "Where only a directive follows the `%%` and the text after it (`T  %% c  %%{x}%%`), the other types print the runs as one space (`T %% c %%{x}%%`)" | `radar-beta\ntitle T %% c %%{x}%%\naxis A, B\ncurve c{1, 2}\n`                 |
-| c4                                                                                                                                                      | [Comments (c4.md)](./docs/c4.md#comments) (no sentence)                                                                                                                                                                                                                                        | `C4Context\nPerson(a,\"A\") %% tail  \n \n%%{init: {}}%%  \nPerson(b,\"B\")\n` |
-| sankey                                                                                                                                                  | [Whitespace characters (sankey.md)](./docs/sankey.md#whitespace-characters) "A comment line at the end"                                                                                                                                                                                        | `sankey\na,b,1\n%% c\u00a0`                                                    |
+| Diagram | Rules document                                                                                          | Written form                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| c4      | [Comments (c4.md)](./docs/c4.md#comments) (no sentence)                                                 | `C4Context\nPerson(a,\"A\") %% tail  \n \n%%{init: {}}%%  \nPerson(b,\"B\")\n` |
+| sankey  | [Whitespace characters (sankey.md)](./docs/sankey.md#whitespace-characters) "A comment line at the end" | `sankey\na,b,1\n%% c\u00a0`                                                    |
 
 ### D101. Whether value text keeps the case, escapes, entities, and HTML it is written with
 
