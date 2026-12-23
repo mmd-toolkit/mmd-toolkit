@@ -294,7 +294,8 @@ A directive between the keyword and its text is placed as under
 
 A U+2028 or U+2029 right after an axis or quadrant keyword is the first
 character of the text (see [Line separators](#line-separators)), so one space is
-put before it, while one after `title` stays where it is.
+put before it, while one after `title` stays where it is, except before a `"`
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 between an axis keyword and its text] [test: U+2029 between a
 quadrant keyword and its text] [test: U+2028 after a title keyword]
@@ -1313,8 +1314,9 @@ where the U+2028 or U+2029 touches the directive and nothing follows it
 (`title`, a space, U+2028, and `%%{x}%%` is printed `title %%{x}%%` where a
 statement follows the title directly or the text ends after it). Dropping it
 there removes an invisible line-separator character before a directive with no
-title text for it to separate. A gap that holds one is printed as written, and
-so is the text that holds one.
+title text for it to separate. A gap that holds one is printed as written,
+except where [Line separators](./sequence.md#line-separators) prints it as
+spaces and tabs are, and so is the text that holds one.
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

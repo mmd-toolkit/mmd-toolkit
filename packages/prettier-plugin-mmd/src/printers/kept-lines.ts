@@ -1,7 +1,8 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
-import type { Source } from "./source.ts"
+import type { JoiningRegion, Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -15,6 +16,7 @@ import {
   findTriviaBetween,
   isAtLineEnd,
   isCssWhitespace,
+  isSeparatorGapBeforeMark,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -1540,10 +1542,13 @@ export function holdsJoiningRegion(
   source: Source,
   start: number,
   end: number,
+  only: (region: JoiningRegion) => boolean = () => true,
 ): boolean {
   return source.joiningRegions.some(
     (region) =>
-      start <= region.comment.range[0] && region.comment.range[0] < end,
+      start <= region.comment.range[0] &&
+      region.comment.range[0] < end &&
+      only(region),
   )
 }
 
@@ -1614,19 +1619,25 @@ function endsWithSemicolon(source: Source, range: Range): boolean {
  * source is printed as written, from its first line to its end. A layout that
  * prints its joining regions itself leaves out the lines that the regions join
  * (`joinsByRegions` is false; see `BlockRules.joiningRegionsPrintedAsWritten`),
- * and keeps the ones that a directive that is not closed joins.
+ * except the regions that it does not print (`printedByLayout`, see
+ * `BlockRules.joiningRegionPrintedByLayout`), and keeps the ones that a
+ * directive that is not closed joins.
  */
 export function withJoinedLines(
   source: Source,
   kept: KeptLines,
   joinsByRegions = true,
+  printedByLayout: (region: JoiningRegion) => boolean = () => true,
 ): KeptLines {
   const joinedLines = [...source.removedLineFeeds]
     .filter(
       (lineFeed) =>
         joinsByRegions ||
         !source.joiningRegions.some(
-          (region) => region.start <= lineFeed && lineFeed < region.end,
+          (region) =>
+            region.start <= lineFeed &&
+            lineFeed < region.end &&
+            printedByLayout(region),
         ),
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
@@ -1772,10 +1783,11 @@ export function completeKeptLines(
   source: Source,
   kept: KeptLines,
   joinsByRegions = true,
+  printedByLayout?: (region: JoiningRegion) => boolean,
 ): KeptLines {
   return withUnusualStyleEnds(
     source,
-    withJoinedLines(source, kept, joinsByRegions),
+    withJoinedLines(source, kept, joinsByRegions, printedByLayout),
   )
 }
 
@@ -2473,16 +2485,8 @@ export function joiningChangesIgnoredSemicolon(
     appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
-  return ["", " "].some((joint) => {
-    const together = ignoredSemicolonsIn([
-      {
-        text: segments.map((segment) => segment.text).join(joint),
-        offsets: segments.flatMap((segment, index) => [
-          ...(index === 0 ? [] : [...joint].map(() => -1)),
-          ...segment.offsets,
-        ]),
-      },
-    ])
+  return (["", " "] as const).some((joint) => {
+    const together = ignoredSemicolonsIn([joinSegments(segments, joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
@@ -2666,6 +2670,27 @@ function cutSegments(
   return cut
 }
 
+/**
+ * The segments as one, with `joint`, nothing or a space, which the source does
+ * not hold, between them.
+ */
+function joinSegments(
+  segments: readonly ReadableSegment[],
+  joint: "" | " ",
+): ReadableSegment {
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, segment] of segments.entries()) {
+    if (index > 0 && joint !== "") {
+      text += joint
+      offsets.push(-1)
+    }
+    text += segment.text
+    appendItems(offsets, segment.offsets)
+  }
+  return { text, offsets }
+}
+
 /** The characters of a line-rule segment, with their offsets in the source. */
 interface ReadableSegment {
   readonly text: string
@@ -2796,4 +2821,165 @@ export function lastKeptSemicolonBefore(source: Source, end: number): number {
     if (!isDroppedSemicolon(source, offset)) return offset
   }
   return -1
+}
+
+/**
+ * How a direction line reads in each diagram type where it takes a whole line
+ * that holds `direction` and a value, also in place of the statement that the
+ * line starts with: the values after the keyword, and whether the keyword and
+ * the values are read in any case (the specification of each, The direction
+ * line; c4.md, Direction rejection). ER and requirement diagrams read their
+ * accessibility lines and attribute comments before the direction line, and a
+ * flowchart keeps such a line as a whole (`graph-kept-lines.ts`).
+ */
+const directionLineRules: ReadonlyMap<string, DirectionLineRule> = new Map([
+  ["C4Diagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
+  ["ClassDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
+  ["StateDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: true }],
+])
+
+interface DirectionLineRule {
+  readonly values: readonly string[]
+  readonly ignoresCase: boolean
+}
+
+/**
+ * For each line, by its start, what a direction line rule may read in it: for
+ * each segment that holds a `direction` with a value, the range from the start
+ * of the segment to the last such keyword.
+ */
+const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
+
+/**
+ * Whether a `direction` that the direction line of the diagram type reads
+ * follows `offset` with no U+2028 or U+2029 between: the keyword, also inside a
+ * word, whitespace, and a direction value. The line is read without its
+ * directives and comment regions, as the lexer reads it.
+ */
+function holdsDirectionLine(source: Source, offset: number): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  const line = lineStartOf(source, offset)
+  let found = directionStretchesBySource.get(source)
+  if (found === undefined) {
+    found = new Map()
+    directionStretchesBySource.set(source, found)
+  }
+  let stretches = found.get(line)
+  if (stretches === undefined) {
+    stretches = findDirectionStretches(source, line, rule)
+    found.set(line, stretches)
+  }
+  const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
+  return stretch !== undefined && stretch[0] <= offset
+}
+
+/** What `holdsDirectionLine` looks up, for the line at `line`. */
+function findDirectionStretches(
+  source: Source,
+  line: number,
+  rule: DirectionLineRule,
+): Range[] {
+  const stretches: Range[] = []
+  const segments = readSegments(source, line, lineEndOf(source, line))
+  for (const { text, offsets } of segments) {
+    const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+    let from = read.lastIndexOf("direction")
+    while (from !== -1) {
+      const after = offsets[from + "direction".length - 1] + 1
+      if (holdsDirectionValueAfter(source, after, rule)) {
+        stretches.push([offsets[0], offsets[from]])
+        break
+      }
+      from = from === 0 ? -1 : read.lastIndexOf("direction", from - 1)
+    }
+  }
+  return stretches
+}
+
+/**
+ * Whether the text that follows `offset`, the end of a `direction` that the
+ * lexer reads, starts with whitespace (line feeds included, and the comment
+ * lines and directives that the lexer does not read stand in it) and then one
+ * of the direction values of the rule, not necessarily ending at a word
+ * boundary.
+ */
+function holdsDirectionValueAfter(
+  source: Source,
+  offset: number,
+  rule: DirectionLineRule,
+): boolean {
+  let position = skipRemoved(source, offset)
+  let separated = false
+  while (position < source.text.length && isWhitespace(source.text[position])) {
+    separated = true
+    position = skipRemoved(source, position + 1)
+  }
+  if (!separated) return false
+  const second = skipRemoved(source, position + 1)
+  const value = textRead(
+    source,
+    position,
+    Math.min(second + 1, source.text.length),
+  )
+  return rule.values.some((candidate) =>
+    rule.ignoresCase
+      ? toAsciiLowerCase(value) === toAsciiLowerCase(candidate)
+      : value === candidate,
+  )
+}
+
+/** What `separatorsDecideLineRule` found for each line, of each source. */
+const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
+
+/**
+ * Whether the line of `offset` is read by the line rule segment by segment, so
+ * that reading its U+2028 and U+2029 as spaces could change which `;` the rule
+ * ignores (common.md, The `style` and `classDef` lines). The rule reads a
+ * segment at a time and a separator that no directive or comment holds ends a
+ * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
+ * ignores, and the same line with a space does. A line with several segments
+ * where the rule ignores a `;`, read as segments or with every separator read
+ * as a space, is such a line.
+ */
+function separatorsDecideLineRule(source: Source, offset: number): boolean {
+  const first = lineStartOf(source, offset)
+  let found = separatorLineRulesBySource.get(source)
+  if (found === undefined) {
+    found = new Map()
+    separatorLineRulesBySource.set(source, found)
+  }
+  let decides = found.get(first)
+  if (decides === undefined) {
+    const segments = readSegments(source, first, lineEndOf(source, first))
+    decides =
+      segments.length > 1 &&
+      (ignoredSemicolonsIn(segments).length > 0 ||
+        ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
+    found.set(first, decides)
+  }
+  return decides
+}
+
+/**
+ * Whether the gap from `from` to `to` is one that `isSeparatorGapBeforeMark`
+ * accepts, on a line where reading its U+2028 and U+2029 as spaces changes
+ * nothing that a rule of the whole line reads. No direction line may start
+ * after it (`holdsDirectionLine`): the rule reads the characters before
+ * `direction` only up to the last U+2028 or U+2029, and the characters after
+ * its value up to the end of the line, whatever they are (the specification of
+ * each diagram type, The direction line). And the line rule must not read the
+ * line segment by segment (`separatorsDecideLineRule`).
+ */
+export function printsSeparatorGapBeforeMarkAsSpaces(
+  source: Source,
+  from: number,
+  to: number,
+  printedFirst: string = source.text.charAt(to),
+): boolean {
+  return (
+    isSeparatorGapBeforeMark(source, from, to, printedFirst) &&
+    !holdsDirectionLine(source, to) &&
+    !separatorsDecideLineRule(source, to)
+  )
 }

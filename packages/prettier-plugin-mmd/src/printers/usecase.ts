@@ -120,6 +120,8 @@ function printStatements(
     keepsDirectiveLinesUnindented: false,
     diagramLineEnd: (offset) => findUsecaseLineEnd(source, textEnds, offset),
     keepsTrailingWhitespaceInKeptTrivia: true,
+    joiningRegionsPrintedAsWritten: true,
+    joiningRegionPrintedByLayout: (region) => region.joinsText,
   }
   return printBlock(
     statements.map((statement) => {

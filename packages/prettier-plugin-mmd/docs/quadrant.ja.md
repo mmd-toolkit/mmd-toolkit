@@ -309,7 +309,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 軸や象限のキーワードの直後にある U+2028 と U+2029 は、
 テキストの最初の文字なので（[行区切り文字](#行区切り文字)を参照）、
-その前に空白を 1 つ置き、`title` の後にあるものはそのまま残します。
+その前に空白を 1 つ置き、`title` の後にあるものは、`"` の前を除いて、
+そのまま残します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between an axis keyword and its text]
 [test: U+2029 between a quadrant keyword and its text]
@@ -1379,7 +1380,9 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 `title %%{x}%%` と印字します）。
 ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
 目に見えない行区切り文字です。
-それらを含む隙間と、それらを含むテキストは、書かれたまま印字します。
+それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
+空白とタブと同じに印字する所を除いて、書かれたまま印字し、
+それらを含むテキストも、書かれたまま印字します。
 
 [test: U+2028 between the words of a text]
 [test: U+2029 between the words of a text] [test: U+2028 at the end of a text]

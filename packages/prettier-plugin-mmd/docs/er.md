@@ -4052,8 +4052,11 @@ erDiagram
 
 ### Line separators
 
-Whitespace that holds U+2028 or U+2029 is kept as written between tokens, and so
-is a name that holds one: in an ER diagram they are characters of a name, except
+Whitespace that holds U+2028 or U+2029 is kept as written between tokens, but
+before the `:` of an `accTitle` or `accDescr` line and before the comment of an
+attribute, where it is printed as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it. A name that holds one
+is kept as written too: in an ER diagram they are characters of a name, except
 where a rule reads whitespace itself. A U+2028 inside the name of an entity of
 an ER diagram stays as written: leaving it out changes the drawing in every
 version that counts (see
@@ -4064,10 +4067,14 @@ Replacing it with a space changes the drawing in some of the versions that count
 The characters are invisible, so the examples are written as strings, in which
 `\u2028` is U+2028 and `\n` is a line break.
 
-[test: U+2028 inside an entity name] [test: U+2029 inside a role name] [test:
-U+2028 before the colon of a role] [test: U+2028 between direction and its
-value] [test: U+2028 in the text after a direction] [test: U+2028 inside an
-attribute name] [test: ER: a U+2028 inside the name of an entity]
+[test: U+2028 before the comment of an ER attribute that has no key] [test:
+U+2028 before the comment of an ER attribute] [test: U+2028 before the colon of
+an accTitle line of an ER diagram with direction and a value] [test: U+2028
+before the comment of an ER attribute that holds direction and a value] [test:
+U+2028 inside an entity name] [test: U+2029 inside a role name] [test: U+2028
+before the colon of a role] [test: U+2028 between direction and its value]
+[test: U+2028 in the text after a direction] [test: U+2028 inside an attribute
+name] [test: ER: a U+2028 inside the name of an entity]
 
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as

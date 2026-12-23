@@ -6,6 +6,7 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -18,7 +19,7 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
-import { mergeRespelledAtoms } from "./spelling.ts"
+import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -309,6 +310,20 @@ export function printAtoms(
         previous = atom
         continue
       }
+      if (
+        layout.keepsJoinedLinesFlush === true &&
+        startsAfterRemovedLineFeed(source, previous.end, atom.start)
+      ) {
+        // The whitespace between a comment line that joins lines and the atom
+        // after it is part of the text that the line before it ends with.
+        current.push(
+          printAsWritten(source, previous.end, atom.start),
+          atom.doc ?? printAsWritten(source, atom.start, atom.end),
+        )
+        currentEndsWithWhitespace = endsWithSpaceOrTab(text)
+        previous = atom
+        continue
+      }
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
       })
@@ -470,10 +485,13 @@ export function printAtoms(
         // A U+2028 or U+2029 is not whitespace to every rule of mermaid.js,
         // which reads `class A`, U+2028, and ` direction LR` as one name,
         // and the same with a space as a statement and a direction: the gap
-        // stays as written. A gap between a `:` and a `#` of a line that the
-        // line rule may read keeps whether it holds whitespace, which decides
-        // whether the rule ignores a `;` (see `isInsideStyleRuleStretch`): one
-        // space where it holds some, none where the tokens touch.
+        // stays as written, except before a mark that no word can follow, on a
+        // line where no direction line can start after the gap
+        // (`printsSeparatorGapBeforeMarkAsSpaces`), where mermaid.js reads it
+        // as it reads spaces. A gap between a `:` and a `#` of a line that the line rule
+        // may read keeps whether it holds whitespace, which decides whether
+        // the rule ignores a `;` (see `isInsideStyleRuleStretch`): one space
+        // where it holds some, none where the tokens touch.
         const inStyleRuleStretch = isInsideStyleRuleStretch(
           source,
           previous.end,
@@ -481,7 +499,18 @@ export function printAtoms(
         )
         current.push(
           (written.includes("\u2028") || written.includes("\u2029")) &&
-            layout.joinedBefore?.has(atom.start) !== true
+            layout.joinedBefore?.has(atom.start) !== true &&
+            (inStyleRuleStretch ||
+              !printsSeparatorGapBeforeMarkAsSpaces(
+                source,
+                previous.end,
+                atom.start,
+                atom.doc === undefined
+                  ? writtenWithRespellings(source, atom.start, atom.end).charAt(
+                      0,
+                    )
+                  : source.text.charAt(atom.start),
+              ))
             ? written
             : inStyleRuleStretch
               ? written === ""
@@ -542,6 +571,22 @@ function literalBreaksBetween(
   const kept =
     blankLineLimit === undefined ? breaks : breaks.slice(0, blankLineLimit + 1)
   return kept.map(() => builders.literalline)
+}
+
+/**
+ * Whether the atom that starts at `offset` starts the line after a line feed
+ * that a comment region removes, with only spaces and tabs between them, and
+ * the line feed ends the atom before the gap that starts at `from` or lies in
+ * that gap.
+ */
+function startsAfterRemovedLineFeed(
+  source: Source,
+  from: number,
+  offset: number,
+): boolean {
+  let position = offset
+  while (position > from && isSpaceOrTab(source.text[position - 1])) position--
+  return position >= from && source.removedLineFeeds.has(position - 1)
 }
 
 /**
