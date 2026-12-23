@@ -1115,14 +1115,6 @@ Until it does, the document of the diagram type says what it prints.
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   Each head then points at the service at whose end it is drawn, where `>` on
   the left points along the line toward the other one.
-- The `[` and `]` around the title of an edge of an architecture diagram touch
-  the `-` on both sides of them: `a:R - [Sends] - L:b` is `a:R -[Sends]- L:b`.
-  Every version that counts that has architecture diagrams draws the two forms
-  the same (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  A line without a title is one mark, `--`, with a space only outside it, and a
-  line with a title is still one line, so `-[Sends]-` reads as one thing, where
-  the spaced form reads as three: `-`, `[Sends]`, and `-`.
 
 ## The versions of mermaid.js that count
 
