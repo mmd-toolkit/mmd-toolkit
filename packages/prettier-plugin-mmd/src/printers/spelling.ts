@@ -16,7 +16,7 @@ import { joinsNextLine } from "./kept-lines.ts"
 import { keywordSpellings } from "./keyword-spellings.ts"
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
-import { shortestNumber } from "./number-form.ts"
+import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import type { Source } from "./source.ts"
 import {
@@ -214,12 +214,30 @@ const numberLiteralTypes: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Whether the value of a treemap leaf is digits with an optional fraction, or
- * a fraction alone, which are the forms that are printed in the shortest form:
- * the value of a leaf with a sign, or with a `.` at its end, stays as written.
+ * Whether the value of a treemap leaf has no sign, so that it is printed in
+ * the shortest form: the value of a leaf with a sign stays as written.
  */
-function isTreemapDigits(text: string): boolean {
-  return !text.startsWith("+") && !text.startsWith("-") && !text.endsWith(".")
+function isUnsigned(text: string): boolean {
+  return !text.startsWith("+") && !text.startsWith("-")
+}
+
+/**
+ * What a number is printed as: its shortest form where mermaid.js reads it as
+ * a number, and for the coordinates of a Wardley map the form without the zeros
+ * at the start only, since the examples write zeros at the end of their
+ * fractions (docs/compatibility.md, Numbers in the shortest form).
+ */
+function numberFormOf(
+  node: Node,
+  key: string,
+  text: string,
+): string | undefined {
+  if (node.type === "WardleyCoordinates") {
+    return numberWithoutLeadingZeros(text)
+  }
+  if (numberFields[node.type]?.includes(key) !== true) return undefined
+  if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
+  return shortestNumber(text)
 }
 
 /** The characters in a string that another reading of it could use. */
@@ -273,14 +291,11 @@ function collectNumbers(
       const item = child as Node
       if (!numberLiteralTypes.has(item.type)) {
         collectNumbers(source, item, found)
-      } else if (numberFields[node.type]?.includes(key) === true) {
+      } else {
         const text = source.text.slice(...item.range)
-        const shortest =
-          node.type === "TreemapLeaf" && !isTreemapDigits(text)
-            ? undefined
-            : shortestNumber(text)
-        if (shortest !== undefined && shortest !== text) {
-          found.set(item.range[0], { end: item.range[1], text: shortest })
+        const printed = numberFormOf(node, key, text)
+        if (printed !== undefined && printed !== text) {
+          found.set(item.range[0], { end: item.range[1], text: printed })
         }
       }
     }

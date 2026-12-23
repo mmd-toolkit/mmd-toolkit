@@ -295,6 +295,15 @@ cynefin-beta
 矢印は分割せず、部品の間を折り返しません。
 名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
+対象にするどの版も、`chaotic --> %%{!x}%%confusion` のように、
+矢印の後のドメインに隠れた形が接する形を拒否し、
+`chaotic %%{!x}%%--> confusion` のように、矢印に接する形は違う図に描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 [fixture: arrow-spacing/directive-beside-arrow]
@@ -336,12 +345,18 @@ cynefin-beta
 空白だけの遷移ラベルは、その空白を除くと SVG が変わるので、残します。
 空のラベルと省略されたラベルは、書かれたまま残します。
 隠れた形の隙間を普通の空白より優先します。
+対象にするどの版も、`chaotic --> confusion %%{!x}%%: "x"` のように、
+コロンが前の隠れた形に接すると、ラベルを違う図に描き、
+`chaotic --> confusion : %%{!x}%%"x"` のように、
+隠れた形が後のラベルに接する形を拒否します。
 ラベルのコロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 端点名と後ろのディレクティブは空白で分かれ、`clear%%{wrap}%%` とつながりません。
 
 [corpus fixture: cynefin/db-empty-texts]
 [fixture: label-colon/directive-beside-colon]
+
+[fixture: cynefin/label-colon/colon-hidden-form-gap-kept]
 
 [fixture: cynefin/label-colon/colon-tabs]
 

@@ -849,6 +849,18 @@ Db が保つその id のテキストだからです。
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+辺のラベルは、語の間の空白とタブの連なりを残します。
+対象にする版の mermaid.js の一部は、長いラベルを折り返すと連なりを描き、
+整形器は折り返す幅を知りません。
+`flowchart.htmlLabels: false` では、
+長さによらず描く版もあります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept]
+[fixture: edges/link-label-tabs-kept]
+
 入力
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 

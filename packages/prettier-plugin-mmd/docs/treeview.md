@@ -383,10 +383,10 @@ is part of that whitespace. mermaid.js then reads the text before the directive
 and the text after what it takes as one line, so a node that ends before the
 directive and the node that follows what it takes share a line. Its rows are
 fixed, as the rows of a line with a `;` that stays are: the body stays as
-written, with the branch characters that stand there. In `├── "one`, `│`,
-`two" %%{wrap`, `Z`, `│`, and `└── tail`, each on a line of its own, the
-directive takes `wrap` and `Z`, the nodes `one` and `│` share a line, and the
-text stays as it is.
+written, with the branch characters that stand there, but for the whitespace at
+the end of a line after a word argument. In `├── "one`, `│`, `two" %%{wrap`,
+`Z`, `│`, and `└── tail`, each on a line of its own, the directive takes `wrap`
+and `Z`, the nodes `one` and `│` share a line, and the text stays as it is.
 
 [fixture:
 treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines]
@@ -1110,13 +1110,15 @@ and the form that keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, a
 print `├── "a"%%{x}%%%% c`, `│`, and `└── "b"`, and two directives print
 `├── "a"%%{x}%%%%{y}%%%% c`. A node that ends the text, a node named `End`, and
 a node named `}` are given the branch in the same way. A line that holds a `;`
-that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
-the `─` line after it, and so does a line where a directive and a comment end
-the text with no node after them: `├── "a" %%{x}%%` and `%% c` print
-`└── "a" %%{x}%%` and `%% c`. Joining the comment to the line, as
-`└── "a" %%{x}%%%% c`, is rejected by mermaid.js, so the comment stays on a line
-of its own. The node is the last child, so its `├` is redrawn as `└`, as the
-exception of a treeView to [rule 3](./printed-form.md#3-a-spelling) says.
+that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written:
+without the whitespace after the `;`, mermaid.js draws it otherwise. Where the
+line has no branch, the `─` line after it stays as written too. A line where a
+directive and a comment end the text with no node after them stays as well:
+`├── "a" %%{x}%%` and `%% c` print `└── "a" %%{x}%%` and `%% c`. Joining the
+comment to the line, as `└── "a" %%{x}%%%% c`, is rejected by mermaid.js, so the
+comment stays on a line of its own. The node is the last child, so its `├` is
+redrawn as `└`, as the exception of a treeView to
+[rule 3](./printed-form.md#3-a-spelling) says.
 
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-and-decoration]

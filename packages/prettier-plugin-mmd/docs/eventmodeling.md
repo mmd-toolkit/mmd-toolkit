@@ -1323,6 +1323,9 @@ cannot remove an enclosing opening's protection on the next formatting.
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: `eventmodeling accDescr {A`, a line break, and
 `B} %%{{native}}%%` stay as they are.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line.
 
 [fixture:
 eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
@@ -1424,9 +1427,12 @@ follows or the text ends.
 diagram]
 
 When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents and
-block-comment continuation columns. The whitespace at the start of the text of a
-comment and the runs of whitespace inside it stay as written:
+following unit, in the same direction as directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+there, as Prettier prints `a(); /* c */ b();` as `a();` and, on the next line,
+`/* c */ b();`. Keep marks, contents and block-comment continuation columns. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
@@ -1708,7 +1714,8 @@ breaks included, so the next line goes on its line, which is printed as written
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 also where the directive stands after the `}` of a description block over
 several lines: `accDescr {alpha`, a line break, `beta} %%{wrap foo`, a line
-break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`.
+break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`;
+only whitespace at the end of a line after the word argument is left out.
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]

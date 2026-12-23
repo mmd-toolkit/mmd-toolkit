@@ -783,6 +783,16 @@ not read the chain better than mermaid.js does; that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+The label of a link keeps the runs of spaces and tabs between its words: some of
+the versions of mermaid.js that count draw the run when a long label wraps, and
+the formatter does not know the width at which it wraps, and some draw it at any
+length with `flowchart.htmlLabels: false` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept] [fixture:
+edges/link-label-tabs-kept]
+
 Input
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 

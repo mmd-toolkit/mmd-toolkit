@@ -500,7 +500,7 @@ Output
 
 ```mmd
 venn-beta
-  set A["L"] : 002.00
+  set A["L"] : 2
     text item[" Label "]
 ```
 
@@ -692,11 +692,12 @@ sizes-and-numbers/colon-of-a-size-directive]
 A size that is a plain decimal is printed in the shortest form (`+5` is `5`,
 `-.5` is `-0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-A zero at the start of the integer part and signed zero retain their spelling.
-An overflowing decimal size has the numeric value `Infinity` in the Db, but
-mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
-keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the drawing in every version that counts (see
+The zeros at the start of the integer part are left out and a negative zero is
+printed `0` (`007` is `7`, `-0` is `0`). An overflowing decimal size has the
+numeric value `Infinity` in the Db, but mermaid.js rejects `Infinity` written as
+a size. The overflowing size therefore keeps its decimal spelling. Numeric text
+ids also retain their spelling because rewriting them changes the drawing in
+every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 the numbers of a `text` or `style` statement (`text A 1.50`, `opacity:0.50`)
 retain their spelling too. Absent size and written zero remain distinct written
@@ -733,9 +734,9 @@ Output
 
 ```mmd
 venn-beta
-  set A : +02.50
+  set A : 2.5
   set B : -0.5
-  union A, B : 007
+  union A, B : 7
     text 007
 ```
 
@@ -764,9 +765,10 @@ ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
 value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
 outside the parentheses of an rgb/rgba token, is printed as one space, and
 whether whitespace stands between two atoms stays as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space,
-as between values that follow one another: Prettier prints `margin: 1px    2px;`
-in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
+between values that follow one another: Prettier prints `margin: 1px    2px;` in
+CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
+the first is one value and the second two. A comment line inside the parentheses
 (`style A fill:rgb(1,`, a line `%% ) x  y`, and `2,3)`) is removed before the
 value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
@@ -1236,8 +1238,8 @@ along only because the whitespace after a directive becomes node indentation
 there; a statement on a Venn header line has no such role. A semicolon-kept line
 also keeps its header attachment. The whitespace after the argument of a
 directive that is not closed is taken with it, also on a line that follows a
-protected comment gap, so it stays: `%%{x y text A t` keeps the space between
-`y` and `text`.
+protected comment gap, so it stays where text follows it on the line:
+`%%{x y text A t` keeps the space between `y` and `text`.
 
 [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]

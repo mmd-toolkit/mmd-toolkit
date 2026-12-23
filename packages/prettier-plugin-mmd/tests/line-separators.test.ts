@@ -1039,17 +1039,17 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n",
   ],
   [
     "U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2029\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2029\nB->>A: y\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n",
   ],
   [
     "U+2028 after a directive that is not closed, before two lines",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\nB->>A: z\n",
-    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n  B ->> A: z\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\nB->>A: y\n  B ->> A: z\n",
   ],
   [
     "a `;` after U+2029 after a directive that is not closed",
@@ -1172,6 +1172,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  *   the `;` ends it.
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a no-break space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u00a0\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
+  [
+    "an ideographic space at the end of a line after a word argument",
+    "flowchart TD\n%%{x y\u3000\nA-->B\n",
+    "flowchart TD\n  %%{x y\nA-->B\n",
+  ],
   [
     "U+2028 at the inline closing edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",
@@ -9019,12 +9029,27 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before the `.` of a class name",
     "classDiagram\nclass A\u2028.B\n",
-    "classDiagram\n  class A\u2028.B\n",
+    "classDiagram\n  class A.B\n",
   ],
   [
     "U+2029 after the `.` of a class name",
     "classDiagram\nclass A.\u2029B\n",
-    "classDiagram\n  class A.\u2029B\n",
+    "classDiagram\n  class A.B\n",
+  ],
+  [
+    "U+2028 between the `.` of a class name and a backquoted name",
+    "classDiagram\nclass A.\u2028`b c`\n",
+    "classDiagram\n  class A.`b c`\n",
+  ],
+  [
+    "U+2029 before the `.` of a namespace name",
+    "classDiagram\nnamespace N \u2029.M {\nclass X\n}\n",
+    "classDiagram\n  namespace N.M {\n    class X\n  }\n",
+  ],
+  [
+    "U+2028 after the `.` of a class name on a line that the line rule reads by its separators",
+    'classDiagram\nclass style.\u2028B["x:#y;"]\n',
+    'classDiagram\n  class style.\u2028B["x:#y;"]\n',
   ],
   [
     "U+2028 before the `:::` of a class",
@@ -30914,6 +30939,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn: ps-comment-eof",
     "venn-beta\nset A[style:#x;y]%% c;\u2029 x",
     "venn-beta\n  set A[style:#x;y]%% c;\u2029 x\n",
+  ],
+  [
+    "venn: ls-title-directive-comment-kept",
+    "venn-beta\ntitle \u2028 %%{x}%%%% c\nset A\nset B\n",
+    "venn-beta\n  title \u2028 %%{x}%%%% c\nset A\n  set B\n",
   ],
   [
     "venn: ls-header-comment",

@@ -2309,7 +2309,7 @@ which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
 any other directive line of the block, as above. At the start of the block it
 stands one level inside the block, and among the lines of text it stays as
-written.
+written, but for the whitespace at the end of its line after a word argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2704,7 +2704,16 @@ the text after it stand on the next line. The fourth form is after `direction`,
 after the colon of `accTitle`, and after the keyword of a `style` or a
 `classDef` statement, where the gap stays as written: rule 2 gives that form,
 since [flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or
-U+2029 at these places as written. The other places are not stated here.
+U+2029 at these places as written. The other places are not stated here. Between
+the name of a subgraph and its title, the character stays, since some of the
+versions that count draw the line without it, `S%%{x}%%["t"]`, differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
+they do so because, in the pinned mermaid.js, a space or a line break in place
+of the character draws another figure or is rejected. Between the name of a
+`classDef` statement and what follows it, the character is part of the name:
+with a space in its place, an entity of the class `c` draws otherwise in the
+pinned mermaid.js.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
@@ -2888,9 +2897,11 @@ directive with a space after it in the gap between the type and the name of an
 ER attribute]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

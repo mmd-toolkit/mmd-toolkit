@@ -197,8 +197,11 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. A large number
-such as `9007199254740993` is already in the form that
+relative length read together. The plus is a prefix operator, and
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) writes no space after
+it, as Prettier prints `x = + 3;` as `x = +3;`; a directive written between the
+plus and the count does not make it two things. Keep the count digits as
+written. A large number such as `9007199254740993` is already in the form that
 [rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
 zero at its start and no separator, so its digits stay. A directive between the
 `+` and the count is placed as under [Directives](./flowchart.md#directives), so
@@ -214,6 +217,8 @@ relative-plus/directive-beside-plus]
 [fixture: packet/relative-plus/plus-hidden]
 
 [fixture: packet/relative-plus/plus-global-after]
+
+[fixture: packet/relative-plus/plus-directive-tight]
 
 Input (escaped): `"packet\n+ \t3 :\"Plus\"\n"`.
 
@@ -482,9 +487,13 @@ For blocks that keep their braces,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the keyword and the opening brace, as Prettier prints
 `class A{}` as `class A {}`. Plain opener whitespace can join across physical or
-Unicode lines; real opener trivia keeps its break. Moving a removed comment
-region beside `accDescr` makes it a native comment that no version that counts
-can read between the keyword and `{` (see
+Unicode lines; real opener trivia keeps its break.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
+comment or a directive written on a line of its own, with nothing after it on
+that line, between the parts of a statement: it stays on a line of its own, as
+Prettier keeps a comment line there. Moving a removed comment region beside
+`accDescr` makes it a native comment that no version that counts can read
+between the keyword and `{` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so the opening gap keeps the comment region on its own line. Whitespace-only
 interiors become `{}` because no text needs surrounding whitespace. Prettier
