@@ -125,3 +125,37 @@ export function printShapeText(source: Source, shape: PaddedShape): string {
     source.text.slice(label.range[1], shape.range[1])
   )
 }
+
+/**
+ * The text of an icon or a class with its words one space apart, without the
+ * spaces and tabs at its ends: the words are read as a list of classes, so a
+ * run draws as one space does (docs/compatibility.md, Mindmap texts that are
+ * drawn the same). A text of nothing but spaces and tabs is one space.
+ */
+export function joinDecorationWords(written: string): string {
+  const words = written
+    .split("\t")
+    .join(" ")
+    .split(" ")
+    .filter((word) => word !== "")
+  return words.length === 0 ? " " : words.join(" ")
+}
+
+/**
+ * The text of `whole` with the icon or the class at `inner` as
+ * `joinDecorationWords` gives it, or undefined where it is written so.
+ */
+export function printDecoration(
+  source: Source,
+  whole: Range,
+  inner: Range,
+): string | undefined {
+  const written = source.text.slice(...inner)
+  const text = joinDecorationWords(written)
+  if (text === written) return undefined
+  return (
+    source.text.slice(whole[0], inner[0]) +
+    text +
+    source.text.slice(inner[1], whole[1])
+  )
+}

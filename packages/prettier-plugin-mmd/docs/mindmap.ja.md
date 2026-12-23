@@ -233,7 +233,11 @@ mermaid.js の文書の例の書き方と同じです。
 mermaid.js はその空白を Db に残しますが、
 図の CSS が `class` 属性の値を読める場合を除いて、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-テキストの中の空白は残します。
+どちらも、語の間の空白とタブの連なりは空白 1 つにします。
+空白 2 つの `:::big  red` は `:::big red` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白の連なりがあっても同じに描かれるテキストの 2 語の間に、空白 1 つを与えます。
+Prettier が Markdown の段落の `A   B` を `A B` と印字するのと同じです。
 空白とタブだけのアイコンは、空白 1 つで印字します。
 これが、アイコンを保つ最小の空白です。
 `::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
@@ -243,11 +247,13 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 を参照してください。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
 
+[fixture: decorations/word-runs-joined]
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 
 図の CSS が `class` 属性の値を読める場合は、アイコンと class のテキストを、
-両端の空白とタブも、空白とタブだけのテキストも、書かれたまま残します。
+語の間の空白の連なりも、両端の空白とタブも、空白とタブだけのテキストも、
+書かれたまま残します。
 mermaid.js がそれを属性に書き（アイコンは対象にする版の一部で）、
 CSS が区別できるからです。
 詳しくは
@@ -255,6 +261,7 @@ CSS が区別できるからです。
 を参照してください。
 ノードのテキストと形のテキストは、そのような CSS がない図と同じに印字します。
 
+[fixture: decorations/word-runs-kept-where-css-reads-class]
 [fixture: decorations/icon-padding-kept-where-css-reads-class]
 [fixture: decorations/icon-tabs-kept-where-css-reads-class]
 [fixture: decorations/class-padding-kept-where-css-reads-class]
