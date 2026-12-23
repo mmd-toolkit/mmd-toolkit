@@ -622,8 +622,10 @@ architecture-beta
 ### Arrow labels
 
 Print labelled lines as `a:R <-[label]-> L:b`: the single dashes, whole
-bracketed label and markers form one visual unit. Remove the ordinary exterior
-gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
+bracketed label and markers form one visual unit. Remove the gaps between the
+dashes and the brackets, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+decides, and the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
 [Label content](#label-content)), as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
