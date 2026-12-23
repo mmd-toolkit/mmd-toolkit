@@ -98,13 +98,15 @@ export function findC4KeptLines(source: Source): KeptLines {
  * indentation of that line starts (see `findIndentationStart`). The gap is the
  * ordinary one where it holds only lines of directives, and where it holds only
  * spaces, tabs, and line breaks at the end of the diagram or after the `}` of a
- * description block with a text.
+ * description block with a text. `indents` says whether the block indents its
+ * lines: where it does not, a gap with lines of directives stays as written.
  */
 export function c4KeptGapEnd(
   source: Source,
   start: number,
   end: number,
   beforeStatement: boolean,
+  indents: boolean,
 ): number | undefined {
   const keptEnd = beforeStatement
     ? findIndentationStart(
@@ -126,6 +128,9 @@ export function c4KeptGapEnd(
     const firstBreak = following.indexOf("\n")
     if (firstBreak === -1) return false
     if (
+      // Where a level has no width, the block has no indentation to give such
+      // a line.
+      indents &&
       !following.includes("\u2028") &&
       !following.includes("\u2029") &&
       holdsOnlyDirectiveLines(source, comment.range[1], keptEnd)

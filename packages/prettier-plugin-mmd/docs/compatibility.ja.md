@@ -20861,6 +20861,10 @@ Prettier がブロック内の各行をその深さに置くためです。
 中身のある `accDescr {` ブロックの `}` の後の隙間も同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、行は空にするか、
 閉じ括弧の前と末尾では落とし、対象にするどの版も同じに描きます。
+1 段の幅がないとき（`useTabs` なしの `tabWidth: 0`）は、
+ブロックに与える字下げがないので、
+ディレクティブの行がある隙間は書かれたまま残します。
+mermaid.js が、字下げのないディレクティブの行を拒否するためです。
 後に文が続く場合、呼び出し、見出し、境界を開く行、
 境界を閉じる `}` の行のコメントの後では、空白だけの行を保ちます。
 コメントが改行を取るため、
@@ -20882,6 +20886,10 @@ Prettier がブロック内の各行をその深さに置くためです。
 範囲の外は、この図種の通常の規則に従います。
 字下げと値の外の末尾空白は印字処理が整えます。
 
+[fixture: c4/indentation/zero-width-directive-after-header-comment]
+[fixture: c4/indentation/zero-width-directive-after-call-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-opening-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-closing-comment]
 [fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
 [fixture: c4/blank-lines/comment-blank-after]
 [fixture: c4/final-newline/comment-eof-gap]

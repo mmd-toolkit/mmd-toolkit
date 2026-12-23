@@ -20846,7 +20846,10 @@ that holds only lines of indented directives, one of only spaces, tabs, and line
 breaks at the end of the diagram, and one after the `}` of an `accDescr {` block
 with a text: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) then
 prints a line empty, or leaves it out before a closing brace and at the end, and
-every version that counts draws the same. Before a following statement, a
+every version that counts draws the same. Where a level has no width
+(`tabWidth: 0` without `useTabs`), the block has no indentation to give, and a
+gap with lines of directives stays as written there, since mermaid.js rejects a
+line of a directive without indentation. Before a following statement, a
 whitespace-only recovery line after a comment on a call, on the header, on the
 opening line of a boundary, or on the `}` that closes a boundary stays: the
 comment takes the line break, and every version that counts rejects the form
@@ -20864,10 +20867,13 @@ that stretch keep whether they hold whitespace, a run becoming one space, and
 the rest of the segment follows the ordinary rules of this diagram. Indentation
 and exterior trailing whitespace remain printer whitespace.
 
-[fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
-[fixture: c4/blank-lines/comment-blank-after] [fixture:
-c4/final-newline/comment-eof-gap] [fixture:
-c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
+[fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
+c4/indentation/zero-width-directive-after-call-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-opening-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-closing-comment] [fixture:
+c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery] [fixture:
+c4/blank-lines/comment-blank-after] [fixture: c4/final-newline/comment-eof-gap]
+[fixture: c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
 c4/line-rule-and-semicolons/semicolon-suffix-spacing] [fixture:
 c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments]
 
