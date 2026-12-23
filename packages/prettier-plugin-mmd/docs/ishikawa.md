@@ -1195,9 +1195,14 @@ ishikawa/div-header-comment-directive-value-ps] [corpus fixture:
 ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
 
-Common comment regions instead keep swallowed suffixes and joins whole. This
-preserves authored boundaries and nesting without a separate comment-pair repair
-policy; kept stretches stop only at actual comment endings, never at a separator
+Common comment regions instead keep swallowed suffixes and joins whole:
+mermaid.js removes such a region up to its line feed as comment lines, so a
+U+2028 or U+2029 in it, and what follows that character, are the text of a
+comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
+as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
+CSS. What the region joins is printed as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says. Kept stretches stop only at actual comment endings, never at a separator
 inside a complete literal or directive.
 
 [test: ishikawa: ls-common-swallows] [corpus fixture:

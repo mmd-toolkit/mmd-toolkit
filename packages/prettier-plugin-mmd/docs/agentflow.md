@@ -1147,7 +1147,10 @@ tabs beside another mark between two things (Prettier prints `x = a+b` as
 or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
 exact dash/dot counts, including counts beyond the Db cap. Below the cap,
 shortening or lengthening an arrow changes the drawing with the layout `dagre`
-(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
+(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened
+either: printed as `A --> B`, the form that the examples write,
+`A ----------------> B` draws another figure with that layout (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow has only sequence `-->`, failure `--x`, and reference `-.-`, with
 their extensions. Reference length counts dots. A following x may be vertex
 text; no unsupported arrow family is introduced.
@@ -1338,6 +1341,9 @@ tabs after the `;` are dropped under
 spaces, a line break, and `]` print `A[x %% c;` and `]` one level deeper. Where
 the label goes on after the line break of such a comment, both spaces before it
 stay. Tildes remain content. Shape spellings, entities and HTML remain authored.
+A shape written with brackets is not written as a data block, since
+`A@{ shape: circle, label: "x" }` draws another figure than `A(("x"))` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 For example, `&amp;` is not printed `&` (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
@@ -1367,6 +1373,7 @@ label of a vertex] [test: agentflow: every whitespace character of the
 specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that
 ends the label of a vertex or of an edge] [fixture: labels/entity-kept]
+[fixture: labels/string-closing-touches]
 
 The padding inside the brackets of a flow/connector heading title follows
 [Subgraph header](./flowchart.md#subgraph-header): drop it, including `[ T ]`,

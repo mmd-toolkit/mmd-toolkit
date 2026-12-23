@@ -3781,6 +3781,13 @@ U+1680 では絵も変わります。
 第 1 列に置く規則は [Comments](#comments) を参照してください。
 重複する名前も原順に残し、重複を残します。
 兄弟の 2 つの名前を入れ替えると図が変わり、重複を除くと図が変わるためです。
+名前の後に書いた注釈は順を保ち、
+`accTitle` と `title` のような共通の行も順を保ちます。
+入れ替えても、同じに描かれますが、先にあるものは、書き手が、
+先に見せたいものでありえます。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 空値の最後の共通代入は、前の値の反映を抑えるので、空値でも残します。
 `│` だけの行は罫線モードを選ばず、
 mermaid.js は字下げモードのノードとして読みます。
@@ -3793,6 +3800,8 @@ mermaid.js は字下げモードのノードとして読みます。
 
 [corpus fixture: treeview/db-duplicate-names]
 [corpus fixture: treeview/common-repeat-empty]
+[fixture: treeview/repeated-annotations/repeat-mixed]
+[fixture: treeview/title/common-order-all-four]
 
 [corpus fixture: treeview/box-decoration-only]
 

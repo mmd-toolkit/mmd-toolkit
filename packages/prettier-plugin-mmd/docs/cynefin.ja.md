@@ -649,6 +649,11 @@ Prettier は空の波括弧の内側に、空白を置きません。
 波括弧を残すブロックでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードと開始波括弧の間の空白とタブを、空白 1 つにします。
 Prettier が `class A{}` を `class A {}` と印字するのと同じです。
+ディレクティブを持つブロックは、それを残します。
+Prettier が波括弧の中のコメントを残すのと同じで、
+`accDescr {%%{wrap}%%}` は `accDescr {}` と印字しません。
+
+[fixture: cynefin/description-blocks/description-directive-only]
 
 普通の開始記号前の空白は結合します。
 空白の結合も規則 1 が与え、Prettier は `class A`、改行、

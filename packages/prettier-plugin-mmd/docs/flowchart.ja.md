@@ -2164,11 +2164,13 @@ mermaid.js はどちらもその矢印の一部として読むので、
 [fixture: arrow-spacing/edge-id-with-labels]
 [fixture: arrow-spacing/edge-id-whitespace-before-arrow-dropped]
 
-引用符で囲んだ `|` の間のラベルは、ほかの引用符で囲んだラベルと同じく、
-書かれたまま残し（詳しくは、[ラベルの内側の空白](#ラベルの内側の空白)を参照）、
-その `|` は矢印と引用符に接します。
+引用符で囲んだ `|` の間のラベルは、ほかの引用符で囲んだラベルと同じです。
+引用符が外れる場合は [Quotes](#quotes)、
+引用符の中に残るものは [ラベルの内側の空白](#ラベルの内側の空白)に示します。
+その `|` は矢印とラベルに接します。
 
 [fixture: arrow-spacing/pipe-label-string-kept]
+[fixture: quotes/link-labels-without-quotes]
 
 辺の id が矢印の始まりと同じ形のとき（`--`、`==`、`-.`、1 つ以上の `.` と `-`、
 先頭に頭の `x`、`o`、`<` があってもよい。頭のない `~~~` も同じ）は、

@@ -2109,9 +2109,11 @@ becoming effective frontmatter and changing the embedded configuration, since
 every version that counts draws the text differently without the leading LF
 before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Ordinary comment-only prefixes still use root formatting.
+Ordinary comment-only prefixes still use root formatting. The directives of a
+retained prefix stay as well, as Prettier keeps a comment where it stands.
 
-[fixture: railroad/retained-prefix/abnf-leading]
+[fixture: railroad/retained-prefix/abnf-leading] [fixture:
+railroad/retained-prefix/abnf-second-scan]
 
 [fixture: railroad/retained-prefix/abnf-second-scan]
 

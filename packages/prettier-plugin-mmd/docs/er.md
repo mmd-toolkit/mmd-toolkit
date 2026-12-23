@@ -1473,7 +1473,10 @@ relationship-spacing/cardinality-words-case-one-form] [fixture:
 relationship-spacing/words-spaced]
 
 The three units of the relationship, the cardinality on each side and the line
-between them, touch each other, since the examples write symbols touching:
+between them, touch each other: together they are one relationship between the
+two entities, which apart would read as three separate marks, so touching, the
+text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 `A || -- o{ B` is printed `A ||--o{ B`, and `A ||--only one B` is printed
 `A ||--|| B`.
 

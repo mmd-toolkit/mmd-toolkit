@@ -839,6 +839,11 @@ mermaid.js は `..>:include`、`..> :include`、`..>: include`、
 `A---->B` を `A --> B` にすると最小の長さが変わり、
 `A<--B` を `B --> A` にすると始点と終点の順序が変わります。
 分割矢印は、Db の長さが固定される場合もダッシュの数を保ちます。
+配置 `dagre` が、`A -- "word" ---- B` を、`A -- "word" -- B` と、
+違う図に描くためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `o` と `x` のマーカーは、別のマーカーやマーカーなしの矢印に置き換えると、
 どちらの配置でも図が変わるため、書かれたままにします。
 
@@ -2217,6 +2222,13 @@ use case 図の JSON の表の文字列の中の（表の後でテキストが�
 空白に置き換えるとノードのアクセシブルな名前が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+表の波括弧の中で、文字列の外にある U+2028 と U+2029 も、書かれたまま残します。
+JSON は、どちらも空白として読まず、それを持つ表を、対象にする版は、
+どれも拒否します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+整形は、拒否されるテキストを直しません。
 id、隙間、プロパティ、CSS の拒否位置を修復しません。
 ヘッダー前の共通注釈だけが広い空白集合を使います。
 ファイル先頭の BOM とフロントマターの共有の制限も同じです。
@@ -2224,6 +2236,9 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 例えば `"usecase-beta\rA\rA-->B\r"` は、
 `"usecase-beta\n  A\n  A --> B\n"` になります。
 
+[test: use case: a U+2028 before the first key of a JSON table]
+[test: use case: a U+2029 before the first key of a JSON table]
+[test: use case: a U+2028 before the closing brace of a JSON table]
 [test: usecase: eol-cr] [test: usecase: eol-crlf] [test: usecase: eol-output-cr]
 [test: usecase: eol-output-crlf] [test: usecase: unicode-labels]
 [test: usecase: unicode-stereotype] [test: usecase: unicode-native-metadata]

@@ -3733,18 +3733,24 @@ the comment and the node (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 See [Comments](#comments) for the column-one rule. Repeated names stay in source
 order and a duplicate stays, because swapping two sibling names changes the
-drawing, and dropping a duplicate changes the drawing. An empty final common
-assignment suppresses the earlier value, so it stays even though its value is
-empty. A line containing only `│` does not select box mode: mermaid.js reads it
-as a node in indentation mode, so the line stays because dropping it changes the
-drawing. Redraw only structural box forms and relocate eligible prefixed
-annotations and their decoration as described above. Preserve arbitrary prefix
-text and value-owned box spellings. Structural weight, dash count, sibling marks
-and ordinary outer decoration are deliberately reselected to show the read
-forest.
+drawing, and dropping a duplicate changes the drawing. The annotations written
+after a name keep their order, and so do the common lines, such as `accTitle`
+and `title`, although swapping them draws the same: what stands first can be
+what the author wants seen first (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+An empty final common assignment suppresses the earlier value, so it stays even
+though its value is empty. A line containing only `│` does not select box mode:
+mermaid.js reads it as a node in indentation mode, so the line stays because
+dropping it changes the drawing. Redraw only structural box forms and relocate
+eligible prefixed annotations and their decoration as described above. Preserve
+arbitrary prefix text and value-owned box spellings. Structural weight, dash
+count, sibling marks and ordinary outer decoration are deliberately reselected
+to show the read forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
-treeview/common-repeat-empty]
+treeview/common-repeat-empty] [fixture:
+treeview/repeated-annotations/repeat-mixed] [fixture:
+treeview/title/common-order-all-four]
 
 [corpus fixture: treeview/box-decoration-only]
 
