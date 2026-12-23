@@ -226,6 +226,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  [*] --> A\n  %% c\n",
   ],
   [
+    "state: U+2028, a no-break space, and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\u00a0\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
     "state: U+2028, spaces, and a line break before a last comment line",
     "stateDiagram-v2\nA \u2028  \n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",

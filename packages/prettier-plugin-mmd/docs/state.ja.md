@@ -2929,8 +2929,9 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 が文を終わらせる文字について与えるとおり、改行として印字します。
 `A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
 `%% c` の 3 行になります。
-その文字の直後に、空白とタブだけを挟んで改行がある場合は、その改行で行が終わり、
-空行は足しません。
+その文字の直後に、
+ノーブレークスペースなども含めた空白文字だけを挟んで改行がある場合は、
+その改行で行が終わり、空行は足しません。
 `A`、U+2028、改行、`%% c` は、`A` と `%% c` の 2 行になります。
 コメント行の中の U+2028 と U+2029 はコメントの文字なので、`A`、U+2028、`%% c`、
 U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力します。
@@ -2955,6 +2956,7 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 [test: state: U+2028 and a line break before a last comment line]
 [test: state: U+2029, a carriage return, and a line break before a last comment line]
 [test: state: U+2028, spaces, and a line break before a last comment line]
+[test: state: U+2028, a no-break space, and a line break before a last comment line]
 [test: state: U+2028 and a line break before a directive and a last comment line]
 [test: state: U+2028 and an empty line before a last comment line]
 [test: state: U+2028 inside a last comment line after U+2028]

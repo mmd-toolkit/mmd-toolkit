@@ -2697,13 +2697,13 @@ the character, and it is printed as a line break, as
 [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 gives for a character that ends a statement. `A`, U+2028, `%%{x}%%`, a line
 break, and `%% c` are printed `A`, `%%{x}%%`, and `%% c` on three lines. Where a
-line break stands right after the character, with only spaces and tabs between
-them, that line break ends the line and no empty line is added: `A`, U+2028, a
-line break, and `%% c` are printed `A` and `%% c` on two lines. A U+2028 or
-U+2029 inside the comment line is a character of the comment, so `A`, U+2028,
-`%% c`, U+2028, and `%% d` are printed `A` and, on the next line, the rest as
-written. A directive there that is not closed takes the line break after it, so
-the line before it, the directive, and the comment line stay as written.
+line break stands right after the character, with only whitespace between them,
+also a no-break space, that line break ends the line and no empty line is added:
+`A`, U+2028, a line break, and `%% c` are printed `A` and `%% c` on two lines. A
+U+2028 or U+2029 inside the comment line is a character of the comment, so `A`,
+U+2028, `%% c`, U+2028, and `%% d` are printed `A` and, on the next line, the
+rest as written. A directive there that is not closed takes the line break after
+it, so the line before it, the directive, and the comment line stay as written.
 
 [test: state: U+2028 before a comment line at the end of the text] [test: state:
 U+2029 before a comment line at the end of the text] [test: state: U+2028 before
@@ -2721,7 +2721,8 @@ comment line that a number-sign comment follows] [test: state: U+2028 before an
 unclosed directive and a comment line] [test: state: U+2028 and a line break
 before a last comment line] [test: state: U+2029, a carriage return, and a line
 break before a last comment line] [test: state: U+2028, spaces, and a line break
-before a last comment line] [test: state: U+2028 and a line break before a
+before a last comment line] [test: state: U+2028, a no-break space, and a line
+break before a last comment line] [test: state: U+2028 and a line break before a
 directive and a last comment line] [test: state: U+2028 and an empty line before
 a last comment line] [test: state: U+2028 inside a last comment line after
 U+2028] [test: state: U+2028 at the end of a last comment line after U+2028]
