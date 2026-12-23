@@ -1921,7 +1921,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
-規則 1 から 3 がそのような改行に形を与えないところでは、
+規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
@@ -3485,7 +3485,10 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accTitle` と `accDescr` の `:` の前後、`accDescr` の `{` の前後、
 `direction` と値の間、属性の単位の間、
 空白の後の `classDef` と `style` の文の中です。
-規則 1 から 3 がそのような改行に形を与えないところでは、
+`direction` と値の間のような、取るものの前のキーワードの後の改行と、
+`accTitle` の `:` の前のような、キーのコロンの前の改行には、
+規則 1 から 3 が形を与えません。
+そこでは、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/acc-colon-and-brace-joined]

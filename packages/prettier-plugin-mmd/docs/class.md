@@ -2372,8 +2372,8 @@ where the text may be: so `direction`, a line break, and `LR` is printed as
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
-the value it takes, is joined onto the line of the keyword too. Where rules 1 to
-3 give such a line break no form,
+the value it takes, is joined onto the line of the keyword too. Rules 1 to 3
+give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:

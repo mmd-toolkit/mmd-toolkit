@@ -603,8 +603,8 @@ titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Where rules 1 to 3 give such a
-line break no form,
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
@@ -803,9 +803,11 @@ The text holds `:`, `;`, `%`, and `%%` as characters.
 [fixture: accessibility-statements/special-characters-in-text]
 
 A text written on a later line, or a colon written on a later line than the
-keyword, is printed on one line. Where rules 1 to 3 give such a line break no
-form,
-[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+keyword, is printed on one line. Rules 1 to 3 give a line break before the colon
+of a key no form, and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -974,7 +976,8 @@ journey
 A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer: after `title`, `section`,
 `accTitle:`, and `accDescr:`, and around the `:` of `accTitle` and `accDescr`.
-Where rules 1 to 3 give such a line break no form,
+At a line break after `title` or `section`, or before the colon of `accTitle` or
+`accDescr`, rules 1 to 3 give no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 A task is never written over several lines.
 

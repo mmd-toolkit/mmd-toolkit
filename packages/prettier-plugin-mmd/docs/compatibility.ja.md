@@ -17445,7 +17445,7 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 取るものの前のキーワードの後（`Note` と `right of Bob`、
 `create` と `participant Carol`、`autonumber` と `3`）でも、
 改行は空白 1 つにし、その空白を規則 1 が与えるのは、空白とタブについてです。
-規則 1 から 3 がそのような改行に形を与えないところでは、
+規則 1 から 3 はそこの改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: sequence/multi-line-statements/joined]
@@ -18588,7 +18588,7 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   timeline で対象にするどの版でも両方の形が同じに描かれたので、
   値はキーワードにつなげます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-  規則 1 から 3 がそのような改行に形を与えないところでは、
+  規則 1 から 3 はその改行に形を与えず、
   [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
   [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]

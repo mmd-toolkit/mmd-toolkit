@@ -1928,8 +1928,8 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
-A value written on a later line is printed after `direction` on one line. Where
-rules 1 to 3 give such a line break no form,
+A value written on a later line is printed after `direction` on one line. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
@@ -3548,8 +3548,9 @@ specification's
 and [The style context](../../spec/docs/diagrams/er.md#the-style-context)):
 around the `:` of `accTitle` and `accDescr` and the `{` of `accDescr`, between
 `direction` and its value, between the units of an attribute, and in a
-`classDef` or `style` statement after whitespace. Where rules 1 to 3 give such a
-line break no form,
+`classDef` or `style` statement after whitespace. Rules 1 to 3 give no form to a
+line break after a keyword before what it takes, as between `direction` and its
+value, or before the colon of a key, as before the `:` of `accTitle`; there,
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/acc-colon-and-brace-joined] [fixture:

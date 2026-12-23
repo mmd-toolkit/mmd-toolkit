@@ -419,7 +419,7 @@ Spaces and tabs there are joined into that space:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
 a keyword before what it takes for spaces and tabs, as Prettier prints
 `return  x` as `return x;`. A line break there and Unicode whitespace there are
-joined into the space too. Where rules 1 to 3 give such a line break no form,
+joined into the space too. Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 mermaid.js needs whitespace there and does not keep its width. Do not
 reinterpret names beginning with `title`; class names require at least two

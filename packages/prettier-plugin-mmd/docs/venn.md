@@ -1046,7 +1046,7 @@ Indentation on the next source line belongs to the value, so `title` LF `  T`
 prints as `title T`, unless the frontmatter or directives of the diagram declare
 `white-space` for the title (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where rules 1 to 3 give such a line break no form,
+Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: venn/title/title-white-space-next-line-indent-kept] [fixture:

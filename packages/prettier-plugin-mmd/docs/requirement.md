@@ -1008,7 +1008,7 @@ direction/case-one-form]
 A value written on a later line is printed after `direction` on one line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `direction` and its value, as Prettier prints
-`return  x` as `return x;`. Where rules 1 to 3 give such a line break no form,
+`return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined]
@@ -1098,8 +1098,8 @@ After a `style`, `classDef`, or `class` statement, the lexer is still in the
 style context, so a string on its line starts the next statement and the line
 feed after it, not a `newline` unit, lets that statement go on:
 `style r fill:red "r"` and a line `:::c` give r the class c. The statement is
-printed on a line of its own, with its parts on one line. Where rules 1 to 3
-give such a line break no form,
+printed on a line of its own, with its parts on one line. Rules 1 to 3 give that
+line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: statements-one-per-line/string-continued-after-styles]
@@ -1117,8 +1117,8 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
 A statement of that kind that ends on a line that holds a kept `;`, such as the
 `;` of the class `c;` in `:::c;` or the last character of a comment, is printed
-on a line of its own with its parts on one line, as it is without the `;`. Where
-rules 1 to 3 give such a line break no form,
+on a line of its own with its parts on one line, as it is without the `;`. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 Where a comment line starts after a U+2028 or U+2029 on that line, the line is
 printed as written, from the statement before it to the end of the comment line:
@@ -1790,8 +1790,9 @@ A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer. A line break after whitespace
 is whitespace to the lexer: between the keyword of a requirement and its name,
 between the units of a relationship, around the `:` of a field and of `accTitle`
-and `accDescr`, and between `direction` and its value. Where rules 1 to 3 give
-such a line break no form,
+and `accDescr`, and between `direction` and its value. At a line break after a
+keyword before what it takes, as between the keyword of a requirement and its
+name, or before the colon of a key, rules 1 to 3 give no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 The statement that a string at the end of a `style`, `classDef`, or `class`
 statement starts goes on after the line break of the style context.

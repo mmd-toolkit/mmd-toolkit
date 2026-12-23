@@ -17629,8 +17629,8 @@ break, and `b` is printed `x = a + b;`, and `margin: 1px`, a line break, and
 between values that follow one another (`3` and `4`). After a keyword before
 what it takes (`Note` and `right of Bob`, `create` and `participant Carol`,
 `autonumber` and `3`), a line break is printed as one space as well, and rule 1
-gives that space for spaces and tabs. Where rules 1 to 3 give such a line break
-no form,
+gives that space for spaces and tabs. Rules 1 to 3 give a line break there no
+form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: sequence/multi-line-statements/joined] [fixture:
@@ -18698,7 +18698,7 @@ See [Header and direction](./timeline.md#header-and-direction) and
   that rule to take as the text, and both forms were drawn the same by every
   version that counts for timeline, so the value is joined to the keyword (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  Where rules 1 to 3 give such a line break no form,
+  Rules 1 to 3 give that line break no form, and
   [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
   [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept] [fixture:

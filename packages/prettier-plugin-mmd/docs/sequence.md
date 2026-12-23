@@ -2239,8 +2239,8 @@ rule 2). So `Alice ->>`, a space, a line break, and `Bob: hi` is printed as
 gives the one space where the line broke at a mark between two things, after a
 comma, and between values that follow one another, as Prettier prints `x = a +`,
 a line break, and `b;` as `x = a + b;`. A line break after a keyword is printed
-as one space as well, and rule 1 gives that space for spaces and tabs. Where
-rules 1 to 3 give such a line break no form,
+as one space as well, and rule 1 gives that space for spaces and tabs. Rules 1
+to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:

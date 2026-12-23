@@ -832,8 +832,8 @@ titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Where rules 1 to 3 give such a
-line break no form,
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
@@ -1192,8 +1192,11 @@ accessibility-statements/text-whitespace-dropped] [fixture:
 accessibility-statements/title-and-accessibility-runs-collapsed]
 
 The text and the colon may stand on later lines, and are printed on the line of
-the keyword. Where rules 1 to 3 give such a line break no form,
-[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+the keyword. Rules 1 to 3 give a line break before the colon of a key no form,
+and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1348,8 +1351,9 @@ A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer: after `title`, `section`,
 `accTitle:`, and `accDescr:`, around the `:` of `accTitle` and `accDescr`, and
 after the colon of an event, where the line break is the one whitespace
-character that the lexer reads after the colon. Where rules 1 to 3 give such a
-line break no form,
+character that the lexer reads after the colon. At a line break after `title` or
+`section`, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
+form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 Prettier puts one space between a keyword and what it takes, and none before and
 one after a key's colon.

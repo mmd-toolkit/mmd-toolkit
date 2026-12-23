@@ -967,8 +967,8 @@ A directive between the keyword and the value stays where it is (see
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Where rules 1 to 3 give such a
-line break no form,
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -1120,7 +1120,7 @@ gantt
 
 A `weekday` or `weekend` statement stands as the keyword, one space, and the
 day, however much whitespace and how many line breaks were written between them.
-Where rules 1 to 3 give such a line break no form,
+Rules 1 to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 The days `monday` and `friday` are printed in lower case, as the examples in the
 documentation of mermaid.js write them (see
@@ -1447,9 +1447,11 @@ The text holds `:`, `#`, `;`, and `%%` as characters.
 [fixture: accessibility-statements/special-characters-in-text]
 
 A text written on a later line, or a colon written on a later line than the
-keyword, is printed on one line. Where rules 1 to 3 give such a line break no
-form,
-[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+keyword, is printed on one line. Rules 1 to 3 give a line break before the colon
+of a key no form, and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1633,7 +1635,9 @@ setting, `weekday`, `weekend`, `includes`, `excludes`, `accTitle:`, and
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and what it takes, as Prettier prints
 `return  x` as `return x;`. A value that stood on a later line is printed after
-the keyword with one space. Where rules 1 to 3 give such a line break no form,
+the keyword with one space. At a line break after a keyword before what it
+takes, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
+form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 Empty lines there are dropped too.
 

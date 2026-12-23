@@ -244,7 +244,8 @@ gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
 line break between two components, and one after the frame keyword, is one
-space. Where rules 1 to 3 give such a line break no form,
+space. After the frame keyword, a keyword before what it takes, rules 1 to 3
+give the line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 A required identifier exactly `title` keeps its successful boundary: an ordinary
 LF remains a continuation, while padding after a hidden form's consumed LF stays
