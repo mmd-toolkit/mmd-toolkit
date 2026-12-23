@@ -2008,10 +2008,7 @@ run of spaces and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `title T  %%{x}%%  ` is printed `title T %%{x}%%`, and
 `title T  %%{x}%%  %%{y}%%  ` is printed `title T %%{x}%% %%{y}%%`. A comment
@@ -2381,10 +2378,7 @@ boundaries. The common converter permits these equivalent outer gaps. An
 stay as description characters because reading them as block delimiters changes
 the accessible text. Never borrow text from the next line. Where only directives
 follow the text of an `accTitle:` or `accDescr:` line, they are printed as after
-the text of a title, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+the text of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `accTitle: T  %%{x}%%  ` is printed `accTitle: T %%{x}%%`,
 `accDescr: T  %%{x}%%  %% c` is printed `accDescr: T %%{x}%% %% c`.
@@ -3394,7 +3388,7 @@ trailing-whitespace/description-directive-semicolon-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture:
 trailing-whitespace/directive-then-directive-semicolon-end-blanks-dropped]
-[fixture: trailing-whitespace/directive-lines-before-directive-runs-kept]
+[fixture: trailing-whitespace/directive-lines-before-directive-gap-one-space]
 [fixture: trailing-whitespace/box-directive-lines-end-blanks-dropped] [test:
 treeview: spaces and tabs after a directive over lines with a CRLF] [test:
 treeview: U+00A0 after a directive over lines stays] [test: treeview: U+00A0

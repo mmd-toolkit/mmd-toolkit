@@ -421,7 +421,7 @@ is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
 `set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
 read by the rule, so it makes no stretch:
 `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
-`set "style:"[#x]%%{init:{"a":";"}}%%`.
+`set "style:"["#x"]%%{init:{"a":";"}}%%`.
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
 
@@ -1096,12 +1096,9 @@ the title, a title with a directive or `%%` text is printed as the Venn column
 of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
-directive are left out, unless a directive of the line holds a U+2028 or a
-U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-After the text, a `%%` that starts no directive and the text after it are part
-of the title, so the spaces and tabs before the `%%` and inside the `%%` text
-are runs inside the text, printed as one space as
+directive are left out. After the text, a `%%` that starts no directive and the
+text after it are part of the title, so the spaces and tabs before the `%%` and
+inside the `%%` text are runs inside the text, printed as one space as
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 gives, and the spaces and tabs after the `%%` text are left out:
 `title T  %% c  ` is printed `title T %% c`, and `title A  b  %% c   d  ` is

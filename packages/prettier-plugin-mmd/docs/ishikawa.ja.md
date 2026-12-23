@@ -790,7 +790,7 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
 [test: ishikawa: U+00A0 after a directive over lines stays]
-[fixture: ishikawa/trailing-whitespace/directive-lines-before-directive-runs-kept]
+[fixture: ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 末尾のディレクティブの前のリテラルが `;` を含んでも、何も変わりません。
 `A;b  %%{z}%%  ` は `A;b %%{z}%%` と印字し、

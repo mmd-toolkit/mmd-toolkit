@@ -751,45 +751,34 @@ export function trimmedTextEnd(
  *
  * `allowsSemicolonInText` tells that a `;` before the first directive is a
  * character of the text, as it is in the lines of the diagram types of
- * `common-layout.ts`, so it does not stop the text; a `;` in a directive or
- * after it does.
+ * `common-layout.ts`, so it does not stop the text; a `;` after it does.
  *
- * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
- * directive does. A directive that one cuts ends before it, so it is not in
- * the range, and what follows is text; one in the range belongs to a directive
- * that a `}%%` closes, which mermaid.js removes whole, as it removes one that
- * holds none. `"removed"` takes the directive for an ordinary one: the line is
- * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
- * that it is printed the same with and without the whitespace after it.
- * `"ends"` takes the separator for the end of the text, so that the line stays
- * as written where whitespace follows the directive. It is taken by the title
- * and accessibility lines of the diagram types of `common-layout.ts`, by the
- * nodes and classes of a mindmap diagram, and, in a kanban board, by the line
- * of a card with a shape or a data block and by the icon and class lines of a
- * card. All are drawn the same with one space before the directive and nothing
- * after it (for the title, accessibility, and mindmap lines, but for
- * whitespace at the edge of an HTML block that the drawing ignores); nothing in
- * the drawing keeps them as written.
+ * What stands inside a directive is no character of the text: mermaid.js removes
+ * the directive whole before it reads the text, so a directive that holds a line
+ * break, a `;`, a U+2028, or a U+2029 ends the text as any other does.
+ * `openSeparator` says what a U+2028 or U+2029 in the range of a directive that
+ * is not closed does: `"ends"` takes it for the end of the text, so that the
+ * line stays as written where whitespace follows the directive, and `"removed"`
+ * takes the directive for an ordinary one (see `collectLineEndEdits`).
  */
 export function endsWithDirectives(
   source: Source,
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
-  separatorInDirective: "ends" | "removed" = "ends",
   allowsSemicolonInText = false,
+  openSeparator: "ends" | "removed" = "ends",
 ): boolean {
-  const text = source.text.slice(from, to)
-  if (["\n", "\r"].some((c) => text.includes(c))) return false
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
   const trivia = findTriviaBetween(source, from, to)
   const first = trivia[0]
+  const contentEnd = first?.range[0] ?? to
+  const content = source.text.slice(from, contentEnd)
+  const afterContent = textRead(source, contentEnd, to)
   if (
-    text.includes(";") &&
-    !(
-      allowsSemicolonInText &&
-      !source.text.slice(first?.range[0] ?? to, to).includes(";")
-    )
+    ["\n", "\r"].some((c) => content.includes(c) || afterContent.includes(c)) ||
+    (!allowsSemicolonInText && content.includes(";")) ||
+    afterContent.includes(";")
   )
     return false
   const follows = findTriviaBetween(source, to, to + 1).some(
@@ -798,24 +787,25 @@ export function endsWithDirectives(
   if (first === undefined && !follows) return false
   // A U+2028 or U+2029 that stands in the text ends it for mermaid.js; one in
   // the blanks around the directives does not where `isBlank` takes it for a
-  // blank. Where `separatorInDirective` is `"ends"`, this function takes one in
-  // a directive for the end of the text too, which mermaid.js, removing the
-  // directive whole, does not.
-  const contentEnd = first?.range[0] ?? to
+  // blank.
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
     blanksStart--
   if (
     [...source.text.slice(from, blanksStart)].some(isLineSeparator) ||
-    (separatorInDirective === "ends" &&
-      trivia.some((item) =>
-        [...source.text.slice(item.range[0], item.range[1])].some(
-          isLineSeparator,
-        ),
+    (openSeparator === "ends" &&
+      trivia.some(
+        (item) =>
+          item.type === "Directive" &&
+          "closed" in item &&
+          !item.closed &&
+          [...source.text.slice(item.range[0], item.range[1])].some(
+            isLineSeparator,
+          ),
       ))
   )
     return false
-  return source.text.slice(from, contentEnd).trim() !== ""
+  return content.trim() !== ""
 }
 
 /**
@@ -925,8 +915,7 @@ export function collectLineEndEdits(
   const text: Range = [start, to]
   if (
     !skipsDirective &&
-    (endsWithDirectives(source, text, isBlank, "removed") ||
-      endsWithBreakingDirectives(source, text, isBlank))
+    endsWithDirectives(source, text, isBlank, false, "removed")
   )
     return collectTextEndEdits(source, start, editsEnd, runs, false, isBlank)
   if (
@@ -1001,37 +990,6 @@ function findPlace(
   let headEnd = placeStart
   while (headEnd > from && isBlank(source.text[headEnd - 1])) headEnd--
   return { placeStart, afterPlace, headEnd }
-}
-
-/**
- * Whether the text in `range` ends with directives as `endsWithDirectives`
- * says, except that the directives at its end that hold a line break or a `;`
- * do not end the text: the directives that touch each other at its end, with
- * spaces and tabs after the last, are one place, and a line break or a `;` in
- * a directive of that place is no part of the text. A line break or a `;` in a
- * directive before the place, which a space or a tab separates from it, keeps
- * the text as written, and so does a directive or a text after the range on
- * its line: the place is then not the end of the line, and the text holds its
- * directives. False where the place holds neither, which `endsWithDirectives`
- * decides. A U+2028 or U+2029 in the place belongs to a closed directive,
- * which is removed whole (see `endsWithDirectives`).
- */
-function endsWithBreakingDirectives(
-  source: Source,
-  [from, to]: Range,
-  isBlank: (character: string) => boolean,
-): boolean {
-  if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace } = findPlace(source, [from, to], isBlank)
-  const place = [...source.text.slice(placeStart, afterPlace)]
-  if (
-    !place.some(
-      (character) =>
-        character === "\n" || character === "\r" || character === ";",
-    )
-  )
-    return false
-  return endsWithDirectives(source, [from, placeStart], isSpaceOrTab, "removed")
 }
 
 /**

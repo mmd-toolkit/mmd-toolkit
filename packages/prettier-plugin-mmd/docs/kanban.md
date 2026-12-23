@@ -1244,9 +1244,7 @@ with the id of a column and the id of a card kept. On a kept line the same
 holds. On the line of a card that has a shape or a data block, and on the icon
 line and the class line of a card, the spaces and tabs after the last directive
 are left out, and the run of spaces and tabs before each directive is printed as
-one space, unless a directive of the line holds a line break or a `;` (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` of a card

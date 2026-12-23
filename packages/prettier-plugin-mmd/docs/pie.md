@@ -238,10 +238,7 @@ on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. `title    T`,
 a no-break space, `%%{x}%%`, two spaces, and `%% c` print `title T`, the
 no-break space, and `%%{x}%% %% c`. Where only directives follow the text of a
 title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [corpus fixture: pie/title-quotes]
@@ -361,10 +358,7 @@ and
 Hidden forms and protected textual groups retain their gaps. Where only
 directives follow the text of the value, they are printed with one space before
 each that has spaces or tabs before it, and the spaces and tabs after the last
-one are left out, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:

@@ -538,11 +538,11 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 その前にある文からしか来ないからです（[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: task-data/colon-column-line-as-written-kept]
-[fixture: task-data/colon-column-task-over-lines-kept]
+[fixture: task-data/colon-column-task-directive-over-lines-aligned]
 [fixture: task-data/colon-column-task-after-statement-kept]
 [fixture: task-data/colon-column-name-ending-with-directive-kept]
 [fixture: task-data/colon-touching-name-line-as-written-kept]
-[fixture: task-data/colon-touching-task-over-lines-kept]
+[fixture: task-data/colon-touching-task-directive-over-lines-spaced]
 [fixture: task-data/colon-touching-task-after-statement-kept]
 [fixture: task-data/colon-touching-task-after-directive-kept]
 [fixture: task-data/colon-touching-name-ending-with-directive-kept]

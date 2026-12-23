@@ -856,18 +856,18 @@ Where a title has text and no directive stands before its text or inside it, and
 no U+2028 or U+2029 stands inside the text, the directives that end it are
 printed as follows, by what stands before them and after them. These directive
 layouts cover a line only where it holds no `;`, including inside a directive or
-a comment, no U+2028 or U+2029 stands inside or after its first directive, no
-directive holds a line break, and no line between it and the next statement
-holds a `;` inside a comment or a directive. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where item 6 splits a line, none of the other items applies to it:
+a comment, no U+2028 or U+2029 stands after its first directive outside a
+directive that a `}%%` closes, or inside one that is not closed, and no line
+between it and the next statement holds a `;` inside a comment. A wide space is
+one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands in the text before them, no directive that is not closed holds a U+2028
+  or a U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run.
@@ -2704,11 +2704,11 @@ colon touches the keyword, so a gap before it is printed as no gap even where
 the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands in the text before them, no directive that is not closed holds a U+2028
+  or a U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
