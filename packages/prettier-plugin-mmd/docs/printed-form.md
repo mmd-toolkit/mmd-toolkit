@@ -576,10 +576,11 @@ of its diagram type.
   chart do. Elsewhere a colon touches the description, as step 3 of
   [Which kind a colon is](#which-kind-a-colon-is) gives it. Where the names that
   share a column all have one width, as the one name of a journey of one task
-  does, colons that touch them are already in one column, so
-  `Make tea    : 5: Me` as the only task of a journey is `Make tea: 5: Me`. The
-  formatter does not print this form yet: [Task data](./journey.md#task-data)
-  says where it keeps the padding.
+  does, a space after them could not be told from no padding, and a second
+  formatting would close it, so the colons touch them: `Make tea    : 5: Me` as
+  the only task of a journey is `Make tea: 5: Me`. The formatter does not print
+  this form yet: [Task data](./journey.md#task-data) says where it keeps the
+  padding.
 - Where the padding stands between two parts of a statement and in no text, as
   before the `in` of an architecture diagram, the `tag:` of a commit, the colon
   of a packet block, and the name of an attribute in an ER diagram, the lines
