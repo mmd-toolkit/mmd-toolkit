@@ -702,8 +702,11 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming or splitting that text makes mermaid.js draw another figure; its quotes
-stay as written.
+Trimming or splitting that text makes mermaid.js draw another figure. Its quotes
+stay as written: mermaid.js reads the quote marks of an inline value as a part
+of its text (see [Strings between `"`](./compatibility.md#strings-between-)),
+and the characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -946,6 +949,9 @@ prior unit, even at width zero. mermaid.js rejects the text with a spare LF
 added or with the tab before a same-line common successor removed, and every
 version that counts rejects it with the leading indentation removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the successor is an `accDescr:` line, a space in place of that tab changes
+what is drawn (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Closing padding before the first LF stays as written. EOF's logical LF may
 become one explicit final LF: mermaid.js appends a LF to the text before it
 reads it (see [End of text](../../spec/docs/common.md#end-of-text)), so the

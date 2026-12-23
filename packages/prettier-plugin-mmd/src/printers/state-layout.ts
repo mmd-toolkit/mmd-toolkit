@@ -54,6 +54,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isLineSeparator,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -768,12 +769,12 @@ function findSecondDescriptionStretches(
 
 /**
  * The edits that print the end of the second description of an alias
- * definition without a body, unless the text is whitespace only or holds a
- * `;`: the whitespace at the end of the line is part of what mermaid.js reads
- * and draws the same without it, and so is the whitespace around the
- * directives there (docs/compatibility.md, Texts after a keyword that are
- * drawn the same). A `;` there is read by the line rule, which the end of the
- * line decides.
+ * definition without a body, unless the text is whitespace only or holds a `;`
+ * outside its directives: the whitespace at the end of the line is part of
+ * what mermaid.js reads and draws the same without it, and so is the
+ * whitespace around the directives there (docs/compatibility.md, Texts after a
+ * keyword that are drawn the same). A `;` there is read by the line rule,
+ * which the end of the line decides.
  */
 function secondDescriptionEndEdits(
   source: Source,
@@ -797,7 +798,7 @@ function secondDescriptionEndEdits(
   }
   if (
     contentEnd === colon.range[1] ||
-    source.text.slice(colon.range[0], contentEnd).includes(";")
+    indexOutsideDirectives(source, ";", colon.range[0]) < contentEnd
   ) {
     return []
   }

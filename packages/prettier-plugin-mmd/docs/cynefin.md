@@ -523,10 +523,7 @@ becoming part of an empty title. This chooses a Db-equal edge without
 interpreting quotes as string delimiters. Preserve empty resets and trivia
 contact. Where only directives follow the text of a title, they are printed with
 one space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [corpus fixture: cynefin/gram-title-inline-domain]
@@ -595,10 +592,7 @@ or tabs at the line end. Braces after the colon remain value text: mermaid.js
 reads `accDescr: {A}` as `{A}`, whereas `accDescr {A}` has the description `A`.
 Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [corpus fixture: cynefin/common-colon-block-priority]
@@ -682,13 +676,16 @@ The interior of a directive stays as written under
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. Comments/directives inside empty blocks retain their shared
-layout. Native-looking text inside a value remains value text.
+layout. A block that holds a directive keeps it, as Prettier keeps a comment
+inside braces: `accDescr {%%{wrap}%%}` is not printed `accDescr {}`.
+Native-looking text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-line-run-collapsed] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
 description-blocks/blank-lines-at-the-end-dropped] [fixture:
-cynefin/description-blocks/directive-star-interior-kept]
+cynefin/description-blocks/directive-star-interior-kept] [fixture:
+cynefin/description-blocks/description-directive-only]
 
 [corpus fixture: cynefin/line-block-values]
 

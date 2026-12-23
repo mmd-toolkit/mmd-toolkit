@@ -1435,7 +1435,12 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/words-spaced]
 
 関係の 3 つの単位、つまり両側のカーディナリティとその間の線は、互いに接します。
-文書の例は記号を接して書くためです。
+3 つは、合わせて、2 つのエンティティの間の 1 つの関係で、離すと、
+3 つの別の印に読めるので、接した方が、読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
 `A || -- o{ B` は `A ||--o{ B` に、`A ||--only one B` は `A ||--|| B` にします。
 
 [fixture: relationship-spacing/symbols-touch]

@@ -1767,9 +1767,7 @@ space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
-out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)):
-`state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
+out: `state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
 directive is a mark of the kind of a block comment, and Prettier prints a block
 comment that follows something on its line with one space before it and with
 nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
