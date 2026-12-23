@@ -4425,7 +4425,7 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 そのような版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
 図の向きが `TB` のときは `LR`、そうでないときは `TB` で並べます。
 取り出すのは、自分の `direction` の文がなく、メンバーがあり、
-中の頂点と外の頂点を結ぶ接続がない subgraph です。
+中の頂点か subgraph と、外のものを結ぶ接続がない subgraph です。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
@@ -4436,7 +4436,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 ただし、仕様の一覧にある `accTitle` や `accDescr` の文の値と `;` は、
 図のノードではないので、それだけを持つ subgraph は空として扱います。
 `click` が同じ id を挙げても同じです。
-subgraph の id への接続、id からの接続は、その subgraph を外につなぎません。
+その subgraph 自身の id への接続と、id からの接続は、
+その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
 ほかの対象にする版は、2 つで同じに描きます。
 各版の既定の配置と、
@@ -4459,6 +4460,7 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
+[fixture: direction/header-tb-link-to-nested-subgraph-id]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
@@ -4496,8 +4498,9 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
-内側の subgraph に自分の `direction` の文がなく、
-中の頂点と外の頂点を結ぶ接続もないとき、
+外とつながらない subgraph の中に、何段目であっても、
+自分の `direction` の文がなく、メンバーがあり、
+外とつながらない subgraph があるとき、
 外側の subgraph の `direction` の `TD` は `TB` と印字しません。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 詳しくは
@@ -4519,6 +4522,8 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [fixture: direction/swimlane-statement-td-kept-holding-subgraph]
 [fixture: direction/statement-td-kept-holding-subgraph-with-direction]
 [fixture: direction/statement-td-kept-holding-linked-subgraph]
+[fixture: direction/statement-td-kept-holding-deeper-subgraph]
+[fixture: direction/statement-td-kept-in-linked-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、

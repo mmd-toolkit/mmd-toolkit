@@ -972,6 +972,10 @@ Contents:
   `state`, `block`, and `treemap` that names none of them in its first sentence
   and joins the printed form and the form before with a semicolon in a second
   sentence, with an example of `state` only.
+- A sentence that keeps a form where a subgraph "holds another with no
+  `direction` statement and no link from inside it to outside", when a link from
+  outside to inside, or one that joins the outer subgraph, draws the same: the
+  condition named one direction of the link and one of the two subgraphs.
 
 ## 3. How a sentence is backed
 

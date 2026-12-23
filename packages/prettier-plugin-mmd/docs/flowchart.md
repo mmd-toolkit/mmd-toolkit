@@ -4213,9 +4213,9 @@ figure differently with `TB` and with `TD`. The dagre layout of such a version
 takes a subgraph out of the figure and lays it out alone, in `LR` where the
 direction of the figure is `TB` and in `TB` where it is not, and it does so for
 a subgraph that has no `direction` statement of its own, has a member, and has
-no link between a vertex inside it and a vertex outside it. So the header stays
-as written where the flowchart has such a subgraph, and is printed `TD`
-otherwise: with no subgraph, with only subgraphs that a link joins to the
+no link that joins a vertex or a subgraph inside it to one outside it. So the
+header stays as written where the flowchart has such a subgraph, and is printed
+`TD` otherwise: with no subgraph, with only subgraphs that a link joins to the
 outside, that have a `direction` statement, or that are empty. The members of a
 subgraph are those that the specification defines (a vertex that an earlier
 subgraph has belongs to that one; a nested subgraph is a member of the one
@@ -4223,7 +4223,7 @@ around it, so its vertices are inside both), except that the value of an
 `accTitle` or `accDescr` statement and a `;`, which the list of the
 specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
-the id of a subgraph, or from it, does not join the subgraph to the outside, and
+the id of the subgraph itself, or from it, does not join it to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
 that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
@@ -4243,6 +4243,7 @@ direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept] [fixture:
 direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
+direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
@@ -4279,11 +4280,11 @@ direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-A `direction` statement is kept as written. Where a subgraph holds another with
-no `direction` statement of its own and no link from a vertex inside it to one
-outside it, the `TD` of the outer one is not printed `TB`, since some of the
-versions and layouts that count lay the inner one out differently with `TD` than
-with `TB` (see
+A `direction` statement is kept as written. Where a subgraph that no link joins
+to the outside holds, at any depth, a subgraph that has no `direction` statement
+of its own, has a member, and that no link joins to the outside, the `TD` of the
+outer one is not printed `TB`, since some of the versions and layouts that count
+lay the inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
 an agentflow diagram is (see [Header](./agentflow.md#header)); every version
@@ -4297,7 +4298,9 @@ direction/swimlane-header-td-one-form-after-directive] [fixture:
 direction/statement-td-kept-holding-subgraph] [fixture:
 direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
 direction/statement-td-kept-holding-subgraph-with-direction] [fixture:
-direction/statement-td-kept-holding-linked-subgraph]
+direction/statement-td-kept-holding-linked-subgraph] [fixture:
+direction/statement-td-kept-holding-deeper-subgraph] [fixture:
+direction/statement-td-kept-in-linked-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
