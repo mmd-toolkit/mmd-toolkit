@@ -3665,6 +3665,7 @@ the opening line as written, at the top level and inside a subgraph.
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
 [fixture:
 multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]

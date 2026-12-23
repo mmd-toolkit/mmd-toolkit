@@ -17,7 +17,7 @@ import {
   usesVerbatimStyleLines,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findStructuralToken,
   findTokenEndingBefore,
@@ -853,22 +853,18 @@ export function indentDescriptionLines(
         start++
       if (start < atom.end && source.text[start] !== "\n") {
         const lineEnd = endOfLine(source, trivia, start, atom.end, bodyEnd)
-        const item = findTriviaAt(source, start)
-        const onlyTrivia =
-          item !== undefined &&
-          item.range[0] === start &&
-          source.text.slice(item.range[1], lineEnd).trim() === ""
+        const items = findTriviaOfLine(source, start, lineEnd)
         // In the box reading a comment line or a directive line is no line of
         // text, wherever it stands.
         const aligned =
           !keepsTextColumns ||
-          (onlyTrivia
+          (items !== null
             ? keepsFirstLineColumn ||
-              item.type === "Comment" ||
+              items.some((item) => item.type === "Comment") ||
               !textSeen ||
               !holdsTextBetween(source, lineEnd, bodyEnd)
             : !textSeen && !keepsFirstLineColumn)
-        if (!onlyTrivia) textSeen = true
+        if (items === null) textSeen = true
         // Box reading keeps the column of each of these lines, and nothing
         // else: the empty lines and the ends of the lines are printed as in
         // any block.
@@ -961,6 +957,29 @@ function endOfLine(
       return offset
   }
   return atomEnd
+}
+
+/**
+ * The comments and directives of the line that starts at `start`, or null when
+ * the line does not start with one or holds text too.
+ */
+function findTriviaOfLine(
+  source: Source,
+  start: number,
+  lineEnd: number,
+): Trivia[] | null {
+  if (findTriviaAt(source, start) === undefined) return null
+  const items: Trivia[] = []
+  for (let offset = start; offset < lineEnd; offset++) {
+    const item = findTriviaAt(source, offset)
+    if (item !== undefined) {
+      items.push(item)
+      offset = item.range[1] - 1
+      continue
+    }
+    if (source.text[offset].trim() !== "") return null
+  }
+  return items
 }
 
 /** Whether text, and not only whitespace and trivia, stands in the range. */
