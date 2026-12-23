@@ -3451,12 +3451,12 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\ncritical first\nA->>B: x\noption A  b\nA->>B: y\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\ncritical first\nA->>B: x\noption A b\nA->>B: y\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はテキストを読むが描くときにエラーで止まり、比べたテキストは描く、ほかは同じに描く                                              |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbreak A  b\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nbreak A b\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はテキストを読むが描くときにエラーで止まり、比べたテキストは描く、ほかは同じに描く                                              |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(0,   0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(   0   ,0,255   )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(\t\t0\t\t,0,255\t\t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(\t 0 \t,0,255 \t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(   0   ,0,255   ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(\t\t0\t\t,0,255\t\t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(\t 0 \t,0,255 \t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(   0   ,0,255   )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(\t\t0\t\t,0,255\t\t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nrect rgb(\t 0 \t,0,255 \t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(   0   ,0,255   ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(\t\t0\t\t,0,255\t\t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox rgb(\t 0 \t,0,255 \t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\nbox Team  name\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox Team name\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)       | `sequenceDiagram\ntitle %%{x}%% A  b\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\ntitle %%{x}%%A  b\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb(191,223,255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
@@ -3473,8 +3473,8 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb(10%,20%,30%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(10%, 20%, 30%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb(191,223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb(191,  223,   255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb( 1 ,2,3 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  rect rgb( 1 , 2, 3 )\n    A ->> B: x\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
-| [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nbox rgb( 1,2,3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  box rgb( 1, 2, 3) Team\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nrect rgb( 1 ,2,3 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  rect rgb(1, 2, 3)\n    A ->> B: x\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
+| [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nbox rgb( 1,2,3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  box rgb(1, 2, 3) Team\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nparticipant A\nparticipant B\nrect aqua\nA->>B: one\nend\nrect rgb(1,2,3) extra\nA->>B: two\nend\nrect rgb(1,2)\nA->>B: three\nend\nrect hsl(120,100,50)\nA->>B: four\nend\nrect rgb(10%,20,30)\nA->>B: five\nend\nrect rgb(var(--a),2,3)\nA->>B: six\nend\nrect RGB(1,2,3)\nA->>B: seven\nend\nrect rgba(1,2,3)\nA->>B: eight\nend\nbox transparent Team\nparticipant C\nend\nbox rgb(33,66,99) Team (x)\nparticipant D\nend\nbox rgb(33,66,99) Team (x,y)\nparticipant E\nend\nbox Team (a,b)\nparticipant F\nend\nbox RGB(33,66,99) Team\nparticipant G\nend\nbox rgb (33,66,99) Team\nparticipant H\nend\nbox hsl(120,100,50) Team\nparticipant I\nend\n` | `sequenceDiagram\n  participant A\n  participant B\n  rect aqua\n    A ->> B: one\n  end\n  rect rgb(1,2,3) extra\n    A ->> B: two\n  end\n  rect rgb(1,2)\n    A ->> B: three\n  end\n  rect hsl(120,100,50)\n    A ->> B: four\n  end\n  rect rgb(10%,20,30)\n    A ->> B: five\n  end\n  rect rgb(var(--a),2,3)\n    A ->> B: six\n  end\n  rect RGB(1,2,3)\n    A ->> B: seven\n  end\n  rect rgba(1,2,3)\n    A ->> B: eight\n  end\n  box transparent Team\n    participant C\n  end\n  box rgb(33,66,99) Team (x)\n    participant D\n  end\n  box rgb(33,66,99) Team (x,y)\n    participant E\n  end\n  box Team (a,b)\n    participant F\n  end\n  box RGB(33,66,99) Team\n    participant G\n  end\n  box rgb (33,66,99) Team\n    participant H\n  end\n  box hsl(120,100,50) Team\n    participant I\n  end\n` | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [sequence](./compatibility.ja.md#同じに描かれる色)                             | `sequenceDiagram\nparticipant A\nparticipant B\nrect rgb(1,2,3) %% c\nA->>B: one\nend\nrect rgb(1,%%{init: {}}%%2,3)\nA->>B: two\nend\nrect rgb(1,2,3);A->>B: three\nend\nrect wrap: rgb(1,2,3)\nA->>B: four\nend\nbox rgb(1,2,3) %%{init: {}}%%\nparticipant C\nend\nbox rgb(1,2,3) T %% c\nparticipant D\nend\nbox rgb(1,2,3)T\nparticipant E\nend\n`                                                                                                                                                                                                                                                                                                                         | `sequenceDiagram\n  participant A\n  participant B\n  rect rgb(1,2,3) %% c\n    A ->> B: one\n  end\n  rect rgb(1, %%{init: {}}%%2, 3)\n    A ->> B: two\n  end\n  rect rgb(1, 2, 3)\n    A ->> B: three\n  end\n  rect wrap: rgb(1, 2, 3)\n    A ->> B: four\n  end\n  box rgb(1, 2, 3) %%{init: {}}%%\n    participant C\n  end\n  box rgb(1, 2, 3) T %% c\n    participant D\n  end\n  box rgb(1, 2, 3)T\n    participant E\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [sequence](./compatibility.ja.md#コンマで区切る一覧)                           | `sequenceDiagram\nA->>B: x\nNote over A,B: note\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\nA->>B: x\nNote over A, B: note\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -5689,6 +5689,71 @@ eventmodeling のブロックはヘッダーの行にあり、
 詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
 を参照してください。
 
+## 隠れた形の後の空白とタブ
+
+`%%{!x}%%` のように mermaid.js がディレクティブとして読まないものと、
+隠れた `---` ブロックは、直後の改行を取り込みます。
+間に空白かタブがあると改行を取り込まず、その改行が行を終えます。
+その空白とタブが、改行を必要とする文を終えるものである所では、残します。
+形の前に文があり、後ろに別の文があり、
+2 つの間に mermaid.js に届く改行がほかにない所です。
+間の隠れた形、コメント、ディレクティブの行は読み飛ばし、
+次の文が行の形やディレクティブの後ろにある場合も同じです。
+形の直後の改行は mermaid.js に届かず、コメント行を取り除くと、
+その改行と前の空行も取り除かれます。
+文を終えられる空白とタブが何か所もあるときは、最初の所を残します。
+除くと mermaid.js がそのテキストを拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+そのような文は、architecture、gitGraph、info、packet、pie、wardley の図の文、
+radar の図と cynefin の図の題、アクセシビリティの行、
+アクセシビリティのブロック、cynefin の図の遷移です。
+
+[fixture: architecture/hidden-boundaries/yaml-space]
+[fixture: gitgraph/hidden-directives/commit-line-feed-kept]
+[fixture: info/hidden-yaml/yaml-block-space]
+[fixture: packet/hidden-directives/hidden-multiple]
+[fixture: pie/hidden-directives/hidden-after-space-comment-line]
+[fixture: wardley/hidden-boundaries/hidden-closing-space]
+[fixture: wardley/hidden-boundaries/pipeline-child-space]
+[fixture: radar/hidden-boundaries/hidden-title-space]
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]
+[fixture: cynefin/hidden-boundaries/title-line-feed-kept]
+[fixture: pie/hidden-directives/space-before-form-line]
+[fixture: pie/hidden-directives/space-before-comment-and-form-lines]
+[fixture: pie/hidden-directives/space-before-form-and-statement]
+[fixture: pie/hidden-directives/space-before-yaml-block]
+[fixture: pie/hidden-directives/space-on-form-line]
+[fixture: pie/hidden-directives/space-on-form-line-after-comment]
+[fixture: pie/hidden-directives/space-after-yaml-block]
+[fixture: pie/hidden-directives/space-before-directive-and-statement]
+[fixture: pie/hidden-directives/space-twice-first-kept]
+[fixture: gitgraph/hidden-directives/space-before-form-line]
+
+railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
+eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、
+アクセシビリティのブロックは、改行を必要としません。
+mermaid.js は、空白があってもなくても次の行を読むので、その空白は行末の空白で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
+
+[fixture: railroad/hidden-boundaries/ir-closing-padding]
+[fixture: railroad/hidden-boundaries/ebnf-closing-padding]
+[fixture: railroad/hidden-boundaries/peg-closing-padding]
+[fixture: radar/hidden-boundaries/no-line-feed-needed-dropped]
+[fixture: cynefin/hidden-boundaries/no-line-feed-needed-dropped]
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+
+形の後ろのそれ以外の空白とタブは、行末の空白として除きます。
+ヘッダーの後、空行やディレクティブの行の改行などがほかに文を終える所、
+テキストの終わりです。
+
+[fixture: pie/hidden-yaml/yaml-padding]
+[fixture: pie/hidden-yaml/yaml-after-space-empty-line]
+[fixture: pie/hidden-yaml/yaml-after-space-directive-line]
+[fixture: info/hidden-directives/hidden-header-eof-padding]
+[fixture: gitgraph/hidden-directives/standalone-closing-padding]
+
 ## スタイルの末尾の空白
 
 `style`、`classDef`、`linkStyle` の文の末尾の空白とタブは取り除きます。
@@ -6914,8 +6979,9 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 CSS は連なりを 1 つの空白として読むので、描かれる図は同じですが、
 連なりが値の文字になる所は、書かれたまま残します。
-文字列（`"…"` や `'…'`）の中、コメント（`/* … */`）の中、`url(` の括弧の中と、
-CSS が値の一部として読む、バックスラッシュの後ろのエスケープです。
+文字列（`"…"` や `'…'`）の中、コメント（`/* … */`）の中、
+`url(` の括弧の中（両端を除きます）と、CSS が値の一部として読む、
+バックスラッシュの後ろのエスケープです。
 エスケープは、最大 6 桁の 16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
 そのため、`a\   b` は `a\  b` と印字し、
@@ -7010,6 +7076,31 @@ swimlane、state、block の図で描きました。
 [fixture: requirement/styles-and-classes/style-words-run-spaced]
 [fixture: class/whitespace-between-tokens/style-words-directive-kept]
 [fixture: flowchart/whitespace-between-tokens/style-words-directive-kept]
+
+スタイルの括弧のすぐ内側の空白とタブは、スタイルに括弧を書ける図で取り除きます。
+`fill:rgb( 1, 2, 3 )` は `fill: rgb(1, 2, 3)` と、
+`fill:url( a,b )` は `fill: url(a,b)` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
+Prettier は CSS の `rgb( 1 , 2 )` を `rgb(1, 2)` と、
+`url( a,b )` を `url(a,b)` と印字します。
+CSS は `url(` の括弧の両端の空白を読まないので、指すものは変わりません。
+文字列やコメントの中と、バックスラッシュの後ろの空白は、値の一部なので残します。
+state 図の `style` で、スタイルに 2 つ目の `:` がない行では、空白を残します。
+10.9.8 はこの行を状態とその説明として読み、説明をそのまま描くためです。
+同じスタイルか後ろのスタイルに 2 つ目の `:` がある行は、10.9.8 が拒否するので、
+空白を取り除きます。
+`style A fill:rgb( 1, 2, 3 ),stroke:red` は
+`style A fill: rgb(1, 2, 3), stroke: red` と、
+`style A fill:url( http://e.com/a )` は `style A fill: url(http://e.com/a)`
+と印字します。
+
+[fixture: block/styles/style-parenthesis-padding-dropped]
+[fixture: treemap/styles/class-def-parenthesis-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-parenthesis-padding-kept]
+[fixture: state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
 スタイルが改行か U+2028・U+2029 を含む場合、
@@ -7444,6 +7535,85 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%  U  %%{y}%%  `      | 書かれたまま                    | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
+| `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T\u00a0%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
+| `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  `                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t`                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %%{y}%%  `           | 書かれたまま                    | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
+| `T %%{x}%%\u2028  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2029  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
+| `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T%% c`                        | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c`   | `%%{x}%% %%{y}%% %% c`   |
+| `T %% c %%{x}%%`               | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0%% c`          | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  `              | 書かれたまま                    | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
+| `\u00a0%% c`                   | `%% c`                          | `%% c`                 | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| 空白 1 つと `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
+| `T\u3000%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000b%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\ufeff%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  \u2028`                    | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2029`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u3000%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u2003%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t%% c`                | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\u2028T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
+| `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000b%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000c%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\ufeff%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2028%%{x}%% T`              | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%% T`              | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000cT`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`    | `\u00a0%%{x}%%  %% c`    |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+|                                |                                 |                        |                                    |                          |                          | base |
+| 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn                     | C4                       |
+| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
+| `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u3000`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2003`              | 書かれたまま                    | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
 | `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
 | `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
@@ -7495,8 +7665,8 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u3000%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u2003%% c`            | 書かれたまま                    | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\t%% c`                | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
-| `\u2028T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `\u2029T`                      | `T`                             | `T`                    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2028T`                      | `T`                             | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029T`                      | `T`                             | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
 | `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7577,7 +7747,7 @@ C4 は空白を除いて文字を残し、Langium の型は両方を残します
 ディレクティブが 2 つでも同じ）は、quadrant、Gantt、user journey、timeline、
 sequence では `%%{x}%%%% c` と印字し、Langium の型では、
 `%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と印字します。
+Venn と C4 では `%%{x}%% %% c` と印字します。
 これらの形は、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -7586,7 +7756,7 @@ Venn と C4 ではコメントの後の空白を残して `%%{x}%% %% c  ` と�
 どの型でも除きます。
 ディレクティブと `%%` の間に空白があるとき（`%%{x}%%  %% c `）は、
 Langium の型は、`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 は `%%{x}%% %% c ` と印字し、残りの型は `%%{x}%%%% c` と印字します。
+Venn と C4 は `%%{x}%% %% c` と印字し、残りの型は `%%{x}%%%% c` と印字します。
 そのようなタイトルのディレクティブの前の U+2028 か U+2029 は（`title`、空白、
 U+2028、空白、`%%{x}%%%% c`）、コメントがディレクティブに接していても、
 間に空白があっても、タイトルを書かれたまま残すか、
@@ -7800,9 +7970,9 @@ Gantt、user journey、timeline、sequence、Venn、C4 の図では、
 タイトルの先頭の空白とタブについての例外はそれを認めません。
 どの図も、それを除くと別のタイトルを描きます。
 フォームフィードでも改行しない空白でも同じです。
-`%% c` の前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、Langium の型、Venn、
-C4 は書かれたままにし、quadrant は `%%{x}%%%% c` と印字し、Gantt、user journey、
-timeline、sequence は、文字と `%% c` の前の空白を残して、
+`%% c` の前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、
+quadrant は `%%{x}%%%% c` と印字し、Langium の型、Venn、C4、Gantt、
+user journey、timeline、sequence は、文字と `%% c` の前の空白を残して、
 その後の空白を除きます。
 ディレクティブと `%%` の間のタブは、quadrant では除き、
 その文字がディレクティブの前にないときは Gantt、user journey、timeline、
@@ -8017,7 +8187,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `%%{x}%%\u00a0T %%{y}%%`                        | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`                  | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%% U`                      | 書かれたまま                                               | `%%{x}%% T %%{y}%% U`                             |
-| `%%{x}%%  T  `                                  | `%%{x}%% T  `                                              | `%%{x}%% T`                                       |
+| `%%{x}%%  T  `                                  | `%%{x}%% T  `（`accTitle:`）、`%%{x}%% T`（`accDescr:`）   | `%%{x}%% T`                                       |
 | `T %%{x}%% U  `                                 | 書かれたまま                                               | `T %%{x}%% U`                                     |
 | `T %%{x}%%\u00a0U  `                            | 書かれたまま                                               | `T %%{x}%%\u00a0U`                                |
 | `T %%{x}%%  U  %%{y}%%  `                       | 書かれたまま                                               | `T %%{x}%%  U %%{y}%%`                            |
@@ -8300,6 +8470,16 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: info/title/title-directives-end-blanks-dropped]
 [fixture: railroad/title/title-directives-end-blanks-dropped]
 [fixture: pie/accessibility-lines/acc-directives-end-blanks-dropped]
+[fixture: pie/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: packet/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: treemap/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: radar/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: gitgraph/title-and-common-values/accdescr-leading-directive-end-blanks-dropped]
+[fixture: architecture/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: cynefin/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: wardley/accessibility/accdescr-leading-directive-end-blanks-dropped]
+[fixture: treeview/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: info/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
 [fixture: radar/accessibility-lines/acc-directives-end-blanks-dropped]
 [fixture: packet/accessibility-lines/acc-directives-end-blanks-dropped]
 [fixture: architecture/accessibility-lines/acc-directives-end-blanks-dropped]
@@ -8383,14 +8563,16 @@ Gantt 図のタイトルは、宣言が末尾を描くので、
 シーケンス図のタイトル。
 テキストの中の U+2028 か U+2029: ここに挙げた行のうち ishikawa
 図のリテラルを除く行。
-シーケンス図のタイトルでは、
-テキストの前にあるディレクティブがテキストの中にあります。
-mermaid.js がこのタイトルをキーワードから読むためで、
-そのディレクティブの後のテキストは、それだけでは書かれたままになりません。
-`title %%{x}%%  A  b  %%{z}%%` は `title %%{x}%% A  b  %%{z}%%` と印字します。
-最後のディレクティブの後に空白が続くときは、
-その前の空白とタブの連なりも空白 1 つにして、
-`title %%{x}%%  A  b  %%{z}%%  ` を `title %%{x}%% A b %%{z}%%` と印字します。
+シーケンス図のタイトルでは、テキストの前にディレクティブがあっても、
+テキストは書かれたままになりません。
+`title %%{x}%%  A  b  %%{z}%%` も `title %%{x}%%  A  b  %%{z}%%  ` も
+`title %%{x}%% A b %%{z}%%` と印字します。
+mermaid.js はタイトルを読む前にディレクティブを取り除き、
+どの対象の版もタイトルの中の連なりを空白 1 つと同じに描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+ディレクティブの脇にはブロックコメントの脇と同じ空白 1 つを与え、
+行末には空白もタブも残しません。
+Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字します。
 改行を含み、テキストを終えるディレクティブは、
 後に空白が続くときだけテキストの一部になり、
 そのときだけテキストを書かれたままにします。
@@ -8428,7 +8610,7 @@ Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くと�
 [fixture: timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
 [fixture: sequence/title/title-between-words-directive-gap-kept]
 [fixture: sequence/title/title-between-words-directive-blanks-gap-one-space]
-[fixture: sequence/title/title-leading-directive-gap-kept]
+[fixture: sequence/title/title-leading-directive-gap-one-space]
 [fixture: sequence/title/title-leading-directive-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-ending-line-break-directive-blanks-kept]
@@ -8465,7 +8647,7 @@ Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くと�
 [fixture: timeline/titles-and-sections/title-ignored-semicolon-blanks-gap-one-space]
 [fixture: journey/titles-and-sections/title-white-space-text-gap-kept]
 [fixture: journey/titles-and-sections/title-white-space-text-blanks-gap-one-space]
-[fixture: sequence/title/title-leading-directive-inner-run-gap-kept]
+[fixture: sequence/title/title-leading-directive-inner-run-runs-collapsed]
 [fixture: sequence/title/title-leading-directive-inner-run-blanks-runs-collapsed]
 [fixture: venn/title/title-ending-line-break-directive-blanks-runs-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-lines-end-blanks-dropped]
@@ -8956,10 +9138,13 @@ Prettier は `return  x;` を `return x;` と印字します。
 最後のディレクティブとテキストの間の空白とタブを、Gantt 図、ユーザージャーニー、
 タイムライン、シーケンス図で空白 1 つにします。
 `title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b %%{z}%%` と印字します。
-Venn 図と C4 図はそこを空白 1 つにし、タイトルのそれ以外を書かれたままにします。
-C4 図の `accDescription` も同じです。
-`title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b  %%{z}%%  `
-と印字します。
+Venn 図と C4 図は、そこと末尾のディレクティブの前を空白 1 つにし、
+テキストの末尾の空白は除きます。
+C4 図では `title` と `accDescription` の両方がそうです。
+`title %%{x}%%   A b  %%{z}%%  ` は `title %%{x}%% A b %%{z}%%` と印字します。
+宣言された [`white-space`](#同じに描かれるテキスト中の空白の連なり) が届く題は、
+末尾の空白まで書かれたまま残します。
+mermaid.js がその空白を描くためです。
 usecase 図では、`accTitle:` の行の末尾のディレクティブは、
 テキストの前にディレクティブがあっても同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  ` は `accTitle: %%{x}%% T %%{y}%%` と印字します。
@@ -8979,11 +9164,16 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 [fixture: sequence/title/title-padding-trailing-directive-blanks-dropped]
 [fixture: sequence/title/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-padding-trailing-directive-blanks-dropped]
-[fixture: venn/title/title-directive-padding-trailing-directive-blanks-kept]
+[fixture: venn/title/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/title-padding-trailing-directive-blanks-dropped]
-[fixture: c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/description-padding-trailing-directive-blanks-dropped]
-[fixture: c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-dropped]
+[fixture: venn/title/title-leading-directive-end-blanks-dropped]
+[fixture: c4/title-and-accdescription/title-leading-directive-end-blanks-dropped]
+[fixture: c4/title-and-accdescription/description-leading-directive-end-blanks-dropped]
+[fixture: venn/title/title-white-space-theme-css-leading-directive-kept]
+[fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture: usecase/direction-and-accessibility/acctitle-directive-before-text-trailing-directive-blanks-dropped]
 [fixture: usecase/direction-and-accessibility/acctitle-directives-before-text-trailing-directive-blanks-dropped]
 
@@ -11994,25 +12184,27 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 この宣言がある図でも表のとおりに印字します。
 ブラウザがその先頭の空白を落とすからです。
 
-| テキスト                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram の `title`                                                                                                                                                                            | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | 書かれたまま           | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| sequence diagram、Venn diagram、C4 diagram の `title`、C4 diagram の `accDescription`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、use case diagram の `accDescr:` の行                                                          | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                                                                                                                                                                              | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                     | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                   | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                     | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
-| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | `%%{init: {a;b}}%%+x  y` |
-| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
+| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram の `title`、flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| sequence diagram の `title`、use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                                                                  | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | 書かれたまま             |
+| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | 書かれたまま             |
+| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
+| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
+| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | `%%{init: {a;b}}%%+x  y` |
+| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart]
 [test: runs after a directive at the start of the text of a radar chart]
@@ -12301,193 +12493,88 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 その後のノーブレークスペースか U+2028、テキストの中の連なりのどれかを残し、
 ディレクティブのないテキストの行は、それを残さないからです。
 
-| テキスト                                                                                                                                                                                      | 列                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`                            | U+2028、空白をはさんだ 2 つのディレクティブ |
-| quadrant chart、Gantt chart、user journey、timeline の `title`、quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                   | 改行を含むディレクティブ                    |
-| sequence diagram、Venn diagram、C4 diagram の `title`、ishikawa diagram の `accDescr:` の行、Wardley map のリンクのテキスト                                                                   | U+2028 のほかのすべての列                   |
-| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、use case diagram の `accDescr:` の行 | すべての列                                  |
-| mindmap のノードのテキスト                                                                                                                                                                    | タブ、ノーブレークスペース、U+2028          |
-| flowchart と agentflow diagram の `accDescr:` の行                                                                                                                                            | U+2028                                      |
+| テキスト                                                                                                                                                                                                               | 列                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
+| quadrant chart、Gantt chart、user journey、timeline、sequence diagram の `title`、quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                          | 改行を含むディレクティブ                               |
+| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行                                                                           | ノーブレークスペース、U+2028                           |
+| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                    | ノーブレークスペース、U+2028、`;` を含むディレクティブ |
+| use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
+| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                   | U+2028 のほかのすべての列                              |
+| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行か `;` を含むディレクティブ      |
+| mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a pie chart that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the title of a Gantt chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the label of a quadrant of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a sequence diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a sequence diagram that starts with two directives that touch, and the same text without the directive]
+
 [test: the title of a sequence diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a Venn diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a Venn diagram that starts with two directives that touch, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a pie chart that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a pie chart that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the text of a mindmap node that starts with a directive and a tab, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a space, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a tab, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: a member line of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a radar chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a radar chart that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a packet diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a packet diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of an architecture diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of an architecture diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a gitGraph that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a gitGraph that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a cynefin diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a cynefin diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a treemap that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a treemap that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a treeView that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a treeView that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of an info diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of an info diagram that starts with two directives with a space between them, and the same text without the directive]
+
 [test: the title of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a railroad diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+
 [test: the title of a user journey that starts with a directive that holds a line break, and the same text without the directive]
 [test: the title of a timeline that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the title of a C4 diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the title of a C4 diagram that starts with two directives that touch, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a gitGraph that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a gitGraph that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a radar chart that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a radar chart that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a radar chart that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a packet diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a packet diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of an architecture diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of an architecture diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an architecture diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a cynefin diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a cynefin diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a cynefin diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a treemap that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a treemap that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a Wardley map that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
+
 [test: the accDescr line of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a treeView that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a treeView that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of an info diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of an info diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an info diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a railroad diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive that holds a line break, and the same text without the directive]
+
 [test: the accDescr line of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the accDescr line of an agentflow diagram that starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive]
@@ -12499,23 +12586,15 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and a tab, and the same text without the directive]
+
 [test: the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a use case diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with two directives that touch, and the same text without the directive]
+
 [test: the accDescr line of a use case diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a use case diagram that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and a space, and the same text without the directive]
+
 [test: the link text of a Wardley map that starts with a directive and two spaces, and the same text without the directive]
 [test: the link text of a Wardley map that starts with a directive and a tab, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and a no-break space, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and nothing, and the same text without the directive]
-[test: the link text of a Wardley map that starts with two directives with a space between them, and the same text without the directive]
-[test: the link text of a Wardley map that starts with two directives that touch, and the same text without the directive]
+
 [test: the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
 [test: the link text of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
@@ -12531,10 +12610,6 @@ Venn diagram の `title` を始めるディレクティブの後ろのノーブ�
 空白に替えたテキストを、上の表が与えるとおりに印字すると、対象にするどの版でも、
 別の画素と別の SVG で描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-
-[test: the title of a sequence diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the title of a Venn diagram that starts with a directive and a no-break space, and the same text without the directive]
 
 class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
 その表に載っていて、この空白は、空白かタブが書かれたときは、
@@ -12592,8 +12667,6 @@ mermaid.js は、空白のある形からも、テキストに接する形から
 ディレクティブの後ろにテキストがないとき、コメントがあるとき、
 別のディレクティブの後ろにあるときは、その行を書かれたままにします。
 
-[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: nothing after a directive that holds a semicolon at the start of the text of a Wardley map]
 [test: nothing after a directive that holds a semicolon at the start of the text of a railroad diagram]
 [test: two spaces after a directive that holds a semicolon at the start of the text of a Wardley map]
@@ -13487,7 +13560,7 @@ class 図の `classDef` は、例が数えていても、色を書かれたま�
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
 `classDef k fill:#FFF` と `classDef k fill:#fff` でテキストが異なるためです。
-state 図の `style` も、最初のスタイルの後のスタイルに `:` がない所では、
+state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 色を書かれたまま残します。
 対象にする版の一部は、そこに `style` 文を持たず、`style A fill:#FFF` を、
 状態 `style` と `A`、および状態 `fill` の説明 `#FFF` として描くので、
@@ -13611,14 +13684,19 @@ Venn 図の `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` になり
 場所は、sequence 図の `rect` のテキストと、
 `box` のテキストのうち mermaid.js がブラウザーに尋ねる部分（仕様の
 `color-candidate`）と、Venn 図の `style` のプロパティの値です。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前に空白があるかどうかは、
-`rect`、`box`、Venn 図の `style` のどれでも、書かれたままです。
-`rect` と `box` では、そこにある空白とタブの連なりは、
-テキストのほかの部分と同じく空白 1 つにして印字します。
-詳しくは [トークンの間の空白](./sequence.ja.md#トークンの間の空白) と
-[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+こうした関数の、コンマの前、開き括弧 `(` の直後、
+閉じ括弧 `)` の直前にある空白とタブは、`rect`、`box`、
+Venn 図の `style` のどれでも取り除きます。
+`rect rgb( 191 ,223,255 )` は `rect rgb(191, 223, 255)` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
+Prettier は `f( a , b )` を `f(a, b);` と印字します。
+そこにあるディレクティブは、両側の字句に接し、コンマの後のディレクティブは、
+両側に空白を 1 つずつ置きます。
+詳しくは [トークンの間のディレクティブ](#トークンの間のディレクティブ)
 を参照してください。
-Venn 図の `style` では、空白は連なりも含めて書かれたままです。
+`rect rgb( 1 %%{init: {}}%% ,2,3)` は、
+`rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
+`rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 色関数とするのは、小文字の `rgb(`、`rgba(`、`hsl(`、`hsla(` で、
 引数は `rgb` と `hsl` が 3 個、`rgba` と `hsla` が 4 個、
 どれも数字と多くても 1 つの点から成り、百分率には後ろに `%` を付け、
@@ -13666,29 +13744,33 @@ Venn 図には色関数がありません。
 [fixture: sequence/colors/functions-spaced]
 [fixture: sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced]
 [fixture: venn/colors/functions-that-some-or-no-browser-reads-spaced]
-[fixture: sequence/colors/function-padding-kept]
-[fixture: sequence/colors/function-padding-runs-printed-as-one-space]
+[fixture: sequence/colors/function-padding-dropped]
+[fixture: sequence/colors/function-padding-runs-dropped]
+[fixture: sequence/directives/color-function-gaps]
+[fixture: sequence/colors/function-directive-touching-comma]
 [fixture: sequence/colors/function-single-tab-printed-as-one-space]
-[fixture: sequence/colors/function-comma-runs-printed-as-one-space]
-[fixture: sequence/colors/function-open-paren-single-tab-printed-as-one-space]
-[fixture: sequence/colors/function-before-comma-single-tab-printed-as-one-space]
-[fixture: sequence/colors/function-close-paren-single-tab-printed-as-one-space]
+[fixture: sequence/colors/function-comma-runs-printed-as-comma-space]
+[fixture: sequence/colors/function-open-paren-single-tab-dropped]
+[fixture: sequence/colors/function-before-comma-single-tab-dropped]
+[fixture: sequence/colors/function-close-paren-single-tab-dropped]
 [fixture: sequence/colors/function-after-comma-tab-run-printed-as-one-space]
 [fixture: sequence/colors/function-after-comma-space-tab-mix-printed-as-one-space]
-[fixture: sequence/colors/rect-leading-and-comma-padding-kept]
-[fixture: sequence/colors/rect-open-paren-padding-kept]
-[fixture: sequence/colors/rect-close-paren-padding-kept]
-[fixture: sequence/colors/box-open-paren-padding-kept]
-[fixture: sequence/colors/box-close-paren-padding-kept]
-[fixture: sequence/colors/box-comma-padding-kept]
+[fixture: sequence/colors/rect-leading-and-comma-padding-dropped]
+[fixture: sequence/colors/rect-open-paren-padding-dropped]
+[fixture: sequence/colors/rect-close-paren-padding-dropped]
+[fixture: sequence/colors/box-open-paren-padding-dropped]
+[fixture: sequence/colors/box-close-paren-padding-dropped]
+[fixture: sequence/colors/box-comma-padding-dropped]
 [fixture: sequence/colors/functions-as-written]
 [fixture: sequence/colors/functions-beside-comment-marks-and-directives]
 [fixture: venn/colors/functions-spaced]
-[fixture: venn/colors/function-padding-kept]
-[fixture: venn/colors/function-padding-runs-kept]
-[fixture: venn/colors/function-open-paren-padding-kept]
-[fixture: venn/colors/function-close-paren-padding-kept]
-[fixture: venn/colors/function-comma-padding-kept]
+[fixture: venn/colors/function-padding-dropped]
+[fixture: venn/colors/function-padding-runs-dropped]
+[fixture: venn/directives/color-function-gaps]
+[fixture: venn/colors/function-directive-touching-comma]
+[fixture: venn/colors/function-open-paren-padding-dropped]
+[fixture: venn/colors/function-close-paren-padding-dropped]
+[fixture: venn/colors/function-comma-padding-dropped]
 [fixture: venn/colors/functions-as-written]
 
 mermaid.js は、色を書かれたままの大文字小文字で Db と図に残し、
@@ -13756,7 +13838,7 @@ Venn のテストケースは 18 回の SVG が同じで、残りは、
 を使います。
 スタイルを持つ Db の場所で、書かれた色を小文字にしたものになっている色は、
 書かれた大文字小文字を採ります。
-また、書かれた色関数と、コンマの後ろの空白だけが違う色関数も、
+また、書かれた色関数と、括弧とコンマの横の空白とタブだけが違う色関数も、
 sequence 図の box の `fill` と `rect` の開始のメッセージ、
 Venn 図のスタイルのプロパティの値で、書かれたものを採ります。
 ほかの違いは、上の定義で色でないのに小文字で印字されたテキスト、
@@ -14759,7 +14841,7 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 `accDescr { a b style:#x %%{x}%%; }` と、
 `accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` は
 `accDescr { a b style:#x %%{x}%%; %%{y}%% }` と印字します。
-本文の最初の語の前にディレクティブがある形は、本文の連なりを残し、
+本文の最初の語の前にディレクティブがある形も、本文の連なりは空白 1 つにし、
 `;` の後ろは上と同じに印字します。
 そのディレクティブの隣の空白は、図種で違います。
 use case 図と treeView 図は、木が `{` の後ろの空白を本文に含めるので、
@@ -14768,8 +14850,8 @@ use case 図と treeView 図は、木が `{` の後ろの空白を本文に含�
 最初の語に接して印字します。
 原文の空白が何であっても同じです。
 `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` を、
-その 2 図種では `accDescr {  %%{x}%%  a   b style:#x; %%{y}%% }` と、
-ほかの 9 図種では `accDescr { %%{x}%%a   b style:#x; %%{y}%% }` と印字します。
+その 2 図種では `accDescr {  %%{x}%%  a b style:#x; %%{y}%% }` と、
+ほかの 9 図種では `accDescr { %%{x}%%a b style:#x; %%{y}%% }` と印字します。
 ディレクティブの両側がスペース 2 つでなくタブのときは、
 その 2 図種はタブを書かれたままにし、9 図種はスペースのときと同じに印字します。
 
@@ -15598,7 +15680,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   state 図は、どちらかを含む行を書かれたまま印字します。
   （[行区切り文字を含む state の行](#行区切り文字を含む-state-の行)）。
 
-  [test: accessibility blocks: state text-with-ls-kept]
+[test: accessibility blocks: state text-with-ls-kept]
 
 - イベントモデリング図か、ishikawa 図の場合です。
   イベントモデリング図の説明は、書かれたまま残します。
@@ -16904,10 +16986,15 @@ GWT には開始波括弧がありません。
 続けて並ぶ値の間に規則 1 が与える空白です。
 （[同じに描かれるスタイル](#同じに描かれるスタイル)を参照）。
 単なる改行を結合する見出しでも、初回からこの空白にそろえます。
-注釈類、複数行のスタイル値、セミコロンの影響がある行は既存の配置を保ちます。
+ER 図の `classDef` と `style` の文では、
+最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
+ほかの注釈類、複数行のスタイル値、セミコロンの影響がある行は、
+既存の配置を保ちます。
 
 [fixture: er/styles-and-classes/style-unit-padding]
 [fixture: er/styles-and-classes/over-lines-joined]
+[fixture: er/styles-and-classes/styles-after-directive]
+[fixture: er/multi-line-statements/style-comment-continuation]
 [fixture: requirement/styles-and-classes/style-unit-padding]
 
 ## `;` を含む行
@@ -18740,30 +18827,30 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   取り除くと、対象にする版の一部で図が変わるためです。
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
 
-  [test: er/statements-one-per-line/R63-er-ascii-after-LS-e]
-  [test: er/statements-one-per-line/R44-er-after-separator-LS-e]
-  [test: er/statements-one-per-line/R44-er-after-separator-PS-e]
-  [test: er/statements-one-per-line/R74-er-LS-g-comment]
-  [test: er/statements-one-per-line/R74-er-LS-g-directive]
-  [test: er/statements-one-per-line/R74-er-PS-g-comment]
-  [test: er/statements-one-per-line/R74-er-PS-g-directive]
+[test: er/statements-one-per-line/R63-er-ascii-after-LS-e]
+[test: er/statements-one-per-line/R44-er-after-separator-LS-e]
+[test: er/statements-one-per-line/R44-er-after-separator-PS-e]
+[test: er/statements-one-per-line/R74-er-LS-g-comment]
+[test: er/statements-one-per-line/R74-er-LS-g-directive]
+[test: er/statements-one-per-line/R74-er-PS-g-comment]
+[test: er/statements-one-per-line/R74-er-PS-g-directive]
 
-  対象にする版の一部は 1 つの名前として読み、描画が違います。
-  ほかの版は、ASCII 外の文字がある形を拒否するか、両方の形を同じに描きます。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
-  `class`、`classDef`、`style`、`direction` は、
-  そうした文字があってもなくても同じに描きます。
-  キーワードとその後ろの間にディレクティブがあっても、変わりません。
+対象にする版の一部は 1 つの名前として読み、描画が違います。
+ほかの版は、ASCII 外の文字がある形を拒否するか、両方の形を同じに描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
+`class`、`classDef`、`style`、`direction` は、
+そうした文字があってもなくても同じに描きます。
+キーワードとその後ろの間にディレクティブがあっても、変わりません。
 
-  [fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/subgraph-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/end-directive-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
-  [corpus fixture: er/lex-keyword-end-then-e-acute]
-  [corpus fixture: er/lex-keyword-subgraph-then-e-acute]
-  [corpus fixture: er/db-subgraph-direction-after-nested-end-line-separator]
+[fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/subgraph-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/end-directive-then-name-outside-ascii-kept]
+[fixture: er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
+[corpus fixture: er/lex-keyword-end-then-e-acute]
+[corpus fixture: er/lex-keyword-subgraph-then-e-acute]
+[corpus fixture: er/db-subgraph-direction-after-nested-end-line-separator]
 
 - U+2028 か U+2029 で始まる文のうち、後ろに文が続き、対象にする版の一部が、
   その行を空白の終わりから `class` の文、または方向の行として読むものです。
@@ -18779,74 +18866,73 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
 
-  [test: er/statements-one-per-line/R45-er-class-LS-d]
-  [test: er/statements-one-per-line/R45-er-class-LS-e]
-  [test: er/statements-one-per-line/R45-er-class-PS-d]
-  [test: er/statements-one-per-line/R45-er-class-PS-e]
-  [test: er/statements-one-per-line/R45-er-second-name-LS-d]
-  [test: er/statements-one-per-line/R45-er-second-name-LS-e]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-LS-d]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-LS-e]
-  [test: er/statements-one-per-line/R45-er-second-name-PS-d]
-  [test: er/statements-one-per-line/R45-er-second-name-PS-e]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-PS-d]
-  [test: er/statements-one-per-line/R45-er-nonascii-name-PS-e]
-  [test: er/statements-one-per-line/class-names-after-directive-ls]
-  [test: er/statements-one-per-line/class-second-name-after-directive-ps]
+[test: er/statements-one-per-line/R45-er-class-LS-d]
+[test: er/statements-one-per-line/R45-er-class-LS-e]
+[test: er/statements-one-per-line/R45-er-class-PS-d]
+[test: er/statements-one-per-line/R45-er-class-PS-e]
+[test: er/statements-one-per-line/R45-er-second-name-LS-d]
+[test: er/statements-one-per-line/R45-er-second-name-LS-e]
+[test: er/statements-one-per-line/R45-er-nonascii-name-LS-d]
+[test: er/statements-one-per-line/R45-er-nonascii-name-LS-e]
+[test: er/statements-one-per-line/R45-er-second-name-PS-d]
+[test: er/statements-one-per-line/R45-er-second-name-PS-e]
+[test: er/statements-one-per-line/R45-er-nonascii-name-PS-d]
+[test: er/statements-one-per-line/R45-er-nonascii-name-PS-e]
+[test: er/statements-one-per-line/class-names-after-directive-ls]
+[test: er/statements-one-per-line/class-second-name-after-directive-ps]
 
-  引用符つきの名前や、別名・クラス・属性のある名前は、名前に数えません。
-  `class "A" "a"` は、1 行でも別の行でも拒否されます。
-  方向の行の規則は、`direction`、空白、方向（`TB`、`BT`、`RL`、`LR`。
-  大文字小文字は問いません。空白は改行を含められます）を含む、
-  次の行末までを 1 つの行として取ります。
-  `A direction LR` と `A B direction LR` は、
-  その版では実体 `A` のない方向の行で、別の行に置くと `A` が実体になります。
-  最初の文の終わりが `direction` で、
-  値の後ろに文が続く場合（`direction LR B`）も同じで、
-  値のある行を書かれたまま印字します。
-  `direction` と値だけの場合（`direction LR`、値が次の行にあって、
-  後ろに何もない場合）は、別の行に置いても同じ方向の行です。
-  ほかの語（`classes`、`directionX`、名前）で始まる文は、
-  別の行に置いても同じに描かれます。
-  名前の中にある U+2028（`B` U+2028 `class A a`、
-  `B` U+2028 `C direction LR`）は、規則の取る範囲がその区切りで終わるので、
-  同じです。
-  語を含むディレクティブも、mermaid.js が先に取り除くので、同じです。
-  条件は行だけを読み、ほかの文が何を宣言するかは読みません。
-  後ろの文が実体 `A` をもう一度宣言する場合は、どちらの形も同じに描かれますが、
-  行は書かれたままにします。
+引用符つきの名前や、別名・クラス・属性のある名前は、名前に数えません。
+`class "A" "a"` は、1 行でも別の行でも拒否されます。
+方向の行の規則は、`direction`、空白、方向（`TB`、`BT`、`RL`、`LR`。
+大文字小文字は問いません。空白は改行を含められます）を含む、
+次の行末までを 1 つの行として取ります。
+`A direction LR` と `A B direction LR` は、その版では実体 `A` のない方向の行で、
+別の行に置くと `A` が実体になります。
+最初の文の終わりが `direction` で、
+値の後ろに文が続く場合（`direction LR B`）も同じで、
+値のある行を書かれたまま印字します。
+`direction` と値だけの場合（`direction LR`、値が次の行にあって、
+後ろに何もない場合）は、別の行に置いても同じ方向の行です。
+ほかの語（`classes`、`directionX`、名前）で始まる文は、
+別の行に置いても同じに描かれます。
+名前の中にある U+2028（`B` U+2028 `class A a`、`B` U+2028 `C direction LR`）は、
+規則の取る範囲がその区切りで終わるので、同じです。
+語を含むディレクティブも、mermaid.js が先に取り除くので、同じです。
+条件は行だけを読み、ほかの文が何を宣言するかは読みません。
+後ろの文が実体 `A` をもう一度宣言する場合は、どちらの形も同じに描かれますが、
+行は書かれたままにします。
 
-  [test: a line of two ER statements that starts with U+2028]
-  [test: a line that starts with U+2029 and class, and two more statements]
-  [test: a line that starts with U+2028 and direction, and two more statements]
-  [test: a statement with U+2028 and class after a space, and two more statements]
-  [test: a line that starts with U+2028 and a name, and one more statement]
-  [test: a line that starts with U+2028 and a word that starts like class]
-  [test: a line that starts with U+2028 and a word that starts like direction]
-  [test: a line that starts with U+2028, a name, and a direction line]
-  [test: a line that starts with U+2029, two names, and a direction line]
-  [test: a line that starts with U+2028, a relationship, and a direction line]
-  [test: a direction line after a name and a name that starts with U+2028]
-  [test: a line that starts with U+2028 and direction, and a value on the next line that a statement follows]
-  [test: a line that starts with U+2028, a name, and a direction line with a directive before its value]
-  [test: a line that starts with U+2028, a name, and a direction line in upper case]
-  [test: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
-  [test: a line that starts with U+2028 and CLASS in upper case, and two more statements]
-  [test: a line in an ER subgraph that starts with U+2028, a name, and a direction line]
-  [test: a line that starts with U+2028 and direction, and its value alone]
-  [test: a line that starts with U+2028 and a name that ends with direction, and its value alone]
-  [test: a line that starts with U+2028 and direction, and a value glued to a letter]
-  [test: a line that starts with U+2028 and direction, and a relationship that starts with its value]
-  [test: a line that starts with U+2028, a name, and direction without a direction]
-  [test: a line that starts with U+2028, a name, a second U+2028, and a direction line]
-  [test: a line that starts with U+2028 and direction, its value, and a statement on the next line]
-  [test: a line that starts with U+2028 and a name, and a directive that holds a direction]
-  [test: a line that starts with U+2028 and class, and one more statement]
-  [test: a line that starts with U+2028 and class, and a name on the next line]
-  [test: a line that starts with U+2028 and class, and two names in quotes]
-  [test: a line that starts with U+2028 and class, and a name with a class]
-  [test: a line that starts with U+2028, a space, and class]
-  [test: a line that starts with U+2028, a space, a name, and a direction line]
+[test: a line of two ER statements that starts with U+2028]
+[test: a line that starts with U+2029 and class, and two more statements]
+[test: a line that starts with U+2028 and direction, and two more statements]
+[test: a statement with U+2028 and class after a space, and two more statements]
+[test: a line that starts with U+2028 and a name, and one more statement]
+[test: a line that starts with U+2028 and a word that starts like class]
+[test: a line that starts with U+2028 and a word that starts like direction]
+[test: a line that starts with U+2028, a name, and a direction line]
+[test: a line that starts with U+2029, two names, and a direction line]
+[test: a line that starts with U+2028, a relationship, and a direction line]
+[test: a direction line after a name and a name that starts with U+2028]
+[test: a line that starts with U+2028 and direction, and a value on the next line that a statement follows]
+[test: a line that starts with U+2028, a name, and a direction line with a directive before its value]
+[test: a line that starts with U+2028, a name, and a direction line in upper case]
+[test: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
+[test: a line that starts with U+2028 and CLASS in upper case, and two more statements]
+[test: a line in an ER subgraph that starts with U+2028, a name, and a direction line]
+[test: a line that starts with U+2028 and direction, and its value alone]
+[test: a line that starts with U+2028 and a name that ends with direction, and its value alone]
+[test: a line that starts with U+2028 and direction, and a value glued to a letter]
+[test: a line that starts with U+2028 and direction, and a relationship that starts with its value]
+[test: a line that starts with U+2028, a name, and direction without a direction]
+[test: a line that starts with U+2028, a name, a second U+2028, and a direction line]
+[test: a line that starts with U+2028 and direction, its value, and a statement on the next line]
+[test: a line that starts with U+2028 and a name, and a directive that holds a direction]
+[test: a line that starts with U+2028 and class, and one more statement]
+[test: a line that starts with U+2028 and class, and a name on the next line]
+[test: a line that starts with U+2028 and class, and two names in quotes]
+[test: a line that starts with U+2028 and class, and a name with a class]
+[test: a line that starts with U+2028, a space, and class]
+[test: a line that starts with U+2028, a space, a name, and a direction line]
 
 - 1 行にある複数の属性のうち、
   別の属性の後にある属性が `~` を 2 つ持つ形（`int a List~int~ b`）です。
@@ -19006,7 +19092,7 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   その後ろの語末の大文字のシグマは `ς` になります。
   空白など、ほかの空白の後ろなら `σ` です。
 
-  [test: U+FEFF between the items of a list]
+[test: U+FEFF between the items of a list]
 
 - 呼び出しの名前の、中の空白。
   `f ()` と `f()` は 2 つの関数を呼びますが、引数の空白は 1 つの形で印字します。
@@ -19222,7 +19308,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 - U+2028 か U+2029 で終わる図のコメント。
   その後ろのテキストは新しい行なので、そこに改行を書きます。
 
-  [test: U+2028 after a comment after a shape]
+[test: U+2028 after a comment after a shape]
 
 - mermaid.js が拒否する空行（既知の差異
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)）。
@@ -19462,7 +19548,7 @@ mermaid.js は sankey 図を CSV として読みます。
 - テキストの末尾にあるタブ、U+00A0、U+3000、U+2028、U+2029、U+FEFF は、
   mermaid.js がそこでだけ受理するもので、落とします。
 
-  [test: U+3000 at the end of the text without a line feed]
+[test: U+3000 at the end of the text without a line feed]
 
 ## 単位、引用符、字句解析器で決まる XY チャートの行
 
@@ -19572,7 +19658,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
   書かれたまま印字します。
 
-  [test: U+2028 between the words of a title]
+[test: U+2028 between the words of a title]
 
 - 既知の差異 `title-digit-after-axis-statement` の入力は、仕様は受理し、
   mermaid.js は拒否します。
@@ -19686,11 +19772,11 @@ mermaid.js は sankey 図を CSV として読みます。
   アクセシビリティツリーでのテキストの名前が変わります（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
-  [test: U+2028 between the words of a text]
-  [test: U+2028 around the arrow of an axis]
-  [test: quadrant: a U+2028 inside the title]
-  [test: U+2028 before the string of the title of a quadrant chart]
-  [test: U+2028 before the string with a text of the title of a quadrant chart]
+[test: U+2028 between the words of a text]
+[test: U+2028 around the arrow of an axis]
+[test: quadrant: a U+2028 inside the title]
+[test: U+2028 before the string of the title of a quadrant chart]
+[test: U+2028 before the string with a text of the title of a quadrant chart]
 
 通常の点とクラスのスタイルは `name: value` と印字します。
 スタイルのプロパティは、名前に 1 つの値を与えるので、
@@ -19781,7 +19867,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [行区切り](./sequence.ja.md#行区切り)が空白とタブと同じに印字する所を除いて、
   書かれたまま印字します。
 
-  [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
+[test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 
 ## U+2028 か U+2029 の後のコメント行
 
@@ -20225,7 +20311,7 @@ flowchart、class、state でも、そのような行で、コンマが色に直
 空白かタブを挟んで続くときは、色を小文字に印字します。
 ただし、[同じに描かれる色](#同じに描かれる色)が書かれたまま残す色は別です。
 class 図の `classDef` と、
-2 つ目以降のスタイルに `:` がない state 図の `style` です。
+スタイルに 2 つ目の `:` がない state 図の `style` です。
 class 図の `classDef k fill:#FFF,stroke:#ABC` と、
 state 図の `style A fill:#F00,x` は、色を書かれたまま残します。
 
@@ -20488,29 +20574,29 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   そのような行の CRLF の改行は、
   ほかの所と同じく LF で印字します（[行末](#行末)を参照）。
 
-  [test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-  [test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-  [test: a statement on the line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a statement before a name on its line, with a comment line after U+2028 inside the name of an ER entity]
-  [test: two comment lines with text between them after U+2028 inside the name of an ER entity]
-  [test: two comment lines with text between them after U+2028 inside the name of a class]
-  [test: a comment line after U+2028 inside the name of an ER entity, with CRLF line breaks]
-  [test: a comment line after U+2028 inside the name of a class, with CRLF line breaks]
+[test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
+[test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
+[test: a statement on the line after a comment line after U+2028 inside the name of an ER entity]
+[test: a statement before a name on its line, with a comment line after U+2028 inside the name of an ER entity]
+[test: two comment lines with text between them after U+2028 inside the name of an ER entity]
+[test: two comment lines with text between them after U+2028 inside the name of a class]
+[test: a comment line after U+2028 inside the name of an ER entity, with CRLF line breaks]
+[test: a comment line after U+2028 inside the name of a class, with CRLF line breaks]
 
 - 空行、空白だけの行、単独の行にあるディレクティブは、
   その後にコメント行が続くとき、領域に入ります。
   領域と一緒に取り除かれ、数も順序も問わず、行はそれをまたいで続きます。
 
-  [test: an empty line and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: two empty lines and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of an ER entity]
-  [test: an empty line and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: two empty lines and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: a directive line and a comment line after a comment line after U+2028 inside the name of a class]
-  [test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of a class]
+[test: an empty line and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: two empty lines and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of an ER entity]
+[test: an empty line and a comment line after a comment line after U+2028 inside the name of a class]
+[test: a line of only whitespace and a comment line after a comment line after U+2028 inside the name of a class]
+[test: two empty lines and a comment line after a comment line after U+2028 inside the name of a class]
+[test: a directive line and a comment line after a comment line after U+2028 inside the name of a class]
+[test: an empty line, a directive line, and a comment line after a comment line after U+2028 inside the name of a class]
 
 - その後にコメント行が続かないとき、それらは行を終わらせます。
   空行、空白だけの行、単独の行にあるディレクティブ（その行の終わりで）、
@@ -20522,12 +20608,12 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   文の残りには、flowchart の辺の残り、requirement のブロック、
   xychart の向きがあります。
 
-  [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
-  [test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
-  [test: an empty line after a comment line after U+2028, and the block of a requirement on the next line]
-  [test: a directive line after a comment line after U+2028, and the block of a requirement on the next line]
-  [test: an empty line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
-  [test: a directive line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
+[test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
+[test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
+[test: an empty line after a comment line after U+2028, and the block of a requirement on the next line]
+[test: a directive line after a comment line after U+2028, and the block of a requirement on the next line]
+[test: an empty line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
+[test: a directive line after a comment line after U+2028 at the header, and the orientation on the next line, in an xychart]
 
 - ディレクティブの中の U+2028 や U+2029
   はディレクティブと一緒に取り除かれるため、図のコメントを終わらせることも、
@@ -20535,7 +20621,7 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   そのようなディレクティブの前後にあるコメントの断片は、1 つのコメントのまま、
   書かれたまま印字します。
 
-  [test: a diagram comment joined past a closed directive that holds U+2028]
+[test: a diagram comment joined past a closed directive that holds U+2028]
 
 ## フロントマター
 
@@ -21381,7 +21467,10 @@ pie は次の物理行の値を結合しません。
 隠れた YAML と隠れた `DIRECTIVE` は `PieIgnoredText` であり、
 先頭のフロントマターや `Root` のディレクティブとは別です。
 隠れた形の範囲全体を原文の位置に保ちます。
-閉じの空白は EOF でも保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れた YAML の閉じの後の空白を取り除くと拒否されます。
 詳しくは [Hidden YAML](./pie.ja.md#hidden-yaml) を参照してください。
 範囲外の必須 LF と端の空行は [pie の空行](./pie.ja.md#blank-lines) に従います。
@@ -21402,7 +21491,9 @@ YAML は共有の正の最小幅を保ちます。
 物理改行、BOM、末尾改行の処理は共有します。
 Markdown
 の埋め込み先は最後のコードブロック行の空白を隠れた形の境界も含め削ります。
-後続の文の前にある内部の隠れた形の境界の空白は必要です。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは [隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ)
+を参照してください。
 
 [fixture: pie/indentation/indent-zero]
 [fixture: pie/frontmatter-yaml/frontmatter-zero]
@@ -21463,7 +21554,10 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 
 `GitgraphIgnoredText` は図固有の隠れた YAML/`DIRECTIVE` を保持し、
 実フロントマターと大域的なディレクティブとは別です。
-隠れた形の範囲全体を所有位置に残し、閉じの余白は EOF でも保持します。
+隠れた形の範囲全体を所有位置に残し、閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の必須 LF と端の空行は [gitgraph の空行](./gitgraph.ja.md#blank-lines)
 に従います。
 隠れた YAML の閉じの列も残します。
@@ -21490,7 +21584,9 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 [説明ブロックの字下げ](#説明ブロックの字下げ)に従ってそろえます。
 物理改行・BOM・終端改行は共通の埋め込み先の経路です。
 Markdown は本文の最終行の余白を消しますが、
-本文途中の隠れた形の余白は必要なままです。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは [隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ)
+を参照してください。
 
 [corpus fixture: gitgraph/title-next-line]
 [fixture: gitgraph/title-and-common-values/a11y-no-next-line]
@@ -21536,7 +21632,11 @@ info の公開 Db 要約は、title とアクセシビリティの代入があ�
 
 `InfoIgnoredText` は実フロントマターや `Root` ディレクティブと別に、
 隠れた YAML/`DIRECTIVE` を元の所有位置に保ちます。
-隠れた形の範囲全体と閉じの余白を EOF でも保ちます。
+隠れた形の範囲全体を保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れたディレクティブの後の余白を取り除くと、拒否されるためです。
 詳しくは [Hidden directives](./info.ja.md#hidden-directives)
 を参照してください。
@@ -21558,7 +21658,7 @@ Prettier が `if(a){b();}` の `b();` を字下げする形と同じです。
 [fixture: info/hidden-yaml/yaml-block-space]
 [fixture: info/hidden-yaml/yaml-block-spare]
 [fixture: info/hidden-directives/hidden-title-space]
-[fixture: info/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: info/trailing-whitespace/trailing-hidden-eof-dropped]
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 [fixture: info/frontmatter-yaml/frontmatter-zero-minimum]
 
@@ -21635,7 +21735,11 @@ HTML と実体参照は、変えると描画が変わるため、書かれたま
 
 `PacketIgnoredText` は図固有の隠れた YAML・`DIRECTIVE` を、
 実フロントマターと `Root` ディレクティブから分けて保持します。
-名前付きの所有位置で隠れた形の範囲全体と、EOF を含む閉じの余白を保ちます。
+名前付きの所有位置で隠れた形の範囲全体を保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 これらは、後続文に可視 EOL があるかを決め得るためです。
 範囲外の必須 LF と端の空行は [packet の空行](./packet.ja.md#blank-lines)
 に従います。
@@ -21664,7 +21768,9 @@ init の削除は行設定を変え得ます。
 条件になる語もその位置に保ちます。
 物理 EOL、BOM、末尾改行と Markdown 処理は共有です。
 Markdown は本文の最終行の余白を除きます。
-内部の隠れた形の余白は引き続き必要です。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは [隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ)
+を参照してください。
 
 [fixture: packet/title/title-no-next]
 [fixture: packet/accessibility-lines/a11y-empty-next]
@@ -21723,7 +21829,11 @@ Markdown では埋め込みを辞退して本文を修復しません。
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 図固有の隠れた YAML・`DIRECTIVE` の原文全体を AST の所有ノードに保ち、
-範囲外で消費される LF と閉じの余白も保持します。
+範囲外で消費される LF も保持します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 これらの境界が受理を決め得ます。
 見出し自身の隠れた形の直後だけ予備の LF は不要で、
 見出し行の文は文としての境界を必要とします。
@@ -21766,7 +21876,9 @@ C4 検出の例外は追加しません。
 パーサーの失敗は単独では修復出力のない構文エラーとなり、
 Markdown は埋め込みを辞退します。
 Markdown の埋め込み先は本文の最終行の余白を除きますが、
-内部の隠れた形の余白は必要です。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは [隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ)
+を参照してください。
 
 [corpus fixture: architecture/div-directive-name]
 [corpus fixture: architecture/div-semicolon-parent-id]
@@ -21851,7 +21963,7 @@ style に似たラベルと結合すると、別の文の値が変わりうる�
 [fixture: radar/hidden-forms/named-entry-hidden-owners]
 [fixture: radar/hidden-boundaries/header-axis-suffix]
 [fixture: radar/hidden-boundaries/hidden-title-space]
-[fixture: radar/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: radar/trailing-whitespace/trailing-hidden-eof-dropped]
 [fixture: radar/retained-prefix/retained-leading-lf]
 [fixture: radar/frontmatter-yaml/frontmatter-safe]
 [fixture: radar/semicolons/semicolon-selected-kept]
@@ -22572,7 +22684,11 @@ railroad では規則の必須終端や ABNF のコメントの印がその対�
 
 common line と説明ブロックは共有の配置に従います。
 隠れた YAML と図固有のディレクティブは AST の所有ノードごとに
-`RailroadIgnoredText` の範囲全体を保ち、範囲外の消費 LF と閉じの余白も残します。
+`RailroadIgnoredText` の範囲全体を保ち、範囲外の消費 LF も残します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し自身の形だけにヘッダーの端の例外を使います。
 本文の形は、見出しの行から文を移した後も共有の予備 LF 規則に従います。
 保持する前置部分全体を保ち、無効だった YAML がフロントマターになるのを防ぎます。
@@ -22725,8 +22841,11 @@ mermaid が 1 行として読む範囲で数えます。
 [test: wardley/semicolons/style-comment-both-connected]
 [fixture: wardley/semicolons/style-inside-global]
 
-隠れた形は木の所有ノードで原文の範囲を保ち、
-消費 LF と閉じの余白を共有規則で保護します。
+隠れた形は木の所有ノードで原文の範囲を保ち、消費 LF を共有規則で保護します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 pipeline の開き括弧と子文には、幅 0 でも可視 LF が必要です。
 隠れた形の LF では代用できません。
 見出し自身の形だけにヘッダーの端の例外を使います。
@@ -22865,8 +22984,10 @@ cynefin 固有の差異や受理を決める設定キーは加えません。
 単独の構文解析失敗は構文エラーを通じてファイルを変えず、
 Markdown は埋め込みを辞退します。
 CR・CRLF と先頭 BOM は共有の埋め込み先の制限に従います。
-Markdown は最終コード行の隠れた形の余白を削りますが、単独整形では保ち、
-必要な内部の余白も保護します。
+Markdown は最終コード行の隠れた形の余白を削り、単独の整形も印字しません。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは [隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ)
+を参照してください。
 
 [corpus fixture: cynefin/directive-arrow-inside]
 [corpus fixture: cynefin/semicolon-arrow-inside]
@@ -22969,7 +23090,9 @@ Eventmodeling の Db は、
 参照と併記した行内データも、全出現を残します。
 GWT の節・項目は範囲で終わる共有の本文経路を使います。
 隠れた YAML と図固有の `DIRECTIVE` は元の所有ノードで 1 回印字し、
-消費 LF と閉じの空白は隠れた形を扱う共有規則で保護します。
+消費 LF は隠れた形を扱う共有規則で保護します。
+隠れた形の後の空白とタブは、
+[隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ) に従います。
 見出し前の保持形があれば前置部分全体を保ち、本物のフロントマターにしません。
 安全な本物のフロントマターだけを保護条件付き YAML 整形処理に通します。
 

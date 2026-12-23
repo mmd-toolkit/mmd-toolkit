@@ -907,8 +907,10 @@ mermaid.js はその前後の空白を、
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` は、
 `style A fill: url(a ,  b:  c), stroke: blue` と印字します。
-`url(` の括弧の両端の空白も、書かれたまま残します。
-`style A fill:url( a,b )` は、`style A fill: url( a,b )` と印字します。
+`url(` の括弧の両端の空白とタブは取り除きます。
+`style A fill:url( a,b )` は、
+`style A fill: url(a,b)` と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%` は、括弧の外にある最後のスタイルの一部です。
 `style A fill:url(a ,  b) %% c` は、
 `style A fill: url(a ,  b) %% c` と印字します。
@@ -1140,7 +1142,8 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k fill:red /* a ,  b */` は、
 `classDef k fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`classDef k fill:url( a,b )` は括弧の両端の空白を残します。
+括弧の両端の空白とタブは取り除きます。
+`classDef k fill:url( a,b )` は `classDef k fill: url(a,b)` と印字します。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 `style` と同じに読みます。
 `,` の横の空白とタブについては、

@@ -2321,8 +2321,11 @@ chart]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
@@ -3873,12 +3876,15 @@ ends the statement. Some of the versions that count reject `accTitle: T%%{!s}%%`
 followed by a line break and a statement when the space after the hidden form is
 taken away (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep authored boundaries for axis/curve/options too, even though they need no
-EOL. Only the header's own hidden forms use the header-edge exception; a
-statement kept on its line still has a body boundary. Group-final member
-suffixes enter that same shared path. Preserve multiple suffixes, forms after
-visible EOL and closer padding even at EOF; excess exterior blanks use the
-shared blank-line rule.
+Axis, curve, and options statements need no EOL, so the padding after their
+hidden forms is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only the header's own hidden forms use the header-edge exception; a statement
+kept on its line still has a body boundary. Group-final member suffixes enter
+that same shared path. Preserve multiple suffixes, forms after visible EOL and
+closer padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+excess exterior blanks use the shared blank-line rule.
 
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
@@ -4101,9 +4107,9 @@ axis/curve/options statements and description closers, since Prettier prints no
 whitespace at the end of a line in JavaScript, CSS, or YAML. Shared common-line
 trimming handles value edges. Keep physical value continuations,
 directive/hidden interiors, protected segments and retained prefixes; comments
-follow [Comments](#comments). Hidden closer padding remains before another
-statement, where it can decide acceptance. At the end of the text it stays as
-written.
+follow [Comments](#comments). Hidden closer padding remains where a statement
+needs it. At the end of the text it is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 
@@ -4111,7 +4117,7 @@ written.
 
 [fixture: radar/trailing-whitespace/trailing-label-kept]
 
-[fixture: radar/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: radar/trailing-whitespace/trailing-hidden-eof-dropped]
 
 Input (escaped):
 `"radar-beta \t\naxis North \t\ncurve trial{4} \t\nticks 7 \t\naccDescr {Detail} \t\n"`.

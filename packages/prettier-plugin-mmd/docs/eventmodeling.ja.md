@@ -1369,8 +1369,13 @@ eventmodeling accDescr
 見出し前・本文、必須・任意の名前付きの隙間、修飾名の末尾、tag、
 GWT 節・項目の隙間を保ちます。
 保持 YAML と図固有の `DIRECTIVE` を設定として解釈しません。
-隠れた形を扱う共有経路が内部の列、消費 LF、閉じの先読み空白を保ち、
+隠れた形を扱う共有経路が内部の列と消費 LF を保ち、
 普通の本文開始記号は本文の段に揃えます。
+フレーム、モデルのエンティティ、`gwt` 文、アクセシビリティのブロックは、
+後の改行を必要としないので、
+その行の末尾の隠れた形の後の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、本文で隠れた形を開く行を、
 周りの行と同じ段に置きます。
 Prettier は、ブロックの中の行を、何を持つ行でも同じ段に印字するためです。
@@ -1427,7 +1432,9 @@ Prettier は `x = 1; // c` のように文の後に書かれたコメントを�
 
 [fixture: eventmodeling/hidden-forms/adjacent-yaml-closer-source-whole]
 
-[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-retained]
+[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-dropped]
+
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
 [fixture: eventmodeling/hidden-forms/no-spare-lf-required-before-ordinary-frame]
 
@@ -2265,7 +2272,7 @@ mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
 を参照してください。
 末尾の LF はすでに読む文字です。
-必要な隠れた形・data の閉じの空白と保護原文は字句上の終端を保ち、
+data の閉じの空白と保護原文は字句上の終端を保ち、
 閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
 共有の末尾方針に揃えつつ、ブロック終端トークンの先読みの変更を避けます。
 
@@ -2274,7 +2281,7 @@ mermaid.js は、読む前にテキストへ LF を足します。
 
 [fixture: eventmodeling/final-newline/final-native-comment-newline]
 
-[fixture: eventmodeling/final-newline/final-hidden-closer-padding-kept]
+[fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 

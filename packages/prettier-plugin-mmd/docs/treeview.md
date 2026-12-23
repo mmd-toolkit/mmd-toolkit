@@ -2061,58 +2061,58 @@ forms of an `accTitle:` and an `accDescr:` line (see
 gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break space, and
 the other `\u` forms are the characters of that number.
 
-| Written after the keyword | `title `              | `accTitle: `          | `accDescr: `          |
-| ------------------------- | --------------------- | --------------------- | --------------------- |
-| `T  %%{x}%%  `            | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%`   |
-| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
-| `T  %%{x}%%%% c`          | `T %%{x}%%%% c`       | `T %%{x}%%%% c`       | `T %%{x}%%%% c`       |
-| `T %%{x}%%  U  %%{y}%%  ` | as written            | as written            | as written            |
-| `T %%{x}%% U  `           | as written            | as written            | as written            |
-| `T %%{x}%%\u00a0`         | as written            | as written            | as written            |
-| `T %%{x}%%\u3000`         | as written            | as written            | as written            |
-| `T %%{x}%%\u2003`         | as written            | as written            | as written            |
-| `T %%{x}%%\u0085`         | as written            | as written            | as written            |
-| `T %%{x}%%\u2028`         | as written            | as written            | as written            |
-| `T %%{x}%%\u2029`         | as written            | as written            | as written            |
-| `T %%{x}%%;`              | as written            | as written            | as written            |
-| `T %%{x}%%\t`             | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u00a0%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u2028%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u2028%%{x}%%  `        | as written            | as written            | as written            |
-| `T\u2029%%{x}%%  `        | as written            | as written            | as written            |
-| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`      |
-| `T\u3000%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u2003%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u2029%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\u0085%%{x}%%`          | as written            | as written            | as written            |
-| `T %%{x}%%\u00a0%% c`     | as written            | as written            | as written            |
-| `T %%{x}%%\u3000%% c`     | as written            | as written            | as written            |
-| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
-| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
-| `T\t%%{x}%%`              | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `T\t%%{x}%%\t`            | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
-| `%%{x}%%  T  `            | `%%{x}%% T`           | `%%{x}%% T  `         | `%%{x}%% T  `         |
-| `%%{x}%% T`               | as written            | as written            | as written            |
-| `%%{x}%%\tT`              | `%%{x}%% T`           | `%%{x}%% T`           | `%%{x}%% T`           |
-| `%%{x}%%\u00a0T`          | `%%{x}%% T`           | as written            | as written            |
-| `%%{x}%%\u3000T`          | `%%{x}%% T`           | as written            | as written            |
-| `%%{x}%%\u2003T`          | `%%{x}%% T`           | as written            | as written            |
-| `%%{x}%%  T\u00a0`        | `%%{x}%% T`           | `%%{x}%% T\u00a0`     | `%%{x}%% T\u00a0`     |
-| `%%{x}%%\u2028T`          | as written            | as written            | as written            |
-| `%%{x}%%\u2029T`          | as written            | as written            | as written            |
-| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`     |
-| `%%{x}%%  T\u2028`        | `%%{x}%% T`           | `%%{x}%% T\u2028`     | `%%{x}%% T\u2028`     |
-| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`     |
-| `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
-| `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
-| `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
-| `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
-| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
-| `%%{x}%%  `               | as written            | as written            | as written            |
-| `%%{x}%%\t`               | as written            | as written            | as written            |
-| `%%{x}%%  %%{y}%%  `      | as written            | as written            | as written            |
+| Written after the keyword | `title `            | `accTitle: `          | `accDescr: `        |
+| ------------------------- | ------------------- | --------------------- | ------------------- |
+| `T  %%{x}%%  `            | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%` | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%` |
+| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
+| `T  %%{x}%%%% c`          | `T %%{x}%%%% c`     | `T %%{x}%%%% c`       | `T %%{x}%%%% c`     |
+| `T %%{x}%%  U  %%{y}%%  ` | as written          | as written            | as written          |
+| `T %%{x}%% U  `           | as written          | as written            | as written          |
+| `T %%{x}%%\u00a0`         | as written          | as written            | as written          |
+| `T %%{x}%%\u3000`         | as written          | as written            | as written          |
+| `T %%{x}%%\u2003`         | as written          | as written            | as written          |
+| `T %%{x}%%\u0085`         | as written          | as written            | as written          |
+| `T %%{x}%%\u2028`         | as written          | as written            | as written          |
+| `T %%{x}%%\u2029`         | as written          | as written            | as written          |
+| `T %%{x}%%;`              | as written          | as written            | as written          |
+| `T %%{x}%%\t`             | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u00a0%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u2028%%{x}%%  `        | as written          | as written            | as written          |
+| `T\u2029%%{x}%%  `        | as written          | as written            | as written          |
+| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`    |
+| `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u2029%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u0085%%{x}%%`          | as written          | as written            | as written          |
+| `T %%{x}%%\u00a0%% c`     | as written          | as written            | as written          |
+| `T %%{x}%%\u3000%% c`     | as written          | as written            | as written          |
+| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
+| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
+| `T\t%%{x}%%`              | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\t%%{x}%%\t`            | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `%%{x}%%  T  `            | `%%{x}%% T`         | `%%{x}%% T  `         | `%%{x}%% T`         |
+| `%%{x}%% T`               | as written          | as written            | as written          |
+| `%%{x}%%\tT`              | `%%{x}%% T`         | `%%{x}%% T`           | `%%{x}%% T`         |
+| `%%{x}%%\u00a0T`          | `%%{x}%% T`         | as written            | as written          |
+| `%%{x}%%\u3000T`          | `%%{x}%% T`         | as written            | as written          |
+| `%%{x}%%\u2003T`          | `%%{x}%% T`         | as written            | as written          |
+| `%%{x}%%  T\u00a0`        | `%%{x}%% T`         | `%%{x}%% T\u00a0`     | `%%{x}%% T\u00a0`   |
+| `%%{x}%%\u2028T`          | as written          | as written            | as written          |
+| `%%{x}%%\u2029T`          | as written          | as written            | as written          |
+| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`   | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`   |
+| `%%{x}%%  T\u2028`        | `%%{x}%% T`         | `%%{x}%% T\u2028`     | `%%{x}%% T\u2028`   |
+| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
+| `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%  `               | as written          | as written            | as written          |
+| `%%{x}%%\t`               | as written          | as written            | as written          |
+| `%%{x}%%  %%{y}%%  `      | as written          | as written            | as written          |
 
 After the text, a tab after the last directive is left out like spaces, and a
 no-break space, U+3000, U+2003, U+0085, U+2028, U+2029, a `;`, and text after it
@@ -2428,8 +2428,8 @@ last directive stays touching: `accDescr: T  %%{x}%%%% c` is printed
 that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
-are printed as a title is, but where a value starts with directives and holds
-text after them, the line keeps the whitespace at its end
+are printed as a title is, but where an `accTitle:` value starts with directives
+and holds text after them, the line keeps the whitespace at its end
 (`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `).
 
 [corpus fixture: treeview/space-acctitle-tab] [corpus fixture:

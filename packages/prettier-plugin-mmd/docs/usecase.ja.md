@@ -1374,6 +1374,8 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
 Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
 書かれたまま印字します。
+括弧のすぐ内側の空白とタブは取り除きます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: classes-and-styles/declaration-order-and-repetition]
@@ -1676,10 +1678,9 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 `accDescr: a   b style:#x  %%{x;}%%  ;` は、
 `accDescr: a b style:#x %%{x;}%%;` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
-`accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
-ディレクティブが前にあると書かれたままにします。
+テキストの前のディレクティブは、これを何も変えません。
 `accDescr: A  b  %%{z}%%  ` は `accDescr: A b %%{z}%%` と印字し、
-`accDescr: %%{x}%% A  b  %%{z}%%  ` は `accDescr: %%{x}%% A  b %%{z}%%`
+`accDescr: %%{x}%% A  b  %%{z}%%  ` は `accDescr: %%{x}%% A b %%{z}%%`
 と印字します。
 最後のディレクティブの前の隙間は、どちらでも空白 1 つにします。
 `accTitle: %%{x}%% T  %%{init: {`、改行、`}}%%`、空白 2 つは、

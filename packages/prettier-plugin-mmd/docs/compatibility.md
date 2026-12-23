@@ -3424,12 +3424,12 @@ the result of a row names an `id`, the page held a `script` element of type
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\ncritical first\nA->>B: x\noption A  b\nA->>B: y\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\ncritical first\nA->>B: x\noption A b\nA->>B: y\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 reads the text and stops with an error when it draws it, and draws the compared one; the others draw them the same                                                       |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbreak A  b\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nbreak A b\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 reads the text and stops with an error when it draws it, and draws the compared one; the others draw them the same                                                       |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(0,   0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(   0   ,0,255   )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(\t\t0\t\t,0,255\t\t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(\t 0 \t,0,255 \t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb( 0 , 0, 255 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(   0   ,0,255   ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(\t\t0\t\t,0,255\t\t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(\t 0 \t,0,255 \t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb( 0 , 0, 255 ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(   0   ,0,255   )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(\t\t0\t\t,0,255\t\t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nrect rgb(\t 0 \t,0,255 \t)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(0, 0, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(   0   ,0,255   ) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(\t\t0\t\t,0,255\t\t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox rgb(\t 0 \t,0,255 \t) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox rgb(0, 0, 255) Team\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\nbox Team  name\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox Team name\nparticipant A\nend\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)         | `sequenceDiagram\ntitle %%{x}%% A  b\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\ntitle %%{x}%%A  b\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb(191,223,255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
@@ -3446,8 +3446,8 @@ the result of a row names an `id`, the page held a `script` element of type
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb(10%,20%,30%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgb(10%, 20%, 30%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb(191,223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb(191,  223,   255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\nrect rgb(191, 223, 255)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb( 1 ,2,3 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  rect rgb( 1 , 2, 3 )\n    A ->> B: x\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
-| [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox rgb( 1,2,3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  box rgb( 1, 2, 3) Team\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgb( 1 ,2,3 )\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sequenceDiagram\n  rect rgb(1, 2, 3)\n    A ->> B: x\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
+| [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox rgb( 1,2,3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  box rgb(1, 2, 3) Team\n    participant A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nparticipant A\nparticipant B\nrect aqua\nA->>B: one\nend\nrect rgb(1,2,3) extra\nA->>B: two\nend\nrect rgb(1,2)\nA->>B: three\nend\nrect hsl(120,100,50)\nA->>B: four\nend\nrect rgb(10%,20,30)\nA->>B: five\nend\nrect rgb(var(--a),2,3)\nA->>B: six\nend\nrect RGB(1,2,3)\nA->>B: seven\nend\nrect rgba(1,2,3)\nA->>B: eight\nend\nbox transparent Team\nparticipant C\nend\nbox rgb(33,66,99) Team (x)\nparticipant D\nend\nbox rgb(33,66,99) Team (x,y)\nparticipant E\nend\nbox Team (a,b)\nparticipant F\nend\nbox RGB(33,66,99) Team\nparticipant G\nend\nbox rgb (33,66,99) Team\nparticipant H\nend\nbox hsl(120,100,50) Team\nparticipant I\nend\n` | `sequenceDiagram\n  participant A\n  participant B\n  rect aqua\n    A ->> B: one\n  end\n  rect rgb(1,2,3) extra\n    A ->> B: two\n  end\n  rect rgb(1,2)\n    A ->> B: three\n  end\n  rect hsl(120,100,50)\n    A ->> B: four\n  end\n  rect rgb(10%,20,30)\n    A ->> B: five\n  end\n  rect rgb(var(--a),2,3)\n    A ->> B: six\n  end\n  rect RGB(1,2,3)\n    A ->> B: seven\n  end\n  rect rgba(1,2,3)\n    A ->> B: eight\n  end\n  box transparent Team\n    participant C\n  end\n  box rgb(33,66,99) Team (x)\n    participant D\n  end\n  box rgb(33,66,99) Team (x,y)\n    participant E\n  end\n  box Team (a,b)\n    participant F\n  end\n  box RGB(33,66,99) Team\n    participant G\n  end\n  box rgb (33,66,99) Team\n    participant H\n  end\n  box hsl(120,100,50) Team\n    participant I\n  end\n` | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nparticipant A\nparticipant B\nrect rgb(1,2,3) %% c\nA->>B: one\nend\nrect rgb(1,%%{init: {}}%%2,3)\nA->>B: two\nend\nrect rgb(1,2,3);A->>B: three\nend\nrect wrap: rgb(1,2,3)\nA->>B: four\nend\nbox rgb(1,2,3) %%{init: {}}%%\nparticipant C\nend\nbox rgb(1,2,3) T %% c\nparticipant D\nend\nbox rgb(1,2,3)T\nparticipant E\nend\n`                                                                                                                                                                                                                                                                                                                         | `sequenceDiagram\n  participant A\n  participant B\n  rect rgb(1,2,3) %% c\n    A ->> B: one\n  end\n  rect rgb(1, %%{init: {}}%%2, 3)\n    A ->> B: two\n  end\n  rect rgb(1, 2, 3)\n    A ->> B: three\n  end\n  rect wrap: rgb(1, 2, 3)\n    A ->> B: four\n  end\n  box rgb(1, 2, 3) %%{init: {}}%%\n    participant C\n  end\n  box rgb(1, 2, 3) T %% c\n    participant D\n  end\n  box rgb(1, 2, 3)T\n    participant E\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#lists-separated-by-commas)                                    | `sequenceDiagram\nA->>B: x\nNote over A,B: note\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\nA->>B: x\nNote over A, B: note\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
@@ -5636,6 +5636,70 @@ every version that counts, is not in the table. The block of an eventmodeling
 diagram stands on the header line, and the formatter keeps it whole (see
 [Description blocks](./eventmodeling.md#description-blocks)).
 
+## Spaces and tabs after a hidden form
+
+A directive that mermaid.js does not read as one, as `%%{!x}%%`, and a hidden
+`---` block take the line feed right after them. With a space or a tab between,
+they leave that line feed, and it ends the line. Those spaces and tabs stay
+where they are what ends a statement that needs a line feed: a statement stands
+before the form, another statement follows, and no other line feed that reaches
+mermaid.js stands between the two. Lines of hidden forms, comments, and
+directives between them are read through, also a next statement that stands
+after a form or a directive on its line. A line feed right after a form does not
+reach mermaid.js, and the removal of a comment line takes its line feed and the
+empty lines before it. Where several places of spaces and tabs could end the
+statement, the first stays. mermaid.js rejects the text without them (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+Such statements are those of architecture, gitGraph, info, packet, pie, and
+wardley diagrams, a title, an accessibility line, and an accessibility block of
+a radar chart and of a cynefin chart, and a transition of a cynefin chart.
+
+[fixture: architecture/hidden-boundaries/yaml-space] [fixture:
+gitgraph/hidden-directives/commit-line-feed-kept] [fixture:
+info/hidden-yaml/yaml-block-space] [fixture:
+packet/hidden-directives/hidden-multiple] [fixture:
+pie/hidden-directives/hidden-after-space-comment-line] [fixture:
+wardley/hidden-boundaries/hidden-closing-space] [fixture:
+wardley/hidden-boundaries/pipeline-child-space] [fixture:
+radar/hidden-boundaries/hidden-title-space] [fixture:
+radar/hidden-boundaries/hidden-acctitle-space] [fixture:
+cynefin/hidden-boundaries/boundary-suffix-directive-space] [fixture:
+cynefin/hidden-boundaries/title-line-feed-kept] [fixture:
+pie/hidden-directives/space-before-form-line] [fixture:
+pie/hidden-directives/space-before-comment-and-form-lines] [fixture:
+pie/hidden-directives/space-before-form-and-statement] [fixture:
+pie/hidden-directives/space-before-yaml-block] [fixture:
+pie/hidden-directives/space-on-form-line] [fixture:
+pie/hidden-directives/space-on-form-line-after-comment] [fixture:
+pie/hidden-directives/space-after-yaml-block] [fixture:
+pie/hidden-directives/space-before-directive-and-statement] [fixture:
+pie/hidden-directives/space-twice-first-kept] [fixture:
+gitgraph/hidden-directives/space-before-form-line]
+
+A railroad statement, an axis, a curve, and an option of a radar chart, a domain
+and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
+and an accessibility block of an eventmodeling diagram need none: mermaid.js
+reads the next line with and without the spaces, so they are whitespace at the
+end of a line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+leaves out.
+
+[fixture: railroad/hidden-boundaries/ir-closing-padding] [fixture:
+railroad/hidden-boundaries/ebnf-closing-padding] [fixture:
+railroad/hidden-boundaries/peg-closing-padding] [fixture:
+radar/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
+cynefin/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
+eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+
+All other spaces and tabs after a form are left out as whitespace at the end of
+a line: after the header, where another line feed ends the statement, as that of
+an empty line or a directive line, and at the end of the text.
+
+[fixture: pie/hidden-yaml/yaml-padding] [fixture:
+pie/hidden-yaml/yaml-after-space-empty-line] [fixture:
+pie/hidden-yaml/yaml-after-space-directive-line] [fixture:
+info/hidden-directives/hidden-header-eof-padding] [fixture:
+gitgraph/hidden-directives/standalone-closing-padding]
+
 ## Whitespace at the end of a style
 
 Spaces and tabs at the end of a `style`, `classDef`, or `linkStyle` statement
@@ -6808,12 +6872,12 @@ the words of a style are values that follow one another, and Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. CSS reads a run as one
 whitespace, so the figure is the same, except where the run is a character of
 the value, and there it stays as written: inside a string (`"…"` or `'…'`),
-inside a comment (`/* … */`), inside the parentheses of `url(`, and the escape
-after a backslash, which CSS reads as part of the value: the hexadecimal digits
-(at most six) and the one space or tab that follows them, or else the next
-character, so that `a\   b` is printed `a\  b`, and `Arial\20   Black` is
-printed `Arial\20  Black`. A string, a comment, or `url(` that is not closed
-runs to the end of the style.
+inside a comment (`/* … */`), inside the parentheses of `url(` but not at their
+ends, and the escape after a backslash, which CSS reads as part of the value:
+the hexadecimal digits (at most six) and the one space or tab that follows them,
+or else the next character, so that `a\   b` is printed `a\  b`, and
+`Arial\20   Black` is printed `Arial\20  Black`. A string, a comment, or `url(`
+that is not closed runs to the end of the style.
 
 [fixture: flowchart/whitespace-between-tokens/style-string-runs-kept] [fixture:
 flowchart/whitespace-between-tokens/style-backslash-run-spaced] [fixture:
@@ -6895,6 +6959,30 @@ er/styles-and-classes/style-words-run-spaced] [fixture:
 requirement/styles-and-classes/style-words-run-spaced] [fixture:
 class/whitespace-between-tokens/style-words-directive-kept] [fixture:
 flowchart/whitespace-between-tokens/style-words-directive-kept]
+
+The spaces and tabs just inside a parenthesis of a style are dropped, in the
+diagrams whose styles can hold one: `fill:rgb( 1, 2, 3 )` is printed
+`fill: rgb(1, 2, 3)`, and `fill:url( a,b )` is printed `fill: url(a,b)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `rgb( 1 , 2 )` in CSS as `rgb(1, 2)` and `url( a,b )` as
+`url(a,b)`. CSS does not read the whitespace at the ends of the parentheses of
+`url(`, so it names the same resource. Inside a string or a comment, and after a
+backslash, the whitespace is part of the value and stays. In a `style` of a
+state diagram whose styles hold no second `:`, the whitespace stays: 10.9.8
+reads the line as states and the description of one, which it draws as it is. A
+line with a second `:`, in the same style or in a later one, 10.9.8 rejects, and
+the whitespace is left out: `style A fill:rgb( 1, 2, 3 ),stroke:red` is printed
+`style A fill: rgb(1, 2, 3), stroke: red`, and
+`style A fill:url( http://e.com/a )` is printed
+`style A fill: url(http://e.com/a)`.
+
+[fixture: block/styles/style-parenthesis-padding-dropped] [fixture:
+treemap/styles/class-def-parenthesis-padding-dropped] [fixture:
+state/whitespace-between-tokens/style-parenthesis-padding-kept] [fixture:
+state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 The styles of a statement stay as written where a style holds a line break or a
 U+2028 or U+2029, where a directive stands inside the statement, before the end
@@ -7299,6 +7387,85 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
+| `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
+| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
+| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
+| `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T\u00a0%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
+| `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
+| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
+| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
+| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
+| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
+| `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
+| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c`   | `%%{x}%% %%{y}%% %% c`   |
+| `T %% c %%{x}%%`               | as written                      | as written             | as written                         | as written               | as written               |
+| `T %%{x}%%\u00a0%% c`          | as written                      | as written             | as written                         | as written               | as written               |
+| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | as written             | as written                         | as written               | as written               |
+| `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
+| `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written               | as written               |
+| ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| a space and `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
+| `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T\u2003%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T\u000b%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T\u000c%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T\ufeff%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
+| `T\u2028`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `T  \u2028`                    | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `T\u2029`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `%%{x}%%\u00a0%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written               |
+| `%%{x}%%\u3000%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written               |
+| `%%{x}%%\u2003%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written               |
+| `%%{x}%%\t%% c`                | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\u2028T`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `\u2029T`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
+| `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u000b%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u000c%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\ufeff%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `\u2028%%{x}%% T`              | as written                      | as written             | as written                         | as written               | as written               |
+| `\u2029%%{x}%% T`              | as written                      | as written             | as written                         | as written               | as written               |
+| `\u000cT`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `T\u000c`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | as written                         | as written               | as written               |
+| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`    | `\u00a0%%{x}%%  %% c`    |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
+| `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+|                                |                                 |                        |                                    |                          |                          | base |
+| Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn                     | C4                       |
+| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
+| `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written               | as written               |
+| `T %%{x}%%\u00a0`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T %%{x}%%\u3000`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `T %%{x}%%\u2003`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
+| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`             | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
+| `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
 | `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
 | `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
@@ -7350,8 +7517,8 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u3000%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written               |
 | `%%{x}%%\u2003%% c`            | as written                      | `%%{x}%%%% c`          | as written                         | as written               | as written               |
 | `%%{x}%%\t%% c`                | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
-| `\u2028T`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
-| `\u2029T`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
+| `\u2028T`                      | `T`                             | as written             | as written                         | as written               | as written               |
+| `\u2029T`                      | `T`                             | as written             | as written                         | as written               | as written               |
 | `T\u2028  `                    | `T`                             | `T`                    | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
 | `\u2028%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2029%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
@@ -7428,16 +7595,16 @@ types.
 A title of directives and `%%` text only (`%%{x}%%  %% c  `, and the same with
 two directives) is printed `%%{x}%%%% c` in a quadrant chart, a Gantt chart, a
 user journey, a timeline, and a sequence diagram, as `%%{x}%%  %% c` by the
-Langium types where `%%` starts a comment, and as `%%{x}%% %% c  ` in a Venn
-diagram and a C4 diagram, which keep the spaces after the comment: the forms are
-drawn the same in every version that counts (see
+Langium types where `%%` starts a comment, and as `%%{x}%% %% c` in a Venn
+diagram and a C4 diagram: the forms are drawn the same in every version that
+counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Where the `%%` touches the directive, spaces and tabs before the directive of
 such a title (` %%{x}%%%% c`) are left out by every type; with spaces between
 the directive and the `%%` (`%%{x}%%  %% c `), the Langium types print
 `%%{x}%%  %% c` where `%%` starts a comment, a Venn diagram and a C4 diagram
-print `%%{x}%% %% c `, and the remaining types print `%%{x}%%%% c`. A U+2028 or
-a U+2029 before the directive of such a title (`title`, a space, a U+2028, a
+print `%%{x}%% %% c`, and the remaining types print `%%{x}%%%% c`. A U+2028 or a
+U+2029 before the directive of such a title (`title`, a space, a U+2028, a
 space, and `%%{x}%%%% c`), with the comment touching the directive or with
 spaces between them, keeps the title as written or moves the directive and the
 comment to a line of their own, by what follows the title: the table below gives
@@ -7648,20 +7815,20 @@ sequence diagram, a Venn diagram, and a C4 diagram the character starts the text
 of the title (the title of the Db is the character and `%% c`), which the
 exception for the spaces and tabs at the start of a title does not cover, and
 each of them draws the title otherwise without it, for a form feed and for a
-no-break space. With spaces around the `%% c` (`\u00a0%%{x}%%  %% c  `), the
-Langium types, a Venn diagram, and a C4 diagram keep the title as written, a
-quadrant chart prints `%%{x}%%%% c`, and a Gantt chart, a user journey, a
-timeline, and a sequence diagram keep the character and the spaces before the
-`%% c` and leave out the spaces after it. A tab between the directive and the
-`%%` is left out by a quadrant chart, by a Gantt chart, a user journey, a
-timeline, and a sequence diagram where that character does not stand before the
-directive, and stays in the other types, with the same drawing. Where it stands
-there (`\u00a0%%{x}%%`, a tab, and `%% c`), a Gantt chart, a user journey, a
-timeline, and a sequence diagram keep the tab as they keep the spaces. A
-no-break space, U+3000, or U+2003 between them is left out by a quadrant chart
-and stays in the other types: the eleven Langium types draw the same with and
-without it, and a Gantt chart, a user journey, a timeline, a sequence diagram, a
-Venn diagram, and a C4 diagram draw other text without it.
+no-break space. With spaces around the `%% c` (`\u00a0%%{x}%%  %% c  `), a
+quadrant chart prints `%%{x}%%%% c`, and the Langium types, a Venn diagram, a C4
+diagram, a Gantt chart, a user journey, a timeline, and a sequence diagram keep
+the character and the spaces before the `%% c` and leave out the spaces after
+it. A tab between the directive and the `%%` is left out by a quadrant chart, by
+a Gantt chart, a user journey, a timeline, and a sequence diagram where that
+character does not stand before the directive, and stays in the other types,
+with the same drawing. Where it stands there (`\u00a0%%{x}%%`, a tab, and
+`%% c`), a Gantt chart, a user journey, a timeline, and a sequence diagram keep
+the tab as they keep the spaces. A no-break space, U+3000, or U+2003 between
+them is left out by a quadrant chart and stays in the other types: the eleven
+Langium types draw the same with and without it, and a Gantt chart, a user
+journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram draw
+other text without it.
 
 After the text, two directives and a comment (`T  %%{x}%%  %%{y}%%  %% c`) are
 printed with one space before each by the Langium types.
@@ -7867,7 +8034,7 @@ an accDescr: line]
 | `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                           | `%%{x}%% T %%{y}%% U`                               |
-| `%%{x}%%  T  `                             | `%%{x}%% T  `                                                        | `%%{x}%% T`                                         |
+| `%%{x}%%  T  `                             | `%%{x}%% T  ` (`accTitle:`), `%%{x}%% T` (`accDescr:`)               | `%%{x}%% T`                                         |
 | `T %%{x}%% U  `                            | as written                                                           | `T %%{x}%% U`                                       |
 | `T %%{x}%%\u00a0U  `                       | as written                                                           | `T %%{x}%%\u00a0U`                                  |
 | `T %%{x}%%  U  %%{y}%%  `                  | as written                                                           | `T %%{x}%%  U %%{y}%%`                              |
@@ -8161,7 +8328,24 @@ treeview/title/title-directives-end-blanks-dropped] [fixture:
 info/title/title-directives-end-blanks-dropped] [fixture:
 railroad/title/title-directives-end-blanks-dropped] [fixture:
 pie/accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
-radar/accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
+pie/accessibility-lines/accdescr-leading-directive-end-blanks-dropped] [fixture:
+packet/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+treemap/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+radar/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+gitgraph/title-and-common-values/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+architecture/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+cynefin/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: wardley/accessibility/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+treeview/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture:
+info/accessibility-lines/accdescr-leading-directive-end-blanks-dropped]
+[fixture: radar/accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 packet/accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 architecture/accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 gitgraph/title-and-common-values/acc-directives-end-blanks-dropped] [fixture:
@@ -8237,15 +8421,16 @@ last directive, since the declaration keeps the end of the text
 (`title A  b  %%{z}%%` and two spaces). A directive between the words: the title
 of a Gantt chart, a user journey, a timeline, and a sequence diagram. A U+2028
 or U+2029 in the text: every line named here but the ishikawa literal. In the
-title of a sequence diagram, a directive that precedes the text is in the text,
-since mermaid.js reads that title from the keyword on, and the text after it
-does not stay as written by itself: `title %%{x}%%  A  b  %%{z}%%` is printed
-`title %%{x}%% A  b  %%{z}%%`, and where whitespace follows the last directive,
-the runs of spaces and tabs before it are printed as one space too,
-`title %%{x}%%  A  b  %%{z}%%  ` being printed `title %%{x}%% A b %%{z}%%`. A
-directive that holds a line break and ends the text is part of the text only
-where whitespace follows it, and keeps the text as written only then:
-`title A  b  %%{init: {`, a line break, and `}}%%` is printed
+title of a sequence diagram, directives that precede the text do not keep it as
+written: `title %%{x}%%  A  b  %%{z}%%` and `title %%{x}%%  A  b  %%{z}%%  ` are
+both printed `title %%{x}%% A b %%{z}%%`. mermaid.js removes the directives
+before it reads the title, every version that counts draws the runs of the title
+as one space, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space beside a directive, as beside a block comment, and no spaces or
+tabs at the end of a line: Prettier prints `x = a;   /*x*/   /*y*/  ` as
+`x = a; /*x*/ /*y*/`. A directive that holds a line break and ends the text is
+part of the text only where whitespace follows it, and keeps the text as written
+only then: `title A  b  %%{init: {`, a line break, and `}}%%` is printed
 `title A b %%{init: {`, a line break, and `}}%%`, and with whitespace after the
 `}}%%` the whole text stays as written. The title of a Venn diagram and an
 ishikawa literal print the text as in the first form whether or not whitespace
@@ -8284,7 +8469,7 @@ journey/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
 timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
 [fixture: sequence/title/title-between-words-directive-gap-kept] [fixture:
 sequence/title/title-between-words-directive-blanks-gap-one-space] [fixture:
-sequence/title/title-leading-directive-gap-kept] [fixture:
+sequence/title/title-leading-directive-gap-one-space] [fixture:
 sequence/title/title-leading-directive-blanks-gap-one-space] [fixture:
 gantt/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
 [fixture:
@@ -8338,7 +8523,8 @@ gantt/titles-and-sections/title-ignored-semicolon-blanks-gap-one-space]
 timeline/titles-and-sections/title-ignored-semicolon-blanks-gap-one-space]
 [fixture: journey/titles-and-sections/title-white-space-text-gap-kept] [fixture:
 journey/titles-and-sections/title-white-space-text-blanks-gap-one-space]
-[fixture: sequence/title/title-leading-directive-inner-run-gap-kept] [fixture:
+[fixture: sequence/title/title-leading-directive-inner-run-runs-collapsed]
+[fixture:
 sequence/title/title-leading-directive-inner-run-blanks-runs-collapsed]
 [fixture: venn/title/title-ending-line-break-directive-blanks-runs-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-lines-end-blanks-dropped]
@@ -8814,13 +9000,16 @@ the keyword: Prettier prints `return  x;` as `return x;`. Where directives
 precede the text, all the spaces and tabs between the last of them and the text
 are printed as one space in Gantt, user journey, timeline, and sequence
 diagrams: `title %%{x}%%   A b  %%{z}%%  ` is printed
-`title %%{x}%% A b %%{z}%%`. A Venn diagram and a C4 diagram print one space
-there and keep the rest of the title as written, and so does the
-`accDescription` of a C4 diagram: `title %%{x}%%   A b  %%{z}%%  ` is printed
-`title %%{x}%% A b  %%{z}%%  `. In a usecase diagram, the directives at the end
-of an `accTitle:` line are printed the same where directives precede the text:
-`accTitle: %%{x}%% T  %%{y}%%  ` is printed `accTitle: %%{x}%% T %%{y}%%`. The
-trailing directive follows
+`title %%{x}%% A b %%{z}%%`. A Venn diagram and a C4 diagram, in its `title` and
+in its `accDescription`, print one space there and before the trailing directive
+and leave out the blanks at the end of the text:
+`title %%{x}%%   A b  %%{z}%%  ` is printed `title %%{x}%% A b %%{z}%%`. A title
+that a declared
+[`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) reaches
+stays as written there, with those blanks, which mermaid.js draws. In a usecase
+diagram, the directives at the end of an `accTitle:` line are printed the same
+where directives precede the text: `accTitle: %%{x}%% T  %%{y}%%  ` is printed
+`accTitle: %%{x}%% T %%{y}%%`. The trailing directive follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs:
 Prettier prints `x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one
 space before each trailing comment and no spaces or tabs after the last.
@@ -8843,14 +9032,21 @@ timeline/titles-and-sections/title-directive-padding-trailing-directive-blanks-d
 [fixture:
 sequence/title/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-padding-trailing-directive-blanks-dropped] [fixture:
-venn/title/title-directive-padding-trailing-directive-blanks-kept] [fixture:
+venn/title/title-directive-padding-trailing-directive-blanks-dropped] [fixture:
 c4/title-and-accdescription/title-padding-trailing-directive-blanks-dropped]
 [fixture:
-c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-kept]
+c4/title-and-accdescription/title-directive-padding-trailing-directive-blanks-dropped]
 [fixture:
 c4/title-and-accdescription/description-padding-trailing-directive-blanks-dropped]
 [fixture:
-c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-kept]
+c4/title-and-accdescription/description-directive-padding-trailing-directive-blanks-dropped]
+[fixture: venn/title/title-leading-directive-end-blanks-dropped] [fixture:
+c4/title-and-accdescription/title-leading-directive-end-blanks-dropped]
+[fixture:
+c4/title-and-accdescription/description-leading-directive-end-blanks-dropped]
+[fixture: venn/title/title-white-space-theme-css-leading-directive-kept]
+[fixture:
+c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture:
 usecase/direction-and-accessibility/acctitle-directive-before-text-trailing-directive-blanks-dropped]
 [fixture:
@@ -11998,25 +12194,27 @@ An `accDescr:` line, and the `accDescription` of a C4 diagram, are printed as
 the table gives with such a declaration too, since the browser drops the blanks
 at their start.
 
-| Texts                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | as written             | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
-| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
-| the `title` of a sequence diagram, a Venn diagram, and a C4 diagram; the `accDescription` of a C4 diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a use case diagram                                                                               | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | as written          | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
-| the `accDescr:` line of an ishikawa diagram; the link text of a Wardley map; the text of a mindmap node                                                                                                                                                                                                                                                                                                                  | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
-| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                     | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | as written              | as written              | as written               |
-| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                                                         | as written     | as written      | `%%{x}%% A  b`  | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
-| the name after `as` of a participant of a sequence diagram                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| the `accDescr:` line of a flowchart, an agentflow diagram, a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, and a C4 diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box` of a sequence diagram | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the `text:`, `type:`, and `docRef:` fields of a requirement diagram                                                                                                                                                                                                                                                                                                                                                      | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
-| the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written      | `%%{x}%%%%{y}%%A  b`   | as written              | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
-| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                  | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | as written      | as written             | as written              | as written              | as written               |
-| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                         | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | as written          | `%%{x}%% +x  y` | as written             | `%%{x}%% %%{y}%% +x  y` | as written              | `%%{init: {a;b}}%%+x  y` |
-| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                               | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | `%%{init: {a;b}}%%A  b`  |
+| Texts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram; the `accDescr:` line of a flowchart, an agentflow diagram, a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, and a C4 diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box` of a sequence diagram | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| the `title` of a sequence diagram; the `accDescr:` line of a use case diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| the `title` of a Venn diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, and an info diagram; the `title` and the `accDescription` of a C4 diagram                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `accDescr:` line of a Wardley map and of a railroad diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | as written               |
+| the `accDescr:` line of an ishikawa diagram; the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the link text of a Wardley map                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | as written              | as written               |
+| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | as written              | as written              | as written               |
+| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | as written     | as written      | `%%{x}%% A  b`  | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the name after `as` of a participant of a sequence diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
+| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `text:`, `type:`, and `docRef:` fields of a requirement diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | as written               |
+| the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written      | `%%{x}%%%%{y}%%A  b`   | as written              | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
+| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | as written      | as written             | as written              | as written              | as written               |
+| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | as written     | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | as written          | `%%{x}%% +x  y` | as written             | `%%{x}%% %%{y}%% +x  y` | as written              | `%%{init: {a;b}}%%+x  y` |
+| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | as written     | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | as written          | `%%{x}%% A  b`  | as written             | `%%{x}%% %%{y}%% A  b`  | as written              | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart] [test:
 runs after a directive at the start of the text of a radar chart] [test: runs
@@ -12337,310 +12535,93 @@ reason above does not give their form: the line printed there keeps the
 whitespace after the directive, a no-break space or a U+2028 after it, or a run
 inside the text, and the line of the text without the directive does not.
 
-| Texts                                                                                                                                                                                                                           | Columns                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                              | a U+2028; two directives with a space between them |
-| the `title` of a quadrant chart, a Gantt chart, a user journey, and a timeline; the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                        | a directive that holds a line break                |
-| the `title` of a sequence diagram, a Venn diagram, and a C4 diagram; the `accDescr:` line of an ishikawa diagram; the link text of a Wardley map                                                                                | every column but a U+2028                          |
-| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a use case diagram | every column                                       |
-| the text of a mindmap node                                                                                                                                                                                                      | a tab; a no-break space; a U+2028                  |
-| the `accDescr:` line of a flowchart and an agentflow diagram                                                                                                                                                                    | a U+2028                                           |
+| Texts                                                                                                                                                                                                                                                            | Columns                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of a flowchart and an agentflow diagram | a U+2028                                                        |
+| the `title` of a quadrant chart, a Gantt chart, a user journey, a timeline, and a sequence diagram; the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                     | a directive that holds a line break                             |
+| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, and an info diagram                                                                                         | a no-break space; a U+2028                                      |
+| the `accDescr:` line of a Wardley map and of a railroad diagram                                                                                                                                                                                                  | a no-break space; a U+2028; a directive that holds a `;`        |
+| the `accDescr:` line of a use case diagram                                                                                                                                                                                                                       | a no-break space; a U+2028; a directive that holds a line break |
+| the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                      | every column but a U+2028                                       |
+| the link text of a Wardley map                                                                                                                                                                                                                                   | two spaces; a tab; a directive that holds a line break or a `;` |
+| the text of a mindmap node                                                                                                                                                                                                                                       | a tab; a no-break space; a U+2028                               |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and
-the same text without the directive] [test: the title of a pie chart that starts
-with two directives with a space between them, and the same text without the
-directive] [test: the title of a Wardley map that starts with a directive and a
-U+2028, and the same text without the directive] [test: the title of a Wardley
-map that starts with two directives with a space between them, and the same text
-without the directive] [test: the title of a Wardley map that starts with a
-directive that holds a semicolon, and the same text without the directive]
+the same text without the directive] [test: the title of a Wardley map that
+starts with a directive and a U+2028, and the same text without the directive]
 [test: the title of a quadrant chart that starts with a directive that holds a
 line break, and the same text without the directive] [test: the title of a Gantt
 chart that starts with a directive that holds a line break, and the same text
 without the directive] [test: the label of a quadrant of a quadrant chart that
 starts with a directive that holds a line break, and the same text without the
 directive] [test: the title of a sequence diagram that starts with a directive
-and a space, and the same text without the directive] [test: the title of a
-sequence diagram that starts with a directive and two spaces, and the same text
-without the directive] [test: the title of a sequence diagram that starts with a
-directive and a tab, and the same text without the directive] [test: the title
-of a sequence diagram that starts with a directive and a no-break space, and the
-same text without the directive] [test: the title of a sequence diagram that
-starts with a directive and nothing, and the same text without the directive]
-[test: the title of a sequence diagram that starts with two directives with a
-space between them, and the same text without the directive] [test: the title of
-a sequence diagram that starts with two directives that touch, and the same text
-without the directive] [test: the title of a sequence diagram that starts with a
-directive that holds a line break, and the same text without the directive]
-[test: the title of a sequence diagram that starts with a directive that holds a
-semicolon, and the same text without the directive] [test: the title of a Venn
-diagram that starts with a directive and a space, and the same text without the
-directive] [test: the title of a Venn diagram that starts with a directive and
-two spaces, and the same text without the directive] [test: the title of a Venn
-diagram that starts with a directive and a tab, and the same text without the
-directive] [test: the title of a Venn diagram that starts with a directive and a
-no-break space, and the same text without the directive] [test: the title of a
-Venn diagram that starts with a directive and nothing, and the same text without
-the directive] [test: the title of a Venn diagram that starts with two
-directives with a space between them, and the same text without the directive]
-[test: the title of a Venn diagram that starts with two directives that touch,
-and the same text without the directive] [test: the title of a Venn diagram that
-starts with a directive that holds a line break, and the same text without the
-directive] [test: the title of a Venn diagram that starts with a directive that
-holds a semicolon, and the same text without the directive] [test: the accDescr
-line of a pie chart that starts with a directive and a space, and the same text
-without the directive] [test: the accDescr line of a pie chart that starts with
-a directive and two spaces, and the same text without the directive] [test: the
-accDescr line of a pie chart that starts with a directive and a tab, and the
-same text without the directive] [test: the accDescr line of a pie chart that
-starts with a directive and a no-break space, and the same text without the
-directive] [test: the accDescr line of a pie chart that starts with a directive
-and a U+2028, and the same text without the directive] [test: the accDescr line
-of a pie chart that starts with a directive and nothing, and the same text
-without the directive] [test: the accDescr line of a pie chart that starts with
-two directives with a space between them, and the same text without the
-directive] [test: the accDescr line of a pie chart that starts with two
-directives that touch, and the same text without the directive] [test: the
-accDescr line of a pie chart that starts with a directive that holds a line
-break, and the same text without the directive] [test: the accDescr line of a
-pie chart that starts with a directive that holds a semicolon, and the same text
+that holds a line break, and the same text without the directive]
+
+[test: the accDescr line of a pie chart that starts with a directive and a
+no-break space, and the same text without the directive] [test: the accDescr
+line of a pie chart that starts with a directive and a U+2028, and the same text
 without the directive] [test: the text of a mindmap node that starts with a
 directive and a tab, and the same text without the directive] [test: the text of
 a mindmap node that starts with a directive and a no-break space, and the same
 text without the directive] [test: the text of a mindmap node that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
 accDescr line of a flowchart that starts with a directive and a U+2028, and the
-same text without the directive] [test: a member in the body of a class diagram
-that starts with a directive and a space, and the same text without the
-directive] [test: a member in the body of a class diagram that starts with a
-directive and two spaces, and the same text without the directive] [test: a
-member in the body of a class diagram that starts with a directive and a tab,
-and the same text without the directive] [test: a member in the body of a class
-diagram that starts with a directive and a no-break space, and the same text
-without the directive] [test: a member in the body of a class diagram that
-starts with a directive and a U+2028, and the same text without the directive]
-[test: a member in the body of a class diagram that starts with two directives
-with a space between them, and the same text without the directive] [test: a
-member in the body of a class diagram that starts with a directive that holds a
-line break, and the same text without the directive] [test: a member in the body
-of a class diagram that starts with a directive that holds a semicolon, and the
-same text without the directive] [test: a member line of a class diagram that
-starts with a directive that holds a semicolon, and the same text without the
-directive] [test: the title of a radar chart that starts with a directive and a
-U+2028, and the same text without the directive] [test: the title of a radar
-chart that starts with two directives with a space between them, and the same
-text without the directive] [test: the title of a packet diagram that starts
+same text without the directive] [test: the title of a radar chart that starts
 with a directive and a U+2028, and the same text without the directive] [test:
-the title of a packet diagram that starts with two directives with a space
-between them, and the same text without the directive] [test: the title of an
-architecture diagram that starts with a directive and a U+2028, and the same
-text without the directive] [test: the title of an architecture diagram that
-starts with two directives with a space between them, and the same text without
-the directive] [test: the title of a gitGraph that starts with a directive and a
-U+2028, and the same text without the directive] [test: the title of a gitGraph
-that starts with two directives with a space between them, and the same text
-without the directive] [test: the title of a cynefin diagram that starts with a
-directive and a U+2028, and the same text without the directive] [test: the
-title of a cynefin diagram that starts with two directives with a space between
-them, and the same text without the directive] [test: the title of a treemap
+the title of a packet diagram that starts with a directive and a U+2028, and the
+same text without the directive] [test: the title of an architecture diagram
 that starts with a directive and a U+2028, and the same text without the
-directive] [test: the title of a treemap that starts with two directives with a
-space between them, and the same text without the directive] [test: the title of
-a treeView that starts with a directive and a U+2028, and the same text without
-the directive] [test: the title of a treeView that starts with two directives
-with a space between them, and the same text without the directive] [test: the
-title of an info diagram that starts with a directive and a U+2028, and the same
-text without the directive] [test: the title of an info diagram that starts with
-two directives with a space between them, and the same text without the
-directive] [test: the title of a railroad diagram that starts with a directive
-and a U+2028, and the same text without the directive] [test: the title of a
-railroad diagram that starts with two directives with a space between them, and
-the same text without the directive] [test: the title of a railroad diagram that
-starts with a directive that holds a semicolon, and the same text without the
-directive] [test: the title of a user journey that starts with a directive that
-holds a line break, and the same text without the directive] [test: the title of
-a timeline that starts with a directive that holds a line break, and the same
-text without the directive] [test: the title of a C4 diagram that starts with a
-directive and a space, and the same text without the directive] [test: the title
-of a C4 diagram that starts with a directive and two spaces, and the same text
-without the directive] [test: the title of a C4 diagram that starts with a
-directive and a tab, and the same text without the directive] [test: the title
-of a C4 diagram that starts with a directive and a no-break space, and the same
-text without the directive] [test: the title of a C4 diagram that starts with a
-directive and nothing, and the same text without the directive] [test: the title
-of a C4 diagram that starts with two directives with a space between them, and
-the same text without the directive] [test: the title of a C4 diagram that
-starts with two directives that touch, and the same text without the directive]
-[test: the title of a C4 diagram that starts with a directive that holds a line
-break, and the same text without the directive] [test: the title of a C4 diagram
-that starts with a directive that holds a semicolon, and the same text without
-the directive] [test: the accDescr line of a gitGraph that starts with a
-directive and a space, and the same text without the directive] [test: the
-accDescr line of a gitGraph that starts with a directive and two spaces, and the
-same text without the directive] [test: the accDescr line of a gitGraph that
-starts with a directive and a tab, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive and a
-no-break space, and the same text without the directive] [test: the accDescr
-line of a gitGraph that starts with a directive and a U+2028, and the same text
-without the directive] [test: the accDescr line of a gitGraph that starts with a
-directive and nothing, and the same text without the directive] [test: the
-accDescr line of a gitGraph that starts with two directives with a space between
-them, and the same text without the directive] [test: the accDescr line of a
-gitGraph that starts with two directives that touch, and the same text without
-the directive] [test: the accDescr line of a gitGraph that starts with a
+directive] [test: the title of a gitGraph that starts with a directive and a
+U+2028, and the same text without the directive] [test: the title of a cynefin
+diagram that starts with a directive and a U+2028, and the same text without the
+directive] [test: the title of a treemap that starts with a directive and a
+U+2028, and the same text without the directive] [test: the title of a treeView
+that starts with a directive and a U+2028, and the same text without the
+directive] [test: the title of an info diagram that starts with a directive and
+a U+2028, and the same text without the directive] [test: the title of a
+railroad diagram that starts with a directive and a U+2028, and the same text
+without the directive] [test: the title of a user journey that starts with a
 directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a gitGraph that starts with a directive that holds a
-semicolon, and the same text without the directive] [test: the accDescr line of
-a radar chart that starts with a directive and a space, and the same text
-without the directive] [test: the accDescr line of a radar chart that starts
-with a directive and two spaces, and the same text without the directive] [test:
-the accDescr line of a radar chart that starts with a directive and a tab, and
-the same text without the directive] [test: the accDescr line of a radar chart
-that starts with a directive and a no-break space, and the same text without the
-directive] [test: the accDescr line of a radar chart that starts with a
+[test: the title of a timeline that starts with a directive that holds a line
+break, and the same text without the directive] [test: the accDescr line of a
+gitGraph that starts with a directive and a no-break space, and the same text
+without the directive] [test: the accDescr line of a gitGraph that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a radar chart that starts with a directive and nothing, and the
-same text without the directive] [test: the accDescr line of a radar chart that
-starts with two directives with a space between them, and the same text without
-the directive] [test: the accDescr line of a radar chart that starts with two
-directives that touch, and the same text without the directive] [test: the
-accDescr line of a radar chart that starts with a directive that holds a line
-break, and the same text without the directive] [test: the accDescr line of a
-radar chart that starts with a directive that holds a semicolon, and the same
-text without the directive] [test: the accDescr line of a packet diagram that
-starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and
-two spaces, and the same text without the directive] [test: the accDescr line of
-a packet diagram that starts with a directive and a tab, and the same text
-without the directive] [test: the accDescr line of a packet diagram that starts
-with a directive and a no-break space, and the same text without the directive]
-[test: the accDescr line of a packet diagram that starts with a directive and a
-U+2028, and the same text without the directive] [test: the accDescr line of a
-packet diagram that starts with a directive and nothing, and the same text
-without the directive] [test: the accDescr line of a packet diagram that starts
-with two directives with a space between them, and the same text without the
-directive] [test: the accDescr line of a packet diagram that starts with two
-directives that touch, and the same text without the directive] [test: the
-accDescr line of a packet diagram that starts with a directive that holds a line
-break, and the same text without the directive] [test: the accDescr line of a
-packet diagram that starts with a directive that holds a semicolon, and the same
-text without the directive] [test: the accDescr line of an architecture diagram
-that starts with a directive and a space, and the same text without the
-directive] [test: the accDescr line of an architecture diagram that starts with
-a directive and two spaces, and the same text without the directive] [test: the
-accDescr line of an architecture diagram that starts with a directive and a tab,
+accDescr line of a radar chart that starts with a directive and a no-break
+space, and the same text without the directive] [test: the accDescr line of a
+radar chart that starts with a directive and a U+2028, and the same text without
+the directive] [test: the accDescr line of a packet diagram that starts with a
+directive and a no-break space, and the same text without the directive] [test:
+the accDescr line of a packet diagram that starts with a directive and a U+2028,
 and the same text without the directive] [test: the accDescr line of an
 architecture diagram that starts with a directive and a no-break space, and the
 same text without the directive] [test: the accDescr line of an architecture
 diagram that starts with a directive and a U+2028, and the same text without the
-directive] [test: the accDescr line of an architecture diagram that starts with
-a directive and nothing, and the same text without the directive] [test: the
-accDescr line of an architecture diagram that starts with two directives with a
-space between them, and the same text without the directive] [test: the accDescr
-line of an architecture diagram that starts with two directives that touch, and
-the same text without the directive] [test: the accDescr line of an architecture
-diagram that starts with a directive that holds a line break, and the same text
-without the directive] [test: the accDescr line of an architecture diagram that
-starts with a directive that holds a semicolon, and the same text without the
-directive] [test: the accDescr line of a cynefin diagram that starts with a
-directive and a space, and the same text without the directive] [test: the
-accDescr line of a cynefin diagram that starts with a directive and two spaces,
-and the same text without the directive] [test: the accDescr line of a cynefin
-diagram that starts with a directive and a tab, and the same text without the
 directive] [test: the accDescr line of a cynefin diagram that starts with a
 directive and a no-break space, and the same text without the directive] [test:
 the accDescr line of a cynefin diagram that starts with a directive and a
 U+2028, and the same text without the directive] [test: the accDescr line of a
-cynefin diagram that starts with a directive and nothing, and the same text
-without the directive] [test: the accDescr line of a cynefin diagram that starts
-with two directives with a space between them, and the same text without the
-directive] [test: the accDescr line of a cynefin diagram that starts with two
-directives that touch, and the same text without the directive] [test: the
-accDescr line of a cynefin diagram that starts with a directive that holds a
-line break, and the same text without the directive] [test: the accDescr line of
-a cynefin diagram that starts with a directive that holds a semicolon, and the
-same text without the directive] [test: the accDescr line of a treemap that
-starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive and two
-spaces, and the same text without the directive] [test: the accDescr line of a
-treemap that starts with a directive and a tab, and the same text without the
-directive] [test: the accDescr line of a treemap that starts with a directive
-and a no-break space, and the same text without the directive] [test: the
-accDescr line of a treemap that starts with a directive and a U+2028, and the
-same text without the directive] [test: the accDescr line of a treemap that
-starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with two directives with a
-space between them, and the same text without the directive] [test: the accDescr
-line of a treemap that starts with two directives that touch, and the same text
+treemap that starts with a directive and a no-break space, and the same text
 without the directive] [test: the accDescr line of a treemap that starts with a
-directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treemap that starts with a directive that holds a
-semicolon, and the same text without the directive] [test: the accDescr line of
-a Wardley map that starts with a directive and a space, and the same text
-without the directive] [test: the accDescr line of a Wardley map that starts
-with a directive and two spaces, and the same text without the directive] [test:
-the accDescr line of a Wardley map that starts with a directive and a tab, and
-the same text without the directive] [test: the accDescr line of a Wardley map
-that starts with a directive and a no-break space, and the same text without the
-directive] [test: the accDescr line of a Wardley map that starts with a
-directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a Wardley map that starts with a directive and nothing, and the
-same text without the directive] [test: the accDescr line of a Wardley map that
-starts with two directives with a space between them, and the same text without
-the directive] [test: the accDescr line of a Wardley map that starts with two
-directives that touch, and the same text without the directive] [test: the
-accDescr line of a Wardley map that starts with a directive that holds a line
-break, and the same text without the directive] [test: the accDescr line of a
-Wardley map that starts with a directive that holds a semicolon, and the same
-text without the directive] [test: the accDescr line of a treeView that starts
-with a directive and a space, and the same text without the directive] [test:
-the accDescr line of a treeView that starts with a directive and two spaces, and
-the same text without the directive] [test: the accDescr line of a treeView that
-starts with a directive and a tab, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive and a
+directive and a U+2028, and the same text without the directive]
+
+[test: the accDescr line of a Wardley map that starts with a directive and a
 no-break space, and the same text without the directive] [test: the accDescr
-line of a treeView that starts with a directive and a U+2028, and the same text
-without the directive] [test: the accDescr line of a treeView that starts with a
-directive and nothing, and the same text without the directive] [test: the
-accDescr line of a treeView that starts with two directives with a space between
-them, and the same text without the directive] [test: the accDescr line of a
-treeView that starts with two directives that touch, and the same text without
-the directive] [test: the accDescr line of a treeView that starts with a
-directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of a treeView that starts with a directive that holds a
-semicolon, and the same text without the directive] [test: the accDescr line of
-an info diagram that starts with a directive and a space, and the same text
-without the directive] [test: the accDescr line of an info diagram that starts
-with a directive and two spaces, and the same text without the directive] [test:
-the accDescr line of an info diagram that starts with a directive and a tab, and
-the same text without the directive] [test: the accDescr line of an info diagram
+line of a Wardley map that starts with a directive and a U+2028, and the same
+text without the directive] [test: the accDescr line of a Wardley map that
+starts with a directive that holds a semicolon, and the same text without the
+directive] [test: the accDescr line of a treeView that starts with a directive
+and a no-break space, and the same text without the directive] [test: the
+accDescr line of a treeView that starts with a directive and a U+2028, and the
+same text without the directive] [test: the accDescr line of an info diagram
 that starts with a directive and a no-break space, and the same text without the
 directive] [test: the accDescr line of an info diagram that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of an info diagram that starts with a directive and nothing, and
-the same text without the directive] [test: the accDescr line of an info diagram
-that starts with two directives with a space between them, and the same text
-without the directive] [test: the accDescr line of an info diagram that starts
-with two directives that touch, and the same text without the directive] [test:
-the accDescr line of an info diagram that starts with a directive that holds a
-line break, and the same text without the directive] [test: the accDescr line of
-an info diagram that starts with a directive that holds a semicolon, and the
-same text without the directive] [test: the accDescr line of a railroad diagram
-that starts with a directive and a space, and the same text without the
-directive] [test: the accDescr line of a railroad diagram that starts with a
-directive and two spaces, and the same text without the directive] [test: the
-accDescr line of a railroad diagram that starts with a directive and a tab, and
-the same text without the directive] [test: the accDescr line of a railroad
-diagram that starts with a directive and a no-break space, and the same text
-without the directive] [test: the accDescr line of a railroad diagram that
-starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a railroad diagram that starts with a directive and
-nothing, and the same text without the directive] [test: the accDescr line of a
-railroad diagram that starts with two directives with a space between them, and
-the same text without the directive] [test: the accDescr line of a railroad
-diagram that starts with two directives that touch, and the same text without
-the directive] [test: the accDescr line of a railroad diagram that starts with a
-directive that holds a line break, and the same text without the directive]
+accDescr line of a railroad diagram that starts with a directive and a no-break
+space, and the same text without the directive] [test: the accDescr line of a
+railroad diagram that starts with a directive and a U+2028, and the same text
+without the directive]
+
 [test: the accDescr line of a railroad diagram that starts with a directive that
 holds a semicolon, and the same text without the directive] [test: the accDescr
 line of an agentflow diagram that starts with a directive and a U+2028, and the
@@ -12661,41 +12642,21 @@ diagram that starts with a directive that holds a line break, and the same text
 without the directive] [test: the accDescr line of an ishikawa diagram that
 starts with a directive that holds a semicolon, and the same text without the
 directive] [test: the accDescr line of a use case diagram that starts with a
-directive and a space, and the same text without the directive] [test: the
-accDescr line of a use case diagram that starts with a directive and two spaces,
-and the same text without the directive] [test: the accDescr line of a use case
-diagram that starts with a directive and a tab, and the same text without the
-directive] [test: the accDescr line of a use case diagram that starts with a
 directive and a no-break space, and the same text without the directive] [test:
 the accDescr line of a use case diagram that starts with a directive and a
 U+2028, and the same text without the directive] [test: the accDescr line of a
-use case diagram that starts with a directive and nothing, and the same text
-without the directive] [test: the accDescr line of a use case diagram that
-starts with two directives with a space between them, and the same text without
-the directive] [test: the accDescr line of a use case diagram that starts with
-two directives that touch, and the same text without the directive] [test: the
-accDescr line of a use case diagram that starts with a directive that holds a
-line break, and the same text without the directive] [test: the accDescr line of
-a use case diagram that starts with a directive that holds a semicolon, and the
+use case diagram that starts with a directive that holds a line break, and the
 same text without the directive] [test: the link text of a Wardley map that
-starts with a directive and a space, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and two
-spaces, and the same text without the directive] [test: the link text of a
-Wardley map that starts with a directive and a tab, and the same text without
+starts with a directive and two spaces, and the same text without the directive]
+[test: the link text of a Wardley map that starts with a directive and a tab,
+and the same text without the directive] [test: the link text of a Wardley map
+that starts with a directive that holds a line break, and the same text without
 the directive] [test: the link text of a Wardley map that starts with a
-directive and a no-break space, and the same text without the directive] [test:
-the link text of a Wardley map that starts with a directive and nothing, and the
-same text without the directive] [test: the link text of a Wardley map that
-starts with two directives with a space between them, and the same text without
-the directive] [test: the link text of a Wardley map that starts with two
-directives that touch, and the same text without the directive] [test: the link
-text of a Wardley map that starts with a directive that holds a line break, and
-the same text without the directive] [test: the link text of a Wardley map that
-starts with a directive that holds a semicolon, and the same text without the
-directive] [test: the label of an axis of a quadrant chart that starts with a
-directive that holds a line break, and the same text without the directive]
-[test: the right label of an axis of a quadrant chart that starts with a
-directive that holds a line break, and the same text without the directive]
+directive that holds a semicolon, and the same text without the directive]
+[test: the label of an axis of a quadrant chart that starts with a directive
+that holds a line break, and the same text without the directive] [test: the
+right label of an axis of a quadrant chart that starts with a directive that
+holds a line break, and the same text without the directive]
 
 A no-break space after the directive that starts the `title` of a sequence
 diagram, a C4 diagram, or a Venn diagram stays as written, as it does at the
@@ -12705,12 +12666,6 @@ The text with a space in its place, printed as the tables above give, is drawn
 with other pixels and another SVG by every version that counts, since the
 no-break space is a character of the title that mermaid.js draws (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-
-[test: the title of a sequence diagram that starts with a directive and a
-no-break space, and the same text without the directive] [test: the title of a
-C4 diagram that starts with a directive and a no-break space, and the same text
-without the directive] [test: the title of a Venn diagram that starts with a
-directive and a no-break space, and the same text without the directive]
 
 A member in the body of a class diagram stands in that table for the space after
 the directive: the line printed there has one space after it, and the line of
@@ -12761,31 +12716,28 @@ from the printed one (see
 With no text after the directive, with a comment after it, or after another
 directive, the line stays as written.
 
-[test: the title of a Wardley map that starts with a directive that holds a
-semicolon, and the same text without the directive] [test: the title of a
-railroad diagram that starts with a directive that holds a semicolon, and the
-same text without the directive] [test: nothing after a directive that holds a
-semicolon at the start of the text of a Wardley map] [test: nothing after a
-directive that holds a semicolon at the start of the text of a railroad diagram]
-[test: two spaces after a directive that holds a semicolon at the start of the
-text of a Wardley map] [test: two spaces after a directive that holds a
-semicolon at the start of the text of a railroad diagram] [test: a tab after a
-directive that holds a semicolon at the start of the text of a Wardley map]
-[test: a tab after a directive that holds a semicolon at the start of the text
-of a railroad diagram] [test: a no-break space after a directive that holds a
-semicolon at the start of the text of a Wardley map] [test: a no-break space
-after a directive that holds a semicolon at the start of the text of a railroad
-diagram] [test: a U+2028 after a directive that holds a semicolon at the start
-of the text of a Wardley map] [test: a U+2028 after a directive that holds a
-semicolon at the start of the text of a railroad diagram] [test: a directive
-that holds a semicolon and no text after it in the title of a Wardley map]
-[test: a directive that holds a semicolon and no text after it in the title of a
-railroad diagram] [test: a directive that holds a semicolon and a comment after
-it in the title of a Wardley map] [test: a directive that holds a semicolon and
-a comment after it in the title of a railroad diagram] [test: a directive that
-holds a semicolon after another directive at the start of the text of a Wardley
-map] [test: a directive that holds a semicolon after another directive at the
-start of the text of a railroad diagram]
+[test: nothing after a directive that holds a semicolon at the start of the text
+of a Wardley map] [test: nothing after a directive that holds a semicolon at the
+start of the text of a railroad diagram] [test: two spaces after a directive
+that holds a semicolon at the start of the text of a Wardley map] [test: two
+spaces after a directive that holds a semicolon at the start of the text of a
+railroad diagram] [test: a tab after a directive that holds a semicolon at the
+start of the text of a Wardley map] [test: a tab after a directive that holds a
+semicolon at the start of the text of a railroad diagram] [test: a no-break
+space after a directive that holds a semicolon at the start of the text of a
+Wardley map] [test: a no-break space after a directive that holds a semicolon at
+the start of the text of a railroad diagram] [test: a U+2028 after a directive
+that holds a semicolon at the start of the text of a Wardley map] [test: a
+U+2028 after a directive that holds a semicolon at the start of the text of a
+railroad diagram] [test: a directive that holds a semicolon and no text after it
+in the title of a Wardley map] [test: a directive that holds a semicolon and no
+text after it in the title of a railroad diagram] [test: a directive that holds
+a semicolon and a comment after it in the title of a Wardley map] [test: a
+directive that holds a semicolon and a comment after it in the title of a
+railroad diagram] [test: a directive that holds a semicolon after another
+directive at the start of the text of a Wardley map] [test: a directive that
+holds a semicolon after another directive at the start of the text of a railroad
+diagram]
 
 In the recorded pairs of the written text and the printed text of a cell that is
 not as written, drawn with the versions that count for the diagram type, the SVG
@@ -13593,11 +13545,11 @@ none in upper case or in both; `classDef zz color:#ABC` is printed
 although the examples count it: a version that counts has no `classDef` there
 and draws its words as the text of classes, so `classDef k fill:#FFF` and
 `classDef k fill:#fff` are drawn with different text. The `style` of a state
-diagram keeps its colors too where no style after the first holds a `:`: some of
-the versions that count have no `style` statement there and draw
-`style A fill:#FFF` as the states `style` and `A` and the description `#FFF` of
-the state `fill`, so `#FFF` and `#fff` are drawn with different text; a line
-with a second `:` they reject, and its colors are printed in lower case (see
+diagram keeps its colors too where its styles hold no second `:`: some of the
+versions that count have no `style` statement there and draw `style A fill:#FFF`
+as the states `style` and `A` and the description `#FFF` of the state `fill`, so
+`#FFF` and `#fff` are drawn with different text; a line with a second `:` they
+reject, and its colors are printed in lower case (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
@@ -13697,25 +13649,28 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 `style A fill: rgb(1, 2, 3)`. The places are the text of a `rect` and the part
 of the text of a `box` that mermaid.js asks the browser about (the
 `color-candidate` of the specification), in a sequence diagram, and the value of
-a property of a `style` of a Venn diagram. Whether there is whitespace before a
-comma, just after the opening `(`, and just before the closing `)` stays as
-written, in a `rect`, in a `box`, and in a Venn `style`. In a `rect` and in a
-`box`, a run of spaces and tabs there is printed as one space, as between any
-two tokens of their text (see
-[Whitespace between tokens](./sequence.md#whitespace-between-tokens) and
-[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-In a Venn `style`, the whitespace stays as written, a run too. The text is a
-color function when it is `rgb(`, `rgba(`, `hsl(`, or `hsla(` in lower case,
-with three arguments for `rgb` and `hsl` and four for `rgba` and `hsla`, each of
-digits and at most one dot, with a `%` after it for a percentage, and a `)`; the
-first three arguments of an `rgb` are all numbers or all percentages, and the
-first of an `hsl` is a number and the second and the third are percentages. That
-is a color in every browser, except for three forms that the printer prints with
-the spaces as well: a number that ends in a dot (`rgb(5.,2,3)`), which no
-browser reads; a fraction in a channel of an `rgb` (`rgb(1.5,2,3)`), which some
-browsers read from a version on; and a percentage as the alpha value of an
-`rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the current browsers read and for
-which browser-compat-data records no first version (see
+a property of a `style` of a Venn diagram. Spaces and tabs before a comma, just
+after the opening `(`, and just before the closing `)` of such a function are
+dropped, in a `rect`, in a `box`, and in a Venn `style`:
+`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
+units, and after a comma it stands between two spaces (see
+[Directives between tokens](#directives-between-tokens)):
+`rect rgb( 1 %%{init: {}}%% ,2,3)` is printed `rect rgb(1%%{init: {}}%%, 2, 3)`,
+and `rect rgb(1,%%{init: {}}%%2,3)` is printed
+`rect rgb(1, %%{init: {}}%% 2, 3)`. The text is a color function when it is
+`rgb(`, `rgba(`, `hsl(`, or `hsla(` in lower case, with three arguments for
+`rgb` and `hsl` and four for `rgba` and `hsla`, each of digits and at most one
+dot, with a `%` after it for a percentage, and a `)`; the first three arguments
+of an `rgb` are all numbers or all percentages, and the first of an `hsl` is a
+number and the second and the third are percentages. That is a color in every
+browser, except for three forms that the printer prints with the spaces as well:
+a number that ends in a dot (`rgb(5.,2,3)`), which no browser reads; a fraction
+in a channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers read from a
+version on; and a percentage as the alpha value of an `rgba` or an `hsla`
+(`rgba(1,2,3,50%)`), which the current browsers read and for which
+browser-compat-data records no first version (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A Venn `style` takes no `%` (mermaid.js rejects it), so the third form stands in
 a `rect` and a `box` only. A function in any other form stays as written:
@@ -13744,28 +13699,32 @@ by `rgb(1,2,3) extra`, stay as written.
 [fixture: sequence/colors/functions-spaced] [fixture:
 sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced] [fixture:
 venn/colors/functions-that-some-or-no-browser-reads-spaced] [fixture:
-sequence/colors/function-padding-kept] [fixture:
-sequence/colors/function-padding-runs-printed-as-one-space] [fixture:
+sequence/colors/function-padding-dropped] [fixture:
+sequence/colors/function-padding-runs-dropped] [fixture:
+sequence/directives/color-function-gaps] [fixture:
+sequence/colors/function-directive-touching-comma] [fixture:
 sequence/colors/function-single-tab-printed-as-one-space] [fixture:
-sequence/colors/function-comma-runs-printed-as-one-space] [fixture:
-sequence/colors/function-open-paren-single-tab-printed-as-one-space] [fixture:
-sequence/colors/function-before-comma-single-tab-printed-as-one-space] [fixture:
-sequence/colors/function-close-paren-single-tab-printed-as-one-space] [fixture:
+sequence/colors/function-comma-runs-printed-as-comma-space] [fixture:
+sequence/colors/function-open-paren-single-tab-dropped] [fixture:
+sequence/colors/function-before-comma-single-tab-dropped] [fixture:
+sequence/colors/function-close-paren-single-tab-dropped] [fixture:
 sequence/colors/function-after-comma-tab-run-printed-as-one-space] [fixture:
 sequence/colors/function-after-comma-space-tab-mix-printed-as-one-space]
-[fixture: sequence/colors/rect-leading-and-comma-padding-kept] [fixture:
-sequence/colors/rect-open-paren-padding-kept] [fixture:
-sequence/colors/rect-close-paren-padding-kept] [fixture:
-sequence/colors/box-open-paren-padding-kept] [fixture:
-sequence/colors/box-close-paren-padding-kept] [fixture:
-sequence/colors/box-comma-padding-kept] [fixture:
+[fixture: sequence/colors/rect-leading-and-comma-padding-dropped] [fixture:
+sequence/colors/rect-open-paren-padding-dropped] [fixture:
+sequence/colors/rect-close-paren-padding-dropped] [fixture:
+sequence/colors/box-open-paren-padding-dropped] [fixture:
+sequence/colors/box-close-paren-padding-dropped] [fixture:
+sequence/colors/box-comma-padding-dropped] [fixture:
 sequence/colors/functions-as-written] [fixture:
 sequence/colors/functions-beside-comment-marks-and-directives] [fixture:
-venn/colors/functions-spaced] [fixture: venn/colors/function-padding-kept]
-[fixture: venn/colors/function-padding-runs-kept] [fixture:
-venn/colors/function-open-paren-padding-kept] [fixture:
-venn/colors/function-close-paren-padding-kept] [fixture:
-venn/colors/function-comma-padding-kept] [fixture:
+venn/colors/functions-spaced] [fixture: venn/colors/function-padding-dropped]
+[fixture: venn/colors/function-padding-runs-dropped] [fixture:
+venn/directives/color-function-gaps] [fixture:
+venn/colors/function-directive-touching-comma] [fixture:
+venn/colors/function-open-paren-padding-dropped] [fixture:
+venn/colors/function-close-paren-padding-dropped] [fixture:
+venn/colors/function-comma-padding-dropped] [fixture:
 venn/colors/functions-as-written]
 
 mermaid.js keeps the colors in the case in which they are written, in its Db and
@@ -13830,14 +13789,14 @@ The tests compare the Db with the colors of the styles restored from the Db of
 the written text (`colorCaseDbForFormattingComparison` in
 `tests/color-case-differences.ts`): a color that is the written color in lower
 case takes the written case, in the places of the Db that hold a style, and so
-does a color function that differs from the written one only in the spaces after
-its commas, in the `fill` of a box and the message that starts a `rect` of a
-sequence diagram and in the value of a property of a Venn style; any other
-difference, among them a text that is no color by the definition above and was
-printed in lower case, a color that became another color, a color that was lost,
-and a name of a box that differs in its commas, fails. When the pinned
-mermaid.js is updated, draw both texts of each place again and compare the SVG
-and the pixels before the exception stays.
+does a color function that differs from the written one only in the spaces and
+tabs beside its parentheses and commas, in the `fill` of a box and the message
+that starts a `rect` of a sequence diagram and in the value of a property of a
+Venn style; any other difference, among them a text that is no color by the
+definition above and was printed in lower case, a color that became another
+color, a color that was lost, and a name of a box that differs in its commas,
+fails. When the pinned mermaid.js is updated, draw both texts of each place
+again and compare the SVG and the pixels before the exception stays.
 
 ## The examples that decide the whitespace before a colon
 
@@ -14743,16 +14702,17 @@ the `;` touches it. `accDescr { a   b style:#x  %%{x}%%  ; }` is printed
 `accDescr { a b style:#x %%{x}%%; }`, and
 `accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` is printed
 `accDescr { a b style:#x %%{x}%%; %%{y}%% }`. With a directive before the first
-word of the text, the runs of the text stay, and what follows the `;` is printed
-as above. The whitespace beside that directive differs by diagram type: in a use
-case and a treeView diagram, whose tree holds the whitespace after the `{` in
-the text, it stays as written, and in the other nine the directive is one space
-after the `{` and touches the first word, whatever whitespace the source has
-there. `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
-`accDescr {  %%{x}%%  a   b style:#x; %%{y}%% }` in the two, and
-`accDescr { %%{x}%%a   b style:#x; %%{y}%% }` in the nine; with a tab on each
-side of the directive instead of two spaces, the two print the tabs as written
-and the nine print the same as for spaces.
+word of the text, the runs of the text are one space too, and what follows the
+`;` is printed as above. The whitespace beside that directive differs by diagram
+type: in a use case and a treeView diagram, whose tree holds the whitespace
+after the `{` in the text, it stays as written, and in the other nine the
+directive is one space after the `{` and touches the first word, whatever
+whitespace the source has there.
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
+`accDescr {  %%{x}%%  a b style:#x; %%{y}%% }` in the two, and
+`accDescr { %%{x}%%a b style:#x; %%{y}%% }` in the nine; with a tab on each side
+of the directive instead of two spaces, the two print the tabs as written and
+the nine print the same as for spaces.
 
 The `;` does not end the text, and the block stays as written with the runs of
 the text and the whitespace before the `;`, in two forms, in each of the eleven
@@ -15755,7 +15715,7 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   state diagram prints a line that holds one as it is written (see
   [State lines that hold a line separator](#state-lines-that-hold-a-line-separator)).
 
-  [test: accessibility blocks: state text-with-ls-kept]
+[test: accessibility blocks: state text-with-ls-kept]
 
 - The diagram is an event modeling diagram, whose description stays as written
   (see [Description blocks](./eventmodeling.md#description-blocks)), or an
@@ -16920,8 +16880,11 @@ separated by a comma and one space. Property and value contents stay written,
 except that a run of spaces between value words is printed as one space, as rule
 1 gives between values that follow one another (see
 [Styles that are drawn the same](#styles-that-are-drawn-the-same)). A plain
-joined header gets this spacing on the first pass too. Trivia, multiline style
-literals and semicolon-sensitive lines retain their existing layout.
+joined header gets this spacing on the first pass too. In an ER diagram, a
+comment or a directive before the first style of a `classDef` or `style`
+statement does not keep its styles from being printed so. Other comments and
+directives, multiline style literals, and semicolon-sensitive lines retain their
+existing layout.
 
 [fixture: er/styles-and-classes/style-unit-padding] [fixture:
 er/styles-and-classes/over-lines-joined] [fixture:
@@ -18863,33 +18826,31 @@ comment line]
   Removing it changes what some of the versions that count draw (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
-  [test: er/statements-one-per-line/R63-er-ascii-after-LS-e] [test:
-  er/statements-one-per-line/R44-er-after-separator-LS-e] [test:
-  er/statements-one-per-line/R44-er-after-separator-PS-e] [test:
-  er/statements-one-per-line/R74-er-LS-g-comment] [test:
-  er/statements-one-per-line/R74-er-LS-g-directive] [test:
-  er/statements-one-per-line/R74-er-PS-g-comment] [test:
-  er/statements-one-per-line/R74-er-PS-g-directive]
+[test: er/statements-one-per-line/R63-er-ascii-after-LS-e] [test:
+er/statements-one-per-line/R44-er-after-separator-LS-e] [test:
+er/statements-one-per-line/R44-er-after-separator-PS-e] [test:
+er/statements-one-per-line/R74-er-LS-g-comment] [test:
+er/statements-one-per-line/R74-er-LS-g-directive] [test:
+er/statements-one-per-line/R74-er-PS-g-comment] [test:
+er/statements-one-per-line/R74-er-PS-g-directive]
 
-  Some versions that count read one name and draw the text differently, while
-  the others reject the forms with a character outside ASCII, or draw both forms
-  the same (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
-  and
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  The keywords `class`, `classDef`, `style`, and `direction` are drawn the same
-  with and without such a character. Directives between the keyword and what
-  follows it change none of this.
+Some versions that count read one name and draw the text differently, while the
+others reject the forms with a character outside ASCII, or draw both forms the
+same (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+The keywords `class`, `classDef`, `style`, and `direction` are drawn the same
+with and without such a character. Directives between the keyword and what
+follows it change none of this.
 
-  [fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]
-  [fixture: er/statements-one-per-line/subgraph-then-name-outside-ascii-kept]
-  [fixture:
-  er/statements-one-per-line/end-directive-then-name-outside-ascii-kept]
-  [fixture:
-  er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
-  [corpus fixture: er/lex-keyword-end-then-e-acute] [corpus fixture:
-  er/lex-keyword-subgraph-then-e-acute] [corpus fixture:
-  er/db-subgraph-direction-after-nested-end-line-separator]
+[fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept] [fixture:
+er/statements-one-per-line/subgraph-then-name-outside-ascii-kept] [fixture:
+er/statements-one-per-line/end-directive-then-name-outside-ascii-kept] [fixture:
+er/statements-one-per-line/subgraph-directive-then-name-outside-ascii-kept]
+[corpus fixture: er/lex-keyword-end-then-e-acute] [corpus fixture:
+er/lex-keyword-subgraph-then-e-acute] [corpus fixture:
+er/db-subgraph-direction-after-nested-end-line-separator]
 
 - A statement that starts with a U+2028 or U+2029, with following statements,
   where some versions that count read the text from the end of the whitespace as
@@ -18905,73 +18866,73 @@ comment line]
   feed after the keyword is rejected in some of the versions that count (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-  [test: er/statements-one-per-line/R45-er-class-LS-d] [test:
-  er/statements-one-per-line/R45-er-class-LS-e] [test:
-  er/statements-one-per-line/R45-er-class-PS-d] [test:
-  er/statements-one-per-line/R45-er-class-PS-e] [test:
-  er/statements-one-per-line/R45-er-second-name-LS-d] [test:
-  er/statements-one-per-line/R45-er-second-name-LS-e] [test:
-  er/statements-one-per-line/R45-er-nonascii-name-LS-d] [test:
-  er/statements-one-per-line/R45-er-nonascii-name-LS-e] [test:
-  er/statements-one-per-line/R45-er-second-name-PS-d] [test:
-  er/statements-one-per-line/R45-er-second-name-PS-e] [test:
-  er/statements-one-per-line/R45-er-nonascii-name-PS-d] [test:
-  er/statements-one-per-line/R45-er-nonascii-name-PS-e] [test:
-  er/statements-one-per-line/class-names-after-directive-ls] [test:
-  er/statements-one-per-line/class-second-name-after-directive-ps]
+[test: er/statements-one-per-line/R45-er-class-LS-d] [test:
+er/statements-one-per-line/R45-er-class-LS-e] [test:
+er/statements-one-per-line/R45-er-class-PS-d] [test:
+er/statements-one-per-line/R45-er-class-PS-e] [test:
+er/statements-one-per-line/R45-er-second-name-LS-d] [test:
+er/statements-one-per-line/R45-er-second-name-LS-e] [test:
+er/statements-one-per-line/R45-er-nonascii-name-LS-d] [test:
+er/statements-one-per-line/R45-er-nonascii-name-LS-e] [test:
+er/statements-one-per-line/R45-er-second-name-PS-d] [test:
+er/statements-one-per-line/R45-er-second-name-PS-e] [test:
+er/statements-one-per-line/R45-er-nonascii-name-PS-d] [test:
+er/statements-one-per-line/R45-er-nonascii-name-PS-e] [test:
+er/statements-one-per-line/class-names-after-directive-ls] [test:
+er/statements-one-per-line/class-second-name-after-directive-ps]
 
-  Quoted names and names with an alias, classes, or attributes do not count: the
-  line `class "A" "a"` is rejected on one line and on lines of their own. The
-  rule of the direction line takes the run up to the next line terminator that
-  holds `direction`, whitespace, and a direction (`TB`, `BT`, `RL`, `LR`, in any
-  case; the whitespace may hold a line feed), so in `A direction LR` and
-  `A B direction LR` the line is a direction line that has no entity `A`, which
-  on a line of its own is one. The same holds for `direction` as the end of the
-  first statement when a statement follows the value (`direction LR B`), and the
-  line that holds the value is the one printed as written. A `direction` alone
-  with its value (`direction LR`, or the value on the next line with nothing
-  after it) is the same direction line on lines of their own. A statement that
-  starts so with another word (`classes`, `directionX`, a name) is drawn the
-  same on a line of its own, and so is a name with a U+2028 inside it (`B`
-  U+2028 `class A a`, `B` U+2028 `C direction LR`), since the run of the rule
-  stops at the separator, and a directive that holds the words, since mermaid.js
-  removes it first. The condition reads the line and not what the other
-  statements declare: where a later statement declares the entity `A` again, the
-  two forms draw the same, and the line stays as written.
+Quoted names and names with an alias, classes, or attributes do not count: the
+line `class "A" "a"` is rejected on one line and on lines of their own. The rule
+of the direction line takes the run up to the next line terminator that holds
+`direction`, whitespace, and a direction (`TB`, `BT`, `RL`, `LR`, in any case;
+the whitespace may hold a line feed), so in `A direction LR` and
+`A B direction LR` the line is a direction line that has no entity `A`, which on
+a line of its own is one. The same holds for `direction` as the end of the first
+statement when a statement follows the value (`direction LR B`), and the line
+that holds the value is the one printed as written. A `direction` alone with its
+value (`direction LR`, or the value on the next line with nothing after it) is
+the same direction line on lines of their own. A statement that starts so with
+another word (`classes`, `directionX`, a name) is drawn the same on a line of
+its own, and so is a name with a U+2028 inside it (`B` U+2028 `class A a`, `B`
+U+2028 `C direction LR`), since the run of the rule stops at the separator, and
+a directive that holds the words, since mermaid.js removes it first. The
+condition reads the line and not what the other statements declare: where a
+later statement declares the entity `A` again, the two forms draw the same, and
+the line stays as written.
 
-  [test: a line of two ER statements that starts with U+2028] [test: a line that
-  starts with U+2029 and class, and two more statements] [test: a line that
-  starts with U+2028 and direction, and two more statements] [test: a statement
-  with U+2028 and class after a space, and two more statements] [test: a line
-  that starts with U+2028 and a name, and one more statement] [test: a line that
-  starts with U+2028 and a word that starts like class] [test: a line that
-  starts with U+2028 and a word that starts like direction] [test: a line that
-  starts with U+2028, a name, and a direction line] [test: a line that starts
-  with U+2029, two names, and a direction line] [test: a line that starts with
-  U+2028, a relationship, and a direction line] [test: a direction line after a
-  name and a name that starts with U+2028] [test: a line that starts with U+2028
-  and direction, and a value on the next line that a statement follows] [test: a
-  line that starts with U+2028, a name, and a direction line with a directive
-  before its value] [test: a line that starts with U+2028, a name, and a
-  direction line in upper case] [test: a line that starts with U+2028, class and
-  a character outside ASCII, and one more statement] [test: a line that starts
-  with U+2028 and CLASS in upper case, and two more statements] [test: a line in
-  an ER subgraph that starts with U+2028, a name, and a direction line] [test: a
-  line that starts with U+2028 and direction, and its value alone] [test: a line
-  that starts with U+2028 and a name that ends with direction, and its value
-  alone] [test: a line that starts with U+2028 and direction, and a value glued
-  to a letter] [test: a line that starts with U+2028 and direction, and a
-  relationship that starts with its value] [test: a line that starts with
-  U+2028, a name, and direction without a direction] [test: a line that starts
-  with U+2028, a name, a second U+2028, and a direction line] [test: a line that
-  starts with U+2028 and direction, its value, and a statement on the next line]
-  [test: a line that starts with U+2028 and a name, and a directive that holds a
-  direction] [test: a line that starts with U+2028 and class, and one more
-  statement] [test: a line that starts with U+2028 and class, and a name on the
-  next line] [test: a line that starts with U+2028 and class, and two names in
-  quotes] [test: a line that starts with U+2028 and class, and a name with a
-  class] [test: a line that starts with U+2028, a space, and class] [test: a
-  line that starts with U+2028, a space, a name, and a direction line]
+[test: a line of two ER statements that starts with U+2028] [test: a line that
+starts with U+2029 and class, and two more statements] [test: a line that starts
+with U+2028 and direction, and two more statements] [test: a statement with
+U+2028 and class after a space, and two more statements] [test: a line that
+starts with U+2028 and a name, and one more statement] [test: a line that starts
+with U+2028 and a word that starts like class] [test: a line that starts with
+U+2028 and a word that starts like direction] [test: a line that starts with
+U+2028, a name, and a direction line] [test: a line that starts with U+2029, two
+names, and a direction line] [test: a line that starts with U+2028, a
+relationship, and a direction line] [test: a direction line after a name and a
+name that starts with U+2028] [test: a line that starts with U+2028 and
+direction, and a value on the next line that a statement follows] [test: a line
+that starts with U+2028, a name, and a direction line with a directive before
+its value] [test: a line that starts with U+2028, a name, and a direction line
+in upper case] [test: a line that starts with U+2028, class and a character
+outside ASCII, and one more statement] [test: a line that starts with U+2028 and
+CLASS in upper case, and two more statements] [test: a line in an ER subgraph
+that starts with U+2028, a name, and a direction line] [test: a line that starts
+with U+2028 and direction, and its value alone] [test: a line that starts with
+U+2028 and a name that ends with direction, and its value alone] [test: a line
+that starts with U+2028 and direction, and a value glued to a letter] [test: a
+line that starts with U+2028 and direction, and a relationship that starts with
+its value] [test: a line that starts with U+2028, a name, and direction without
+a direction] [test: a line that starts with U+2028, a name, a second U+2028, and
+a direction line] [test: a line that starts with U+2028 and direction, its
+value, and a statement on the next line] [test: a line that starts with U+2028
+and a name, and a directive that holds a direction] [test: a line that starts
+with U+2028 and class, and one more statement] [test: a line that starts with
+U+2028 and class, and a name on the next line] [test: a line that starts with
+U+2028 and class, and two names in quotes] [test: a line that starts with U+2028
+and class, and a name with a class] [test: a line that starts with U+2028, a
+space, and class] [test: a line that starts with U+2028, a space, a name, and a
+direction line]
 
 - Several attributes on a line, one of which comes after another attribute and
   holds a pair of `~` (`int a List~int~ b`). The oldest version that counts
@@ -19117,7 +19078,7 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
   ignores U+FEFF, so a capital sigma after it, at the end of a word, is `ς`,
   while after a space, or any other whitespace, it is `σ`.
 
-  [test: U+FEFF between the items of a list]
+[test: U+FEFF between the items of a list]
 
 - The name of a call, with its whitespace: `f ()` and `f()` call two functions,
   while the whitespace in the arguments is printed in one form (see
@@ -19316,7 +19277,7 @@ the empty lines that mermaid.js rejects and this specification accepts. See
 - A diagram comment that a U+2028 or a U+2029 ends: the text after it is a new
   line, so a line break is written there.
 
-  [test: U+2028 after a comment after a shape]
+[test: U+2028 after a comment after a shape]
 
 - The empty lines that mermaid.js rejects (known divergence
   [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)):
@@ -19540,7 +19501,7 @@ value. Formatting changes little. See [Indentation](./sankey.md#indentation) and
 - A tab, U+00A0, U+3000, U+2028, U+2029, and U+FEFF at the end of the text,
   which mermaid.js accepts only there, are dropped.
 
-  [test: U+3000 at the end of the text without a line feed]
+[test: U+3000 at the end of the text without a line feed]
 
 ## XY chart lines that the units, the quotes, or the lexer decide
 
@@ -19638,7 +19599,7 @@ Formatting changes most whitespace of an XY chart. See
   except where [Line separators](./sequence.md#line-separators) prints it as
   spaces and tabs are.
 
-  [test: U+2028 between the words of a title]
+[test: U+2028 between the words of a title]
 
 - An input of the known divergence `title-digit-after-axis-statement`, which the
   specification accepts and mermaid.js rejects, is split into statements on
@@ -19744,10 +19705,10 @@ and [Quotes](./quadrant.md#quotes).
   text in the accessibility tree, in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
-  [test: U+2028 between the words of a text] [test: U+2028 around the arrow of
-  an axis] [test: quadrant: a U+2028 inside the title] [test: U+2028 before the
-  string of the title of a quadrant chart] [test: U+2028 before the string with
-  a text of the title of a quadrant chart]
+[test: U+2028 between the words of a text] [test: U+2028 around the arrow of an
+axis] [test: quadrant: a U+2028 inside the title] [test: U+2028 before the
+string of the title of a quadrant chart] [test: U+2028 before the string with a
+text of the title of a quadrant chart]
 
 Ordinary point and class styles use `name: value`. A style property gives its
 name one value, so its first colon is the colon of a key.
@@ -19832,7 +19793,7 @@ Formatting changes most whitespace of a block diagram. See
   where [Line separators](./sequence.md#line-separators) prints it as spaces and
   tabs are.
 
-  [test: U+0085 inside an id] [test: U+2028 between two statements of a row]
+[test: U+0085 inside an id] [test: U+2028 between two statements of a row]
 
 ## A comment line after U+2028 or U+2029
 
@@ -20287,8 +20248,8 @@ diagram, and a state diagram as well, where the comma follows the color at once
 or after a space or a tab, but for the colors that
 [Colors that are drawn the same](#colors-that-are-drawn-the-same) keeps as
 written: the `classDef` of a class diagram and the `style` of a state diagram
-where no style after the first holds a `:`. `classDef k fill:#FFF,stroke:#ABC`
-in a class diagram and `style A fill:#F00,x` in a state diagram keep the color.
+whose styles hold no second `:`. `classDef k fill:#FFF,stroke:#ABC` in a class
+diagram and `style A fill:#F00,x` in a state diagram keep the color.
 
 [test: a color before a comma in a style statement that a comment line after
 U+2028 joins in a flowchart is printed in lower case] [test: a color before a
@@ -20612,37 +20573,36 @@ documents of the diagram types say what is theirs:
   The CRLF line breaks of such a line are printed as LF, as everywhere (see
   [Line endings](#line-endings)).
 
-  [test: U+2028 after the semicolon of a subgraph line without a title, then a
-  comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line
-  without a title, then a comment, in a flowchart] [test: a statement on the
-  line after a comment line after U+2028 inside the name of an ER entity] [test:
-  a statement before a name on its line, with a comment line after U+2028 inside
-  the name of an ER entity] [test: two comment lines with text between them
-  after U+2028 inside the name of an ER entity] [test: two comment lines with
-  text between them after U+2028 inside the name of a class] [test: a comment
-  line after U+2028 inside the name of an ER entity, with CRLF line breaks]
-  [test: a comment line after U+2028 inside the name of a class, with CRLF line
-  breaks]
+[test: U+2028 after the semicolon of a subgraph line without a title, then a
+comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line
+without a title, then a comment, in a flowchart] [test: a statement on the line
+after a comment line after U+2028 inside the name of an ER entity] [test: a
+statement before a name on its line, with a comment line after U+2028 inside the
+name of an ER entity] [test: two comment lines with text between them after
+U+2028 inside the name of an ER entity] [test: two comment lines with text
+between them after U+2028 inside the name of a class] [test: a comment line
+after U+2028 inside the name of an ER entity, with CRLF line breaks] [test: a
+comment line after U+2028 inside the name of a class, with CRLF line breaks]
 
 - An empty line, a line of only whitespace, and a directive on a line of its own
   belong to the region when a comment line follows them: they are removed with
   it, in any number and in any order, and the line goes on across them.
 
-  [test: an empty line and a comment line after a comment line after U+2028
-  inside the name of an ER entity] [test: a line of only whitespace and a
-  comment line after a comment line after U+2028 inside the name of an ER
-  entity] [test: two empty lines and a comment line after a comment line after
-  U+2028 inside the name of an ER entity] [test: a directive line and a comment
-  line after a comment line after U+2028 inside the name of an ER entity] [test:
-  an empty line, a directive line, and a comment line after a comment line after
-  U+2028 inside the name of an ER entity] [test: an empty line and a comment
-  line after a comment line after U+2028 inside the name of a class] [test: a
-  line of only whitespace and a comment line after a comment line after U+2028
-  inside the name of a class] [test: two empty lines and a comment line after a
-  comment line after U+2028 inside the name of a class] [test: a directive line
-  and a comment line after a comment line after U+2028 inside the name of a
-  class] [test: an empty line, a directive line, and a comment line after a
-  comment line after U+2028 inside the name of a class]
+[test: an empty line and a comment line after a comment line after U+2028 inside
+the name of an ER entity] [test: a line of only whitespace and a comment line
+after a comment line after U+2028 inside the name of an ER entity] [test: two
+empty lines and a comment line after a comment line after U+2028 inside the name
+of an ER entity] [test: a directive line and a comment line after a comment line
+after U+2028 inside the name of an ER entity] [test: an empty line, a directive
+line, and a comment line after a comment line after U+2028 inside the name of an
+ER entity] [test: an empty line and a comment line after a comment line after
+U+2028 inside the name of a class] [test: a line of only whitespace and a
+comment line after a comment line after U+2028 inside the name of a class]
+[test: two empty lines and a comment line after a comment line after U+2028
+inside the name of a class] [test: a directive line and a comment line after a
+comment line after U+2028 inside the name of a class] [test: an empty line, a
+directive line, and a comment line after a comment line after U+2028 inside the
+name of a class]
 
 - Without a comment line after them, they end the line: an empty line, a line of
   only whitespace, and a directive on a line of its own (at its end), and so
@@ -20653,22 +20613,21 @@ documents of the diagram types say what is theirs:
   flowchart edge whose later lines are `-->`, an empty line, and `B` keeps those
   lines as written.
 
-  [test: a directive line after a comment line after U+2028, and the rest of an
-  edge on the next line, in a flowchart] [test: an empty line after a comment
-  line after U+2028, and the rest of an edge on the next line, in a flowchart]
-  [test: an empty line after a comment line after U+2028, and the block of a
-  requirement on the next line] [test: a directive line after a comment line
-  after U+2028, and the block of a requirement on the next line] [test: an empty
-  line after a comment line after U+2028 at the header, and the orientation on
-  the next line, in an xychart] [test: a directive line after a comment line
-  after U+2028 at the header, and the orientation on the next line, in an
-  xychart]
+[test: a directive line after a comment line after U+2028, and the rest of an
+edge on the next line, in a flowchart] [test: an empty line after a comment line
+after U+2028, and the rest of an edge on the next line, in a flowchart] [test:
+an empty line after a comment line after U+2028, and the block of a requirement
+on the next line] [test: a directive line after a comment line after U+2028, and
+the block of a requirement on the next line] [test: an empty line after a
+comment line after U+2028 at the header, and the orientation on the next line,
+in an xychart] [test: a directive line after a comment line after U+2028 at the
+header, and the orientation on the next line, in an xychart]
 
 - A U+2028 or U+2029 inside a directive is removed with the directive, so it
   ends no diagram comment and cuts none: the comment fragments before and after
   such a directive stay one comment, printed as written.
 
-  [test: a diagram comment joined past a closed directive that holds U+2028]
+[test: a diagram comment joined past a closed directive that holds U+2028]
 
 ## Frontmatter
 
@@ -21480,8 +21439,9 @@ Pie uses zero body indentation at `tabWidth: 0`; YAML retains its shared
 positive minimum. Every semicolon remains, and the stretch that the line rule
 reads is protected. Physical EOL/BOM and final-newline handling are shared.
 Markdown hosts trim final code-block-line padding, including final hidden
-boundary padding; interior hidden boundary padding remains necessary before a
-later statement.
+boundary padding; spaces and tabs after a hidden form inside the payload stay
+only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: pie/indentation/indent-zero] [fixture:
 pie/frontmatter-yaml/frontmatter-zero] [fixture:
@@ -21532,11 +21492,13 @@ gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
 gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 GitgraphIgnoredText holds native hidden YAML/DIRECTIVE, separately from real
-frontmatter and global directives. Keep its complete hidden source at its owner
-and closing padding, including at EOF. Required exterior LF and edge blanks
-follow [gitgraph Blank lines](./gitgraph.md#blank-lines). Hidden YAML closers
-keep their source columns. Preserve the entire retained preheader prefix so
-ignored YAML cannot become effective frontmatter. Safe real YAML uses the shared
+frontmatter and global directives. Keep its complete hidden source at its owner,
+and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Required exterior LF and edge blanks follow
+[gitgraph Blank lines](./gitgraph.md#blank-lines). Hidden YAML closers keep
+their source columns. Preserve the entire retained preheader prefix so ignored
+YAML cannot become effective frontmatter. Safe real YAML uses the shared
 formatter and positive indentation minimum at tabWidth zero. YAML keeps at least
 one space of indentation where the configured unit of indentation would be zero,
 for the reason that [Frontmatter](#frontmatter) gives. Global trivia, comments
@@ -21557,7 +21519,9 @@ next physical line. Shared description-block layout keeps interior brace
 contacts, empty blocks and trivia, and aligns ordinary body indentation under
 [Description block indentation](#description-block-indentation). Physical EOL,
 BOM and final newline use the shared host path. Markdown trims final payload
-padding; interior hidden padding stays necessary.
+padding; spaces and tabs after a hidden form inside the payload stay only where
+a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: gitgraph/title-next-line] [fixture:
 gitgraph/title-and-common-values/a11y-no-next-line] [fixture:
@@ -21598,12 +21562,14 @@ info/title/title-next-comment-directive] [fixture:
 info/accessibility-lines/a11y-line-braces]
 
 InfoIgnoredText holds hidden YAML/DIRECTIVE at its original owner, separately
-from real frontmatter and Root directives. Keep complete hidden source and
-closing padding, including at EOF: removing the padding after a hidden directive
-is rejected (see [Hidden directives](./info.md#hidden-directives)). Required
-exterior LF and edge blanks follow [info Blank lines](./info.md#blank-lines).
-Hidden YAML closers retain their columns. A hidden YAML closer stays at the
-column where it was written: mermaid.js rejects an indented closing fence (see
+from real frontmatter and Root directives. Keep complete hidden source, and the
+closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+removing the padding after a hidden directive is rejected (see
+[Hidden directives](./info.md#hidden-directives)). Required exterior LF and edge
+blanks follow [info Blank lines](./info.md#blank-lines). Hidden YAML closers
+retain their columns. A hidden YAML closer stays at the column where it was
+written: mermaid.js rejects an indented closing fence (see
 [Hidden YAML](./info.md#hidden-yaml)), while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it one
 level inside the block, as Prettier indents `b();` inside `if(a){b();}`. Keep
@@ -21617,7 +21583,7 @@ reason that [Frontmatter](#frontmatter) gives.
 [fixture: info/hidden-yaml/yaml-block-space] [fixture:
 info/hidden-yaml/yaml-block-spare] [fixture:
 info/hidden-directives/hidden-title-space] [fixture:
-info/trailing-whitespace/trailing-hidden-eof-kept] [fixture:
+info/trailing-whitespace/trailing-hidden-eof-dropped] [fixture:
 info/retained-prefix/prefix-leading-lf-kept] [fixture:
 info/frontmatter-yaml/frontmatter-zero-minimum]
 
@@ -21683,8 +21649,10 @@ packet/label-content/label-escapes] [fixture: packet/numbers/number-precision]
 
 PacketIgnoredText holds native hidden YAML/DIRECTIVE separately from real
 frontmatter and Root directives. Keep its complete hidden source in its named
-owner and closing padding, including EOF: these can decide whether a following
-statement has visible EOL. Required exterior LF and edge blanks follow
+owner, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+these can decide whether a following statement has visible EOL. Required
+exterior LF and edge blanks follow
 [packet Blank lines](./packet.md#blank-lines). Keep internal and closing
 columns, and keep the complete retained preheader prefix so ignored YAML cannot
 become effective title/configuration. Only safe real frontmatter uses the
@@ -21709,8 +21677,9 @@ opaque content and attachment; removing init can change row configuration. All
 semicolons remain, using shared segment protection for crossing values/trivia
 and header/body groups: removing selected semicolons changes the drawing. Their
 triggers stay in place. Physical EOL, BOM, final-newline and Markdown handling
-are shared. Markdown trims final payload-line padding; interior hidden padding
-stays necessary.
+are shared. Markdown trims final payload-line padding; spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/title/title-no-next] [fixture:
 packet/accessibility-lines/a11y-empty-next] [fixture:
@@ -21760,20 +21729,21 @@ architecture/text-icons/double-quote] [fixture: architecture/text-icons/padding]
 architecture/arrow-lines/arrow-reversed-markers]
 
 Keep every native hidden YAML/DIRECTIVE source span in its AST owner and retain
-consumed LF and closing padding outside it. These boundaries can decide
-acceptance. Only the header's own hidden forms need no spare LF; a statement on
-the header line still needs its statement boundary. Keep the complete retained
-prefix so ignored YAML cannot become effective frontmatter. Only safe real
-frontmatter uses guarded YAML formatting, with the shared positive minimum
-indentation. All authored semicolons remain under shared segment protection;
-removing a selected one can select another and change a label. Source order,
-repeated constraints and empty common assignments remain written. Swapping two
-`service` declarations, two `group` declarations, or two `junction` declarations
-changes the SVG. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text. In architecture diagrams, edges
-keep their source order because reversing it changes the SVG, and alignment
-constraints keep their repetitions as written. Deleting an empty common
-assignment can change the final value, as
+consumed LF outside it, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+These boundaries can decide acceptance. Only the header's own hidden forms need
+no spare LF; a statement on the header line still needs its statement boundary.
+Keep the complete retained prefix so ignored YAML cannot become effective
+frontmatter. Only safe real frontmatter uses guarded YAML formatting, with the
+shared positive minimum indentation. All authored semicolons remain under shared
+segment protection; removing a selected one can select another and change a
+label. Source order, repeated constraints and empty common assignments remain
+written. Swapping two `service` declarations, two `group` declarations, or two
+`junction` declarations changes the SVG. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text. In
+architecture diagrams, edges keep their source order because reversing it
+changes the SVG, and alignment constraints keep their repetitions as written.
+Deleting an empty common assignment can change the final value, as
 [Source order](./architecture.md#source-order) describes, so such assignments
 also stay as written.
 
@@ -21795,7 +21765,9 @@ acceptance-setting configuration key and is detected before C4; no C4 detection
 exception is added. Raw rejection supplies no raw Db or invented effects. Parser
 failures report standalone syntax errors without repaired output and decline
 Markdown embedding. Markdown's host trims the final payload line's padding;
-interior hidden padding remains necessary.
+spaces and tabs after a hidden form inside the payload stay only where a
+statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: architecture/div-directive-name] [corpus fixture:
 architecture/div-semicolon-parent-id] [corpus fixture:
@@ -21853,15 +21825,17 @@ Shared common-line trimming changes only ordinary value edges; trivia and
 semicolon protection take precedence. Descriptions use the shared block layout,
 including compact whitespace-only interiors and
 [ordinary body indentation](#description-block-indentation). Each native hidden
-form is printed once at its AST owner, with consumed LF and closing padding
-retained outside its range. The last member of a group owns its suffix; it uses
-the same boundary rule as other statements. Only the header's own hidden forms
-use the header-edge exception. Keep the complete retained prefix so ignored YAML
-does not become effective frontmatter; safe real frontmatter alone uses guarded
-YAML formatting. All authored semicolons stay under shared segment protection,
-preserving continuation columns without added indentation inside each protected
-segment, including a semicolon on the last line of a multiline statement:
-joining a style-like label to it can change another statement's value.
+form is printed once at its AST owner, with consumed LF retained outside its
+range, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+The last member of a group owns its suffix; it uses the same boundary rule as
+other statements. Only the header's own hidden forms use the header-edge
+exception. Keep the complete retained prefix so ignored YAML does not become
+effective frontmatter; safe real frontmatter alone uses guarded YAML formatting.
+All authored semicolons stay under shared segment protection, preserving
+continuation columns without added indentation inside each protected segment,
+including a semicolon on the last line of a multiline statement: joining a
+style-like label to it can change another statement's value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -21869,7 +21843,7 @@ radar/multiline-values/physical-value-columns] [fixture:
 radar/hidden-forms/named-entry-hidden-owners] [fixture:
 radar/hidden-boundaries/header-axis-suffix] [fixture:
 radar/hidden-boundaries/hidden-title-space] [fixture:
-radar/trailing-whitespace/trailing-hidden-eof-kept] [fixture:
+radar/trailing-whitespace/trailing-hidden-eof-dropped] [fixture:
 radar/retained-prefix/retained-leading-lf] [fixture:
 radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
@@ -22543,12 +22517,15 @@ railroad/semicolons/peg-word-middle-line]
 
 Common lines and descriptions use the shared layouts. Hidden YAML and native
 directives remain whole RailroadIgnoredText spans at each AST owner; consumed LF
-and closing padding remain outside their ranges. Only header-owned forms use the
-header-edge exception; body forms retain the shared spare-LF rule, including
-after a statement moved from the header line. Keep the complete retained prefix
-so ignored YAML cannot become effective frontmatter. Safe real frontmatter alone
-uses guarded YAML formatting. Physical CR/CRLF, leading BOM and final Markdown
-payload padding follow the shared host limits.
+and closing padding are outside their ranges, and the padding stays where a
+statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only header-owned forms use the header-edge exception; body forms retain the
+shared spare-LF rule, including after a statement moved from the header line.
+Keep the complete retained prefix so ignored YAML cannot become effective
+frontmatter. Safe real frontmatter alone uses guarded YAML formatting. Physical
+CR/CRLF, leading BOM and final Markdown payload padding follow the shared host
+limits.
 
 [fixture: railroad/description-blocks/ir-edges] [fixture:
 railroad/hidden-forms/ir-owners] [fixture: railroad/hidden-forms/ebnf-owners]
@@ -22683,12 +22660,14 @@ wardley/semicolons/style-comment-ls-connected] [test:
 wardley/semicolons/style-comment-both-connected] [fixture:
 wardley/semicolons/style-inside-global]
 
-Hidden forms remain source spans at their AST owner, with consumed LF and
-closing padding protected by shared rules. Pipeline opening braces and children
-need visible LF even at tabWidth zero; hidden forms do not supply it. Only
-header-owned forms use the header-edge exception. Keep the complete retained
-prefix so ignored YAML cannot become effective frontmatter. Safe real YAML alone
-uses guarded formatting; description blocks use the shared layout.
+Hidden forms remain source spans at their AST owner, with consumed LF protected
+by shared rules, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Pipeline opening braces and children need visible LF even at tabWidth zero;
+hidden forms do not supply it. Only header-owned forms use the header-edge
+exception. Keep the complete retained prefix so ignored YAML cannot become
+effective frontmatter. Safe real YAML alone uses guarded formatting; description
+blocks use the shared layout.
 
 [fixture: wardley/pipeline/pipeline-zero] [fixture:
 wardley/hidden-boundaries/hidden-pipeline-opening] [fixture:
@@ -22804,8 +22783,10 @@ atomic cuts, frontmatter HTML, opaque embedded data, passed bare-percent trivia
 and C4 words. Raw rejection supplies no raw Db; Cynefin adds no divergence or
 acceptance-setting key. Standalone parse failures leave files unchanged through
 a syntax error; Markdown declines embedding. CR/CRLF and leading BOM follow
-shared host limits. Markdown trims final code-line hidden padding; standalone
-formatting retains it, and required internal padding stays protected.
+shared host limits. Markdown trims final code-line hidden padding, and
+standalone formatting prints none; spaces and tabs after a hidden form inside
+the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: cynefin/directive-arrow-inside] [corpus fixture:
 cynefin/semicolon-arrow-inside] [test:
@@ -22902,10 +22883,11 @@ eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
 Every source occurrence remains, including model entities, notes, GWT, unused or
 later same-name data, repeated references, type words and inline data alongside
 a reference. GWT's clauses/items use the shared range-ended body path. Hidden
-YAML and native DIRECTIVE print once at their original owner; consumed LF and
-closing padding are protected by the shared hidden rules. A retained pre-header
-form keeps the complete prefix so it cannot become real frontmatter. Safe real
-frontmatter alone uses the guarded YAML formatter.
+YAML and native DIRECTIVE print once at their original owner; consumed LF is
+protected by the shared hidden rules, and spaces and tabs after the form follow
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form). A
+retained pre-header form keeps the complete prefix so it cannot become real
+frontmatter. Safe real frontmatter alone uses the guarded YAML formatter.
 
 [fixture: eventmodeling/source-order/all-occurrences-retained] [fixture:
 eventmodeling/hidden-forms/hidden-gwt-clause-item-owners] [fixture:
