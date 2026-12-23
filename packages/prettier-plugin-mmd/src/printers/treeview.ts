@@ -126,6 +126,9 @@ export function printTreeview(
   )
     return printAsWritten(source, diagram.range[0], source.text.length)
   const drawing = plan?.kind === "drawn" ? plan : undefined
+  // Whether the statements of the printed text stand at column one, as those
+  // of a box diagram do.
+  const atColumnOne = boxMode && drawing?.indented !== true
   const lines = drawing?.lines ?? originalLines
   const placements = new Map<
     TreeviewLine,
@@ -133,7 +136,7 @@ export function printTreeview(
   >(
     lines.map((line, index) => {
       const previous = lines[index - 1]
-      if (boxMode)
+      if (atColumnOne)
         return [
           line,
           {
@@ -186,8 +189,8 @@ export function printTreeview(
         : layoutTreeviewStatement(
             source,
             line.item,
-            boxMode ? "" : significantIndentationOf(options, line.depth),
-            boxMode,
+            atColumnOne ? "" : significantIndentationOf(options, line.depth),
+            atColumnOne,
             drawing,
           ),
     ]),
@@ -206,13 +209,13 @@ export function printTreeview(
           : []
       const descriptionIndentation =
         line.item.type === "TreeviewAccDescrBlockStatement"
-          ? significantIndentationOf(options, boxMode ? 1 : line.depth + 1)
+          ? significantIndentationOf(options, atColumnOne ? 1 : line.depth + 1)
           : ""
       return [
         placements.get(line)!.head,
         head,
         printAtoms(source, layouts.get(line)!, {
-          statement: boxMode
+          statement: atColumnOne
             ? ""
             : significantIndentationOf(options, line.depth),
           continuation: descriptionIndentation,
