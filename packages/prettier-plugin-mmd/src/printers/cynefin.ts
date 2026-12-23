@@ -24,6 +24,10 @@ export const cynefinPrinter: FlatHiddenPrinter = createFlatHiddenDiagramPrinter<
     (item.type === "CynefinDomainItem" && item.textBefore.length > 0)
       ? undefined
       : "space",
+  headerSuffixes: (item) =>
+    item.type === "CynefinDomainStatement" ? item.textAfterName : [],
+  needsNoLineEnd: (item) =>
+    item.type === "CynefinDomainStatement" || item.type === "CynefinDomainItem",
   suffixes: (item) =>
     item.type === "CynefinDomainStatement"
       ? (item.items.at(-1)?.textAfter ?? item.textAfterName)

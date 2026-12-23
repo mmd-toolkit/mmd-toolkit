@@ -578,7 +578,7 @@ xychart
 分類や title に書かれた同じ数字はテキストで、
 `x-axis [007, .5]` の分類は `007` と `.5` です。
 書かれたまま残します。
-整数部の先頭がゼロの数（`007`）と `-0` も書かれたまま残します。
+範囲とプロットの `007` は `7`、`-0` は `0` と印字します。
 1 語の title の数字は、ほかの 1 語の title と同じに引用符で囲みます。
 `title 007` は `title "007"` と印字します（[引用符](#引用符)を参照）。
 
@@ -599,7 +599,7 @@ line [.5, 007, -0, 1.50, +3]
 
 ```mmd
 xychart
-  line [0.5, 007, -0, 1.5, 3]
+  line [0.5, 7, 0, 1.5, 3]
 ```
 
 ### 引用符
@@ -1075,6 +1075,8 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: multi-line-statements/semicolon-on-the-last-line-joined]
 
 物理行を結ぶコメント領域も、元の配置を保ちます。
+そのような領域がタイトルの U+2028 の後に続くとき、
+U+2028 の代わりに空白か改行を置くと、固定した版の mermaid.js が拒否します。
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept]
 [test: xychart/multi-line-statements/header-comment-region-ls]

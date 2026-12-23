@@ -425,8 +425,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%% T",
       quadrant: "%%{x}%% T",
       gantt: "%%{x}%% T",
-      venn: "%%{x}%% T  ",
-      c4: "%%{x}%% T  ",
+      venn: "%%{x}%% T",
+      c4: "%%{x}%% T",
     },
   },
   {
@@ -621,8 +621,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -632,8 +632,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %%{y}%%  %% c",
       quadrant: "%%{x}%% %%{y}%%%% c",
       gantt: "%%{x}%% %%{y}%%%% c",
-      venn: "%%{x}%% %%{y}%% %% c  ",
-      c4: "%%{x}%% %%{y}%% %% c  ",
+      venn: "%%{x}%% %%{y}%% %% c",
+      c4: "%%{x}%% %%{y}%% %% c",
     },
   },
   {
@@ -955,6 +955,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "\u00a0%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "\u00a0%%{x}%%  %% c",
+      venn: "\u00a0%%{x}%%  %% c",
+      c4: "\u00a0%%{x}%%  %% c",
     },
   },
   {
@@ -964,8 +966,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: " %%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -2308,6 +2310,8 @@ interface AccessibilityDirectiveCase {
   readonly written: string
   /** What the Langium types print; the written value when it is missing. */
   readonly langium?: string
+  /** The `accDescr:` line of a Langium type, where it differs. */
+  readonly langiumAccDescr?: string
   /** What the other types print for an `accTitle:` line; the written value when it is missing. */
   readonly otherAccTitle?: string
   /** What the other types print for an `accDescr:` line; the written value when it is missing. */
@@ -2371,6 +2375,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     otherAccTitle: "%%{x}%% T",
     otherAccDescr: "%%{x}%% T",
     langium: "%%{x}%% T  ",
+    langiumAccDescr: "%%{x}%% T",
   },
   {
     name: "text after a directive and spaces at the end of an accessibility line",
@@ -2603,7 +2608,11 @@ function printedLine(
   isLangium: boolean,
   line: (typeof accessibilityLines)[number],
 ): string {
-  if (isLangium) return row.langium ?? row.written
+  if (isLangium) {
+    const langium =
+      line === "accDescr:" ? (row.langiumAccDescr ?? row.langium) : row.langium
+    return langium ?? row.written
+  }
   const printed = line === "accTitle:" ? row.otherAccTitle : row.otherAccDescr
   return printed ?? row.written
 }
@@ -3042,6 +3051,9 @@ describe("a whitespace character that is no space or tab before the first direct
         let printed = written
         if (group === "quadrant") printed = "%%{x}%%%% c"
         if (group === "gantt") printed = `${character}%%{x}%%  %% c`
+        // A Venn and a C4 title leave out the blanks at the end of the line.
+        if (group === "venn" || group === "c4")
+          printed = withoutSpacesAndTabsAtTheEnd(printed)
         await expectKept(
           input.replace("{title}", written),
           output.replace(
@@ -3476,10 +3488,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3527,10 +3539,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3578,10 +3590,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3629,10 +3641,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3680,10 +3692,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3731,10 +3743,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3782,10 +3794,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3833,10 +3845,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3884,10 +3896,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3952,10 +3964,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3986,10 +3998,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4360,10 +4372,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4377,10 +4389,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4394,10 +4406,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [

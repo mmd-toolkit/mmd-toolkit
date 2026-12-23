@@ -336,24 +336,30 @@ whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
 A `.` of a class name or a namespace name touches what stands on either side,
-whatever whitespace other than U+2028 and U+2029 is written there, and a
-directive beside it touches both: `class A . B` is printed `class A.B`,
-``class A . `b c` `` is printed ``class A.`b c` ``, and
-`class A . %%{init: {}}%% B` is printed `class A.%%{init: {}}%%B`. mermaid.js
-reads the name without that whitespace, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
-member access with no whitespace beside it, as Prettier prints `x = a . b;` as
+whatever whitespace is written there, and a directive beside it touches both:
+`class A . B` is printed `class A.B`, ``class A . `b c` `` is printed
+``class A.`b c` ``, and `class A . %%{init: {}}%% B` is printed
+`class A.%%{init: {}}%%B`. mermaid.js reads the name without that whitespace,
+and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of
+a member access with no whitespace beside it, as Prettier prints `x = a . b;` as
 `x = a.b;`. Every version that counts that accepts the text draws the written
 and the printed form the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-U+2028 and U+2029 beside the `.` stay as written.
+A U+2028 or a U+2029 beside the `.`, in a gap with no directive, is left out
+too. This holds also before the `.` and before a backquote after it, although
+[Line separators](./sequence.md#line-separators) keeps such a character before
+one that is no mark and starts no word: both are a part of the name. It stays
+only on a line where one before a word stays.
 
 [fixture: whitespace-between-tokens/dot-touching-kept] [fixture:
 whitespace-between-tokens/dot-spaced] [fixture:
 whitespace-between-tokens/dot-spaced-before-backquoted-name] [fixture:
 whitespace-between-tokens/dot-spaced-beside-directive] [test: class name dots: a
 no-break space beside a dot] [test: U+2028 before the `.` of a class name]
-[test: U+2029 after the `.` of a class name]
+[test: U+2029 after the `.` of a class name] [test: U+2028 between the `.` of a
+class name and a backquoted name] [test: U+2029 before the `.` of a namespace
+name] [test: U+2028 after the `.` of a class name on a line that the line rule
+reads by its separators]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -790,12 +796,14 @@ the whitespace around it: `style A fill:url(a ,  b)` is printed
 `style A fill: red /* a ,  b */`. A `,` after the comment or after the closing
 parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
-`style A fill: url(a ,  b:  c), stroke: blue`. The whitespace at the ends of the
-parentheses of `url(` stays too: `style A fill:url( a,b )` is printed
-`style A fill: url( a,b )`. A `%%` after the style is part of the last style,
-outside the parentheses: `style A fill:url(a ,  b) %% c` is printed
-`style A fill: url(a ,  b) %% c`, and a directive inside the parentheses leaves
-the statement as written, as it does inside any other style.
+`style A fill: url(a ,  b:  c), stroke: blue`. The spaces and tabs at the ends
+of the parentheses of `url(` are dropped: `style A fill:url( a,b )` is printed
+`style A fill: url(a,b)` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+A `%%` after the style is part of the last style, outside the parentheses:
+`style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
+a directive inside the parentheses leaves the statement as written, as it does
+inside any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -986,10 +994,10 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `classDef k fill:red /* a ,  b */` is printed
 `classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`,
-`classDef k fill:url( a,b )` keeps the whitespace at the ends of its
-parentheses, and a `%%` after the style, which is part of the last style, or a
-directive inside the parentheses is read as in a `style`.
+closing parenthesis is printed as around any other `,`, the spaces and tabs at
+the ends of its parentheses are dropped (`classDef k fill:url( a,b )` is printed
+`classDef k fill: url(a,b)`), and a `%%` after the style, which is part of the
+last style, or a directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`, as for a `style`. The form with one space after
 the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
@@ -1471,16 +1479,20 @@ between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
 [fixture: member-lines/attribute-classifier-touches] [fixture:
 member-lines/attribute-classifier-tab-touches]
 
-An attribute line, and the name and the parameters of a method, keep the runs of
-spaces and tabs between their words: some of the versions of mermaid.js that
-count draw the runs when a long text wraps, and the formatter does not know the
-width at which it wraps (see
+An attribute line, and the name, the parameters, and the return type of a
+method, keep the runs of spaces and tabs between their words: some of the
+versions of mermaid.js that count draw the runs when a long text wraps, and the
+formatter does not know the width at which it wraps (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: member-lines/long-attribute-runs-kept] [fixture:
 member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
+[fixture: member-lines/return-type-runs-kept] [fixture:
+member-lines/long-return-type-runs-kept] [fixture:
+member-lines/return-type-html-labels-false-runs-kept] [fixture:
+member-lines/return-type-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
