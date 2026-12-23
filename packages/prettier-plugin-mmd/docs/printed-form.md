@@ -1037,10 +1037,12 @@ Until it does, the document of the diagram type says what it prints.
   diagram, mermaid.js rejects such a line before the first node, so the
   directive stands at the start of the line of that node:
   `mindmap %%{init: {}}%% r` is the two lines `mindmap` and `%%{init: {}}%% r`.
-  A directive sets options of the whole diagram, and on the line of a statement
-  it reads as a note on that statement. Rule 1 gives no form: Prettier prints a
-  block comment between two statements before the second in JavaScript and after
-  the first in CSS.
+  In a treemap, and in a treeView diagram read by indentation, the line of the
+  directive starts at the first column, since mermaid.js rejects an indented one
+  there. A directive sets options of the whole diagram, and on the line of a
+  statement it reads as a note on that statement. Rule 1 gives no form: Prettier
+  prints a block comment between two statements before the second in JavaScript
+  and after the first in CSS.
 - In the list of a `class` statement of an agentflow diagram and of `includes`
   and `excludes` in a Gantt chart, an empty item is left out with its comma:
   `class ,A,,B, c` is `class A,B c`, and `includes ,a,` is `includes a`. Such a
