@@ -732,9 +732,11 @@ A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma for
 spaces and tabs as Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
 `font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
-the whitespace after that space goes. An escaped space at the end of a style
-name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-any further spaces and tabs before the key colon.
+the whitespace after that space goes. The space that stays is no whitespace
+beside the colon, since CSS reads the character after a backslash as a character
+of the name. An escaped space at the end of a style name stays.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes any further
+spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -1567,8 +1569,10 @@ written columns apart from the eligible first-row margin, including empty or
 whitespace-only edge lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block. The
-whitespace after the id on the header line is dropped; after a comment or
-directive on that line it stays as written.
+whitespace after the id on the header line is dropped; after a directive on that
+line it stays as written. Spaces and tabs at the end of a comment on that line
+are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+except where only whitespace follows `%%`.
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-kept] [fixture:
@@ -2092,7 +2096,9 @@ revisions: state empty-description-nbsp]
 
 Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. Unclosed blocks stay open.
+defines. Unclosed blocks stay open. A block on one line that holds only
+directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: multi-line-values/empty-description-trivia-kept] [corpus fixture:
 state/lex-acc-descr-block-unclosed]
@@ -2677,6 +2683,9 @@ statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
 `classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
 every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 before a word stays as written, where one before a mark is
+printed as spaces are: `A -->`, U+2028, and `B` stays, and so does `state`,
+U+2028, and `X {` that opens a body.
 
 In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
 before the first style, and before a style that starts with a word: `style A`,
@@ -2723,21 +2732,25 @@ that no direction value follows] [test: U+2029 before the colon of a transition
 of a state with direction at the end of the text] [test: U+2029 before the colon
 of a style that follows a comma in a style statement of a state] [test: U+2028
 before the colon of a state with direction in a longer word] [test: U+2028
-before the colon of a state with direction and its value on the next line]
-[test: U+2028 before the colon of a state with direction and its value after a
-comment line] [test: U+2028 before the colon of a state with direction in
-capitals] [test: U+2028 before the colon of a state with a tab between direction
-and its value] [test: U+2029 before the colon in a classDef line of a state,
-with a colour after a comma] [test: U+2029 after the colon in a classDef line of
-a state, before a colour] [test: U+2029 after the comma of a style statement of
-a state] [test: U+2029 after the colon of a style statement of a state] [test:
-U+2029 before the colon of the second style of a style statement of a state]
-[test: U+2029 before the colon of the first style of a style statement of a
-state] [test: U+2029 inside the value of a style statement of a state] [test:
-U+2029 before the comma of a style statement of a state] [test: U+2029 before
-the first style of a style statement of a state] [test: U+2029 at the start of a
-line before the bracket of a state] [test: U+2028 before the colon in a classDef
-line of a state stays]
+before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a
+word that no direction value follows] [test: U+2028 before the colon of a state
+with direction and its value on the next line] [test: U+2028 before the colon of
+a state with direction and its value after a comment line] [test: U+2028 before
+the colon of a state with direction in capitals] [test: U+2028 before the colon
+of a state with a tab between direction and its value] [test: U+2029 before the
+colon in a classDef line of a state, with a colour after a comma] [test: U+2029
+after the colon in a classDef line of a state, before a colour] [test: U+2029
+after the comma of a style statement of a state] [test: U+2029 after the colon
+of a style statement of a state] [test: U+2029 before the colon of the second
+style of a style statement of a state] [test: U+2029 before the colon of the
+first style of a style statement of a state] [test: U+2029 inside the value of a
+style statement of a state] [test: U+2029 before the comma of a style statement
+of a state] [test: U+2029 before the first style of a style statement of a
+state] [test: U+2029 at the start of a line before the bracket of a state]
+[test: U+2028 before the colon in a classDef line of a state stays] [test:
+state: U+2028 before a word] [test: state: U+2028 between an arrow and an id]
+[test: state: U+2028 before the name of a composite state]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and

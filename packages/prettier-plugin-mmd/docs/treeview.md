@@ -2674,6 +2674,12 @@ treeView-beta
   R
 ```
 
+The spaces and tabs at the end of a comment line of the block are dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a
+comment: mermaid.js removes the line before it reads the text.
+
+[fixture: treeview/description-blocks/box-comment-line-spaces]
+
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
 [fixture: treeview/description-blocks/box-two-directives-line-aligned] [fixture:
@@ -2827,8 +2833,10 @@ Prettier indents a comment and the statement beside it alike, as with
 [fixture: treeview/comments/aligned-empty-description] [fixture:
 treeview/comments/aligned-protected-title]
 
-Keep inline comments on their line, preserving marks, contents and tails,
-including native LS/PS.
+Keep inline comments on their line, preserving marks and contents, including
+native LS/PS; spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`.
 
 [test: treeview/comments/standalone-ls] [test: treeview/comments/standalone-ps]
 
@@ -3339,14 +3347,14 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 The spaces and tabs at the end of a line are left out where the line ends with a
 bare name or a description: mermaid.js trims the name and the description of a
 node, so the Db and the figure are the same without them. A description of
-spaces and tabs only, the whitespace inside a quoted name, the text of a
-standalone comment, and every other whitespace character stay as written. The
-gap before a directive that follows a name or a description is one space in the
-indented form and in the form with branch characters: mermaid.js removes the
-directive before it reads the value and drops the spaces and tabs at the end of
-the value, so the gap is in neither the Db nor the figure, and `R   %%{x}%%` is
-printed `R %%{x}%%`, the form of a title. Several directives are printed as at
-the end of a title (see
+spaces and tabs only, the whitespace inside a quoted name, and every other
+whitespace character stay as written; the text of a standalone comment follows
+[Comments](#comments). The gap before a directive that follows a name or a
+description is one space in the indented form and in the form with branch
+characters: mermaid.js removes the directive before it reads the value and drops
+the spaces and tabs at the end of the value, so the gap is in neither the Db nor
+the figure, and `R   %%{x}%%` is printed `R %%{x}%%`, the form of a title.
+Several directives are printed as at the end of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `R   %%{x}%%   %%{y}%%  ` is printed `R %%{x}%% %%{y}%%`.
 
@@ -3899,24 +3907,23 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 ### Final newline
 
 End ordinary accepted input with one configured newline, including empty bodies,
-nodes, common forms, closed blocks and comments. Preserve value tails.
-Unfinished EOF directives and protected/source-kept endings follow shared
-exceptions. Prettier removes the spaces and tabs at the end of a line in
-JavaScript, CSS, YAML, and Markdown, and YAML keeps every other whitespace
-character there, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the removal of the spaces and tabs after the last character of an open
-directive. TreeView reads an open directive up to its last character that is no
-whitespace on a line of its own, on the line after a brace description block,
-and on the line of a node (a quoted name or a bare name), of a description
-(`## d`), of an icon, of a title, of an `accTitle:` or `accDescr:` line, of a
-class after `:::`, and of a node in box mode. After a quoted name or after a
-class the directive has to touch it: written after a space it is rejected.
-U+2028, U+2029, U+0085, U+180E, and U+200B are no whitespace here. The
-whitespace after that character is dropped: U+0009 to U+000D (the tab, LF, the
-vertical tab, the form feed, and CR), U+0020, U+00A0, U+1680, U+2000 to U+200A,
-U+202F, U+205F, U+3000, and U+FEFF, and with them the empty lines. One line
-break ends the text; nothing is added only where the text ends right after the
-character and it is no U+2028 or U+2029. Prettier ends a file with one line
+nodes, common forms, closed blocks and comments. Preserve value tails. Protected
+and source-kept endings follow shared exceptions. Prettier removes the spaces
+and tabs at the end of a line in JavaScript, CSS, YAML, and Markdown, and YAML
+keeps every other whitespace character there, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the removal of
+the spaces and tabs after the last character of an open directive. TreeView
+reads an open directive up to its last character that is no whitespace on a line
+of its own, on the line after a brace description block, and on the line of a
+node (a quoted name or a bare name), of a description (`## d`), of an icon, of a
+title, of an `accTitle:` or `accDescr:` line, of a class after `:::`, and of a
+node in box mode. After a quoted name or after a class the directive has to
+touch it: written after a space it is rejected. U+2028, U+2029, U+0085, U+180E,
+and U+200B are no whitespace here. The whitespace after that character is
+dropped: U+0009 to U+000D (the tab, LF, the vertical tab, the form feed, and
+CR), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and
+U+FEFF, and with them the empty lines. One line break ends the text, also where
+the text ended right after that character. Prettier ends a file with one line
 break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 final line break that follows an unfinished directive once its trailing
 whitespace is removed. `%%{unfinished` and two spaces print `%%{unfinished` and

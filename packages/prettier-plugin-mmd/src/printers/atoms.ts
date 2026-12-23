@@ -6,7 +6,7 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
-  printsSeparatorGapBeforeMarkAsSpaces,
+  printsSeparatorGapAsSpaces,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -75,8 +75,12 @@ export interface Atom {
  * gap before the label of a shape or of a link in a graph, which touches the
  * bracket or the bar before it, as Prettier prints a comment after an opening
  * bracket (docs/flowchart.md, Directives).
+ * `"braced-directives"` is the gap of braces that hold directives and nothing
+ * else: no space inside the braces, and one between the directives, as beside
+ * a block comment (docs/printed-form.md, rule 1).
  */
-export type GapRule = "space" | "none" | "single" | "after"
+export type GapRule =
+  "space" | "none" | "single" | "after" | "braced-directives"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -156,6 +160,13 @@ export interface AtomLayout {
    * ordinary rules.
    */
   readonly textGapsBefore?: ReadonlySet<number>
+  /**
+   * The starts of the atoms whose gap before them keeps a U+2028 or U+2029 as
+   * written, although the gap would be printed as spaces: a version of
+   * mermaid.js that counts reads the character in it differently from a space
+   * (docs/sequence.md, Line separators).
+   */
+  readonly keptSeparatorGaps?: ReadonlySet<number>
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
   /**
@@ -499,13 +510,13 @@ export function printAtoms(
         // A U+2028 or U+2029 is not whitespace to every rule of mermaid.js,
         // which reads `class A`, U+2028, and ` direction LR` as one name,
         // and the same with a space as a statement and a direction: the gap
-        // stays as written, except before a mark that no word can follow, on a
-        // line where no direction line can start after the gap
-        // (`printsSeparatorGapBeforeMarkAsSpaces`), where mermaid.js reads it
-        // as it reads spaces. A gap between a `:` and a `#` of a line that the line rule
-        // may read keeps whether it holds whitespace, which decides whether
-        // the rule ignores a `;` (see `isInsideStyleRuleStretch`): one space
-        // where it holds some, none where the tokens touch.
+        // stays as written, except before a mark or a word on a line that no
+        // rule reads by its separators (`printsSeparatorGapAsSpaces`), where
+        // mermaid.js reads it as it reads spaces. A gap between a `:` and a
+        // `#` of a line that the line rule may read keeps whether it holds
+        // whitespace, which decides whether the rule ignores a `;` (see
+        // `isInsideStyleRuleStretch`): one space where it holds some, none
+        // where the tokens touch.
         const inStyleRuleStretch = isInsideStyleRuleStretch(
           source,
           previous.end,
@@ -514,8 +525,8 @@ export function printAtoms(
         current.push(
           (written.includes("\u2028") || written.includes("\u2029")) &&
             layout.joinedBefore?.has(atom.start) !== true &&
-            (inStyleRuleStretch ||
-              !printsSeparatorGapBeforeMarkAsSpaces(
+            (layout.keptSeparatorGaps?.has(atom.start) === true ||
+              !printsSeparatorGapAsSpaces(
                 source,
                 previous.end,
                 atom.start,
@@ -566,7 +577,9 @@ interface StatementLine extends Line {
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
   if (rule === "space" || rule === "single") return " "
-  if (rule === "none" || rule === "after") return ""
+  if (rule === "none" || rule === "after" || rule === "braced-directives") {
+    return ""
+  }
   return next.start > previous.end ? " " : ""
 }
 

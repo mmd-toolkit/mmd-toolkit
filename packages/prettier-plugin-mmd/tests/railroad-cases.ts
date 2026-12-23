@@ -14,7 +14,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-beta\nr=sequence%% constructor  \n(terminal("a"),terminal("b"));\n',
     output:
-      'railroad-beta\n\tr = sequence %% constructor  \n\t\t(\n\t\t\tterminal("a"),\n\t\t\tterminal("b")\n\t\t);\n',
+      'railroad-beta\n\tr = sequence %% constructor\n\t\t(\n\t\t\tterminal("a"),\n\t\t\tterminal("b")\n\t\t);\n',
     options: { useTabs: true, tabWidth: 0, printWidth: 30 },
   },
   {
@@ -22,7 +22,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-beta\nr=sequence%% constructor  \n(terminal("a"),terminal("b"));\n',
     output:
-      'railroad-beta\nr = sequence %% constructor  \n(\nterminal("a"),\nterminal("b")\n);\n',
+      'railroad-beta\nr = sequence %% constructor\n(\nterminal("a"),\nterminal("b")\n);\n',
     options: { tabWidth: 0, printWidth: 30 },
   },
   {
@@ -30,7 +30,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-beta\nr=sequence( %% opening  \nterminal("a"), %% next\t\nterminal("b") %% close  \n);\n',
     output:
-      'railroad-beta\n\tr = sequence( %% opening  \n\t\tterminal("a"), %% next\t\n\t\tterminal("b") %% close  \n\t);\n',
+      'railroad-beta\n\tr = sequence( %% opening\n\t\tterminal("a"), %% next\n\t\tterminal("b") %% close\n\t);\n',
     options: { useTabs: true, tabWidth: 0, printWidth: 30 },
   },
   {
@@ -38,7 +38,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-beta\nr=sequence( %% opening  \nterminal("a"), %% next\t\nterminal("b") %% close  \n);\n',
     output:
-      'railroad-beta\nr = sequence( %% opening  \nterminal("a"), %% next\t\nterminal("b") %% close  \n);\n',
+      'railroad-beta\nr = sequence( %% opening\nterminal("a"), %% next\nterminal("b") %% close\n);\n',
     options: { tabWidth: 0, printWidth: 30 },
   },
   {
@@ -777,13 +777,13 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-unclosed-directive-before-separator-ls",
     input: 'railroad-abnf-beta\n; %%{x\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x\u2028%% c\n\nr=("x");',
+    output: 'railroad-abnf-beta\n  ; %%{x\u2028%% c\n\nr=("x");\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-unclosed-directive-before-separator-ps",
     input: 'railroad-abnf-beta\n; %%{x\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x\u2029%% c\n\nr=("x");',
+    output: 'railroad-abnf-beta\n  ; %%{x\u2029%% c\n\nr=("x");\n',
     options: {},
   },
   {

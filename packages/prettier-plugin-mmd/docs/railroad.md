@@ -541,7 +541,11 @@ predicate is a mark that modifies its operand, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `! a` as `!a`. Keep groups,
 postfixes and nested predicates inside groups. Tight prefix spacing shows the
-operand; the Db label is not a replacement expression.
+operand; the Db label is not a replacement expression. The group around a nested
+predicate cannot go: an operand takes only one `&` or `!`, so `& ! "inner"` is
+rejected.
+
+[corpus fixture: railroad/peg-gram-double-prefix]
 
 [fixture: railroad/predicates/peg-nested]
 
@@ -1106,10 +1110,12 @@ one space between `title` and a nonempty value for spaces and tabs, as Prettier
 prints `return  x` as `return x;`, and drops the spaces and tabs at the end of
 the line, so an empty value prints bare `title`. Keep quote-looking content and
 escape spelling, and print a run of spaces and tabs inside the value as one
-space. Do not read a value from the next physical line: `title`, a line break,
-and `r=terminal("x");` joined as `title r=terminal("x");` make the rule `r` the
-text of the title: the Db of the pinned version changes, and so does the figure
-in every version that counts (see
+space. A quote or a backslash there is a character of the title, and the
+characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)). Do not read a value from the next
+physical line: `title`, a line break, and `r=terminal("x");` joined as
+`title r=terminal("x");` make the rule `r` the text of the title: the Db of the
+pinned version changes, and so does the figure in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A bare title prefix followed by a rule becomes two statements, keeping the rule
 out of the title. The two stand on lines of their own as every statement does
@@ -1422,9 +1428,12 @@ Directives keep their complete source, since mermaid.js does not parse their
 content (see
 [Embedded data is not checked](./compatibility.md#embedded-data-is-not-checked)).
 A block with only a comment or a directive keeps its contents for the reasons
-under [Comments](#comments) and [Global directives](#global-directives).
+under [Comments](#comments) and [Global directives](#global-directives). A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: railroad/description-blocks/abnf-trivia] [fixture:
+[fixture: railroad/description-blocks/empty-block-directive-braces] [fixture:
+railroad/description-blocks/abnf-trivia] [fixture:
 railroad/description-blocks/ebnf-trivia] [fixture:
 railroad/description-blocks/ir-trivia] [fixture:
 railroad/description-blocks/peg-trivia]
@@ -1492,10 +1501,10 @@ Standalone comments use one body step, or column one before the header.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. Outside ordinary IR calls, inline comments keep their side and
 their line. An inline comment that touches stays touching. Preserve marks, text,
-tails, block continuation columns and source order. A line comment leaves its
-following operand or terminator on the next line. For the terminator of an ABNF
-rule, every version that counts rejects `r="comment"; note ;`, since the comment
-takes the terminator (see
+block continuation columns and source order. A line comment leaves its following
+operand or terminator on the next line. For the terminator of an ABNF rule,
+every version that counts rejects `r="comment"; note ;`, since the comment takes
+the terminator (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
 line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
@@ -1504,8 +1513,10 @@ preserve ownership and prevent a line comment from taking code.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept
-as written, with the whitespace at its end: mermaid.js does not read it. The
-first column reads better than the written indentation, for the reasons that
+as written except that spaces and tabs at the end of its line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1535,10 +1546,10 @@ them and none after them; the closing parenthesis stands on its own line.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
 beside existing line breaks without moving punctuation across comments. Preserve
-each comment run's contents, internal contacts, continuation columns and
-trailing whitespace, including with tabs or zero-width indentation. A standalone
-comment line inside an argument list stands at the level of the arguments around
-it, as a comment line stands at the level of the statements around it in
+each comment run's contents, internal contacts and continuation columns,
+including with tabs or zero-width indentation. A standalone comment line inside
+an argument list stands at the level of the arguments around it, as a comment
+line stands at the level of the statements around it in
 [flowchart](./flowchart.md#comments), [sequence](./sequence.md#comments), and
 [state](./state.md#comments), and a run of empty lines becomes one, as in
 [radar](./radar.md#blank-lines) and [info](./info.md#blank-lines).
@@ -3277,9 +3288,9 @@ bodies, rules, metadata, comments and closed hidden forms. This gives a
 consistent file ending. Prettier ends ordinary JavaScript, CSS, YAML and
 Markdown text with one line break and no trailing blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary
-railroad bodies the same ending. EOF-reaching Root directives, necessary hidden
-padding and protected/prefix endings retain the shared exceptions. Add no space
-after ABNF terminators.
+railroad bodies the same ending. Necessary hidden padding and protected/prefix
+endings retain the shared exceptions, and a directive that is not closed gains
+the final line break too. Add no space after ABNF terminators.
 
 [fixture: railroad/final-newline/abnf-empty]
 

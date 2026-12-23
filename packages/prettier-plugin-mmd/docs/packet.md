@@ -197,12 +197,15 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. A directive
-between the `+` and the count is placed as under
-[Directives](./flowchart.md#directives), so it touches both. Hidden forms retain
-their contact and consumed LF. For `+%%{!count}%% 3:"Hidden plus"`, the space
-after the hidden form stays, since some of the versions of mermaid.js that count
-reject `+%%{!count}%%3:"Hidden plus"` (see
+relative length read together. Keep the count digits as written. A large number
+such as `9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. A directive between the
+`+` and the count is placed as under [Directives](./flowchart.md#directives), so
+it touches both. Hidden forms retain their contact and consumed LF. For
+`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
+some of the versions of mermaid.js that count reject
+`+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/relative-plus/plus-tight] [fixture:
@@ -636,8 +639,10 @@ the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
-trailing padding. Native comments end at physical LF/CR, keeping LS/PS as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments end at physical LF/CR, keeping LS/PS as
 content. Earlier strings/blocks own percent text; common lines stop at it.
 Common removed regions keep complete source and joined columns, because moving
 them can change ownership. The first column reads better than the written
@@ -1008,10 +1013,10 @@ packet
 
 Remove harmless exterior ASCII padding after ordinary headers, completed blocks
 and description closers, giving ordinary line ends one form. Common line edges
-use their compact layouts. Preserve value continuation lines, comments,
-directives, hidden interiors and protected segments. Hidden closing padding
-stays even at EOF because range-exterior whitespace can keep required EOL
-visible.
+use their compact layouts. Preserve value continuation lines, directives, hidden
+interiors and protected segments; comments follow [Comments](#comments). Hidden
+closing padding stays even at EOF because range-exterior whitespace can keep
+required EOL visible.
 
 [fixture: packet/trailing-whitespace/trailing-safe]
 
@@ -1114,10 +1119,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep EOF-reaching
-global endings, hidden closing padding and required prefix/consumed-LF
-boundaries. A final LF can change raw C4 detection while keeping the specified
-packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep hidden closing
+padding and required prefix/consumed-LF boundaries. A directive that is not
+closed gains the final line break too. A final LF can change raw C4 detection
+while keeping the specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 

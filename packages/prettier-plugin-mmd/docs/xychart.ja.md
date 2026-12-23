@@ -623,6 +623,8 @@ mermaid.js は引用符なしのテキストの空白を落とすので（`a b` 
 そのため、`"line"` と `"a-line"` は引用符を残し、
 `"line1"` と `"Barcelona"` は引用符を外します。
 bar の title は、文書の例にないので書かれたまま残します。
+引用符で囲んで書いた bar の title は、引用符を保ちます。
+line の title と同じ形になり、プロットの行がそろって読めるからです。
 キーワード以外の単位に接する title も、書かれたまま残します。
 `x-axis a-1 --> 2` の `a` がその例で、`-1` が範囲の始まりです。
 整形器がそのまま残す行のテキストも、書かれたまま残します。
@@ -948,7 +950,11 @@ Prettier は中身のない `{}` の内側に、空白を置きません。
 説明ブロック内の独立したコメント行とディレクティブ行を開始行より 1 段深く、
 閉じる `}` を開始行と同じ段に置きます。
 Prettier がブロック内の行と、ブロックを閉じる行を印字する形です。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed]
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/blank-lines-inside]
@@ -1220,7 +1226,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/comment-mark-in-an-accessibility-text]
 [fixture: comments/comment-lines-and-empty-lines]
 [fixture: comments/bare-percent-comment]
-[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 文の後ろのコメントは、文の行に残します。
 空白が書かれていれば空白 1 つにします。

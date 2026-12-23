@@ -586,12 +586,13 @@ and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
 title of a bar stays as written, since the examples write none, and so does a
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
-writes as it is. Any other string and a markdown string are printed as written:
-their quotes, their text, the line breaks inside them, and the runs of spaces
-and tabs inside them stay. The title of a chart is the exception: a run of
-spaces and tabs inside it, in a string or in a markdown string, is printed as
-one space, as in the `title` of other diagram types, unless the title is one of
-the texts that
+writes as it is. The quotes of a bar title written in quotes stay: it then has
+the form of the title of a line, and the lines of the plots read alike. Any
+other string and a markdown string are printed as written: their quotes, their
+text, the line breaks inside them, and the runs of spaces and tabs inside them
+stay. The title of a chart is the exception: a run of spaces and tabs inside it,
+in a string or in a markdown string, is printed as one space, as in the `title`
+of other diagram types, unless the title is one of the texts that
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps as written: then the whole title stays as written. The text of the title
 is what stands between its quotes. A directive inside the quotes keeps the title
@@ -894,8 +895,11 @@ the text, is printed as `accDescr {` with no `}`, as in
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
 comment and directive lines one level deeper than the line that opens the
 description block, and its closing `}` at the opening line's level, as Prettier
-prints the lines inside a block and its closing line.
+prints the lines inside a block and its closing line. A block on one line that
+holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside] [fixture:
@@ -1152,7 +1156,7 @@ comments/comment-line-before-the-header] [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text] [fixture:
 comments/comment-lines-and-empty-lines] [fixture: comments/bare-percent-comment]
 [fixture:
-comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.

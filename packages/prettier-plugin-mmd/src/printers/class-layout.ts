@@ -30,7 +30,7 @@ import { findOpenString } from "./lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
-  descriptionOpeningRules,
+  descriptionBraceRules,
   expectToken,
   expectValue,
   findAccDescrBlockClosing,
@@ -296,7 +296,7 @@ export function layoutClassStatement(
           collectValueNodes(statement, classValueNodeTypes),
           findAccDescrBlockStretches(source, block),
         ),
-        rules: descriptionOpeningRules(source, start),
+        rules: descriptionBraceRules(source, start),
         outdented: closing === null ? new Set() : new Set([closing]),
         lineBreaks: "kept",
       })
