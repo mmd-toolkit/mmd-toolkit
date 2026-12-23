@@ -244,10 +244,13 @@ gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
 line break between two components, and one after the frame keyword, is one
-space. A required identifier exactly `title` keeps its successful boundary: an
-ordinary LF remains a continuation, while padding after a hidden form's consumed
-LF stays exact. Adding padding before the required `title` after a hidden form's
-consumed LF is rejected in every version that counts (see
+space. After the frame keyword, a keyword before what it takes, rules 1 to 3
+give the line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A required identifier exactly `title` keeps its successful boundary: an ordinary
+LF remains a continuation, while padding after a hidden form's consumed LF stays
+exact. Adding padding before the required `title` after a hidden form's consumed
+LF is rejected in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
@@ -699,8 +702,11 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming or splitting that text makes mermaid.js draw another figure; its quotes
-stay as written.
+Trimming or splitting that text makes mermaid.js draw another figure. Its quotes
+stay as written: mermaid.js reads the quote marks of an inline value as a part
+of its text (see [Strings between `"`](./compatibility.md#strings-between-)),
+and the characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -737,12 +743,11 @@ draws the same in every version that counts in the recorded pairs that change
 the margin of both lines of a JSON body and of both lines of a plain-text body
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
-lines inside a block, one level deeper than the line that opens the block. The
-body of a note, and of a `data` block that no frame reads, is in no field of the
-Db, and mermaid.js draws nothing of it, so rule 1 puts its lines in the same
-way, as [pie](./pie.md#description-blocks),
-[radar](./radar.md#description-blocks), and
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
+level deeper than the line that opens the block. The body of a note, and of a
+`data` block that no frame reads, is in no field of the Db, and mermaid.js draws
+nothing of it, so rule 1 puts it at the same depth, as
+[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
 [cynefin](./cynefin.md#description-blocks) put the lines of a description block.
 The formatter aligns the body of a `data` block that a frame reads, a change of
 the Db of the kind that the exception below defines, and keeps the body of a
@@ -944,6 +949,9 @@ prior unit, even at width zero. mermaid.js rejects the text with a spare LF
 added or with the tab before a same-line common successor removed, and every
 version that counts rejects it with the leading indentation removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the successor is an `accDescr:` line, a space in place of that tab changes
+what is drawn (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Closing padding before the first LF stays as written. EOF's logical LF may
 become one explicit final LF: mermaid.js appends a LF to the text before it
 reads it (see [End of text](../../spec/docs/common.md#end-of-text)), so the

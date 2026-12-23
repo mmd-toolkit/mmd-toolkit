@@ -2637,6 +2637,8 @@ sequenceDiagram
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 キーワードの後の改行も空白 1 つにし、その空白を規則 1 が与えるのは、
 空白とタブについてです。
+規則 1 から 3 はそこの改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/more-lines-joined]

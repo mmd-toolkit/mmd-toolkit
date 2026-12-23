@@ -1210,7 +1210,22 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return printBracedDirectives(source, start, end, items)
   const written = source.text.slice(start, end)
-  const holdsLineSeparator = includesLineSeparator(written)
+  // mermaid.js removes a closed directive before it reads the text, so only a
+  // separator outside those counts.
+  const holdsLineSeparator =
+    [...items, { range: [end, end] as const }].some((item, index) =>
+      includesLineSeparator(
+        source.text.slice(
+          index === 0 ? start : items[index - 1].range[1],
+          item.range[0],
+        ),
+      ),
+    ) ||
+    items.some(
+      (item) =>
+        item.isUnclosed &&
+        includesLineSeparator(source.text.slice(...item.range)),
+    )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return replaceEndOfLine(written)

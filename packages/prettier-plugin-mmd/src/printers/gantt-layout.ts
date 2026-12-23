@@ -7,7 +7,6 @@ import type {
   GanttTaskStatement,
   Node,
 } from "@mmd-toolkit/ast"
-import { util } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
 import {
@@ -184,13 +183,14 @@ export function endsWithNeededWhitespace(
  * - The rules of the gaps are those of docs/gantt.md: Task data, Settings,
  *   Lists, Click statements, and Accessibility statements.
  * - The whitespace after the name of a task is printed so that its colon
- *   stands in the column that `colonColumns` gives (see `findColonColumns`).
+ *   stands in its column, as many spaces as `colonSpaces` gives (see
+ *   `findColonSpaces`).
  */
 export function layoutGanttStatement(
   source: Source,
   statement: GanttStatement,
   end: number,
-  colonColumns: ReadonlyMap<GanttTaskStatement, number>,
+  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
 ): AtomLayout {
   const start = statement.range[0]
   if (statement.type === "GanttAccDescrBlockStatement") {
@@ -244,7 +244,7 @@ export function layoutGanttStatement(
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
   }
   if (statement.type === "GanttTaskStatement") {
-    alignColon(source, statement, atoms, colonColumns)
+    alignColon(source, statement, atoms, colonSpaces)
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
@@ -262,23 +262,22 @@ export function layoutGanttStatement(
 
 /**
  * Prints the whitespace between the name of a task and its colon as the spaces
- * that put the colon in its column, where `colonColumns` has one for the task
- * (docs/gantt.md, Task data).
+ * that put the colon in its column, where `colonSpaces` has a number of them
+ * for the task (docs/gantt.md, Task data).
  */
 function alignColon(
   source: Source,
   task: GanttTaskStatement,
   atoms: Atom[],
-  colonColumns: ReadonlyMap<GanttTaskStatement, number>,
+  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
 ): void {
-  const column = colonColumns.get(task)
-  if (column === undefined) return
+  const spaces = colonSpaces.get(task)
+  if (spaces === undefined) return
   const [from, colon] = task.description.range
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  const nameWidth = util.getStringWidth(source.text.slice(from, nameEnd))
   replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(column - nameWidth) },
+    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
   ])
 }
 

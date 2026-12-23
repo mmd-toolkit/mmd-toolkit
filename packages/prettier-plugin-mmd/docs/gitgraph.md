@@ -62,8 +62,11 @@ empty line at the start of the body, and Prettier keeps no blank line at the
 start of a block, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this form. A comment or directive between the block and that colon keeps
 its attachment to the block or its normal indentation before the first
-statement; the omitted colon leaves no empty line. This also applies when an
-unclosed directive, or a directive inside its argument, precedes the colon.
+statement; the omitted colon leaves no empty line, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: Prettier
+prints a comment line, a line with only `;`, and `x();` as the comment line and
+`x();`. This also applies when an unclosed directive, or a directive inside its
+argument, precedes the colon.
 
 [fixture: gitgraph/header/yaml-colon-after-comment] [fixture:
 gitgraph/header/yaml-colon-after-inline-directive] [fixture:
@@ -227,8 +230,9 @@ when authored components touch. Prettier puts one space after a keyword before
 what it takes, as in `return x;`, and between successive values in a CSS
 declaration. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the same one-space gaps for spaces and tabs after an operation keyword and
-between ordinary reference and option components. Do not align columns. Bare
-names retain their required boundaries. A directive between two of these
+between ordinary reference and option components. Do not align columns (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+Bare names retain their required boundaries. A directive between two of these
 components is placed as under [Directives](./flowchart.md#directives). Gaps
 containing comments or hidden forms retain their attachment and physical
 boundaries.
@@ -238,6 +242,7 @@ gitgraph/operation-spacing/gap-branch-quoted] [fixture:
 gitgraph/operation-spacing/gap-branch-bare] [fixture:
 gitgraph/operation-spacing/gap-merge] [fixture:
 gitgraph/operation-spacing/touching-message-tag] [fixture:
+gitgraph/operation-spacing/lined-up-tags] [fixture:
 operation-spacing/directive-between-components]
 
 Input (escaped): `"gitGraph commit\"note\"tag:\"v\"\n"`.
@@ -536,11 +541,7 @@ ends, with a run of spaces and tabs inside it printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 empty/whitespace-only titles print bare `title`. Where only directives follow
 the text of a title, they are printed with one space before each that has spaces
-or tabs before it, and the spaces and tabs after the last one are left out,
-unless a directive of the line holds a line break, a `;`, a U+2028, or a U+2029
-(see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+or tabs before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
