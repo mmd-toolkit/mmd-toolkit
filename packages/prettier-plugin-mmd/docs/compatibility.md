@@ -16824,8 +16824,11 @@ separated by a comma and one space. Property and value contents stay written,
 except that a run of spaces between value words is printed as one space, as rule
 1 gives between values that follow one another (see
 [Styles that are drawn the same](#styles-that-are-drawn-the-same)). A plain
-joined header gets this spacing on the first pass too. Trivia, multiline style
-literals and semicolon-sensitive lines retain their existing layout.
+joined header gets this spacing on the first pass too. In an ER diagram, a
+comment or a directive before the first style of a `classDef` or `style`
+statement does not keep its styles from being printed so. Other comments and
+directives, multiline style literals, and semicolon-sensitive lines retain their
+existing layout.
 
 [fixture: er/styles-and-classes/style-unit-padding] [fixture:
 er/styles-and-classes/over-lines-joined] [fixture:

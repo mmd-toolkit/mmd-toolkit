@@ -2014,11 +2014,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `stroke-dasharray: 5 5` は引き続き `stroke-dasharray:55` で、Db は変わりません。
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
+最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
+スタイル内部の改行区切り、最初の style 以降のコメントやディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
+[fixture: styles-and-classes/styles-after-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
 [fixture: styles-and-classes/style-names]
@@ -3545,9 +3547,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accDescr` のテキストの中の空白とタブの連なりは空白 1 つで印字し、
 `accTitle` のテキストの中の連なりは書かれたまま残します。
 詳しくは [アクセシビリティの文](#アクセシビリティの文) を参照してください。
-style の中の空白は、下で述べるとおり書かれたまま残します。
-1 行に書いた style は、語と語の間の連なりを、
-空白 1 つで印字します（[スタイルとクラス](#スタイルとクラス)を参照）。
+テキストに `;` がない `classDef` と `style` の文の style は、
+間にコメントやディレクティブがなければ、1 行に書いたときと同じに印字します。
+コロン、style の語と語の間の連なり、色は、
+[スタイルとクラス](#スタイルとクラス)のとおりです。
+`;` がある文の style の中の空白は、下で述べるとおり書かれたまま残します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -3569,7 +3573,8 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 コンマの後ろの垂直タブ、フォームフィード、ほかの幅のある空白（U+1680、
 U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 コンマの前の垂直タブとフォームフィードも、空白 1 つに印字します。
-行末の連なりと、スタイルのコロンの周りと、スタイルのテキストの中の連なりと、
+`;` がある文では、行末の連なりと、スタイルのコロンの周りと、
+スタイルのテキストの中の連なりと、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
 U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
@@ -3596,8 +3601,8 @@ U+00A0、U+2028、U+2029 が、
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-styles-after-directive]
+[fixture: multi-line-statements/style-styles-after-directive]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]

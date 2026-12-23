@@ -16805,10 +16805,15 @@ GWT には開始波括弧がありません。
 続けて並ぶ値の間に規則 1 が与える空白です。
 （[同じに描かれるスタイル](#同じに描かれるスタイル)を参照）。
 単なる改行を結合する見出しでも、初回からこの空白にそろえます。
-注釈類、複数行のスタイル値、セミコロンの影響がある行は既存の配置を保ちます。
+ER 図の `classDef` と `style` の文では、
+最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
+ほかの注釈類、複数行のスタイル値、セミコロンの影響がある行は、
+既存の配置を保ちます。
 
 [fixture: er/styles-and-classes/style-unit-padding]
 [fixture: er/styles-and-classes/over-lines-joined]
+[fixture: er/styles-and-classes/styles-after-directive]
+[fixture: er/multi-line-statements/style-comment-continuation]
 [fixture: requirement/styles-and-classes/style-unit-padding]
 
 ## `;` を含む行
