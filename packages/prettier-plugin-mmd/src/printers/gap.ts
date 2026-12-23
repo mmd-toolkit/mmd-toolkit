@@ -1,6 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
-import { utils } from "prettier/doc"
+import { builders, utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
@@ -24,6 +24,7 @@ import {
   textRead,
 } from "./source.ts"
 
+const { trim } = builders
 const { replaceEndOfLine } = utils
 
 /**
@@ -937,6 +938,20 @@ function toRun(
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
+  } else if (printed.item.type === "Comment") {
+    // A line break that keeps the written indentation of the next line removes
+    // nothing by itself, so a comment removes its own end whitespace.
+    const written = source.text.slice(
+      printed.item.range[0],
+      printed.item.range[1],
+    )
+    if (
+      endsWithSpaceOrTab(written) &&
+      !keepsEndWhitespace(printed.item, written)
+    ) {
+      doc.push(trim)
+      docWithSemicolonsAgainstItems.push(trim)
+    }
   }
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
@@ -956,19 +971,12 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    // The whitespace after a comment is removed by the hardline that ends its
-    // line (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but
-    // whitespace after it keeps it: mermaid.js removes a comment line only where
-    // something follows the `%%`, and rejects a bare `;` in ABNF.
     endsWithWhitespace:
       tail !== "" ||
-      (endsWithSpaceOrTab(
+      keepsEndWhitespace(
+        printed.item,
         source.text.slice(printed.item.range[0], printed.item.range[1]),
-      ) &&
-        (printed.item.type !== "Comment" ||
-          isBareMark(
-            source.text.slice(printed.item.range[0], printed.item.range[1]),
-          ))),
+      ),
   }
 }
 
@@ -1062,10 +1070,20 @@ export function printAbsentItems(
   return doc
 }
 
-/** Whether a comment is its mark alone, with whitespace after it. */
-function isBareMark(comment: string): boolean {
-  const text = comment.trimEnd()
-  return text === "%%" || text === ";"
+/**
+ * Whether the spaces and tabs at the end of an item stay at the end of its line.
+ * The hardline that ends the line removes the whitespace after a comment
+ * (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but whitespace
+ * after it keeps it: mermaid.js removes a comment line only where something
+ * follows the `%%`, and rejects a bare `;` in ABNF.
+ */
+export function keepsEndWhitespace(
+  item: { readonly type: string },
+  written: string,
+): boolean {
+  if (!endsWithSpaceOrTab(written)) return false
+  const text = written.trimEnd()
+  return item.type !== "Comment" || text === "%%" || text === ";"
 }
 
 /**

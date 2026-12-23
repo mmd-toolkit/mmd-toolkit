@@ -8,6 +8,7 @@ import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
+  keepsEndWhitespace,
   leavesWhitespaceOnly,
   printAbsentItems,
   readGap,
@@ -1453,7 +1454,8 @@ export function printBlock<Statement extends Positioned>(
           source.trivia.some(
             (item) =>
               item.range[1] === stretch.end &&
-              endsWithSpaceOrTab(
+              keepsEndWhitespace(
+                item,
                 source.text.slice(item.range[0], item.range[1]),
               ),
           )),

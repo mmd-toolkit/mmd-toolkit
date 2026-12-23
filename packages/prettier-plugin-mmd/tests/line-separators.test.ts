@@ -6366,12 +6366,12 @@ const timelineLineSeparatorExamples: readonly (readonly [
   [
     "timeline: an event that a comment after U+2028 joins to a directive line, with an event after it",
     "timeline\n2004 : Facebook\n         : Google \u2028 %%{x}%%  %% c  \n%%{y}%%\n   : Apple\n2005 : YouTube\n",
-    "timeline\n  2004 : Facebook\n       : Google \u2028 %%{x}%% %% c  \n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
+    "timeline\n  2004 : Facebook\n       : Google \u2028 %%{x}%% %% c\n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
   ],
   [
     "timeline: an event that a comment alone after U+2028 joins to a directive line, with an event after it",
     "timeline\n2004 : Facebook\n         : Google \u2028 %% c  \n%%{y}%%\n   : Apple\n2005 : YouTube\n",
-    "timeline\n  2004 : Facebook\n       : Google \u2028 %% c  \n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
+    "timeline\n  2004 : Facebook\n       : Google \u2028 %% c\n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
   ],
   [
     "timeline: an event that a comment after U+2028 joins to an indented directive line, with an event after it",
@@ -6391,12 +6391,12 @@ const timelineLineSeparatorExamples: readonly (readonly [
   [
     "timeline: an event that a comment after U+2029 joins to a directive line, with an event after it",
     "timeline\n2004 : Facebook\n         : Google \u2029 %%{x}%%  %% c  \n%%{y}%%\n   : Apple\n2005 : YouTube\n",
-    "timeline\n  2004 : Facebook\n       : Google \u2029 %%{x}%% %% c  \n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
+    "timeline\n  2004 : Facebook\n       : Google \u2029 %%{x}%% %% c\n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
   ],
   [
     "timeline: an event that a comment after U+2028 joins to a comment line and a directive line, with an event after it",
     "timeline\n2004 : Facebook\n         : Google \u2028 %%{x}%%  %% c  \n%% d\n%%{y}%%\n   : Apple\n2005 : YouTube\n",
-    "timeline\n  2004 : Facebook\n       : Google \u2028 %%{x}%% %% c  \n%% d\n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
+    "timeline\n  2004 : Facebook\n       : Google \u2028 %%{x}%% %% c\n%% d\n%%{y}%%\n       : Apple\n  2005 : YouTube\n",
   ],
   [
     "timeline: an event that a comment after U+2029 joins to a comment line and a directive line, with an event after it",
@@ -17904,7 +17904,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: a `;` inside the comment after the text of a title, spaces at the end, of an architecture diagram",
     "title T  %% c;  ",
-    "title T %% c;  ",
+    "title T %% c;",
   ],
   [
     "a `;` at the end of a title, U+3000 after it, of an architecture diagram",
@@ -18044,12 +18044,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of an architecture diagram",
     "title   T  %% c;  ",
-    "title T %% c;  ",
+    "title T %% c;",
   ],
   [
     "released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of an architecture diagram",
     "accTitle : T  %% c;  ",
-    "accTitle: T %% c;  ",
+    "accTitle: T %% c;",
   ],
   [
     "nothing after the `;` that the line rule ignores in a title, spaces at the end, of an architecture diagram",
@@ -27161,7 +27161,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: a `;` inside the comment after the text of a title, spaces at the end, of a radar chart",
     "title T  %% c;  ",
-    "title T %% c;  ",
+    "title T %% c;",
   ],
   [
     "a `;` at the end of a title, U+3000 after it, of a radar chart",
@@ -27301,12 +27301,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a radar chart",
     "title   T  %% c;  ",
-    "title T %% c;  ",
+    "title T %% c;",
   ],
   [
     "released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a radar chart",
     "accTitle : T  %% c;  ",
-    "accTitle: T %% c;  ",
+    "accTitle: T %% c;",
   ],
   [
     "nothing after the `;` that the line rule ignores in a title, spaces at the end, of a radar chart",
@@ -29935,7 +29935,7 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ps-kept-comment-whitespace-line",
     "venn-beta\n set A[style:#x;y]%% c;\u2029   \nset B",
-    "venn-beta\n  set A[style:#x;y]%% c;\u2029   \n  set B\n",
+    "venn-beta\n  set A[style:#x;y]%% c;\u2029\n  set B\n",
   ],
   [
     "venn: ls-kept-comment-last-character",
@@ -29981,7 +29981,7 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ls-kept-comment-whitespace-line",
     "venn-beta\n set A[style:#x;y]%% c;\u2028   \nset B",
-    "venn-beta\n  set A[style:#x;y]%% c;\u2028   \n  set B\n",
+    "venn-beta\n  set A[style:#x;y]%% c;\u2028\n  set B\n",
   ],
   [
     "venn: ps-kept-comment-last-character",
@@ -33180,7 +33180,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: spaces after a semicolon inside a comment after the text of a title, no directive, of a Wardley map",
     "title T  %% c;  ",
-    "title T  %% c;  ",
+    "title T  %% c;",
   ],
   [
     "released output that the document does not state: a semicolon inside a comment after the text of an accTitle line, no directive, of a Wardley map",
@@ -36410,12 +36410,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map",
     "title   T  %% c;  ",
-    "title   T  %% c;  ",
+    "title   T  %% c;",
   ],
   [
     "released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a Wardley map",
     "accTitle : T  %% c;  ",
-    "accTitle : T  %% c;  ",
+    "accTitle : T  %% c;",
   ],
   [
     "nothing after the `;` that the line rule ignores in a title, spaces at the end, of a Wardley map",
@@ -39272,8 +39272,8 @@ describe("style semicolons", () => {
     ],
     [
       "treemap title: spaces after a comment that ends in a semicolon",
-      "treemap\ntitle T\u2028 %% d;  \n",
-      "treemap\ntitle T\u2028 %% d;  \n",
+      "treemap\ntitle T\u2028 %% d;\n",
+      "treemap\ntitle T\u2028 %% d;\n",
     ],
     [
       "treemap title: a space between the two separators before a comment that ends in a semicolon",
@@ -39368,7 +39368,7 @@ describe("style semicolons", () => {
     [
       "treeview title: spaces after a comment that ends in a semicolon",
       "treeView-beta\ntitle T\u2028 %% d;  \n",
-      "treeView-beta\n  title T\u2028 %% d;  \n",
+      "treeView-beta\n  title T\u2028 %% d;\n",
     ],
     [
       "treeview title: a space between the two separators before a comment that ends in a semicolon",
@@ -39463,7 +39463,7 @@ describe("style semicolons", () => {
     [
       "pie title: spaces after a comment that ends in a semicolon",
       "pie\ntitle T\u2028 %% d;  \n",
-      "pie\n  title T\u2028 %% d;  \n",
+      "pie\n  title T\u2028 %% d;\n",
     ],
     [
       "pie title: a space between the two separators before a comment that ends in a semicolon",
