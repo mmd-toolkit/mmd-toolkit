@@ -153,6 +153,15 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ラベルの `[` の前に隠れた形があるときも、その後の隙間を保ちます。
+対象にするどの版も、`service a (cloud) %%{!x}%%[A]` を、
+空白のある形とは違う図に描き、`service %%{!x}%%a[A]` は拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: architecture/declaration-spacing/label-hidden-form-gap-kept]
+[fixture: architecture/declaration-spacing/id-hidden-form-gap-kept]
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -601,13 +610,14 @@ architecture-beta
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 両側に接します。
 隠れた形の境界は詰めずに保ちます。
-コロンの前に隠れた形があるとき（`a %%{!x}%%  :R`）、隠れた形の後の隙間は、
-書かれたまま残します。
-隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
-対象にするどの版でも拒否されるためです。
+辺の単位の前に隠れた形があるとき、隠れた形の後の隙間は、書かれたまま残します。
+`a %%{!x}%%:R`、`a: %%{!x}%%R`、`a:R %%{!x}%%--` のように、
+隠れた形が後のものに接する形は、対象にするどの版でも拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+
+[fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -2042,6 +2052,10 @@ architecture-beta
 
 ### Accessibility lines
 
+ディレクティブが U+2028 に接する `accDescr:` の行は、U+2028 を残します。
+代わりに空白か改行を置くと、固定した版の mermaid.js では、
+描く図が変わるからです。
+
 共有の `accTitle: value` と `accDescr: value` を、下の段落と、
 [ディレクティブが前にある題](#title)と、
 [セミコロン](#semicolons)の節が述べるところを除いて使います。
@@ -2844,6 +2858,10 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 開始前の単なる空白は結合し、実際の注釈類は改行を保ちます。
 
 コメントやディレクティブの隣の改行は残します。
+文の部品の間で、後に何も続かない独立した行に書かれたコメントやディレクティブは、
+独立した行のまま残すという形を、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、そこのコメント行を残します。
 `accDescr` の後に U+2028 か U+2029 があるときは、
 その前に空白があってもなくても、コメントが続けばそれを改行で印字し、
 コメントは 1 段深い独立した行に置き、独立した行であることが、

@@ -1659,7 +1659,8 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [fixture: member-lines/attribute-classifier-touches]
 [fixture: member-lines/attribute-classifier-tab-touches]
 
-属性の行と、メソッドの名前・引数は、語の間の空白とタブの連なりを残します。
+属性の行と、メソッドの名前・引数・戻り値の型は、
+語の間の空白とタブの連なりを残します。
 対象にする版の mermaid.js の一部は、長いテキストを折り返すと連なりを描き、
 フォーマッターは折り返す幅を知らないためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1670,6 +1671,10 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [fixture: member-lines/long-attribute-runs-kept]
 [fixture: member-lines/long-method-runs-kept]
 [fixture: member-lines/name-tabs-kept]
+[fixture: member-lines/return-type-runs-kept]
+[fixture: member-lines/long-return-type-runs-kept]
+[fixture: member-lines/return-type-html-labels-false-runs-kept]
+[fixture: member-lines/return-type-tabs-kept]
 
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)

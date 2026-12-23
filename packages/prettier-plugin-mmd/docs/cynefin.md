@@ -283,7 +283,14 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives).
+under [Directives](./flowchart.md#directives). A gap after a hidden form stays
+where the form would touch what follows it: every version that counts rejects a
+hidden form that touches the domain after the arrow, as in
+`chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
+arrow, as in `chaotic %%{!x}%%--> confusion` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -319,13 +326,18 @@ which is printed as
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 says, and no rule adds a label where there is none. A whitespace-only transition
 label stays because removing its space changes the SVG; empty and absent labels
-stay as written. Hidden gaps override ordinary spacing. A directive beside the
-label colon is placed as under [Directives](./flowchart.md#directives), so a
-space separates the endpoint name from a directive after it instead of joining
-them as `clear%%{wrap}%%`.
+stay as written. Hidden gaps override ordinary spacing. Every version that
+counts draws the label otherwise where the colon touches a hidden form before
+it, as in `chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that
+touches the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A
+directive beside the label colon is placed as under
+[Directives](./flowchart.md#directives), so a space separates the endpoint name
+from a directive after it instead of joining them as `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts] [fixture:
 label-colon/directive-beside-colon]
+
+[fixture: cynefin/label-colon/colon-hidden-form-gap-kept]
 
 [fixture: cynefin/label-colon/colon-tabs]
 

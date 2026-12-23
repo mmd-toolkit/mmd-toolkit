@@ -1477,16 +1477,20 @@ between them for spaces and tabs, as Prettier prints `i ++` as `i++`:
 [fixture: member-lines/attribute-classifier-touches] [fixture:
 member-lines/attribute-classifier-tab-touches]
 
-An attribute line, and the name and the parameters of a method, keep the runs of
-spaces and tabs between their words: some of the versions of mermaid.js that
-count draw the runs when a long text wraps, and the formatter does not know the
-width at which it wraps (see
+An attribute line, and the name, the parameters, and the return type of a
+method, keep the runs of spaces and tabs between their words: some of the
+versions of mermaid.js that count draw the runs when a long text wraps, and the
+formatter does not know the width at which it wraps (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: member-lines/long-attribute-runs-kept] [fixture:
 member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
+[fixture: member-lines/return-type-runs-kept] [fixture:
+member-lines/long-return-type-runs-kept] [fixture:
+member-lines/return-type-html-labels-false-runs-kept] [fixture:
+member-lines/return-type-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark

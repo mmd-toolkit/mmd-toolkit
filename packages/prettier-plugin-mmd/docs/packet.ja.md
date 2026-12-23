@@ -211,6 +211,10 @@ packet
 ### Relative plus
 
 接頭記号と相対長をまとめて読めるよう、通常は `+3` と詰めます。
+プラスは前置の演算子で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は後ろに空白を置きません。
+Prettier は `x = + 3;` を `x = +3;` と印字します。
+プラスと数の間にディレクティブがあっても同じです。
 `count` の数字は原綴を保ちます。
 `9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
 数の桁について
@@ -233,6 +237,8 @@ packet
 [fixture: packet/relative-plus/plus-hidden]
 
 [fixture: packet/relative-plus/plus-global-after]
+
+[fixture: packet/relative-plus/plus-directive-tight]
 
 入力（エスケープ表記）: `"packet\n+ \t3 :\"Plus\"\n"`
 
@@ -519,6 +525,10 @@ packet
 Prettier が `class A{}` を `class A {}` と印字するのと同じです。
 開始記号前の通常の空白は物理・Unicode 行を越えて結合します。
 実際の注釈類があれば改行を保ちます。
+文の部品の間で、後に何も続かない独立した行に書かれたコメントやディレクティブは、
+独立した行のまま残すという形を、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、そこのコメント行を残します。
 開始記号前の除去対象のコメント領域を `accDescr` の横へ移すと、
 図固有のコメントになり、対象にするどの版も、
 キーワードと `{` の間で受理しないため（詳しくは

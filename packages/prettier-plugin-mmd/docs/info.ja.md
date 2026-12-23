@@ -145,6 +145,12 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 前に空白かタブがある各ディレクティブの前の空白 1 つと、
 題の最後の閉じたディレクティブの後の空白とタブの除去を与えます。
+テキストの 2 つの語の間のディレクティブの両側に書かれた空白 1 つは残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
+Prettier は `x = 1 /* c */ + 2;` を、
+コメントの両側に空白 1 つを置いて印字します。
+
+[fixture: title/title-directive-between-words]
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: info/title/title-trim]
@@ -434,6 +440,9 @@ YAML ブロックの `InfoIgnoredText` は原文全体を所有位置に保ち�
 を参照してください。
 空の本文、複数の形、前の不成立の閉じ、
 大域的な処理による分断も原文の範囲を保ちます。
+ヘッダー行で始まるブロックはその行に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
+Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 先に始まった行やブロックの値を隠れた形として読み直しません。
 
 [fixture: info/hidden-yaml/yaml-before-flag]

@@ -246,7 +246,12 @@ Commas inside NumericLiteral spans, including trailing commas, remain part of
 the number. A directive beside the comma or the colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the colon from a
 directive after it instead of joining them as `:%%`. A gap that holds a comment
-or a hidden form keeps its contact.
+or a hidden form keeps its contact. The pinned mermaid.js rejects the text with
+a space before the hidden form or the comment there, as in `"a": 1 %% c` and
+`"a" %%{!x}%%: 1`.
+
+[fixture: treemap/separators/hidden-form-contact-kept] [fixture:
+treemap/separators/comment-contact-kept]
 
 [fixture: treemap/separators/colon] [fixture:
 separators/directive-beside-separator]
@@ -800,11 +805,13 @@ drawn differently (see
 A form feed at the end of the styles is dropped like a space or a tab, also
 without a `;` after it, except where a character that CSS does not read as
 whitespace (a no-break space or a vertical tab, for instance) is among the
-whitespace at the end. That character ends the last style, and the form feeds
-beside it stay: the spaces and tabs after the last such character are dropped as
-at the end of any style, and a run of them before it is one space. Before a `%%`
-that starts no directive on the same line, a run of spaces, tabs, and form feeds
-is printed as one space (see
+whitespace at the end. That character ends the last style: a space or a line
+break in its place changes what CSS reads (`color:red` followed by a no-break
+space writes no rule for the class, and `font-family:Arial` followed by one
+names another family). The form feeds beside it stay: the spaces and tabs after
+the last such character are dropped as at the end of any style, and a run of
+them before it is one space. Before a `%%` that starts no directive on the same
+line, a run of spaces, tabs, and form feeds is printed as one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between two words of a style, as Prettier prints CSS
@@ -1270,7 +1277,8 @@ one comment line or more and a row, by an empty line, a comment line, and a row,
 by a line of whitespace only and a row, by a directive line that holds a comment
 and a row, or by a directive line that is not bare and a row: one with
 whitespace before or after a directive, a `;`, or whitespace between two
-directives.
+directives. A space or a line break in place of the U+2028 or U+2029 before a
+row draws another figure, in the versions that count that accept the text.
 
 [test:
 treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]

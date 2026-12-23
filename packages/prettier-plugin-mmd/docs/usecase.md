@@ -1926,9 +1926,12 @@ arrow-id-boundaries/arrow-marker-both-gap-sides] [fixture:
 usecase/directives/directive-star-interior-kept]
 
 Header-line directives remain with the header. A directive after the header
-stays on the header's line. Value-side gaps, CSS name/value spans and opaque
-JSON remain exact apart from [JSON table margins](#json-tables), including
-separate JSON id/`@`/brace boundaries.
+stays on the header's line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line. Value-side gaps, CSS name/value spans and opaque JSON remain exact
+apart from [JSON table margins](#json-tables), including separate JSON
+id/`@`/brace boundaries.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 json-tables/json-prefix-id-at-multiline-directive]

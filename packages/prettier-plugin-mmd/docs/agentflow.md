@@ -1845,9 +1845,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. An empty line inside a quoted label stays as written because
 removing it changes the drawing, with either layout. The empty lines inside a
-metadata block and inside a directive change nothing that is drawn. Agentflow
-comments leave LF and do not consume following blanks; no blank-line-pairing
-divergence applies. Default size branches override ordinary blank layout.
+metadata block and inside a directive change nothing that is drawn. One empty
+line between two entries of a data block stays: it is where rule 1 leaves it, as
+Prettier keeps one empty line between two properties of a JavaScript object.
+
+[fixture: blank-lines/data-block-entry-gap-kept]
+
+Agentflow comments leave LF and do not consume following blanks; no
+blank-line-pairing divergence applies. Default size branches override ordinary
+blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]

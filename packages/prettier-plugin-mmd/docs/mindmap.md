@@ -229,9 +229,13 @@ written.
 
 The text of an icon and the text of a class are printed without the spaces and
 tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
-`::: big red ` is printed `:::big red`. mermaid.js keeps them in the Db and
-draws the same node, except where the CSS of the diagram can read the value of a
-`class` attribute (see
+`::: big red ` is printed `:::big red`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+the parentheses, as Prettier prints `f( a )` as `f(a);`, none between `:::`, a
+mark that modifies its node, and the class, as it prints `! a` as `!a`, and none
+at the end of a line. mermaid.js keeps these ends in the Db and draws the same
+node, except where the CSS of the diagram can read the value of a `class`
+attribute (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A run of spaces and tabs between two words of either is printed as one space:
 `:::big  red` with two spaces is printed `:::big red`. A line that starts with a

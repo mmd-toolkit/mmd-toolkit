@@ -1075,6 +1075,8 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: multi-line-statements/semicolon-on-the-last-line-joined]
 
 物理行を結ぶコメント領域も、元の配置を保ちます。
+そのような領域がタイトルの U+2028 の後に続くとき、
+U+2028 の代わりに空白か改行を置くと、固定した版の mermaid.js が拒否します。
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept]
 [test: xychart/multi-line-statements/header-comment-region-ls]
