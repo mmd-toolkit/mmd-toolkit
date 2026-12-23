@@ -466,8 +466,17 @@ change the name.
 relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
 
-The direction of the arrow is kept; the relation is printed in lower case, as
-the examples in the documentation of mermaid.js write it (see
+The direction of the arrow is kept: `b <- copies - a` is not printed as
+`a - copies -> b`, the same relationship with the two names in the other order.
+What stands first can be what the author wants seen first, as
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says of the order of statements and fields.
+
+[fixture: relationship-spacing/spaces-and-touching] [fixture:
+relationship-spacing/one-space-between-units]
+
+The relation is printed in lower case, as the examples in the documentation of
+mermaid.js write it (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: relationship-spacing/relation-case-one-form] [fixture:

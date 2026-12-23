@@ -485,6 +485,16 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/string-names]
 
 矢印の向きは書かれたまま残します。
+`b <- copies - a` は `a - copies -> b` と印字しません。
+後者は、同じ関係で 2 つの名前の順が逆になるからです。
+先に立つものは、著者が先に見せたいものかもしれません。
+これは、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が文と項目の順について述べることと同じです。
+
+[fixture: relationship-spacing/spaces-and-touching]
+[fixture: relationship-spacing/one-space-between-units]
+
 関係の語は、mermaid.js の文書の例と同じく、小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 
