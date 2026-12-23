@@ -1474,8 +1474,8 @@ Indent later text lines of an `accDescr` block as
 states, replacing only ASCII spaces and tabs immediately after a line feed.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. The Db setter drops that
-indentation, so this keeps text inside its block, including under a section.
+a block. The Db setter drops that indentation, so this keeps text inside its
+block, including under a section.
 
 [fixture: multi-line-values/description-block-lines-kept] [fixture:
 indentation/description-block-under-a-section]
@@ -1486,10 +1486,12 @@ The configured indentation applies to these lines too.
 multi-line-values/description-tabs] [fixture:
 multi-line-values/description-zero-width]
 
-Keep the line breaks; a line of whitespace only becomes an empty line. The
-spaces and tabs at the end of a line of text are dropped, as the row The end of
-a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that

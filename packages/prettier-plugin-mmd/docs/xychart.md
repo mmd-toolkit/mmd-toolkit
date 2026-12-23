@@ -884,10 +884,9 @@ space: `accDescr{  }` becomes `accDescr {}`.
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: xychart
 Unicode and tab interiors]
 
-A block with a directive or comment line keeps its contents, with its empty
-lines as
+Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-states, with standalone trivia one level inside and its closer at the level of
+defines. Print standalone trivia one level inside and the closer at the level of
 the line that holds the `{`. It stands on a line of its own, also after the
 header and after another statement. A block that is not closed, at the end of
 the text, is printed as `accDescr {` with no `}`, as in
@@ -1028,8 +1027,10 @@ Description-body lines align one step inside the line that holds the `{`;
 Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep the remaining text
-and line breaks.
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines.
 
 [fixture: multi-line-values/string-with-line-breaks-kept] [fixture:
 multi-line-values/string-label-with-line-breaks-kept] [fixture:

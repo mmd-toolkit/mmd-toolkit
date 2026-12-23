@@ -2260,7 +2260,9 @@ agentflow、usecase に合わせます。
 [fixture: multi-line-values/empty-description-interiors]
 [test: accessibility revisions: state empty-description-nbsp]
 
-コメントやディレクティブがあるブロックの内容と改行は保ち、
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 閉じられていないブロックは開いたままにします。
 1 行で書かれた、ディレクティブだけを持つブロックは、
 波括弧の内側に空白を置きません（詳しくは

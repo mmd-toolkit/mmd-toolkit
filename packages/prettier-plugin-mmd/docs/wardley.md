@@ -3809,9 +3809,10 @@ holds the `{`, as [quadrant](./quadrant.md#titles-and-accessibility-statements)
 indents the body of such a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
 at the level of the lines around it, as Prettier prints every line inside a
-block at one level, whatever it holds. Keep the line breaks; a line of
-whitespace only becomes an empty line. The spaces and tabs at the end of a line
-of text are dropped, as the row The end of a line of
+block at one level, whatever it holds. Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

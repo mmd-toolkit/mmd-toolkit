@@ -2812,8 +2812,9 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: class Unicode and tab interiors]
 
-コメントや directive の内容と改行は保ち、
-本文の字下げは[複数行の値](#複数行の値)に従います。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 
 空の説明ブロック `accDescr {}` は、同じ行の別の文やヘッダーと並ぶとき、
 その前でも後でも、文になります。

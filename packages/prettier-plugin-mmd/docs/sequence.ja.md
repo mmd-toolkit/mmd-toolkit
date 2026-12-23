@@ -2378,7 +2378,9 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: multi-line-values/empty-whitespace-interiors]
 [test: sequence Unicode and tab interiors]
 
-コメントやディレクティブがあるブロックの内容と改行は保ちます。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロック内のコメント行を説明のテキスト行と同じ段に置きます。
 Prettier がコメント行をその周りの行と同じ段に印字する形です。

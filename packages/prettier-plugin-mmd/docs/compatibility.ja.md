@@ -17605,6 +17605,15 @@ timeline で `accDescr {` がヘッダーの行の向きの後にあるときは
 [fixture: timeline/header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
+class 図では、コメントとディレクティブだけを持つブロックを、
+見出しの行に書けます（`classDiagram accDescr {`）。
+その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
+見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+詳しくは[複数行の値](./class.ja.md#複数行の値)を参照してください。
+
+[fixture: class/multi-line-values/block-on-header-line-comment-indented]
+[fixture: class/multi-line-values/block-on-header-line-directive-indented]
+
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
 [fixture: flowchart/multi-line-values/accdescr-block-kept]
@@ -20434,8 +20443,8 @@ usecase の CSS 宣言の単語間の連なりは、空白 1 つにします。
 
 アクセシビリティ行は class と C4 の規則を再利用し、
 両端の空白を除いた値の前を空白 1 個にします。
-説明本文は[説明ブロックの字下げ](#説明ブロックの字下げ)に従い、
-文字と改行を保ちながら普通の行頭の字下げと独立した閉じ波括弧をそろえます。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](#説明ブロックの字下げ)に従って出力します。
 コメントだけの本文も同じ本文・閉じ括弧の配置にします。
 独立した閉じ波括弧は `{` のある行と同じ段に置きます。
 `{` が文と同じ行にあるときは、

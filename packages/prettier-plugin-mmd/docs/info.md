@@ -268,9 +268,11 @@ that level). Ordinary description body and standalone comment lines align one
 level inside the line that holds the `{`; LF indentation is absent from the Db.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep the line breaks; a
-line of whitespace only becomes an empty line. The spaces and tabs at the end of
-a line of text are dropped, as the row The end of a line of
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
 figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

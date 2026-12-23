@@ -2556,6 +2556,7 @@ after a comment line.
 treeview/description-blocks/box-body-empty-line-first-dropped] [fixture:
 treeview/description-blocks/box-body-comment-line-before-text] [fixture:
 treeview/description-blocks/box-body-directive-line-before-text] [fixture:
+treeview/description-blocks/box-body-directive-line-between-text] [fixture:
 treeview/description-blocks/box-body-opener-after-comment]
 
 [fixture: treeview/description-blocks/block-comment-line-after-the-text]
