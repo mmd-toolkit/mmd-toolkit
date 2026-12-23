@@ -1341,7 +1341,12 @@ const quoteRules: Readonly<
       { keepsQuotesForTab: true },
     ),
   },
+  RequirementClassShorthandStatement: {
+    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(wordWithout(requirementReserved, { digits: true })),
+  },
   RequirementElementStatement: {
+    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
     name: bare(wordWithout(requirementReserved, { digits: true })),
   },
   RequirementRelationshipStatement: {

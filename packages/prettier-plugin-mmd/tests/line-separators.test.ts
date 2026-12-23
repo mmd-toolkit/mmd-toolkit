@@ -5483,7 +5483,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-whitespace-line",
     'requirementDiagram\nstyle r fill:red "r"\n:::c;  %% c\n \t\nclass r c\n',
-    'requirementDiagram\n  style r fill: red\n  "r":::c;  %% c\n\n  class r c\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c;  %% c\n\n  class r c\n",
   ],
   [
     "requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls",
@@ -5533,47 +5533,47 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a classDef statement",
     'requirementDiagram\nrequirement r {\nid: 1\n}\nstyle r fill:red "r"\n:::c\nclassDef c fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\nclass r c "r"\n- satisfies -> b\nclass r c "r"\n:::d\n',
-    'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  style r fill: red\n  "r":::c\n  classDef c fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\n  class r c\n  r - satisfies -> b\n  class r c\n  "r":::d\n',
+    'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  style r fill: red\n  r:::c\n  classDef c fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\n  class r c\n  r - satisfies -> b\n  class r c\n  r:::d\n',
   ],
   [
     "requirement: U+2028, a directive, a comment, and an empty line after a relationship that goes on a later line",
     'requirementDiagram\nrequirement r {\nid: 1\n}\nstyle r fill:red "r"\n:::c\nclassDef c fill:red "r"\n:::c\nclass r c "r"\n- satisfies -> b \u2028 %%{x}%%  %% c  \n\nclass r c "r"\n:::d\n',
-    'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  style r fill: red\n  "r":::c\n  classDef c fill: red\n  "r":::c\n  class r c "r"\n- satisfies -> b \u2028 %%{x}%%  %% c  \n\n  class r c\n  "r":::d\n',
+    'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  style r fill: red\n  r:::c\n  classDef c fill: red\n  r:::c\n  class r c "r"\n- satisfies -> b \u2028 %%{x}%%  %% c  \n\n  class r c\n  r:::d\n',
   ],
   [
     "requirement: U+2028 and a comment at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2028 %% c',
-    'requirementDiagram\n  style r fill: red\n  "r":::c\n  %% c\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c\n  %% c\n",
   ],
   [
     "requirement: U+2028 and a comment at the end of the text after the string and the class of a classDef statement",
     'requirementDiagram\nclassDef c fill:red "r"\n:::c\u2028 %% c',
-    'requirementDiagram\n  classDef c fill: red\n  "r":::c\n  %% c\n',
+    "requirementDiagram\n  classDef c fill: red\n  r:::c\n  %% c\n",
   ],
   [
     "requirement: U+2028 and a comment at the end of the text after the string and the class of a class statement",
     'requirementDiagram\nclass r c "r"\n:::c\u2028 %% c',
-    'requirementDiagram\n  class r c\n  "r":::c\n  %% c\n',
+    "requirementDiagram\n  class r c\n  r:::c\n  %% c\n",
   ],
   [
     "requirement: U+2029 and a comment at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2029 %% c',
-    'requirementDiagram\n  style r fill: red\n  "r":::c\n  %% c\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c\n  %% c\n",
   ],
   [
     "requirement: U+2028, a comment, and a comment line at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2028 %% c\n%% d\n',
-    'requirementDiagram\n  style r fill: red\n  "r":::c\n  %% c\n  %% d\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c\n  %% c\n  %% d\n",
   ],
   [
     "requirement: U+2028, a comment, and a line of whitespace at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2028 %% c\n   \n',
-    'requirementDiagram\n  style r fill: red\n  "r":::c\n  %% c\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c\n  %% c\n",
   ],
   [
     "requirement: U+2028 and a directive that is not closed at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2028 %%{x',
-    'requirementDiagram\n  style r fill: red\n  "r":::c %%{x\n',
+    "requirementDiagram\n  style r fill: red\n  r:::c %%{x\n",
   ],
   [
     "requirement: U+2028 and a comment before an ignored semicolon after the string of a style statement",

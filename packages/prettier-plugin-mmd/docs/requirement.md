@@ -591,7 +591,8 @@ class-lists/element-class-tabs-kept] [fixture:
 class-lists/class-statement-class-runs-kept] [fixture:
 class-lists/class-statement-class-tabs-kept] [fixture:
 class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
-[fixture: class-lists/classes-with-spaces] [fixture:
+[fixture: class-lists/quoted-names-and-classes] [fixture:
+class-lists/classes-with-spaces] [fixture:
 class-lists/element-classes-with-spaces] [fixture:
 class-lists/element-classes-with-tabs] [fixture:
 class-lists/element-string-classes-with-spaces] [fixture:
@@ -706,7 +707,7 @@ Output
 requirementDiagram
   requirement r:::"a b", c {
   }
-  r:::"d"
+  r:::d
 ```
 
 Input
@@ -1205,13 +1206,13 @@ requirementDiagram
     id: 1
   }
   style r fill: red
-  "r":::c
+  r:::c
   classDef c fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
   class r c
-  "r":::d
+  r:::d
 ```
 
 Input
@@ -1885,7 +1886,7 @@ Output
 ```mmd
 requirementDiagram
   style r fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
 ```
@@ -2032,7 +2033,12 @@ requirementdiagram
 A comment starts with `%%`, `#`, or `%`, where a unit starts, and runs to the
 end of the line. A comment on a line of its own stands at the level of the
 statement after it, in a body at the level of the fields, and its text and its
-mark are kept as written.
+mark are kept as written, with the runs of whitespace inside the text:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints `#    spaced   text` in YAML as written.
+
+[fixture: comments/runs-inside-kept]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -2380,9 +2386,13 @@ The YAML is kept as written when Prettier cannot read it.
 [fixture: frontmatter-yaml/malformed-kept]
 
 A comment line between the frontmatter and the header is kept as written, as
-Prettier removes no comment of a text that it formats.
+Prettier removes no comment of a text that it formats, without the spaces and
+tabs at its end, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes at the end of
+every line.
 
-[fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
+[fixture: frontmatter-yaml/comment-before-header-trailing-spaces] [fixture:
+frontmatter-yaml/comment-after-frontmatter-before-header]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/requirement/frontmatter-yaml/formatted-input.mmd)):

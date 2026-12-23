@@ -616,7 +616,9 @@ mermaid.js は、
 [fixture: class-lists/class-statement-class-runs-kept]
 [fixture: class-lists/class-statement-class-tabs-kept]
 [fixture: class-lists/classdef-name-runs-kept]
-[fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/string-classes]
+[fixture: class-lists/quoted-names-and-classes]
+[fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/element-classes-with-spaces]
 [fixture: class-lists/element-classes-with-tabs]
 [fixture: class-lists/element-string-classes-with-spaces]
@@ -737,7 +739,7 @@ r ::: "d"
 requirementDiagram
   requirement r:::"a b", c {
   }
-  r:::"d"
+  r:::d
 ```
 
 入力
@@ -1244,13 +1246,13 @@ requirementDiagram
     id: 1
   }
   style r fill: red
-  "r":::c
+  r:::c
   classDef c fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
   class r c
-  "r":::d
+  r:::d
 ```
 
 入力
@@ -1947,7 +1949,7 @@ class r c "r"
 ```mmd
 requirementDiagram
   style r fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
 ```
@@ -2096,7 +2098,12 @@ requirementdiagram
 コメントは、単位の始まる所の `%%`、`#`、`%` で始まり、行末まで続きます。
 単独の行のコメントは、後ろの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
-テキストと印は書かれたまま残します。
+テキストと印は、テキストの中の空白の連なりを含めて、書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は YAML の `#    spaced   text` を書かれたまま印字します。
+
+[fixture: comments/runs-inside-kept]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
@@ -2456,9 +2463,13 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 [fixture: frontmatter-yaml/malformed-kept]
 
 Prettier は整形するテキストのコメントを消さないので、
-フロントマターとヘッダーの間のコメント行は書かれたまま残します。
+フロントマターとヘッダーの間のコメント行は書かれたまま残しますが、
+行末の空白とタブは除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+どの行の末尾でも取り除くからです。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
+[fixture: frontmatter-yaml/comment-before-header-trailing-spaces]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/requirement/frontmatter-yaml/formatted-input.mmd)):
