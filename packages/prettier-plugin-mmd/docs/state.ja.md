@@ -2292,6 +2292,9 @@ agentflow、usecase に合わせます。
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
 閉じられていないブロックは開いたままにします。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: multi-line-values/empty-description-trivia-kept]
 [corpus fixture: state/lex-acc-descr-block-unclosed]

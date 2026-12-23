@@ -2937,7 +2937,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 そのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
 [fixture: description-blocks/blank-lines-at-the-start-dropped]

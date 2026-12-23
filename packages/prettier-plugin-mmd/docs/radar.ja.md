@@ -2737,7 +2737,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 最初の閉じ波括弧で値を終えます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: radar/description-blocks/empty-block-directive-braces]
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: radar/description-blocks/blank-line-run-collapsed]
 [fixture: radar/description-blocks/brace-on-a-later-line]
