@@ -360,8 +360,12 @@ after the `>>`, where it stands before the class) and nothing inside the
 delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
 `<<interface>> Class01`. The annotation is printed with one space outside its
-delimiters and nothing inside them. mermaid.js trims the text of an annotation
-outside a body, so every spelling gives the same Db. The space reads better, as
+delimiters and nothing inside them. For the spaces and tabs inside them,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints none inside the marks that enclose a type argument
+(`Array<  string  >` in TypeScript is printed `Array<string>`). mermaid.js trims
+the text of an annotation outside a body, so every spelling gives the same Db.
+The space reads better, as
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
 shows where the name ends and where the annotation begins, so that the two read
 as units of their own, where `Shape<<interface>>` and `<<interface>>Shape` run

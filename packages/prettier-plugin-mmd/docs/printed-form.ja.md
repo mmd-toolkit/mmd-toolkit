@@ -204,9 +204,28 @@ Prettier は、JavaScript でも CSS でも、`/*init:   {`、空行、`  "a":  
 複数行のブロックコメントで、最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるとき、JavaScript はその行を揃え、
 CSS は書かれたまま印字するので、この行はその内部に形を与えない。
+その内部も、別の理由で書かれたまま残す。
+JavaScript のコメントでは、この `*` は行の頭の飾りで、
+行のテキストはその後から始まる。
+ディレクティブの中には、`*` を飾りとする決まりがない。
+`*` は箇条書きの印でもありえて、その桁が項目の段を示す。
+揃えると、その段が消える。
+Prettier は、`  * a` と `      * b` を、
+JavaScript のコメントの中では ` * a` と ` * b` に揃え、CSS、Markdown、
+HTML のコメントの中では桁を保つ。
 ほかの道具が設定として読むコメントも、Prettier は同じく書かれたまま印字する。
 ESLint が設定として読む `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/`
 と `/* global   a,   b */` は、JavaScript で書かれたまま残る。
+cynefin 図の `%%{!note}%%` のように、
+mermaid.js がディレクティブとして読まずに捨てる `%%{` と `}%%`
+の間のテキストも、このような内部である。
+閉じていないディレクティブのテキストも同じで、
+mermaid.js がそのディレクティブを終える所までが内部である。
+最後の語の後にディレクティブが取る空白も、その中に入る。
+Prettier は、閉じていない Markdown のコメントを同じように印字する。
+`<!-- x:   [a,b]`、空行 2 つ、`   y  `、`  z` は、書かれたまま残る。
+内部にある、空白でもタブでもない空白文字も残す。
+Prettier は、JavaScript と CSS のブロックコメントの中の U+2028 を残す。
 JavaScript のテンプレートリテラルの中のテキストは、書かれたまま残る。
 複数行にわたる値の行も、mermaid.js がその行の空白を描く所では、
 同じく書かれたまま残る。
@@ -251,6 +270,9 @@ flowchart の `click` の呼び出しの行の字下げを変えた対を記録�
 Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
+er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
+a Gantt date format with a run on each side]
 
 字下げを変えても mermaid.js が描くものが変わらない行は、
 この行のブロックの中の行で、ブロックの中のどの行とも同じく、
@@ -369,17 +391,36 @@ Prettier も、JavaScript の `// c` と `/* c */` をそのまま残す。
 mindmap/comments/bare-and-brace-lines] [fixture:
 railroad/comments/ebnf-positions]
 
+2 つの記号の間に書くコメントは、書かれた記号のまま印字する。
+eventmodeling 図と railroad 図の `/* c */` と、
+railroad 図の EBNF の `(* c *)` がそうである。
+`%%` で始まるコメントは、その別の綴りではなく、別の種類のコメントである。
+`%%` のコメントは行の終わりまで続くので、行の中で何かの前に置くことも、
+複数の行にわたることもできない。
+Prettier もこの 2 種類を分けたままにし、`// c` もコメントである SCSS で、
+1 行だけの `/* c */` を書かれたまま印字する。
+EBNF の 2 組の記号については、[規則 3](#3-綴り)はどちらも選ばない。
+mermaid.js の文書は、W3C の記法のコメント `/* … */` と、
+ISO 14977 のコメント `(* … *)` を同じ回数だけ書いている。
+
+[fixture: eventmodeling/comments/mixed-directive-order] [fixture:
+railroad/comments/ebnf-positions]
+
 図の本文の中で 2 つの `---` の行にはさまれ、
 mermaid.js が YAML として読まずに捨てる行（円グラフの
 [Hidden yaml](./pie.ja.md#hidden-yaml) を参照）は、
 コメントの行と同じように印字する。
 どの行も桁と中の空白の連なりを保ち、間の空行も残し、
 YAML として読める所も整形しない。
-この行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
+閉じる `---` も行の先頭に残す。
+mermaid.js は、行の中で前に何もない `---` だけを、
+これらの行の終わりとして読むからである。
+間の行は YAML でなくてもよく（`x: [`）、Prettier はコメントの中身を整形しない。
 `/* a:   [1,2] */` は、JavaScript でも CSS でも書かれたまま印字される。
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
-info/hidden-yaml/yaml-later-qualifying-closer]
+info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
+pie/hidden-yaml/yaml-closer-indent-kept]
 
 フロントマターは、
 Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。

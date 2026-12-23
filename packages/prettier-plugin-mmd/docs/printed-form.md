@@ -187,19 +187,32 @@ breaks, its empty lines, the columns of its lines, and the spaces and tabs at
 the ends of its lines. Where an interior has several lines and every line after
 the first, the line of the closing mark included, starts with `*`, JavaScript
 aligns the lines and CSS prints them as written, so this row gives no form for
-that interior. Prettier prints a comment that another tool reads as
-configuration the same way:
+that interior. It stays as written for another reason. In a comment of
+JavaScript such a `*` is a margin, and the text of the line begins after it. In
+a directive nothing makes it a margin: it can be the mark of a list, whose
+column says the level of the item. The alignment takes the levels away: Prettier
+prints `  * a` and `      * b` in a comment of JavaScript as ` * a` and ` * b`,
+and keeps their columns in a comment of CSS, Markdown, and HTML. A comment that
+another tool reads as configuration stays as written in JavaScript too:
 `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
-`/* global   a,   b */`, which ESLint reads as settings, stay as written in
-JavaScript. The text inside a template literal of JavaScript stays as written,
-and so does a line of a value that spreads over several lines where mermaid.js
-draws the whitespace of that line, as Prettier keeps the whitespace at the end
-of the lines inside a template literal: a line inside the quotes of an argument
-of a `click` call written over lines, which the function gets with the argument.
-Where mermaid.js reads the whitespace of a line into the Db and draws the same
-without it, the line is no such line: the later lines of the body of a note of a
-state diagram and the lines of the body of an eventmodeling `data` block that a
-frame reads are such lines, and where the formatter aligns them, as the rules of
+`/* global   a,   b */`, which ESLint reads as settings, are printed as they
+stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
+reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
+interior too, and so is the text of a directive that is not closed, up to where
+mermaid.js ends the directive, with the whitespace that the directive takes
+after its last word. Prettier prints a comment of Markdown that is not closed
+the same way: `<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as
+written. A whitespace character in an interior that is no space or tab stays, as
+Prettier keeps a U+2028 inside a block comment of JavaScript and CSS. The text
+inside a template literal of JavaScript stays as written, and so does a line of
+a value that spreads over several lines where mermaid.js draws the whitespace of
+that line, as Prettier keeps the whitespace at the end of the lines inside a
+template literal: a line inside the quotes of an argument of a `click` call
+written over lines, which the function gets with the argument. Where mermaid.js
+reads the whitespace of a line into the Db and draws the same without it, the
+line is no such line: the later lines of the body of a note of a state diagram
+and the lines of the body of an eventmodeling `data` block that a frame reads
+are such lines, and where the formatter aligns them, as the rules of
 [Notes](./state.md#notes) and of [Data blocks](./eventmodeling.md#data-blocks)
 do, the Db changes and the drawing does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
@@ -226,6 +239,9 @@ lines of a call whose parentheses hold only whitespace are not among them: the
 Db gives such a call no arguments, as it gives `f()`.
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
+er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
+a Gantt date format with a run on each side]
 
 A line whose indentation does not change what mermaid.js draws is a line inside
 a block of this row, and it stands one level deeper than the line that opens the
@@ -327,16 +343,33 @@ keeps `// c` and `/* c */` in JavaScript.
 mindmap/comments/bare-and-brace-lines] [fixture:
 railroad/comments/ebnf-positions]
 
+A comment between two marks, `/* c */` in an eventmodeling or a railroad diagram
+and `(* c *)` in the EBNF of a railroad diagram, is printed with the marks that
+it has. A comment that `%%` starts is another kind of comment, not another
+spelling of it: it runs to the end of its line, so it cannot stand before
+something on the line or go over several lines. Prettier keeps the two kinds
+apart too, and prints `/* c */` on a line of its own in SCSS as written, where
+`// c` is a comment as well. Of the two pairs of marks in EBNF,
+[rule 3](#3-a-spelling) gives neither: the documentation of mermaid.js writes
+`/* … */`, the comment of the W3C notation, as often as `(* … *)`, the comment
+of ISO 14977.
+
+[fixture: eventmodeling/comments/mixed-directive-order] [fixture:
+railroad/comments/ebnf-positions]
+
 The lines between two `---` lines in the body of a diagram, which mermaid.js
 leaves out without reading them as YAML (see [Hidden yaml](./pie.md#hidden-yaml)
 of a pie chart), are printed as the lines of a comment are: each keeps its
 column and the runs of whitespace in it, the empty lines among them stay, and
-nothing in them is formatted, also where they could be read as YAML. They need
-not be YAML (`x: [`), and Prettier does not format what a comment holds:
+nothing in them is formatted, also where they could be read as YAML. The closing
+`---` stays in the first column too, since mermaid.js ends these lines only at a
+`---` that nothing precedes on its line. The lines between the two need not be
+YAML (`x: [`), and Prettier does not format what a comment holds:
 `/* a:   [1,2] */` is printed as written in JavaScript and CSS.
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
-info/hidden-yaml/yaml-later-qualifying-closer]
+info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
+pie/hidden-yaml/yaml-closer-indent-kept]
 
 The frontmatter is printed as Prettier prints the front matter of Markdown and
 CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
