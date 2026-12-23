@@ -426,7 +426,8 @@ sankey/header-directive-after-space-on-header-line]
 [fixture: header/directive-glued-to-the-header]
 
 A comment line or a directive line before the header, and comment lines after
-it, stay where they are. For a directive before the header,
+it, stay where they are, as Prettier removes no comment of a text that it
+formats. For a directive before the header,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no blank line
 at the start of the text, as in [Blank lines](#blank-lines). For a comment line
 after the header, its row Lines inside a block puts a comment line at the level
@@ -589,7 +590,8 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept.
+A comment line between the frontmatter and the header is kept, as Prettier
+removes no comment of a text that it formats.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

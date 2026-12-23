@@ -232,15 +232,18 @@ declaration. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the same one-space gaps for spaces and tabs after an operation keyword and
 between ordinary reference and option components. Do not align columns (see
 [Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
-Bare names retain their required boundaries. Gaps containing comments, global
-directives or hidden forms retain their attachment and physical boundaries.
+Bare names retain their required boundaries. A directive between two of these
+components is placed as under [Directives](./flowchart.md#directives). Gaps
+containing comments or hidden forms retain their attachment and physical
+boundaries.
 
 [corpus fixture: gitgraph/gram-commit-glued-options] [fixture:
 gitgraph/operation-spacing/gap-branch-quoted] [fixture:
 gitgraph/operation-spacing/gap-branch-bare] [fixture:
 gitgraph/operation-spacing/gap-merge] [fixture:
 gitgraph/operation-spacing/touching-message-tag] [fixture:
-gitgraph/operation-spacing/lined-up-tags]
+gitgraph/operation-spacing/lined-up-tags] [fixture:
+operation-spacing/directive-between-components]
 
 Input (escaped): `"gitGraph commit\"note\"tag:\"v\"\n"`.
 
@@ -259,13 +262,16 @@ Print `id: "A"`, `msg: "M"`, `tag: "T"`, `type: NORMAL`, `parent: "A"` and
 value. The colon is the colon of a key: the option gives its word one value, and
 a repeated option replaces it (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Preserve
-trivia at an authored word/colon boundary, including global directives and
-selected semicolons; ordinary whitespace before that colon is invalid.
+trivia between an option word and its colon, including global directives and
+selected semicolons; ordinary whitespace before that colon is invalid. A
+directive after the colon is placed as under
+[Directives](./flowchart.md#directives).
 
 [fixture: gitgraph/option-colons/colon-commit] [fixture:
 gitgraph/option-colons/colon-order] [corpus fixture:
 gitgraph/lex-option-global-before-colon] [corpus fixture:
-gitgraph/lex-selected-semicolon-option-word-colon]
+gitgraph/lex-selected-semicolon-option-word-colon] [fixture:
+option-colons/directive-beside-colon]
 
 Input (escaped):
 `"gitGraph\ncommit id:\"A\" msg:\t\"M\" tag:  \"T\" type:HIGHLIGHT\n"`.
@@ -583,12 +589,13 @@ before a comment after the title of a gitGraph]
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, put one ordinary space between `accDescr` and
-`{`, even when written touching; protected trivia and semicolon layouts keep
-their gaps. Prettier prints one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
-spaces and tabs, also where the block holds text. A separate `}` aligns with the
-line that holds the `{`.
+`{`, even when written touching. A directive between the two on one line is
+placed as under [Directives](./flowchart.md#directives); line breaks beside
+comments and directives there stay, as do semicolon layouts. Prettier prints one
+space before the `{` that opens a block (`class A{}` is printed `class A {}`),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space
+for spaces and tabs, also where the block holds text. A separate `}` aligns with
+the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -637,7 +644,8 @@ interior of spaces and tabs: Prettier prints braces that hold nothing with
 nothing inside (`x = { }` is printed `x = {};`).
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
-[fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
+[fixture: gitgraph/title-and-common-values/brace-on-a-later-line] [fixture:
+gitgraph/title-and-common-values/description-opener-directive]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
 title-and-common-values/empty-whitespace-interiors] [test: gitgraph Unicode and
@@ -846,17 +854,16 @@ gitGraph %% header
 
 ### Global directives
 
-Keep global directive content, order and authored gaps. Swapping two global
-`init` directives that set the same option changes the drawing. Within a printed
-line, place a directive as under [Directives](./flowchart.md#directives). When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone starting indentation
-becomes one body step.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
-inside a block. Preserve directives inside strings, word/colon boundaries and
-EOF-reaching unclosed forms. Their opaque text and independent configuration
+Keep global directive content and order. Swapping two global `init` directives
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken. Ordinary standalone starting indentation becomes one body
+step. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
+of a standalone directive line inside the diagram body, as Prettier prints the
+lines inside a block. Preserve directives inside strings, word/colon boundaries
+and EOF-reaching unclosed forms. Their opaque text and independent configuration
 effect must not be reconstructed. Atomic cuts remain specified failures.
 
 [fixture: gitgraph/global-directives/header-to-body]
@@ -876,7 +883,7 @@ Output
 ```mmd
 gitGraph
   commit id%%{wrap}%%: "A"
-  commit id: %%{wrap}%%"B"
+  commit id: %%{wrap}%% "B"
 ```
 
 ### Hidden yaml

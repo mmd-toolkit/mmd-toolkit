@@ -282,9 +282,11 @@ distinguishing it from the fixed endpoint words. The arrow stands between two
 domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
-and global directive contact keep their source boundaries.
+keep their source boundaries, and a directive beside the arrow is placed as
+under [Directives](./flowchart.md#directives).
 
-[fixture: cynefin/arrow-spacing/arrow-bare]
+[fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
+arrow-spacing/directive-beside-arrow]
 
 [fixture: cynefin/arrow-spacing/arrow-label]
 
@@ -314,11 +316,13 @@ write a space after the colon write a space before it (counted as under
 Retain an absent label, an empty quoted label and a whitespace-only label as
 distinct authored forms. A whitespace-only transition label stays because
 removing its space changes the SVG; empty and absent labels stay as written.
-Hidden and global trivia gaps override ordinary spacing; before the label colon,
-a space between the endpoint name and a global directive keeps the name separate
-from the directive instead of joining them as `clear%%{wrap}%%`.
+Hidden gaps override ordinary spacing. A directive beside the label colon is
+placed as under [Directives](./flowchart.md#directives), so a space separates
+the endpoint name from a directive after it instead of joining them as
+`clear%%{wrap}%%`.
 
-[corpus fixture: cynefin/db-empty-texts]
+[corpus fixture: cynefin/db-empty-texts] [fixture:
+label-colon/directive-beside-colon]
 
 [fixture: cynefin/label-colon/colon-tabs]
 
@@ -942,8 +946,9 @@ cynefin-beta
 
 When textBeforeHeader is nonempty, use the shared keepsPrefix rule to retain the
 complete prefix through the header keyword. Preserve leading LF, passed trivia,
-second-scan directives and real/retained YAML order, with the leading LF before
-ignored YAML kept under
+second-scan directives and real/retained YAML order (the interior of a directive
+stays as written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives), with the leading LF before ignored YAML kept under
 [the rule for versions that count](./printed-form.md#the-versions-of-mermaidjs-that-count),
 which keeps a form when a counting version reads or draws its alternative
 differently. Cleaning that prefix can promote ignored YAML to effective
@@ -1025,7 +1030,7 @@ Output
 
 ```mmd
 cynefin-beta
-  complex %%{wrap}%%--> %%{wrap}%%clear %%{wrap}%%: %%{wrap}%%"GlobalLabel"
+  complex %%{wrap}%% --> %%{wrap}%% clear %%{wrap}%% : %%{wrap}%% "GlobalLabel"
 ```
 
 ### Comments

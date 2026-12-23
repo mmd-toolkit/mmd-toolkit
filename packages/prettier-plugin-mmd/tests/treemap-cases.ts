@@ -66,7 +66,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-directive-text-line-separator-directive-comment-touch",
     input: 'treemap\ntitle %%{w}%% T \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle %%{w}%%T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle %%{w}%% T\n%%{x}%%%% c\n\n  "A": 1\n',
     options: {},
   },
   {

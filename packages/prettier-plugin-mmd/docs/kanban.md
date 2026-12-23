@@ -979,7 +979,8 @@ ls-in-comment-line-indentation] [test: kanban:
 ps-before-comment-line-mark-card-shape]
 
 A diagram comment after the header, a shape, an icon, or a data block stays on
-its line. A run of spaces and tabs before it becomes one space.
+its line, as Prettier keeps a comment that follows something on its line there.
+A run of spaces and tabs before it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints

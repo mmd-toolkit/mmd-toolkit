@@ -46,6 +46,7 @@ import {
   isWhitespace,
   skipRemoved,
   skipBlanks,
+  standsAgainst,
   textRead,
 } from "./source.ts"
 
@@ -1170,14 +1171,12 @@ export function trimTextAfterKeyword(
   const [from, to] = text
   const textStart = findTextStart(source, text, isSpaceOrTab)
   if (textStart.start >= to) return
-  const { start, blanks, skipsDirective } = textStart
+  const { start, skipsDirective } = textStart
   // Where a declared `white-space` keeps the blanks of the text in the drawing,
   // the ones that it draws stay as written (see `WhiteSpaceBlanks`).
   const reached =
     drawnBlanks !== undefined && isReachedByWhiteSpace(source, from, to)
-  const edits: TextEdit[] = reached
-    ? []
-    : blanks.map((range) => ({ range, replacement: "" }))
+  const edits: TextEdit[] = reached ? [] : leadingBlankEdits(source, textStart)
   if (!(reached && drawnBlanks === "both")) {
     appendItems(
       edits,
@@ -1199,26 +1198,191 @@ function findTextStart(
   source: Source,
   [from, to]: Range,
   isBlank: (character: string) => boolean,
-): {
-  readonly start: number
-  readonly blanks: readonly Range[]
-  readonly skipsDirective: boolean
-} {
+): TextStart {
   const blanks: Range[] = []
+  const directiveEnds: number[] = []
+  let beforeBlanks = from
+  while (isSpaceOrTab(source.text.charAt(beforeBlanks - 1))) beforeBlanks--
+  const followsDirective =
+    findDirectiveEndingAt(source, beforeBlanks) !== undefined
   let skipsDirective = false
   let offset = from
   for (;;) {
     const position = skipBlanks(source, offset, to, isBlank)
     if (position > offset) blanks.push([offset, position])
-    if (position >= to) return { start: to, blanks, skipsDirective }
+    if (position >= to)
+      return {
+        start: to,
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: to,
+      }
     const start = position
     const directive = findTriviaBetween(source, start, start + 1).find(
       (item) => item.type === "Directive" && item.range[0] === start,
     )
-    if (directive === undefined) return { start, blanks, skipsDirective }
+    if (directive === undefined)
+      return {
+        start,
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: to,
+      }
     skipsDirective = true
+    // A directive that is not closed takes the whitespace after its argument,
+    // line breaks included, so nothing after it is a gap of its own and no
+    // space is put there (docs/compatibility.md, A line that a directive that
+    // is not closed joins).
+    if ("closed" in directive && !directive.closed)
+      return {
+        start: directive.range[1],
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: directive.range[1],
+      }
+    directiveEnds.push(directive.range[1])
     offset = directive.range[1]
   }
+}
+
+/**
+ * What `findTextStart` finds: see there. `directiveEnds` are the ends of the
+ * directives that precede the text inside its range, and `followsDirective`
+ * tells that a directive ends where the range starts.
+ */
+interface TextStart {
+  readonly start: number
+  readonly blanks: readonly Range[]
+  readonly directiveEnds: readonly number[]
+  readonly followsDirective: boolean
+  readonly skipsDirective: boolean
+  readonly end: number
+}
+
+/**
+ * The edits for a text that starts after its keyword at `range[0]` and is
+ * printed as written otherwise: the spaces and tabs between the keyword and the
+ * directives that start the text, between those directives, and after the last
+ * of them are one space each, and a space is put where a directive touches the
+ * next directive or the text. A directive between two spaces is rule 1 for a
+ * comment between two things. Nothing is changed where the first directive
+ * touches the keyword, since mermaid.js reads the directive there as part of
+ * the keyword, nor before a whitespace character, which is the first character
+ * of the text (see `leadingBlankEdits`), nor where a declared `white-space`
+ * draws the blanks of the text.
+ */
+export function spaceAfterLeadingDirectivesEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  if (
+    textStart.blanks[0]?.[0] !== range[0] ||
+    isReachedByWhiteSpace(source, textStart.start, range[1])
+  )
+    return []
+  return leadingBlankEdits(source, textStart, " ")
+}
+
+/**
+ * The edits of `spaceAfterLeadingDirectivesEdits` for a text that a layout
+ * prints as written from the end of its keyword or colon at `range[0]`, and
+ * whose blanks at the start no drawing shows, since mermaid.js or the browser
+ * drops them, whatever `white-space` the diagram declares. They are those of a
+ * text that directives start and that more than directives and blanks follow,
+ * and none of any other text, whose whitespace after the keyword stays. A colon
+ * ends before a directive that touches it, so the space is put there too; a
+ * directive that touches a keyword is left as it is.
+ */
+export function trimmedTextDirectiveEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  if (!textStart.skipsDirective || textStart.start >= range[1]) return []
+  if (textStart.blanks[0]?.[0] === range[0])
+    return leadingBlankEdits(source, textStart, " ")
+  if (source.text.charAt(range[0] - 1) !== ":") return []
+  return [
+    { range: [range[0], range[0]], replacement: " " },
+    ...leadingBlankEdits(source, textStart, " "),
+  ]
+}
+
+/**
+ * The edits that put a space after each directive that touches what follows it
+ * among the directives that start a text whose written whitespace stays. None
+ * where nothing but the directives stands before the text, since the space would
+ * then be the only whitespace there, and none where only directives and blanks
+ * stand in the text.
+ */
+export function touchingDirectiveEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  return textStart.blanks[0]?.[0] === range[0] && textStart.start < range[1]
+    ? leadingBlankEdits(source, textStart, " ").filter(
+        ({ range: [from, to] }) => from === to,
+      )
+    : []
+}
+
+/**
+ * The rule of the gap before a title that is a node of its own: one space on
+ * each side of a directive there, except where a declared `white-space` draws
+ * the blanks at the start of the title, so that the directive keeps touching
+ * what follows it and no blank is added to the drawing
+ * (docs/compatibility.md, A directive at the start of one of the texts).
+ */
+export function titleGapRule(source: Source, title: Node): GapRule {
+  return isReachedByWhiteSpace(source, ...title.range) ? "single" : "space"
+}
+
+/**
+ * The edits of the whitespace that precedes a text and of the gaps after the
+ * directives that precede it. The spaces and tabs before the first directive
+ * are left out, and each directive that starts the text is followed by one
+ * space: the spaces and tabs after it become one space, and a space is put
+ * where it touches the next directive or the text. A directive between two
+ * spaces is rule 1 for a comment between two things, and mermaid.js removes
+ * the directive before it reads the text, so the text after it is the same
+ * with and without that space, apart from the whitespace at its start, which
+ * it draws the same (docs/compatibility.md, A directive at the start of one of
+ * the texts). A character after the directive that is whitespace but no space
+ * or tab stays the first character of the text, and nothing is put before it.
+ * `firstBlank` is what the spaces and tabs before the first directive become.
+ */
+function leadingBlankEdits(
+  source: Source,
+  { blanks, directiveEnds, followsDirective, end }: TextStart,
+  firstBlank = "",
+): TextEdit[] {
+  const edits: TextEdit[] = blanks.map((range) => ({
+    range,
+    replacement:
+      (directiveEnds.includes(range[0]) ||
+        (followsDirective && range === blanks[0])) &&
+      !standsAgainst(source, range[1])
+        ? " "
+        : firstBlank,
+  }))
+  for (const offset of directiveEnds) {
+    if (
+      offset < end &&
+      !blanks.some((range) => range[0] === offset) &&
+      !isWhitespace(source.text.charAt(offset)) &&
+      !standsAgainst(source, offset)
+    )
+      edits.push({ range: [offset, offset], replacement: " " })
+  }
+  return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
 /**

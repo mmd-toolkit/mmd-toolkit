@@ -553,8 +553,8 @@ Output
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  a %%{init: {}}%%- contains -> b
+  a - %%{init: {}}%% satisfies -> b
+  a %%{init: {}}%% - contains -> b
 ```
 
 ### Class lists
@@ -1012,9 +1012,9 @@ spaces and tabs between `direction` and its value, as Prettier prints
 [fixture: direction/value-on-next-line-joined]
 
 A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper. A directive between two units stands
-after the space of the ordinary gap and touches the unit that follows it, as
-under [flowchart](./flowchart.md#directives).
+structural continuations one level deeper. A directive between two units has a
+space on each side where the ordinary gap has a space, as under
+[flowchart](./flowchart.md#directives).
 
 [fixture: direction/directive-and-comment-line-kept]
 
@@ -2175,7 +2175,7 @@ it, in a body at the level of the fields.
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive on the line of a statement
 is placed as in a flowchart: the gap is printed as without the directive, and
-the directive stands after its space and touches the unit that follows it.
+the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
@@ -2270,9 +2270,9 @@ Output
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  requirement r %%{init: {}}%%{
-    id: %%{init: {}}%%1
+  a - %%{init: {}}%% satisfies -> b
+  requirement r %%{init: {}}%% {
+    id: %%{init: {}}%% 1
   }
 ```
 
@@ -2380,7 +2380,8 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept as written.
+A comment line between the frontmatter and the header is kept as written, as
+Prettier removes no comment of a text that it formats.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

@@ -1075,6 +1075,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [test: kanban: ls-in-comment-line-indentation]
 [test: kanban: ps-before-comment-line-mark-card-shape]
 
+Prettier が行の何かの後のコメントをその行に残すので、
 ヘッダーや形やアイコンやデータブロックの後の図のコメントはその行に残します。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

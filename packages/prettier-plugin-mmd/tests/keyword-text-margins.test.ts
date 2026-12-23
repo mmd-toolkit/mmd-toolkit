@@ -72,6 +72,36 @@ const restored: readonly DbPair[] = [
     before: { states: [{ id: "A", description: [" x   "] }] },
     after: { states: [{ id: "A", description: [" x"] }] },
   },
+  {
+    name: "the spaces added at the start of an event of a timeline, one after each directive",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "b ", events: ["e", "f"] }] },
+    after: { tasks: [{ task: "b ", events: ["  e", " f"] }] },
+  },
+  {
+    name: "the spaces added at the start and the whitespace left out at the end of an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "b ", events: ["e   "] }] },
+    after: { tasks: [{ task: "b ", events: [" e"] }] },
+  },
+  {
+    name: "a space added after the directive that starts a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr:  D" },
+  },
+  {
+    name: "spaces added after two directives that start a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr:   D" },
+  },
+  {
+    name: "a space added after a directive in a description of an eventmodeling diagram written after a tab",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:\tD" },
+    after: { accDescr: " accDescr:\t D" },
+  },
 ]
 
 const kept: readonly DbPair[] = [
@@ -194,6 +224,54 @@ const kept: readonly DbPair[] = [
     name: "whitespace changed inside the name of a task of a Gantt chart",
     before: { tasks: [{ task: "A  task ", id: "a1" }] },
     after: { tasks: [{ task: "A task ", id: "a1" }] },
+  },
+  {
+    name: "a space added at the start of an event of a timeline that starts with a space",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "a", events: [" e"] }] },
+    after: { tasks: [{ task: "a", events: ["  e"] }] },
+  },
+  {
+    name: "a tab added at the start of an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "a", events: ["e"] }] },
+    after: { tasks: [{ task: "a", events: ["\te"] }] },
+  },
+  {
+    name: "a letter added at the start of an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "a", events: ["e"] }] },
+    after: { tasks: [{ task: "a", events: [" xe"] }] },
+  },
+  {
+    name: "a space added inside an event of a timeline",
+    diagramType: "timeline",
+    before: { tasks: [{ task: "a", events: ["e f"] }] },
+    after: { tasks: [{ task: "a", events: [" e  f"] }] },
+  },
+  {
+    name: "a space added to a description of an eventmodeling diagram written touching its colon",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:D" },
+    after: { accDescr: " accDescr: D" },
+  },
+  {
+    name: "a tab added before a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D" },
+    after: { accDescr: " accDescr: \tD" },
+  },
+  {
+    name: "a space removed before a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:  D" },
+    after: { accDescr: " accDescr: D" },
+  },
+  {
+    name: "a space added inside a description of an eventmodeling diagram",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr: D e" },
+    after: { accDescr: " accDescr: D  e" },
   },
 ]
 

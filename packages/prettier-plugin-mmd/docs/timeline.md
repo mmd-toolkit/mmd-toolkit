@@ -375,8 +375,9 @@ timeline
 
 A period and its events are printed as written, with the whitespace between
 their texts and their colons, except for the spaces and tabs at the end of the
-last event of a line and for a space that is added before a colon: mermaid.js
-keeps both in the Db, but draws the same text without them (see
+last event of a line, for a space that is added before a colon, and for a space
+that is added between a directive and the text of an event: mermaid.js keeps all
+three in the Db, but draws the same text without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The whitespace at the end of a period before its colon, and at both ends of an
 event beyond the one character after its colon, stays as written: `2004 : a` and
@@ -766,8 +767,10 @@ unless the frontmatter or directives of the diagram declare
 for the title, which draws them, and the runs inside the title too: all of them
 stay as written there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where no such declaration stands, the spaces and tabs at the end of the value
-stand at the end of the line, where
+A directive before the text of the title gets no space there either where it
+touches the text (`title %%{init: {}}%%T` is not changed), since the space would
+add a blank that is drawn. Where no such declaration stands, the spaces and tabs
+at the end of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line;
 [the title-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
@@ -794,6 +797,7 @@ every version of mermaid.js that counts draws `title` with nothing after it
 differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
@@ -997,13 +1001,17 @@ U+00A0, and `title T` stays as it is.
 between `TD` and `title`: the versions that read no direction read them as two
 words of a text, which they draw the same with a run of spaces and tabs between
 them as with one space. The gap before a comment that ends the line, and around
-a directive in it, is printed so too.
+a directive in it, is printed so too, except a directive between `timeline` and
+the direction, which is placed as under [Directives](./flowchart.md#directives),
+so `timeline %%{x}%%TD` is printed `timeline %%{x}%% TD`.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:
 U+00A0 between the direction and a text on the header line] [test: a run of
 spaces and tabs around U+00A0 between the direction and a text on the header
-line]
+line] [fixture: header-and-direction/directive-touching-the-direction] [fixture:
+header-and-direction/directive-touching-after-space] [fixture:
+header-and-direction/directive-before-the-direction]
 
 A description block that starts on the line of the header, after the direction,
 is part of that text, and so are the lines of a block over several lines and the
@@ -1167,7 +1175,7 @@ Output
 ([header-and-direction/directive-before-the-direction-output.mmd](../tests/fixtures/timeline/header-and-direction/directive-before-the-direction-output.mmd)):
 
 ```mmd
-timeline %%{init: {}}%%TD
+timeline %%{init: {}}%% TD
   title T
 ```
 
@@ -1797,8 +1805,8 @@ timeline
 
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
-printed as without the directive, and the directive stands after its space and
-touches the unit that follows it.
+printed as without the directive, and the directive has a space on each side
+where the gap has a space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -1830,6 +1838,19 @@ directive inside a value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
+
+A directive that stands between the colon of an event and its text has a space
+on each side, as in the other gaps after a colon: `b : %%{init: {}}%%e` is
+printed `b : %%{init: {}}%% e`. The text of the event is then read with the
+space, which the Db holds and the figure does not draw (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: directives/event-directive-touching-text-space-added] [fixture:
+directives/event-directive-and-tab-after-touching-colon-space-added] [fixture:
+directives/event-two-directives-touching-text-space-added] [fixture:
+directives/later-event-directive-touching-text-space-added] [fixture:
+directives/continuation-event-directive-touching-text-space-added] [fixture:
+directives/first-event-directive-touching-text-before-continuation-space-added]
 
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
@@ -1890,7 +1911,7 @@ Output
 ```mmd
 timeline
   a %%{init: {}}%%: e
-  b : %%{init: {}}%%e
+  b : %%{init: {}}%% e
   c : e %%{init: {}}%%: f
 ```
 
@@ -1908,7 +1929,8 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept.
+A comment line between the frontmatter and the header is kept, as Prettier
+removes no comment of a text that it formats.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 
