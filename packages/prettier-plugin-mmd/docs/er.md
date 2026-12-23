@@ -2957,7 +2957,9 @@ colors/words-that-are-not-colors-as-written]
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
-that the line rule ignores) stays as written.
+that the line rule ignores) stays as written. mermaid.js reads the style of an
+ER diagram without its whitespace, so the color is then part of the word
+`#F9Fab`, which is no color.
 
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]

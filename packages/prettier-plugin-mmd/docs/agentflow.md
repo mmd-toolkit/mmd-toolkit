@@ -1030,6 +1030,8 @@ drawing in every version that counts (see
 in a `style` and a `linkStyle` the `,` ends a style whatever stands before it. A
 space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
+The space that stays is no whitespace beside the colon, since CSS reads the
+character after a backslash as a character of the name.
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
@@ -2261,7 +2263,11 @@ Accepted NBSP/U+2028/U+2029 interior whitespace also disappears.
 
 [test: accessibility blocks: agentflow empty-block-unicode]
 
-Kept lines and directive interiors retain their authored layout.
+Kept lines and directive interiors retain their authored layout. A directive
+that touches both braces of an empty description block stays touching them. That
+is the form that rule 1 gives a comment alone in braces, as Prettier prints
+`x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [fixture: accessibility/empty-block-semicolon-kept] [fixture:
 accessibility/empty-block-directive-kept]

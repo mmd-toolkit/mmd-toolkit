@@ -1623,13 +1623,14 @@ In a `style` and a `linkStyle` the `,` ends a style whatever stands before it.
 
 A space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as before any `:`: `style A fill\   :#f00` is printed
-`style A fill\ : #f00`. The whitespace after the space that follows the
-backslash is a gap before a key colon, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
-and tabs. A statement stays as written where a directive stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break or its line holds a kept `;`. A directive after the
-last style is no part of the statement, which is formatted as usual. In
+`style A fill\ : #f00`. The space that stays is no whitespace beside the colon,
+since CSS reads the character after a backslash as a character of the name. The
+whitespace after the space that follows the backslash is a gap before a key
+colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+for spaces and tabs. A statement stays as written where a directive stands
+inside it, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive after
+the last style is no part of the statement, which is formatted as usual. In
 flowchart and swimlane, a `%%` that starts no directive and stands before any
 U+2028 or U+2029 is part of the style that holds it, and the whitespace inside
 that style is printed as in any other style: `style B fill:green   %%   note` is
@@ -4595,6 +4596,8 @@ are printed so. A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand
 alone in the value of a style; it is never shortened, and a text that is no
 color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]

@@ -2251,13 +2251,17 @@ and `classDef` statements of a requirement diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A word such as `#ABCDE`, which is no color, keeps its case.
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
+word such as `#ABCDE`, which is no color, keeps its case.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
 A color that characters follow after a space stays as written:
-`style r fill:#F9F ab` is printed `style r fill: #F9F ab`.
+`style r fill:#F9F ab` is printed `style r fill: #F9F ab`. mermaid.js reads the
+style of a requirement diagram without its spaces, so the color is then part of
+the word `#F9Fab`, which is no color.
 
 [fixture: colors/color-words-as-read]
 

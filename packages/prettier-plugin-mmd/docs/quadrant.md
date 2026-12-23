@@ -852,12 +852,15 @@ Unicode and tab interiors]
 A block with a directive or a comment line keeps its contents and line breaks,
 with body indentation under
 [Titles and accessibility statements](#titles-and-accessibility-statements). A
-directive that touches both braces of such a block stays touching them. The
-lines between the `{` and the `}` of a description block are outside the "Lines
-inside a block" row of rule 1. It stands on a line of its own, also after the
-header and after another statement, where the grammar takes it: mermaid.js reads
-it as nothing wherever it stands, and the grammar takes it where a statement
-starts and after the last unit of a statement.
+directive that touches both braces of such a block stays touching them. That is
+the form that rule 1 gives a comment alone in braces, as Prettier prints
+`x = {  /*c*/  };` as `x = {/*c*/};` (see
+[The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
+The lines between the `{` and the `}` of a description block are outside the
+"Lines inside a block" row of rule 1. It stands on a line of its own, also after
+the header and after another statement, where the grammar takes it: mermaid.js
+reads it as nothing wherever it stands, and the grammar takes it where a
+statement starts and after the last unit of a statement.
 
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:

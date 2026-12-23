@@ -1501,12 +1501,14 @@ A `;` is a character of text in a kanban board: no `;` separates statements.
 alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
 `;` (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping one
 from text, from a label or from a node of its own changes the drawing; a `;` in
-a class stays as written. Lines are not split at a text `;`, because doing so
-changes the drawing. The `;` that the rule ignores between the text of a card or
-a column and its shape stays with the whitespace before it (`style:#a ;[x]`):
-without it, `style:#a;b ;[x]` would be `style:#a;b[x]`, whose id the rule reads
-as `style:#ab`. A `;` right after a shape is not part of the shape and is
-rejected (`S[x];`).
+a class stays as written, since it is a character of the name of the class, and
+the characters of a name are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)). Lines are not split at a text
+`;`, because doing so changes the drawing. The `;` that the rule ignores between
+the text of a card or a column and its shape stays with the whitespace before it
+(`style:#a ;[x]`): without it, `style:#a;b ;[x]` would be `style:#a;b[x]`, whose
+id the rule reads as `style:#ab`. A `;` right after a shape is not part of the
+shape and is rejected (`S[x];`).
 
 [fixture: semicolons/values] [fixture: semicolons/semicolon-remove] [fixture:
 semicolons/ignored-before-shape-kept] [fixture:

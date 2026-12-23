@@ -1879,7 +1879,9 @@ A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The exception for hexadecimal colors changes only their case. A `#` that is no
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). The
+exception for hexadecimal colors changes only their case. A `#` that is no
 color, such as the `#ABC` of `url(#ABC)`, which refers to an element, stays as
 written: lowercasing its fragment changes the `fill` that the browser computes.
 

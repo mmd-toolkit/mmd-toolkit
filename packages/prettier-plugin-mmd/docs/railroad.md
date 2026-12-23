@@ -1096,10 +1096,12 @@ one space between `title` and a nonempty value for spaces and tabs, as Prettier
 prints `return  x` as `return x;`, and drops the spaces and tabs at the end of
 the line, so an empty value prints bare `title`. Keep quote-looking content and
 escape spelling, and print a run of spaces and tabs inside the value as one
-space. Do not read a value from the next physical line: `title`, a line break,
-and `r=terminal("x");` joined as `title r=terminal("x");` make the rule `r` the
-text of the title: the Db of the pinned version changes, and so does the figure
-in every version that counts (see
+space. A quote or a backslash there is a character of the title, and the
+characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)). Do not read a value from the next
+physical line: `title`, a line break, and `r=terminal("x");` joined as
+`title r=terminal("x");` make the rule `r` the text of the title: the Db of the
+pinned version changes, and so does the figure in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A bare title prefix followed by a rule becomes two statements, keeping the rule
 out of the title. The two stand on lines of their own as every statement does

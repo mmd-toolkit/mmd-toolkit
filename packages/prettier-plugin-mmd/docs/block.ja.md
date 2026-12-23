@@ -1014,6 +1014,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
 キーの `:` の前に空白は置かないからです（空白とタブについては上の規則 1）。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 
 [fixture: styles/style-backslash-before-comma]
 [fixture: styles/style-colon-escaped-space-kept]

@@ -13740,7 +13740,10 @@ swimlane count is a single example. A direction that stands after a directive
 which follows the header is printed `TB` too (`agentflow-beta%%{x}%% TD` becomes
 `agentflow-beta %%{x}%%TB`) (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A `direction` statement stays as written in all of them.
+A `direction` statement stays as written in all of them. Its `TD` is not printed
+`TB`: in a subgraph or a container that holds another, the inner one is then
+laid out differently in some of the versions and layouts that count (see
+[Direction](./flowchart.md#direction)).
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
 agentflow/header/header-direction-spelling-after-directive] [fixture:
@@ -14089,14 +14092,16 @@ diagram types. A no-break space between the `;` and the `}` is whitespace there,
 so `accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
 `accDescr { a style:#x; }`, and a no-break space before the `;` is not printed:
 `accDescr { a style:#x`, a no-break space, and `;}` are printed
-`accDescr { a style:#x;}`, in the same eleven diagram types. A directive stays
-where it is, and the block is printed as the same text written with the colon
-is. The whitespace beside a directive inside the text is part of the
-description, so a directive that touches the text on both sides stays so: in a
-pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible description `ab` in
-every version that counts, and the same block with a space on each side of the
-directive has `a b` in some of the versions that count, and `a` and `b` with two
-spaces between them in the others (see
+`accDescr { a style:#x;}`, in the same eleven diagram types. A no-break space is
+printed there as a space is, since the text then reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+A directive stays where it is, and the block is printed as the same text written
+with the colon is. The whitespace beside a directive inside the text is part of
+the description, so a directive that touches the text on both sides stays so: in
+a pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible description `ab`
+in every version that counts, and the same block with a space on each side of
+the directive has `a b` in some of the versions that count, and `a` and `b` with
+two spaces between them in the others (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A block with a `;` that the line rule ignores at the end of its text has forms
 that the sentences above leave out, and the formatter prints them as follows, in
@@ -21536,11 +21541,11 @@ as `=` (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. Swapping two IR rules, two EBNF alternatives, or two arguments of
-an IR `choice` call changes the drawing. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text. The
-comparison Db excludes body titles; that does not permit dropping their
-contents.
+source order. Swapping two IR rules, two EBNF rules, two EBNF alternatives, or
+two arguments of an IR `choice` call changes the drawing. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text. The comparison Db excludes body titles; that does not permit
+dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/ebnf-sequences/mixed] [fixture: railroad/calls/ir-singletons] [fixture:

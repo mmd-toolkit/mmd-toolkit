@@ -921,7 +921,9 @@ words of the style that holds them.
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes, since no whitespace stands before the
-colon of a key (rule 1 for spaces and tabs, as above).
+colon of a key (rule 1 for spaces and tabs, as above). The space that stays is
+no whitespace beside the colon, since CSS reads the character after a backslash
+as a character of the name.
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:

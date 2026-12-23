@@ -1086,6 +1086,8 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 バックスラッシュの後で `:` の前にある空白も残します。
 その空白の後ろの空白は、
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく除きます。
+残る空白は、コロンの横の空白ではありません。
+CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 
 [fixture: single-space-gaps/style-escaped-space-before-comma]
 [fixture: single-space-gaps/style-backslash-before-comma]
@@ -2419,6 +2421,10 @@ U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとお�
 [test: accessibility blocks: agentflow empty-block-unicode]
 
 保持行とディレクティブの内部は原文の配置を保ちます。
+空の説明ブロックの両方の波括弧に接するディレクティブは、接したまま残します。
+Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
+そのため、波括弧の中のコメントだけには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 
 [fixture: accessibility/empty-block-semicolon-kept]
 [fixture: accessibility/empty-block-directive-kept]

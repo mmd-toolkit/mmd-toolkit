@@ -505,8 +505,10 @@ properties of a `style` statement of a Venn diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A style value consisting of `#` and five or seven hexadecimal digits is no
-color, so its spelling stays as written.
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
+style value consisting of `#` and five or seven hexadecimal digits is no color,
+so its spelling stays as written.
 
 [corpus fixture: venn/db-style-hex-five] [corpus fixture:
 venn/db-style-hex-seven]

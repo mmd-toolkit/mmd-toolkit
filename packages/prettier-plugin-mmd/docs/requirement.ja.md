@@ -2326,6 +2326,9 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
 
 [fixture: colors/colors-in-lower-case]
@@ -2333,6 +2336,8 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
+mermaid.js は requirement 図のスタイルを空白なしで読むので、
+色は `#F9Fab` という語の一部になり、色ではないからです。
 
 [fixture: colors/color-words-as-read]
 

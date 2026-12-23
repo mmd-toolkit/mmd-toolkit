@@ -13691,6 +13691,10 @@ swimlane の数は、1 つの例で数えたものです。
 `agentflow-beta%%{x}%% TD` は `agentflow-beta %%{x}%%TB` になります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 どの図でも `direction` の文は書かれたまま残します。
+その `TD` は `TB` と印字しません。
+中に subgraph やコンテナーを持つ subgraph やコンテナーで `TB` にすると、
+対象にする版と配置の一部で、
+内側の並べ方が変わるためです（[方向](./flowchart.ja.md#方向)）。
 
 [fixture: agentflow/header/header-direction-spelling]
 [fixture: agentflow/header/header-direction-spelling-after-directive]
@@ -14067,6 +14071,11 @@ Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
 `;` の前の no-break space は印字しないので、
 `accDescr { a style:#x` と no-break space と `;}` は、
 `accDescr { a style:#x;}` と印字します。
+ここの no-break space は、空白と同じに印字するほうが読みやすいので、
+そう印字します。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 この 11 図種のどれでも、
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` を
 `accDescr { a b style:#x; %%{x}%% %%{y}%% }` と、
@@ -21512,7 +21521,7 @@ EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は `=` と印�
 を参照してください。
 正規化した Db が同じでも要素が 1 つの call と group は残します。
 規則、選択肢、メタデータの繰返しと空のリセットを出現順に保ちます。
-IR の規則 2 つ、EBNF の選択肢 2 つ、
+IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 または IR の `choice` 呼出しの引数 2 つを入れ替えると、図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
 または `accDescr` ブロック 2 つを入れ替えると、
