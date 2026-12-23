@@ -2871,6 +2871,23 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 
 [test: a second description of an alias with spaces after a U+2028]
 
+U+2028 か U+2029 の後ろに立つコメント行は、後に続くのがコメント行、
+ディレクティブの行、空白だけの行に限るときは例外です。
+コメント行は独立した行に移り、その前の文字は出力しません。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおりです。
+テキストの末尾の `A --> B : x`、U+2028、`%% c` は、`A --> B : x` と、
+次の行の `%% c` に出力します。
+`;` が保持する行は、書かれたままにします。
+
+[test: state: U+2028 before a comment line at the end of the text]
+[test: state: U+2029 before a comment line at the end of the text]
+[test: state: U+2028 before a directive and a comment line at the end of the text]
+[test: state: U+2028 before a comment line at the end of the text after a classDef]
+[test: state: U+2028 before a comment line at the end of the text after the header]
+[test: state: U+2028 before a last comment line on a line that a ; keeps]
+[test: state: U+2028 before a comment line that a statement follows]
+
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 その内側以外に区切り文字があれば、行は書かれたまま残します。
 

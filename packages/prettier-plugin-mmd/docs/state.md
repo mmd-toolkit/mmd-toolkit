@@ -2650,6 +2650,22 @@ changes with it.
 
 [test: a second description of an alias with spaces after a U+2028]
 
+A comment line that stands after a U+2028 or U+2029, with nothing after it but
+comment lines, directive lines, and lines of whitespace, is the exception: it
+goes to a line of its own, and the character before it is left out, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says. `A --> B : x`, a U+2028, and `%% c` at the end of the text are printed
+`A --> B : x` and, on the next line, `%% c`. A line that a `;` keeps stays as
+written.
+
+[test: state: U+2028 before a comment line at the end of the text] [test: state:
+U+2029 before a comment line at the end of the text] [test: state: U+2028 before
+a directive and a comment line at the end of the text] [test: state: U+2028
+before a comment line at the end of the text after a classDef] [test: state:
+U+2028 before a comment line at the end of the text after the header] [test:
+state: U+2028 before a last comment line on a line that a ; keeps] [test: state:
+U+2028 before a comment line that a statement follows]
+
 Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. A separator outside that interior still keeps the line
 as written.

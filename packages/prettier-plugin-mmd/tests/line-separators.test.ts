@@ -216,6 +216,41 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
   [
+    "state: U+2028 before a comment line at the end of the text",
+    "stateDiagram-v2\nA --> B : x\u2028%% c\n",
+    "stateDiagram-v2\n  A --> B : x\n  %% c\n",
+  ],
+  [
+    "state: U+2029 before a comment line at the end of the text",
+    "stateDiagram-v2\nA : x\u2029%% c\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a directive and a comment line at the end of the text",
+    "stateDiagram-v2\nA\u2028%%{x}%%\u2028%% c\n%% d\n\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after a classDef",
+    "stateDiagram-v2\nA\nclass A c\nclassDef c fill:#F00\u2028%% c\n",
+    "stateDiagram-v2\n  A\n  class A c\n  classDef c fill: #f00\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after the header",
+    "stateDiagram-v2\u2028%% c\n",
+    "stateDiagram-v2\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a last comment line on a line that a ; keeps",
+    "stateDiagram-v2\nA;\u2028%% c\n",
+    "stateDiagram-v2\n  A;\u2028%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a statement follows",
+    "stateDiagram-v2\nA\u2028%% c\n\nC\n",
+    "stateDiagram-v2\n  A\u2028%% c\n\n  C\n",
+  ],
+  [
     "ignored semicolon trailing blanks: pie/nbsp",
     'pie\naccDescr: style fill:#f00 "A":1 ;\u00a0\n',
     'pie\n  accDescr: style fill:#f00 "A":1;\n',
