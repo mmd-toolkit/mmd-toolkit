@@ -4443,8 +4443,11 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
-mermaid.js は subgraph の中の `direction` の文の `TD` を、
-書かれたとおりに保つので、そこで変えると図が変わります。
+中に subgraph を持つ subgraph では、その `TD` を `TB` と印字しません。
+対象にする版と配置の一部で、内側の並べ方が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
@@ -4457,6 +4460,8 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 
 [fixture: direction/swimlane-header-td-one-form]
 [fixture: direction/swimlane-header-td-one-form-after-directive]
+[fixture: direction/statement-td-kept-holding-subgraph]
+[fixture: direction/swimlane-statement-td-kept-holding-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、

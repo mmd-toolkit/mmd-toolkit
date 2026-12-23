@@ -2054,22 +2054,25 @@ use the count of Unicode characters.
 ### Direction
 
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
-[Indentation](./flowchart.md#indentation) exception for the same reasons: TD is
-observable within a container, and indentation can make a line become a
-direction statement before its accessibility text is read. Keep the written
-keyword, direction value, ignored text before and after it, and authored line
-breaks. Mermaid chooses a direction by its ordered direction alternatives and
-the last matching occurrence within that alternative; formatting does not
-replace that choice with the last direction-looking word. Normalize only
-ordinary gaps. `direction` is a keyword before the value it takes.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
-spaces and tabs between them. The spaces and tabs at the end of the line, after
-the ignored text, are removed, since
+[Indentation](./flowchart.md#indentation) exception for the same reasons: some
+of the versions and layouts that count draw a `TD` in a `flow` that holds
+another differently from `TB`, and indentation can make a line become a
+direction statement before its accessibility text is read (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep the written keyword, direction value, ignored text before and after it, and
+authored line breaks. Mermaid chooses a direction by its ordered direction
+alternatives and the last matching occurrence within that alternative;
+formatting does not replace that choice with the last direction-looking word.
+Normalize only ordinary gaps. `direction` is a keyword before the value it
+takes. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+for spaces and tabs between them. The spaces and tabs at the end of the line,
+after the ignored text, are removed, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
 `direction LR %% d;  ` is printed `direction LR %% d;`.
 
-[fixture: direction/direction-text] [corpus fixture:
+[fixture: direction/direction-td-holding-flow] [fixture:
+direction/direction-text] [corpus fixture:
 agentflow/lex-direction-value-priority] [fixture:
 direction/direction-block-directive] [fixture: direction/direction-gaps]
 [fixture: direction/direction-keyword-directive] [fixture:

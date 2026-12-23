@@ -2197,7 +2197,12 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
-コンテナー内のTDは観測でき、字下げでアクセシビリティより先に方向文を読めます。
+中に `flow` を持つ `flow` の `TD` は、
+対象にする版と配置の一部が `TB` と違って描き、
+字下げでアクセシビリティより先に方向文を読めます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 語、方向の値、前後の無視される文字と、書かれた改行を保ちます。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
@@ -2210,6 +2215,7 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 Prettier は `a = 1;   ` を `a = 1;` と印字します。
 `direction LR %% d;  ` は `direction LR %% d;` と印字します。
 
+[fixture: direction/direction-td-holding-flow]
 [fixture: direction/direction-text]
 [corpus fixture: agentflow/lex-direction-value-priority]
 [fixture: direction/direction-block-directive]
