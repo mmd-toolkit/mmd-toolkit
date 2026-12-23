@@ -3875,9 +3875,12 @@ comment or a directive stands on a line of its own before the `{`, the line of
 its own that the `{` stands on, which stands at the level of that comment or
 directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level). The contents of a directive in a block are kept as written.
+that level). The contents of a directive in a block are kept as written. A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
+[fixture: wardley/accessibility/empty-block-directive-braces] [fixture:
+wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
 wardley/accessibility/blank-line-run-collapsed] [fixture:
 wardley/accessibility/brace-on-a-later-line] [fixture:
 wardley/accessibility/directive-before-the-brace]
@@ -4157,8 +4160,10 @@ prints the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, text and
-trailing padding; pipeline comments use child depth.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and text;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Pipeline comments use child depth.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 between two pipeline children of the same depth at their level, as Prettier
 prints a comment line between two lines of the same depth inside a block.
@@ -4250,11 +4255,11 @@ JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 [pie](./pie.md#trailing-whitespace), and
 [gitgraph](./gitgraph.md#trailing-whitespace) print none after the header or a
 statement. Decide by owner: preserve link-label tails, string/flow contents,
-comments, directives, hidden interiors, required closer padding and protected
-stretches. A run of spaces and tabs at the end of a link label is printed as one
-space (see [Semicolon labels](#semicolon-labels)). Trimming every physical line
-rejects a whitespace-only link label in every version of mermaid.js that counts
-(see
+directives, hidden interiors, required closer padding and protected stretches;
+comments follow [Comments](#comments). A run of spaces and tabs at the end of a
+link label is printed as one space (see [Semicolon labels](#semicolon-labels)).
+Trimming every physical line rejects a whitespace-only link label in every
+version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space or a tab at the end of a line inside a quoted note stays as written.
 

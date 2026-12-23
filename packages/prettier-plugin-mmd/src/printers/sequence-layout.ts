@@ -10,7 +10,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
   collectValueNodes,
-  descriptionOpeningRules,
+  descriptionBraceRules,
   expectToken,
   expectValue,
   findAccDescrBlockClosing,
@@ -203,7 +203,7 @@ export function layoutSequenceStatement(
           values,
           findAccDescrBlockStretches(source, block),
         ),
-        rules: descriptionOpeningRules(source, start),
+        rules: descriptionBraceRules(source, start),
         outdented: closing === null ? new Set() : new Set([closing]),
         lineBreaks: "kept",
       })

@@ -1500,7 +1500,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [corpus fixture: sequence/lex-single-percent-comment-line]
 [fixture: comments/percent-line-kept] [fixture: comments/block-edges-kept]
 [fixture: comments/text-whitespace-kept]
-[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 文の後のコメントはその行に残します。
 接するコメントは接したまま残します。

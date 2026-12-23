@@ -1299,6 +1299,9 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 
 指令かコメント行のあるブロックは、その内容を残し、
 後ろのテキスト行を[複数行の値](#複数行の値)の規則で字下げします。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
