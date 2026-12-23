@@ -2102,8 +2102,7 @@ diagram]
 
 Line-ending semicolons follow
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
-An ending unit with a directive between it and the last style is kept with that
-gap as written, and the statement keeps its styles as written.
+An ending unit after directives follows that section too.
 
 [fixture: styles-and-classes/ending-semicolon-rules]
 
@@ -2175,7 +2174,7 @@ erDiagram
   classDef b fill: red
   B
   style C fill: blue
-  style D fill:blue%%{init: {}}%%;
+  style D fill: blue%%{init: {}}%%
 ```
 
 ### Accessibility statements
@@ -3225,10 +3224,26 @@ gives this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
-A directive between the last style and that unit keeps the gap and `;` as
-written, and the statement keeps its styles as written.
+Where the directives between the last style and that unit touch the style and
+each other, they stay where they are, the `;` is dropped, and the styles are
+printed as any others: `style A fill:blue%%{init: {}}%%;` is printed
+`style A fill: blue%%{init: {}}%%`, as [flowchart](./flowchart.md#semicolons)
+drops this terminator
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
-[fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
+
+Where whitespace stands before one of those directives, the gap and the `;` stay
+as written, and the statement keeps its styles as written. Without the `;`,
+mermaid.js reads that whitespace as part of the style and draws another figure
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 Where a `#` is present but the line rule does not apply, the `;` stays: `#f00;`
 is an entity, so removing its terminator changes the drawing.

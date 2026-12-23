@@ -61,6 +61,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  findTriviaAt,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -535,10 +536,15 @@ export function layoutErStatement(
   const styles = withoutDroppedSeparator(source, written, statement.range[1])
   const printsStyles =
     styles.length > 0 &&
-    (!keepsLineBreaks || !source.text.slice(start, end).includes(";")) &&
-    // A comment or a directive before the first style leaves the styles as
-    // they are read.
-    styleUnitsCanCompact(source, styles[0].range[0], end, styles)
+    (!keepsLineBreaks || !holdsKeptSemicolon(source, start, end)) &&
+    // A comment or a directive before the first style, or between two of
+    // them, leaves the styles as they are read.
+    styleUnitsCanCompact(
+      source,
+      styles[0].range[0],
+      styles[styles.length - 1].range[1],
+      styles,
+    )
   if (printsStyles)
     for (const [index, style] of styles.entries())
       kept.push({
@@ -568,6 +574,23 @@ export function layoutErStatement(
         ? ignoredKeywordGaps(source, atoms)
         : undefined,
   }
+}
+
+/**
+ * Whether the text of a `classDef` or `style` statement at `[start, end)`
+ * holds a `;` other than an ending one that the printer drops.
+ */
+function holdsKeptSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const last = findTokenEndingBefore(source, end)
+  const printedEnd =
+    last?.value === ";" && isDroppedSemicolon(source, last.range[0])
+      ? last.range[0]
+      : end
+  return source.text.slice(start, printedEnd).includes(";")
 }
 
 /**
@@ -648,8 +671,15 @@ function findEndingSemicolonStretches(
   >,
 ): Atom[] {
   const last = findTokenEndingBefore(source, statement.range[1])
-  if (last?.value !== ";" || isDroppedSemicolon(source, last.range[0]))
-    return []
+  if (last?.value !== ";") return []
+  if (isDroppedSemicolon(source, last.range[0])) {
+    // Directives between the last style and a dropped `;` are in the range of
+    // the statement, and are printed as written where they stand.
+    const from = statement.styles.at(-1)?.range[1] ?? last.range[0]
+    return findTriviaAt(source, from)?.type !== "Directive"
+      ? []
+      : [{ start: from, end: last.range[0] }]
+  }
   return [
     {
       start: statement.styles.at(-1)?.range[1] ?? last.range[0],

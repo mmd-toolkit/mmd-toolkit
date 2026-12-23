@@ -2110,9 +2110,7 @@ Db は同じで mermaid.js の読みも見えます。
 
 行末のセミコロンは、
 [スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
-最後のスタイルとの間にディレクティブがある終端の単位は、
-その間の内容と一緒に残します。
-文はスタイルを書かれたまま残します。
+ディレクティブの後の終端の単位も、同じ節に従います。
 
 [fixture: styles-and-classes/ending-semicolon-rules]
 
@@ -2183,7 +2181,7 @@ erDiagram
   classDef b fill: red
   B
   style C fill: blue
-  style D fill:blue%%{init: {}}%%;
+  style D fill: blue%%{init: {}}%%
 ```
 
 ### アクセシビリティの文
@@ -3202,11 +3200,29 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
-最後のスタイルとその単位の間にディレクティブがある場合は、
+最後のスタイルとその単位の間のディレクティブが、
+スタイルと互いに接しているときは、ディレクティブはそのまま残し、
+`;` を落とします。
+スタイルはほかと同じように印字します。
+`style A fill:blue%%{init: {}}%%;` は、
+`style A fill: blue%%{init: {}}%%` になります。
+[flowchart](./flowchart.ja.md#セミコロン) もこの終端を落とします。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
+
+そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
 文はスタイルも書かれたまま残します。
+`;` がないと、mermaid.js はその空白をスタイルの一部として読みます。
+対象にする版の一部は、別の図を描きます。
+詳しくは次の節を参照してください。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 
-[fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 `#` があって行の規則が適用されない場合は、`;` を残します。
 `#f00;` は実体参照なので、終端を削除すると図が変わるためです。
