@@ -514,11 +514,12 @@ on the next line, where the comment has moved onto the direction's line. Before
 the first direction, before a `,`, and before the `)`, a comment line or a
 directive line stays where it is written, at column one or indented, and the
 next line is not indented; after a `,`, the comment line or the directive line
-and the next line stand one level deeper. After the `(`, before a `,`, and
-before the `)`, a directive on the direction line keeps its surrounding padding,
-and a touching directive stays touching, because removing that padding or
-separating the touching directive changes the drawing in every version that
-counts (see
+and the next line stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. After the `(`, before a `,`, and before the `)`, a
+directive on the direction line keeps its surrounding padding, and a touching
+directive stays touching, because removing that padding or separating the
+touching directive changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
@@ -1593,11 +1594,12 @@ after it on its line, mermaid.js draws another figure for
 `A --> %% target B`, and `A %% w :2`, and rejects `class %% ids A hot`,
 `style %% styled id A fill:red`, and `classDef %% class name hot fill:blue`.
 Place later parts and standalone trivia one continuation level inside the
-statement, also within rows and composites. A text in quotes that spreads over
-several lines stays on its lines: `["first`, a line break, and ` raw"]` draws
-another figure than `["first raw"]`. Preserve first gap-line tails and complete
-directive interiors; block-arrow directions remain as written, except for the
-whitespace after a `,`.
+statement, also within rows and composites.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A text in quotes that spreads over several lines stays
+on its lines: `["first`, a line break, and ` raw"]` draws another figure than
+`["first raw"]`. Preserve first gap-line tails and complete directive interiors;
+block-arrow directions remain as written, except for the whitespace after a `,`.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/comment-line-before-width-kept] [test: block:

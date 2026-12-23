@@ -2498,6 +2498,8 @@ whitespace and uppercase TB, BT, LR or RL, even within longer text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Continuation values use the previous multiline layout, one level deeper than the
 keyword, so the accessibility value is not consumed as a direction statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [fixture: multi-line-statements/title-next-direction-tb] [fixture:
 class/multi-line-statements/direction-directive-in-value-kept] [fixture:

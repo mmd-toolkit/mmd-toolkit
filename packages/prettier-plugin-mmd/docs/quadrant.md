@@ -922,17 +922,18 @@ multi-line-statements/point-with-styles-over-lines-joined]
 
 In points and accessibility line statements, keep trivia line breaks and align
 later structural parts and standalone trivia one continuation level inside the
-statement. Preserve each first gap-line tail and complete directive interiors;
-multiline names and other value ranges stay whole. A line break next to a
-comment or a directive stays, and so does the whitespace before it, as
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
-[sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
-first line break of each gap, which can make mermaid.js read later lines as part
-of the same statement. In some places another rule also keeps the layout as
-written (where moving a line changes what mermaid.js draws, where it makes
-mermaid.js reject the text, and the like). Where mermaid.js draws the same and
-only the Db holds the text with its whitespace, the layout is kept as written
-unless a kind of exception covers the change.
+statement. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+gives the reason for that column. Preserve each first gap-line tail and complete
+directive interiors; multiline names and other value ranges stay whole. A line
+break next to a comment or a directive stays, and so does the whitespace before
+it, as [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives: [sequence](./sequence.md#multi-line-statements) keeps the whitespace
+before the first line break of each gap, which can make mermaid.js read later
+lines as part of the same statement. In some places another rule also keeps the
+layout as written (where moving a line changes what mermaid.js draws, where it
+makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
+and only the Db holds the text with its whitespace, the layout is kept as
+written unless a kind of exception covers the change.
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]

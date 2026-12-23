@@ -522,9 +522,10 @@ er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 An attribute with a comment line or a directive between its parts keeps its line
 breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
-written. An attribute that holds a comment region that joins two of its lines
-stays as written whole (see below). The line breaks next to the comment line or
-the directive stay, as
+written. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+gives the reason for the column of the later parts. An attribute that holds a
+comment region that joins two of its lines stays as written whole (see below).
+The line breaks next to the comment line or the directive stay, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -2209,11 +2210,13 @@ beside U+2028, U+2029, and U+00A0]
 
 A text written on a later line is printed after the `:` on one line, as rule 1
 gives below, and a comment line before it keeps the line breaks of the
-statement, and the comment and the text stand one level deeper. A comment takes
-the rest of its line, as a line comment does in Prettier, so the text after it
-stands on the next line: mermaid.js gives `accTitle: %% a comment line T` the
-SVG title `%% a comment line T`. The colon of `accTitle` and `accDescr` is the
-colon of a key (the title and the description of a diagram in
+statement, and the comment and the text stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A comment takes the rest of its line, as a line comment
+does in Prettier, so the text after it stands on the next line: mermaid.js gives
+`accTitle: %% a comment line T` the SVG title `%% a comment line T`. The colon
+of `accTitle` and `accDescr` is the colon of a key (the title and the
+description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon, for spaces and tabs, and one
