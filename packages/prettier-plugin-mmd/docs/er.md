@@ -2703,8 +2703,8 @@ after the colon of `accTitle`, and after the keyword of a `style` or a
 `classDef` statement, where the gap stays as written: rule 2 gives that form,
 since [flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or
 U+2029 at these places as written. The other places are not stated here. Between
-the name of a subgraph and its title, the character stays for 11.7.0, which
-draws another figure with a space in its place (see
+the name of a subgraph and its title, the character stays, since some of the
+versions that count draw the line without it, `S%%{x}%%["t"]`, differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
 they do so because, in the pinned mermaid.js, a space or a line break in place

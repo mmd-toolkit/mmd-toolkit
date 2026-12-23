@@ -247,7 +247,8 @@ the number. A directive beside the comma or the colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the colon from a
 directive after it instead of joining them as `:%%`. A gap that holds a comment
 or a hidden form keeps its contact. The pinned mermaid.js rejects the text with
-a space there, as in `"a": 1 %% c` and `"a" %%{!x}%%: 1`.
+a space before the hidden form or the comment there, as in `"a": 1 %% c` and
+`"a" %%{!x}%%: 1`.
 
 [fixture: treemap/separators/hidden-form-contact-kept] [fixture:
 treemap/separators/comment-contact-kept]

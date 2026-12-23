@@ -142,9 +142,10 @@ keeps the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches
 the hidden form draws the node without its label `A` in every version that
 counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-One that stands before the `[` of a label keeps the gap after it too: the pinned
-mermaid.js draws `service a (cloud) %%{!x}%%[A]` otherwise than with the space.
-It rejects `service %%{!x}%%a[A]` too.
+One that stands before the `[` of a label keeps the gap after it too: every
+version that counts draws `service a (cloud) %%{!x}%%[A]` otherwise than with
+the space, and rejects `service %%{!x}%%a[A]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/declaration-spacing/label-hidden-form-gap-kept] [fixture:
 architecture/declaration-spacing/id-hidden-form-gap-kept]
@@ -563,13 +564,11 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
 is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
-boundaries instead of tightening them. Where a hidden form stands before the
-colon, as in `a %%{!x}%%  :R`, the gap after the hidden form stays as written: a
-colon that touches the hidden form, as in `a %%{!x}%%:R`, is rejected in every
-version that counts (see
+boundaries instead of tightening them. Where a hidden form stands before a unit
+of an edge, the gap after the hidden form stays as written: a hidden form that
+touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
+`a:R %%{!x}%%--`, is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The gap between a hidden form and the side that follows it stays for the same
-kind of fact: the pinned mermaid.js rejects `a: %%{!x}%%R`.
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
@@ -3910,18 +3909,18 @@ Plain opener whitespace can join; real trivia keeps its break.
 
 A line break next to a comment or a directive stays.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
-comment or a directive written on a line of its own between the parts of a
-statement: it stays on a line of its own, as Prettier keeps a comment line
-there. A U+2028 or U+2029 after `accDescr`, with or without a space before it,
-is printed as a line break when a comment follows it, with the comment on a line
-of its own one level deeper so that its separate line does not depend on how an
-editor displays an invisible separator, and as one space when only a directive
-follows it and the `{` stands on a later line, with the directive on the line of
-`accDescr`. When a comment follows the directive, the directive and the comment
-stand on a line of their own one level deeper, as the comment does, so that
-their separate line does not depend on how an editor displays an invisible
-separator. Where the `{` follows the directive on its line, the line stays as
-written.
+comment or a directive written on a line of its own, with nothing after it on
+that line, between the parts of a statement: it stays on a line of its own, as
+Prettier keeps a comment line there. A U+2028 or U+2029 after `accDescr`, with
+or without a space before it, is printed as a line break when a comment follows
+it, with the comment on a line of its own one level deeper so that its separate
+line does not depend on how an editor displays an invisible separator, and as
+one space when only a directive follows it and the `{` stands on a later line,
+with the directive on the line of `accDescr`. When a comment follows the
+directive, the directive and the comment stand on a line of their own one level
+deeper, as the comment does, so that their separate line does not depend on how
+an editor displays an invisible separator. Where the `{` follows the directive
+on its line, the line stays as written.
 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty
