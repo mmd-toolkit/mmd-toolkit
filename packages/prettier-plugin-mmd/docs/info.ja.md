@@ -16,13 +16,16 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 `info` とその指定の間の空白とタブに空白 1 つを与えます。
 指定前の通常の空白と改行を結合します。
 指定の追加や削除はしません。
-コメント、大域的なディレクティブ、隠れた形、保護区間の境界は保持します。
+コメント、大域的なディレクティブ、隠れた形、保護区間は越えず、
+1 行の中で `info` とその指定の間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 コメントは行の終わりまでを取るので、
 コメント行の後ろの `showInfo` は次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
 `info %% c showInfo` では、コメントが指定を取ります。
 
 [fixture: info/header/header-only]
+[fixture: info/header/directive-before-the-flag]
 
 [fixture: info/header/header-flag-inline]
 

@@ -58,11 +58,29 @@ export interface Atom {
  * How the whitespace before an atom is printed when the source has no line
  * break and no comment or directive there: one space, or none. Without a
  * rule, one space where the source has whitespace, none where it has none.
- * "braced-directives" is the gap of braces that hold directives and nothing
+ * `"single"` is one space in all, whatever stands in the gap: where directives
+ * stand in it, the space stands before them and they touch what follows, so
+ * that the gap without them holds that one whitespace character. It is the rule
+ * of the gaps where the form with a space after the directive is rejected or
+ * is drawn as something else, since mermaid.js removes the directive and reads
+ * the whitespace on both sides together: a unit that the lexer reads with
+ * exactly one whitespace character (the name of a quadrant `classDef`, the node
+ * after the label of a link of an agentflow diagram), the value of a Gantt
+ * `tickInterval` and `todayMarker`, and the name of a section of a Gantt chart,
+ * a user journey, and a timeline, which mermaid.js compares. It is also the
+ * rule of the end of the period of a timeline before its colon, where a colon
+ * takes no space before it (docs/compatibility.md, Directives between tokens).
+ * `"after"` is none where nothing stands in the gap, and where directives stand
+ * in it, they touch what stands before them and have one space after them: the
+ * gap before the label of a shape or of a link in a graph, which touches the
+ * bracket or the bar before it, as Prettier prints a comment after an opening
+ * bracket (docs/flowchart.md, Directives).
+ * `"braced-directives"` is the gap of braces that hold directives and nothing
  * else: no space inside the braces, and one between the directives, as beside
  * a block comment (docs/printed-form.md, rule 1).
  */
-export type GapRule = "space" | "none" | "braced-directives"
+export type GapRule =
+  "space" | "none" | "single" | "after" | "braced-directives"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -551,8 +569,10 @@ interface StatementLine extends Line {
 
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
-  if (rule === "space") return " "
-  if (rule === "none" || rule === "braced-directives") return ""
+  if (rule === "space" || rule === "single") return " "
+  if (rule === "none" || rule === "after" || rule === "braced-directives") {
+    return ""
+  }
   return next.start > previous.end ? " " : ""
 }
 

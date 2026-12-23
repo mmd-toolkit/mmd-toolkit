@@ -114,6 +114,8 @@ requirementDiagram
 
 When a header continues across trivia, align the physical line containing its
 opening brace with the initial keyword.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
 level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries.
@@ -551,8 +553,8 @@ Output
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  a %%{init: {}}%%- contains -> b
+  a - %%{init: {}}%% satisfies -> b
+  a %%{init: {}}%% - contains -> b
 ```
 
 ### Class lists
@@ -860,6 +862,8 @@ Otherwise the line break stays, since some of the versions that count reject
 such a name on the line of the node names (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and the later lines stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -870,6 +874,8 @@ rejects a directive inside a unit.
 
 A line break next to a comment line stays, while the comment and structural
 continuations stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [fixture: styles-and-classes/class-over-lines-with-comment-line-kept]
 
@@ -1005,9 +1011,9 @@ spaces and tabs between `direction` and its value, as Prettier prints
 [fixture: direction/value-on-next-line-joined]
 
 A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper. A directive between two units stands
-after the space of the ordinary gap and touches the unit that follows it, as
-under [flowchart](./flowchart.md#directives).
+structural continuations one level deeper. A directive between two units has a
+space on each side where the ordinary gap has a space, as under
+[flowchart](./flowchart.md#directives).
 
 [fixture: direction/directive-and-comment-line-kept]
 
@@ -1469,12 +1475,14 @@ The text holds `;`, `#`, and `%%` as characters.
 A text written on a later line is printed after the `:` on one line. A comment
 line before the text, between the keyword and the colon or between the colon and
 the text, keeps the line breaks of the statement, and the comment and the later
-lines stand one level deeper. A comment takes the rest of its line, as a line
-comment does in Prettier, so what follows it stands on the next line:
-`accTitle: %% c T` has the title `%% c T`, and `accTitle %% c : T`,
-`accTitle %% c` followed by a line with `: T`, and `accTitle: %% c` followed by
-a line with `T` are rejected. The colon of `accTitle` and `accDescr` is the
-colon of a key (the title and the description of a diagram in
+lines stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. A comment takes the rest of its line, as a line comment
+does in Prettier, so what follows it stands on the next line: `accTitle: %% c T`
+has the title `%% c T`, and `accTitle %% c : T`, `accTitle %% c` followed by a
+line with `: T`, and `accTitle: %% c` followed by a line with `T` are rejected.
+The colon of `accTitle` and `accDescr` is the colon of a key (the title and the
+description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the form `accTitle: text`: no whitespace before the colon and one space
@@ -2159,7 +2167,7 @@ it, in a body at the level of the fields.
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive on the line of a statement
 is placed as in a flowchart: the gap is printed as without the directive, and
-the directive stands after its space and touches the unit that follows it.
+the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
@@ -2254,9 +2262,9 @@ Output
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  requirement r %%{init: {}}%%{
-    id: %%{init: {}}%%1
+  a - %%{init: {}}%% satisfies -> b
+  requirement r %%{init: {}}%% {
+    id: %%{init: {}}%% 1
   }
 ```
 

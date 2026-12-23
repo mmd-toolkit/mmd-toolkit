@@ -21,10 +21,12 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   protectSemicolonPrefixes,
+  replaceInAtoms,
   spansLinesThatCannotJoin,
   spaceDescriptionOpening,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -43,7 +45,11 @@ import {
   isWhitespace,
   textRead,
 } from "./source.ts"
-import { accessibilityRules, trimTextAfterKeyword } from "./statement-rules.ts"
+import {
+  accessibilityRules,
+  trimmedTextDirectiveEdits,
+  trimTextAfterKeyword,
+} from "./statement-rules.ts"
 
 /** Written leaves, including number-looking text (docs/c4.md, Argument forms). */
 export const c4ValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -483,16 +489,35 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       lineBreaks: "joined",
     }
   }
-  if (
-    hasTriviaBesidesTrailingDirectives(source, start, end) ||
-    spansLinesThatCannotJoin(source, start, end)
-  )
-    return keptAsWritten(start, end)
   const keyword = expectToken(
     findTokenStartingAt(source, start),
     "a C4 title keyword",
   )
   const separator = keyword.range[1]
+  if (
+    hasTriviaBesidesTrailingDirectives(source, start, end) ||
+    spansLinesThatCannotJoin(source, start, end)
+  ) {
+    // The text stays as written, and the directives that start it have one
+    // space on each side, except in a `title` where a declared `white-space`
+    // draws the blanks around them; an `accDescription` is read by the browser,
+    // which drops them (docs/c4.md, Title and accDescription).
+    const atoms: Atom[] = [{ start, end }]
+    const { value } = statement
+    if (
+      value !== null &&
+      !(
+        statement.type === "C4TitleStatement" &&
+        isReachedByWhiteSpace(source, ...value.range)
+      )
+    )
+      replaceInAtoms(
+        source,
+        atoms,
+        trimmedTextDirectiveEdits(source, [separator, value.range[1]]),
+      )
+    return { ...keptAsWritten(start, end), atoms }
+  }
   if (
     source.text[separator] === "\u2028" ||
     source.text[separator] === "\u2029"

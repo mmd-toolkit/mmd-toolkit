@@ -191,9 +191,12 @@ Prettier は、
 `return [800, 600];` と印字する）。
 pipeline も含め、接したキーワードにも同じ規則を使います。
 キーワードに末尾境界がなく、木が名前と区別しているためです。
-注釈と読み飛ばす部分の境界には普通の空白規則を当てません。
+そのような隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+読み飛ばす部分の境界には普通の空白規則を当てません。
 
 [fixture: wardley/component-spacing/keyword-anchor]
+[fixture: wardley/component-spacing/directive-in-a-gap]
 
 [fixture: wardley/component-spacing/keyword-component]
 
@@ -495,9 +498,8 @@ Prettier と同じです（[規則 1](./printed-form.ja.md#1-記号の横の空�
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字するのと同じです。
 ここに挙げたのは、ディレクティブのない隙間です。
-隙間にディレクティブがあるときは、その前に空白 1 つを置き、
-後ろの単位に接して印字します。
-`label [1, 2] %%{x}%% (build)` は `label [1, 2] %%{x}%%(build)` になります。
+隙間にディレクティブがあるときは、その両側に空白 1 つずつを置いて印字します。
+`label [1, 2]%%{x}%%(build)` は `label [1, 2] %%{x}%% (build)` になります。
 `]` の後にある `(` の前の隙間（括弧の中の戦略と `(inertia)`）は、
 接して書かれていても、空白 1 つで印字します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
@@ -558,9 +560,13 @@ label [-1, 2] とし、普通のマイナスは符号なし整数の大きさに
 -0 も符号を残し、数の原綴を保ちます。
 符号を離しても Db は同じですが、符号は数に接します。
 Prettier が単項のマイナスを印字する形です。
-符号と数の間の読み飛ばす部分と大域的な注釈の境界は保ちます。
+符号と数の間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+両側に接します。
+読み飛ばす部分の境界は保ちます。
 
 [fixture: wardley/label-offsets/offset-sign-gap]
+[fixture: wardley/label-offsets/directive-between-sign-and-number]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
 
@@ -660,7 +666,8 @@ wardley-beta
 `A +'a\n\q'> B` のラベルは `a\n\q` です。
 エスケープに見える `\n` や `\q` を復号すると、図が変わります。
 複数行にわたるラベルは、各行の連なりと継続行の列も含めて、書かれたまま残します。
-完全な部品間の大域的なディレクティブの境界も保ちます。
+完全な部品の間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 普通の空白を挿入すると複合単位が拒否されます。
 対象にする版の mermaid.js のすべてが、`Alpha+ ' F  G\n\q ' >Beta` を拒否します。
 詳しくは
@@ -669,6 +676,7 @@ wardley-beta
 flow の優先順位で見えなくても、両 port とセミコロンラベルを残します。
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
+[fixture: wardley/flows/directive-between-components]
 
 [fixture: wardley/flows/flow-backward]
 
@@ -1006,12 +1014,17 @@ Wardley 図の `title` の中の U+2028 は、書かれたまま残します。
 互いに接するディレクティブで始まり、行のそれ以外の部分にディレクティブ、
 コメント、`;`、幅のある空白、U+2028、U+2029 がなく、
 行が上のディレクティブの配置の条件を満たすときは、
-ディレクティブとそれ以外のテキストの間の空白とタブを除き、
-行末の空白とタブも除きます（`title %%{x}%%  T  ` は `title %%{x}%%T` に、
-`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%%%%{y}%%T` になります）。
+ディレクティブとそれ以外のテキストの間の空白とタブは、空白 1 つで印字し、
+行末の空白とタブは除きます（`title %%{x}%%  T  ` は `title %%{x}%% T` に、
+`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` になります）。
+ディレクティブは、キーワードとテキストの間のブロックコメントです。
+Prettier は、2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
 mermaid.js はテキストを読む前にディレクティブを除き、
 題をその先頭の空白なしで描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください。
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: title/title-directives-end-tabs-dropped]
@@ -2137,6 +2150,26 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 
 [fixture: wardley/title/title-next-line]
 
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility/acctitle-directive-before-text-end-blanks-kept]
+
+ディレクティブが `;` を含む `accTitle:` と `accDescr:` の行は、
+書かれたまま残します。
+[セミコロン](#セミコロン) が、`;` までのテキストを残すからです。
+
+[test: the accTitle: of a Wardley map
+with a directive that holds a line break or a semicolon]
+[test: the accDescr: of a Wardley map
+with a directive that holds a line break or a semicolon]
+
 入力（エスケープ表記）: `"wardley-beta\ntitle\t  A  subject \t"`
 
 出力
@@ -2960,7 +2993,9 @@ Prettier がブロックを閉じる行を印字する形です。
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
-保護された注釈とセミコロンの配置では、隙間を保ちます。
+1 行の中で `accDescr` と `{` の間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+そこのコメント行とセミコロンの配置では、隙間を保ちます。
 通常の説明本文と独立したコメント行は、`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -3029,6 +3064,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped]
 [fixture: wardley/accessibility/blank-line-run-collapsed]
 [fixture: wardley/accessibility/brace-on-a-later-line]
+[fixture: wardley/accessibility/directive-before-the-brace]
 
 [fixture: wardley/accessibility/description-closer]
 [fixture: wardley/accessibility/description-comment-only]
@@ -3244,10 +3280,10 @@ wardley-beta
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+`component%%{wrap}%%Glued` は `component %%{wrap}%% Glued` と印字します。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
-`component%%{wrap}%%Glued` は `component %%{wrap}%%Glued` と印字します。
 普通の独立行は本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -3302,7 +3338,7 @@ JSON 整形や順の入れ替えはしません。
 
 ```mmd
 wardley-beta
-  component %%{wrap}%%Glued [0.3, 0.6]
+  component %%{wrap}%% Glued [0.3, 0.6]
 ```
 
 ### コメント

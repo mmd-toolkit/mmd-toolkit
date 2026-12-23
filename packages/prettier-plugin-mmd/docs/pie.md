@@ -501,12 +501,13 @@ keyword and opener use one ordinary space, even when written touching. Prettier
 puts one space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
 gap for spaces and tabs between `accDescr` and `{`. A gap made only of
-whitespace has that form even across line breaks. Protected trivia and semicolon
-layouts keep their gaps. Plain whitespace before the opener can join, including
-across physical or Unicode line boundaries; a real comment/directive keeps its
-break. The form with `accDescr`, `%% c`, and `{D}` on separate lines stays,
-since every version that counts rejects the form with `accDescr %% c` and `{D}`
-on separate lines (see
+whitespace has that form even across line breaks. A directive between `accDescr`
+and `{` on one line is placed as under [Directives](./flowchart.md#directives).
+Comment lines and semicolon layouts there keep their gaps. Plain whitespace
+before the opener can join, including across physical or Unicode line
+boundaries; a real comment/directive keeps its break. The form with `accDescr`,
+`%% c`, and `{D}` on separate lines stays, since every version that counts
+rejects the form with `accDescr %% c` and `{D}` on separate lines (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so
@@ -565,7 +566,8 @@ on one line that holds only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
-pie/description-blocks/brace-on-a-later-line]
+pie/description-blocks/brace-on-a-later-line] [fixture:
+pie/accessibility-lines/block-with-directive-before-the-text]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
 pie/description-blocks/blank-line-run-collapsed] [fixture:

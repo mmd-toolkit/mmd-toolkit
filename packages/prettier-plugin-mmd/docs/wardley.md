@@ -174,10 +174,12 @@ keyword and what it takes (`return  x` is printed `return x;`), including the
 `[` that opens the values of the keyword (`return  [800, 600]` is printed
 `return [800, 600];`). The same rule formats glued keywords, including the
 pipeline keyword: keyword terminals have no trailing boundary, and the AST
-already separates them from the name. Keep trivia and hidden boundaries instead
-of applying ordinary gap rules through them.
+already separates them from the name. A directive in such a gap is placed as
+under [Directives](./flowchart.md#directives). Keep hidden boundaries instead of
+applying ordinary gap rules through them.
 
-[fixture: wardley/component-spacing/keyword-anchor]
+[fixture: wardley/component-spacing/keyword-anchor] [fixture:
+wardley/component-spacing/directive-in-a-gap]
 
 [fixture: wardley/component-spacing/keyword-component]
 
@@ -471,11 +473,11 @@ spaces and tabs between a `]` and the word `label` or the bare `inertia` that
 follows it, and between the `)` of a strategy in parentheses and the bare
 `inertia` that follows it, as Prettier prints CSS `margin: 1px    2px;` as
 `margin: 1px 2px;`. Those descriptions are of a gap in which no directive
-stands. A directive in the gap is printed after one space and touches the unit
-that follows it (`label [1, 2] %%{x}%% (build)` is printed
-`label [1, 2] %%{x}%%(build)`). The gap before a `(` that follows a `]`, which
-holds a strategy or `(inertia)` in parentheses, is printed as one space, also
-where it was written touching. The space reads better, as
+stands. A directive in the gap has a space on each side
+(`label [1, 2]%%{x}%%(build)` is printed `label [1, 2] %%{x}%% (build)`). The
+gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
+parentheses, is printed as one space, also where it was written touching. The
+space reads better, as
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
 shows the coordinates and the decoration as units of their own, where `](build)`
 runs them together. Every version that counts draws the touching and the spaced
@@ -528,10 +530,12 @@ wardley-beta
 Print label [-1, 2]: attach each ordinary minus to its unsigned integer
 magnitude. Keep the sign even for -0 and preserve the magnitude spelling. Spaced
 signs can share the Db, but the sign touches its magnitude, as Prettier prints a
-unary minus. Hidden/global trivia between sign and magnitude retain their
-boundary.
+unary minus. A directive between sign and magnitude is placed as under
+[Directives](./flowchart.md#directives), so it touches both; hidden trivia
+retain their boundary.
 
-[fixture: wardley/label-offsets/offset-sign-gap]
+[fixture: wardley/label-offsets/offset-sign-gap] [fixture:
+wardley/label-offsets/directive-between-sign-and-number]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
 
@@ -622,13 +626,15 @@ the backslashes in a label stay as written. A backslash is an ordinary character
 in the label and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`;
 decoding the apparent `\n` or `\q` escape changes the drawing. A label over
 several lines stays as written, with the runs and the physical continuation
-columns of its lines. Root directives between its complete components retain
-their source boundaries. Ordinary inserted spaces reject the composite unit:
-every version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+columns of its lines. A directive between its complete components is placed as
+under [Directives](./flowchart.md#directives). Ordinary inserted spaces reject
+the composite unit: every version of mermaid.js that counts rejects
+`Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep both ports and the semicolon label even when flow precedence hides them.
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
+[fixture: wardley/flows/directive-between-components]
 
 [fixture: wardley/flows/flow-backward]
 
@@ -944,11 +950,14 @@ Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
 the line meets the conditions above for directive layouts, the spaces and tabs
-between the directives and the rest of the text are left out, with the spaces
-and tabs at the end of the line: `title %%{x}%%  T  ` is printed
-`title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
-text, and it draws the title without the whitespace at its start (see
+between the directives and the rest of the text are printed as one space, and
+the spaces and tabs at the end of the line are left out: `title %%{x}%%  T  ` is
+printed `title %%{x}%% T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. A directive is a block comment between the keyword
+and the text, and Prettier prints one space on each side of a block comment
+between two things: it prints `x = a/* c */+b` as `x = a /* c */ + b;`.
+mermaid.js removes the directives before it reads the text, and it draws the
+title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2643,6 +2652,23 @@ holds a `;` follows, in a title of a Wardley map]
 
 [fixture: wardley/title/title-next-line]
 
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility/acctitle-directive-before-text-end-blanks-kept]
+
+An `accTitle:` or `accDescr:` line whose directive holds a `;` stays as written,
+as [Semicolons](#semicolons) keeps the text up to a `;`.
+
+[test: the accTitle: of a Wardley map with a directive that holds a line break
+or a semicolon] [test: the accDescr: of a Wardley map with a directive that
+holds a line break or a semicolon]
+
 Input (escaped): `"wardley-beta\ntitle\t  A  subject \t"`.
 
 Output
@@ -3798,18 +3824,20 @@ stands at the level of that comment or directive.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
-Protected trivia and semicolon layouts keep their gaps. Ordinary description
-body and standalone comment lines align one level inside the line that holds the
-`{`: the Db removes indentation after LF.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A directive line among
-the lines of a block with text stands there too, one level inside the line that
-holds the `{`, as [quadrant](./quadrant.md#titles-and-accessibility-statements)
-indents the body of such a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
-at the level of the lines around it, as Prettier prints every line inside a
-block at one level, whatever it holds. Print the lines of an `accDescr` block as
+A directive between `accDescr` and `{` on one line is placed as under
+[Directives](./flowchart.md#directives). Comment lines and semicolon layouts
+there keep their gaps. Ordinary description body and standalone comment lines
+align one level inside the line that holds the `{`: the Db removes indentation
+after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+level: mermaid.js reads these lines without their indentation, so they are lines
+inside a block, one level deeper than the line that opens it. A directive line
+among the lines of a block with text stands there too, one level inside the line
+that holds the `{`, as
+[quadrant](./quadrant.md#titles-and-accessibility-statements) indents the body
+of such a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
+a directive line at the level of the lines around it, as Prettier prints every
+line inside a block at one level, whatever it holds. Print the lines of an
+`accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
 defines. The spaces and tabs at the end of a line of text are dropped, as the
 row The end of a line of
@@ -3854,7 +3882,8 @@ on one line that holds only directives has no space inside its braces (see
 [fixture: wardley/accessibility/empty-block-directive-braces] [fixture:
 wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
 wardley/accessibility/blank-line-run-collapsed] [fixture:
-wardley/accessibility/brace-on-a-later-line]
+wardley/accessibility/brace-on-a-later-line] [fixture:
+wardley/accessibility/directive-before-the-brace]
 
 [fixture: wardley/accessibility/description-closer] [fixture:
 wardley/accessibility/description-comment-only] [fixture:
@@ -4063,21 +4092,22 @@ wardley-beta
 
 Keep Root directive source, order and ownership. Swapping two `init` directives
 that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. `component%%{wrap}%%Glued` is printed
-`component %%{wrap}%%Glued`. Ordinary standalone directives align with their
-body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
-of a standalone directive line inside the diagram body, as Prettier prints the
-lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts a directive line between two pipeline children of the same depth at their
-level, as Prettier prints a comment line between two lines of the same depth
-inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
-a standalone directive line at the start or the end of a pipeline at the level
-of its children, as Prettier prints the lines inside a block; multiline
-interiors and EOF-reaching unfinished endings remain written. The interior of a
-directive stays as written under
+directive as under [Directives](./flowchart.md#directives):
+`component%%{wrap}%%Glued` is printed `component %%{wrap}%% Glued`. When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken. Ordinary standalone directives align with
+their body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+depth of a standalone directive line inside the diagram body, as Prettier prints
+the lines inside a block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
+between two pipeline children of the same depth at their level, as Prettier
+prints a comment line between two lines of the same depth inside a block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+directive line at the start or the end of a pipeline at the level of its
+children, as Prettier prints the lines inside a block; multiline interiors and
+EOF-reaching unfinished endings remain written. The interior of a directive
+stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -4118,7 +4148,7 @@ Output
 
 ```mmd
 wardley-beta
-  component %%{wrap}%%Glued [0.3, 0.6]
+  component %%{wrap}%% Glued [0.3, 0.6]
 ```
 
 ### Comments

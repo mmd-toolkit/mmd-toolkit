@@ -1207,6 +1207,12 @@
   the end of a text.
 
   > **NOTE:**\
+  > Overturned in the next release: a directive between two parts of a line has a
+  > space after it, as in `A %%{init: {}}%% --> B`, unless the space would make
+  > mermaid.js reject the text or draw it differently, as in
+  > `note %%{init: {}}%%for A "t"`.
+
+  > **NOTE:**\
   > Overturned in the next release: an `accDescr { … }` block written on one line
   > that holds only directives has no space inside its braces, as in
   > `accDescr {%%{init: {}}%%}`.

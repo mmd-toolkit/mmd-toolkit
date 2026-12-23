@@ -104,9 +104,11 @@ header, as Prettier prints the lines inside a block. The default is two spaces;
 tabWidth four uses four and tabWidth zero uses zero because columns have no
 grammatical meaning. useTabs uses one tab, even at width zero. Structural
 continuation lines and standalone trivia inside a rule use two steps; a separate
-structural closer or terminator aligns with the statement. Nested IR calls use
-their argument levels as described in [Long lines](#long-lines). Other written
-value columns, hidden interiors and retained prefixes keep their own columns.
+structural closer or terminator aligns with the statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for the column of the continuation lines. Nested IR calls use their
+argument levels as described in [Long lines](#long-lines). Other written value
+columns, hidden interiors and retained prefixes keep their own columns.
 Semicolon-protected segments start at one body step; their later lines keep
 their written columns because these belong to the protected text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
@@ -853,7 +855,9 @@ containing `style` or `classDef`, and ignored semicolons, retain their protected
 layout. EBNF, ABNF and PEG keep an authored line break after the assignment of
 an outermost choice and before its `|` or `/` separators. The continuation uses
 one extra level. The separator stays with the following alternative: a plain
-line break after it still joins. Other expression padding remains compact, and
+line break after it still joins. Prettier starts each line of a union type of
+TypeScript that it breaks with the `|`, also where the `|` was written at the
+end of the line before. Other expression padding remains compact, and
 single-line rules gain no new breaks. Rule 1 gives the compact padding for
 spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
 braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
@@ -1519,13 +1523,14 @@ between two things, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
 empty line between standalone argument comments. A comment between the
 constructor and its opening parenthesis stays between them; a line break there
-indents both parentheses as a continuation, with the arguments one level deeper.
-Within an IR call gap written on one line, put one space on both sides of
-comments between a constructor and its opener, setting the comment apart from
-both instead of joining all three into `terminal/* call */(`. Comments before an
-argument use that argument's ordinary separator before them and one space after
-them. Comments before a comma or closer use one space before them and none after
-them; the closing parenthesis stands on its own line.
+indents both parentheses as a continuation, with the arguments one level deeper,
+since at the column of the constructor `(` reads as another argument of the call
+around it. Within an IR call gap written on one line, put one space on both
+sides of comments between a constructor and its opener, setting the comment
+apart from both instead of joining all three into `terminal/* call */(`.
+Comments before an argument use that argument's ordinary separator before them
+and one space after them. Comments before a comma or closer use one space before
+them and none after them; the closing parenthesis stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
@@ -1831,7 +1836,7 @@ Output
 
 ```mmd
 railroad-beta
-  r %%{wrap}%%= %%{wrap}%%terminal("a%%{wrap}%%last");
+  r %%{wrap}%% = %%{wrap}%% terminal("a%%{wrap}%%last");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr = %%{wrap}%% \"global\";"`.
@@ -1841,7 +1846,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = %%{wrap}%%"global";
+  r = %%{wrap}%% "global";
 ```
 
 Input (escaped):

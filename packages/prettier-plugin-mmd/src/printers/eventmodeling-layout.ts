@@ -30,11 +30,13 @@ import {
   keptAsWritten,
   layoutKeywordHeader,
   protectSemicolonPrefixes,
+  replaceInAtoms,
   spansLinesThatCannotJoin,
   walk,
 } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { touchingDirectiveEdits } from "./statement-rules.ts"
 import {
   findStructuralToken,
   findTokenStartingAt,
@@ -129,6 +131,43 @@ export function layoutEventmodelingHeader(
 }
 
 /**
+ * A common statement stays as written, except that a directive at the start of
+ * the text of a `title` or of an `accDescr:` line, after whitespace, has a space
+ * after it. No drawing shows that blank; the tooltip of an `accTitle` does, so
+ * it keeps a directive as written (docs/eventmodeling.md, Title).
+ */
+function layoutCommonStatement(
+  source: Source,
+  statement: Extract<
+    ReturnType<typeof classifyEventmodelingStatement>,
+    { kind: "common" }
+  >["statement"],
+): AtomLayout {
+  const [start, end] = statement.range
+  const atoms: Atom[] = [{ start, end }]
+  if (
+    statement.type === "EventmodelingTitleStatement" ||
+    statement.type === "EventmodelingAccDescrStatement"
+  ) {
+    // The text follows the `:` of an `accDescr:` line and the keyword of a
+    // `title`.
+    const delimiter = statement.type === "EventmodelingTitleStatement" ? 0 : 1
+    const token = expectToken(
+      findTokensBetween(source, start, end).filter(
+        (item) => item.type !== "Directive",
+      )[delimiter],
+      "an eventmodeling title or description",
+    )
+    replaceInAtoms(
+      source,
+      atoms,
+      touchingDirectiveEdits(source, [token.range[1], end]),
+    )
+  }
+  return { ...keptAsWritten(start, end), atoms }
+}
+
+/**
  * Common EM terminals include keyword, padding and delimiters in their values;
  * none can use ordinary accessibility layout or description compaction
  * (diagrams/eventmodeling.md, Common statements; docs/eventmodeling.md,
@@ -143,6 +182,7 @@ export function layoutEventmodelingStatement(
   const selected = classifyEventmodelingStatement(statement)
   switch (selected.kind) {
     case "common":
+      return layoutCommonStatement(source, selected.statement)
     case "hidden":
       return keptAsWritten(start, end)
     case "gwt": {

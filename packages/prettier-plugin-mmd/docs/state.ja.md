@@ -96,6 +96,8 @@ Prettier がブロックの中の行をそう印字するためです。
 次の行に書かれた `{` は、その行に移します。
 名前と `{` の間にコメントかディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
@@ -661,6 +663,17 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/style-backslash-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-run-spaced]
 
+`classDef` と `style` の文の、最初のスタイルの前にあるディレクティブは、
+[ディレクティブ](#ディレクティブ) のとおり両側に空白 1 つを置きます。
+`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill:#f00`
+と印字します。
+mermaid.js はディレクティブを取り除き、この文を読む対象の版はどれも、
+2 つの形を同じに描きます。
+
+[fixture: whitespace-between-tokens/style-directive-space-added]
+[fixture: whitespace-between-tokens/style-directive-run-collapsed]
+[fixture: whitespace-between-tokens/classdef-directive-space-added]
+
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
 `url(` にも含まれない最初の `:` です。
 CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
@@ -811,9 +824,11 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-書かれたままにします。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
 それを含むスタイルの一部で、そのスタイルの中の空白は、
@@ -830,6 +845,8 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-comma-spaced]
 [fixture: whitespace-between-tokens/style-comma-beside-directive]
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+[fixture: whitespace-between-tokens/style-directive-space-added]
+[fixture: whitespace-between-tokens/style-directive-run-collapsed]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
 ただし、`style` 文で `,` と、`:` で始まるスタイルの間にあるものは、
@@ -2068,8 +2085,8 @@ stateDiagram-v2
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-statement]
@@ -2104,7 +2121,7 @@ stateDiagram-v2
     %%{init: {}}%%
     B
   }
-  Foo %%{init: {}}%%--> B
+  Foo %%{init: {}}%% --> B
 ```
 
 ヘッダーより前の指令の行は、1 列目に置きます。
@@ -2632,6 +2649,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 判定するのは `direction`、空白の連続と、`TB`、`BT`、`RL`、`LR` のいずれかで、
 大文字小文字を区別しません。
 値の他のテキストの後にある場合も同じです。
@@ -2661,6 +2680,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 値の前の CRLF と NBSP の字下げも同じ規則に従い、
 設定された改行と継続行の字下げで印字します。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
@@ -2678,6 +2699,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントかディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 テキストの中の空白は、1 行に書いたときと同じ規則に従います。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 詳しくは

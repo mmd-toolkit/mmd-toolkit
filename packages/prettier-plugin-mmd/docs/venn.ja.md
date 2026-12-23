@@ -140,6 +140,8 @@ venn-beta
 `title` の文は、ヘッダーより設定の1段だけ深く置きます（`tabWidth`、`useTabs`）。
 Prettier がブロックの中の行をそう印字するためです。
 暗黙の text は、さらに1段深くします。
+対象を書かず、上の `set` や `union` の対象を取る文なので、その文の列に置くと、
+どれのものかが見えないためです。
 `tabWidth: 0` では、上で述べた理由で、その1段を 1 文字にします。
 mermaid.js は `set`、`union`、`style`、`title` の前の字下げを読み飛ばすので、
 字下げは読みを変えません。
@@ -147,7 +149,8 @@ mermaid.js は `set`、`union`、`style`、`title` の前の字下げを読み�
 対象つき text（`text A item`）は、モードによらずヘッダーと同じ位置に置きます。
 字下げすると読み方が変わることがあり、
 モードで形が変わらない1つの形にするためです。
-モードが有効な間は正の字下げが暗黙の構文を選び、入れ子は表しません。
+モードが有効な間は正の字下げが暗黙の構文を選びます。
+字下げの幅は、mermaid.js にとってそれ以上の意味を持ちません。
 宣言がモードを有効にし、後の通常の行頭の文が解除し、次の宣言が再び有効にします。
 文の前のコメント行とディレクティブの行は、その文と同じ位置に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、本文の文がすべて `set`、
@@ -399,7 +402,9 @@ Prettier は JavaScript の `return  x;` を `return x;`、
 Venn は、コンマの隣の空白があってもなくても、
 引用符つきの名前を含む一覧を同じに読むので、sankey の一覧と違って、
 コンマの後ろの空白は安全です。
-ディレクティブと無視されるセミコロンは通常の隙間の規則に優先します。
+名前の一覧の中のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+無視されるセミコロンは通常の隙間の規則に優先します。
 
 [corpus fixture: venn/db-case-distinct-ids]
 [corpus fixture: venn/db-empty-identifiers]
@@ -412,6 +417,7 @@ Venn は、コンマの隣の空白があってもなくても、
 [fixture: venn/name-lists/name-quoted-padding]
 [fixture: venn/name-lists/names-comma] [corpus fixture: venn/db-form-set]
 [fixture: venn/name-lists/quoted-keyword]
+[fixture: venn/name-lists/directive-in-a-list]
 
 入力（エスケープ表記）:
 
@@ -507,7 +513,8 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/implicit-text-label-runs-kept]
 [fixture: venn/labels/implicit-text-label-tabs-kept]
 
-内部の項目はラベル内に保ち、隙間の項目は接触関係を優先します。
+内部の項目はラベル内に保ち、ラベルやサイズの `:` の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 
 [fixture: venn/labels/specified-c4-label-title]
 [fixture: venn/labels/all-suffixes]
@@ -529,6 +536,7 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/quoted-delimiter-directive]
 [fixture: venn/labels/quoted-label-padding-trim-equal]
 [fixture: venn/labels/suffix-spacing]
+[fixture: venn/labels/directive-beside-a-label]
 
 入力（エスケープ表記）:
 
@@ -1176,7 +1184,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 をタイトルについて宣言しない図では、
 Venn 図のディレクティブか `%%` のテキストのあるタイトルは、
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
-の最初の表の Venn、C4 の列のとおりに印字します。
+の最初の表の Venn の列のとおりに印字します。
 テキストの後にディレクティブだけが続くときは、
 最後のディレクティブの後の空白とタブを除きます。
 ただし、行のディレクティブのどれかに U+2028 か U+2029 があるときを除きます。
@@ -1195,9 +1203,18 @@ Venn 図のディレクティブか `%%` のテキストのあるタイトルは
 タイトルの余白の例外で末尾の空白とタブを除けるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない行末を与えます。
 ディレクティブの後の `%%`、U+00A0、U+3000、U+2003、U+2028、U+2029、
-最後のディレクティブの後のテキスト、先頭のディレクティブの後の空白、
-ディレクティブだけのタイトルがあるときは、タイトルは書かれたまま残ります。
+最後のディレクティブの後のテキスト、ディレクティブだけのタイトルがあるときは、
+タイトルは書かれたまま残ります。
 `title T %%{x}%% U` と空白 2 つは変えません。
+先頭のディレクティブの後の空白は、空白 1 つで印字します。
+`title %%{x}%%  T  ` は `title %%{x}%% T  ` と印字します。
+最初の表の Venn の列のとおりです。
+タイトルを始める閉じていないディレクティブは、
+改行と次の行の最初の語を引数に取ることがあるので（詳しくは
+[ディレクティブ](../../spec/docs/common.ja.md#ディレクティブ)を参照）、
+後ろに空白を足さず、タイトルが続く行は元の桁のまま残します。
+`title %%{x` の次の行が `set A` なら、ディレクティブは `set` を取り、
+タイトルは `A` で、字下げするのはタイトルの行だけです。
 U+2028 と U+2029 は、行を終えないのにコメントを始めるので、
 その後の `%%`
 はコメントです（[コメント行](../../spec/docs/common.ja.md#コメント行) を参照）。
@@ -1206,7 +1223,11 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 ディレクティブや `%%` の前の空白とタブも書かれたまま残し（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）、`title T  %% c  ` は変えません。
+タイトルの先頭のディレクティブがテキストに接していても、
+そこにも空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 
+[fixture: venn/title/title-white-space-directive-touching-text-kept]
 [fixture: venn/title/title-percent-text-runs-collapsed]
 [test: runs and spaces around a comment after the text of a title]
 [test: a tab before a comment after the text of a title]
@@ -1232,6 +1253,7 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/title-comment-mark-tab-gap-collapsed]
 [fixture: venn/title/title-white-space-comment-mark-tab-gap-kept]
 [fixture: venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
+[fixture: venn/title/title-unclosed-directive-then-next-line-kept]
 
 行の規則が無視する `;` の後の行にテキストがあるタイトルは、
 `;` とその行の字下げを含めて、書かれたまま残します。
@@ -1240,7 +1262,9 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
 
 LF と title で受理する広い種類の区切りは正規化します。
-ただし項目、結合領域、保持部分の境界は保ちます。
+ただしコメント、結合領域、保持部分の境界は保ち、
+`title` の後の空白かタブに続くディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 
 [corpus fixture: venn/db-frontmatter-title-overridden]
 [corpus fixture: venn/db-title-on-header]
@@ -1253,6 +1277,7 @@ LF と title で受理する広い種類の区切りは正規化します。
 [fixture: venn/title/title-tab-separator]
 [fixture: venn/title/title-ends-dropped-at-end-of-input]
 [fixture: venn/title/title-whitespace-only]
+[fixture: venn/title/title-directive-touching-text]
 
 入力（エスケープ表記）:
 
@@ -1286,7 +1311,8 @@ venn-beta
 先頭のディレクティブは暗黙と明示の text を分ける、
 論理的な字下げの正とゼロを保ちます。
 内部の隙間の関係を保ち、最初のディレクティブの前の字下げを決めます。
-埋め込み、複数行、セミコロンで止まるもの、末尾のものの境界を保ちます。
+ラベルの中のディレクティブ、閉じていないディレクティブ、
+末尾のディレクティブの境界は保ちます。
 埋め込みデータは整形しません。
 同じ設定を指定する行内の 2 つの `init` ディレクティブを入れ替えると、
 図が変わります。
@@ -1295,6 +1321,8 @@ venn-beta
 [fixture: venn/directives/color-function-gaps-kept]
 [fixture: venn/directives/function-as-written-directive-kept]
 [fixture: venn/style-properties/word-run-directive-parenthesis-kept]
+[fixture: venn/directives/directive-in-value]
+[fixture: venn/directives/declaration-trailing-directive]
 
 先行する複数のディレクティブの間の空白も正の印です。
 内部の隙間が印にならない暗黙の行だけ、
