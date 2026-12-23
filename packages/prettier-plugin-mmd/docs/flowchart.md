@@ -2064,17 +2064,22 @@ spaces and tabs on each side of each part, including beside the text.
 arrow-spacing/directive-in-text-between-arrows]
 
 A label between `|` touches the arrow and its `|`, and an edge id touches its
-`@` and the arrow.
+`@` and the arrow. Apart from the arrow, such a label or id would read as a
+thing of its own, while mermaid.js reads each as a part of that arrow, so
+touching, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
 arrow-spacing/edge-id-with-labels] [fixture:
 arrow-spacing/edge-id-whitespace-before-arrow-dropped]
 
-A label in quotes between `|` is kept as written, as any label in quotes (see
-[Label inner whitespace](#label-inner-whitespace)), and its `|` touch the arrow
-and the quotes.
+A label in quotes between `|` is a label in quotes like any other:
+[Quotes](#quotes) says where it loses its quotes, and
+[Label inner whitespace](#label-inner-whitespace) what stays inside them. Its
+`|` touch the arrow and the label.
 
-[fixture: arrow-spacing/pipe-label-string-kept]
+[fixture: arrow-spacing/pipe-label-string-kept] [fixture:
+quotes/link-labels-without-quotes]
 
 An edge id that starts as an arrow does (`--`, `==`, `-.`, or dots and then `-`,
 with or without the head `x`, `o`, or `<`, or `~~~` without a head) touches the
@@ -4245,9 +4250,11 @@ flowchart %%{init: {}}%% LR
 ```
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
 `%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -5183,14 +5190,19 @@ as YAML is the formatter's job.
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-The `---` lines are kept as written, with the spaces and tabs at the end of
-each.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 The YAML is kept as written when Prettier cannot read it, and when the `---`
-lines are indented: the `---` lines are kept as written, and a body at the first
-column between indented `---` lines would look broken. It is also kept as
+lines are indented: the `---` lines keep their indentation, and a body at the
+first column between indented `---` lines would look broken. It is also kept as
 written when a line of the formatted YAML is a `---` line, which would end the
 frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
 `---` and `!!map` on two lines. It is also kept as written when it contains a

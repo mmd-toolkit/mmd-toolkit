@@ -504,6 +504,17 @@ task-data/colon-column-white-space-kept] [fixture:
 task-data/colon-touching-name-white-space-kept] [fixture:
 task-data/colon-column-white-space-comment-aligned]
 
+A directive in a name can hold line breaks. The lines inside it are printed as
+written, so the colon of such a task stands in the column of the others on its
+own line: the width of its name is counted from the start of that line, less the
+indentation that the first line of a task has. In a section whose colons are not
+moved, a name of this kind that touches its colon gets one space, as any other.
+
+[fixture: task-data/colon-column-task-directive-over-lines-aligned] [fixture:
+task-data/colon-column-task-directive-over-lines-touching-aligned] [fixture:
+task-data/colon-column-task-directive-over-lines-padded-aligned] [fixture:
+task-data/colon-touching-task-directive-over-lines-spaced]
+
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their
 column, and a name that touches its colon gets no space, where its name ends
@@ -513,23 +524,21 @@ between. Its colon and its data are printed as those of any other task:
 `%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
 data too, where the printer prints its line as written (see
 [Statements one per line](#statements-one-per-line) and the data of whitespace
-only below), where it runs over lines, and where a statement stands before it on
-a line that stays together, since that line stays as it is. A statement before
-it on any other line is printed on a line of its own, with the directives around
-it, so the task then starts its line. Where the task does not start its line,
-its name does not start the line, so its colon would not line up with the
-others, and the whitespace before its colon could lie where the line rule of
-mermaid.js reads it: the rule reads the whitespace after a `:` that follows
-`style` or `classDef`, a name holds no `:`, and so a `:` before the colon of the
-task can only come from a statement before it (see
+only below), and where a statement stands before it on a line that stays
+together, since that line stays as it is. A statement before it on any other
+line is printed on a line of its own, with the directives around it, so the task
+then starts its line. Where the task does not start its line, its name does not
+start the line, so its colon would not line up with the others, and the
+whitespace before its colon could lie where the line rule of mermaid.js reads
+it: the rule reads the whitespace after a `:` that follows `style` or
+`classDef`, a name holds no `:`, and so a `:` before the colon of the task can
+only come from a statement before it (see
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: task-data/colon-column-line-as-written-kept] [fixture:
-task-data/colon-column-task-over-lines-kept] [fixture:
 task-data/colon-column-task-after-statement-kept] [fixture:
 task-data/colon-column-name-ending-with-directive-kept] [fixture:
 task-data/colon-touching-name-line-as-written-kept] [fixture:
-task-data/colon-touching-task-over-lines-kept] [fixture:
 task-data/colon-touching-task-after-statement-kept] [fixture:
 task-data/colon-touching-task-after-directive-kept] [fixture:
 task-data/colon-touching-name-ending-with-directive-kept]
@@ -2162,9 +2171,11 @@ directives/between-task-parts-kept] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -2244,11 +2255,13 @@ gantt
 
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `---`
-lines are kept as written, with the spaces and tabs at the end of each.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 

@@ -849,6 +849,18 @@ Db が保つその id のテキストだからです。
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
+辺のラベルは、語の間の空白とタブの連なりを残します。
+対象にする版の mermaid.js の一部は、長いラベルを折り返すと連なりを描き、
+整形器は折り返す幅を知りません。
+`flowchart.htmlLabels: false` では、
+長さによらず描く版もあります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: edges/link-label-runs-kept] [fixture: edges/link-label-long-runs-kept]
+[fixture: edges/link-label-html-labels-false-runs-kept]
+[fixture: edges/link-label-tabs-kept]
+
 入力
 ([edges/spaces-around-a-label-input.mmd](../tests/fixtures/block/edges/spaces-around-a-label-input.mmd)):
 
@@ -1363,7 +1375,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` は括弧の両端の空白を残します。
+括弧の両端の空白とタブは取り除きます。
+`style A fill:url( a,b )` は `style A fill: url(a,b)` と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2241,7 +2255,7 @@ block-beta
 
 フロントマターは、ほかの図と同じに Prettier が YAML として整形します（詳しくは、
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml) を参照）。
-正しい YAML でないフロントマターは、書かれたまま残します。
+正しい YAML でないフロントマターの YAML は、書かれたまま残します。
 Prettier も、Markdown ファイルの正しい YAML でないフロントマターを、
 そのまま残します。
 
@@ -2589,10 +2603,10 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: an edge and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a width and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a node and a semicolon, to the end of the text, after a U+2029: the U+2029 stays]
-[test: a semicolon inside a directive after a style, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a semicolon inside a directive after a style, to the end of the text, after a U+2028: the comment goes to a line of its own]
 [test: a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a semicolon inside a directive after a node, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a semicolon inside a directive after a node, to the end of the text, after a U+2028: the comment goes to a line of its own]
 [test: two semicolons, then a space before the U+2028, to the end of the text, the color stays as written]
 [test: two semicolons that a space separates, then a space before the U+2028, to the end of the text, the color stays as written]
 [test: two semicolons, then a tab before the U+2028, to the end of the text, the color stays as written]

@@ -229,30 +229,44 @@ written.
 
 The text of an icon and the text of a class are printed without the spaces and
 tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
-`::: big red ` is printed `:::big red`. mermaid.js keeps them in the Db and
-draws the same node, except where the CSS of the diagram can read the value of a
-`class` attribute (see
+`::: big red ` is printed `:::big red`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+the parentheses, as Prettier prints `f( a )` as `f(a);`, none between `:::`, a
+mark that modifies its node, and the class, as it prints `! a` as `!a`, and none
+at the end of a line. mermaid.js keeps these ends in the Db and draws the same
+node, except where the CSS of the diagram can read the value of a `class`
+attribute (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace inside the text stays. An icon of nothing but spaces and tabs is
-printed as one space, which is the least that keeps it, since `::icon()` draws
-another SVG than `::icon( )` in every version that counts, and mermaid.js reads
-the same text for any number of spaces and tabs (see
+A run of spaces and tabs between two words of either is printed as one space:
+`:::big  red` with two spaces is printed `:::big red`. A line that starts with a
+directive keeps the runs and the spaces and tabs at the ends, as
+[Directives](#directives) says.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words of a text that is drawn the same with a run of spaces between
+them, as Prettier prints `A   B` in a paragraph of Markdown as `A B`. An icon of
+nothing but spaces and tabs is printed as one space, which is the least that
+keeps it, since `::icon()` draws another SVG than `::icon( )` in every version
+that counts, and mermaid.js reads the same text for any number of spaces and
+tabs (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A class of nothing but spaces and tabs is printed `:::` and one space.
 
-[fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
+[fixture: decorations/word-runs-joined] [fixture:
+decorations/whitespace-kept-after-leading-directive] [fixture:
+decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
 
 Where the CSS of the diagram can read the value of a `class` attribute, the text
-of an icon and the text of a class stay as written, with the spaces and tabs at
-their ends and the text of nothing but spaces and tabs, since mermaid.js writes
-them into the attribute (an icon in some of the versions that count) and CSS can
-tell them apart (see
+of an icon and the text of a class stay as written, with the runs between their
+words, the spaces and tabs at their ends and the text of nothing but spaces and
+tabs, since mermaid.js writes them into the attribute (an icon in some of the
+versions that count) and CSS can tell them apart (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The text of a node and the text of its shape are printed as they are printed
 where no such CSS stands.
 
-[fixture: decorations/icon-padding-kept-where-css-reads-class] [fixture:
+[fixture: decorations/word-runs-kept-where-css-reads-class] [fixture:
+decorations/icon-padding-kept-where-css-reads-class] [fixture:
 decorations/icon-tabs-kept-where-css-reads-class] [fixture:
 decorations/class-padding-kept-where-css-reads-class] [fixture:
 decorations/class-tabs-kept-where-css-reads-class] [fixture:
@@ -825,9 +839,7 @@ text of the shape, and the paragraph on it below says what stays there. The
 directives that end the text of a shape, of an icon, or of a class are printed
 with one space before each that has spaces or tabs before it, and the spaces and
 tabs after the last one are left out, whatever the spaces and tabs at the end of
-the line, unless a directive of the line holds a line break or a `;` (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -951,9 +963,11 @@ the directive that closes the shape of a mindmap shape text] [test: U+2029 after
 the directive that opens the shape of a mindmap shape text]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 a line `    %%{x`, a line `y`, and a line `    b` keep the node `b`, with the
 whitespace before the directive as its indentation. Any other argument, as in
@@ -1050,10 +1064,12 @@ mindmap
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
-are kept as written, with the spaces and tabs at the end of each.
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 

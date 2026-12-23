@@ -2153,16 +2153,24 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
+矢印から離すと、ラベルや id は別のものに読めますが、
+mermaid.js はどちらもその矢印の一部として読むので、
+接している方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds]
 [fixture: arrow-spacing/edge-id-with-labels]
 [fixture: arrow-spacing/edge-id-whitespace-before-arrow-dropped]
 
-引用符で囲んだ `|` の間のラベルは、ほかの引用符で囲んだラベルと同じく、
-書かれたまま残し（詳しくは、[ラベルの内側の空白](#ラベルの内側の空白)を参照）、
-その `|` は矢印と引用符に接します。
+引用符で囲んだ `|` の間のラベルは、ほかの引用符で囲んだラベルと同じです。
+引用符が外れる場合は [Quotes](#quotes)、
+引用符の中に残るものは [ラベルの内側の空白](#ラベルの内側の空白)に示します。
+その `|` は矢印とラベルに接します。
 
 [fixture: arrow-spacing/pipe-label-string-kept]
+[fixture: quotes/link-labels-without-quotes]
 
 辺の id が矢印の始まりと同じ形のとき（`--`、`==`、`-.`、1 つ以上の `.` と `-`、
 先頭に頭の `x`、`o`、`<` があってもよい。頭のない `~~~` も同じ）は、
@@ -4465,6 +4473,7 @@ flowchart %%{init: {}}%% LR
 ```
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -5470,13 +5479,19 @@ Prettier の YAML 整形で整形します。
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-`---` の行は、行末の空白とタブも含めて、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 Prettier が YAML として読めないときと、`---` の行が字下げされているときは、
 YAML を書かれたまま残します。
-`---` の行は書かれたまま残すので、
+`---` の行の字下げは残すので、
 字下げされた `---` の行の間で本文だけが 1 桁目にあると、崩れて見えるからです。
 整形した YAML の行に `---` の行があって、
 フロントマターを途中で終わらせるときも、書かれたまま残します。

@@ -1285,8 +1285,8 @@ quadrantChart
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as Prettier does for YAML
-anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); a
-frontmatter that is no valid YAML stays as written. The title value of the
+anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the YAML
+of a frontmatter that is no valid YAML stays as written. The title value of the
 frontmatter stays as written.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
@@ -1340,7 +1340,10 @@ after it). Dropping it there removes an invisible line-separator character
 before a directive with no title text for it to separate. A gap that holds one
 is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are, and so is the text that holds one.
+are, and so is the text that holds one. Every version that counts draws a U+2028
+between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`
+is drawn wider than `quadrant-1 a b` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

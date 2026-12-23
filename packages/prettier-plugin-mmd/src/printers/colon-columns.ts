@@ -49,8 +49,8 @@ export interface ColonRow<Statement> {
 }
 
 /**
- * The column, counted from the start of the name, of the colons that the
- * printer moves, in the sections where a name has padding before its colon.
+ * The number of spaces before each colon that the printer moves, which put it
+ * in its column, in the sections where a name has padding before its colon.
  * The first of `sections` is the tasks before the first `section`, empty or
  * not, and `columnOf` is the column that the colons of the rows that share one
  * go to.
@@ -60,7 +60,7 @@ export function lineUpColons<Statement>(
   options: ParserOptions<MermaidAst>,
   columnOf: (rows: readonly ColonRow<Statement>[]) => number,
 ): Map<Statement, number> {
-  const columns = new Map<Statement, number>()
+  const spaces = new Map<Statement, number>()
 
   /** Sets the column of the tasks of the sections, where every line fits. */
   function align(
@@ -80,7 +80,7 @@ export function lineUpColons<Statement>(
     )
     if (!fits) return
     for (const section of aligned)
-      for (const row of section) columns.set(row.task, column)
+      for (const row of section) spaces.set(row.task, column - row.nameWidth)
   }
 
   // The tasks before the first section stand one level less deep.
@@ -124,7 +124,7 @@ export function lineUpColons<Statement>(
     const members = [...group, ...unchanged]
     align(members, columnOf(members.flat()), 2)
   }
-  return columns
+  return spaces
 }
 
 /**
@@ -213,15 +213,36 @@ function startsItsPrintedLine(
 }
 
 /**
- * The row of a task whose line the printer may align, or null. `isNoName` says
- * whether the diagram reads the text of the name, from `from` to `nameEnd`, as
- * something else once whitespace follows it.
+ * The width that puts a colon where it stands: that of the name from `from` to
+ * `nameEnd`, or, where a directive in the name holds a line break, that of the
+ * line of the colon up to `nameEnd`, which is printed as written, less the
+ * indentation of the first line of the task.
+ */
+function findNameWidth(
+  source: Source,
+  from: number,
+  nameEnd: number,
+  indentWidth: number,
+): number {
+  const name = source.text.slice(from, nameEnd)
+  const lastBreak = name.lastIndexOf("\n")
+  return lastBreak === -1
+    ? util.getStringWidth(name)
+    : util.getStringWidth(name.slice(lastBreak + 1)) - indentWidth
+}
+
+/**
+ * The row of a task whose line the printer may align, or null. `indentWidth` is
+ * the width of the indentation that the first line of the task gets, and
+ * `isNoName` says whether the diagram reads the text of the name, from `from`
+ * to `nameEnd`, as something else once whitespace follows it.
  */
 export function readColonRow<Statement extends Task>(
   source: Source,
   task: Statement,
   kept: KeptLines,
   stays: KeptLines,
+  indentWidth: number,
   isNoName: (from: number, nameEnd: number) => boolean,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
@@ -232,7 +253,6 @@ export function readColonRow<Statement extends Task>(
   // only come from a statement before it on the line.
   if (
     kept.verbatim.has(lineStartOf(source, task.range[0])) ||
-    source.text.slice(task.range[0], task.range[1]).includes("\n") ||
     !startsItsPrintedLine(source, task.range[0], kept)
   )
     return null
@@ -252,7 +272,7 @@ export function readColonRow<Statement extends Task>(
     return null
   if (isNoName(from, nameEnd)) return null
   const padding = source.text.slice(nameEnd, colon)
-  const nameWidth = util.getStringWidth(source.text.slice(from, nameEnd))
+  const nameWidth = findNameWidth(source, from, nameEnd, indentWidth)
   // The statements after the task on its line are printed on lines of their
   // own, unless the line is one whose statements stay together.
   let dataEnd = lineEndOf(source, colon)
@@ -277,22 +297,21 @@ export function readColonRow<Statement extends Task>(
 
 /**
  * Prints the whitespace between the name of a task and its colon as the spaces
- * that put the colon in its column, where `colonColumns` has one for the task
- * (docs/gantt.md and docs/journey.md, Task data).
+ * that put the colon in its column, where `colonSpaces` has a number of them
+ * for the task (docs/gantt.md and docs/journey.md, Task data).
  */
 export function alignColon<Statement extends Task>(
   source: Source,
   task: Statement,
   atoms: Atom[],
-  colonColumns: ReadonlyMap<Statement, number>,
+  colonSpaces: ReadonlyMap<Statement, number>,
 ): void {
-  const column = colonColumns.get(task)
-  if (column === undefined) return
+  const spaces = colonSpaces.get(task)
+  if (spaces === undefined) return
   const [from, colon] = task.description.range
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  const nameWidth = util.getStringWidth(source.text.slice(from, nameEnd))
   replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(column - nameWidth) },
+    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
   ])
 }

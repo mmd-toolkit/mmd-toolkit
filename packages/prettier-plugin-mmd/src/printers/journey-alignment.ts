@@ -16,8 +16,8 @@ import { isSpaceOrTab } from "./source.ts"
 
 /** What the printer does with the whitespace before the colons of a journey. */
 export interface JourneyColons {
-  /** The column, counted from the start of the name, of the colons to move. */
-  readonly columns: ReadonlyMap<JourneyTaskStatement, number>
+  /** The spaces before the colon of each task whose colon the printer sets. */
+  readonly spaces: ReadonlyMap<JourneyTaskStatement, number>
   /** The tasks whose whitespace before the colon is printed as written. */
   readonly asWritten: ReadonlySet<JourneyTaskStatement>
 }
@@ -60,15 +60,21 @@ export function findJourneyColons(
     cached.tabWidth === options.tabWidth
   )
     return cached
-  const sections = findSections(source, statements, kept, stays)
+  const sections = findSections(
+    source,
+    statements,
+    kept,
+    stays,
+    options.tabWidth,
+  )
   const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
-  const columns = declaresWhiteSpace
+  const spaces = declaresWhiteSpace
     ? new Map<JourneyTaskStatement, number>()
     : lineUpColons(sections, options, columnOf)
   const asWritten = new Set<JourneyTaskStatement>()
   for (const section of sections.filter(isPadded))
     for (const row of section)
-      if (!columns.has(row.task)) asWritten.add(row.task)
+      if (!spaces.has(row.task)) asWritten.add(row.task)
   const rowTasks = new Set(sections.flat().map((row) => row.task))
   for (const statement of statements) {
     if (
@@ -79,7 +85,7 @@ export function findJourneyColons(
       asWritten.add(statement)
   }
   const colons = {
-    columns,
+    spaces,
     asWritten,
     printWidth: options.printWidth,
     tabWidth: options.tabWidth,
@@ -107,16 +113,27 @@ function findSections(
   statements: readonly JourneyStatement[],
   kept: KeptLines,
   stays: KeptLines,
+  tabWidth: number,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
   for (const statement of statements) {
     if (statement.type === "JourneySectionStatement") sections.push([])
     else if (
       statement.type === "JourneyTaskStatement" &&
-      !holdsLineSeparator(source, statement)
+      !runsOverLines(source, statement)
     ) {
-      const row = readColonRow(source, statement, kept, stays, (from, to) =>
-        keywordsThatTakeText.has(toAsciiLowerCase(source.text.slice(from, to))),
+      // The tasks before the first section stand one level deep, the others two.
+      const indentWidth = (sections.length === 1 ? 1 : 2) * tabWidth
+      const row = readColonRow(
+        source,
+        statement,
+        kept,
+        stays,
+        indentWidth,
+        (from, to) =>
+          keywordsThatTakeText.has(
+            toAsciiLowerCase(source.text.slice(from, to)),
+          ),
       )
       if (row !== null) sections.at(-1)!.push(row)
     }
@@ -125,15 +142,16 @@ function findSections(
 }
 
 /**
- * Whether a task runs over lines as an editor shows it, without a line break:
- * a U+2028 or U+2029 in its description.
+ * Whether a task runs over lines as an editor shows it: a line break in the
+ * task, or a U+2028 or U+2029 in its description.
  */
-function holdsLineSeparator(
-  source: Source,
-  task: JourneyTaskStatement,
-): boolean {
+function runsOverLines(source: Source, task: JourneyTaskStatement): boolean {
   const description = source.text.slice(...task.description.range)
-  return description.includes("\u2028") || description.includes("\u2029")
+  return (
+    source.text.slice(...task.range).includes("\n") ||
+    description.includes("\u2028") ||
+    description.includes("\u2029")
+  )
 }
 
 /**

@@ -12,7 +12,7 @@ import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom, GapRule } from "./atoms.ts"
 import { canReadClassAttribute } from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
-import { printWithEdits, replaceInAtoms } from "./layout.ts"
+import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
 import { canWrapText } from "./sequence-wrap.ts"
@@ -23,12 +23,14 @@ import {
 } from "./settings.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findTriviaBetween,
   holdsRemoved,
   isSpaceOrTab,
+  skipBlanks,
 } from "./source.ts"
 import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
 import { findStyledTexts, subgraphId } from "./styled-texts.ts"
@@ -302,7 +304,9 @@ export function collapsedRunsAtom(
       ? staysAsWrittenApartFromWhiteSpace(source, atom.start, atom.end)
       : staysAsWritten(source, atom.start, atom.end)
   ) {
-    return atom
+    return findStartAfterDirectives(source, atom.start, atom.end) > atom.start
+      ? collapsedTextOfAtom(source, atom, textEnd, options)
+      : atom
   }
   const doc = collapseDoc(atom.doc ?? text, findCollapse(options))
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
@@ -414,6 +418,85 @@ export function findTextEnd(
       return { end, semicolon: null, blanks: null }
     position = directive.range[0]
   }
+}
+
+/**
+ * Where the text of a line starts in `[from, to)`: after the whitespace and the
+ * directives that precede it, which mermaid.js removes before it reads the
+ * line. `start` is `to` where only whitespace and directives stand there.
+ * `blanks` are the runs of whitespace before the text, among the directives
+ * too, and `skipsDirective` tells that a directive stands among them.
+ * `isBlank` tells which characters are whitespace to the line.
+ */
+export function findTextStart(
+  source: Source,
+  [from, to]: Range,
+  isBlank: (character: string) => boolean,
+): TextStart {
+  const blanks: Range[] = []
+  const directiveEnds: number[] = []
+  let beforeBlanks = from
+  while (isSpaceOrTab(source.text.charAt(beforeBlanks - 1))) beforeBlanks--
+  const followsDirective =
+    findDirectiveEndingAt(source, beforeBlanks) !== undefined
+  let skipsDirective = false
+  let offset = from
+  for (;;) {
+    const position = skipBlanks(source, offset, to, isBlank)
+    if (position > offset) blanks.push([offset, position])
+    if (position >= to)
+      return {
+        start: to,
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: to,
+      }
+    const start = position
+    const directive = findTriviaBetween(source, start, start + 1).find(
+      (item) => item.type === "Directive" && item.range[0] === start,
+    )
+    if (directive === undefined)
+      return {
+        start,
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: to,
+      }
+    skipsDirective = true
+    // A directive that is not closed takes the whitespace after its argument,
+    // line breaks included, so nothing after it is a gap of its own and no
+    // space is put there (docs/compatibility.md, A line that a directive that
+    // is not closed joins).
+    if ("closed" in directive && !directive.closed)
+      return {
+        start: directive.range[1],
+        blanks,
+        directiveEnds,
+        followsDirective,
+        skipsDirective,
+        end: directive.range[1],
+      }
+    directiveEnds.push(directive.range[1])
+    offset = directive.range[1]
+  }
+}
+
+/**
+ * What `findTextStart` finds: see there. `directiveEnds` are the ends of the
+ * directives that precede the text inside its range, and `followsDirective`
+ * tells that a directive ends where the range starts.
+ */
+export interface TextStart {
+  readonly start: number
+  readonly blanks: readonly Range[]
+  readonly directiveEnds: readonly number[]
+  readonly followsDirective: boolean
+  readonly skipsDirective: boolean
+  readonly end: number
 }
 
 /**
@@ -742,6 +825,89 @@ function isInheritingText(
 }
 
 /**
+ * Whether a character is whitespace that the text after a directive can start
+ * with: any whitespace but LF and CR, which end the line.
+ */
+function isBlankBeforeText(character: string): boolean {
+  return character !== "\n" && character !== "\r" && character.trim() === ""
+}
+
+/**
+ * Where the text at `[start, end)` starts after the directives that stand at
+ * its start and the whitespace that follows each, or `start` where none does.
+ * mermaid.js removes those directives before it reads the line, so they are no
+ * mark of the text after them, whose runs are printed as those of a text
+ * without them; what stands from the start of the text to that place is printed
+ * as it is without this (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). A directive that a U+2028 or a U+2029 cuts is none
+ * of them.
+ */
+function findStartAfterDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let textStart = start
+  const { directiveEnds } = findTextStart(
+    source,
+    [start, end],
+    isBlankBeforeText,
+  )
+  for (const directiveEnd of directiveEnds) {
+    const directive = findDirectiveEndingAt(source, directiveEnd)
+    if (directive === undefined || directiveEnd > end) break
+    const written = source.text.slice(...directive.range)
+    if (written.includes("\u2028") || written.includes("\u2029")) break
+    textStart = skipBlanks(source, directiveEnd, end, isBlankBeforeText)
+  }
+  return textStart
+}
+
+/**
+ * The edits of `collapseRunEdits` for what stands at `[start, end)` after the
+ * directives at the start of a text. The directives that end it are no part of
+ * the text either, as on the line without the leading directives: the runs
+ * before each of them are one space, and the blanks that end the line are left
+ * out. A text that a declared `white-space` reaches stays as written, with the
+ * gaps of those directives and the blanks.
+ */
+function collapseRunEditsAfterDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  // Where a `;` that the line rule ignores ends the text, `findTextEnd` finds
+  // the directives that follow it.
+  if (findTextEnd(source, start, end).semicolon !== null)
+    return collapseRunEdits(source, start, end)
+  if (isReachedByWhiteSpace(source, start, end)) return []
+  const edits: TextEdit[] = []
+  // A text that reaches over lines keeps what stands at its end.
+  const endsLine =
+    (end === source.text.length || isLineBreak(source.text[end])) &&
+    !source.text.slice(start, end).includes("\n")
+  let textEnd = end
+  for (;;) {
+    let blanksStart = textEnd
+    while (blanksStart > start && isSpaceOrTab(source.text[blanksStart - 1]))
+      blanksStart--
+    const directive = findClosedDirectiveRangeEndingAt(source, blanksStart)
+    const atLineEnd = textEnd === end && endsLine
+    if (blanksStart < textEnd && (textEnd < end || atLineEnd))
+      edits.unshift({
+        range: [blanksStart, textEnd],
+        replacement: atLineEnd ? "" : " ",
+      })
+    if (directive === undefined || directive[0] < start) {
+      if (textEnd < end || atLineEnd) textEnd = blanksStart
+      break
+    }
+    textEnd = directive[0]
+  }
+  return [...collapseRunEdits(source, start, textEnd), ...edits]
+}
+
+/**
  * The edits that print each run of spaces and tabs at `[start, end)` as one
  * space, or none where the text stays as written (see `collapsedRunsAtom`). A
  * layout that makes its own edits to a text uses them for the part of the text
@@ -758,6 +924,9 @@ export function collapseRunEdits(
   end: number,
   runs: "all" | "beforeEnd" = "all",
 ): TextEdit[] {
+  const textStart = findStartAfterDirectives(source, start, end)
+  if (textStart > start && runs === "all")
+    return collapseRunEditsAfterDirectives(source, textStart, end)
   const { textEnd, headEnd, keeps, keepsHead } = readRunsOfText(
     source,
     start,
@@ -1320,7 +1489,14 @@ export function collapseTextAtoms(
   if (texts.ranges.length === 0) return atoms
   return atoms.map((atom) => {
     if (atom.protectedPrefix === true) return atom
-    const text = findCoveringRange(texts.ranges, atom.start, atom.end)
+    // The text of the tree starts after the directives that stand before it.
+    const text =
+      findCoveringRange(texts.ranges, atom.start, atom.end) ??
+      findCoveringRange(
+        texts.ranges,
+        findStartAfterDirectives(source, atom.start, atom.end),
+        atom.end,
+      )
     if (text === undefined) return atom
     const kept = findKeptRuns(source, texts, text, atom.start, atom.end)
     return kept === "all"

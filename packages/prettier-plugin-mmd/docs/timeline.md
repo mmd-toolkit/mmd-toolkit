@@ -404,11 +404,7 @@ next colon ends its line too: in `2020 : e1  ` followed by a line `: e2`, the
 whitespace after `e1` is left out. The directives that end such an event are
 printed with one space before each that has spaces or tabs before it, and the
 spaces and tabs after the last one are left out: `2020 : e1   %%{x}%%  ` is
-printed `2020 : e1 %%{x}%%`, unless a directive of the line holds a U+2028 or a
-U+2029, which keeps the run of spaces before the directive while the spaces
-after the last directive are still left out (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+printed `2020 : e1 %%{x}%%` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -514,17 +510,18 @@ periods-and-events/colon-alignment-written-period] [test: U+2028 inside a period
 before a later event] [test: U+2029 inside a period before a later event]
 
 Comment lines and directive lines between event lines align with the next event
-colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts them
-there, as Prettier prints a comment line at the level of the lines around it.
-When the colons use ordinary continuation indentation, these lines use that
-indentation too. Other rules keep the layout as written where moving a line
-changes what mermaid.js draws, where it makes mermaid.js reject the text, and
-the like. Where mermaid.js draws the same and only the Db holds the text with
-its whitespace, the layout is kept as written unless a kind of exception covers
-the change. A run of empty lines inside the statement becomes one. The blank gap
-follows the Blank lines row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
-consecutive blank lines between JavaScript statements to one.
+colon. When the colons use ordinary continuation indentation, these lines use
+that indentation too. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a comment line at the level of the line after it, as Prettier prints a
+comment line between two members of a method chain at the level of the members.
+Other rules keep the layout as written where moving a line changes what
+mermaid.js draws, where it makes mermaid.js reject the text, and the like. Where
+mermaid.js draws the same and only the Db holds the text with its whitespace,
+the layout is kept as written unless a kind of exception covers the change. A
+run of empty lines inside the statement becomes one. The blank gap follows the
+Blank lines row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as Prettier reduces consecutive blank lines between JavaScript statements to
+one.
 
 [fixture: periods-and-events/comment-lines-inside] [fixture:
 periods-and-events/empty-lines-inside] [fixture:
@@ -1855,9 +1852,11 @@ directives/continuation-event-directive-touching-text-space-added] [fixture:
 directives/first-event-directive-touching-text-before-continuation-space-added]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -1921,11 +1920,13 @@ timeline
 
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `---`
-lines are kept as written, with the spaces and tabs at the end of each.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 
@@ -2010,7 +2011,8 @@ between the header and a direction]
 At the end of a title and at the end of the last event of a line, U+2028 and
 U+2029 are characters of the text and no spaces or tabs: the spaces after one
 are left out with the other spaces and tabs at the end of the text, and the
-spaces before it stay. Prettier removes spaces and tabs at a line's end, so
+spaces before it stay, as removing the character and them changes the accessible
+text. Prettier removes spaces and tabs at a line's end, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those after
 U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).

@@ -748,10 +748,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 コンマの前後の空白を書かれたままにします。
-`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` は、`:` の後の空白を除いて、
-そのまま印字します。
+`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` と `style A fill,stroke:red`
+は、`:` の後の空白を除いて、そのまま印字します。
 対象にする版のうち最も古い mermaid.js は、state 図に `style` 文を持たず、
 そのような行を、状態と、
 その 1 つの説明として読みます（`a,b,c` は状態 `fill` の説明です）。
@@ -1035,8 +1035,12 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` と `classDef k fill:url( a,b )` は、
-括弧の両端の空白を残します。
+`classDef k fill:url( a,b )` は、
+括弧の両端の空白とタブを取り除いて `classDef k fill: url(a,b)` と印字し、
+スタイルに 2 つ目の `:` がない `style A fill:url( a,b )` はそれを残し、
+`style A fill:url( a,b ),stroke:red` は `style A fill: url(a,b), stroke: red`
+と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -1912,8 +1916,6 @@ mermaid.js は、説明を末尾のスペースとタブを除いて描きます
 を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
-ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -2152,7 +2154,7 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。
 対象にする版のうち最も古い mermaid.js が、その行を、状態の説明として、
@@ -2233,7 +2235,7 @@ flowchart と同じです。
 [corpus fixture: state/div-html-tag-starts-in-frontmatter-description]
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 
 入力
@@ -2324,6 +2326,8 @@ Prettier が YAML の入れ子のマッピングの行を、閉じる行を設�
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残し、
 それぞれの波括弧の内側に空白を 1 つ置きます。
 `accDescr {a} %% c` は `accDescr { a } %% c` と印字します。
+`accDescr:` のコロンの後では、
+対象にする版がどれも `%% c` を説明の一部として読み、描くためです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 [fixture: multi-line-values/block-then-comment-kept]

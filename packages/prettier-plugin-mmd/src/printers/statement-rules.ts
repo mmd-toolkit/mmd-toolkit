@@ -15,6 +15,7 @@ import {
   findStyleColon,
   isHexDigit,
   readStyles,
+  paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
 import {
@@ -22,6 +23,8 @@ import {
   findTextEnd,
   isReachedByWhiteSpace,
   staysAsWritten,
+  findTextStart,
+  type TextStart,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -183,8 +186,8 @@ export function printStyleUnitSpacing(source: Source, style: Node): Doc {
 function printWordGaps(source: Source, start: number, end: number): Doc {
   const parts: Doc[] = []
   let position = start
-  for (const { range } of styleRunEdits(source, start, end)) {
-    parts.push(printAsWritten(source, position, range[0]), " ")
+  for (const { range, replacement } of styleRunEdits(source, start, end)) {
+    parts.push(printAsWritten(source, position, range[0]), replacement)
     position = range[1]
   }
   parts.push(printAsWritten(source, position, end))
@@ -209,6 +212,7 @@ export function addWordGapEdits(
   edits: TextEdit[],
   joinsFormFeeds = false,
   reading?: StyleReading,
+  keepsPadding = false,
 ): void {
   // The start of a style that goes on with a string, a comment, or `url(` of
   // the style before it lies inside it, and the runs there are characters of
@@ -218,12 +222,22 @@ export function addWordGapEdits(
   const colon = reading?.colon ?? findStyleColon(source, start, end)
   const hasColon = colon !== -1
   const startsAfterWord = start > range[0]
+  // A style that goes on with the `url(` of the style before it holds the
+  // `)` of that `url(`.
+  const closing =
+    !keepsPadding &&
+    reading?.startsInKeptRegion &&
+    source.text[start - 1] === ")"
+      ? paddingBeforeParenthesisEdit(source, range[0], start - 1)
+      : undefined
+  if (closing !== undefined) edits.push(closing)
   for (const edit of styleRunEdits(
     source,
     start,
     end,
     joinsFormFeeds,
     startsAfterWord,
+    keepsPadding,
   )) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
@@ -325,6 +339,12 @@ export interface StyleListUse {
    * 10.9.8; docs/compatibility.md, Whitespace at the end of a style).
    */
   readonly joinsFormFeeds?: boolean
+  /**
+   * The spaces and tabs just inside a parenthesis stay: the `style` of a state
+   * diagram, which 10.9.8 reads as states and the description of one, and draws
+   * as it is (docs/compatibility.md, Styles that are drawn the same).
+   */
+  readonly keepsParenthesisPadding?: boolean
   /**
    * The text of the last style reaches over the whitespace after it, as in a
    * treemap, where the style runs to the end of the line: that whitespace is
@@ -527,6 +547,7 @@ export function normalizeStyleList(
     escapesComma = false,
     collapsesWordGaps = false,
     joinsFormFeeds = false,
+    keepsParenthesisPadding = false,
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
@@ -599,7 +620,14 @@ export function normalizeStyleList(
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
       })
       if (collapsesWordGaps) {
-        addWordGapEdits(source, core, edits, joinsFormFeeds, reading)
+        addWordGapEdits(
+          source,
+          core,
+          edits,
+          joinsFormFeeds,
+          reading,
+          keepsParenthesisPadding,
+        )
       }
     }
     if (trimsEnd && comma === to && core[1] < comma) {
@@ -751,45 +779,34 @@ export function trimmedTextEnd(
  *
  * `allowsSemicolonInText` tells that a `;` before the first directive is a
  * character of the text, as it is in the lines of the diagram types of
- * `common-layout.ts`, so it does not stop the text; a `;` in a directive or
- * after it does.
+ * `common-layout.ts`, so it does not stop the text; a `;` after it does.
  *
- * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
- * directive does. A directive that one cuts ends before it, so it is not in
- * the range, and what follows is text; one in the range belongs to a directive
- * that a `}%%` closes, which mermaid.js removes whole, as it removes one that
- * holds none. `"removed"` takes the directive for an ordinary one: the line is
- * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
- * that it is printed the same with and without the whitespace after it.
- * `"ends"` takes the separator for the end of the text, so that the line stays
- * as written where whitespace follows the directive. It is taken by the title
- * and accessibility lines of the diagram types of `common-layout.ts`, by the
- * nodes and classes of a mindmap diagram, and, in a kanban board, by the line
- * of a card with a shape or a data block and by the icon and class lines of a
- * card. All are drawn the same with one space before the directive and nothing
- * after it (for the title, accessibility, and mindmap lines, but for
- * whitespace at the edge of an HTML block that the drawing ignores); nothing in
- * the drawing keeps them as written.
+ * What stands inside a directive is no character of the text: mermaid.js removes
+ * the directive whole before it reads the text, so a directive that holds a line
+ * break, a `;`, a U+2028, or a U+2029 ends the text as any other does.
+ * `openSeparator` says what a U+2028 or U+2029 in the range of a directive that
+ * is not closed does: `"ends"` takes it for the end of the text, so that the
+ * line stays as written where whitespace follows the directive, and `"removed"`
+ * takes the directive for an ordinary one (see `collectLineEndEdits`).
  */
 export function endsWithDirectives(
   source: Source,
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
-  separatorInDirective: "ends" | "removed" = "ends",
   allowsSemicolonInText = false,
+  openSeparator: "ends" | "removed" = "ends",
 ): boolean {
-  const text = source.text.slice(from, to)
-  if (["\n", "\r"].some((c) => text.includes(c))) return false
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
   const trivia = findTriviaBetween(source, from, to)
   const first = trivia[0]
+  const contentEnd = first?.range[0] ?? to
+  const content = source.text.slice(from, contentEnd)
+  const afterContent = textRead(source, contentEnd, to)
   if (
-    text.includes(";") &&
-    !(
-      allowsSemicolonInText &&
-      !source.text.slice(first?.range[0] ?? to, to).includes(";")
-    )
+    ["\n", "\r"].some((c) => content.includes(c) || afterContent.includes(c)) ||
+    (!allowsSemicolonInText && content.includes(";")) ||
+    afterContent.includes(";")
   )
     return false
   const follows = findTriviaBetween(source, to, to + 1).some(
@@ -798,24 +815,25 @@ export function endsWithDirectives(
   if (first === undefined && !follows) return false
   // A U+2028 or U+2029 that stands in the text ends it for mermaid.js; one in
   // the blanks around the directives does not where `isBlank` takes it for a
-  // blank. Where `separatorInDirective` is `"ends"`, this function takes one in
-  // a directive for the end of the text too, which mermaid.js, removing the
-  // directive whole, does not.
-  const contentEnd = first?.range[0] ?? to
+  // blank.
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
     blanksStart--
   if (
     [...source.text.slice(from, blanksStart)].some(isLineSeparator) ||
-    (separatorInDirective === "ends" &&
-      trivia.some((item) =>
-        [...source.text.slice(item.range[0], item.range[1])].some(
-          isLineSeparator,
-        ),
+    (openSeparator === "ends" &&
+      trivia.some(
+        (item) =>
+          item.type === "Directive" &&
+          "closed" in item &&
+          !item.closed &&
+          [...source.text.slice(item.range[0], item.range[1])].some(
+            isLineSeparator,
+          ),
       ))
   )
     return false
-  return source.text.slice(from, contentEnd).trim() !== ""
+  return content.trim() !== ""
 }
 
 /**
@@ -925,8 +943,7 @@ export function collectLineEndEdits(
   const text: Range = [start, to]
   if (
     !skipsDirective &&
-    (endsWithDirectives(source, text, isBlank, "removed") ||
-      endsWithBreakingDirectives(source, text, isBlank))
+    endsWithDirectives(source, text, isBlank, false, "removed")
   )
     return collectTextEndEdits(source, start, editsEnd, runs, false, isBlank)
   if (
@@ -1001,37 +1018,6 @@ function findPlace(
   let headEnd = placeStart
   while (headEnd > from && isBlank(source.text[headEnd - 1])) headEnd--
   return { placeStart, afterPlace, headEnd }
-}
-
-/**
- * Whether the text in `range` ends with directives as `endsWithDirectives`
- * says, except that the directives at its end that hold a line break or a `;`
- * do not end the text: the directives that touch each other at its end, with
- * spaces and tabs after the last, are one place, and a line break or a `;` in
- * a directive of that place is no part of the text. A line break or a `;` in a
- * directive before the place, which a space or a tab separates from it, keeps
- * the text as written, and so does a directive or a text after the range on
- * its line: the place is then not the end of the line, and the text holds its
- * directives. False where the place holds neither, which `endsWithDirectives`
- * decides. A U+2028 or U+2029 in the place belongs to a closed directive,
- * which is removed whole (see `endsWithDirectives`).
- */
-function endsWithBreakingDirectives(
-  source: Source,
-  [from, to]: Range,
-  isBlank: (character: string) => boolean,
-): boolean {
-  if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
-  const { placeStart, afterPlace } = findPlace(source, [from, to], isBlank)
-  const place = [...source.text.slice(placeStart, afterPlace)]
-  if (
-    !place.some(
-      (character) =>
-        character === "\n" || character === "\r" || character === ";",
-    )
-  )
-    return false
-  return endsWithDirectives(source, [from, placeStart], isSpaceOrTab, "removed")
 }
 
 /**
@@ -1111,18 +1097,71 @@ export function keptWithDirectiveEnd(
   source: Source,
   start: number,
   end: number,
+  gapBeforeFirstDirective: "kept" | "oneSpace" = "kept",
+  textEdits: readonly TextEdit[] = [],
 ): AtomLayout {
-  const layout = keptAsWritten(start, end)
+  const layout = keptWithEdits(source, start, end, textEdits)
   if (!endsWithDirectives(source, [start, end])) return layout
-  const edits = collectTextEndEdits(source, start, end, "kept")
+  let edits = collectTextEndEdits(source, start, end, "kept")
+  if (gapBeforeFirstDirective === "oneSpace") {
+    // A no-break space and the like looks like a space, so the gap before the
+    // first directive is one space also where it holds one.
+    const gap = findGapBeforeFirstDirective(source, [start, end])
+    if (gap !== undefined) {
+      edits = edits.filter(
+        (edit) => edit.range[1] <= gap[0] || edit.range[0] >= gap[1],
+      )
+      edits.push({ range: gap, replacement: " " })
+      edits.sort((a, b) => a.range[0] - b.range[0])
+    }
+  }
   if (edits.length === 0) return layout
   const endStart = minOf(edits.map((edit) => edit.range[0]))
   const atoms: Atom[] = [
     { start, end: endStart },
     { start: endStart, end },
   ]
+  replaceInAtoms(
+    source,
+    atoms,
+    [...textEdits, ...edits].sort((a, b) => a.range[0] - b.range[0]),
+  )
+  return { ...layout, atoms }
+}
+
+/** The text from `start` to `end` as written, but for `edits`. */
+export function keptWithEdits(
+  source: Source,
+  start: number,
+  end: number,
+  edits: readonly TextEdit[],
+): AtomLayout {
+  const layout = keptAsWritten(start, end)
+  if (edits.length === 0) return layout
+  const atoms = [...layout.atoms]
   replaceInAtoms(source, atoms, edits)
   return { ...layout, atoms }
+}
+
+/**
+ * The whitespace before the first directive in `[from, to)`, where it holds a
+ * character that is no space or tab.
+ */
+function findGapBeforeFirstDirective(
+  source: Source,
+  [from, to]: Range,
+): Range | undefined {
+  const directive = findTriviaBetween(source, from, to).find(
+    (item) => item.type === "Directive",
+  )
+  if (directive === undefined) return undefined
+  const end = directive.range[0]
+  let start = end
+  while (start > from && isWhitespace(source.text[start - 1])) start--
+  const holdsOtherWhitespace = [...source.text.slice(start, end)].some(
+    (character) => !isSpaceOrTab(character),
+  )
+  return holdsOtherWhitespace ? [start, end] : undefined
 }
 
 /**
@@ -1184,85 +1223,6 @@ export function trimTextAfterKeyword(
     )
   }
   replaceInAtoms(source, atoms, edits)
-}
-
-/**
- * Where the text of a line starts in `[from, to)`: after the whitespace and the
- * directives that precede it, which mermaid.js removes before it reads the
- * line. `start` is `to` where only whitespace and directives stand there.
- * `blanks` are the runs of whitespace before the text, among the directives
- * too, and `skipsDirective` tells that a directive stands among them.
- * `isBlank` tells which characters are whitespace to the line.
- */
-function findTextStart(
-  source: Source,
-  [from, to]: Range,
-  isBlank: (character: string) => boolean,
-): TextStart {
-  const blanks: Range[] = []
-  const directiveEnds: number[] = []
-  let beforeBlanks = from
-  while (isSpaceOrTab(source.text.charAt(beforeBlanks - 1))) beforeBlanks--
-  const followsDirective =
-    findDirectiveEndingAt(source, beforeBlanks) !== undefined
-  let skipsDirective = false
-  let offset = from
-  for (;;) {
-    const position = skipBlanks(source, offset, to, isBlank)
-    if (position > offset) blanks.push([offset, position])
-    if (position >= to)
-      return {
-        start: to,
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: to,
-      }
-    const start = position
-    const directive = findTriviaBetween(source, start, start + 1).find(
-      (item) => item.type === "Directive" && item.range[0] === start,
-    )
-    if (directive === undefined)
-      return {
-        start,
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: to,
-      }
-    skipsDirective = true
-    // A directive that is not closed takes the whitespace after its argument,
-    // line breaks included, so nothing after it is a gap of its own and no
-    // space is put there (docs/compatibility.md, A line that a directive that
-    // is not closed joins).
-    if ("closed" in directive && !directive.closed)
-      return {
-        start: directive.range[1],
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: directive.range[1],
-      }
-    directiveEnds.push(directive.range[1])
-    offset = directive.range[1]
-  }
-}
-
-/**
- * What `findTextStart` finds: see there. `directiveEnds` are the ends of the
- * directives that precede the text inside its range, and `followsDirective`
- * tells that a directive ends where the range starts.
- */
-interface TextStart {
-  readonly start: number
-  readonly blanks: readonly Range[]
-  readonly directiveEnds: readonly number[]
-  readonly followsDirective: boolean
-  readonly skipsDirective: boolean
-  readonly end: number
 }
 
 /**

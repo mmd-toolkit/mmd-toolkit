@@ -230,10 +230,20 @@ mermaid.js の文書の例の書き方と同じです。
 アイコンと class のテキストは、両端の空白とタブを除いて印字します。
 `::icon( fa fa-book )` は `::icon(fa fa-book)`、
 `::: big red ` は `:::big red` と印字します。
-mermaid.js はその空白を Db に残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+括弧の内側に空白を置かず (Prettier は `f( a )` を `f(a);` と印字します)、
+ノードを修飾する記号 `:::` とクラスの間にも置かず (`! a` は `!a`
+と印字されます)、行末にも置きません。
+mermaid.js は両端の空白を Db に残しますが、
 図の CSS が `class` 属性の値を読める場合を除いて、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-テキストの中の空白は残します。
+どちらも、語の間の空白とタブの連なりは空白 1 つにします。
+空白 2 つの `:::big  red` は `:::big red` と印字します。
+ディレクティブで始まる行では、語の間の連なりも両端の空白とタブも残します。
+（[ディレクティブ](#ディレクティブ)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白の連なりがあっても同じに描かれるテキストの 2 語の間に、空白 1 つを与えます。
+Prettier が Markdown の段落の `A   B` を `A B` と印字するのと同じです。
 空白とタブだけのアイコンは、空白 1 つで印字します。
 これが、アイコンを保つ最小の空白です。
 `::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
@@ -243,11 +253,14 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 を参照してください。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
 
+[fixture: decorations/word-runs-joined]
+[fixture: decorations/whitespace-kept-after-leading-directive]
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 
 図の CSS が `class` 属性の値を読める場合は、アイコンと class のテキストを、
-両端の空白とタブも、空白とタブだけのテキストも、書かれたまま残します。
+語の間の空白の連なりも、両端の空白とタブも、空白とタブだけのテキストも、
+書かれたまま残します。
 mermaid.js がそれを属性に書き（アイコンは対象にする版の一部で）、
 CSS が区別できるからです。
 詳しくは
@@ -255,6 +268,7 @@ CSS が区別できるからです。
 を参照してください。
 ノードのテキストと形のテキストは、そのような CSS がない図と同じに印字します。
 
+[fixture: decorations/word-runs-kept-where-css-reads-class]
 [fixture: decorations/icon-padding-kept-where-css-reads-class]
 [fixture: decorations/icon-tabs-kept-where-css-reads-class]
 [fixture: decorations/class-padding-kept-where-css-reads-class]
@@ -851,8 +865,6 @@ mindmap
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブは除きます。
 行末の空白とタブの有無で印字は変わりません。
-ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -988,6 +1000,7 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [test: U+2029 after the directive that opens the shape of a mindmap shape text]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -1090,10 +1103,12 @@ mindmap
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が YAML を読めないときは、書かれたまま残します。
 

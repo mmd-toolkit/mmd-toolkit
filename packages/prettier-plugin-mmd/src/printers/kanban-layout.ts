@@ -16,19 +16,20 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten } from "./layout.ts"
-import { keptWithDirectiveEnd } from "./statement-rules.ts"
-import { printAsWritten } from "./lines.ts"
+import { keptWithDirectiveEnd, keptWithEdits } from "./statement-rules.ts"
+import type { TextEdit } from "./layout.ts"
 import {
   isPlainLine,
-  printPaddedLiteral,
   printShapeText,
+  printDecoration,
+  joinDecorationWords,
+  collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
   findTokenStartingAt,
   findTriviaBetween,
-  isSpaceOrTab,
   isWhitespace,
   textRead,
 } from "./source.ts"
@@ -155,29 +156,43 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
 
 /**
  * Every character inside a node, decoration, or opaque suffix is retained,
- * except the spaces and tabs at the ends of the text of a class line with no
- * directive, between the `:::` and the first other character of its class and
- * after the last: the class text is only a class name for the rendering, so
- * ` hot ` and `hot` name the same class (docs/kanban.md, Icons and classes). A
- * class of only whitespace is printed as one space. The spaces and tabs at the
- * ends of the text of an icon go too (see `printKanbanText`). The id of a card
+ * except the spaces and tabs of the text of a class line with no directive:
+ * those at its ends go, and a run between two words is one space, since the
+ * class text is only a list of class names, so ` hot ` and `hot` name the same
+ * class (docs/kanban.md, Icons and classes). A class of only whitespace is
+ * printed as one space. The spaces and tabs of the text of an icon are printed
+ * the same way (see `printKanbanText`). The id of a card
  * is read with the whitespace at its end, which the `id` of the card in the SVG
  * holds, so the whitespace in the id of a card stays as written, as the
  * whitespace in the id of a column does (docs/kanban.md, Trailing whitespace).
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
+  const wordEdits = collectKanbanWordEdits(source, line.node)
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
     if (printed === undefined) {
       // The id of a column or of a card with a bare id is read with the
       // whitespace at its end, which the figure depends on (see
-      // `printKanbanText`), so only a card whose text ends after its id prints
-      // the end of its text.
-      return line.depth === 2 && !holdsBareId(line.node)
-        ? keptWithDirectiveEnd(source, start, line.range[1])
-        : keptAsWritten(start, line.range[1])
+      // `printKanbanText`), so only a line whose text does not end with such
+      // an id prints the end of its text.
+      if (holdsBareId(line.node)) return keptAsWritten(start, line.range[1])
+      if (!holdsOpenDirective(source, [start, line.range[1]])) {
+        return keptWithDirectiveEnd(
+          source,
+          start,
+          line.range[1],
+          "oneSpace",
+          wordEdits,
+        )
+      }
+      // A directive that is not closed takes the rest of the text, which a
+      // column and its decorations keep as written (docs/kanban.md, Final
+      // newline).
+      return line.depth === 2
+        ? keptWithDirectiveEnd(source, start, line.range[1], "kept", wordEdits)
+        : keptWithEdits(source, start, line.range[1], wordEdits)
     }
     return {
       atoms: [{ start, end: line.range[1], doc: printed }],
@@ -186,38 +201,41 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
       lineBreaks: "kept",
     }
   }
-  let [textStart, textEnd] = cssClass.range
-  while (textStart < textEnd && isSpaceOrTab(source.text[textStart]))
-    textStart++
-  while (textEnd > textStart && isSpaceOrTab(source.text[textEnd - 1]))
-    textEnd--
-  if (textStart === cssClass.range[0] && textEnd === cssClass.range[1]) {
+  const written = source.text.slice(...cssClass.range)
+  const text = joinDecorationWords(written)
+  if (text === written) {
     return keptWithDirectiveEnd(source, start, line.range[1])
   }
-  if (textStart === textEnd) {
-    // A class of spaces and tabs only is printed as one space: the grammar
-    // rejects an empty class (docs/kanban.md, Icons and classes).
-    return source.text.slice(...cssClass.range) === " "
-      ? keptAsWritten(start, line.range[1])
-      : {
-          atoms: [{ start, end: line.range[1], doc: [":::", " "] }],
-          rules: new Map(),
-          outdented: new Set(),
-          lineBreaks: "kept",
-        }
-  }
+  // A class of spaces and tabs only is printed as one space: the grammar
+  // rejects an empty class (docs/kanban.md, Icons and classes).
   return {
-    atoms: [
-      {
-        start,
-        end: line.range[1],
-        doc: [":::", printAsWritten(source, textStart, textEnd)],
-      },
-    ],
+    atoms: [{ start, end: line.range[1], doc: [":::", text] }],
     rules: new Map(),
     outdented: new Set(),
     lineBreaks: "kept",
   }
+}
+
+/** The edits of the words of an icon or a class line that stays otherwise. */
+function collectKanbanWordEdits(
+  source: Source,
+  node: KanbanLine["node"],
+): readonly TextEdit[] {
+  if (node.type === "KanbanIconStatement")
+    return collectDecorationWordEdits(source, node.icon.range)
+  if (node.type === "KanbanClassStatement")
+    return collectDecorationWordEdits(source, node.cssClass.range)
+  return []
+}
+
+/** Whether a directive that starts in `[from, to)` is not closed. */
+function holdsOpenDirective(source: Source, [from, to]: Range): boolean {
+  return source.root.directives.some(
+    (directive) =>
+      !directive.closed &&
+      directive.range[0] >= from &&
+      directive.range[0] < to,
+  )
 }
 
 /**
@@ -242,7 +260,7 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  * the label reaches its maximum width. Undefined where the line stays as
  * written: a line that starts with a directive, one over lines or with a
  * comment or a directive in it or after it, a node with a data block or a bare
- * id, and the texts that `printPaddedLiteral` leaves. The id of a card and of a
+ * id, and the texts that `printDecoration` leaves. The id of a card and of a
  * column stays as written, with the whitespace before its shape and at its end:
  * mermaid.js tells two columns apart by it, so `todo [A]` and `todo[B]` are two
  * columns, and not once the space is gone, and the `id` of the node of a card
@@ -253,7 +271,7 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   if (line.leading !== null || !isPlainLine(source, ...line.range))
     return undefined
   if (node.type === "KanbanIconStatement")
-    return printPaddedLiteral(source, node.range, node.icon.range)
+    return printDecoration(source, node.range, node.icon.range)
   if (node.type === "KanbanClassStatement" || node.data.length > 0)
     return undefined
   const { id, shape } = node

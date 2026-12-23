@@ -142,6 +142,13 @@ keeps the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches
 the hidden form draws the node without its label `A` in every version that
 counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+One that stands before the `[` of a label keeps the gap after it too: every
+version that counts draws `service a (cloud) %%{!x}%%[A]` otherwise than with
+the space, and rejects `service %%{!x}%%a[A]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: architecture/declaration-spacing/label-hidden-form-gap-kept] [fixture:
+architecture/declaration-spacing/id-hidden-form-gap-kept]
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
 architecture/declaration-spacing/icon-hidden-form-gap-kept] [fixture:
@@ -561,11 +568,13 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
 is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
-boundaries instead of tightening them. Where a hidden form stands before the
-colon, as in `a %%{!x}%%  :R`, the gap after the hidden form stays as written: a
-colon that touches the hidden form, as in `a %%{!x}%%:R`, is rejected in every
-version that counts (see
+boundaries instead of tightening them. Where a hidden form stands before a unit
+of an edge, the gap after the hidden form stays as written: a hidden form that
+touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
+`a:R %%{!x}%%--`, is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
@@ -766,21 +775,21 @@ content even though the architecture summary does not publish title. Where a
 title has text and no directive stands before its text or inside it, and no
 U+2028 or U+2029 stands inside the text, the directives that end it are printed
 as follows, by what stands before them and after them, except when the line
-holds a `;` outside a comment from its first directive on (also inside a
-directive), when it holds a `;` inside a comment and a U+2028 or U+2029, when a
-U+2028 or U+2029 stands inside or after its first directive, when a directive
-holds a line break, or when a line between it and the next statement holds a `;`
-inside a comment or a directive. A wide space is one of U+000B, U+000C, U+00A0,
-U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6
-splits a line, none of the other items applies to it:
+holds a `;` outside a comment and outside the directives from its first
+directive on, when it holds a `;` inside a comment and a U+2028 or U+2029, when
+a U+2028 or U+2029 stands after its first directive outside a directive that a
+`}%%` closes, or inside one that is not closed, or when a line between it and
+the next statement holds a `;` inside a comment. A wide space is one of U+000B,
+U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
+Where item 6 splits a line, none of the other items applies to it:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line. A `;` in the text before the first directive is part
-  of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive is part of the text and changes
+  nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
   Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
@@ -861,21 +870,21 @@ tabs before a directive, the one after the keyword included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so none of the exceptions listed before item 1 applies to a
 line that holds one only there, unless a line between it and the next statement
-holds a `;` inside a comment or a directive.
+holds a `;` inside a comment.
 
 Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
-no directive holds a `;`, a line break, a U+2028, or a U+2029, and no line
-between it and the next statement holds a `;` inside a comment or a directive,
-the spaces and tabs between the directives and the rest of the text are printed
-as one space, and the spaces and tabs at the end of the line are left out:
-`title %%{x}%%  T  ` is printed `title %%{x}%% T`, and
-`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`. A directive is
-a block comment between the keyword and the text, and Prettier prints one space
-on each side of a block comment between two things: it prints `x = a/* c */+b`
-as `x = a /* c */ + b;`. mermaid.js removes the directives before it reads the
-text, and it draws the title without the whitespace at its start (see
+no directive that is not closed holds a U+2028 or a U+2029, and no line between
+it and the next statement holds a `;` inside a comment, the spaces and tabs
+between the directives and the rest of the text are printed as one space, and
+the spaces and tabs at the end of the line are left out: `title %%{x}%%  T  ` is
+printed `title %%{x}%% T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. A directive is a block comment between the keyword
+and the text, and Prettier prints one space on each side of a block comment
+between two things: it prints `x = a/* c */+b` as `x = a /* c */ + b;`.
+mermaid.js removes the directives before it reads the text, and it draws the
+title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2626,8 +2635,11 @@ whose label holds a `;` follows, in a title of an architecture diagram]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
@@ -2672,6 +2684,10 @@ architecture-beta
 
 ### Accessibility lines
 
+An `accDescr:` line that holds a directive beside a U+2028 keeps the U+2028: a
+space or a line break in its place draws another figure in the pinned
+mermaid.js.
+
 Reuse shared `accTitle: value` and `accDescr: value`, except as the paragraphs
 below state, as the [paragraph on a directive before the text](#title) states,
 and as the [Semicolons](#semicolons) section states: the colon touches its
@@ -2699,12 +2715,11 @@ exclusions applies is printed as under item 6 of the title list, and where item
 touches the keyword, so a gap before it is printed as no gap even where the line
 stays as written:
 
-- Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands inside one of them, no directive holds a line break, a U+2028, or a
-  U+2029, and nothing but spaces and tabs follow the last one, one space is
-  printed before each directive that has spaces or tabs before it, and the
-  spaces and tabs after the last one are left out, whatever the spaces and tabs
-  at the end of the line.
+- Where only spaces and tabs, or nothing, stand before the directives, no
+  directive that is not closed holds a U+2028 or a U+2029, and nothing but
+  spaces and tabs follow the last one, one space is printed before each
+  directive that has spaces or tabs before it, and the spaces and tabs after the
+  last one are left out, whatever the spaces and tabs at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -2750,7 +2765,7 @@ included, is one space.
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so none of the exclusions listed before item 1 of the title
 list applies to a line that holds one only there, unless a line between it and
-the next statement holds a `;` inside a comment or a directive.
+the next statement holds a `;` inside a comment.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 accessibility-lines/acc-directives-end-tabs-dropped] [fixture:
@@ -3902,16 +3917,20 @@ block (`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
 Whitespace-only interiors become `{}` because no text needs surrounding space.
 Plain opener whitespace can join; real trivia keeps its break.
 
-A line break next to a comment or a directive stays. A U+2028 or U+2029 after
-`accDescr`, with or without a space before it, is printed as a line break when a
-comment follows it, with the comment on a line of its own one level deeper so
-that its separate line does not depend on how an editor displays an invisible
-separator, and as one space when only a directive follows it and the `{` stands
-on a later line, with the directive on the line of `accDescr`. When a comment
-follows the directive, the directive and the comment stand on a line of their
-own one level deeper, as the comment does, so that their separate line does not
-depend on how an editor displays an invisible separator. Where the `{` follows
-the directive on its line, the line stays as written.
+A line break next to a comment or a directive stays.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
+comment or a directive written on a line of its own, with nothing after it on
+that line, between the parts of a statement: it stays on a line of its own, as
+Prettier keeps a comment line there. A U+2028 or U+2029 after `accDescr`, with
+or without a space before it, is printed as a line break when a comment follows
+it, with the comment on a line of its own one level deeper so that its separate
+line does not depend on how an editor displays an invisible separator, and as
+one space when only a directive follows it and the `{` stands on a later line,
+with the directive on the line of `accDescr`. When a comment follows the
+directive, the directive and the comment stand on a line of their own one level
+deeper, as the comment does, so that their separate line does not depend on how
+an editor displays an invisible separator. Where the `{` follows the directive
+on its line, the line stays as written.
 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty
@@ -4455,8 +4474,9 @@ declarations, edges, alignments and description closers.
 prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
 tab is printed `a = 1;`). Keep source inside values and continuation lines,
 directive/hidden interiors, retained prefixes and protected segments; comments
-follow [Comments](#comments). Hidden closing padding remains even at EOF because
-trimming it can remove visible EOL.
+follow [Comments](#comments). Spaces and tabs after a hidden form stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 
@@ -4480,19 +4500,22 @@ architecture-beta
 ### Frontmatter yaml
 
 Format only safe real frontmatter with the shared guarded YAML formatter. Keep
-malformed YAML, indented fences, delimiter padding, HTML hazards and bodies
-whose formatting would produce a fence. YAML uses the shared positive minimum
-indentation at tabWidth zero. At `tabWidth: 0` mermaid.js rejects a block scalar
-without indentation, and draws the diagram differently when a nested `config`
-value is no longer nested (see [Frontmatter](./compatibility.md#frontmatter)).
-If textBeforeHeader is present, retain the complete prefix, including leading
-LF, comments, passed bare trivia, second-scan forms and real/hidden order:
-cleanup could promote ignored YAML into effective data. Without the line feed
-before a `---` block of invalid YAML, some of the versions that count read the
-block as frontmatter and reject the text, which they accept with it (see
+malformed YAML, indented fences, HTML hazards and bodies whose formatting would
+produce a fence. The `---` lines are printed without the spaces and tabs at
+their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the end of a line and as Prettier prints the front matter of Markdown and CSS.
+YAML uses the shared positive minimum indentation at tabWidth zero. At
+`tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
+the diagram differently when a nested `config` value is no longer nested (see
+[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
+retain the complete prefix, including leading LF, comments, passed bare trivia,
+second-scan forms and real/hidden order: cleanup could promote ignored YAML into
+effective data. Without the line feed before a `---` block of invalid YAML, some
+of the versions that count read the block as frontmatter and reject the text,
+which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
+[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
@@ -4742,8 +4765,10 @@ predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
 empty lines at the end. One line break ends the text after a directive that is
-not closed too. Hidden closing padding keeps its shared boundary behavior; a
-closed hidden form can gain LF.
+not closed too. Spaces and tabs after a hidden form are left out at the end of
+the text (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+a closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 
@@ -4871,9 +4896,11 @@ output.
 
 Apply the same rules to the dedented payload through the shared Markdown route.
 The host supplies fence/list/quote indentation and EOL. It trims final
-payload-line padding, including final hidden padding, while interior hidden
-boundaries remain necessary. Check host output and idempotence separately from
-payload Db and source preservation.
+payload-line padding, including final hidden padding. Spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Check host output and idempotence separately from payload Db and source
+preservation.
 
 [test: architecture Markdown: top-level]
 

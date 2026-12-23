@@ -14,11 +14,13 @@ import {
   lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
+  spansLines,
   usesVerbatimStyleLines,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
+  findDirectiveRangeAt,
   findFirstIndex,
   findStructuralToken,
   findTokenEndingBefore,
@@ -176,8 +178,7 @@ export function spansLinesThatCannotJoin(
   end: number,
   options: { readonly ignoresTrivia?: boolean } = {},
 ): boolean {
-  const text = source.text.slice(start, end)
-  if (!text.includes("\n")) return false
+  if (!spansLines(source, start, end)) return false
   if (
     !options.ignoresTrivia &&
     findTriviaBetween(source, start, end).length > 0
@@ -644,7 +645,7 @@ export interface AccDescrBlock {
 }
 
 /** Whether a character ends a line: LF, CR, U+2028, or U+2029. */
-function isLineBreak(character: string): boolean {
+export function isLineBreak(character: string): boolean {
   return ["\n", "\r", "\u2028", "\u2029"].includes(character)
 }
 
@@ -1244,7 +1245,8 @@ function findLastKeptSemicolonIn(
   let index = segment.lastIndexOf(";")
   while (
     index !== -1 &&
-    (structuralSemicolons.has(position + index) ||
+    (findDirectiveRangeAt(source, position + index) !== undefined ||
+      structuralSemicolons.has(position + index) ||
       isDroppedSemicolon(source, position + index))
   )
     index = index === 0 ? -1 : segment.lastIndexOf(";", index - 1)

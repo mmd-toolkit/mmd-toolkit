@@ -182,13 +182,14 @@ export function endsWithNeededWhitespace(
  * - The rules of the gaps are those of docs/gantt.md: Task data, Settings,
  *   Lists, Click statements, and Accessibility statements.
  * - The whitespace after the name of a task is printed so that its colon
- *   stands in the column that `colonColumns` gives (see `findColonColumns`).
+ *   stands in its column, as many spaces as `colonSpaces` gives (see
+ *   `findColonSpaces`).
  */
 export function layoutGanttStatement(
   source: Source,
   statement: GanttStatement,
   end: number,
-  colonColumns: ReadonlyMap<GanttTaskStatement, number>,
+  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
 ): AtomLayout {
   const start = statement.range[0]
   if (statement.type === "GanttAccDescrBlockStatement") {
@@ -242,7 +243,7 @@ export function layoutGanttStatement(
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
   }
   if (statement.type === "GanttTaskStatement") {
-    alignColon(source, statement, atoms, colonColumns)
+    alignColon(source, statement, atoms, colonSpaces)
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)

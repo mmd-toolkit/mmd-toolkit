@@ -519,13 +519,18 @@ Prettier が JavaScript の `if (a) {\nf();\n}` で、
 [fixture: icons-and-classes/gram-decoration-then-child]
 
 飾りのテキストは書かれたまま残します。
-マーカーの大文字小文字（`::ICON(y)`）、アイコンとクラスの中の空白、
+マーカーの大文字小文字（`::ICON(y)`）と、
 最初の後の 2 つめのアイコンやクラスです。
-アイコンとクラスの両端の空白とタブは落とします。
-`::icon( x )` は `::icon(x)`、`::: hot ` は `:::hot` と印字します。
+アイコンとクラスの両端の空白とタブは落とし、
+語の間の空白とタブの連なりは空白 1 つにします。
+`::icon( x )` は `::icon(x)`、`::: hot ` は `:::hot`、
+空白 2 つの `:::alpha  beta` は `:::alpha beta` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 アイコンの括弧の内側に空白を置かない形を与えます。
 Prettier が `f( a )` を `f(a);` と印字するのと同じです。
+また、空白の連なりがあっても同じに描かれるテキストの 2 語の間には、
+空白 1 つを与えます。
+Prettier が Markdown の段落の `A   B` を `A B` と印字するのと同じです。
 mermaid.js は `:::` の後のテキストをノードのクラスとして持ちますが、
 描画するデータにクラスは渡しません。
 その箇所は、
@@ -545,7 +550,8 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 そのため、`::icon(  )` は `::icon( )` と印字し、
 `:::` の後に空白 2 つがあるものは `:::` の後に空白 1 つで印字します。
 
-[fixture: icons-and-classes/padding-dropped]
+[fixture: icons-and-classes/padding-dropped] [fixture:
+icons-and-classes/word-runs-joined]
 [fixture: icons-and-classes/gram-whitespace-icon]
 [fixture: icons-and-classes/gram-whitespace-class]
 
@@ -562,9 +568,15 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
 `::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、
 書かれたまま印字します（[ディレクティブ](#ディレクティブ)を参照）。
-ただし、ディレクティブで終わるカードのクラスの行の末尾は、
+ただし、class の 2 つの語の間の空白とタブの連なりは空白 1 つにし、
+間にディレクティブがあれば、その両側の連なりも空白 1 つにします。
+`::: a  %%{x}%%  b` は `::: a %%{x}%% b` と印字します。
+また、ディレクティブで終わるクラスの行の末尾は、
 [行末の空白](#行末の空白)のとおりに印字します。
-カードの `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
+`::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
+ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
+語の間の連なりは空白 1 つです。
+空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
 落とすのは空白とタブだけで、`:::` の後の空白と U+00A0 は、
 U+00A0 が `:::` に接する形で印字され、U+00A0 は残ります。
 
@@ -1137,6 +1149,7 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 裸の id のカードの行のディレクティブの前後の空白は、書かれたまま残します。
 `card%%{wrap}%%` で id とディレクティブの間に空白を置くと、
 SVG の中のカードの node の `id` が `card` から `card ` に変わり、
@@ -1358,15 +1371,14 @@ Db が保ち、図がその空白に依存する所では残します。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
 データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
-形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
+形かデータブロックのある列かカードの行と、
+列とカードのアイコンの行とクラスの行では、
 最後のディレクティブの後の空白とタブを除き、
 各ディレクティブの前の空白とタブの連なりは空白 1 つにして印字します。
-ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
 `A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
-カードのクラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
+クラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1381,11 +1393,16 @@ U+3000、U+FEFF）か、最後のディレクティブの後に `%%` がある�
 ディレクティブの後の空白を含めて、書かれたまま残ります。
 `A[x] %%{y}%%`、U+3000、空白 2 つと、`A[x] %%{y}%%`、空白 2 つ、`%% c`、
 空白 2 つは、変えません。
-これらの行の最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
-最後のディレクティブの後の空白は、そのときも除きます。
-列の行、列のアイコンの行とクラスの行、裸の id のカードの行は、
-ディレクティブがあれば書かれたまま残ります。
-形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
+これらの行の最初のディレクティブの前にある、
+U+2028 と U+2029 を除くそのような文字は、
+[mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。
+`A[x]`、改行しない空白、`%%{y}%%` は `A[x] %%{y}%%` と印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間に、ほかの図の種類が印字する形を与え、
+mindmap がこの隙間を空白 1 つにするのは、その文字が空白に見え、
+読み手には別の文字だと分からないためです。
+裸の id の列かカードの行は、ディレクティブがあれば書かれたまま残ります。
+裸の id の列の要素の `id` は、裸の id のカードの `id` と同じく、
 ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
 対象にするどの版でも `id` が変わります。
 `col  %%{init: {}}%%` と空白 2 つの `id` は `col    ` で、
@@ -1395,10 +1412,15 @@ U+3000、U+FEFF）か、最後のディレクティブの後に `%%` がある�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`A[x] %%{y}%%` と空白 2 つ、`A %%{y}%%` と空白 2 つ、タブにした形は、
-変えません。
+`A %%{y}%%` と空白 2 つ、タブにした形は、変えません。
 カードの行の `A`、空白 2 つ、`%%{y}%%`、空白 2 つも変えません。
 
+[test: U+2028 inside the directive that ends the text of a card]
+[test: U+2029 inside the directive that ends the text of a card]
+[test: a directive on the line of a column with a data block]
+[test: a no-break space before the directive on the line of a column]
+[test: kanban class line: U+2028 inside the directive of a column]
+[test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
@@ -1731,13 +1753,12 @@ kanban
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は書かれたまま残します。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
-を参照してください。
-正しい YAML でないフロントマター、`---` の行が字下げされたもの、
-HTML タグを始めうる `<` を含むもの、
-整形した YAML が `---` の行を含むことになるものは、書かれたまま残します。
-閉じの `---` の後の空白も残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+YAML は、正しい YAML でないとき、`---` の行が字下げされたとき、
+HTML タグを始めうる `<` を含むとき、
+整形した YAML が `---` の行を含むことになるときは、書かれたまま残します。
 フロントマターとヘッダーの間のコメントやディレクティブは残し、1 桁目に置きます。
 その後のボードは通常どおり整形します。
 YAML の整形はデータブロックには及ばず、対象となる余白だけを動かします。
@@ -1748,7 +1769,7 @@ YAML の整形はデータブロックには及ばず、対象となる余白だ
 [fixture: frontmatter-yaml/frontmatter-indented-kept]
 [fixture: frontmatter-yaml/frontmatter-html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[test: kanban: closing-delimiter-whitespace-kept]
+[test: kanban: closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/comment-and-directive]
 [fixture: frontmatter-yaml/comment-and-directive-indented]
 

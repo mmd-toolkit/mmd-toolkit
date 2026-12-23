@@ -1356,7 +1356,7 @@ quadrantChart
 フロントマターは、ほかの場所の YAML と同じく、
 Prettier が YAML として整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-正しい YAML でないフロントマターは、書かれたまま残します。
+正しい YAML でないフロントマターの YAML は、書かれたまま残します。
 フロントマターの title の値は、書かれたまま残します。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
@@ -1414,6 +1414,11 @@ title とアクセシビリティのテキストの先頭にあり、
 それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、
 それらを含むテキストも、書かれたまま印字します。
+対象にするどの版も、2 つの語の間の U+2028 を、テキストの 1 文字として描きます。
+`quadrant-1 a `、U+2028、`b` は、`quadrant-1 a b` より広く描かれます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 between the words of a text]
 [test: U+2029 between the words of a text] [test: U+2028 at the end of a text]

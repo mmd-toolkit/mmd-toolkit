@@ -758,7 +758,7 @@ ishikawa/trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture:
 ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
 [test: ishikawa: U+00A0 after a directive over lines stays] [fixture:
-ishikawa/trailing-whitespace/directive-lines-before-directive-runs-kept]
+ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 A `;` in the literal before the directives that end it changes nothing:
 `A;b  %%{z}%%  ` is printed `A;b %%{z}%%`, and the runs of the literal are
@@ -1195,10 +1195,17 @@ ishikawa/div-header-comment-directive-value-ps] [corpus fixture:
 ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
 
-Common comment regions instead keep swallowed suffixes and joins whole. This
-preserves authored boundaries and nesting without a separate comment-pair repair
-policy; kept stretches stop only at actual comment endings, never at a separator
-inside a complete literal or directive.
+Common comment regions instead keep swallowed suffixes and joins whole.
+mermaid.js removes such a region up to its line feed as comment lines, so a
+U+2028 or U+2029 in it, and what follows that character, are the text of a
+comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
+as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
+CSS. What the region joins is printed as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says. Kept stretches stop only at actual comment endings, never at a separator
+inside a complete literal or directive. A line break in place of a U+2028 that
+ends such a comment draws another figure, in the versions that count that accept
+the text.
 
 [test: ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
@@ -1285,8 +1292,10 @@ ishikawa
 
 ### Frontmatter YAML
 
-Shared guarded Prettier YAML formatting formats safe configuration while
-retaining delimiters and closing padding.
+Shared guarded Prettier YAML formatting formats safe configuration. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-yaml] [fixture:
 ishikawa/frontmatter-yaml/frontmatter-width-config] [fixture:

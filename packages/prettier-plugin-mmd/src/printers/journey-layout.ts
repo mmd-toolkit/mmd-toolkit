@@ -275,8 +275,8 @@ export function layoutJourneyStatement(
     replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
   }
   if (statement.type === "JourneyTaskStatement") {
-    if (colons.columns.has(statement))
-      alignColon(source, statement, atoms, colons.columns)
+    if (colons.spaces.has(statement))
+      alignColon(source, statement, atoms, colons.spaces)
     else if (!colons.asWritten.has(statement))
       dropDescriptionBlanks(source, statement, atoms)
   }
