@@ -562,9 +562,13 @@ railroad-peg-beta
 
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
-Compact only the ordinary gap between a complete repeat and its primary. Do not
-fill omitted bounds or replace the repeat with an optional group. A repeat with
-no lower bound (`*"large"`) is printed as written, as
+Compact only the ordinary gap between a complete repeat and its primary. With a
+space, the count and the primary would read as two elements one after the other,
+while mermaid.js reads the count as the repeat of the primary, so touching, the
+text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Do not fill omitted bounds or replace the repeat with an optional group. A
+repeat with no lower bound (`*"large"`) is printed as written, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
 with no lower bound (`*( "." label )`) and none with a lower bound of `0`. A
 lower bound of `0` (`0*"large"`) and the zeros at the start of a count

@@ -356,9 +356,12 @@ tf 01 evt Alpha [[D]]
 ### Type tags
 
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
-before its body. Retain the presence or absence of a tag and all eight authored
-type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; a directive inside or beside the tag is placed as under
+before its body. With the backquotes directly around the word, a reader sees
+where the name of the type starts and ends, so tight, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Retain the presence or absence of a tag and all eight authored type words. A tag
+does not ask the formatter to parse its payload as JSON or another language; a
+directive inside or beside the tag is placed as under
 [Directives](./flowchart.md#directives), and hidden forms retain their
 boundaries. `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment
 inside a tag or right after it stays touching where it touches, and a run of

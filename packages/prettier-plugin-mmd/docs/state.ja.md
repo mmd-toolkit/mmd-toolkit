@@ -1748,6 +1748,10 @@ Prettier がブロックの中の行をそう印字するためです。
 
 本文のない複数行のノートは、`note right of A` の次の行が `end note` の形で、
 空の本文として受理され、2 行を印字します。
+`:` を使う形 `note right of A : ""` は、
+対象にするどの版でも違うノートを描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -2322,6 +2326,8 @@ Prettier が YAML の入れ子のマッピングの行を、閉じる行を設�
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残し、
 それぞれの波括弧の内側に空白を 1 つ置きます。
 `accDescr {a} %% c` は `accDescr { a } %% c` と印字します。
+`accDescr:` のコロンの後では、
+対象にする版がどれも `%% c` を説明の一部として読み、描くためです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 [fixture: multi-line-values/block-then-comment-kept]

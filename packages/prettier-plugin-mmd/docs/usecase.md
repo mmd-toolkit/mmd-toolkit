@@ -206,8 +206,11 @@ usecase-beta
 ### Labels
 
 A markdown label keeps its kind, since markdown changes the label type, and
-every label keeps its interior characters, including empty quoted values. The
-quotes of an empty parenthesized label (`A("")`) stay because the pinned
+every label keeps its interior characters, including empty quoted values. An
+empty markdown label (`"``"`) is drawn differently from an empty quoted one by
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The quotes of an empty parenthesized label (`A("")`) stay because the pinned
 mermaid.js rejects `A()`.
 
 [fixture: labels/label-empty-quotes]
@@ -1019,9 +1022,12 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. Every
-version that counts draws the two forms of the head of a json table the same
-(see
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. With a
+space, the `@` would read as apart from the data that it opens, so touching, the
+two read as one opening of the data, and the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Every version that counts draws the two forms of the head of a json table the
+same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A head with a directive between the `@` and the `{` stays as written.
 

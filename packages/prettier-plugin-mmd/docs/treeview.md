@@ -1761,10 +1761,13 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 ### Annotation components
 
 Print ordinary class components as `:::Name` and icon components as
-`icon(reference)`, including `icon()` and `icon(:file)`. Keep class/reference
-spelling. Compact marker padding groups the class visually; icon-internal
-whitespace is not grammar. A directive between a name and a component, or
-between two components, is placed as under [Directives](#directives).
+`icon(reference)`, including `icon()` and `icon(:file)`. `:::` modifies the one
+name beside it, so no space stands between them, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives. Keep
+class/reference spelling. Compact marker padding groups the class visually;
+icon-internal whitespace is not grammar. A directive between a name and a
+component, or between two components, is placed as under
+[Directives](#directives).
 
 [fixture: treeview/annotation-components/class-post-marker]
 

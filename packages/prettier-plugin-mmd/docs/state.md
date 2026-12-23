@@ -1579,7 +1579,10 @@ notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
 A note over lines with no text, as in `note right of A` followed by a line
-`end note`, is accepted with the empty text, and prints its two lines.
+`end note`, is accepted with the empty text, and prints its two lines: the form
+with a colon, `note right of A : ""`, draws another note in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -2122,7 +2125,9 @@ multi-line-values/floating-note-empty-line-kept]
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block, with one space
-inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`.
+inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`. After
+the colon of `accDescr:`, every version that counts would read `%% c` as a part
+of the description, and draw it.
 
 [fixture: multi-line-values/block-text-on-one-line-padded] [fixture:
 multi-line-values/block-then-comment-kept]

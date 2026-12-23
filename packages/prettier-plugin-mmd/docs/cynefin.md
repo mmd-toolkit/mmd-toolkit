@@ -314,12 +314,15 @@ whitespace before the colon (step 3 of
 write a space after the colon write a space before it (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Retain an absent label, an empty quoted label and a whitespace-only label as
-distinct authored forms. A whitespace-only transition label stays because
-removing its space changes the SVG; empty and absent labels stay as written.
-Hidden gaps override ordinary spacing. A directive beside the label colon is
-placed as under [Directives](./flowchart.md#directives), so a space separates
-the endpoint name from a directive after it instead of joining them as
-`clear%%{wrap}%%`.
+distinct authored forms. An empty quoted label is a text with nothing in it,
+which is printed as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says, and no rule adds a label where there is none. A whitespace-only transition
+label stays because removing its space changes the SVG; empty and absent labels
+stay as written. Hidden gaps override ordinary spacing. A directive beside the
+label colon is placed as under [Directives](./flowchart.md#directives), so a
+space separates the endpoint name from a directive after it instead of joining
+them as `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts] [fixture:
 label-colon/directive-beside-colon]
