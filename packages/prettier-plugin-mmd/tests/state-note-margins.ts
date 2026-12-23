@@ -214,7 +214,11 @@ function bodyRange(
   return [openingLine + 1, end]
 }
 
-/** The note's header and closer stay on single lines without owned trivia. */
+/**
+ * The note's header and closer stay on single lines, without owned trivia but
+ * the directives of the header line, which mermaid.js removes before it reads
+ * the note.
+ */
 function hasPlainEdges(
   source: string,
   root: Root,
@@ -225,14 +229,25 @@ function hasPlainEdges(
   const headerEnd = source.indexOf("\n", note.range[0])
   const closeStart = source.lastIndexOf("\n", closing.end.range[0] - 1) + 1
   const closerGap = source.slice(closing.end.range[1], closing.note.range[0])
+  let headerText = source.slice(note.state.range[1], headerEnd)
+  for (const directive of root.directives.toReversed()) {
+    const [start, end] = directive.range
+    if (start >= note.state.range[1] && end <= headerEnd)
+      headerText =
+        headerText.slice(0, start - note.state.range[1]) +
+        headerText.slice(end - note.state.range[1])
+  }
   return (
     note.state.range[1] <= headerEnd &&
-    source.slice(note.state.range[1], headerEnd).trim() === "" &&
+    headerText.trim() === "" &&
     source.slice(closeStart, closing.end.range[0]).trim() === "" &&
     !closerGap.includes("\n") &&
     closerGap.trim() === "" &&
     !source.slice(...note.range).includes(";") &&
-    ![...root.comments, ...root.directives].some(
+    ![
+      ...root.comments,
+      ...root.directives.filter((directive) => directive.range[1] > headerEnd),
+    ].some(
       (item) => note.range[0] <= item.range[0] && item.range[0] < note.range[1],
     )
   )

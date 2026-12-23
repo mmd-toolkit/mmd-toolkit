@@ -1532,7 +1532,7 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
 何も描きません。
 本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
-ノートに `;`、コメント、ディレクティブがないときは、
+ノートに `;` とコメントがなく、ディレクティブがヘッダ行にしかないときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
 前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
 
@@ -1705,13 +1705,16 @@ stateDiagram-v2
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-ノートにコメント、ディレクティブ、セミコロン、保護された結合領域がある場合は、
-本文全体を原文のまま保ちます。
+ノートにコメント、セミコロン、保護された結合領域があるか、
+ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
+ヘッダ行のディレクティブは、この限りではありません。
+mermaid.js はノートを読む前にそれを取り除くからです。
 セミコロンで終わる文字参照も、この保護の対象です。
 その本文の 1 行目は余白を書かれたまま残します。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
+[fixture: notes/over-lines-directive-on-header-line-end-spaces]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -1756,8 +1759,11 @@ Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[]
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end note` はノートと同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
-見出しの id の後の空白は落とします。
-その行のディレクティブの後の空白は、書かれたまま残します。
+見出しの id の後に何も続かなければ、その後の空白は落とします。
+コメントやディレクティブが続くときは、その前の空白を残します。
+その行がディレクティブで終わるときは、
+後ろの空白とタブを同じ [規則 1](./printed-form.ja.md#1-記号の横の空白)
+で落とします。
 その行のコメントの末尾の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
 ただし、`%%` の後に空白しかない場合は除きます。
