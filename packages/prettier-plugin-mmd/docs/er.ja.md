@@ -1441,7 +1441,12 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/words-spaced]
 
 関係の 3 つの単位、つまり両側のカーディナリティとその間の線は、互いに接します。
-文書の例は記号を接して書くためです。
+3 つは、合わせて、2 つのエンティティの間の 1 つの関係で、離すと、
+3 つの別の印に読めるので、接した方が、読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
 `A || -- o{ B` は `A ||--o{ B` に、`A ||--only one B` は `A ||--|| B` にします。
 
 [fixture: relationship-spacing/symbols-touch]
@@ -1930,6 +1935,8 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
@@ -3548,6 +3555,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accTitle` と `accDescr` の `:` の前後、`accDescr` の `{` の前後、
 `direction` と値の間、属性の単位の間、
 空白の後の `classDef` と `style` の文の中です。
+`direction` と値の間のような、取るものの前のキーワードの後の改行と、
+`accTitle` の `:` の前のような、キーのコロンの前の改行には、
+規則 1 から 3 が形を与えません。
+そこでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/acc-colon-and-brace-joined]
 [fixture: multi-line-statements/acc-descr-brace-joined]

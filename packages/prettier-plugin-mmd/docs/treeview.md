@@ -2040,10 +2040,7 @@ run of spaces and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `title T  %%{x}%%  ` is printed `title T %%{x}%%`, and
 `title T  %%{x}%%  %%{y}%%  ` is printed `title T %%{x}%% %%{y}%%`. A comment
@@ -2413,10 +2410,7 @@ boundaries. The common converter permits these equivalent outer gaps. An
 stay as description characters because reading them as block delimiters changes
 the accessible text. Never borrow text from the next line. Where only directives
 follow the text of an `accTitle:` or `accDescr:` line, they are printed as after
-the text of a title, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+the text of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `accTitle: T  %%{x}%%  ` is printed `accTitle: T %%{x}%%`,
 `accDescr: T  %%{x}%%  %% c` is printed `accDescr: T %%{x}%% %% c`.
@@ -3427,7 +3421,7 @@ trailing-whitespace/description-directive-semicolon-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture:
 trailing-whitespace/directive-then-directive-semicolon-end-blanks-dropped]
-[fixture: trailing-whitespace/directive-lines-before-directive-runs-kept]
+[fixture: trailing-whitespace/directive-lines-before-directive-gap-one-space]
 [fixture: trailing-whitespace/box-directive-lines-end-blanks-dropped] [test:
 treeview: spaces and tabs after a directive over lines with a CRLF] [test:
 treeview: U+00A0 after a directive over lines stays] [test: treeview: U+00A0
@@ -3735,18 +3729,24 @@ the comment and the node (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 See [Comments](#comments) for the column-one rule. Repeated names stay in source
 order and a duplicate stays, because swapping two sibling names changes the
-drawing, and dropping a duplicate changes the drawing. An empty final common
-assignment suppresses the earlier value, so it stays even though its value is
-empty. A line containing only `│` does not select box mode: mermaid.js reads it
-as a node in indentation mode, so the line stays because dropping it changes the
-drawing. Redraw only structural box forms and relocate eligible prefixed
-annotations and their decoration as described above. Preserve arbitrary prefix
-text and value-owned box spellings. Structural weight, dash count, sibling marks
-and ordinary outer decoration are deliberately reselected to show the read
-forest.
+drawing, and dropping a duplicate changes the drawing. The annotations written
+after a name keep their order, and so do the common lines, such as `accTitle`
+and `title`, although swapping them draws the same: what stands first can be
+what the author wants seen first (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+An empty final common assignment suppresses the earlier value, so it stays even
+though its value is empty. A line containing only `│` does not select box mode:
+mermaid.js reads it as a node in indentation mode, so the line stays because
+dropping it changes the drawing. Redraw only structural box forms and relocate
+eligible prefixed annotations and their decoration as described above. Preserve
+arbitrary prefix text and value-owned box spellings. Structural weight, dash
+count, sibling marks and ordinary outer decoration are deliberately reselected
+to show the read forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
-treeview/common-repeat-empty]
+treeview/common-repeat-empty] [fixture:
+treeview/repeated-annotations/repeat-mixed] [fixture:
+treeview/title/common-order-all-four]
 
 [corpus fixture: treeview/box-decoration-only]
 
