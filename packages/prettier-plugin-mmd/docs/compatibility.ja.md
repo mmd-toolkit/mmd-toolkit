@@ -8094,15 +8094,10 @@ pie/accessibility-lines/acctitle-directives-apart-touching-colon-space-added]
 [fixture:
 radar/accessibility-lines/accdescr-directives-apart-touching-colon-space-added]
 
-Wardley map と railroad の図では、そうした行も、
+railroad の図では、そうした行も、
 ディレクティブのどれかが `;` を含むときは書かれたまま残します（詳しくは
-[セミコロン](./wardley.ja.md#セミコロン) と
 [セミコロン](./railroad.ja.md#セミコロン) を参照）。
 
-[test: the accTitle: of a Wardley map
-with a directive that holds a line break or a semicolon]
-[test: the accDescr: of a Wardley map
-with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a railroad diagram
 with a directive that holds a line break or a semicolon]
 [test: the accDescr: of a railroad diagram
@@ -10067,15 +10062,17 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
   [fixture: block/styles/class-name-runs-kept-selector-contains]
 
-- 行の規則が無視する `;` を含むテキストと、
-  無視される `;` が別の `;` と隣り合うときの、その前のテキスト。
-  詳しくは[`;` を含む行](#-を含む行)と
-  [`;` が終わらせる行](#-が終わらせる行)を参照してください。
-  `title a  b style:#x;  c` と `title a  style:#b;;` は変えません。
-  規則が無視しない `;` は、次の項目の場所を除いて、連なりを残しません。
-  テキストの後に 1 つだけある、無視される `;` も残しません。
+- 無視される `;` が別の `;` と隣り合うときの、その前のテキストのうち、
+  title でもアクセシビリティの行でもない文のものは、変えません。
+  詳しくは[`;` が終わらせる行](#-が終わらせる行)を参照してください。
+  `A->>B: a  style:#b;;` がその例です。
+  `;` があるだけでは、規則が無視するかどうかによらず、次の項目の場所を除いて、
+  連なりを残しません。
   `title a  b;  c` は `title a b; c` と、
-  `title a  style:#b;` は `title a style:#b;` と印字します。
+  `title a  style:#x;  c` は `title a style:#x; c` と、
+  `title a  style:#b;;` は `title a style:#b;;` と印字します。
+  flowchart の `accDescr: a  b;c  d` は `accDescr: a b;c d` と、
+  `accDescr: a  b %%{x;y}%%` は `accDescr: a b %%{x;y}%%` と印字します。
   `#` がコメントを始める所では、テキストはその前で終わり、
   コメントの中の無視される `;` はテキストの中にありません。
   `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、
@@ -10090,6 +10087,16 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   sequence と journey の `title` は変えません。
   宣言が届かない radar の `title` は、`title a style:#b;` と印字します。
 
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-collapsed]
+  [fixture: wardley/title/title-with-semicolon-runs-collapsed]
+  [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
+  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
+  [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
   [fixture: pie/title/title-ignored-semicolon-runs-kept]
   [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
   [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
@@ -10151,22 +10158,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
 - 次の場所では、どの `;` でも、それを含むテキスト。
-  flowchart、swimlane、agentflow の `accDescr:` の行、
-  wardley と railroad の `title` の行と `accDescr:` の行、
-  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列、
-  EBNF の特殊シーケンスです。
-  そこでは `accDescr: a  b;c  d` を変えません。
-  flowchart、swimlane、agentflow の `accDescr:` の行では、
-  ディレクティブの中の `;` は、これに当たりません。
-  `accDescr: a  b %%{x;y}%%` は `accDescr: a b %%{x;y}%%` と印字します。
+  railroad の `title` の行と `accDescr:` の行、EBNF、ABNF、
+  PEG で書いた railroad の文字列、EBNF の特殊シーケンスです。
+  そこでは `title a  b;c  d` を変えません。
 
-  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
-  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
-  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept]
-  [fixture: wardley/title/title-with-semicolon-runs-kept]
-  [fixture: wardley/accessibility/description-with-semicolon-runs-kept]
-  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-kept]
-  [fixture: wardley/flows/flow-label-with-semicolon-runs-kept]
   [fixture: railroad/title/title-with-semicolon-runs-kept]
   [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
@@ -10174,21 +10169,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
   [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
-  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
 
-- [wardley のセミコロン](./wardley.ja.md#セミコロン)か
-  [railroad のセミコロン](./railroad.ja.md#セミコロン)
+- [railroad のセミコロン](./railroad.ja.md#セミコロン)
   の節が書かれたまま残す行のテキスト。
   残す理由が行のどこにあるかは問いません。
-  wardley では、
-  テキストの外の `;` が `A +'a  style:#b'> B;` の連なりを残します。
-  railroad では、
   `style` か `classDef` という語が `title a  style` の連なりを残し、
   行に `;` は要りません。
 
-  [fixture: wardley/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/word-line-text-runs-kept]
 
@@ -14726,9 +14713,8 @@ gitGraph 図と C4 図では、
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
 `accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
-Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+railroad 図は、`style` と `;` の両方がある行を、
 書かれたままにします（詳しくは
-[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
 ディレクティブは、
@@ -16956,6 +16942,23 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [corpus fixture: common/entity-style-separator-ignored]
 [corpus fixture: common/entity-style-label-semicolon-ignored]
 
+そこで整形は、規則が読む行について 2 つを保ちます。
+`:` と `#` の間に空白があるかないか（数は変えることがあります）と、
+行がどこで分かれるかです。
+`;` のある行のテキストは別の行に移さず、2 つの行はつなぎません。
+規則はほかの空白を読まないので、残りは通常の規則で印字します。
+行に `;` が 2 つあるときも、
+規則が無視する `;` の後ろにテキストがあるときも同じです。
+
+[fixture: architecture/semicolons/title-text-after-ignored-semicolon]
+[fixture: architecture/semicolons/accdescr-text-after-ignored-semicolon]
+[fixture: architecture/semicolons/title-two-semicolons-after-runs]
+[test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of an architecture diagram]
+[fixture: radar/semicolons/title-text-after-ignored-semicolon]
+[fixture: radar/semicolons/accdescr-text-after-ignored-semicolon]
+[fixture: radar/semicolons/title-two-semicolons-after-runs]
+[test: runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart]
+
 どちらも受理されるので、変化は図にしか現れません。
 そのため、文を区切る `;` と文の終わりの `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
@@ -17048,12 +17051,15 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 後ろにあるのが空白のときと同じです。
 テキストが末尾でその文字を残すところでは（詳しくは
 [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
-を参照）、`;` とその後ろを、`;` の前の空白も含めて、書かれたままにします。
-2 回目の整形が同じ行を読むようにするためです。
-timeline、Gantt、user journey の各図の `title` と、ishikawa 図の `title`、
-`accTitle:`、`accDescr:` の行がそれに当たり、
-`title a   b style:#x  ;` の後ろに no-break space があるものは、
-timeline 図では変わりません。
+を参照）、`;` とその文字はテキストの一部なので、
+`;` の後ろにテキストがある行と同じに印字し、
+空白とタブの連なりは空白 1 つにします。
+timeline 図と Gantt 図の `title` と、ishikawa 図の `title` がそれに当たり、
+timeline 図の `title a   b style:#x  ;` と no-break space は、
+`title a b style:#x ;` と no-break space と印字します。
+user journey 図の `title` もその文字を残します。
+この図では `#` がコメントを始めるので、`;` の前の空白は残り、
+同じ行は `title a b style:#x  ;` とその文字になります。
 user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレクティブ、
 コメントのいずれかのときは、ほかのタイトルと同じに印字します。
 `title a   b style:#x  ;` は `title a b style:#x;` と、
@@ -17069,9 +17075,8 @@ user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレ
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
-Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+railroad 図は、`style` と `;` の両方がある行を、
 書かれたままにします（詳しくは
-[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 Gantt 図のセクション名の末尾の空白は、
 mermaid.js がほかのセクション名と比べる名前の一部です。
@@ -17082,7 +17087,7 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 整形ツールは `todayMarker style:#x; ` の末尾の空白も残します。
-行の規則が無視しない `;` はテキストの一部で、前の空白とともに残ります。
+行の規則が無視しない `;` はテキストの一部で、その位置に残ります。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
 テキストの後ろに何もないときと同じく、`a b; c%%{x}%%` と印字します。
@@ -17095,25 +17100,22 @@ pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
 `a   b style:#x  %%{x}%%  ;  %%{y}%%` は `a b style:#x %%{x}%%; %%{y}%%`
 と印字します。
 最後のディレクティブの後ろに何もないときと同じです。
-`;` の後ろの U+2028 や U+2029 はテキストの文字で、
-行の規則はその文字までを行として読みます（詳しくは
+`;` の後ろの U+2028 や U+2029 は、
+規則が読む行を終わらせます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
-そのため `;` はテキストを終わらせず、
-行は `;` の両側の空白も含めて書かれたままです。
-pie 図のタイトル `a   b style:#x  ;` と U+2028 は、そのままです。
-C4 図と use case 図の `accTitle:` と `accDescr:` の行は例外で、
-行末の U+2028 や U+2029 を印字しないので（詳しくは
-[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
-`;` がテキストを終わらせ、行はその文字がないときと同じに印字します。
-`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;` と、
-`accDescr: a   b style:#x  ;` と U+2028 は `accDescr: a b style:#x;`
+その文字がなくても、行を終わらせる `;` は変わりません。
+`title`、`accTitle:`、`accDescr:` の行は、`;` の前のテキストを、
+`;` の後ろに何もないときと同じに印字します。
+`;` がないときに行末のその文字を印字しない行は、ここでも印字しません。
+pie 図のタイトル `a   b style:#x  ;` と U+2028 は `title a b style:#x;`
 と印字します。
+timeline 図と Gantt 図の `title` はその文字を残し、行は書かれたままです。
+ほかにも、`;` がないときにその文字を残す行は、書かれたままです。
 `;` と U+2028 の間の U+200B はテキストの文字で、空白ではないので、
-そこでも `;` はテキストを終わらせず、
-行はテキストの連なりと `;` の前の空白を保ちます。
-`accTitle: a   b style:#x  ;` と U+200B と U+2028 は、
-`accTitle: a   b style:#x  ;` と U+200B と印字し、
-U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで置きます。
+`;` はテキストを終わらせず、`;` と U+200B は前の空白とともに残ります。
+C4 図の `accDescr: a   b style:#x  ;` と U+200B と U+2028 は
+`accDescr: a b style:#x ;` と U+200B と印字し、U+2028 の後ろのディレクティブは、
+U+200B の後ろに空白 1 つで置きます。
 
 [test: a no-break space between an ignored semicolon and a directive]
 [test: a directive before an ignored semicolon, and a no-break space between it and a directive]
@@ -17131,8 +17133,8 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 [test: a directive inside the text, an ignored semicolon, and a directive at the end of a line]
 [test: a directive before an ignored semicolon at the end of a line]
 [test: a directive before an ignored semicolon and a directive after it at the end of a line]
-[test: U+2028 after an ignored semicolon at the end of a line, in a type that keeps it]
-[test: U+2029 after an ignored semicolon at the end of a line, in a type that keeps it]
+[test: U+2028 after an ignored semicolon at the end of a line, in a text line]
+[test: U+2029 after an ignored semicolon at the end of a line, in a text line]
 [test: U+2028 after an ignored semicolon at the end of an accessibility line]
 [test: U+2029 after an ignored semicolon at the end of an accessibility line]
 [test: spaces beside U+2028 after an ignored semicolon at the end of an accessibility line]
@@ -22773,24 +22775,11 @@ Db に影響するのが片方だけでも、両ラベルとポートを残し�
 [fixture: wardley/semicolon-labels/label-two-semicolons]
 [corpus fixture: wardley/tail-link-empty-label]
 
-大域的なディレクティブを除いた後でセミコロンと文字列 `style` か `classDef`
-の両方を含む原文行は、共有の行保護で文、コメント、
-隠れた形を含めて丸ごと保ちます。
-そのセミコロンが選ばれなくても同じです。
-セミコロンがない行では、
-名前に `mystyle` を含む component や pipeline も通常どおり整形します。
+Wardley の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 
 [fixture: wardley/semicolons/style-no-semicolon-directive-lines]
 [fixture: wardley/semicolons/style-pipeline-header]
 [fixture: wardley/semicolons/style-pipeline-child]
-
-最初の行は本文の段に揃え、中身と後続行の列は保ち、前後の行と結びません。
-ディレクティブをまたぐ語と U+2028/U+2029 後のコメント領域の結合も、
-mermaid が 1 行として読む範囲で数えます。
-行規則が文法上のラベル開始を無視して端点やラベルを変えることがあるため、
-原文行を丸ごと保ち、移動後の効き方を予測する必要をなくします。
-除去する大域的なディレクティブの内部だけにある語は、行を保護する理由にしません。
-
 [fixture: wardley/semicolons/style-selected-delimiter]
 [fixture: wardley/semicolons/style-delimiter-hash-after]
 [fixture: wardley/semicolons/style-colon-space-nontrigger]
