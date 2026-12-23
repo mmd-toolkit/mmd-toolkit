@@ -784,10 +784,10 @@ JSON の本文と平文の本文のそれぞれで、両方の行の余白を変
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-その行をブロックの中の行として、ブロックを開く行より 1 段深く置きます。
+本文をブロックを開く行より 1 段深く置きます。
 ノートの本文と、フレームが読まない `data` ブロックの本文は、
 Db のどの欄にもなく、mermaid.js はそのどこも描きません。
-そのため、規則 1 は、その行を同じに置きます。
+そのため、規則 1 は、それを同じ深さに置きます。
 [pie](./pie.ja.md#description-blocks)、
 [radar](./radar.ja.md#description-blocks)、
 [cynefin](./cynefin.ja.md#description-blocks)
