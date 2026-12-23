@@ -564,16 +564,22 @@ of its diagram type.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
-- The tasks of a user journey are not lined up, and the colon touches the
-  description, as step 3 of [Which kind a colon is](#which-kind-a-colon-is)
-  gives it, so `Make tea    : 5: Me` is `Make tea: 5: Me`: a form decided under
-  [rule 4](#4-where-none-of-these-rules-gives-a-form). A change of one task then
-  changes no other line, while in a column that is kept or made, a longer name
-  moves every line or leaves the column broken. The examples of a journey in the
-  documentation of mermaid.js line no colons up, where the colons of a Gantt
-  chart are written with whitespace before them. The formatter does not print
-  this form yet: [Task data](./journey.md#task-data) says where it keeps the
-  padding.
+- The tasks of a section of a user journey are lined up as those of a section of
+  a Gantt chart are, by
+  [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have): a task of either is
+  a line of its own under its section, a name, a colon, and data. Only a form
+  that its own document gives a reason counts there, and the column of a Gantt
+  chart has one (see [Task data](./gantt.md#task-data)), while the padding of a
+  timeline, which stays as written, has none. So where a name of a section has
+  padding before its colon, the colons of the section stand in one column, one
+  space after its longest name, and sections share a column as those of a Gantt
+  chart do. Elsewhere a colon touches the description, as step 3 of
+  [Which kind a colon is](#which-kind-a-colon-is) gives it. Where the names that
+  share a column all have one width, as the one name of a journey of one task
+  does, colons that touch them are already in one column, so
+  `Make tea    : 5: Me` as the only task of a journey is `Make tea: 5: Me`. The
+  formatter does not print this form yet: [Task data](./journey.md#task-data)
+  says where it keeps the padding.
 - Where the padding stands between two parts of a statement and in no text, as
   before the `in` of an architecture diagram, the `tag:` of a commit, the colon
   of a packet block, and the name of an attribute in an ER diagram, the lines
@@ -1048,10 +1054,6 @@ and where it does not.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
-- In a user journey, the tasks of a section are not lined up:
-  `Make tea    : 5: Me` is `Make tea: 5: Me`. The formatter does not print this
-  form yet (see
-  [Padding that lines a column up](#padding-that-lines-a-column-up)).
 - Padding between two parts of a statement lines nothing up:
   `service a     in p` above `service bbbbb in p` in an architecture diagram
   loses its padding (see
