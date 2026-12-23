@@ -5,19 +5,14 @@ import { withoutBlanks } from "./db-values.ts"
 /**
  * The spaces and tabs of a text that mermaid.js keeps in the Db and draws
  * without, and that the formatter leaves out: at both ends, or at the end; or
- * all of those at the end or none; or one space that the formatter adds at the
- * end of a text that has none; or the spaces and tabs at the end, together with
+ * one space that the formatter adds at the end of a text that has none; or the
+ * spaces and tabs at the end, together with
  * the spaces that the formatter adds at the start of a text that has none, each
  * after a directive; or the spaces that the formatter adds after the
  * directives that start a description written after a space or a tab.
  */
 type Ends =
-  | "both"
-  | "end"
-  | "dropped"
-  | "space"
-  | "end-and-start-space"
-  | "added-after-directive"
+  "both" | "end" | "space" | "end-and-start-space" | "added-after-directive"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type:
@@ -27,17 +22,16 @@ type Ends =
  * out, since the whitespace at their start is the padding that aligns colons
  * or is the text after a separator, and, for the events of a timeline, to
  * which it adds spaces at the start of a text that has none, each after a
- * directive; the periods of a timeline, to which it adds
- * one space at the end where there is none, before a colon; and the name of a
- * task of a Gantt chart, whose whitespace at the end the formatter sets so that
- * the colons of the tasks of a section stand in one column; and the
- * description of a task of a user journey, whose whitespace at the end, before
- * the first colon, the formatter leaves out or keeps as it is. The name of a
- * section is not one: two sections that differ by their whitespace are two
- * sections; and the description of an `accDescr:` line of an eventmodeling
- * diagram, which mermaid.js reads with the keyword and to which the formatter
- * adds spaces after the directives that start the text (docs/compatibility.md,
- * Texts after a keyword that are drawn the same).
+ * directive; the periods of a timeline, to which it adds one space at the end
+ * where there is none, before a colon; and the name of a task of a Gantt chart
+ * and the description of a task of a user journey, whose whitespace at the end,
+ * before the first colon, the formatter sets so that the colons of the tasks of
+ * a section stand in one column, or leaves out. The name of a section is not
+ * one: two sections that differ by their whitespace are two sections; and the
+ * description of an `accDescr:` line of an eventmodeling diagram, which
+ * mermaid.js reads with the keyword and to which the formatter adds spaces
+ * after the directives that start the text (docs/compatibility.md, Texts after
+ * a keyword that are drawn the same).
  */
 const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
   [
@@ -53,7 +47,7 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     [
       "journey",
       new Map<string, Ends>([
-        ["task", "dropped"],
+        ["task", "end"],
         ["title", "both"],
       ]),
     ],
@@ -137,8 +131,6 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
   }
   if (ends === "added-after-directive")
     return addsSpacesBeforeText(written, printed)
-  if (ends === "dropped")
-    return printed === written || printed === withoutTrailingBlanks(written)
   return (
     printed === written ||
     (written === withoutTrailingBlanks(written) && printed === `${written} `)

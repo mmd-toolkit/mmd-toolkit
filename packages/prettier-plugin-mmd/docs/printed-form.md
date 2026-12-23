@@ -581,9 +581,7 @@ of its diagram type.
   share a column all have one width, as the one name of a journey of one task
   does, a space after them could not be told from no padding, and a second
   formatting would close it, so the colons touch them: `Make tea    : 5: Me` as
-  the only task of a journey is `Make tea: 5: Me`. The formatter does not print
-  this form yet: [Task data](./journey.md#task-data) says where it keeps the
-  padding.
+  the only task of a journey is `Make tea: 5: Me`.
 - Where the padding stands between two parts of a statement and in no text, as
   before the `in` of an architecture diagram, the `tag:` of a commit, the colon
   of a packet block, and the name of an attribute in an ER diagram, the lines
@@ -666,6 +664,23 @@ This form corrects the form of rule 1, as AGENTS.md (item 4) says of a rule
 whose form reads worse than another form that draws the same. No space stands
 before the closing `?]` or `=]` of a slanted shape, where mermaid.js would read
 the space and the `?` or `=` as text.
+
+In an architecture diagram, the label of a line touches the two dashes that it
+stands between: `a:R - [Sends] - L:b` is printed `a:R -[Sends]- L:b`, which
+every version that counts draws the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+This form corrects the form of rule 1 too. Rule 1 puts one space on each side of
+a part of a line with something between its parts, as in `A -- text --> B` of a
+flowchart, where each part has at least two characters and reads as a line. The
+two dashes here are the `--` of a line without a label, `a:R -- L:b`, which the
+label splits. One of them alone is no line (mermaid.js rejects `a:R - L:b`), so
+with a space on each side it reads as a mark of its own and not as a part of the
+line; touching, the dashes and the brackets read as one line with its label on
+it. A relation of a requirement diagram, `a - satisfies -> b`, keeps the form of
+rule 1. It is never written without its type (mermaid.js rejects `a -> b` and
+`a --> b`), so its dash and its arrow are no parts of one mark that the type
+splits, and with no brackets around the type, a dash that touches it reads as a
+hyphen of the word.
 
 ### A text that the tree holds whole
 
@@ -1131,6 +1146,39 @@ Until it does, the document of the diagram type says what it prints.
     line of its `{`, which mermaid.js removes as a comment once it stands on a
     line of its own (see
     [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+- In a Gantt chart and a state diagram, the keywords `todayMarker`, `includes`,
+  `inclusiveEndDates`, `scale`, and `hide empty description`, which no example
+  of the documentation writes, are printed as the grammar spells them, in lower
+  case, with a capital at the start of each later word of a compound name:
+  `TODAYMARKER off` is `todayMarker off`. Every version that counts draws the
+  written and the printed form the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The other keywords of these two diagram types stand in this case, so a keyword
+  in another one reads as if it were a name or meant something more.
+- A direction written as `<` or `^` in the header of an agentflow diagram, whose
+  word no example of an agentflow header writes, is printed as the word, as rule
+  3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
+  `agentflow-beta RL`, and `^` is `BT`. Every version that counts draws the two
+  forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  A word says the direction, where a symbol alone looks like a mark that was
+  left unfinished.
+- A commit message of a gitGraph written as a bare string is printed after
+  `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
+  accepts the bare string draws the two forms the same, and the oldest rejects
+  some bare strings that it accepts after `msg:` (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The keyword says what the string is, where a bare string can be read as an id
+  or a tag.
+- An arrow marker of an architecture diagram is written `<` on the left of the
+  line and `>` on the right: `a:B >--< T:b` is `a:B <--> T:b`, and `a:R >-- L:b`
+  is `a:R <-- L:b`. mermaid.js reads either character on either side as the head
+  at that end, and the examples of the documentation write a head only on the
+  right, as `>`, which rule 3 gives there. Every version that counts that has
+  architecture diagrams draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  Each head then points at the service at whose end it is drawn, where `>` on
+  the left points along the line toward the other one.
 
 ## The versions of mermaid.js that count
 
