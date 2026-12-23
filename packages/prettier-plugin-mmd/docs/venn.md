@@ -127,16 +127,19 @@ venn/indentation/tab-width-0-use-tabs]
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the `set`,
 `union`, `style`, and `title` statements one configured step deeper than the
 header (`tabWidth`, `useTabs`), as Prettier prints the lines inside a block. An
-implicit text statement stands one step deeper still. With `tabWidth: 0`, that
-step is one character, for the reason above. mermaid.js skips the indentation
-before `set`, `union`, `style`, and `title`, so it does not change their
-reading. Whitespace before `text` selects an implicit text statement while mode
-is enabled, so an explicit text statement (`text A item`) stands at the level of
-the header, whatever the mode: indenting it can change its reading, and the one
-form does not depend on the mode. Positive indentation selects implicit syntax
-while mode is enabled; it expresses no nesting. A declaration enables mode, a
-later ordinary line-start statement clears it, and another declaration enables
-it again. The comment and directive lines before a statement stand at its level.
+implicit text statement stands one step deeper still. It writes no target and
+takes that of the `set` or `union` above it: at the column of that statement,
+nothing would show that it belongs to it. With `tabWidth: 0`, that step is one
+character, for the reason above. mermaid.js skips the indentation before `set`,
+`union`, `style`, and `title`, so it does not change their reading. Whitespace
+before `text` selects an implicit text statement while mode is enabled, so an
+explicit text statement (`text A item`) stands at the level of the header,
+whatever the mode: indenting it can change its reading, and the one form does
+not depend on the mode. Positive indentation selects implicit syntax while mode
+is enabled; the width of the indentation has no further meaning to mermaid.js. A
+declaration enables mode, a later ordinary line-start statement clears it, and
+another declaration enables it again. The comment and directive lines before a
+statement stand at its level.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
 comment and directive lines one level deeper than the header in a body whose
 statements are all `set`, `union`, `style`, or `title`, including before the

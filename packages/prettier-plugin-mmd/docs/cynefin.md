@@ -620,26 +620,34 @@ keep their braces, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives one space for spaces and tabs between the keyword and the opening brace,
 as Prettier prints `class A{}` as `class A {}`. Join plain opener whitespace, as
 Prettier prints `class A`, a line break, and `{}` as `class A {}` too. A
-separate `}` aligns with its statement.
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Ordinary description body and standalone comment lines align one
+level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one; a line of whitespace only becomes an empty
-line. The formatter keeps the spaces and tabs as written. The formatter keeps
-them as written also in the places where they meet another rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+empty lines among the lines of text, as it does for the statements of a block: a
+run of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The spaces and tabs
+at the end of a line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps the other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text. A
 block description's line breaks form part of its value in mermaid.js. The
@@ -654,6 +662,9 @@ starts with `*`. Comments/directives inside empty blocks retain their shared
 layout. Native-looking text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
+description-blocks/blank-line-run-collapsed] [fixture:
+description-blocks/blank-lines-at-the-start-dropped] [fixture:
+description-blocks/blank-lines-at-the-end-dropped] [fixture:
 cynefin/description-blocks/directive-star-interior-kept]
 
 [corpus fixture: cynefin/line-block-values]
@@ -1279,12 +1290,15 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 domain/item splitting, retain physical string and transition-label contents,
 continuation columns and interior blanks. Description bodies use the shared
 indentation above. Transition components stay on their written lines: mermaid.js
-rejects a line break before the arrow. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+rejects a line break before the arrow. A separate `}` aligns with the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this depth: it puts the closing line at the level of the line that holds the
+`{`, as Prettier prints the closing line of a block, and that line is the
+`accDescr` line or, where a comment or a directive stands on a line of its own
+before the `{`, the line of its own that the `{` stands on, which stands at the
+level of that comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 

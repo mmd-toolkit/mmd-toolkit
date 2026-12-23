@@ -10,6 +10,16 @@ import {
 
 const cases = [
   {
+    name: "accessibility blocks: pie U+3000-at-the-end-of-the-last-line",
+    input: 'pie\naccDescr {\nx\ny\u3000\n}\n"A": 1\n',
+    output: 'pie\n  accDescr {\n    x\n    y\n  }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie form-feed-at-the-end-of-the-last-line",
+    input: 'pie\naccDescr {\nx\ny\f\n}\n"A": 1\n',
+    output: 'pie\n  accDescr {\n    x\n    y\n  }\n  "A": 1\n',
+  },
+  {
     name: "accessibility blocks: gitgraph no-break-space-at-line-ends",
     input: "gitGraph\naccDescr {\nx\u00a0\ny\u00a0\n}\ncommit\n",
     output: "gitGraph\n  accDescr {\n    x\u00a0\n    y\n  }\n  commit\n",

@@ -2521,28 +2521,43 @@ even when originally touching, to distinguish the keyword from its body.
 `accDescr%%{init: {}}%%{│}` stays as written. Prettier puts one space before the
 brace that opens a block, so spaces and tabs between `accDescr` and `{` become
 one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join
-plain opener whitespace, align ordinary body lines one step inside the
-statement, and preserve trivia contents.
+plain opener whitespace, align ordinary body lines one step inside the line that
+holds the `{`, and preserve trivia contents.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth: it puts the closing line at the level of the line that holds
-the `{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands before the `{`, a
-later line at the level of the statement. Mermaid discards indentation after LF
-from the description. The body uses the configured indentation, including tabs
-and the positive minimum step at width zero. In box mode remove ordinary
-keyword/opener prefixes and place the common statement at column one, while
-keeping the body's authored columns: indenting a plain physical line can make
-box syntax reject it. Value-owned box geometry still keeps its complete brace
-span. The first effective `}` remains the closer. Unsafe removal follows Branch
-prefixes, including common-value tabs. A sole mode selector in the opener gap
-keeps just that gap, as described in Decorations. The whitespace before the `}`
-is no text, so the `}` stays aligned with the statement in every pass, also
+with the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level), except in box mode, where the `{` and the `}` stand at the level of
+the statement. Mermaid discards indentation after LF from the description. The
+body uses the configured indentation, including tabs and the positive minimum
+step at width zero. In box mode remove ordinary keyword/opener prefixes and
+place the common statement at column one, while keeping the authored columns of
+every line of text of the body, the first one included: indenting a plain
+physical line can make box syntax reject it. A comment line and a directive line
+stand one level inside the line that holds the `{`, as they do outside box mode.
+Value-owned box geometry still keeps its complete brace span. The first
+effective `}` remains the closer. Unsafe removal follows Branch prefixes,
+including common-value tabs. A sole mode selector in the opener gap keeps just
+that gap, as described in Decorations. The whitespace before the `}` is no text,
+so the `}` stays aligned with the line that holds the `{` in every pass, also
 after a comment line.
 
+[fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treeview/description-blocks/brace-on-a-later-line]
+
+[fixture: treeview/description-blocks/box-body-first-line-kept] [fixture:
+treeview/description-blocks/box-body-empty-line-first-dropped] [fixture:
+treeview/description-blocks/box-body-comment-line-before-text] [fixture:
+treeview/description-blocks/box-body-directive-line-before-text] [fixture:
+treeview/description-blocks/box-body-directive-line-between-text] [fixture:
+treeview/description-blocks/box-body-opener-after-comment]
 
 [fixture: treeview/description-blocks/block-comment-line-after-the-text]
 
@@ -2654,6 +2669,9 @@ comment: mermaid.js removes the line before it reads the text.
 
 [fixture: treeview/description-blocks/box-directive-is-not-geometry]
 
+[fixture: treeview/description-blocks/box-two-directives-line-aligned] [fixture:
+treeview/description-blocks/box-directive-and-comment-line-aligned]
+
 [fixture: treeview/description-blocks/box-redraw-remove-opener-prefixes]
 
 [fixture:
@@ -2695,16 +2713,16 @@ treeview/annotation-lines/box-redraw-sole-common-mode-selector-preserved]
 [fixture: treeview/decorations/opener-owner]
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The formatter keeps the spaces and tabs at the end of a line of text as written.
-The formatter keeps them as written also in the places where they meet another
-rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps the other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 
@@ -2717,6 +2735,15 @@ description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treeview no-break-space-at-line-ends] [test: accessibility blocks:
 treeview whitespace-before-line-separators-kept]
+
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body.
+
+[fixture: description-blocks/blank-line-run-collapsed] [fixture:
+description-blocks/blank-lines-at-the-start-dropped] [fixture:
+description-blocks/blank-lines-at-the-end-dropped]
 
 ### Comments
 

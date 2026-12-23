@@ -2053,7 +2053,8 @@ mermaid.js は呼び出しを読む前に、ディレクティブを取り除く
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
-括弧の間の U+2028 と U+2029 は、そのまま残します。
+括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between the parentheses of a blank flowchart callback]
 [test: U+2029 between the parentheses of a blank flowchart callback]
@@ -2082,12 +2083,21 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-各部の間の改行しない空白は空白 1 つにして印字し、U+2028 と U+2029 は、
+各部の間の改行しない空白は空白 1 つにして印字します。
+ツールチップの前の U+2028 と U+2029 は、空白とタブの隙間と同じに、
+空白 1 つにして印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+ID やコールバックの前の U+2028 と U+2029 は、
 その横の空白も含めて書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]
 [fixture: whitespace-between-tokens/swimlane-click-without-call-touching-kept]
+[test: flowchart: no-break spaces between the parts of a click without call]
+[test: flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2029 between the callback and the tooltip of a click without call]
+[test: flowchart: U+2028 between the id and the callback of a click without call]
+[test: flowchart: spaces beside U+2028 after the click keyword of a click without call]
 
 入力
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -2370,7 +2380,9 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 [fixture: label-inner-whitespace/string-closing-touches]
 
 落とすのは、閉じの引用符と同じ行にある空白だけで、引用符と括弧の間の改行、
-コメント行、ディレクティブと、その行にある U+2028 と U+2029 は残り、
+コメント行、ディレクティブは残り、
+その行にある U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 改行の後の括弧は継続行になります。
 継続行の先頭にある U+2028 と U+2029 は字下げとして読まれるので、
 印字が行に与える字下げに置き換わり、
@@ -2384,8 +2396,10 @@ Prettier は `f( "x" )` を `f("x");` と印字します。
 [test: U+2029 at the start of the continuation line that closes a flowchart label]
 
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
-`A-->|"x" |B` は `A -->|"x"| B` と印字し、引用符と `|` の間のディレクティブ、
-U+2028、U+2029 は残します。
+`A-->|"x" |B` は `A -->|"x"| B` と印字し、
+引用符と `|` の間のディレクティブは残し、
+U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: label-inner-whitespace/pipe-string-closing-touches]
 [test: U+2028 between the closing quote and the `|` of a flowchart edge label]
@@ -2866,7 +2880,7 @@ mermaid.js の文書には、1 行のブロックの例がありません。
 
 複数行の本文は、
 [複数行の値](#複数行の値)のトップレベルと subgraph の規則に従い、
-単独行の閉じ括弧を `accDescr` に揃えます。
+単独行の閉じ括弧を `{` のある行に揃えます。
 閉じ括弧が0桁目でも字下げされていても同じです。
 
 [fixture: accessibility-lines/block-close-column-zero]
@@ -2929,20 +2943,20 @@ flowchart LR
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2966,6 +2980,20 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
 [test: accessibility blocks: swimlane no-break-space-at-line-ends]
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/swimlane-brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-unclosed]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
 
 ### 複数行の文
 
@@ -3041,7 +3069,10 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: multi-line-statements/click-string-over-lines-semicolon-kept]
 [fixture: multi-line-statements/click-string-over-lines-comment-and-empty-line]
 
-部品の間の U+2028 と U+2029 は、複数行の文字列の後でも、そのまま残します。
+文字列の前にある U+2028 と U+2029 は、複数行の文字列の後でも、
+空白とタブの隙間と同じに 1 つの空白に印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+コールバックなどの語の前にあるものは、そのまま残します。
 
 [test: U+2028 between the parts of a flowchart click statement with a string over lines]
 [test: U+2029 between the parts of a flowchart click statement with a string over lines]
@@ -3782,20 +3813,34 @@ flowchart LR
 
 [fixture: multi-line-values/markdown-string-kept]
 
-トップレベルの `accDescr { ... }` の本文行は、文より 1 段深くそろえます。
+トップレベルの `accDescr { ... }` の本文行は、
+`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
+トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+テキストがなく、コメントとディレクティブだけのブロックも、
+頭にも終わりにも空行を置きません。
 subgraph の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
 2 行目以降の列とともに subgraph のノードとして読み、原文もメンバーに入れます。
 2 行目以降の列、その間の空白だけの行と空行の連なり、
 その間のディレクティブの行の字下げ（mermaid.js がディレクティブを取り除いても、
 その字下げはノードに残ります）は、書かれたまま残ります。
-テキストの 1 行目の字下げと、そのようなブロックの頭と終わりの空行、
-空白だけの行、ディレクティブの行は、ノードにありません。
+テキストの 1 行目と、そのようなブロックの頭と終わりのコメント行、
+ディレクティブの行は、ノードにありません。
 mermaid.js は、端の空白を除いてノードを読むからです。
-整形器はそれらを書かれたまま残します。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行も、ノードにありません。
+それらは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
 閉じていないディレクティブの引数が語の文字で始まるときは、次の行にあっても、
 ディレクティブはその語の後ろの空白を改行ごと取り込みます。
 詳しくは仕様の
@@ -3815,8 +3860,9 @@ mermaid.js は、端の空白を除いてノードを読むからです。
 引数は `b` で、`}` はその前の字下げとともにディレクティブの行に乗ります。
 ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、subgraph の中では、
-ブロックの頭や終わりでもその行を書かれた所に残します。
+subgraph の中では、その行はほかの同じ種類の行と同じ所に置きます。
+ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+書かれたまま残します。
 また、閉じ括弧がディレクティブの行に乗るときは、
 トップレベルでも subgraph の中でも、
 開く行より後のブロックの行をすべて書かれたまま残します。
@@ -3825,17 +3871,23 @@ mermaid.js は、端の空白を除いてノードを読むからです。
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-whitespace-line-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-kept]
+[fixture:
+multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
+[fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]
-[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture: multi-line-values/accdescr-block-unclosed-directive-free-text-argument]
 [corpus fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines]
 [corpus fixture: flowchart/db-swimlane-subgraph-member-acc-descr-block-blank-lines]
+[fixture: multi-line-values/no-text-blank-lines-at-the-ends-dropped]
+[fixture: multi-line-values/swimlane-blank-line-run-collapsed]
+[fixture: multi-line-values/swimlane-blank-lines-at-the-start-dropped]
+[fixture: multi-line-values/swimlane-blank-lines-at-the-end-dropped]
+[fixture: multi-line-values/swimlane-no-text-blank-lines-at-the-ends-dropped]
 
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: multi-line-values/accdescr-block-kept]
@@ -3851,7 +3903,7 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 ノードはそれを持ちません。
 整形器はその列を残します。
 
-[fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
+[fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
 複数行のブロックのテキストが `{` と同じ行から始まるときは、
 波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
@@ -3879,8 +3931,9 @@ U+2028 か U+2029 を含む隙間は書かれたまま残します。
 注釈類のない空ブロックは、
 [アクセシビリティの行](#アクセシビリティの行)に従います。
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。
-そのコメント行は、`accDescr` より 1 段深く置き、
-`}` は `accDescr` と同じ段に置きます。
+そのコメント行は、`{` のある行より 1 段深く置き、
+`}` はその行と同じ段に置きます。
+閉じていないブロックの行も `{` のある行より 1 段深く置き、`}` は足しません。
 コメントだけの説明ブロックでは、
 コメント行をブロックを開く行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -3939,7 +3992,7 @@ accDescr {
 flowchart LR
   subgraph S
     accDescr {
-  first line
+      first line
       second line
     }
     A
@@ -4527,8 +4580,9 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
-括弧の中の行にある U+2028 と U+2029 は残り、
-継続行の先頭にあるものは字下げとして読まれます。
+`]` の前の U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+タイトルの中にあるものは残り、継続行の先頭にあるものは字下げとして読まれます。
 
 [test: U+2028 in the title of a flowchart subgraph header]
 [test: U+2029 in the title of a flowchart subgraph header]
@@ -4576,7 +4630,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字し、
 [fixture: subgraph-header/title-beside-directive]
 [fixture: subgraph-header/title-beside-directive-runs]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 between a subgraph name and its title]
 [test: U+2029 and spaces between a subgraph name and its title]

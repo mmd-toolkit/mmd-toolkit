@@ -271,11 +271,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  style A fill: red%%{x y\n",
   ],
   [
-    "U+2028 before the `:::` of a state",
-    "stateDiagram-v2\nA\u2028:::c\n",
-    "stateDiagram-v2\n  A\u2028:::c\n",
-  ],
-  [
     "U+2029 after the `:::` of a state",
     "stateDiagram-v2\nA:::\u2029c\n",
     "stateDiagram-v2\n  A:::\u2029c\n",
@@ -339,6 +334,71 @@ const examples: readonly (readonly [string, string, string])[] = [
     "a second name before a brace that U+2028 separates from it",
     "stateDiagram-v2\nstate   a   b\u2028{}\n",
     "stateDiagram-v2\n  state   a   b\u2028{}\n",
+  ],
+  [
+    "U+2028 before the colon of a line of a state that holds direction stays",
+    "stateDiagram-v2\nA\u2028: direction LR\n",
+    "stateDiagram-v2\n  A\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the string of a state statement that holds direction stays",
+    'stateDiagram-v2\nstate\u2028"direction LR" as A\n',
+    'stateDiagram-v2\n  state\u2028"direction LR" as A\n',
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a state stays",
+    "stateDiagram-v2\nA\nclassDef c fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2028 before the colon in a classDef line of a state stays",
+    "stateDiagram-v2\nA\nclassDef c fill:red,\u2028:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a class diagram stays",
+    "classDiagram\nclass A\nclassDef c fill:red,\u2029:b\n",
+    "classDiagram\n  class A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart style stays",
+    "flowchart LR\nA\nstyle A fill:red,\u2028:b\n",
+    "flowchart LR\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart classDef stays",
+    "flowchart LR\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "flowchart LR\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a flowchart linkStyle stays",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke:red,\u2028:b\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in a swimlane style stays",
+    "swimlane-beta TB\nA\nstyle A fill:red,\u2028:b\n",
+    "swimlane-beta TB\n  A\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "U+2028 before a style that starts with a colon in an agentflow classDef stays",
+    "agentflow-beta TB\nA\nclassDef c fill:red,\u2028:b\nclass A c\n",
+    "agentflow-beta TB\n  A\n  classDef c fill:red,\u2028:b\n  class A c\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a block diagram stays",
+    "block-beta\nA\nclassDef c fill:red,\u2029:b\n",
+    "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
+  ],
+  [
+    "U+2028 at the start of a line before the bracket of a state stays",
+    "stateDiagram-v2\n\u2028[*] --> A\n",
+    "stateDiagram-v2\n\u2028[*] --> A\n",
+  ],
+  [
+    "U+2028 before a mark and U+2028 before a word on a line of a state stays",
+    "stateDiagram-v2\nA\u2028: a\u2028 b\n",
+    "stateDiagram-v2\n  A\u2028: a\u2028 b\n",
   ],
   [
     "U+2028 before the brace of a composite statement",
@@ -1072,6 +1132,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A ->> B: x\n  loop\u2028x\n    A ->> B: y\n  end\n",
   ],
   [
+    "U+2028 before the bracket that starts the text of a block of a sequence diagram",
+    "sequenceDiagram\nA->>B: x\nloop\u2028[x]\nA->>B: y\nend\n",
+    "sequenceDiagram\n  A ->> B: x\n  loop [x]\n    A ->> B: y\n  end\n",
+  ],
+  [
+    "U+2029 before the string that starts the text of a box of a sequence diagram",
+    'sequenceDiagram\nbox\u2029"x"\nparticipant A\nend\n',
+    'sequenceDiagram\n  box "x"\n    participant A\n  end\n',
+  ],
+  [
     "U+2029 between a wrap prefix and its text",
     "sequenceDiagram\nA->>B: wrap:\u2029x\n",
     "sequenceDiagram\n  A ->> B: wrap:\u2029x\n",
@@ -1313,16 +1383,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A[x\n    ]\n",
   ],
   [
-    "U+2028 between the closing quote and the bracket of a flowchart label",
-    'flowchart LR\nA["x"\u2028]\n',
-    "flowchart LR\n  A[x\u2028]\n",
-  ],
-  [
-    "U+2028 in the title of a flowchart subgraph header",
-    "flowchart LR\nsubgraph S[ T\u2028]\nA\nend\n",
-    "flowchart LR\n  subgraph S[T\u2028]\n    A\n  end\n",
-  ],
-  [
     "U+2028 in the name of a flowchart subgraph in quotes",
     'flowchart TD\nsubgraph "A\u2028B"\nA\nend\n',
     'flowchart TD\n  subgraph "A\u2028B"\n    A\n  end\n',
@@ -1331,26 +1391,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after the name of a flowchart subgraph in quotes",
     'flowchart TD\nsubgraph "S"\u2029\nA\nend\n',
     'flowchart TD\n  subgraph "S"\u2029\n    A\n  end\n',
-  ],
-  [
-    "U+2029 between the name of a flowchart subgraph in quotes and its title",
-    'flowchart TD\nsubgraph "S" \u2029[T]\nA\nend\n',
-    "flowchart TD\n  subgraph S \u2029[T]\n    A\n  end\n",
-  ],
-  [
-    "U+2028 after the string of a flowchart click statement with a string over lines",
-    'flowchart LR\nA\nclick   A "x\ny"   \u2028  "t"\n',
-    'flowchart LR\n  A\n  click A "x\ny"   \u2028  "t"\n',
-  ],
-  [
-    "U+2029 between the closing quote and the bracket of a flowchart label",
-    'flowchart LR\nA["x"\u2029]\n',
-    "flowchart LR\n  A[x\u2029]\n",
-  ],
-  [
-    "U+2029 in the title of a flowchart subgraph header",
-    "flowchart LR\nsubgraph S[ T\u2029]\nA\nend\n",
-    "flowchart LR\n  subgraph S[T\u2029]\n    A\n  end\n",
   ],
   [
     "U+2028 before the label of an agentflow shape",
@@ -1371,31 +1411,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 before the title of an agentflow connector",
     "agentflow-beta TB\nconnector C[\u2029T]\n",
     "agentflow-beta TB\n  connector C[\u2029T]\n",
-  ],
-  [
-    "U+2029 after the string of a flowchart click statement with a string over lines",
-    'flowchart LR\nA\nclick   A "x\ny"   \u2029  "t"\n',
-    'flowchart LR\n  A\n  click A "x\ny"   \u2029  "t"\n',
-  ],
-  [
-    "U+2028 between the parts of a flowchart click statement with a string over lines",
-    'flowchart LR\nA\nclick   A\u2028"/u" "x\ny"\n',
-    'flowchart LR\n  A\n  click A\u2028"/u" "x\ny"\n',
-  ],
-  [
-    "U+2029 between the parts of a flowchart click statement with a string over lines",
-    'flowchart LR\nA\nclick   A\u2029"/u" "x\ny"\n',
-    'flowchart LR\n  A\n  click A\u2029"/u" "x\ny"\n',
-  ],
-  [
-    "U+2028 between the parentheses of a blank flowchart callback",
-    "flowchart TD\nA\nclick A call f(\u2028)",
-    "flowchart TD\n  A\n  click A call f(\u2028)\n",
-  ],
-  [
-    "U+2029 between the parentheses of a blank flowchart callback",
-    "flowchart TD\nA\nclick A call f(\u2029)",
-    "flowchart TD\n  A\n  click A call f(\u2029)\n",
   ],
   [
     "U+2028 in the text of a flowchart description block",
@@ -1451,16 +1466,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 between the keyword and the brace of a flowchart description block",
     "flowchart LR\naccDescr\u2028{a}\nA\n",
     "flowchart LR\n  accDescr: a\n  A\n",
-  ],
-  [
-    "U+2028 between a subgraph name and its title",
-    "flowchart LR\nsubgraph S\u2028[t]\nA\nend\n",
-    "flowchart LR\n  subgraph S\u2028[t]\n    A\n  end\n",
-  ],
-  [
-    "U+2029 and spaces between a subgraph name and its title",
-    "flowchart LR\nsubgraph S \u2029 [t]\nA\nend\n",
-    "flowchart LR\n  subgraph S \u2029 [t]\n    A\n  end\n",
   ],
   [
     "a comment line after U+2028 in a flowchart header",
@@ -1566,11 +1571,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "a `style` line with a `;`, U+2029, and a `;`",
     "flowchart LR\nA\n    style   A   fill:#f96;\u2029 ;\nB\n",
     "flowchart LR\n  A\n  style   A   fill:#f96;\u2029 ;\n  B\n",
-  ],
-  [
-    "U+2028 between the closing quote and the `|` of a flowchart edge label",
-    'flowchart TD\nA-->|"x"\u2028|B\n',
-    "flowchart TD\n  A -->|x\u2028| B\n",
   ],
   [
     "U+2029 between the graph keyword and its direction",
@@ -1945,34 +1945,9 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  A --\u2029* B\n",
   ],
   [
-    "U+2028 inside the brackets of a class label",
-    'classDiagram\nclass D[ "x"\u2028]\n',
-    'classDiagram\n  class D["x"\u2028]\n',
-  ],
-  [
-    "U+2029 inside the brackets of a class label",
-    'classDiagram\nclass D[ "x"\u2029]\n',
-    'classDiagram\n  class D["x"\u2029]\n',
-  ],
-  [
-    "U+2028 between the parentheses of a blank class callback",
-    "classDiagram\nclass A\nclick A call f(\u2028)",
-    "classDiagram\n  class A\n  click A call f(\u2028)\n",
-  ],
-  [
-    "U+2029 between the parentheses of a blank class callback",
-    "classDiagram\nclass A\nclick A call f(\u2029)",
-    "classDiagram\n  class A\n  click A call f(\u2029)\n",
-  ],
-  [
     "U+2028 before the `<<` of a class annotation",
     "classDiagram\nclass S\u2028<<i>>\n",
     "classDiagram\n  class S\u2028<<i>>\n",
-  ],
-  [
-    "U+2028 before the `:::` of a class",
-    "classDiagram\nclass A\u2028:::c\n",
-    "classDiagram\n  class A\u2028:::c\n",
   ],
   [
     "U+2029 after the `:::` of a class",
@@ -2010,49 +1985,14 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  A   -->   B\u2029%% keep\n  : x\n  class C\n",
   ],
   [
-    "U+2028 between the note keyword and its string",
-    'classDiagram\nclass A\nnote\u2028"x"\n',
-    'classDiagram\n  class A\n  note\u2028"x"\n',
-  ],
-  [
-    "U+2029 between the class of a note and its string",
-    'classDiagram\nclass A\nnote for A\u2029"x"\n',
-    'classDiagram\n  class A\n  note for A\u2029"x"\n',
-  ],
-  [
     "U+2028 between the class keyword and a backquoted name",
     "classDiagram\nclass\u2028`A B`\n",
     "classDiagram\n  class\u2028`A B`\n",
   ],
   [
-    "U+2029 between a link and its URL",
-    'classDiagram\nclass A\nlink A\u2029"u"\n',
-    'classDiagram\n  class A\n  link A\u2029"u"\n',
-  ],
-  [
-    "U+2028 between the URL and the tooltip of a link",
-    'classDiagram\nclass A\nlink A "u"\u2028"tip"\n',
-    'classDiagram\n  class A\n  link A "u"\u2028"tip"\n',
-  ],
-  [
     "U+2029 between the tooltip and the target of a link",
     'classDiagram\nclass A\nclick A href "u" "tip"\u2029_self\n',
     'classDiagram\n  class A\n  click A href "u" "tip"\u2029_self\n',
-  ],
-  [
-    "U+2028 between the cssClass keyword and its string",
-    'classDiagram\nclass A\ncssClass\u2028"A" c\n',
-    'classDiagram\n  class A\n  cssClass\u2028"A" c\n',
-  ],
-  [
-    "U+2029 between a callback and its tooltip",
-    'classDiagram\nclass A\nclick A call f()\u2029"tip"\n',
-    'classDiagram\n  class A\n  click A call f()\u2029"tip"\n',
-  ],
-  [
-    "U+2028 between a class name and its label",
-    'classDiagram\nclass A\u2028["x"]\n',
-    'classDiagram\n  class A\u2028["x"]\n',
   ],
   [
     "U+2029 between a class name and its generic type",
@@ -5067,16 +5007,6 @@ const ganttLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
-    "U+2028 between the parentheses of a blank Gantt callback",
-    "gantt\na : id1, 1d\nclick id1 call f(\u2028)",
-    "gantt\n  a : id1, 1d\n  click id1 call f(\u2028)\n",
-  ],
-  [
-    "U+2029 between the parentheses of a blank Gantt callback",
-    "gantt\na : id1, 1d\nclick id1 call f(\u2029)",
-    "gantt\n  a : id1, 1d\n  click id1 call f(\u2029)\n",
-  ],
-  [
     "U+2028 between the header and a statement",
     "gantt\u2028title T\n",
     "gantt\n  title T\n",
@@ -5331,11 +5261,6 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "U+2028 before the colon of a task",
     "journey\nA\u2028: 5\n",
     "journey\n  A\u2028: 5\n",
-  ],
-  [
-    "U+2028 before the second colon of a task",
-    "journey\nA: 5\u2028: Me\n",
-    "journey\n  A: 5\u2028: Me\n",
   ],
   [
     "U+2028 between the people of a task",
@@ -5614,11 +5539,6 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2029 inside a string",
     'requirementDiagram\nrequirement r {\ntext: "a\u2029b"\n}\n',
     'requirementDiagram\n  requirement r {\n    text: "a\u2029b"\n  }\n',
-  ],
-  [
-    "U+2028 before the colon of a field",
-    "requirementDiagram\nrequirement r {\nid\u2028: 1\n}\n",
-    "requirementDiagram\n  requirement r {\n    id\u2028: 1\n  }\n",
   ],
   [
     "U+2028 before the arrow of a relationship",
@@ -6652,11 +6572,6 @@ const xychartLineSeparatorExamples: readonly (readonly [
     "xychart\n  title a\u2029b\n",
   ],
   [
-    "U+2028 after a title keyword",
-    "xychart\ntitle\u2028T\n",
-    'xychart\n  title\u2028"T"\n',
-  ],
-  [
     "U+2028 between the words of a category",
     "xychart\nx-axis [a\u2028b, c]\n",
     "xychart\n  x-axis [a\u2028b, c]\n",
@@ -6665,16 +6580,6 @@ const xychartLineSeparatorExamples: readonly (readonly [
     "U+2028 after a comma of the values",
     "xychart\nline [1,\u20282]\n",
     "xychart\n  line [1,\u20282]\n",
-  ],
-  [
-    "U+2028 before the bracket of a plot",
-    "xychart\nline\u2028[1]\n",
-    "xychart\n  line\u2028[1]\n",
-  ],
-  [
-    "U+2028 between a value and its label",
-    'xychart\nline [1\u2028"a"]\n',
-    'xychart\n  line [1\u2028"a"]\n',
   ],
   [
     "U+2028 around the arrow of a range",
@@ -7116,16 +7021,6 @@ const blockLineSeparatorExamples: readonly (readonly [
     "U+2028 around the arrow of an edge",
     "block-beta\nA\u2028-->\u2028B\n",
     "block-beta\n  A\u2028-->\u2028B\n",
-  ],
-  [
-    "U+2028 between an id and its shape",
-    'block-beta\nA\u2028("x")\n',
-    'block-beta\n  A\u2028("x")\n',
-  ],
-  [
-    "U+2028 before the colon of a width",
-    "block-beta\nA\u2028:3\n",
-    "block-beta\n  A\u2028:3\n",
   ],
   [
     "U+2028 after columns",
@@ -9273,6 +9168,1049 @@ describe("a class diagram with a space in place of a line separator that is reje
       await expect(format(input)).rejects.toBeInstanceOf(SyntaxError)
     },
   )
+})
+
+const markGapExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction past another separator",
+    "C4Context\naccTitle\u2028: x\u2028direction LR\n",
+    "C4Context\n  accTitle: x\u2028direction LR\n",
+  ],
+  [
+    "U+2028 before the comment of an ER attribute that has no key",
+    'erDiagram\nA {\nstring `b`\u2028"direction LR"\n}\n',
+    'erDiagram\n  A {\n    string `b` "direction LR"\n  }\n',
+  ],
+  [
+    "U+2028 between the closing quote and the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2028 in the title of a flowchart subgraph header",
+    "flowchart LR\nsubgraph S[ T\u2028]\nA\nend\n",
+    "flowchart LR\n  subgraph S[T]\n    A\n  end\n",
+  ],
+  [
+    "U+2029 between the name of a flowchart subgraph in quotes and its title",
+    'flowchart TD\nsubgraph "S" \u2029[T]\nA\nend\n',
+    "flowchart TD\n  subgraph S[T]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 after the string of a flowchart click statement with a string over lines",
+    'flowchart LR\nA\nclick   A "x\ny"   \u2028  "t"\n',
+    'flowchart LR\n  A\n  click A "x\ny" "t"\n',
+  ],
+  [
+    "U+2029 between the closing quote and the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2029]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2029 in the title of a flowchart subgraph header",
+    "flowchart LR\nsubgraph S[ T\u2029]\nA\nend\n",
+    "flowchart LR\n  subgraph S[T]\n    A\n  end\n",
+  ],
+  [
+    "U+2029 after the string of a flowchart click statement with a string over lines",
+    'flowchart LR\nA\nclick   A "x\ny"   \u2029  "t"\n',
+    'flowchart LR\n  A\n  click A "x\ny" "t"\n',
+  ],
+  [
+    "U+2028 between the parts of a flowchart click statement with a string over lines",
+    'flowchart LR\nA\nclick   A\u2028"/u" "x\ny"\n',
+    'flowchart LR\n  A\n  click A "/u" "x\ny"\n',
+  ],
+  [
+    "U+2029 between the parts of a flowchart click statement with a string over lines",
+    'flowchart LR\nA\nclick   A\u2029"/u" "x\ny"\n',
+    'flowchart LR\n  A\n  click A "/u" "x\ny"\n',
+  ],
+  [
+    "U+2028 between the parentheses of a blank flowchart callback",
+    "flowchart TD\nA\nclick A call f(\u2028)",
+    "flowchart TD\n  A\n  click A call f()\n",
+  ],
+  [
+    "U+2029 between the parentheses of a blank flowchart callback",
+    "flowchart TD\nA\nclick A call f(\u2029)",
+    "flowchart TD\n  A\n  click A call f()\n",
+  ],
+  [
+    "U+2028 between a subgraph name and its title",
+    "flowchart LR\nsubgraph S\u2028[t]\nA\nend\n",
+    "flowchart LR\n  subgraph S[t]\n    A\n  end\n",
+  ],
+  [
+    "U+2029 and spaces between a subgraph name and its title",
+    "flowchart LR\nsubgraph S \u2029 [t]\nA\nend\n",
+    "flowchart LR\n  subgraph S[t]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 between the closing quote and the `|` of a flowchart edge label",
+    'flowchart TD\nA-->|"x"\u2028|B\n',
+    "flowchart TD\n  A -->|x| B\n",
+  ],
+  [
+    "U+2028 inside the brackets of a class label",
+    'classDiagram\nclass D[ "x"\u2028]\n',
+    'classDiagram\n  class D["x"]\n',
+  ],
+  [
+    "U+2029 inside the brackets of a class label",
+    'classDiagram\nclass D[ "x"\u2029]\n',
+    'classDiagram\n  class D["x"]\n',
+  ],
+  [
+    "U+2028 between the parentheses of a blank class callback",
+    "classDiagram\nclass A\nclick A call f(\u2028)",
+    "classDiagram\n  class A\n  click A call f()\n",
+  ],
+  [
+    "U+2029 between the parentheses of a blank class callback",
+    "classDiagram\nclass A\nclick A call f(\u2029)",
+    "classDiagram\n  class A\n  click A call f()\n",
+  ],
+  [
+    "U+2028 before the `:::` of a class",
+    "classDiagram\nclass A\u2028:::c\n",
+    "classDiagram\n  class A:::c\n",
+  ],
+  [
+    "U+2028 between the note keyword and its string",
+    'classDiagram\nclass A\nnote\u2028"x"\n',
+    'classDiagram\n  class A\n  note "x"\n',
+  ],
+  [
+    "U+2029 between the class of a note and its string",
+    'classDiagram\nclass A\nnote for A\u2029"x"\n',
+    'classDiagram\n  class A\n  note for A "x"\n',
+  ],
+  [
+    "U+2029 between a link and its URL",
+    'classDiagram\nclass A\nlink A\u2029"u"\n',
+    'classDiagram\n  class A\n  link A "u"\n',
+  ],
+  [
+    "U+2028 between the URL and the tooltip of a link",
+    'classDiagram\nclass A\nlink A "u"\u2028"tip"\n',
+    'classDiagram\n  class A\n  link A "u" "tip"\n',
+  ],
+  [
+    "U+2028 between the cssClass keyword and its string",
+    'classDiagram\nclass A\ncssClass\u2028"A" c\n',
+    'classDiagram\n  class A\n  cssClass "A" c\n',
+  ],
+  [
+    "U+2029 between a callback and its tooltip",
+    'classDiagram\nclass A\nclick A call f()\u2029"tip"\n',
+    'classDiagram\n  class A\n  click A call f() "tip"\n',
+  ],
+  [
+    "U+2028 between a class name and its label",
+    'classDiagram\nclass A\u2028["x"]\n',
+    'classDiagram\n  class A["x"]\n',
+  ],
+  [
+    "U+2028 between the parentheses of a blank Gantt callback",
+    "gantt\na : id1, 1d\nclick id1 call f(\u2028)",
+    "gantt\n  a : id1, 1d\n  click id1 call f()\n",
+  ],
+  [
+    "U+2029 between the parentheses of a blank Gantt callback",
+    "gantt\na : id1, 1d\nclick id1 call f(\u2029)",
+    "gantt\n  a : id1, 1d\n  click id1 call f()\n",
+  ],
+  [
+    "U+2028 before the second colon of a task",
+    "journey\nA: 5\u2028: Me\n",
+    "journey\n  A: 5: Me\n",
+  ],
+  [
+    "U+2028 before the colon of a field",
+    "requirementDiagram\nrequirement r {\nid\u2028: 1\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before the bracket of a plot",
+    "xychart\nline\u2028[1]\n",
+    "xychart\n  line [1]\n",
+  ],
+  [
+    "U+2028 between a value and its label",
+    'xychart\nline [1\u2028"a"]\n',
+    'xychart\n  line [1 "a"]\n',
+  ],
+  [
+    "U+2028 between an id and its shape",
+    'block-beta\nA\u2028("x")\n',
+    'block-beta\n  A("x")\n',
+  ],
+  [
+    "U+2028 before the colon of a width",
+    "block-beta\nA\u2028:3\n",
+    "block-beta\n  A:3\n",
+  ],
+  [
+    "flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call",
+    'flowchart LR\nA\nclick A cb  \u2029  "tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "flowchart: U+2029 between the callback and the tooltip of a click without call",
+    'flowchart LR\nA\nclick A cb\u2029"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "er U+2028 after a comma",
+    "erDiagram\nA ||--o{ B : has\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
+    "erDiagram\n  A ||--o{ B : has\n  classDef k fill: red, : b\n  style A fill: red, : b\n",
+  ],
+  [
+    "U+2028 before the quote of the label of a link of a block diagram",
+    'block-beta\n  A --\u2028"  " --> B\n',
+    'block-beta\n  A -- "  " --> B\n',
+  ],
+  [
+    "U+2028 before the bracket of a block diagram shape",
+    'block-beta\n  A\u2028["x"]\n',
+    'block-beta\n  A["x"]\n',
+  ],
+  [
+    "U+2028 before the `]` of a block diagram `columns` line",
+    "block-beta\n  columns\u2028]\n  A\n",
+    "block-beta\n  columns ]\n  A\n",
+  ],
+  [
+    "U+2028 before the string of an accDescr line of a C4 diagram",
+    'C4Context\naccDescr:\u2028"T"\nPerson(a, "A")\n',
+    'C4Context\n  accDescr: "T"\n  Person(a, "A")\n',
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a C4 diagram",
+    "C4Context\naccTitle\u2028: Value\n",
+    "C4Context\n  accTitle: Value\n",
+  ],
+  [
+    "U+2028 before the `(` of a class relation",
+    "classDiagram\nA\u2028()--() B\n",
+    "classDiagram\n  A ()--() B\n",
+  ],
+  [
+    "U+2028 before the comment of an ER attribute",
+    'erDiagram\nA {\n int a PK\u2028"x"\n string b\n}',
+    'erDiagram\n  A {\n    int a PK "x"\n    string b\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a Gantt click statement",
+    'gantt\nclick zz href\u2028"u"',
+    'gantt\n  click zz href "u"\n',
+  ],
+  [
+    "U+2028 before the string with a text of the title of a quadrant chart",
+    'quadrantChart\ntitle\u2028"T"\n',
+    'quadrantChart\n  title "T"\n',
+  ],
+  [
+    "U+2028 before the string of the title of a quadrant chart",
+    'quadrantChart\ntitle\u2028""\n',
+    'quadrantChart\n  title ""\n',
+  ],
+  [
+    "U+2028 before the string of an accTitle line of a requirement diagram",
+    'requirementDiagram\naccTitle:\u2028""\n',
+    'requirementDiagram\n  accTitle: ""\n',
+  ],
+  [
+    "U+2028 before the string of a links statement of a sequence diagram",
+    'sequenceDiagram\nparticipant A\nlinks A:\u2028"a😀"\n',
+    'sequenceDiagram\n  participant A\n  links A: "a😀"\n',
+  ],
+  [
+    "U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA ->> B\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 before the string of a state statement",
+    'stateDiagram-v2\nstate x\u2028""\n{\nB\n}\n',
+    'stateDiagram-v2\n  state x "" {\n    B\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a state statement",
+    "stateDiagram-v2\n  state\u2028[*] {\n    B\n  }\n",
+    "stateDiagram-v2\n  state [*] {\n    B\n  }\n",
+  ],
+  [
+    "U+2028 before the string of an event of a timeline",
+    "timeline\n  a :\u2028\"b\" : 'c' : {d} : (e) : [f]\n",
+    "timeline\n  a : \"b\" : 'c' : {d} : (e) : [f]\n",
+  ],
+  [
+    "U+2028 before the second colon of an event of a timeline",
+    "timeline\n  a : x:\u2028:y\n",
+    "timeline\n  a : x : :y\n",
+  ],
+  [
+    "U+2028 before the bracket of the event of a task of a timeline",
+    "timeline\n    section abc-123\n      task1:\u2028[event1](http://example.com)\n      task2: event2: event3\n   ",
+    "timeline\n  section abc-123\n    task1 : [event1](http://example.com)\n    task2 : event2 : event3\n",
+  ],
+  [
+    "U+2028 before the closing bracket of a plot of an XY chart",
+    "xychart-beta\n line [ 1 , 2\u2028]\n",
+    "xychart-beta\n  line [1, 2]\n",
+  ],
+  [
+    "U+2028 between the title keyword of an XY chart and its text",
+    "xychart-beta\ntitle\u2028T\nline [1]\n",
+    'xychart-beta\n  title "T"\n  line [1]\n',
+  ],
+  [
+    "agentflow: U+2029 before the tooltip after the call of a click",
+    'agentflow-beta TB\nA\nclick A call go(1)\u2029"tip"\n',
+    'agentflow-beta TB\n  A\n  click A call go(1) "tip"\n',
+  ],
+  [
+    "spaces beside U+2029 before the colon of a state",
+    "stateDiagram-v2\nA  \u2029  : a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "tabs beside U+2029 before the colon of a state",
+    "stateDiagram-v2\nA\t\u2029\t: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "no-break spaces beside U+2029 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u00a0\u2029\u00a0"b c" as D\n',
+    'stateDiagram-v2\n  state "b c" as D\n',
+  ],
+  [
+    "two U+2028 before the marks of one line of a state",
+    "stateDiagram-v2\nA\u2028:::c\u2028: a\n",
+    "stateDiagram-v2\n  A:::c: a\n",
+  ],
+  [
+    "U+2028 before the colon of a state with a word that ends in direction",
+    "stateDiagram-v2\nA\u2028: redirection\n",
+    "stateDiagram-v2\n  A: redirection\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction as a word that no direction value follows",
+    "stateDiagram-v2\nA\u2028: the direction of travel\n",
+    "stateDiagram-v2\n  A: the direction of travel\n",
+  ],
+  [
+    "U+2029 before the colon of a transition of a state with direction at the end of the text",
+    "stateDiagram-v2\nA --> B\u2029: x direction",
+    "stateDiagram-v2\n  A --> B : x direction\n",
+  ],
+  [
+    "U+2029 before the colon of a style that follows a comma in a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  style A fill: red, : b\n",
+  ],
+  [
+    "U+2028 before the colon of a line of a state after its direction line",
+    "stateDiagram-v2\nA : direction TB\u2028: x\n",
+    "stateDiagram-v2\n  A : direction TB : x\n",
+  ],
+  [
+    "U+2029 before the colon of a line of a state after its direction line",
+    "stateDiagram-v2\nA : direction TB\u2029: x\n",
+    "stateDiagram-v2\n  A : direction TB : x\n",
+  ],
+  [
+    "U+2028 before the colon of a line of a state after direction and its value",
+    "stateDiagram-v2\nA : x direction LR \u2028 : y\n",
+    "stateDiagram-v2\n  A : x direction LR : y\n",
+  ],
+  [
+    "U+2028 before the initial and final state mark of a state after its direction line",
+    "stateDiagram-v2\nA : direction LR\u2028[*]\n",
+    "stateDiagram-v2\n  A : direction LR [*]\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label with a lower-case direction value",
+    'classDiagram\nclass A\u2028["x direction lr"]\n',
+    'classDiagram\n  class A["x direction lr"]\n',
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a C4 diagram with a capitalized direction",
+    "C4Context\naccTitle\u2028: x Direction LR\n",
+    "C4Context\n  accTitle: x Direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a C4 diagram with direction inside a word and no value",
+    "C4Context\naccTitle\u2028: directionless\n",
+    "C4Context\n  accTitle: directionless\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of an ER diagram with direction and a value",
+    "erDiagram\naccTitle\u2028: direction LR\n",
+    "erDiagram\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of an accDescr line of an ER diagram",
+    "erDiagram\naccDescr\u2028: D\n",
+    "erDiagram\n  accDescr: D\n",
+  ],
+  [
+    "U+2028 before the colon of an accTitle line of a requirement diagram with direction and a value",
+    "requirementDiagram\naccTitle\u2028: direction lr\n",
+    "requirementDiagram\naccTitle: direction lr\n",
+  ],
+  [
+    "U+2028 before the comment of an ER attribute that holds direction and a value",
+    'erDiagram\nA {\nstring b PK\u2028"direction LR"\n}\n',
+    'erDiagram\n  A {\n    string b PK "direction LR"\n  }\n',
+  ],
+]
+
+/**
+ * A U+2028 or U+2029 before a word, before a brace, and before the style
+ * rule of a timeline stays as written, as does one before the mark of a line
+ * of a state diagram that reads `direction` as a word, and one in a
+ * `classDef` or a `style` statement of a state diagram (docs/sequence.md, Line
+ * separators before a mark).
+ */
+const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays",
+    'classDiagram\nclass A\u2028["classDef:#x direc;tion LR"]\n',
+    'classDiagram\n  class A\u2028["classDef:#x direc;tion LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays",
+    'classDiagram\nclass A\u2028["style:#x direc;tion LR"]\n',
+    'classDiagram\n  class A\u2028["style:#x direc;tion LR"]\n',
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays",
+    "C4Context\naccTitle\u2028: style:#x direc;tion LR\n",
+    "C4Context\n  accTitle\u2028: style:#x direc;tion LR\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays",
+    'classDiagram\nclass style\u2028["a:#f;b"]\n',
+    'classDiagram\n  class style\u2028["a:#f;b"]\n',
+  ],
+  [
+    "U+2029 before the bracket of a class label whose semicolon the line rule would then ignore stays",
+    'classDiagram\nclass style\u2029["a:#f;b"]\n',
+    'classDiagram\n  class style\u2029["a:#f;b"]\n',
+  ],
+  [
+    "U+2029 before the colon of a sequence message on a line with an ignored semicolon stays",
+    "sequenceDiagram\nA->>B\u2029: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B\u2029: style x:#f00;\n",
+  ],
+  [
+    "U+2028 before the colon of a sequence message on a line with an ignored semicolon stays",
+    "sequenceDiagram\nA->>B\u2028: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B\u2028: style x:#f00;\n",
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction in a namespace stays",
+    'classDiagram\nnamespace N {\nclass A\u2028["x direction LR"]\n}\n',
+    'classDiagram\n  namespace N {\n    class A\u2028["x direction LR"]\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement with a direction in a composite state stays",
+    'stateDiagram-v2\nstate X {\nstate\u2028"direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    state\u2028"direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the colon of a state after a direction line that wins stays",
+    "stateDiagram-v2\nA : direction TB\u2028: direction LR\n",
+    "stateDiagram-v2\n  A : direction TB\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a state that takes a direction line from an earlier one stays",
+    "stateDiagram-v2\nA : direction LR\u2028: direction TB\n",
+    "stateDiagram-v2\n  A : direction LR\u2028: direction TB\n",
+  ],
+  [
+    "U+2028 before the string of a C4 accDescr line with a direction stays",
+    'C4Context\naccDescr:\u2028"direction LR"\n',
+    'C4Context\n  accDescr:\u2028"direction LR"\n',
+  ],
+  [
+    "U+2028 before the string of a flowchart accTitle line with a direction stays",
+    'flowchart TD\naccTitle:\u2028"direction LR"\nA\n',
+    'flowchart TD\naccTitle:\u2028"direction LR"\n  A\n',
+  ],
+  [
+    "U+2028 before a style rule of a timeline stays, since the line rule cuts the rule at it",
+    "timeline\n  mystyle :\u2028x:#y;#z\n",
+    "timeline\n  mystyle :\u2028x:#y;#z\n",
+  ],
+  [
+    "U+2029 before a style rule of a timeline stays, since the line rule cuts the rule at it",
+    "timeline\n  mystyle :\u2029x:#y;#z\n",
+    "timeline\n  mystyle :\u2029x:#y;#z\n",
+  ],
+  [
+    "U+2028 before a brace of an accDescr block of a class diagram stays",
+    "classDiagram\n  accDescr\u2028{ direction RL }\n  class A\n",
+    "classDiagram\n  accDescr\u2028{ direction RL }\n  class A\n",
+  ],
+  [
+    "U+2029 before a brace of an accDescr block of a requirement diagram stays",
+    "requirementDiagram\n  accDescr\u2029{ direction RL }\n  requirement r1 {\n    id: 1\n  }\n",
+    "requirementDiagram\n  accDescr\u2029{ direction RL }\n  requirement r1 {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before a word after a class name stays",
+    "classDiagram\n  class A\u2028 direction LR\n",
+    "classDiagram\n  class A\u2028 direction LR\n",
+  ],
+  [
+    "U+2028 before the data block of a participant of a sequence diagram stays",
+    'sequenceDiagram\n  participant A\u2028@{ "type": "actor" }\n',
+    'sequenceDiagram\n  participant A\u2028@{ "type": "actor" }\n',
+  ],
+  [
+    "U+2028 between the flow word and the name of an agentflow stays",
+    "agentflow-beta TB\n  flow\u2028F\n    A\n  end\n",
+    "agentflow-beta TB\n  flow\u2028F\n    A\n  end\n",
+  ],
+  [
+    "U+2029 between a participant word and its name stays",
+    "sequenceDiagram\n  participant\u2029A\n",
+    "sequenceDiagram\n  participant\u2029A\n",
+  ],
+  [
+    "U+2028 between the id and the callback of a flowchart click statement stays",
+    "flowchart LR\n  A\n  click A\u2028cb\n",
+    "flowchart LR\n  A\n  click A\u2028cb\n",
+  ],
+  [
+    "U+2028 inside the title of a flowchart subgraph header stays",
+    "flowchart LR\n  subgraph S[a\u2028b]\n    A\n  end\n",
+    "flowchart LR\n  subgraph S[a\u2028b]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 before the closing parenthesis of the directions of a block arrow stays",
+    'block-beta\nA<["x"]>(right, down\u2028)\n',
+    'block-beta\n  A<["x"]>(right, down\u2028)\n',
+  ],
+  [
+    "U+2029 before the closing parenthesis of the directions of a block arrow stays",
+    'block-beta\nA<["x"]>(right, down\u2029)\n',
+    'block-beta\n  A<["x"]>(right, down\u2029)\n',
+  ],
+  [
+    "U+2028 after the opening parenthesis of the directions of a block arrow stays",
+    'block-beta\nA<["x"]>(\u2028right, down)\n',
+    'block-beta\n  A<["x"]>(\u2028right, down)\n',
+  ],
+  [
+    "U+2028 before the `:::` of a state",
+    "stateDiagram-v2\nA\u2028:::c\nclassDef c fill:#f00\n",
+    "stateDiagram-v2\n  A:::c\n  classDef c fill: #f00\n",
+  ],
+  [
+    "U+2029 before the `:::` of a state",
+    "stateDiagram-v2\nA\u2029:::c\nclassDef c fill:#f00\n",
+    "stateDiagram-v2\n  A:::c\n  classDef c fill: #f00\n",
+  ],
+  [
+    "a tab before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\t\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a no-break space before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u00a0\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+3000 before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u3000\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a vertical tab before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u000b\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a form feed before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u000c\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+FEFF before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\ufeff\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2002 before U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2002\u2028]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a tab after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\t]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a no-break space after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u00a0]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+3000 after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u3000]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a vertical tab after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u000b]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a form feed after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u000c]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+FEFF after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\ufeff]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2002 after U+2028 before the bracket of a flowchart label",
+    'flowchart LR\nA["x"\u2028\u2002]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "a tab before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\t\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a no-break space before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u00a0\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+3000 before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u3000\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a vertical tab before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u000b\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a form feed before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u000c\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+FEFF before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\ufeff\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+2002 before U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2002\u2028: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a tab after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\t: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a no-break space after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u00a0: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+3000 after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u3000: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a vertical tab after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u000b: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a form feed after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u000c: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+FEFF after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\ufeff: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "U+2002 after U+2028 before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B\u2028\u2002: x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "agentflow: U+2028 before the string of a click href",
+    'agentflow-beta TB\nA\nclick A href\u2028"/u"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u"\n',
+  ],
+  [
+    "agentflow: U+2028 before the string after the id of a click",
+    'agentflow-beta TB\nA\nclick A\u2028"/u"\n',
+    'agentflow-beta TB\n  A\n  click A "/u"\n',
+  ],
+  [
+    "agentflow: U+2028 before the tooltip after the string of a click",
+    'agentflow-beta TB\nA\nclick A href "/u"\u2028"tip"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u" "tip"\n',
+  ],
+  [
+    "agentflow: U+2028 before the tooltip after the call of a click",
+    'agentflow-beta TB\nA\nclick A call go(1)\u2028"tip"\n',
+    'agentflow-beta TB\n  A\n  click A call go(1) "tip"\n',
+  ],
+  [
+    "agentflow: U+2029 before the string of a click href",
+    'agentflow-beta TB\nA\nclick A href\u2029"/u"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u"\n',
+  ],
+  [
+    "U+2028 before the colon of a state",
+    "stateDiagram-v2\nA\u2028: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "U+2029 before the colon of a state",
+    "stateDiagram-v2\nA\u2029: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "U+2028 before the colon of a state after an arrow",
+    "stateDiagram-v2\nA --> B\nB\u2028: a\n",
+    "stateDiagram-v2\n  A --> B\n  B: a\n",
+  ],
+  [
+    "U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u2028[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+2028 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u2028"a b" as A\n',
+    'stateDiagram-v2\n  state "a b" as A\n',
+  ],
+  [
+    "U+2029 before the string after the state keyword",
+    'stateDiagram-v2\nstate\u2029"a b" as A\n',
+    'stateDiagram-v2\n  state "a b" as A\n',
+  ],
+  [
+    "U+2029 between an id and its shape of a block diagram",
+    'block-beta\nA\u2029("x")\n',
+    'block-beta\n  A("x")\n',
+  ],
+  [
+    "U+2029 before the bar of the label of a flowchart edge",
+    'flowchart TD\nA-->|"x"\u2029|B\n',
+    "flowchart TD\n  A -->|x| B\n",
+  ],
+  [
+    "U+2029 before the colon of a width of a block diagram",
+    "block-beta\nA\u2029:3\n",
+    "block-beta\n  A:3\n",
+  ],
+  [
+    "U+2029 before the colon of an item of a requirement",
+    "requirementDiagram\nrequirement r {\nid\u2029: 1\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
+  ],
+  [
+    "U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u2028"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "tabs beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\t\u2028\t"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "no-break spaces beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u00a0\u2028\u00a0"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+2028 and a space between an id and its shape of a block diagram",
+    'block-beta\nA \u2028("x")\n',
+    'block-beta\n  A("x")\n',
+  ],
+  [
+    "U+2028 and a space before the bar of the label of a flowchart edge",
+    'flowchart LR\nA-->|"x"\u2028 |B\n',
+    "flowchart LR\n  A -->|x| B\n",
+  ],
+  [
+    "U+2028 and spaces between the parentheses of a blank flowchart callback",
+    "flowchart TD\nA\nclick A call f( \u2028 )\n",
+    "flowchart TD\n  A\n  click A call f()\n",
+  ],
+  [
+    "U+2029 and a space before the bracket of a flowchart label",
+    'flowchart LR\nA["x" \u2029 ]\n',
+    "flowchart LR\n  A[x]\n",
+  ],
+  [
+    "U+2029 and a space before the colon of a message of a sequence diagram",
+    "sequenceDiagram\nA->>B \u2029 : x\n",
+    "sequenceDiagram\n  A ->> B: x\n",
+  ],
+  [
+    "a tab beside U+2029 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\t\u2029\t"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "no-break spaces beside U+2029 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u00a0\u2029\u00a0"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+3000 beside U+2028 before the tooltip of a click",
+    'flowchart LR\nA\nclick A cb\u3000\u2028\u3000"tip"\n',
+    'flowchart LR\n  A\n  click A cb "tip"\n',
+  ],
+  [
+    "U+2029 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u2029[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "spaces beside U+2028 before the colon of a state",
+    "stateDiagram-v2\nA  \u2028  : a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "tabs beside U+2028 before the colon of a state",
+    "stateDiagram-v2\nA\t\u2028\t: a\n",
+    "stateDiagram-v2\n  A: a\n",
+  ],
+  [
+    "two U+2028 before marks on a line of a state",
+    'stateDiagram-v2\nA \u2028: a\nstate \u2028"b c" as D\n',
+    'stateDiagram-v2\n  A: a\n  state "b c" as D\n',
+  ],
+  [
+    "agentflow: U+2029 before the string after the id of a click",
+    'agentflow-beta TB\nA\nclick A\u2029"/u"\n',
+    'agentflow-beta TB\n  A\n  click A "/u"\n',
+  ],
+  [
+    "agentflow: U+2029 before the tooltip after the string of a click",
+    'agentflow-beta TB\nA\nclick A href "/u"\u2029"tip"\n',
+    'agentflow-beta TB\n  A\n  click A href "/u" "tip"\n',
+  ],
+  [
+    "tabs beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\t\u2028\t[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "no-break spaces beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u00a0\u2028\u00a0[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+3000 beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->\u3000\u2028\u3000[*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "spaces beside U+2028 before the bracket of a state after an arrow",
+    "stateDiagram-v2\nA -->  \u2028  [*]\n",
+    "stateDiagram-v2\n  A --> [*]\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction in a longer word",
+    "stateDiagram-v2\nA\u2028: direction TBX\n",
+    "stateDiagram-v2\n  A\u2028: direction TBX\n",
+  ],
+  [
+    "U+2029 at the start of a line before the bracket of a state",
+    "stateDiagram-v2\n\u2029[*] --> A\n",
+    "stateDiagram-v2\n\u2029[*] --> A\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and its value on the next line",
+    "stateDiagram-v2\nA\u2028: x direction\nLR\n",
+    "stateDiagram-v2\n  A\u2028: x direction\nLR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and its value after a comment line",
+    "stateDiagram-v2\nA\u2028: x direction\n%% c\nLR\n",
+    "stateDiagram-v2\n  A\u2028: x direction\n%% c\nLR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction in capitals",
+    "stateDiagram-v2\nA\u2028: DIRECTION lr\n",
+    "stateDiagram-v2\n  A\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a state with a tab between direction and its value",
+    "stateDiagram-v2\nA\u2028: direction\tRL\n",
+    "stateDiagram-v2\n  A\u2028: direction\tRL\n",
+  ],
+  [
+    "U+2029 before the colon in a classDef line of a state, with a colour after a comma",
+    "stateDiagram-v2\nA\nclassDef c fill:#f00,stroke\u2029:#00f\nclass A c\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:#f00,stroke\u2029:#00f\n  class A c\n",
+  ],
+  [
+    "U+2029 after the colon in a classDef line of a state, before a colour",
+    "stateDiagram-v2\nA\nclassDef c fill:\u2029#f00\nclass A c\n",
+    "stateDiagram-v2\n  A\n  classDef c fill:\u2029#f00\n  class A c\n",
+  ],
+  [
+    "U+2029 after the comma of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+  ],
+  [
+    "U+2029 after the colon of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00\n",
+  ],
+  [
+    "U+2029 before the colon of the second style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,stroke\u2029:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,stroke\u2029:#00f\n",
+  ],
+  [
+    "U+2029 before the colon of the first style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill\u2029:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill\u2029:#f00\n",
+  ],
+  [
+    "U+2029 inside the value of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A stroke:#00f,stroke-width:\u20294px\n",
+    "stateDiagram-v2\n  A\n  style A stroke:#00f,stroke-width:\u20294px\n",
+  ],
+  [
+    "U+2029 before the comma of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A fill:#f00\u2029,stroke:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00\u2029,stroke:#00f\n",
+  ],
+  [
+    "U+2029 before the first style of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle\u2028: direction LR\n",
+    "C4Context\n  accTitle\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle\u2029: direction LR\n",
+    "C4Context\n  accTitle\u2029: direction LR\n",
+  ],
+  [
+    "U+2028 between spaces before the colon of a C4 accTitle line with a direction stays",
+    "C4Context\naccTitle \u2028 : direction LR\n",
+    "C4Context\n  accTitle \u2028 : direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction after a word stays",
+    "C4Context\naccTitle\u2028: x direction  LR\n",
+    "C4Context\n  accTitle\u2028: x direction  LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accDescr line with a direction stays",
+    "C4Context\naccDescr\u2028: direction LR\n",
+    "C4Context\n  accDescr\u2028: direction LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with direction and a value inside words stays",
+    "C4Context\naccTitle\u2028: redirection BTx\n",
+    "C4Context\n  accTitle\u2028: redirection BTx\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that a directive splits stays",
+    "C4Context\naccTitle\u2028: dir%%{init: {}}%%ection LR\n",
+    "C4Context\n  accTitle\u2028: dir%%{init: {}}%%ection LR\n",
+  ],
+  [
+    "U+2028 before the colon of a C4 accTitle line with a direction that a directive over two lines splits stays",
+    "C4Context\naccTitle\u2028: dir%%{init:\n{}}%%ection LR\n",
+    "C4Context\n  accTitle\u2028: dir%%{init:\n{}}%%ection LR\n",
+  ],
+  [
+    "U+2028 before the label of a class namespace with a direction stays",
+    'classDiagram\nnamespace N\u2028["x direction LR"] {\nclass A\n}\n',
+    'classDiagram\n  namespace N\u2028["x direction LR"] {\n    class A\n  }\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction stays",
+    'classDiagram\nclass A\u2028["x direction LR"]\n',
+    'classDiagram\n  class A\u2028["x direction LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label that is a direction stays",
+    'classDiagram\nclass A\u2028["direction LR"]\n',
+    'classDiagram\n  class A\u2028["direction LR"]\n',
+  ],
+  [
+    "U+2028 before the bracket of a class label with a direction that a directive splits stays",
+    'classDiagram\nclass A\u2028["x dir%%{init: {}}%%ection LR"]\n',
+    'classDiagram\n  class A\u2028["x dir%%{init: {}}%%ection LR"]\n',
+  ],
+  [
+    "U+2028 before the colon of a class accTitle line with a direction stays",
+    "classDiagram\naccTitle\u2028: direction LR\n",
+    "classDiagram\n  accTitle\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 before the colon of a class accDescr line with a direction stays",
+    "classDiagram\naccDescr\u2029: x direction TB\n",
+    "classDiagram\n  accDescr\u2029: x direction TB\n",
+  ],
+  [
+    "U+2028 before the string of a state statement with a direction that a directive splits stays",
+    'stateDiagram-v2\nstate\u2028"x dir%%{init: {}}%%ection LR" as A\n',
+    'stateDiagram-v2\n  state\u2028"x dir%%{init: {}}%%ection LR" as A\n',
+  ],
+  [
+    "U+2029 before the colon of a state with the direction value BT stays",
+    "stateDiagram-v2\nA\u2029: direction BT\n",
+    "stateDiagram-v2\n  A\u2029: direction BT\n",
+  ],
+  [
+    "U+2028 before the colon of a state with direction and a value inside words stays",
+    "stateDiagram-v2\nA\u2028: redirection LRx\n",
+    "stateDiagram-v2\n  A\u2028: redirection LRx\n",
+  ],
+]
+
+describe("a line separator before a mark that no word follows", () => {
+  it.each(markGapExamples)(
+    "prints %s as spaces",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+describe("a line separator that stays: before a word, a brace, or a style rule, and inside a direction", () => {
+  it.each(markGapKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 describe("a flowchart with a line separator", () => {
@@ -18131,13 +19069,13 @@ describe("an architecture description with a separator before its comment", () =
   it("architecture description: U+2028 and a comment before an empty block", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2028%% c\n{}\n",
-      "architecture-beta\n  accDescr\n    %% c\n  {}\n",
+      "architecture-beta\n  accDescr\n    %% c\n    {}\n",
     )
   })
   it("architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2029%%{x}%% %% c\n\n{}",
-      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n  {}\n",
+      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n    {}\n",
     )
   })
 })
@@ -48407,42 +49345,42 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "gitGraph: a form feed",
       "gitGraph\naccDescr {\nx\f\n\n  \ny  \n}\ncommit\n",
-      "gitGraph\n  accDescr {\n    x\f\n\n\n    y\n  }\n  commit\n",
+      "gitGraph\n  accDescr {\n    x\f\n\n    y\n  }\n  commit\n",
     ],
     [
       "pie: a form feed",
       'pie\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'pie\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "A": 1\n',
+      'pie\n  accDescr {\n    x\f\n\n    y\n  }\n  "A": 1\n',
     ],
     [
       "agentflow: a form feed",
       "agentflow-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "agentflow-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "C4: a form feed",
       'C4Context\naccDescr {\nx\f\n\n  \ny  \n}\nPerson(a,"A")\n',
-      'C4Context\n  accDescr {\n    x\f\n\n\n    y\n  }\n  Person(a, "A")\n',
+      'C4Context\n  accDescr {\n    x\f\n\n    y\n  }\n  Person(a, "A")\n',
     ],
     [
       "class: a form feed",
       "classDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nclass A\n",
-      "classDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  class A\n",
+      "classDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  class A\n",
     ],
     [
       "ER: a form feed",
       "erDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "erDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "erDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "flowchart: a form feed",
       "flowchart TD\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "flowchart TD\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "flowchart TD\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "Gantt: a form feed",
       "gantt\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "gantt\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "gantt\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "journey: a form feed",
@@ -48457,82 +49395,82 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "requirement: a form feed",
       "requirementDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "requirementDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "requirementDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "sequence: a form feed",
       "sequenceDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nA->>B: x\n",
-      "sequenceDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  A ->> B: x\n",
     ],
     [
       "state: a form feed",
       "stateDiagram-v2\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "stateDiagram-v2\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "stateDiagram-v2\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "swimlane: a form feed",
       "swimlane-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA-->B\n",
-      "swimlane-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A --> B\n",
+      "swimlane-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A --> B\n",
     ],
     [
       "timeline: a form feed",
       "timeline\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "timeline\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "timeline\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "usecase: a form feed",
       "usecase-beta\naccDescr {\nx\f\n\n  \ny  \n}\nactor A\n",
-      "usecase-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  actor A\n",
+      "usecase-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  actor A\n",
     ],
     [
       "xychart: a form feed",
       "xychart\naccDescr {\nx\f\n\n  \ny  \n}\nline [1]\n",
-      "xychart\n  accDescr {\n    x\f\n\n\n    y\n  }\n  line [1]\n",
+      "xychart\n  accDescr {\n    x\f\n\n    y\n  }\n  line [1]\n",
     ],
     [
       "architecture: a form feed",
       "architecture-beta\naccDescr {\nx\f\n\n  \ny  \n}\nservice a(server)[A]\n",
-      "architecture-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  service a(server)[A]\n",
     ],
     [
       "Cynefin: a form feed",
       "cynefin-beta\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "cynefin-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "cynefin-beta\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "info: a form feed",
       "info\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "info\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "info\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "packet: a form feed",
       'packet-beta\naccDescr {\nx\f\n\n  \ny  \n}\n0-7: "a"\n',
-      'packet-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  0-7: "a"\n',
     ],
     [
       "radar: a form feed",
       "radar-beta\naccDescr {\nx\f\n\n  \ny  \n}\naxis a\ncurve c{1}\n",
-      "radar-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  axis a\n  curve c{1}\n",
     ],
     [
       "railroad: a form feed",
       'railroad-beta\naccDescr {\nx\f\n\n  \ny  \n}\nr=terminal("x");\n',
-      'railroad-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  r = terminal("x");\n',
     ],
     [
       "treemap: a form feed",
       'treemap-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'treemap\naccDescr {\n  x\f\n\n\n  y\n}\n  "A": 1\n',
+      'treemap\naccDescr {\n  x\f\n\n  y\n}\n  "A": 1\n',
     ],
     [
       "treeView: a form feed",
       'treeView-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"a"\n',
-      'treeView-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "a"\n',
+      'treeView-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  "a"\n',
     ],
     [
       "Wardley: a form feed",
       "wardley-beta\naccDescr {\nx\f\n\n  \ny  \n}\ncomponent A [0.5, 0.5]\n",
-      "wardley-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  component A [0.5, 0.5]\n",
     ],
   ]
   it("a form feed at the end of a line of a description block", async () => {
@@ -48591,16 +49529,6 @@ describe("the gaps beside the braces of a description block", () => {
       "flowchart: spaces beside U+2028 after the click keyword of a click without call",
       'flowchart LR\nA\nclick  \u2028  A cb "tip"\n',
       'flowchart LR\n  A\n  click  \u2028  A cb "tip"\n',
-    ],
-    [
-      "flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call",
-      'flowchart LR\nA\nclick A cb  \u2029  "tip"\n',
-      'flowchart LR\n  A\n  click A cb  \u2029  "tip"\n',
-    ],
-    [
-      "flowchart: U+2029 between the callback and the tooltip of a click without call",
-      'flowchart LR\nA\nclick A cb\u2029"tip"\n',
-      'flowchart LR\n  A\n  click A cb\u2029"tip"\n',
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -49466,7 +50394,7 @@ const styleColonAfterCommaExamples: readonly (readonly [
   [
     "state U+2029 after a comma",
     "stateDiagram-v2\nA\nclassDef k fill:red,\u2029:b\nstyle A fill:red,\u2029:b\n",
-    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill: red, : b\n",
   ],
   [
     "state U+00A0 after a comma",
@@ -49482,11 +50410,6 @@ const styleColonAfterCommaExamples: readonly (readonly [
     "class U+00A0 after a comma",
     "classDiagram\nclass A\nclassDef k fill:red,\u00a0:b\nstyle A fill:red,\u00a0:b\n",
     "classDiagram\n  class A\n  classDef k fill: red, \u00a0: b\n  style A fill: red, \u00a0: b\n",
-  ],
-  [
-    "er U+2028 after a comma",
-    "erDiagram\nA ||--o{ B : has\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
-    "erDiagram\n  A ||--o{ B : has\n  classDef k fill: red,\u2028: b\n  style A fill: red,\u2028: b\n",
   ],
   [
     "er U+00A0 after a comma",

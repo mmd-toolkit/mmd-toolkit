@@ -256,40 +256,47 @@ Empty whitespace-only blocks print `{}` because no text needs surrounding
 spaces. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a description
 block of spaces and tabs the form `{}`. Comment-only blocks keep their comments
-one level inside. A separate `}` aligns with its statement.
+one level inside. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside the statement; LF indentation is absent from the Db.
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Ordinary description body and standalone comment lines align one
+level inside the line that holds the `{`; LF indentation is absent from the Db.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs as written. The formatter keeps them as written also
-in the places where they meet another rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts that reads it
-are the same without them (see
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 Rule 1 keeps the line breaks between the lines of text, as it keeps each line
-inside a block on a line of its own. The formatter keeps a run of empty lines
-and the empty lines at the start and the end of the block as written. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. Quotes and backslashes do not protect the first closing
-brace.
+inside a block on a line of its own.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Directives
+and shared removed comment regions keep their complete source. Quotes and
+backslashes do not protect the first closing brace.
 
-[fixture: info/description-blocks/blank-lines-at-the-ends-kept] [fixture:
-info/blank-lines/blank-values-kept] [fixture:
+[fixture: info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
 info/description-blocks/brace-on-a-later-line]
 
 [fixture: info/description-blocks/block-gap-presence] [fixture:
@@ -346,9 +353,8 @@ line (see [Accessibility lines](#accessibility-lines),
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The runs inside an `accTitle:` text, and the lines of a block with several lines
 of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
-does not wrap values. Physical multiline block content retains line breaks and
-blank lines, with body margins following
-[Description blocks](#description-blocks).
+does not wrap values. Physical multiline block content retains line breaks, with
+body margins following [Description blocks](#description-blocks).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation, and keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
@@ -744,7 +750,7 @@ statements.
 
 [fixture: info/blank-lines/blank-comments]
 
-[fixture: info/blank-lines/blank-values-kept]
+[fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
 
 [fixture: info/blank-lines/blank-hidden-kept]
 

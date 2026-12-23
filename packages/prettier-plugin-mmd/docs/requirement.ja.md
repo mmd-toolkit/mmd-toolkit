@@ -44,12 +44,9 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/header-leading-whitespace]
 
-書かれたまま残すテキスト（`accDescr` ブロックの行など）は、
-行ごとの桁を保ちます。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 
 [fixture: indentation/description-block-lines-kept]
 
@@ -113,6 +110,8 @@ requirementDiagram
 ### 本体
 
 注釈類を挟んで見出しが続く場合、開始括弧のある行を最初のキーワードにそろえます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 本文はさらに 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -913,6 +912,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 続きの行は 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -922,6 +923,8 @@ style の文脈では、単位の中のディレクティブを拒否するか�
 [fixture: styles-and-classes/class-name-with-directive-kept]
 
 コメント行の隣の改行は残し、コメントと構造の続きの行を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-with-comment-line-kept]
 
@@ -1429,11 +1432,13 @@ Prettier は、
 [fixture: empty-description-blocks/touching-kept]
 [fixture: empty-description-blocks/in-body-over-lines-joined]
 
-ディレクティブかコメント行を含むブロックは、その内容と改行を保ちます。
+ディレクティブかコメント行を含むブロックは、その内容を保ちます。
+空行の形は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 独立した注釈をブロックの 1 段内側に置き、
-独立した `}` は `accDescr` にそろえます。
+独立した `}` は `{` のある行にそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
 requirement と element の本文にある空のブロックも同じです。
@@ -1519,6 +1524,8 @@ requirementDiagram
 後の行に書かれたテキストは、`:` の後ろに寄せて 1 行にします。
 テキストの前にコメント行があるときは、キーワードとコロンの間でも、
 コロンとテキストの間でも、改行を残し、コメントと後ろの行を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 コメントは行の終わりまでを取るので、その後ろは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
 `accTitle: %% c T` の題は `%% c T` になり、`accTitle %% c : T`、
@@ -1541,43 +1548,47 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 [fixture: accessibility-statements/description-comment-line-before-colon-kept]
 [fixture: accessibility-statements/description-text-with-comment-line-kept]
 
-`accDescr { ... }` ブロックの後続の本文行は、文の内側に 1 段字下げし、
+`accDescr { ... }` ブロックの後続の本文行は、`{` のある行の内側に 1 段字下げし、
 LF 直後の ASCII 空白とタブだけを置き換えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
-改行とディレクティブの内部は保ちます。
-改行と内部の空行は保ちます。
-行末の空白は、テキストの最後の行のものを除いて保ちます。
-空白だけの行は空行にします。
-行末の空白とタブは、書かれたまま残します。
+ディレクティブの内部は保ちます。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は、`{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: accessibility-statements/block-lines-kept]
-[fixture: accessibility-statements/block-comment-and-empty-lines-kept]
+[fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-tab]
@@ -1588,6 +1599,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
+[fixture: accessibility-statements/blank-line-run-collapsed]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -1717,6 +1729,20 @@ accDescr: direction RL
     direction BT
   }
 ```
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: accessibility-statements/brace-on-a-later-line]
+[fixture: accessibility-statements/brace-on-a-later-line-comment-only]
+[fixture: accessibility-statements/brace-on-a-later-line-directive-only]
+[fixture: accessibility-statements/brace-on-a-later-line-comment-inside-only]
+[fixture: accessibility-statements/brace-on-the-next-line]
+[fixture: accessibility-statements/brace-after-a-directive]
 
 ### スタイル文の末尾のセミコロン
 
@@ -2460,12 +2486,14 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 文字列の文字でもあります。
 文の間では文をそれぞれの行に移す改行として印字します。
 [1 行に 1 文](#1-行に-1-文)を参照してください。
-文の中で、これを含む間隔は書かれたまま印字し、名前、クラス、値、
+文の中で、これを含む間隔は、[行区切り](./sequence.ja.md#行区切り)が、
+空白とタブと同じに印字する所を除いて、書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 規則 1 の表に、これを含む間隔の印はないので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が決めます。
 [sequence](./sequence.ja.md#行区切り) と [state](./state.ja.md#行区切り文字)
-も、これを含む間隔を書かれたまま印字します。
+も、これを含む間隔を、
+空白とタブと同じに印字する所を除いて書かれたまま印字します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
 [test: U+2028 after the closing brace of a body]
