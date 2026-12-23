@@ -994,6 +994,13 @@ Contents:
   `direction` statement and no link from inside it to outside", when a link from
   outside to inside, or one that joins the outer subgraph, draws the same: the
   condition named one direction of the link and one of the two subgraphs.
+- A sentence that keeps a `direction TD` of a subgraph which holds another that
+  no link joins to the outside, when a link between the id of the inner or the
+  outer one and a node inside it, as `A --> I` where `subgraph I` holds `A`,
+  draws the same with `TB` in every version that counts and accepts the `TD`.
+- A row of the table of forms kept for versions that count, for that
+  `direction TD`, without the condition of the sentence that the inner subgraph
+  has a member: an empty one is drawn the same with `TD` and with `TB`.
 
 ## 3. How a sentence is backed
 

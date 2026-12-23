@@ -4348,6 +4348,13 @@ of its own, has a member, and that no link joins to the outside, the `TD` of the
 outer one is not printed `TB`, since some of the versions and layouts that count
 lay the inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In this sentence, a link between the id of a subgraph and a node inside it, as
+`A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
+outside: every version that counts and accepts the `TD` then draws it the same
+as `TB`.
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
 The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
 an agentflow diagram is (see [Header](./agentflow.md#header)); every version
 that counts for either draws the two the same (see

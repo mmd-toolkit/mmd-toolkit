@@ -2083,8 +2083,13 @@ has no `direction` statement of its own, has a member, and that no link joins to
 the outside, the `TD` of the outer one is not printed `TB`, since some of the
 versions and layouts that count lay the inner one out differently with `TD` than
 with `TB`. A link joins a `flow` to the outside as
-[Direction](./flowchart.md#direction) says of a subgraph. Indentation can make a
-line become a direction statement before its accessibility text is read (see
+[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
+a link between the id of a `flow` and a node inside it.
+
+[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+
+Indentation can make a line become a direction statement before its
+accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep the written keyword, direction value, ignored text before and after it, and
 authored line breaks. Mermaid chooses a direction by its ordered direction

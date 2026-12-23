@@ -2232,6 +2232,12 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 外とつながらない `flow` があるとき、
 外側の `flow` の `TD` は `TB` と印字しません。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
+`flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
+`flow` の id と、その中の node との接続も、
+その `flow` を外につなぐものとして数えます。
+
+[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)

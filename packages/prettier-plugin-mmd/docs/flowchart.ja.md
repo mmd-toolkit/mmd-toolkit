@@ -4580,6 +4580,13 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+この文では、subgraph の id と、その中の node との接続も、
+その subgraph を外につなぐものとして数えます。
+`A` を持つ `subgraph I` に対する `A --> I` がその例です。
+その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+
+[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
