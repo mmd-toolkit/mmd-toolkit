@@ -1123,11 +1123,13 @@ describe("the whitespace before the last directive of a title and of an accessib
       for (const keyword of keywordsOfTheTitleLines) {
         for (const before of ["", "  ", "\t", "\u00a0", "\u2028", "\u0085"]) {
           for (const after of ["  ", "\t", " %% c", " %%{y}%%"]) {
-            const line = `T${before}${directive}${after}`
-            const next = before === "\u2028" && after === " %% c" ? "R" : "  R"
-            await expectDirectiveRowKept(
-              `treeView-beta\n${keyword} ${line}\nR\n`,
-              `treeView-beta\n  ${keyword} ${line}\n${next}\n`,
+            // The line is printed as with `%%{x}%%`, whatever the directive holds
+            // (docs/compatibility.md, Directives that hold a line break or a semicolon).
+            const input = `treeView-beta\n${keyword} T${before}%%{x}%%${after}\nR\n`
+            const printed = await formatMermaid(input)
+            await expectDirectiveRowKeptUpToRuns(
+              input.replace("%%{x}%%", directive),
+              printed.replace("%%{x}%%", directive),
             )
           }
         }

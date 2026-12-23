@@ -508,6 +508,18 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-touching-name-white-space-kept]
 [fixture: task-data/colon-column-white-space-comment-aligned]
 
+名前の中のディレクティブは、改行を含むことがあります。
+その中の行は書かれたまま印字するので、そのようなタスクのコロンは、
+コロンのある行の上で、ほかのタスクと同じ列に置きます。
+名前の幅は、その行の頭から数え、タスクの 1 行目の字下げの分を引きます。
+コロンを動かさない節では、この形の名前がコロンに接していれば、
+ほかの名前と同じく空白を 1 つ入れます。
+
+[fixture: task-data/colon-column-task-directive-over-lines-aligned]
+[fixture: task-data/colon-column-task-directive-over-lines-touching-aligned]
+[fixture: task-data/colon-column-task-directive-over-lines-padded-aligned]
+[fixture: task-data/colon-touching-task-directive-over-lines-spaced]
+
 次の場合、タスクはコロンの前の空白を書かれたまま残し、
 ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。
 そのタスクの空白は、ほかのタスクの桁を決めません。
@@ -525,7 +537,6 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 
 - 行を書かれたまま印字するとき（[1 行に 1 文](#1-行に-1-文)と、
   後述する空白だけのデータを参照）。
-- 複数行にわたるとき。
 - まとまったままの行で、その前に文があるとき。
 
 それ以外の行でその前にある文は、周りのディレクティブとともに、
@@ -538,11 +549,9 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 その前にある文からしか来ないからです（[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: task-data/colon-column-line-as-written-kept]
-[fixture: task-data/colon-column-task-directive-over-lines-aligned]
 [fixture: task-data/colon-column-task-after-statement-kept]
 [fixture: task-data/colon-column-name-ending-with-directive-kept]
 [fixture: task-data/colon-touching-name-line-as-written-kept]
-[fixture: task-data/colon-touching-task-directive-over-lines-spaced]
 [fixture: task-data/colon-touching-task-after-statement-kept]
 [fixture: task-data/colon-touching-task-after-directive-kept]
 [fixture: task-data/colon-touching-name-ending-with-directive-kept]
