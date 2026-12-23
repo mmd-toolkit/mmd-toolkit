@@ -110,6 +110,8 @@ requirementDiagram
 ### 本体
 
 注釈類を挟んで見出しが続く場合、開始括弧のある行を最初のキーワードにそろえます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 本文はさらに 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -910,6 +912,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 続きの行は 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -919,6 +923,8 @@ style の文脈では、単位の中のディレクティブを拒否するか�
 [fixture: styles-and-classes/class-name-with-directive-kept]
 
 コメント行の隣の改行は残し、コメントと構造の続きの行を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-with-comment-line-kept]
 
@@ -1518,6 +1524,8 @@ requirementDiagram
 後の行に書かれたテキストは、`:` の後ろに寄せて 1 行にします。
 テキストの前にコメント行があるときは、キーワードとコロンの間でも、
 コロンとテキストの間でも、改行を残し、コメントと後ろの行を 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 コメントは行の終わりまでを取るので、その後ろは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
 `accTitle: %% c T` の題は `%% c T` になり、`accTitle %% c : T`、

@@ -972,6 +972,33 @@ Prettier も、同じセレクターを持つ CSS の 2 つの規則をまとめ
 
 [fixture: venn/style-properties/style-order-kept]
 
+もう 1 つの、すべての図種に成り立つ理由は、文が続く行と、
+その間のコメント行やディレクティブ行の列についてのものです。
+書かれたまま残す行でなければ、これらの行は、文より 1 段深く置きます。
+ただし、括弧や波括弧を閉じる行は、図種の文書が別に述べる所を除き、
+[規則 1](#1-記号の横の空白)により、開く行と同じ段に置きます。
+部分の中に入れ子になった部分はさらに深く置き、その段は各図種の文書が述べます。
+Prettier が整形する言語は、
+コメントの後ろで文が続く行を同じ形には印字しないので、
+列を与える決まりはありません。
+周りの文の列に置くと、その行はそれだけで 1 つの文に見えますが、
+mermaid.js は上の文の一部として読みます。
+timeline の `2006` の下の `: Zoom` や、
+class 図の `direction` の下の `LR` がそうです。
+C4、state、requirement の図では、ブロックを開く行を `{` で完結させる行は、
+文の最初の行の列に置きます。
+これは決まり 1 が与える形です。
+Prettier は、JavaScript で複数行に書いた関数の `) {`、CSS の `a,` の次の `b {`、
+HTML で複数行に書いた開始タグの `>` を、最初の行の列に置きます。
+
+[fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
+[fixture: c4/directives/directive-inline]
+[fixture: c4/boundary-bodies/opener-directive]
+[fixture: requirement/multi-line-statements/header-directive-continuation]
+[fixture: timeline/periods-and-events/events-on-later-lines]
+[fixture: class/multi-line-statements/comment-inside-kept]
+[fixture: state/multi-line-statements/brace-after-comment-line-kept]
+
 ### 規則 4 で決めた形
 
 次の形は、規則 1 から 3 のどれも形を与えない所で、
