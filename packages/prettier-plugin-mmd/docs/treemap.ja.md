@@ -259,10 +259,13 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 `NumericLiteral` の中のコンマは末尾も含めて数の一部として保ちます。
-注釈のある隙間は接触を保ち、コロンの後の大域ディレクティブの前の空白により、
-コロンとディレクティブを `:%%` とつなげず分けます。
+コンマやコロンの横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+コロンと後ろのディレクティブは空白で分かれ、`:%%` とつながりません。
+コメントか隠れた形のある隙間は、接触を保ちます。
 
 [fixture: treemap/separators/colon]
+[fixture: separators/directive-beside-separator]
 
 [fixture: treemap/separators/comma]
 
@@ -1598,7 +1601,9 @@ Prettier は `class A{}` を `class A {}` と印字します。
 空白だけの中身は `{}` にします。
 囲む文字がないときは余白が不要なためです。
 開始記号前の普通の空白は詰めます。
-コメントやディレクティブの中身と境界、内部の空行は保ちます。
+コメントやディレクティブの中身とコメントの境界、内部の空行は保ちます。
+同じ行で `accDescr` と `{` の間にあるディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 本文行は`{` のある行より 1 段深くそろえます。
 Mermaid が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
@@ -1630,6 +1635,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
 [fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]
+[fixture: treemap/description-blocks/directive-before-the-brace]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed]
 [fixture: treemap/description-blocks/empty]

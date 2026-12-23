@@ -15,12 +15,14 @@ whitespace and line breaks before the flag;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `info` and its flag, as Prettier prints `return  x` as
 `return x;`; never add or remove the flag. Comments, global directives, hidden
-forms and protected segments keep their boundaries instead of being crossed. A
-comment takes the rest of its line, as a line comment does in Prettier, so
+forms and protected segments are not crossed, and a directive between `info` and
+its flag on one line is placed as under [Directives](./flowchart.md#directives).
+A comment takes the rest of its line, as a line comment does in Prettier, so
 `showInfo` after a comment line stays on the next line: in `info %% c showInfo`
 the comment would take the flag.
 
-[fixture: info/header/header-only]
+[fixture: info/header/header-only] [fixture:
+info/header/directive-before-the-flag]
 
 [fixture: info/header/header-flag-inline]
 
@@ -837,9 +839,10 @@ info
 
 Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order: every version that counts that accepts the written
-text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [` (see
+forms and real/hidden order (the interior of a directive stays as written, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives): every version
+that counts that accepts the written text rejects removing the leading LF from a
+hidden YAML block whose body is `x: [` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 but a prefix containing only a directive is also kept complete. Real frontmatter
 supplies YAML properties to mermaid.js and a following hidden YAML block does

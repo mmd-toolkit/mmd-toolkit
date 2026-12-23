@@ -576,8 +576,8 @@ a  %%{init: {}}%% - contains -> b
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  a %%{init: {}}%%- contains -> b
+  a - %%{init: {}}%% satisfies -> b
+  a %%{init: {}}%% - contains -> b
 ```
 
 ### クラスの並び
@@ -1064,8 +1064,8 @@ Prettier は `return  x` を `return x;` と印字します。
 
 ディレクティブやコメント行を含む方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
-二つの単位の間のディレクティブは、通常の隙間の空白の後に、
-次の単位に接して置きます。
+二つの単位の間のディレクティブは、通常の隙間に空白があるとき、
+その両側に空白 1 つずつを置きます。
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
 
 [fixture: direction/directive-and-comment-line-kept]
@@ -2233,7 +2233,7 @@ requirementDiagram
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 文の行の中では、flowchart と同じく、隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+空白がある隙間では、ディレクティブの両側に空白 1 つずつを置きます。
 
 [fixture: directives/kept] [fixture: directives/in-body]
 [fixture: directives/before-header]
@@ -2336,9 +2336,9 @@ id:%%{init: {}}%% 1
 
 ```mmd
 requirementDiagram
-  a - %%{init: {}}%%satisfies -> b
-  requirement r %%{init: {}}%%{
-    id: %%{init: {}}%%1
+  a - %%{init: {}}%% satisfies -> b
+  requirement r %%{init: {}}%% {
+    id: %%{init: {}}%% 1
   }
 ```
 
@@ -2446,6 +2446,7 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
+Prettier は整形するテキストのコメントを消さないので、
 フロントマターとヘッダーの間のコメント行は書かれたまま残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

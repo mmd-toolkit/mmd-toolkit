@@ -107,7 +107,7 @@ mermaid.js は、コロンの前の空白（`block : G`）を拒否します。
 `block:` の後には、改行を含む空白を置けます。
 空白、タブ、改行の隙間は、空白 1 つに印字します。
 `block:`、改行、`G` は `block: G` になります。
-この隙間にあるディレクティブは、その空白の後に置き、ノードに接します。
+この隙間にあるディレクティブの両側には、空白 1 つずつを置きます。
 詳しくは[指令](#指令)を参照してください。
 見出しの後の最初の文と、`end` の後の文は、自分の行に移します。
 1 行に書かれた composite（`block:G a b end`）も同じで、
@@ -567,10 +567,10 @@ mermaid.js は、
 を参照してください。
 離れたディレクティブは、書かれた隙間を保ちます。
 `(right %%{x}%%, down)` と `(right%%{x}%%, down)` はそのままです。
-`,` の後では、隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+`,` の後では、隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 [指令](#指令)と同じです。
-`(right,  %%{x}%%  down)` と `(right,%%{x}%%down)` は `(right, %%{x}%%down)`
+`(right,  %%{x}%%  down)` と `(right,%%{x}%%down)` は `(right, %%{x}%% down)`
 になります。
 隙間に U+2028 か U+2029 があるときは、ディレクティブがあっても書かれたままです。
 `(right,`、U+2028、` %%{x}%% down)` はそのままです。
@@ -1110,9 +1110,10 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a space and a character follow in a class definition that a line break joins]
 [test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
 
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-空白を書かれたままにし、色は[色](#色)と同じに印字します。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルの空白を書かれたままにし、
+色は[色](#色)と同じに印字します。
 ただし、改行のある文では、
 行の規則が無視する `;`
 が接する色を書かれたまま残します（[複数行の文](#複数行の文)を参照）。
@@ -1121,6 +1122,8 @@ block arrow がそれを書かれたまま使うからです。
 （`style a fill:#F00,  stroke:#ABC;  %%{x}%%` は
 `fill:#f00,  stroke:#abc; %%{x}%%` になりますが、
 `#ABC;;` と `#ABC; ;` は残ります）。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 行の規則が `;` を残すとき（`:` と `#` の間に空白があるとき）、
 `;` はテキストの一部であり、それに接する色は、
 1 行の文でも書かれたまま残します（`classDef c fill: #F00;` です。
@@ -1168,6 +1171,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a vertical tab between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
+[fixture: styles/style-directive-before-the-styles]
 
 `class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
@@ -2003,8 +2007,8 @@ block-beta
 指令は元の単位の間に残します。
 同じ印字行の中では、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 mermaid.js はディレクティブを読む前に取り除くので、
 残る空白は両側の空白を合わせたものです。
 単独の行にある指令は、後ろの文と同じ段に置き、ヘッダーより前の指令は、
@@ -2012,6 +2016,11 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
+block 図では `title` は id なので、
+`title %%{x}%%A b` は `title %%{x}%% A b` と印字します。
+どの 2 つの id の隙間も同じです。
+
+[test: runs after a directive after the title word of a block diagram, which reads it as an id]
 
 [fixture: directives/directive-before-the-header]
 [fixture: directives/directive-line-at-the-level-of-the-next-statement]
@@ -2053,7 +2062,7 @@ a %%{init: {}}%% b
 
 ```mmd
 block-beta
-  a %%{init: {}}%%b
+  a %%{init: {}}%% b
 ```
 
 入力
