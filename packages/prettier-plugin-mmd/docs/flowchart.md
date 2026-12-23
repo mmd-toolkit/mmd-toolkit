@@ -4230,9 +4230,11 @@ direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-A `direction` statement is kept as written. In a subgraph that holds another,
-its `TD` is not printed `TB`, since some of the versions and layouts that count
-then lay out the inner one differently (see
+A `direction` statement is kept as written. Where a subgraph holds another with
+no `direction` statement of its own and no link from a vertex inside it to one
+outside it, the `TD` of the outer one is not printed `TB`, since some of the
+versions and layouts that count lay the inner one out differently with `TD` than
+with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
 an agentflow diagram is (see [Header](./agentflow.md#header)); every version
@@ -4244,7 +4246,9 @@ too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive] [fixture:
 direction/statement-td-kept-holding-subgraph] [fixture:
-direction/swimlane-statement-td-kept-holding-subgraph]
+direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
+direction/statement-td-kept-holding-subgraph-with-direction] [fixture:
+direction/statement-td-kept-holding-linked-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
