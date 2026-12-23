@@ -600,6 +600,60 @@ function findTakenWhitespace(
 }
 
 /**
+ * Whether the argument of a directive is a word: the first character after the
+ * name and its colon is a word character (common.md, Where a directive is).
+ */
+function hasWordArgument(value: string): boolean {
+  let at = 0
+
+  /** Moves past the whitespace at `at`. */
+  function skipWhitespace(): void {
+    while (at < value.length && isWhitespace(value[at])) at++
+  }
+
+  skipWhitespace()
+  while (isWordCharacter(value[at])) at++
+  skipWhitespace()
+  if (value[at] === ":") at++
+  skipWhitespace()
+  return isWordCharacter(value[at])
+}
+
+/**
+ * The text without the whitespace before a line break, and at the end of the
+ * text, that a directive that is not closed takes after an argument that is a
+ * word, or undefined where there is none. mermaid.js removes all the
+ * whitespace after the argument with the directive, so both texts are read the
+ * same. After free text a U+2028 or U+2029 ends the argument, so nothing is
+ * left out there (docs/compatibility.md, A line that a directive that is not
+ * closed joins).
+ */
+export function trimLineEndsAfterWordArguments(
+  text: string,
+  directives: readonly Directive[],
+): string | undefined {
+  let result = ""
+  let copied = 0
+  for (const directive of directives) {
+    const taken = findTakenWhitespace(text, directive)
+    if (taken === undefined || !hasWordArgument(directive.value)) continue
+    let lineStart = taken.start
+    for (let at = taken.start; at <= taken.end; at++) {
+      if (at < text.length && text[at] !== "\n") continue
+      if (at > lineStart) {
+        result += text.slice(copied, lineStart)
+        copied = at
+        // At the end of the text, a line break stands for the whitespace, so
+        // that the output still ends with one.
+        if (at === text.length && !result.endsWith("\n")) result += "\n"
+      }
+      lineStart = at + 1
+    }
+  }
+  return copied === 0 ? undefined : result + text.slice(copied)
+}
+
+/**
  * Makes the directive as the printers read it. The whitespace that a
  * directive that is not closed takes, line breaks included, is part of it:
  * mermaid.js removes it with the directive (common.md, Where a directive is),

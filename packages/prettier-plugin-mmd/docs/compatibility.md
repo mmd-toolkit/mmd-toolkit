@@ -17567,9 +17567,10 @@ The whitespace on the line of the directive is taken with it as well, and it is
 what ends a word argument: `%%{x: w B` has the argument `w` and leaves `B` to
 the diagram, while `%%{x: wB` has the argument `wB`. The tree leaves that
 whitespace outside the directive, but the printers read it as a part of the
-directive and print it as written, since removing the whitespace after the word
-argument changes the drawing: `"style:#x" end; %%{x: w B` of an ER diagram stays
-as it is.
+directive and print it as written, except at the end of a line (see below),
+since removing the whitespace between the argument and what follows it on the
+line changes the drawing: `"style:#x" end; %%{x: w B` of an ER diagram stays as
+it is.
 
 [fixture: er/directives/unclosed-directive-argument-then-text-kept]
 
@@ -17634,8 +17635,16 @@ classes `AclassD` and `B`, and with a space in place of the U+2028, only `A`.
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-After a word argument, a U+2028 or U+2029 at the end of a line is printed as
-written.
+After a word argument, the whitespace at the end of a line is left out: spaces
+and tabs as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+end of a line, and a U+2028, a U+2029, or another whitespace character for the
+reason of
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+mermaid.js removes all the whitespace after the argument with the directive, so
+it draws the same: `%%{x y`, U+2028, a line break, and `A` are printed `%%{x y`,
+a line break, and `A`. The line break and the indentation of the next line stay.
+
+[fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
 
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not

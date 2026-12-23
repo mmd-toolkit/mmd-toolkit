@@ -6,7 +6,10 @@ import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
-import { createSource } from "./printers/source.ts"
+import {
+  createSource,
+  trimLineEndsAfterWordArguments,
+} from "./printers/source.ts"
 
 /**
  * A document whose diagram type has a printer. Prettier walks from this node
@@ -63,20 +66,34 @@ export class NotFormattedError extends Error {
  * rethrown unchanged.
  */
 export function parseDocument(text: string): FormattedDocument {
-  const document = parseText(text)
+  const written = parseText(text)
+  // Whitespace at the ends of the lines that a directive takes after a word is
+  // left out before the text is printed.
+  const document = readAgain(
+    written,
+    trimLineEndsAfterWordArguments(text, written.root.directives),
+  )
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line). Text
   // that does not parse written so is printed as it is.
-  const rewritten = rewriteDirectiveBlocks(document.source)
-  if (rewritten !== undefined) {
-    try {
-      return parseText(rewritten)
-    } catch {
-      return document
-    }
+  return readAgain(document, rewriteDirectiveBlocks(document.source))
+}
+
+/**
+ * The document of the text written otherwise, or `document` where there is no
+ * such text or it does not parse.
+ */
+function readAgain(
+  document: FormattedDocument,
+  text: string | undefined,
+): FormattedDocument {
+  if (text === undefined) return document
+  try {
+    return parseText(text)
+  } catch {
+    return document
   }
-  return document
 }
 
 /** Parses the text and chooses the printer of its diagram type. */

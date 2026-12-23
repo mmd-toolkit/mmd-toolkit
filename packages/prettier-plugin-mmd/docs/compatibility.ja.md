@@ -17412,8 +17412,9 @@ class 図と state 図では、その行送りの後の文は、その段の字�
 `%%{x: w B` の引数は `w` で、`B` は図に残ります。
 `%%{x: wB` の引数は `wB` です。
 木ではその空白をディレクティブの外に残しますが、
-印字するときはディレクティブの一部として読み、書かれたまま印字します。
-語の引数の後ろの空白を除くと、図が変わるためです。
+印字するときはディレクティブの一部として読み、
+行の終わりを除いて（下を参照）書かれたまま印字します。
+引数と、同じ行でその後ろに続くものの間の空白を除くと、図が変わるためです。
 ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 
 [fixture: er/directives/unclosed-directive-argument-then-text-kept]
@@ -17483,7 +17484,17 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-語の引数の後では、行の終わりにある U+2028 か U+2029 を書かれたまま印字します。
+語の引数の後では、行の終わりの空白を印字しません。
+半角空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える行末の形です。
+U+2028、U+2029 などのほかの空白文字は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)の理由で落とします。
+mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
+描画は同じです。
+`%%{x y`、U+2028、改行、`A` は、`%%{x y`、改行、`A` と印字します。
+改行と次の行の字下げは残ります。
+
+[fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
 
 [test: U+2028 after a directive that is not closed]
 [test: U+2029 after a directive that is not closed]
