@@ -1005,7 +1005,8 @@ direction/case-one-form]
 A value written on a later line is printed after `direction` on one line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `direction` and its value, as Prettier prints
-`return  x` as `return x;`.
+`return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined]
 
@@ -1094,7 +1095,9 @@ After a `style`, `classDef`, or `class` statement, the lexer is still in the
 style context, so a string on its line starts the next statement and the line
 feed after it, not a `newline` unit, lets that statement go on:
 `style r fill:red "r"` and a line `:::c` give r the class c. The statement is
-printed on a line of its own, with its parts on one line.
+printed on a line of its own, with its parts on one line. Rules 1 to 3 give that
+line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: statements-one-per-line/string-continued-after-styles]
 
@@ -1111,10 +1114,12 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
 A statement of that kind that ends on a line that holds a kept `;`, such as the
 `;` of the class `c;` in `:::c;` or the last character of a comment, is printed
-on a line of its own with its parts on one line, as it is without the `;`. Where
-a comment line starts after a U+2028 or U+2029 on that line, the line is printed
-as written, from the statement before it to the end of the comment line: on a
-line of its own, the string would stand alone, which mermaid.js rejects.
+on a line of its own with its parts on one line, as it is without the `;`. Rules
+1 to 3 give that line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+Where a comment line starts after a U+2028 or U+2029 on that line, the line is
+printed as written, from the statement before it to the end of the comment line:
+on a line of its own, the string would stand alone, which mermaid.js rejects.
 
 [fixture: statements-one-per-line/string-continued-on-semicolon-line-joined]
 [test:
@@ -1803,9 +1808,12 @@ A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer. A line break after whitespace
 is whitespace to the lexer: between the keyword of a requirement and its name,
 between the units of a relationship, around the `:` of a field and of `accTitle`
-and `accDescr`, and between `direction` and its value. The statement that a
-string at the end of a `style`, `classDef`, or `class` statement starts goes on
-after the line break of the style context.
+and `accDescr`, and between `direction` and its value. At a line break after a
+keyword before what it takes, as between the keyword of a requirement and its
+name, or before the colon of a key, rules 1 to 3 give no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+The statement that a string at the end of a `style`, `classDef`, or `class`
+statement starts goes on after the line break of the style context.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -2202,9 +2210,11 @@ them.
 [fixture: directives/percent-signs-in-quotes-kept]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `element e {` keep the element `e`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -2516,7 +2526,8 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. For spaces
 and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
-[Comments](#comments). A directive that is not closed keeps the line as written.
+[Comments](#comments). A directive that is not closed keeps the line as written,
+but for the whitespace at its end after a word argument.
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a
 directive, two spaces, and a comment] [test: requirement: a hash comment line

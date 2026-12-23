@@ -1435,7 +1435,12 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/words-spaced]
 
 関係の 3 つの単位、つまり両側のカーディナリティとその間の線は、互いに接します。
-文書の例は記号を接して書くためです。
+3 つは、合わせて、2 つのエンティティの間の 1 つの関係で、離すと、
+3 つの別の印に読めるので、接した方が、読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
 `A || -- o{ B` は `A ||--o{ B` に、`A ||--only one B` は `A ||--|| B` にします。
 
 [fixture: relationship-spacing/symbols-touch]
@@ -1924,6 +1929,8 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
@@ -2014,11 +2021,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `stroke-dasharray: 5 5` は引き続き `stroke-dasharray:55` で、Db は変わりません。
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
+最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
+スタイル内部の改行区切り、最初の style 以降のコメントやディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
+[fixture: styles-and-classes/styles-after-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
 [fixture: styles-and-classes/style-names]
@@ -2334,6 +2343,7 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
 ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2745,6 +2755,17 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 書かれたまま残します（[flowchart](./flowchart.ja.md#ディレクティブ)）。
 ほかの場所は、ここでは述べません。
+サブグラフの名前とその題の間でその文字が残るのは、対象にする版のいくつかが、
+文字を除いた行 `S%%{x}%%["t"]` を違う図に描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+これらのほかの形が U+2028 か U+2029、または行を書かれたまま残すのは、
+固定した版の mermaid.js では、その文字の代わりに空白か改行を置くと、
+描く図が変わるか拒否されるからです。
+`classDef` の文の名前とその後ろの間では、その文字は名前の一部です。
+代わりに空白を置くと、固定した版の mermaid.js では、
+クラス `c` の entity が違って描かれます。
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
@@ -2856,6 +2877,7 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive with a space after it in the gap between the type and the name of an ER attribute]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -3527,6 +3549,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accTitle` と `accDescr` の `:` の前後、`accDescr` の `{` の前後、
 `direction` と値の間、属性の単位の間、
 空白の後の `classDef` と `style` の文の中です。
+`direction` と値の間のような、取るものの前のキーワードの後の改行と、
+`accTitle` の `:` の前のような、キーのコロンの前の改行には、
+規則 1 から 3 が形を与えません。
+そこでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/acc-colon-and-brace-joined]
 [fixture: multi-line-statements/acc-descr-brace-joined]
@@ -3545,9 +3572,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `accDescr` のテキストの中の空白とタブの連なりは空白 1 つで印字し、
 `accTitle` のテキストの中の連なりは書かれたまま残します。
 詳しくは [アクセシビリティの文](#アクセシビリティの文) を参照してください。
-style の中の空白は、下で述べるとおり書かれたまま残します。
-1 行に書いた style は、語と語の間の連なりを、
-空白 1 つで印字します（[スタイルとクラス](#スタイルとクラス)を参照）。
+テキストに `;` がない `classDef` と `style` の文の style は、
+間にコメントやディレクティブがなければ、1 行に書いたときと同じに印字します。
+コロン、style の語と語の間の連なり、色は、
+[スタイルとクラス](#スタイルとクラス)のとおりです。
+`;` がある文の style の中の空白は、下で述べるとおり書かれたまま残します。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -3569,7 +3598,8 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 コンマの後ろの垂直タブ、フォームフィード、ほかの幅のある空白（U+1680、
 U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 コンマの前の垂直タブとフォームフィードも、空白 1 つに印字します。
-行末の連なりと、スタイルのコロンの周りと、スタイルのテキストの中の連なりと、
+`;` がある文では、行末の連なりと、スタイルのコロンの周りと、
+スタイルのテキストの中の連なりと、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
 U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
@@ -3596,8 +3626,8 @@ U+00A0、U+2028、U+2029 が、
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-styles-after-directive]
+[fixture: multi-line-statements/style-styles-after-directive]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]

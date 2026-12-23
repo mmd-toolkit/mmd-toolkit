@@ -1,4 +1,5 @@
 import type { Range } from "@mmd-toolkit/ast"
+import { appendItems } from "./collections.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -25,6 +26,10 @@ import {
  * where `startsAfterWord` is set: `start` is then the end of a string, a
  * comment, or `url(` that the style before it opened, and the run there stands
  * between that word and the next.
+ *
+ * The spaces and tabs just inside a parenthesis are dropped, also at the ends of
+ * the parentheses of `url(`, where CSS does not read them. Beside a directive,
+ * and everywhere where `keepsPadding` is set, they are read as any other run.
  */
 export function styleRunEdits(
   source: Source,
@@ -32,10 +37,13 @@ export function styleRunEdits(
   end: number,
   joinsFormFeeds = false,
   startsAfterWord = false,
+  keepsPadding = false,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
   let position = start
+  // The offset of the last `(` that opens a parenthesis of the style.
+  let parenthesis = -1
   while (position < end) {
     const read = skipRemoved(source, position)
     if (read !== position) {
@@ -45,6 +53,8 @@ export function styleRunEdits(
     const regionEnd = endOfStyleRegion(source, position, end)
     const character = text[position]
     if (regionEnd !== undefined) {
+      if (!keepsPadding)
+        appendItems(edits, urlPaddingEdits(source, position, regionEnd))
       position = regionEnd
     } else if (isCssWhitespace(character)) {
       // A run of form feeds, spaces, and tabs before a comment is one run;
@@ -60,16 +70,74 @@ export function styleRunEdits(
         position++
         continue
       }
+      const isPadding =
+        !keepsPadding &&
+        !beforeComment &&
+        findTriviaAt(source, position - 1) === undefined &&
+        findTriviaAt(source, runEnd) === undefined &&
+        (parenthesis === position - 1 || text[runEnd] === ")")
       if (
         (position > start || startsAfterWord) &&
         runEnd < end &&
-        !(runEnd - position === 1 && character === " ")
+        (isPadding || !(runEnd - position === 1 && character === " "))
       )
-        edits.push({ range: [position, runEnd], replacement: " " })
+        edits.push({
+          range: [position, runEnd],
+          replacement: isPadding ? "" : " ",
+        })
       position = runEnd
-    } else position++
+    } else {
+      if (character === "(") parenthesis = position
+      position++
+    }
   }
   return edits
+}
+
+/**
+ * The edits that drop the spaces and tabs at the two ends of the parentheses of
+ * the `url(` at `[start, end)`, where one starts there. CSS does not read them,
+ * so the `url(` names the same resource. A space or tab after a backslash is a
+ * character of the address and stays.
+ */
+function urlPaddingEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const open = endOfStyleMark(source, start, end, "url(")
+  if (open === undefined) return []
+  const edits: TextEdit[] = []
+  const first = skipBlanks(source, open, end)
+  if (first > open && first < end && findTriviaAt(source, first) === undefined)
+    edits.push({ range: [open, first], replacement: "" })
+  const closing =
+    source.text[end - 1] === ")"
+      ? paddingBeforeParenthesisEdit(source, first, end - 1)
+      : undefined
+  if (closing !== undefined) edits.push(closing)
+  return edits
+}
+
+/**
+ * The edit that drops the spaces and tabs before the `)` at `close`, down to
+ * `from` at most, or undefined where there are none that CSS does not read:
+ * after a backslash they stay, and beside a directive.
+ */
+export function paddingBeforeParenthesisEdit(
+  source: Source,
+  from: number,
+  close: number,
+): TextEdit | undefined {
+  let last = close
+  while (last > from && isSpaceOrTab(source.text[last - 1])) last--
+  if (
+    last === close ||
+    source.text[last - 1] === "\\" ||
+    findTriviaAt(source, last - 1) !== undefined
+  )
+    return undefined
+  return { range: [last, close], replacement: "" }
 }
 
 /**
@@ -450,21 +518,19 @@ function endOfUrl(source: Source, from: number, end: number): number {
  * Whether mermaid.js 10.9.8 reads a `style` statement of a state diagram as a
  * state with a description, and so draws its text as it is: it has no `style`
  * statement there, and a line `style A fill:#ABC` is the states `style` and `A`
- * and the description `#ABC` of the state `fill`. It reads the line so where no
- * style after the first holds a `:`: a second `:` is a syntax error. The
- * characters of such a line stay as written where they would be drawn
- * (docs/state.md, Whitespace between tokens).
+ * and the description `#ABC` of the state `fill`. It reads the line so where the
+ * styles hold one `:` at most, in whichever style: a second `:` is a syntax
+ * error. The characters of such a line stay as written where they would be
+ * drawn (docs/state.md, Whitespace between tokens).
  */
 export function readsStyleAsDescription(
   source: Source,
   styles: readonly ({ readonly range: readonly [number, number] } | null)[],
 ): boolean {
-  return styles
-    .slice(1)
-    .every(
-      (style) =>
-        style === null || !textRead(source, ...style.range).includes(":"),
-    )
+  const text = styles
+    .map((style) => (style === null ? "" : textRead(source, ...style.range)))
+    .join(",")
+  return text.indexOf(":") === text.lastIndexOf(":")
 }
 
 /**

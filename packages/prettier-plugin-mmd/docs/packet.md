@@ -197,8 +197,11 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. A large number
-such as `9007199254740993` is already in the form that
+relative length read together. The plus is a prefix operator, and
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) writes no space after
+it, as Prettier prints `x = + 3;` as `x = +3;`; a directive written between the
+plus and the count does not make it two things. Keep the count digits as
+written. A large number such as `9007199254740993` is already in the form that
 [rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
 zero at its start and no separator, so its digits stay. A directive between the
 `+` and the count is placed as under [Directives](./flowchart.md#directives), so
@@ -215,6 +218,8 @@ relative-plus/directive-beside-plus]
 
 [fixture: packet/relative-plus/plus-global-after]
 
+[fixture: packet/relative-plus/plus-directive-tight]
+
 Input (escaped): `"packet\n+ \t3 :\"Plus\"\n"`.
 
 Output
@@ -228,10 +233,11 @@ packet
 ### Block colons
 
 Print `0-15: "Source Port"`, `16: "Flag"` and `+3: "Payload"`: zero ordinary
-spaces before the colon, one after it, without column alignment. Each line adds
-a block, so the colon is not the colon of a key, and it can be read as a mark
-that stands between the range and its label. The examples in the documentation
-of mermaid.js decide the whitespace before it (step 3 of
+spaces before the colon, one after it, without column alignment (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+Each line adds a block, so the colon is not the colon of a key, and it can be
+read as a mark that stands between the range and its label. The examples in the
+documentation of mermaid.js decide the whitespace before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
 examples that write a space after the colon, 29 write no space before it and
 none writes one (counted as under
@@ -245,6 +251,8 @@ before `:` stays, since some of the versions of mermaid.js that count reject
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/block-colons/colon-compact]
+
+[fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
 
@@ -397,10 +405,7 @@ take a value from the next physical line, even across blank/comment/directive
 gaps. Keep empty final assignments and frontmatter fallback; protected
 trivia/hidden boundaries take precedence. Where only directives follow the text
 of a title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the final directive stand at the end of the line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
@@ -445,10 +450,7 @@ spaces and tabs at the line end, so an empty value ends at the colon. Braces
 after the colon are line text. Never join a next-line value; hidden suffixes and
 protected groups keep their gaps. Where only directives follow the text of the
 value, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the final directive stand at the end of the line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
@@ -482,9 +484,13 @@ For blocks that keep their braces,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the keyword and the opening brace, as Prettier prints
 `class A{}` as `class A {}`. Plain opener whitespace can join across physical or
-Unicode lines; real opener trivia keeps its break. Moving a removed comment
-region beside `accDescr` makes it a native comment that no version that counts
-can read between the keyword and `{` (see
+Unicode lines; real opener trivia keeps its break.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
+comment or a directive written on a line of its own, with nothing after it on
+that line, between the parts of a statement: it stays on a line of its own, as
+Prettier keeps a comment line there. Moving a removed comment region beside
+`accDescr` makes it a native comment that no version that counts can read
+between the keyword and `{` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so the opening gap keeps the comment region on its own line. Whitespace-only
 interiors become `{}` because no text needs surrounding whitespace. Prettier
@@ -728,7 +734,9 @@ packet
 
 Keep every yaml-block PacketIgnoredText once at its
 textBeforeHeader/body/named-gap/textAfter owner, as its complete source span.
-Preserve consumed LF outside the range and closing padding, including EOF:
+Preserve consumed LF outside the range, and the closing padding where a
+statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
 moving or trimming a required boundary can reject a following statement.
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Never
 format its opaque body as YAML or add LF before it. A line break before hidden
@@ -1011,9 +1019,9 @@ packet
 Remove harmless exterior ASCII padding after ordinary headers, completed blocks
 and description closers, giving ordinary line ends one form. Common line edges
 use their compact layouts. Preserve value continuation lines, directives, hidden
-interiors and protected segments; comments follow [Comments](#comments). Hidden
-closing padding stays even at EOF because range-exterior whitespace can keep
-required EOL visible.
+interiors and protected segments; comments follow [Comments](#comments). Spaces
+and tabs after a hidden form stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/trailing-whitespace/trailing-safe]
 
@@ -1119,10 +1127,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep hidden closing
-padding and required prefix/consumed-LF boundaries. A directive that is not
-closed gains the final line break too. A final LF can change raw C4 detection
-while keeping the specified packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep required
+prefix/consumed-LF boundaries. A directive that is not closed gains the final
+line break too. A final LF can change raw C4 detection while keeping the
+specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 
@@ -1187,8 +1195,10 @@ repaired output is supplied.
 Apply packet rules to the dedented payload through the shared Markdown route;
 the host supplies fence/list/quote indentation and EOL. Check actual host
 output/idempotence separately from payload Db, tree and source. Markdown trims
-final code-block-line padding, including a final hidden-boundary space where no
-following statement requires EOL; interior hidden padding stays necessary.
+final code-block-line padding, and the formatter prints no space after a final
+hidden form; spaces and tabs after a hidden form inside the payload stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Rejected payloads follow the host unchanged-code path.
 
 [test: packet Markdown: top-level]

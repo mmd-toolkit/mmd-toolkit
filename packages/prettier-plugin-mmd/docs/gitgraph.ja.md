@@ -74,6 +74,8 @@ Prettier はブロックの先頭に空行を残さないので、
 ブロックとそのコロンの間のコメントやディレクティブは、ブロックへの接続か、
 最初の文の前での通常の字下げを保ちます。
 コロンを除いても空行は残りません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、Prettier はコメント行、
+`;` だけの行、`x();` を、コメント行と `x();` の 2 行に印字します。
 閉じていないディレクティブや、
 その引数内のディレクティブがコロンの前にある場合も同じです。
 
@@ -245,6 +247,9 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 操作語の後と通常の参照・オプションの部品の間の空白 1 個は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与える形です。
 桁揃えはしません。
+その理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 引用符なしの名前に必要な境界は残します。
 これらの部品の 2 つの間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -255,6 +260,7 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 [fixture: gitgraph/operation-spacing/gap-branch-bare]
 [fixture: gitgraph/operation-spacing/gap-merge]
 [fixture: gitgraph/operation-spacing/touching-message-tag]
+[fixture: gitgraph/operation-spacing/lined-up-tags]
 [fixture: operation-spacing/directive-between-components]
 
 入力（エスケープ表記）: `"gitGraph commit\"note\"tag:\"v\"\n"`
@@ -578,9 +584,6 @@ gitGraph
 題のテキストの後にディレクティブだけが続くときは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
-ただし、行のディレクティブのどれかに改行、`;`、U+2028、
-U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
@@ -929,7 +932,10 @@ gitGraph
 yaml-ブロックの `GitgraphIgnoredText` は、
 見出し・オプション・名前・`textAfter`・本文の所有位置に、
 内部の共通注釈類を含む完全な原文の範囲で保持します。
-範囲外の消費 LF と閉じの余白は、EOF や注釈類・次の形の前でも残します。
+範囲外の消費 LF は残し、閉じの余白は、
+文に必要なときに残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の予備の LF と端の空行は [空行](#blank-lines) に従います。
 直前に LF を足しません。
 本文の開始記号は 1 段にでき、内部と閉じの列は変えません。
@@ -1136,7 +1142,10 @@ gitGraph title style:#a;b
 共通の行値には外端の規則を使います。
 文字列・ディレクティブと隠れた形の内部、保護部分、続きの行の末尾は原文を保持し、
 コメントは [Comments](#comments) に従います。
-隠れた形の閉じの余白は必要な EOL を可視に保つため、EOF でも残します。
+隠れた形の後の空白とタブは、
+文に必要なときだけ残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe]
 [fixture: gitgraph/trailing-whitespace/trailing-string-kept]
@@ -1245,7 +1254,7 @@ gitGraph
 Prettier は、文書を改行 1 個で終え、末尾に空行を残しません。
 通常の末尾空行列は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
-隠れた形の閉じの余白と、保持する前置部分の境界は残し、
+保持する前置部分の境界は残し、
 閉じた隠れた形にも閉じていないディレクティブの後にも、終端 LF を足します。
 共通のファイル終端を使いながら、消費 LF の境界を守ります。
 
@@ -1302,8 +1311,12 @@ C4 検出と単独のパーセントの行の差異も新設せず既存の識�
 [Statements one per line](#statements-one-per-line)を参照してください。
 囲み・リスト・引用の字下げと改行は埋め込み先が担います。
 図の本文の最終行の余白は、最後の隠れた形の境界の空白も含めて、
-埋め込み先が取り除きますが、本文途中の隠れた形の境界は保たれます。
-Markdown の埋め込み先は、この末尾の空白とタブの余白を、
+埋め込み先が取り除きます。
+図の本文の途中の隠れた形の後の空白とタブは、文に必要なときだけ残します。
+詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照してください。
+Markdown の埋め込み先は、最終行の末尾の空白とタブの余白を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の形にします。
 Prettier は、囲みの本文が `commit%%{}%% ` で終わるとき、
 隠れた形の後の空白を除いて印字します。

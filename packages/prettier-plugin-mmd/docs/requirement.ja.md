@@ -1057,6 +1057,8 @@ requirementDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
+規則 1 から 3 はそこの改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: direction/value-on-next-line-joined]
 
@@ -1146,6 +1148,8 @@ mermaid.js は同じ行に続く文を読みます。
 その文を続けます。
 `style r fill:red "r"` と、次の行の `:::c` は、r にクラス c を与えます。
 この文は、各部を 1 行にして、自分の行に置きます。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: statements-one-per-line/string-continued-after-styles]
 
@@ -1162,6 +1166,8 @@ mermaid.js は同じ行に続く文を読みます。
 このような文が、保持する `;` を含む行で終わるとき、
 たとえば `:::c;` のクラス `c;` の `;` や、コメントの最後の文字があるときは、
 `;` がないときと同じく、各部を 1 行にして、自分の行に置きます。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 その行で U+2028 か U+2029 の後にコメント行が始まるときは、
 前の文からコメント行の終わりまでの行を、書かれたまま印字します。
 自分の行に置くと文字列が単独になり、mermaid.js が拒否するからです。
@@ -1860,6 +1866,10 @@ mermaid.js が複数行にわたって読む文は、
 requirement のキーワードと名前の間、関係文の単位の間、フィールドの `:` の前後、
 `accTitle` と `accDescr` の `:` の前後、`direction` と値の間が、
 それにあたります。
+requirement のキーワードと名前の間のような、
+取るものの前のキーワードの後の改行と、キーのコロンの前の改行には、
+規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 `style`・`classDef`・`class` 文の行末の文字列が始める文は、
 style の文脈の改行の後で続きます。
 
@@ -2273,6 +2283,7 @@ mermaid.js はどちらの形も同じテキストとして読みます。
 [fixture: directives/percent-signs-in-quotes-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。
@@ -2580,6 +2591,7 @@ mermaid.js がそのテキストを拒否するからです。
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 閉じていないディレクティブがあるときは、行を書かれたまま残します。
+ただし、語の引数の後の行末の空白は落とします。
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a directive, two spaces, and a comment]
 [test: requirement: a hash comment line with two ignored semicolons, U+2028, a directive, two spaces, and a comment]

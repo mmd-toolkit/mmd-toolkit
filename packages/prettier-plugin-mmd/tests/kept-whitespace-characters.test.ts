@@ -192,6 +192,21 @@ const examples: readonly (readonly [string, string, string])[] = [
     'usecase-beta\n  json A @{"x":"a\u2028b"}\n',
   ],
   [
+    "use case: a U+2028 before the first key of a JSON table",
+    'usecase-beta\njson A @{\u2028"x":1}\n',
+    'usecase-beta\n  json A @{\u2028"x":1}\n',
+  ],
+  [
+    "use case: a U+2029 before the first key of a JSON table",
+    'usecase-beta\njson A @{\u2029"x":1}\n',
+    'usecase-beta\n  json A @{\u2029"x":1}\n',
+  ],
+  [
+    "use case: a U+2028 before the closing brace of a JSON table",
+    'usecase-beta\njson A @{"x":1\u2028}\n',
+    'usecase-beta\n  json A @{"x":1\u2028}\n',
+  ],
+  [
     "use case: a U+2028 inside a stereotype",
     "usecase-beta\nA <<first\u2028last>>\n",
     "usecase-beta\n  A <<first\u2028last>>\n",
