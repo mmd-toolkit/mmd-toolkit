@@ -17,7 +17,6 @@ import {
   expectToken,
   keptAsWritten,
   layoutKeywordHeader,
-  layoutOnVerbatimStyleLine,
   protectSemicolonPrefixes,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -69,8 +68,6 @@ export function layoutWardleyStatement(
   const [start, end] = statement.range
   if (statement.type === "WardleyPipelineStatement")
     return layoutPipeline(source, statement)
-  const verbatim = layoutOnVerbatimStyleLine(source, start, end)
-  if (verbatim !== null) return verbatim
   let layout: AtomLayout
   switch (statement.type) {
     case "WardleyIgnoredText":
@@ -109,19 +106,21 @@ export function layoutWardleyStatement(
   const hidden = collectValueNodes(statement, wardleyValueNodeTypes).filter(
     (node): node is WardleyIgnoredText => node.type === "WardleyIgnoredText",
   )
-  return protectHiddenGaps(
-    {
-      ...layout,
-      atoms: protectSemicolonPrefixes(
-        source,
-        start,
-        end,
-        layout.atoms,
-        grammaticalSemicolonsOf(source),
-      ),
-    },
-    hidden,
-  )
+  // The title and the accessibility lines are printed as in the other diagram
+  // types (docs/compatibility.md, Lines that hold a `;`).
+  const atoms =
+    statement.type === "WardleyTitleStatement" ||
+    statement.type === "WardleyAccTitleStatement" ||
+    statement.type === "WardleyAccDescrStatement"
+      ? layout.atoms
+      : protectSemicolonPrefixes(
+          source,
+          start,
+          end,
+          layout.atoms,
+          grammaticalSemicolonsOf(source),
+        )
+  return protectHiddenGaps({ ...layout, atoms }, hidden)
 }
 
 /**
@@ -222,9 +221,12 @@ function layoutPipeline(
     tokens.findLast((token) => token.value === "}"),
     "the pipeline closer",
   )
-  const header =
-    layoutOnVerbatimStyleLine(source, statement.range[0], open.range[1]) ??
-    layoutComponents(source, statement, statement.range[0], open.range[1])
+  const header = layoutComponents(
+    source,
+    statement,
+    statement.range[0],
+    open.range[1],
+  )
   const hidden = [...statement.textBeforeParent, ...statement.textBeforeBody]
   return {
     header: protectHiddenGaps(

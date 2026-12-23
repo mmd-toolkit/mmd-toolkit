@@ -7675,15 +7675,12 @@ pie/accessibility-lines/acctitle-directives-apart-touching-colon-space-added]
 [fixture:
 radar/accessibility-lines/accdescr-directives-apart-touching-colon-space-added]
 
-In a Wardley map and a railroad diagram, such a line stays as written where one
-of its directives holds a `;` (see [Semicolons](./wardley.md#semicolons) and
-[Semicolons](./railroad.md#semicolons)).
+In a railroad diagram, such a line stays as written where one of its directives
+holds a `;` (see [Semicolons](./railroad.md#semicolons)).
 
-[test: the accTitle: of a Wardley map with a directive that holds a line break
-or a semicolon] [test: the accDescr: of a Wardley map with a directive that
-holds a line break or a semicolon] [test: the accTitle: of a railroad diagram
-with a directive that holds a line break or a semicolon] [test: the accDescr: of
-a railroad diagram with a directive that holds a line break or a semicolon]
+[test: the accTitle: of a railroad diagram with a directive that holds a line
+break or a semicolon] [test: the accDescr: of a railroad diagram with a
+directive that holds a line break or a semicolon]
 
 Where the table prints `T %% c` for `T\t%% c`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
@@ -9765,20 +9762,15 @@ These stay as written:
 
 - A text that holds any `;`, in these places: the `accDescr:` line of a
   flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and
-  the `accDescr:` line of a Wardley map and a railroad diagram, the label of a
-  link of a Wardley map, a string of a railroad diagram in EBNF, ABNF, or PEG,
-  and a special sequence in EBNF. `accDescr: a  b;c  d` is not changed there. A
-  `;` in a directive is not one of these: `accDescr: a  b %%{x;y}%%` is printed
-  `accDescr: a b %%{x;y}%%`.
+  the `accDescr:` line of a railroad diagram, a string of a railroad diagram in
+  EBNF, ABNF, or PEG, and a special sequence in EBNF. `accDescr: a  b;c  d` is
+  not changed there. A `;` in a directive is not one of these:
+  `accDescr: a  b %%{x;y}%%` is printed `accDescr: a b %%{x;y}%%`.
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
   [fixture:
   flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
   [fixture: agentflow/accessibility/value-with-semicolon-runs-kept] [fixture:
-  wardley/title/title-with-semicolon-runs-kept] [fixture:
-  wardley/accessibility/description-with-semicolon-runs-kept] [fixture:
-  wardley/semicolon-labels/label-with-semicolon-runs-kept] [fixture:
-  wardley/flows/flow-label-with-semicolon-runs-kept] [fixture:
   railroad/title/title-with-semicolon-runs-kept] [fixture:
   railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
   railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
@@ -9786,21 +9778,21 @@ These stay as written:
   railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
   railroad/special-sequences/ebnf-with-semicolon-runs-kept] [fixture:
+  wardley/title/title-with-semicolon-runs-collapsed] [fixture:
+  wardley/accessibility/description-with-semicolon-runs-collapsed] [fixture:
+  wardley/semicolon-labels/label-with-semicolon-runs-collapsed] [fixture:
+  wardley/flows/flow-label-with-semicolon-runs-collapsed] [fixture:
   flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
 
 - A text on a line that the section Semicolons of
-  [Wardley maps](./wardley.md#semicolons) or of
   [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
-  the line it is kept for: a `;` outside the text keeps the runs of
-  `A +'a  style:#b'> B;` in a Wardley map, and the word `style` or `classDef`
-  keeps those of `title a  style` in a railroad diagram, with no `;` on the
-  line.
+  the line it is kept for: the word `style` or `classDef` keeps the runs of
+  `title a  style` in a railroad diagram, with no `;` on the line.
 
-  [fixture: wardley/semicolons/semicolon-after-text-runs-kept] [fixture:
-  railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
+  [fixture: railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
   railroad/semicolons/word-line-text-runs-kept]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
@@ -14538,16 +14530,16 @@ and of the next ones is a space, a tab, a no-break space, U+3000, a vertical
 tab, a form feed, or U+FEFF; a line feed, a carriage return, U+2028, and U+2029
 are none of it. `accDescr { a   b style:#x  ; }` is printed
 `accDescr { a b style:#x; }` in a pie, gitGraph, C4, use case, architecture,
-cynefin, info, packet, radar, treemap, and treeView diagram. A Wardley and a
-railroad diagram keep a line that holds both `style` and a `;` as written (see
-[Semicolons](./wardley.md#semicolons) and
-[Semicolons](./railroad.md#semicolons)). What stands after that `;` is printed
-as it is after the text of a line: a directive is one space after the `;` where
-the source has spaces or tabs between them, and touches it where it has none,
-and each directive after the first is placed the same way after the one before
-it. The `}` is one space after the last of them, or after the `;` where no
-directive follows, where the source has whitespace there, and touches it where
-it has none: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
+cynefin, info, packet, radar, treemap, and treeView diagram. A railroad diagram
+keeps a line that holds both `style` and a `;` as written (see
+[Semicolons in a railroad diagram](./railroad.md#semicolons)). What stands after
+that `;` is printed as it is after the text of a line: a directive is one space
+after the `;` where the source has spaces or tabs between them, and touches it
+where it has none, and each directive after the first is placed the same way
+after the one before it. The `}` is one space after the last of them, or after
+the `;` where no directive follows, where the source has whitespace there, and
+touches it where it has none:
+`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr { a b style:#x; %%{x}%% %%{y}%% }`, `accDescr { a style:#x ;%%{x}%% }`
 is printed `accDescr { a style:#x;%%{x}%% }`, and `accDescr {a style:#x  ;}` is
 printed `accDescr {a style:#x;}`, in each of those eleven diagram types. A
@@ -16891,14 +16883,13 @@ is printed `title a b style:#x; %%{init: {"a": "b;c"}}%%`,
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
 `title a b style:#x %%{x}%%;`, and `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`. A Wardley and a railroad diagram keep
-a line that holds both `style` and a `;` as written (see
-[Semicolons](./wardley.md#semicolons) and
-[Semicolons](./railroad.md#semicolons)). The whitespace at the end of a Gantt
-section name is part of the name that mermaid.js compares with the names of the
-other sections, so removing it from `section style:#x;y; ` (a space at its end)
-changes the drawing in every version that counts where another section has the
-name without it, and the name stays as written (see
+printed `title a   b %%{x}%% c style:#x;`. A railroad diagram keeps a line that
+holds both `style` and a `;` as written (see
+[Semicolons in a railroad diagram](./railroad.md#semicolons)). The whitespace at
+the end of a Gantt section name is part of the name that mermaid.js compares
+with the names of the other sections, so removing it from `section style:#x;y; `
+(a space at its end) changes the drawing in every version that counts where
+another section has the name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
 that the line rule does not ignore is part of the text and stays where it is.
@@ -22494,25 +22485,13 @@ wardley/semicolon-labels/label-whitespace] [fixture:
 wardley/semicolon-labels/label-two-semicolons] [corpus fixture:
 wardley/tail-link-empty-label]
 
-Shared line protection keeps a complete source line containing both a semicolon
-and literal `style` or `classDef` after global directives are omitted, including
-its statements, comments and hidden forms. This applies even when that semicolon
-is not selected. A line with no semicolon, such as a component or pipeline whose
-name includes `mystyle`, formats normally.
+A Wardley line that holds a `;` follows
+[Lines that hold a `;`](#lines-that-hold-a-).
 
 [fixture: wardley/semicolons/style-no-semicolon-directive-lines] [fixture:
 wardley/semicolons/style-pipeline-header] [fixture:
-wardley/semicolons/style-pipeline-child]
-
-The first line starts at its body indentation; content and later source columns
-stay written, without joining neighboring lines. Count lines as Mermaid reads
-them, including directive-spanning words and U+2028/U+2029 comment-region joins.
-The line rule can ignore the grammatical label opener and change a link's
-endpoints or label, so complete source preservation avoids predicting the rule
-after moving text. Words only inside removed global directives do not protect a
-line.
-
-[fixture: wardley/semicolons/style-selected-delimiter] [fixture:
+wardley/semicolons/style-pipeline-child] [fixture:
+wardley/semicolons/style-selected-delimiter] [fixture:
 wardley/semicolons/style-delimiter-hash-after] [fixture:
 wardley/semicolons/style-colon-space-nontrigger] [fixture:
 wardley/semicolons/style-no-semicolon] [fixture:

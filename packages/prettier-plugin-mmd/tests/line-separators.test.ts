@@ -31353,7 +31353,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of a Wardley map, spaces after it",
     "title T;  %%{x}%%  ",
-    "title T;  %%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends a title of a Wardley map",
@@ -31368,12 +31368,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of a Wardley map, a tab after it",
     "title T;  %%{x}%%\t",
-    "title T;  %%{x}%%\t",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive of a title of a Wardley map, spaces after it",
     "title T;\u00a0%%{x}%%  ",
-    "title T;\u00a0%%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive that ends a title of a Wardley map",
@@ -31438,7 +31438,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accTitle line of a Wardley map, spaces after it",
     "accTitle: T;  %%{x}%%  ",
-    "accTitle: T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accTitle line of a Wardley map",
@@ -31503,7 +31503,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accDescr line of a Wardley map, spaces after it",
     "accDescr: T;  %%{x}%%  ",
-    "accDescr: T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accDescr line of a Wardley map",
@@ -32048,17 +32048,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon that the line rule ignores and spaces before the directive that ends a title of a Wardley map",
     "title style:#red;  %%{x}%%",
-    "title style:#red;  %%{x}%%",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a semicolon that the line rule ignores before the directive of a title of a Wardley map, spaces after it",
     "title style:#red;  %%{x}%%  ",
-    "title style:#red;  %%{x}%%  ",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a semicolon before the directive of a title of a Wardley map, a space and a comment after it",
     "title T;  %%{x}%%  %% c",
-    "title T;  %%{x}%%  %% c",
+    "title T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in a title of a Wardley map",
@@ -32068,22 +32068,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a comment that ends with a semicolon after the last directive of a title of a Wardley map",
     "title T  %%{x}%%  %% c;",
-    "title T  %%{x}%%  %% c;",
+    "title T %%{x}%% %% c;",
   ],
   [
     "a comment that has a space before its semicolon after the last directive of a title of a Wardley map",
     "title T  %%{x}%%  %% c ;",
-    "title T  %%{x}%%  %% c ;",
+    "title T %%{x}%% %% c ;",
   ],
   [
     "a comment that starts with a semicolon after the last directive of a title of a Wardley map",
     "title T  %%{x}%%  %% ; c",
-    "title T  %%{x}%%  %% ; c",
+    "title T %%{x}%% %% ; c",
   ],
   [
     "a semicolon before the directive of an accTitle line of a Wardley map, a space and a comment after it",
     "accTitle: T;  %%{x}%%  %% c",
-    "accTitle: T;  %%{x}%%  %% c",
+    "accTitle: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accTitle line of a Wardley map",
@@ -32093,22 +32093,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a comment that ends with a semicolon after the last directive of an accTitle line of a Wardley map",
     "accTitle: T  %%{x}%%  %% c;",
-    "accTitle: T  %%{x}%%  %% c;",
+    "accTitle: T %%{x}%% %% c;",
   ],
   [
     "a comment that has a space before its semicolon after the last directive of an accTitle line of a Wardley map",
     "accTitle: T  %%{x}%%  %% c ;",
-    "accTitle: T  %%{x}%%  %% c ;",
+    "accTitle: T %%{x}%% %% c ;",
   ],
   [
     "a comment that starts with a semicolon after the last directive of an accTitle line of a Wardley map",
     "accTitle: T  %%{x}%%  %% ; c",
-    "accTitle: T  %%{x}%%  %% ; c",
+    "accTitle: T %%{x}%% %% ; c",
   ],
   [
     "a semicolon before the directive of an accDescr line of a Wardley map, a space and a comment after it",
     "accDescr: T;  %%{x}%%  %% c",
-    "accDescr: T;  %%{x}%%  %% c",
+    "accDescr: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accDescr line of a Wardley map",
@@ -32118,17 +32118,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a comment that ends with a semicolon after the last directive of an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%  %% c;",
-    "accDescr: T  %%{x}%%  %% c;",
+    "accDescr: T %%{x}%% %% c;",
   ],
   [
     "a comment that has a space before its semicolon after the last directive of an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%  %% c ;",
-    "accDescr: T  %%{x}%%  %% c ;",
+    "accDescr: T %%{x}%% %% c ;",
   ],
   [
     "a comment that starts with a semicolon after the last directive of an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%  %% ; c",
-    "accDescr: T  %%{x}%%  %% ; c",
+    "accDescr: T %%{x}%% %% ; c",
   ],
   [
     "U+3000 before a directive that a space and a comment follow in an accTitle line of a Wardley map",
@@ -32148,17 +32148,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon before the directive, spaces after it of a Wardley map",
     "accTitle : T;  %%{x}%%  ",
-    "accTitle : T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line with a semicolon and spaces before the directive that ends it of a Wardley map",
     "accTitle : T;  %%{x}%%",
-    "accTitle : T; %%{x}%%",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line with a semicolon after the last directive of a Wardley map",
     "accTitle : T  %%{x}%%  ;  ",
-    "accTitle : T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;  ",
   ],
   [
     "the gap before the colon of an accTitle line with a space, a tab, and a no-break space after the last directive of a Wardley map",
@@ -32183,7 +32183,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon that the line rule ignores before the directive of an accTitle line of a Wardley map, spaces after it",
     "accTitle: style:#red;  %%{x}%%  ",
-    "accTitle: style:#red;  %%{x}%%  ",
+    "accTitle: style:#red; %%{x}%%",
   ],
   [
     "U+3000 before a directive that a space and a comment follow in an accDescr line of a Wardley map",
@@ -32203,17 +32203,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon before the directive, spaces after it of a Wardley map",
     "accDescr : T;  %%{x}%%  ",
-    "accDescr : T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon and spaces before the directive that ends it of a Wardley map",
     "accDescr : T;  %%{x}%%",
-    "accDescr : T; %%{x}%%",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon after the last directive of a Wardley map",
     "accDescr : T  %%{x}%%  ;  ",
-    "accDescr : T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;  ",
   ],
   [
     "the gap before the colon of an accDescr line with a space, a tab, and a no-break space after the last directive of a Wardley map",
@@ -32238,32 +32238,32 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon that the line rule ignores before the directive of an accDescr line of a Wardley map, spaces after it",
     "accDescr: style:#red;  %%{x}%%  ",
-    "accDescr: style:#red;  %%{x}%%  ",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "a semicolon that the line rule ignores and spaces before the directive that ends an accTitle line of a Wardley map",
     "accTitle: style:#red;  %%{x}%%",
-    "accTitle: style:#red;  %%{x}%%",
+    "accTitle: style:#red; %%{x}%%",
   ],
   [
     "a semicolon that the line rule ignores and spaces before the directive that ends an accDescr line of a Wardley map",
     "accDescr: style:#red;  %%{x}%%",
-    "accDescr: style:#red;  %%{x}%%",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line that holds only `a;` of a Wardley map",
     "accTitle : a;",
-    "accTitle : a;",
+    "accTitle: a;",
   ],
   [
     "the gap before the colon of an accDescr line that holds only `a;` of a Wardley map",
     "accDescr : a;",
-    "accDescr : a;",
+    "accDescr: a;",
   ],
   [
     "the gap before the colon of an accTitle line that holds only `style:#x;` of a Wardley map",
     "accTitle : style:#x;",
-    "accTitle : style:#x;",
+    "accTitle: style:#x;",
   ],
   [
     "a semicolon inside the directive that ends a title, spaces after it, of a Wardley map",
@@ -32348,22 +32348,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, a title, of a Wardley map",
     "title T;  %%{x}%%  %%{y}%%",
-    "title T;  %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a space between them, a title, of a Wardley map",
     "title T;  %%{x}%% %%{y}%%",
-    "title T;  %%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon and a space before two directives with spaces between them, a title, of a Wardley map",
     "title T; %%{x}%%  %%{y}%%",
-    "title T; %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a tab between them, a title, of a Wardley map",
     "title T; %%{x}%%\t%%{y}%%",
-    "title T; %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, a title, of a Wardley map",
@@ -32403,12 +32403,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in a title of a Wardley map",
     "title style:#red;;  %%{x}%%",
-    "title style:#red;;  %%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a directive and spaces after them, in a title of a Wardley map",
     "title style:#red;;  %%{x}%%  ",
-    "title style:#red;;  %%{x}%%  ",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a directive touching them, in a title of a Wardley map",
@@ -32418,57 +32418,57 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, a directive that a comment touches, in a title of a Wardley map",
     "title style:#red;;  %%{x}%%%% c",
-    "title style:#red;;  %%{x}%%%% c",
+    "title style:#red;; %%{x}%%%% c",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a directive and a space and a comment, in a title of a Wardley map",
     "title style:#red;;  %%{x}%% %% c",
-    "title style:#red;;  %%{x}%% %% c",
+    "title style:#red;; %%{x}%% %% c",
   ],
   [
     "spaces and a second semicolon after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
     "title style:#red;  ;  %%{x}%%",
-    "title style:#red;  ;  %%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a space and a second semicolon after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
     "title style:#red; ;  %%{x}%%",
-    "title style:#red; ;  %%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a tab and a second semicolon after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
     "title style:#red;\t;  %%{x}%%",
-    "title style:#red;\t;  %%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a no-break space and a second semicolon after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
     "title style:#red;\u00a0;  %%{x}%%",
-    "title style:#red;\u00a0;  %%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a no-break space and a directive after them, in a title of a Wardley map",
     "title style:#red;;\u00a0%%{x}%%",
-    "title style:#red;;\u00a0%%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, U+2028 and a directive after them, in a title of a Wardley map",
     "title style:#red;;\u2028%%{x}%%",
-    "title style:#red;;\u2028%%{x}%%",
+    "title style:#red;; %%{x}%%",
   ],
   [
     "two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
     "title style:#red;;;  %%{x}%%",
-    "title style:#red;;;  %%{x}%%",
+    "title style:#red;;; %%{x}%%",
   ],
   [
     "U+2028 and a directive after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;\u2028%%{x}%%",
-    "title style:#red;\u2028%%{x}%%",
+    "title style:#red; %%{x}%%",
   ],
   [
     "U+2029 and a directive after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;\u2029%%{x}%%",
-    "title style:#red;\u2029%%{x}%%",
+    "title style:#red; %%{x}%%",
   ],
   [
     "U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a Wardley map",
@@ -32478,27 +32478,27 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, a tab and a directive after them, in an accTitle line of a Wardley map",
     "accTitle: style:#red;;\t%%{x}%%",
-    "accTitle: style:#red;;\t%%{x}%%",
+    "accTitle: style:#red;; %%{x}%%",
   ],
   [
     "spaces and a second semicolon after the semicolon that the line rule ignores, a directive after them, in an accTitle line of a Wardley map",
     "accTitle: style:#red;  ;  %%{x}%%",
-    "accTitle: style:#red;  ;  %%{x}%%",
+    "accTitle: style:#red;; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of a Wardley map",
     "accDescr: style:#red;;  %%{x}%%",
-    "accDescr: style:#red;;  %%{x}%%",
+    "accDescr: style:#red;; %%{x}%%",
   ],
   [
     "U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of a Wardley map",
     "accTitle: style:#red;\u2029%%{x}%%",
-    "accTitle: style:#red;\u2029%%{x}%%",
+    "accTitle: style:#red; %%{x}%%",
   ],
   [
     "U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of a Wardley map",
     "accDescr: style:#red;\u2028%%{x}%%",
-    "accDescr: style:#red;\u2028%%{x}%%",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of a Wardley map",
@@ -32508,72 +32508,72 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of a Wardley map",
     "title style:#red;x;  %%{x}%%",
-    "title style:#red;x;  %%{x}%%",
+    "title style:#red;x; %%{x}%%",
   ],
   [
     "a tab and a directive after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;\t%%{x}%%",
-    "title style:#red;\t%%{x}%%",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a no-break space and a directive after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;\u00a0%%{x}%%",
-    "title style:#red;\u00a0%%{x}%%",
+    "title style:#red; %%{x}%%",
   ],
   [
     "spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;  %%{x}%%%% c",
-    "title style:#red;  %%{x}%%%% c",
+    "title style:#red; %%{x}%%%% c",
   ],
   [
     "spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;  %%{x}%%  %%{y}%%",
-    "title style:#red;  %%{x}%%  %%{y}%%",
+    "title style:#red; %%{x}%% %%{y}%%",
   ],
   [
     "a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of a Wardley map",
     "accDescr: style:#red;\u00a0%%{x}%%",
-    "accDescr: style:#red;\u00a0%%{x}%%",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "a semicolon at the end of a title with whitespace around its text, of a Wardley map",
     "title \t T  U;",
-    "title \t T  U;",
+    "title T U;",
   ],
   [
     "a tab before the text of a title that ends with a semicolon, of a Wardley map",
     "title\tT;",
-    "title\tT;",
+    "title T;",
   ],
   [
     "spaces before the text of an accTitle line that ends with a semicolon, of a Wardley map",
     "accTitle:   T;",
-    "accTitle:   T;",
+    "accTitle: T;",
   ],
   [
     "no gap before the text of an accTitle line that ends with a semicolon, of a Wardley map",
     "accTitle:T;",
-    "accTitle:T;",
+    "accTitle: T;",
   ],
   [
     "a tab before the text of an accDescr line that ends with a semicolon, of a Wardley map",
     "accDescr:\tT  U;",
-    "accDescr:\tT  U;",
+    "accDescr: T U;",
   ],
   [
     "a semicolon in the text of a title, spaces and a directive after it, of a Wardley map",
     "title   T  U;  %%{x}%%",
-    "title   T  U; %%{x}%%",
+    "title T U; %%{x}%%",
   ],
   [
     "spaces around a semicolon in the text of a title, a directive after it, of a Wardley map",
     "title T  ;  %%{x}%%",
-    "title T  ; %%{x}%%",
+    "title T ; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line that ends with a semicolon, of a Wardley map",
     "accTitle : T  U;",
-    "accTitle : T  U;",
+    "accTitle: T  U;",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon inside the last of two directives, of a Wardley map",
@@ -33213,7 +33213,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, an accTitle line, of a Wardley map",
     "accTitle: T;  %%{x}%%  %%{y}%%",
-    "accTitle: T;  %%{x}%%  %%{y}%%",
+    "accTitle: T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, an accTitle line, of a Wardley map",
@@ -34158,37 +34158,37 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the semicolon that the line rule ignores, no directive, in a title of a Wardley map",
     "title style:#red;  ",
-    "title style:#red;  ",
+    "title style:#red;",
   ],
   [
     "a tab after the semicolon that the line rule ignores, no directive, in a title of a Wardley map",
     "title style:#red;\t",
-    "title style:#red;\t",
+    "title style:#red;",
   ],
   [
     "spaces after the semicolon that the line rule ignores, no directive, in an accTitle line of a Wardley map",
     "accTitle: style:#red;  ",
-    "accTitle: style:#red;  ",
+    "accTitle: style:#red;",
   ],
   [
-    "released output that the document does not state: a semicolon inside a comment after the text of a title, no directive, of a Wardley map",
+    "a semicolon inside a comment after the text of a title, no directive, of a Wardley map",
     "title  T  %% c;",
-    "title  T  %% c;",
+    "title T %% c;",
   ],
   [
-    "released output that the document does not state: spaces after a semicolon inside a comment after the text of a title, no directive, of a Wardley map",
+    "spaces after a semicolon inside a comment after the text of a title, no directive, of a Wardley map",
     "title T  %% c;  ",
-    "title T  %% c;",
+    "title T %% c;",
   ],
   [
-    "released output that the document does not state: a semicolon inside a comment after the text of an accTitle line, no directive, of a Wardley map",
+    "a semicolon inside a comment after the text of an accTitle line, no directive, of a Wardley map",
     "accTitle:  T  %% c;",
-    "accTitle:  T  %% c;",
+    "accTitle: T %% c;",
   ],
   [
-    "released output that the document does not state: a semicolon inside a comment after the text of an accDescr line, no directive, of a Wardley map",
+    "a semicolon inside a comment after the text of an accDescr line, no directive, of a Wardley map",
     "accDescr:  T  %% c;",
-    "accDescr:  T  %% c;",
+    "accDescr: T %% c;",
   ],
   [
     "U+000B before a directive that a comment touches in an accTitle line of a Wardley map",
@@ -36018,22 +36018,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, the gap before the colon of accTitle is a space, in an accTitle line of a Wardley map",
     "accTitle : T;",
-    "accTitle : T;",
+    "accTitle: T;",
   ],
   [
     "a `;` and no directive, the gap before the colon of accTitle is a tab, in an accTitle line of a Wardley map",
     "accTitle\t: T;",
-    "accTitle\t: T;",
+    "accTitle: T;",
   ],
   [
     "a `;` and no directive, the gap before the colon of accDescr is a space, in an accDescr line of a Wardley map",
     "accDescr : T;",
-    "accDescr : T;",
+    "accDescr: T;",
   ],
   [
     "a `;` and no directive, the gap before the colon of accDescr is a tab, in an accDescr line of a Wardley map",
     "accDescr\t: T;",
-    "accDescr\t: T;",
+    "accDescr: T;",
   ],
   [
     "a `;` and no directive, one space after the last `;`, in a title of a Wardley map",
@@ -36053,17 +36053,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, a run of spaces between the text and the `;`, in a title of a Wardley map",
     "title T  ;",
-    "title T  ;",
+    "title T ;",
   ],
   [
     "a `;` and no directive, a run of spaces between the keyword and the text, in a title of a Wardley map",
     "title  T;",
-    "title  T;",
+    "title T;",
   ],
   [
     "a `;` and no directive, a tab between the text and the `;`, in a title of a Wardley map",
     "title T\t;",
-    "title T\t;",
+    "title T ;",
   ],
   [
     "a `;` and no directive, a no-break space between the text and the `;`, in a title of a Wardley map",
@@ -36073,7 +36073,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, a no-break space between the keyword and the text, in a title of a Wardley map",
     "title \u00a0T;",
-    "title \u00a0T;",
+    "title T;",
   ],
   [
     "a `;` and no directive, U+3000 between the text and the `;`, in a title of a Wardley map",
@@ -36083,7 +36083,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, U+3000 between the keyword and the text, in a title of a Wardley map",
     "title \u3000T;",
-    "title \u3000T;",
+    "title T;",
   ],
   [
     "released output that the document does not state: a `;` and no directive, U+2028 between the text and the `;`, in a title of a Wardley map",
@@ -36111,14 +36111,14 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T;%% c",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a `;` in a comment after the text, no `;` before, in a title of a Wardley map",
+    "a `;` and no directive, a `;` in a comment after the text, no `;` before, in a title of a Wardley map",
     "title T  %% c;",
-    "title T  %% c;",
+    "title T %% c;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a `;` in a comment after the `;`, in a title of a Wardley map",
+    "a `;` and no directive, a `;` in a comment after the `;`, in a title of a Wardley map",
     "title T;  %% c;",
-    "title T;  %% c;",
+    "title T; %% c;",
   ],
   [
     "a `;` and no directive, two `;`, in a title of a Wardley map",
@@ -36128,7 +36128,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, two `;` that spaces separate, in a title of a Wardley map",
     "title T;  ;",
-    "title T;  ;",
+    "title T; ;",
   ],
   [
     "a `;` and no directive, the `;` that the line rule ignores, in a title of a Wardley map",
@@ -36138,7 +36138,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` and no directive, the `;` that the line rule ignores, a no-break space after, in a title of a Wardley map",
     "title style:#red;\u00a0",
-    "title style:#red;\u00a0",
+    "title style:#red;",
   ],
   [
     "a `;` in the text, spaces before the directive, one space before the first directive, in a title of a Wardley map",
@@ -36148,7 +36148,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces before the directive, one space after the last directive, in a title of a Wardley map",
     "title T;  %%{x}%% ",
-    "title T;  %%{x}%% ",
+    "title T; %%{x}%%",
   ],
   [
     "a `;` in the text, spaces before the directive, U+2028 after the last directive, in a title of a Wardley map",
@@ -36178,17 +36178,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, in an accDescr line of a Wardley map",
     "accDescr: T;  %%{x}%%  %%{y}%%",
-    "accDescr: T;  %%{x}%%  %%{y}%%",
+    "accDescr: T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab before the first directive, in a title of a Wardley map",
     "title T;\t%%{x}%%  %%{y}%%",
-    "title T;\t%%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a no-break space before the first directive, in a title of a Wardley map",
     "title T;\u00a0%%{x}%%  %%{y}%%",
-    "title T;\u00a0%%{x}%%  %%{y}%%",
+    "title T;\u00a0%%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of a Wardley map",
@@ -36203,7 +36203,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of a Wardley map",
     "title T;  %%{x}%%\t%%{y}%%",
-    "title T;  %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 between the two directives, in a title of a Wardley map",
@@ -36218,37 +36218,37 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the first directive holds a line break inside, in a title of a Wardley map",
     "title T;  %%{x\ny}%%  %%{y}%%",
-    "title T;  %%{x\ny}%%  %%{y}%%",
+    "title T; %%{x\ny}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the last directive holds a line break inside, in a title of a Wardley map",
     "title T;  %%{x}%%  %%{x\ny}%%",
-    "title T;  %%{x}%%  %%{x\ny}%%",
+    "title T; %%{x}%% %%{x\ny}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a `;` inside, in a title of a Wardley map",
     "title T;  %%{x;y}%%  %%{y}%%",
-    "title T;  %%{x;y}%%  %%{y}%%",
+    "title T; %%{x;y}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the last directive holds a `;` inside, in a title of a Wardley map",
     "title T;  %%{x}%%  %%{x;y}%%",
-    "title T;  %%{x}%%  %%{x;y}%%",
+    "title T; %%{x}%% %%{x;y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a U+2028 inside, in a title of a Wardley map",
     "title T;  %%{x\u2028y}%%  %%{y}%%",
-    "title T;  %%{x\u2028y}%%  %%{y}%%",
+    "title T; %%{x\u2028y}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the last directive holds a U+2028 inside, in a title of a Wardley map",
     "title T;  %%{x}%%  %%{x\u2028y}%%",
-    "title T;  %%{x}%%  %%{x\u2028y}%%",
+    "title T; %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a comment touching the last directive, in a title of a Wardley map",
     "title T;  %%{x}%%  %%{y}%%%% c",
-    "title T;  %%{x}%%  %%{y}%%%% c",
+    "title T; %%{x}%% %%{y}%%%% c",
   ],
   [
     "a `;` between two directives, spaces around it, in an accTitle line of a Wardley map",
@@ -36358,7 +36358,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a `;` after the last directive, in an accTitle line of a Wardley map",
@@ -36668,7 +36668,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%  ;  %%{y}%%  %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of a Wardley map",
@@ -36711,44 +36711,44 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T %%{x}%%\u2028%%{y}%%  ",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text, in a title of a Wardley map",
     "title \u2028 T;",
-    "title \u2028 T;",
+    "title T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a tab stand before the text, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a tab stand before the text, in a title of a Wardley map",
     "title \u2028\tT;",
-    "title \u2028\tT;",
+    "title T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text, in a title of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text, in a title of a Wardley map",
     "title \u2029  T;",
-    "title \u2029  T;",
+    "title T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a no-break space stand before the text, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a no-break space stand before the text, in a title of a Wardley map",
     "title \u2028\u00a0T;",
-    "title \u2028\u00a0T;",
+    "title T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, in an accTitle line of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, in an accTitle line of a Wardley map",
     "accTitle : \u2028 T;",
-    "accTitle: \u2028 T;",
+    "accTitle: T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, in an accTitle line of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, in an accTitle line of a Wardley map",
     "accTitle: \u2029  T;",
-    "accTitle: \u2029  T;",
+    "accTitle: T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, in an accDescr line of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, in an accDescr line of a Wardley map",
     "accDescr : \u2028 T;",
-    "accDescr: \u2028 T;",
+    "accDescr: T;",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, in an accDescr line of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, in an accDescr line of a Wardley map",
     "accDescr: \u2029  T;",
-    "accDescr: \u2029  T;",
+    "accDescr: T;",
   ],
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -36758,32 +36758,32 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%% ;  %%{y}%%",
-    "title %%{x}%% ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, a tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\t;  %%{y}%%",
-    "title %%{x}%%\t; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u00a0;  %%{y}%%",
-    "title %%{x}%%\u00a0; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, U+3000, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u3000;  %%{y}%%",
-    "title %%{x}%%\u3000; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, a vertical tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u000b;  %%{y}%%",
-    "title %%{x}%%\u000b; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, a form feed, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\f;  %%{y}%%",
-    "title %%{x}%%\f; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -36808,107 +36808,107 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;%%{y}%%",
-    "title %%{x}%%  ;%%{y}%%",
+    "title %%{x}%%;%%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ; %%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\t%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a no-break space, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u00a0%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+3000, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u3000%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2028, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u2028%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2029, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u2029%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, U+2028, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ; \u2028%%{y}%%",
-    "title %%{x}%%  ; %%{y}%%",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%  ;  %%{y}%% ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%  ;  %%{y}%%  ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%  ;  %%{y}%%\t",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u00a0",
-    "title %%{x}%%  ;  %%{y}%%\u00a0",
+    "title %%{x}%% ;  %%{y}%%\u00a0",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, U+3000, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u3000",
-    "title %%{x}%%  ;  %%{y}%%\u3000",
+    "title %%{x}%% ;  %%{y}%%\u3000",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a vertical tab, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u000b",
-    "title %%{x}%%  ;  %%{y}%%\u000b",
+    "title %%{x}%% ;  %%{y}%%\u000b",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, U+2028, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u2028",
-    "title %%{x}%%  ;  %%{y}%%\u2028",
+    "title %%{x}%% ;  %%{y}%%\u2028",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, U+2029, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u2029",
-    "title %%{x}%%  ;  %%{y}%%\u2029",
+    "title %%{x}%% ;  %%{y}%%\u2029",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%% c",
-    "title %%{x}%%  ; %%{y}%%%% c",
+    "title %%{x}%%; %%{y}%%%% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%  ;  %%{y}%% %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%  ;  %%{y}%%\t%% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\u00a0%% c",
-    "title %%{x}%%  ;  %%{y}%%\u00a0%% c",
+    "title %%{x}%% ;  %%{y}%%\u00a0%% c",
   ],
   [
     "a directive, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;",
-    "title %%{x}%%  ;",
+    "title %%{x}%%;",
   ],
   [
     "a directive, a `;`, two spaces, in a title of directives only of a Wardley map",
@@ -36918,12 +36918,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ",
-    "title %%{x}%%  ;",
+    "title %%{x}%%;",
   ],
   [
     "a directive, two spaces, a `;`, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;%% c",
-    "title %%{x}%%  ;%% c",
+    "title %%{x}%%;%% c",
   ],
   [
     "a directive, a `;`, a space, a comment, in a title of directives only of a Wardley map",
@@ -36933,7 +36933,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %% c",
-    "title %%{x}%%  ; %% c",
+    "title %%{x}%%; %% c",
   ],
   [
     "a directive, a `;`, a comment, in a title of directives only of a Wardley map",
@@ -36943,7 +36943,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a tab, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\t%% c",
-    "title %%{x}%%  ; %% c",
+    "title %%{x}%%; %% c",
   ],
   [
     "a directive, a `;`, a `;`, in a title of directives only of a Wardley map",
@@ -36953,22 +36953,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;;",
-    "title %%{x}%%  ;;",
+    "title %%{x}%%;;",
   ],
   [
     "a directive, a `;`, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%;  ;",
-    "title %%{x}%%;  ;",
+    "title %%{x}%%; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ;",
-    "title %%{x}%%  ;  ;",
+    "title %%{x}%%; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ;  %%{y}%%",
-    "title %%{x}%%  ;  ; %%{y}%%",
+    "title %%{x}%%; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -36978,12 +36978,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%%%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%%%{y}%%  ; %%{z}%%",
+    "title %%{x}%% %%{y}%%; %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%%{z}%%",
-    "title %%{x}%%  ; %%{y}%%%%{z}%%",
+    "title %%{x}%%; %%{y}%%%%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, a directive, in a title of directives only of a Wardley map",
@@ -36993,27 +36993,27 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%  ;  %%{y}%%  ;  %%{z}%%",
+    "title %%{x}%% ;  %%{y}%%  ;  %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%;",
-    "title %%{x}%%  ;  %%{y}%%;",
+    "title %%{x}%% ;  %%{y}%%;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  ;",
-    "title %%{x}%%  ;  %%{y}%%  ;",
+    "title %%{x}%% ;  %%{y}%%  ;",
   ],
   [
     "a directive, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%  %%{y}%%  ;  %%{z}%%",
+    "title %%{x}%% %%{y}%% ;  %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
+    "title %%{x}%%; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -37038,12 +37038,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a `;`, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%;  ;  ",
-    "title %%{x}%%;  ;",
+    "title %%{x}%%; ;",
   ],
   [
     "a `;` in the comment after the last directive, two spaces around the `;` between two directives, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%% c;",
-    "title %%{x}%%  ;  %%{y}%%%% c;",
+    "title %%{x}%%; %%{y}%%%% c;",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -37053,7 +37053,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%\u00a0;  ; %%{y}%%",
+    "title %%{x}%%; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a Wardley map",
@@ -37063,17 +37063,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  \u00a0  ;  %%{y}%%",
-    "title %%{x}%%  ;  \u00a0  ; %%{y}%%",
+    "title %%{x}%%; \u00a0 ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%;\u00a0;  ; %%{y}%%",
+    "title %%{x}%%;\u00a0; ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u2028;  ;  %%{y}%%",
-    "title %%{x}%%\u2028;  ; %%{y}%%",
+    "title %%{x}%%\u2028; ; %%{y}%%",
   ],
   [
     "two U+2028 before the directive that ends a title, of a Wardley map",
@@ -37238,42 +37238,42 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` at the end of a title, spaces after the keyword, of a Wardley map",
     "title   T;",
-    "title   T;",
+    "title T;",
   ],
   [
     "a `;` at the end of a title, a run of spaces inside the text, of a Wardley map",
     "title A   B;",
-    "title A   B;",
+    "title A B;",
   ],
   [
     "a `;` after spaces at the end of a title, spaces after it, of a Wardley map",
     "title T  ;  ",
-    "title T  ;",
+    "title T ;",
   ],
   [
     "a `;` at the end of a title, a tab after the keyword, spaces after the `;`, of a Wardley map",
     "title\tT;  ",
-    "title\tT;",
+    "title T;",
   ],
   [
     "a `;` at the end of an accDescr line, a run of spaces inside the text, of a Wardley map",
     "accDescr:   A   B;",
-    "accDescr:   A   B;",
+    "accDescr: A B;",
   ],
   [
     "a `;` at the end of an accTitle line, a tab after the colon, spaces after the `;`, of a Wardley map",
     "accTitle:\tA   B;  ",
-    "accTitle:\tA   B;",
+    "accTitle: A   B;",
   ],
   [
     "a `;` at the end of an accDescr line, a gap before the colon, of a Wardley map",
     "accDescr : T  U;",
-    "accDescr : T  U;",
+    "accDescr: T U;",
   ],
   [
-    "released output that the document does not state: a text after the `;` of a title, spaces at the end, of a Wardley map",
+    "a text after the `;` of a title, spaces at the end, of a Wardley map",
     "title A;  B  ",
-    "title A;  B",
+    "title A; B",
   ],
   [
     "released output that the document does not state: a U+2028 in the text of a title that ends with a `;`, of a Wardley map",
@@ -37333,72 +37333,72 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "text after the `;` that the line rule ignores in a title, runs before and after it, of a Wardley map",
     "title a   b   style:#x;   c",
-    "title a   b   style:#x;   c",
+    "title a b style:#x; c",
   ],
   [
     "text touching the `;` that the line rule ignores in a title, a run before it, of a Wardley map",
     "title a   b   style:#x;c",
-    "title a   b   style:#x;c",
+    "title a b style:#x;c",
   ],
   [
     "text and a run after the `;` that the line rule ignores in a title, spaces at the end, of a Wardley map",
     "title a   b   style:#x;   c   d  ",
-    "title a   b   style:#x;   c   d  ",
+    "title a b style:#x; c d",
   ],
   [
     "two touching `;` that the line rule reads in a title, a run before them, of a Wardley map",
     "title a   b   style:#x;;",
-    "title a   b   style:#x;;",
+    "title a b style:#x;;",
   ],
   [
     "two `;` with spaces between them that the line rule reads in a title, a run before them, of a Wardley map",
     "title a   b   style:#x;   ;",
-    "title a   b   style:#x;   ;",
+    "title a b style:#x;;",
   ],
   [
     "text after the last of two `;` that the line rule reads in a title, runs around them, of a Wardley map",
     "title a   style:#x;  b;  c",
-    "title a   style:#x;  b;  c",
+    "title a style:#x; b; c",
   ],
   [
     "text after the `;` that the line rule ignores after classDef in a title, of a Wardley map",
     "title a   b   classDef x:#y;   c",
-    "title a   b   classDef x:#y;   c",
+    "title a b classDef x:#y; c",
   ],
   [
     "nothing after the `;` that the line rule ignores in a title, runs before it, of a Wardley map",
     "title a   b   style:#x;",
-    "title a   b   style:#x;",
+    "title a b style:#x;",
   ],
   [
     "a run inside the stretch of the line rule, nothing after the `;` in a title, spaces at the end, of a Wardley map",
     "title a   b   style:#x   y;  ",
-    "title a   b   style:#x   y;  ",
+    "title a b style:#x y;",
   ],
   [
     "nothing after the last of two `;` that the line rule reads in a title, of a Wardley map",
     "title a   style:#x;  b;",
-    "title a   style:#x;  b;",
+    "title a style:#x; b;",
   ],
   [
     "a comment after the `;` that the line rule ignores in a title, of a Wardley map",
     "title a   b   style:#x;  %% c",
-    "title a   b   style:#x;  %% c",
+    "title a b style:#x; %% c",
   ],
   [
     "text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of a Wardley map",
     "accDescr: a   b   style:#x;   c",
-    "accDescr: a   b   style:#x;   c",
+    "accDescr: a b style:#x; c",
   ],
   [
     "nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of a Wardley map",
     "accDescr: a   b   style:#x;",
-    "accDescr: a   b   style:#x;",
+    "accDescr: a b style:#x;",
   ],
   [
     "two touching `;` that the line rule reads in an accDescr line, a run before them, of a Wardley map",
     "accDescr: a   b   style:#x;;",
-    "accDescr: a   b   style:#x;;",
+    "accDescr: a b style:#x;;",
   ],
   [
     "text after the `;` that the line rule ignores in an accTitle line, of a Wardley map",
@@ -37406,59 +37406,59 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "accTitle: a   b   style:#x;   c",
   ],
   [
-    "released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map",
+    "a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map",
     "title   T  %% c;  ",
-    "title   T  %% c;",
+    "title T %% c;",
   ],
   [
-    "released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a Wardley map",
+    "a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a Wardley map",
     "accTitle : T  %% c;  ",
-    "accTitle : T  %% c;",
+    "accTitle: T %% c;",
   ],
   [
     "nothing after the `;` that the line rule ignores in a title, spaces at the end, of a Wardley map",
     "title a   b   style:#x;  ",
-    "title a   b   style:#x;  ",
+    "title a b style:#x;",
   ],
   [
     "a run after the keyword of a title, nothing after the `;` that the line rule ignores, of a Wardley map",
     "title    a   b   style:#x;",
-    "title    a   b   style:#x;",
+    "title a b style:#x;",
   ],
   [
     "a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a Wardley map",
     "accTitle   :   a   b   style:#x;",
-    "accTitle   :   a   b   style:#x;",
+    "accTitle: a   b   style:#x;",
   ],
   [
     "the literal style without the trigger and a `;` at the end of a title, spaces at the end, of a Wardley map",
     "title a   style;  ",
-    "title a   style;  ",
+    "title a style;",
   ],
   [
     "the word Style with a capital and a `;` at the end of a title, spaces at the end, of a Wardley map",
     "title a   Style;  ",
-    "title a   Style;",
+    "title a Style;",
   ],
   [
     "a tab after the `;` that the line rule ignores in a title, runs before it, of a Wardley map",
     "title a   b   style:#x;\t",
-    "title a   b   style:#x;\t",
+    "title a b style:#x;",
   ],
   [
     "a classDef trigger with nothing after the `;` in a title, runs before it, of a Wardley map",
     "title a   b   classDef x:#y;",
-    "title a   b   classDef x:#y;",
+    "title a b classDef x:#y;",
   ],
   [
     "the literal classDef and a `;` at the end of a title, spaces at the end, of a Wardley map",
     "title classDef;  ",
-    "title classDef;  ",
+    "title classDef;",
   ],
   [
     "the literal style inside a word and a `;` at the end of a title, spaces at the end, of a Wardley map",
     "title mystyle;  ",
-    "title mystyle;  ",
+    "title mystyle;",
   ],
   [
     "the word classdef in lower case and a `;` at the end of a title, spaces at the end, of a Wardley map",
@@ -38042,22 +38042,22 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` and no directive, the gap before the colon of accTitle is a space, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T;\n",
-    "wardley-beta\n  accTitle : T;\n",
+    "wardley-beta\n  accTitle: T;\n",
   ],
   [
     "a `;` and no directive, the gap before the colon of accTitle is a tab, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle\t: T;\n",
-    "wardley-beta\n  accTitle\t: T;\n",
+    "wardley-beta\n  accTitle: T;\n",
   ],
   [
     "a `;` and no directive, the gap before the colon of accDescr is a space, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr : T;\n",
-    "wardley-beta\n  accDescr : T;\n",
+    "wardley-beta\n  accDescr: T;\n",
   ],
   [
     "a `;` and no directive, the gap before the colon of accDescr is a tab, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr\t: T;\n",
-    "wardley-beta\n  accDescr\t: T;\n",
+    "wardley-beta\n  accDescr: T;\n",
   ],
   [
     "a `;` in the text, spaces before the directive, the text ends, in a title of a Wardley map",
@@ -38077,17 +38077,17 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle T;  %%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  title T;  %%{x}%%  %%{y}%%\n",
+    "wardley-beta\n  title T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle: T;  %%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  accTitle: T;  %%{x}%%  %%{y}%%\n",
+    "wardley-beta\n  accTitle: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr: T;  %%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  accDescr: T;  %%{x}%%  %%{y}%%\n",
+    "wardley-beta\n  accDescr: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` between two directives, spaces around it, the text ends, in a title of a Wardley map",
@@ -39265,44 +39265,44 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accDescr: T %%{x}%%\u2028%%{y}%% %% c\n\n  component A [0.5, 0.5]\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text, the text ends, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle \u2028 T;\n",
-    "wardley-beta\n  title \u2028 T;\n",
+    "wardley-beta\n  title T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a tab stand before the text, the text ends, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a tab stand before the text, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle \u2028\tT;\n",
-    "wardley-beta\n  title \u2028\tT;\n",
+    "wardley-beta\n  title T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text, the text ends, in a title of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle \u2029  T;\n",
-    "wardley-beta\n  title \u2029  T;\n",
+    "wardley-beta\n  title T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a no-break space stand before the text, the text ends, in a title of a Wardley map",
+    "a `;` and no directive, a U+2028 and a no-break space stand before the text, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle \u2028\u00a0T;\n",
-    "wardley-beta\n  title \u2028\u00a0T;\n",
+    "wardley-beta\n  title T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, the text ends, in an accTitle line of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : \u2028 T;\n",
-    "wardley-beta\n  accTitle: \u2028 T;\n",
+    "wardley-beta\n  accTitle: T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, the text ends, in an accTitle line of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle: \u2029  T;\n",
-    "wardley-beta\n  accTitle: \u2029  T;\n",
+    "wardley-beta\n  accTitle: T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, the text ends, in an accDescr line of a Wardley map",
+    "a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr : \u2028 T;\n",
-    "wardley-beta\n  accDescr: \u2028 T;\n",
+    "wardley-beta\n  accDescr: T;\n",
   ],
   [
-    "released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, the text ends, in an accDescr line of a Wardley map",
+    "a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr: \u2029  T;\n",
-    "wardley-beta\n  accDescr: \u2029  T;\n",
+    "wardley-beta\n  accDescr: T;\n",
   ],
   [
     "a line of a directive, two spaces before a comment line after a U+2028 before two directives, the text ends, in a title of a Wardley map",
@@ -39647,7 +39647,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\n",
-    "wardley-beta\n  title %%{x}%%  ;\u2028\n",
+    "wardley-beta\n  title %%{x}%%;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2029 after it, the text ends, in a title of a Wardley map",
@@ -39657,7 +39657,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+2029 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2029\n",
-    "wardley-beta\n  title %%{x}%%  ;\u2029\n",
+    "wardley-beta\n  title %%{x}%%;\u2029\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a space and U+2028 after it, the text ends, in a title of a Wardley map",
@@ -39667,7 +39667,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, a space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ; \u2028\n",
-    "wardley-beta\n  title %%{x}%%  ; \u2028\n",
+    "wardley-beta\n  title %%{x}%%; \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a space after it, the text ends, in a title of a Wardley map",
@@ -39677,7 +39677,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028 \n",
-    "wardley-beta\n  title %%{x}%%  ;\u2028\n",
+    "wardley-beta\n  title %%{x}%%;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space and U+2028 after it, the text ends, in a title of a Wardley map",
@@ -39687,7 +39687,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\u2028\n",
-    "wardley-beta\n  title %%{x}%%  ;\u00a0\u2028\n",
+    "wardley-beta\n  title %%{x}%%;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a no-break space after it, the text ends, in a title of a Wardley map",
@@ -39697,7 +39697,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\u00a0\n",
-    "wardley-beta\n  title %%{x}%%  ;\u2028\u00a0\n",
+    "wardley-beta\n  title %%{x}%%;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a Wardley map",
@@ -39707,7 +39707,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028 \u2028\n",
-    "wardley-beta\n  title %%{x}%%  ;\u2028 \u2028\n",
+    "wardley-beta\n  title %%{x}%%;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, two spaces and U+2028 after it, the text ends, in a title of a Wardley map",
@@ -39717,7 +39717,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, two spaces and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;  \u2028\n",
-    "wardley-beta\n  title %%{x}%%  ;  \u2028\n",
+    "wardley-beta\n  title %%{x}%%;  \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space after it, the text ends, in a title of a Wardley map",
@@ -39727,7 +39727,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\n",
-    "wardley-beta\n  title %%{x}%%  ;\n",
+    "wardley-beta\n  title %%{x}%%;\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+3000 after it, the text ends, in a title of a Wardley map",
@@ -39737,32 +39737,32 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, two spaces after the directive, U+3000 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u3000\n",
-    "wardley-beta\n  title %%{x}%%  ;\n",
+    "wardley-beta\n  title %%{x}%%;\n",
   ],
   [
     "a `;` after the last directive, U+2028 after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%  ;\u2028\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%%;\u2028\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;` after the last directive, two spaces and U+2028 after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;  \u2028\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%  ;  \u2028\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%%;  \u2028\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;` after the last directive, a no-break space after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%  ;\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%%;\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;`, two spaces, a `;`, and U+2028 after the last directive, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;  ;\u2028\n",
-    "wardley-beta\n  title %%{x}%%;  ;\u2028\n",
+    "wardley-beta\n  title %%{x}%%; ;\u2028\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T;\u2028U\n",
-    "wardley-beta\n  accTitle : T;\u2028U\n",
+    "wardley-beta\n  accTitle: T;\u2028U\n",
   ],
   [
     "released output that the document does not state: accTitle with a gap before the colon, a `;` after the U+2028, the text ends, in an accTitle line of a Wardley map",
@@ -39770,9 +39770,9 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accTitle: T\u2028U;\n",
   ],
   [
-    "released output that the document does not state: accDescr with a gap before the colon, a `;` before a U+2028, the text ends, in an accDescr line of a Wardley map",
+    "accDescr with a gap before the colon, a `;` before a U+2028, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr : T;\u2028U\n",
-    "wardley-beta\n  accDescr : T;\u2028U\n",
+    "wardley-beta\n  accDescr: T;\u2028U\n",
   ],
   [
     "released output that the document does not state: accDescr with a gap before the colon, a `;` after the U+2028, the text ends, in an accDescr line of a Wardley map",
@@ -39785,14 +39785,14 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accTitle: T%%{y;z}%%\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T %% e;\n",
-    "wardley-beta\n  accTitle : T %% e;\n",
+    "wardley-beta\n  accTitle: T %% e;\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a `;` right after the colon and a U+2028 after it, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a `;` right after the colon and a U+2028 after it, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : ;\u2028T\n",
-    "wardley-beta\n  accTitle : ;\u2028T\n",
+    "wardley-beta\n  accTitle: ;\u2028T\n",
   ],
   [
     "a line of a directive and a `;` before a comment line after a U+2028 before a directive, the text ends, in a title of a Wardley map",
@@ -39895,9 +39895,9 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accDescr: T\u2028U;\u2028V\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a `;` before two U+2028, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a `;` before two U+2028, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T;\u2028U\u2028V\n",
-    "wardley-beta\n  accTitle : T;\u2028U\u2028V\n",
+    "wardley-beta\n  accTitle: T;\u2028U\u2028V\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a directive that a U+2028 follows, the text ends, in an accTitle line of a Wardley map",
@@ -39905,14 +39905,14 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accTitle: T%%{y;z}%%\u2028U\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a `;` inside a comment that a U+2028 follows, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a `;` inside a comment that a U+2028 follows, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T %% e;\u2028U\n",
-    "wardley-beta\n  accTitle : T %% e;\u2028U\n",
+    "wardley-beta\n  accTitle: T %% e;\u2028U\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` after it inside the same directive, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{y\u2028z;}%%\n",
-    "wardley-beta\n  accTitle : T%%{y\u2028z;}%%\n",
+    "wardley-beta\n  accTitle: T%%{y\u2028z;}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a Wardley map",
@@ -39925,9 +39925,9 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
     "wardley-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
-    "released output that the document does not state: accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map",
+    "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T %% a\u2028b;\n",
-    "wardley-beta\n  accTitle : T %% a\u2028b;\n",
+    "wardley-beta\n  accTitle: T %% a\u2028b;\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and no `;`, the text ends, in an accTitle line of a Wardley map",
@@ -39937,7 +39937,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` inside the comment after the last directive, two spaces before the comment, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle T  %%{x}%%  %% c;\n",
-    "wardley-beta\n  title T  %%{x}%%  %% c;\n",
+    "wardley-beta\n  title T %%{x}%% %% c;\n",
   ],
   [
     "a U+2028 between the text and a directive, a U+2028 between the directive and the comment, an empty line and a statement follow, in a title of a Wardley map",

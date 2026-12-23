@@ -77,14 +77,15 @@ export const wardleyCases: readonly WardleyCase[] = [
   {
     name: "wardley/semicolons/style-comment-before-connected",
     input: 'wardley-beta\nnote "head\u2028%% before\nstyle:#x;"[0.3,0.6]',
-    output: 'wardley-beta\n  note "head\u2028%% before\nstyle:#x;"[0.3,0.6]\n',
+    output:
+      'wardley-beta\n  note "head\u2028%% before\nstyle:#x;" [0.3, 0.6]\n',
     options: {},
   },
   {
     name: "wardley/semicolons/classdef-comment-before-connected",
     input: 'wardley-beta\nnote "head\u2029%% before\nclassDef:#x;"[0.3,0.6]',
     output:
-      'wardley-beta\n  note "head\u2029%% before\nclassDef:#x;"[0.3,0.6]\n',
+      'wardley-beta\n  note "head\u2029%% before\nclassDef:#x;" [0.3, 0.6]\n',
     options: {},
   },
   {

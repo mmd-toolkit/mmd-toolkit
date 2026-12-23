@@ -82,10 +82,9 @@ interface SemicolonRules {
   readonly grammatical: ReadonlySet<number>
   /**
    * Keep `style`/`classDef` word lines before joining can select a required
-   * terminator, or only lines already containing a semicolon where ordinary
-   * components never join (docs/railroad.md and docs/wardley.md, Semicolons).
+   * terminator (docs/railroad.md, Semicolons).
    */
-  readonly verbatimStyleLines: false | "word" | "semicolon"
+  readonly verbatimStyleLines: boolean
 }
 
 const semicolonRulesBySource = new WeakMap<Source, SemicolonRules>()
@@ -111,7 +110,7 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       )
       rules = {
         kind: "required",
-        verbatimStyleLines: "word",
+        verbatimStyleLines: true,
         grammatical: new Set([
           ...terminators,
           ...source.root.comments
@@ -143,7 +142,7 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       rules = {
         kind: "text",
         grammatical,
-        verbatimStyleLines: "semicolon",
+        verbatimStyleLines: false,
       }
       break
     }
@@ -2306,28 +2305,26 @@ function findStyleWord(text: string): number {
 
 /** Diagrams whose grammatical punctuation needs complete word-line protection. */
 export function usesVerbatimStyleLines(source: Source): boolean {
-  return semicolonRulesOf(source).verbatimStyleLines !== false
+  return semicolonRulesOf(source).verbatimStyleLines
 }
 
 /** Verbatim word lines, computed once for protected grammatical punctuation. */
 const verbatimStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * Railroad keeps word lines before joining can select a required terminator;
- * Wardley keeps only lines already containing a semicolon. Both read the line
- * after global directives are omitted. Keeping complete statements and comments
- * protects native punctuation without predicting which semicolon is selected.
- * A removed directive can join a word across physical lines; all those lines stay together
- * (common.md, Where a directive is; docs/railroad.md and docs/wardley.md,
- * Semicolons).
+ * Railroad keeps word lines before joining can select a required terminator.
+ * The line is read after global directives are omitted. Keeping complete
+ * statements and comments protects native punctuation without predicting which
+ * semicolon is selected. A removed directive can join a word across physical
+ * lines; all those lines stay together (common.md, Where a directive is;
+ * docs/railroad.md, Semicolons).
  */
 export function findVerbatimStyleLines(source: Source): ReadonlySet<number> {
   const cached = verbatimStyleLinesBySource.get(source)
   if (cached !== undefined) return cached
   const lines = new Set<number>()
   verbatimStyleLinesBySource.set(source, lines)
-  const rule = semicolonRulesOf(source).verbatimStyleLines
-  if (rule === false) return lines
+  if (!usesVerbatimStyleLines(source)) return lines
   let lineStart = source.root.body.range[0]
   let position = lineStart
   const parts: string[] = []
@@ -2335,7 +2332,7 @@ export function findVerbatimStyleLines(source: Source): ReadonlySet<number> {
   /** Retains every source line contributing to this directive-free line. */
   function finishLine(end: number): void {
     const line = parts.join("")
-    if ((rule === "word" || line.includes(";")) && findStyleWord(line) !== -1) {
+    if (findStyleWord(line) !== -1) {
       let start = lineStartOf(source, lineStart)
       while (start <= end) {
         lines.add(start)
@@ -2384,9 +2381,8 @@ export function findVerbatimStyleLines(source: Source): ReadonlySet<number> {
  * segment without its directives and without the comment regions that
  * mermaid.js removes (see `readSegments`), and a segment ends at a U+2028 or
  * U+2029 that no directive or comment holds (common.md, The `style` and
- * `classDef` lines). Railroad and Wardley instead keep complete lines
- * containing the shared words as written (docs/railroad.md and
- * docs/wardley.md, Semicolons).
+ * `classDef` lines). Railroad instead keeps complete lines containing the
+ * shared words as written (docs/railroad.md, Semicolons).
  */
 export function findPotentialStyleRuleStretches(
   source: Source,

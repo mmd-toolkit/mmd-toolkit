@@ -751,7 +751,7 @@ flow のラベルは[flow](#flow)に従い、component の名前はそのまま�
 
 ```mmd
 wardley-beta
-  Alpha->Beta;; extra
+  Alpha -> Beta;; extra
 ```
 
 ### evolve
@@ -994,14 +994,9 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
 
-`;` があってディレクティブのない題は、
-最後の `;` までを書かれたままにします（行に `style` も `classDef` もなく、
-最後の `;` がコメントの外にあって、その後が空白とタブだけで、
-行に U+2028 も U+2029 もないとき）。
-最後の `;` の後の空白とタブは除きます（`title   T;` と `title A   B;`
-は変わらず、`title T;` の後ろの空白は除かれます）。
-`;` があってディレクティブがなく、`style` か `classDef` のある行は、
-[セミコロン](#セミコロン)の節に従います。
+`;` のある題は、ほかの図種の題と同じに印字します。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+`title A   B;` は `title A B;` になります。
 Wardley 図の `title` の中の U+2028 は、書かれたまま残します。
 対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
 アクセシビリティツリーでのテキストの名前が変わります（詳しくは
@@ -1357,8 +1352,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: released output that the document does not state: a no-break space after the last semicolon of a title, no directive, of a Wardley map]
 [test: spaces after the semicolon that the line rule ignores, no directive, in a title of a Wardley map]
 [test: a tab after the semicolon that the line rule ignores, no directive, in a title of a Wardley map]
-[test: released output that the document does not state: a semicolon inside a comment after the text of a title, no directive, of a Wardley map]
-[test: released output that the document does not state: spaces after a semicolon inside a comment after the text of a title, no directive, of a Wardley map]
+[test: a semicolon inside a comment after the text of a title, no directive, of a Wardley map]
+[test: spaces after a semicolon inside a comment after the text of a title, no directive, of a Wardley map]
 [test: U+000B and spaces before the first of two directives that spaces separate, in a title of a Wardley map]
 [test: U+000C and spaces before the first of two directives that spaces separate, in a title of a Wardley map]
 [test: a no-break space and spaces before the first of two directives that spaces separate, in a title of a Wardley map]
@@ -1616,8 +1611,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: released output that the document does not state: a `;` and no directive, U+2029 between the text and the `;`, in a title of a Wardley map]
 [test: released output that the document does not state: a `;` and no directive, U+2029 between the keyword and the text, in a title of a Wardley map]
 [test: released output that the document does not state: a `;` and no directive, a comment touching the `;`, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a `;` in a comment after the text, no `;` before, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a `;` in a comment after the `;`, in a title of a Wardley map]
+[test: a `;` and no directive, a `;` in a comment after the text, no `;` before, in a title of a Wardley map]
+[test: a `;` and no directive, a `;` in a comment after the `;`, in a title of a Wardley map]
 [test: a `;` and no directive, two `;`, in a title of a Wardley map]
 [test: a `;` and no directive, two `;` that spaces separate, in a title of a Wardley map]
 [test: a `;` and no directive, the `;` that the line rule ignores, in a title of a Wardley map]
@@ -1723,10 +1718,10 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a U+2028 between two directives, spaces and a comment after the last one, a tab between the two directives, in a title of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, a no-break space between the two directives, in a title of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, no comment, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a tab stand before the text, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a no-break space stand before the text, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a tab stand before the text, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a no-break space stand before the text, in a title of a Wardley map]
 [test: a directive, a `;`, two spaces, a directive, in a title of directives only of a Wardley map]
 [test: a directive, a space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map]
 [test: a directive, a tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley map]
@@ -1816,7 +1811,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a `;` at the end of a title, spaces after the keyword, of a Wardley map]
 [test: a `;` at the end of a title, a run of spaces inside the text, of a Wardley map]
 [test: a `;` after spaces at the end of a title, spaces after it, of a Wardley map]
-[test: released output that the document does not state: a text after the `;` of a title, spaces at the end, of a Wardley map]
+[test: a text after the `;` of a title, spaces at the end, of a Wardley map]
 [test: released output that the document does not state: a U+2028 in the text of a title that ends with a `;`, of a Wardley map]
 [test: a comment after the text of a title, spaces before it, of a Wardley map]
 [test: a run of spaces inside the text of a title, of a Wardley map]
@@ -1834,7 +1829,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a run inside the stretch of the line rule, nothing after the `;` in a title, spaces at the end, of a Wardley map]
 [test: nothing after the last of two `;` that the line rule reads in a title, of a Wardley map]
 [test: a comment after the `;` that the line rule ignores in a title, of a Wardley map]
-[test: released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map]
+[test: a `;` inside the comment at the end of a title, a run and spaces at the end, of a Wardley map]
 [test: nothing after the `;` that the line rule ignores in a title, spaces at the end, of a Wardley map]
 [test: a run after the keyword of a title, nothing after the `;` that the line rule ignores, of a Wardley map]
 [test: the literal style without the trigger and a `;` at the end of a title, spaces at the end, of a Wardley map]
@@ -2024,10 +2019,10 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a U+2028 between two directives, spaces and a comment after the last one, a directive line follows, in a title of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in a title of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text, the text ends, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a tab stand before the text, the text ends, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text, the text ends, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a no-break space stand before the text, the text ends, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text, the text ends, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a tab stand before the text, the text ends, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text, the text ends, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a no-break space stand before the text, the text ends, in a title of a Wardley map]
 [test: a line of a directive, two spaces before a comment line after a U+2028 before two directives, the text ends, in a title of a Wardley map]
 [test: a line of two spaces, a directive before a comment line after a U+2028 before two directives, the text ends, in a title of a Wardley map]
 [test: a line of a tab, a directive before a comment line after a U+2028 before two directives, the text ends, in a title of a Wardley map]
@@ -2161,10 +2156,6 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [fixture: title/title-directives-apart-then-text-space-added]
 [fixture: accessibility/acctitle-directive-before-text-end-blanks-kept]
 
-ディレクティブが `;` を含む `accTitle:` と `accDescr:` の行は、
-書かれたまま残します。
-[セミコロン](#セミコロン) が、`;` までのテキストを残すからです。
-
 [test: the accTitle: of a Wardley map
 with a directive that holds a line break or a semicolon]
 [test: the accDescr: of a Wardley map
@@ -2259,14 +2250,10 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 ディレクティブがあり、コメントの中に `;` がある行は、書かれたままにします。
 
-`;` があってディレクティブのない `accTitle:` や `accDescr:` の行は、
-最後の `;` までを書かれたままにします（コロンの前の隙間も同じです。
-行に `style` も `classDef` もなく、最後の `;` がコメントの外にあって、
-その後が空白とタブだけで、行に U+2028 も U+2029 もないとき）。
-最後の `;` の後の空白とタブは除きます（`accTitle : T;` と `accDescr:   A   B;`
-は変わりません）。
-`;` があってディレクティブがなく、`style` か `classDef` のある行は、
-[セミコロン](#セミコロン)の節に従います。
+`;` のある `accTitle:` と `accDescr:` の行は、
+ほかの図種のアクセシビリティの行と同じに印字します。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
+`accDescr:   A   B;` は `accDescr: A B;` になります。
 
 [fixture: accessibility/acc-directives-end-blanks-dropped]
 [fixture: accessibility/acc-directives-end-tabs-dropped]
@@ -2574,8 +2561,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: spaces after the last semicolon of an accTitle line, no directive, of a Wardley map]
 [test: a tab after the last semicolon of an accDescr line, no directive, of a Wardley map]
 [test: spaces after the semicolon that the line rule ignores, no directive, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: a semicolon inside a comment after the text of an accTitle line, no directive, of a Wardley map]
-[test: released output that the document does not state: a semicolon inside a comment after the text of an accDescr line, no directive, of a Wardley map]
+[test: a semicolon inside a comment after the text of an accTitle line, no directive, of a Wardley map]
+[test: a semicolon inside a comment after the text of an accDescr line, no directive, of a Wardley map]
 [test: U+000B before a directive that a comment touches in an accTitle line of a Wardley map]
 [test: U+000C before a directive that a comment touches in an accTitle line of a Wardley map]
 [test: a no-break space before a directive that a comment touches in an accTitle line of a Wardley map]
@@ -2716,10 +2703,10 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, in an accDescr line of a Wardley map]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, in an accTitle line of a Wardley map]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, in an accDescr line of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, in an accTitle line of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, in an accTitle line of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, in an accDescr line of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, in an accDescr line of a Wardley map]
 [test: two U+2028 before the directive that ends an accTitle line, of a Wardley map]
 [test: U+2029 and U+2028 before the directive that ends an accDescr line, of a Wardley map]
 [test: two U+2028 before the directive that ends an accTitle line, spaces after it, of a Wardley map]
@@ -2744,7 +2731,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: nothing after the `;` that the line rule ignores in an accDescr line, runs before it, of a Wardley map]
 [test: two touching `;` that the line rule reads in an accDescr line, a run before them, of a Wardley map]
 [test: text after the `;` that the line rule ignores in an accTitle line, of a Wardley map]
-[test: released output that the document does not state: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a Wardley map]
+[test: a `;` inside the comment at the end of an accTitle line, a gap before the colon, spaces at the end, of a Wardley map]
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a Wardley map]
 [test: U+2028 before a directive that a comment touches, a line follows, in an accTitle line of a Wardley map]
 [test: U+2028 before a directive that a comment touches, the text ends, in an accTitle line of a Wardley map]
@@ -2922,10 +2909,10 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a U+2028 between two directives, spaces and a comment after the last one, a directive line follows, in an accDescr line of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, a comment line and a statement follow, in an accDescr line of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one, an empty line and a statement follow, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, the text ends, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, the text ends, in an accDescr line of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text of accTitle, the gap before the colon is a space, the text ends, in an accTitle line of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text of accTitle, the text ends, in an accTitle line of a Wardley map]
+[test: a `;` and no directive, a U+2028 and a space stand before the text of accDescr, the gap before the colon is a space, the text ends, in an accDescr line of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, the text ends, in an accDescr line of a Wardley map]
 [test: a directive that two spaces follow, before a comment line after a U+2028 before a directive, the text ends, in an accTitle line of a Wardley map]
 [test: a directive that two spaces follow, before a comment line after a U+2028 before a directive, the text ends, in an accDescr line of a Wardley map]
 [test: U+2028 between two directives and after the last, a comment follows after spaces, the text ends, in an accTitle line of a Wardley map]
@@ -2934,24 +2921,24 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: U+2028 between two directives and after the last, two spaces after the first, a comment touches the last U+2028, the text ends, in an accDescr line of a Wardley map]
 [test: U+2028 between the first and the second of three directives and between the second and the third, a comment follows the third after a space, the text ends, in an accTitle line of a Wardley map]
 [test: U+2028 between the first and the second of three directives and between the second and the third, a comment follows the third after a space, the text ends, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley map]
 [test: released output that the document does not state: accTitle with a gap before the colon, a `;` after the U+2028, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: accDescr with a gap before the colon, a `;` before a U+2028, the text ends, in an accDescr line of a Wardley map]
+[test: accDescr with a gap before the colon, a `;` before a U+2028, the text ends, in an accDescr line of a Wardley map]
 [test: released output that the document does not state: accDescr with a gap before the colon, a `;` after the U+2028, the text ends, in an accDescr line of a Wardley map]
 [test: accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a `;` right after the colon and a U+2028 after it, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` right after the colon and a U+2028 after it, the text ends, in an accTitle line of a Wardley map]
 [test: a `;` before the U+2028 between two directives, a comment follows the last directive after two spaces, the text ends, in an accTitle line of a Wardley map]
 [test: two U+2028 with two spaces on each side between two directives, a comment follows the last directive after two spaces, the text ends, in an accTitle line of a Wardley map]
 [test: released output that the document does not state: accTitle with a gap before the colon, a U+2028 before a `;`, and a second U+2028 after the `;`, the text ends, in an accTitle line of a Wardley map]
 [test: released output that the document does not state: accDescr with a gap before the colon, a U+2028 before a `;`, and a second U+2028 after the `;`, the text ends, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a `;` before two U+2028, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` before two U+2028, the text ends, in an accTitle line of a Wardley map]
 [test: accTitle with a gap before the colon, a `;` inside a directive that a U+2028 follows, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a `;` inside a comment that a U+2028 follows, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` inside a comment that a U+2028 follows, the text ends, in an accTitle line of a Wardley map]
 [test: accTitle with a gap before the colon, a U+2028 inside a directive and a `;` after it inside the same directive, the text ends, in an accTitle line of a Wardley map]
 [test: accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a Wardley map]
 [test: accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of a Wardley map]
-[test: released output that the document does not state: accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map]
+[test: accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map]
 [test: accTitle with a gap before the colon, a U+2028 inside a comment and no `;`, the text ends, in an accTitle line of a Wardley map]
 [test: a U+2028 between the text and a directive, a U+2028 between the directive and the comment, an empty line and a statement follow, in an accTitle line of a Wardley map]
 [test: a U+2028 before a directive that a comment follows after two spaces, an empty line and a statement follow, in an accTitle line of a Wardley map]
@@ -3490,32 +3477,14 @@ wardley-beta
 
 ### セミコロン
 
-大域的なディレクティブを除いた後でセミコロンと文字列 `style` か `classDef`
-の両方を含む原文行は、共有の行保護で丸ごと保ちます。
-規則が発火しない語の行でも、セミコロンがあれば保護します。
-`mystyle` のような名前だけでは、
-通常の component や pipeline の空白整形を妨げません。
-文、コメント、読み飛ばす構文を同じ行に残し、前後の行と結びません。
-最初の行は本文の段に揃え、中身と後続行の列は保ちます。
-ディレクティブをまたぐ語と U+2028/U+2029 後のコメント領域も、
-mermaid が 1 行として読む範囲で数えます。
-行規則が文法上のラベル開始も無視しうるため、行全体を保つことで、
-移動後の選択を予測する必要をなくします。
+`;` のある行は、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のとおりに印字します。
 書かれたセミコロンはすべて保ちます。
-文法上のラベル開始だけは共有のテキストの前置部分保護から除きます。
-ほかのセミコロンは区間の最後のセミコロンまでと、
-交差する値と注釈全体を原文のまま保護します。
-除去される大域的なディレクティブの内部だけにある語は、
-行全体を保護する理由にしません。
-ヘッダの前にある大域的なディレクティブも同じように除かれ、その後の本文の行は、
-従来どおり保護するか整形します。
+題とアクセシビリティの行でない文では、
+文法上のラベル開始ではなく行の規則も無視しない `;` が、
+原文の区間を最後のセミコロンまで保護し、交差する値と注釈は全体を保護します。
 
-語の行の `;` の前後の空白は、mermaid.js の行の読み方を変えるので、
-書かれたまま残します。
-行末の `A -> B;` は拒否されますが、
-その後に空白がある `A -> B;` は受理されるので、
-mermaid.js が別の読み方をする形を印字しません。
-
+[fixture: wardley/semicolons/semicolon-after-text-runs-collapsed]
 [fixture: wardley/semicolons/word-line-semicolon-whitespace-kept]
 [fixture: wardley/semicolons/style-label]
 
@@ -3580,7 +3549,7 @@ mermaid.js が別の読み方をする形を印字しません。
 
 ```mmd
 wardley-beta
-  Alpha  -> Beta; style:#tone;
+  Alpha -> Beta; style:#tone;
 ```
 
 ### 複数行の値

@@ -705,7 +705,7 @@ Output
 
 ```mmd
 wardley-beta
-  Alpha->Beta;; extra
+  Alpha -> Beta;; extra
 ```
 
 ### Evolves
@@ -932,16 +932,12 @@ directive, the one after the keyword included, is one space.
 
 A line with directives and a `;` inside a comment stays as written.
 
-A title that holds a `;` and no directive stays as written through its last `;`
-where the line holds neither `style` nor `classDef`, the last `;` stands outside
-a comment, nothing but spaces and tabs follow it, and no U+2028 or U+2029 stands
-in the line, and the spaces and tabs after the last `;` are left out:
-`title   T;` and `title A   B;` are not changed, and `title T;` followed by two
-spaces is printed `title T;`. Lines that hold a `;` and no directive, and hold
-`style` or `classDef`, follow the [Semicolons](#semicolons) section. A U+2028
-inside the `title` of a Wardley map stays as written: leaving it out changes the
-drawing, and replacing it with a space changes the name of the text in the
-accessibility tree, in every version that counts (see
+A title that holds a `;` is printed as a title of the other diagram types is, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says:
+`title A   B;` is printed `title A B;`. A U+2028 inside the `title` of a Wardley
+map stays as written: leaving it out changes the drawing, and replacing it with
+a space changes the name of the text in the accessibility tree, in every version
+that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: Wardley: a U+2028 inside the title]
@@ -1345,86 +1341,85 @@ a Wardley map] [test: released output that the document does not state: a
 no-break space after the last semicolon of a title, no directive, of a Wardley
 map] [test: spaces after the semicolon that the line rule ignores, no directive,
 in a title of a Wardley map] [test: a tab after the semicolon that the line rule
-ignores, no directive, in a title of a Wardley map] [test: released output that
-the document does not state: a semicolon inside a comment after the text of a
-title, no directive, of a Wardley map] [test: released output that the document
-does not state: spaces after a semicolon inside a comment after the text of a
-title, no directive, of a Wardley map] [test: U+000B and spaces before the first
-of two directives that spaces separate, in a title of a Wardley map] [test:
-U+000C and spaces before the first of two directives that spaces separate, in a
-title of a Wardley map] [test: a no-break space and spaces before the first of
-two directives that spaces separate, in a title of a Wardley map] [test: U+1680
-and spaces before the first of two directives that spaces separate, in a title
-of a Wardley map] [test: U+2000 and spaces before the first of two directives
-that spaces separate, in a title of a Wardley map] [test: U+2001 and spaces
-before the first of two directives that spaces separate, in a title of a Wardley
-map] [test: U+2002 and spaces before the first of two directives that spaces
-separate, in a title of a Wardley map] [test: U+2003 and spaces before the first
-of two directives that spaces separate, in a title of a Wardley map] [test:
-U+2004 and spaces before the first of two directives that spaces separate, in a
-title of a Wardley map] [test: U+2005 and spaces before the first of two
-directives that spaces separate, in a title of a Wardley map] [test: U+2006 and
-spaces before the first of two directives that spaces separate, in a title of a
-Wardley map] [test: U+2007 and spaces before the first of two directives that
-spaces separate, in a title of a Wardley map] [test: U+2008 and spaces before
+ignores, no directive, in a title of a Wardley map] [test: a semicolon inside a
+comment after the text of a title, no directive, of a Wardley map] [test: spaces
+after a semicolon inside a comment after the text of a title, no directive, of a
+Wardley map] [test: U+000B and spaces before the first of two directives that
+spaces separate, in a title of a Wardley map] [test: U+000C and spaces before
 the first of two directives that spaces separate, in a title of a Wardley map]
-[test: U+2009 and spaces before the first of two directives that spaces
-separate, in a title of a Wardley map] [test: U+200A and spaces before the first
+[test: a no-break space and spaces before the first of two directives that
+spaces separate, in a title of a Wardley map] [test: U+1680 and spaces before
+the first of two directives that spaces separate, in a title of a Wardley map]
+[test: U+2000 and spaces before the first of two directives that spaces
+separate, in a title of a Wardley map] [test: U+2001 and spaces before the first
 of two directives that spaces separate, in a title of a Wardley map] [test:
-U+202F and spaces before the first of two directives that spaces separate, in a
-title of a Wardley map] [test: U+205F and spaces before the first of two
-directives that spaces separate, in a title of a Wardley map] [test: U+3000 and
+U+2002 and spaces before the first of two directives that spaces separate, in a
+title of a Wardley map] [test: U+2003 and spaces before the first of two
+directives that spaces separate, in a title of a Wardley map] [test: U+2004 and
 spaces before the first of two directives that spaces separate, in a title of a
-Wardley map] [test: U+FEFF and spaces before the first of two directives that
-spaces separate, in a title of a Wardley map] [test: a no-break space and a tab
-before the first of two directives that a space separates, in a title of a
-Wardley map] [test: a no-break space before the first of two directives that a
-tab separates, in a title of a Wardley map] [test: U+2003 and a tab before the
-first of two directives that a space separates, in a title of a Wardley map]
-[test: U+2003 before the first of two directives that a tab separates, in a
-title of a Wardley map] [test: U+2028 before the first of two directives that a
-tab separates, in a title of a Wardley map] [test: U+2029 before the first of
-two directives that a tab separates, in a title of a Wardley map] [test: a
-U+2028 inside the directive that ends a title, spaces before it, of a Wardley
-map] [test: a U+2028 inside the directive that ends a title, spaces after it, of
-a Wardley map] [test: a U+2029 inside the directive that ends a title, spaces
-before it, of a Wardley map] [test: a U+2029 inside the directive that ends a
-title, spaces after it, of a Wardley map] [test: a line break inside the
-directive that ends a title, spaces before it, of a Wardley map] [test: a line
-break inside the directive that ends a title, spaces after it, of a Wardley map]
-[test: a U+2028 inside the first of two directives that spaces separate, in a
-title of a Wardley map] [test: a U+2028 inside the last of two directives,
-spaces before both, in a title of a Wardley map] [test: a U+2028 inside the
-first of two directives that touch, spaces before them, in a title of a Wardley
-map] [test: a U+2028 inside the directive that ends a title, a no-break space
-before it, of a Wardley map] [test: a U+2028 inside a directive that a comment
-touches in a title, spaces before it, of a Wardley map] [test: a U+2028 inside a
-directive that spaces and a comment follow in a title, of a Wardley map] [test:
-a line break inside the first of two directives that spaces separate, in a title
-of a Wardley map] [test: a line break inside the last of two directives, spaces
-before both, in a title of a Wardley map] [test: a line break inside the first
-of two directives that touch, spaces before them, in a title of a Wardley map]
-[test: a line break inside the directive that ends a title, a no-break space
-before it, of a Wardley map] [test: a line break inside a directive that a
-comment touches in a title, spaces before it, of a Wardley map] [test: a line
-break inside a directive that spaces and a comment follow in a title, of a
-Wardley map] [test: a tab between the keyword and the directive of a title of
-directives only of a Wardley map] [test: spaces between the keyword and the
-directive of a title of directives only of a Wardley map] [test: spaces after
-the directive of a title of directives only of a Wardley map] [test: spaces on
-both sides of the directive of a title of directives only of a Wardley map]
-[test: two directives that spaces separate, a title of directives only of a
-Wardley map] [test: two directives that touch, spaces before them, a title of
-directives only of a Wardley map] [test: a comment that touches the directive of
-a title of directives only of a Wardley map] [test: a space and a comment after
-the directive of a title of directives only of a Wardley map] [test: released
-output that the document does not state: U+000B after the last semicolon of a
-title, no directive, of a Wardley map] [test: released output that the document
-does not state: U+000B between the last semicolon of a title and a comment, no
+Wardley map] [test: U+2005 and spaces before the first of two directives that
+spaces separate, in a title of a Wardley map] [test: U+2006 and spaces before
+the first of two directives that spaces separate, in a title of a Wardley map]
+[test: U+2007 and spaces before the first of two directives that spaces
+separate, in a title of a Wardley map] [test: U+2008 and spaces before the first
+of two directives that spaces separate, in a title of a Wardley map] [test:
+U+2009 and spaces before the first of two directives that spaces separate, in a
+title of a Wardley map] [test: U+200A and spaces before the first of two
+directives that spaces separate, in a title of a Wardley map] [test: U+202F and
+spaces before the first of two directives that spaces separate, in a title of a
+Wardley map] [test: U+205F and spaces before the first of two directives that
+spaces separate, in a title of a Wardley map] [test: U+3000 and spaces before
+the first of two directives that spaces separate, in a title of a Wardley map]
+[test: U+FEFF and spaces before the first of two directives that spaces
+separate, in a title of a Wardley map] [test: a no-break space and a tab before
+the first of two directives that a space separates, in a title of a Wardley map]
+[test: a no-break space before the first of two directives that a tab separates,
+in a title of a Wardley map] [test: U+2003 and a tab before the first of two
+directives that a space separates, in a title of a Wardley map] [test: U+2003
+before the first of two directives that a tab separates, in a title of a Wardley
+map] [test: U+2028 before the first of two directives that a tab separates, in a
+title of a Wardley map] [test: U+2029 before the first of two directives that a
+tab separates, in a title of a Wardley map] [test: a U+2028 inside the directive
+that ends a title, spaces before it, of a Wardley map] [test: a U+2028 inside
+the directive that ends a title, spaces after it, of a Wardley map] [test: a
+U+2029 inside the directive that ends a title, spaces before it, of a Wardley
+map] [test: a U+2029 inside the directive that ends a title, spaces after it, of
+a Wardley map] [test: a line break inside the directive that ends a title,
+spaces before it, of a Wardley map] [test: a line break inside the directive
+that ends a title, spaces after it, of a Wardley map] [test: a U+2028 inside the
+first of two directives that spaces separate, in a title of a Wardley map]
+[test: a U+2028 inside the last of two directives, spaces before both, in a
+title of a Wardley map] [test: a U+2028 inside the first of two directives that
+touch, spaces before them, in a title of a Wardley map] [test: a U+2028 inside
+the directive that ends a title, a no-break space before it, of a Wardley map]
+[test: a U+2028 inside a directive that a comment touches in a title, spaces
+before it, of a Wardley map] [test: a U+2028 inside a directive that spaces and
+a comment follow in a title, of a Wardley map] [test: a line break inside the
+first of two directives that spaces separate, in a title of a Wardley map]
+[test: a line break inside the last of two directives, spaces before both, in a
+title of a Wardley map] [test: a line break inside the first of two directives
+that touch, spaces before them, in a title of a Wardley map] [test: a line break
+inside the directive that ends a title, a no-break space before it, of a Wardley
+map] [test: a line break inside a directive that a comment touches in a title,
+spaces before it, of a Wardley map] [test: a line break inside a directive that
+spaces and a comment follow in a title, of a Wardley map] [test: a tab between
+the keyword and the directive of a title of directives only of a Wardley map]
+[test: spaces between the keyword and the directive of a title of directives
+only of a Wardley map] [test: spaces after the directive of a title of
+directives only of a Wardley map] [test: spaces on both sides of the directive
+of a title of directives only of a Wardley map] [test: two directives that
+spaces separate, a title of directives only of a Wardley map] [test: two
+directives that touch, spaces before them, a title of directives only of a
+Wardley map] [test: a comment that touches the directive of a title of
+directives only of a Wardley map] [test: a space and a comment after the
+directive of a title of directives only of a Wardley map] [test: released output
+that the document does not state: U+000B after the last semicolon of a title, no
 directive, of a Wardley map] [test: released output that the document does not
-state: U+000C after the last semicolon of a title, no directive, of a Wardley
-map] [test: released output that the document does not state: U+000C between the
-last semicolon of a title and a comment, no directive, of a Wardley map] [test:
+state: U+000B between the last semicolon of a title and a comment, no directive,
+of a Wardley map] [test: released output that the document does not state:
+U+000C after the last semicolon of a title, no directive, of a Wardley map]
+[test: released output that the document does not state: U+000C between the last
+semicolon of a title and a comment, no directive, of a Wardley map] [test:
 released output that the document does not state: a no-break space between the
 last semicolon of a title and a comment, no directive, of a Wardley map] [test:
 released output that the document does not state: U+1680 after the last
@@ -1767,62 +1762,61 @@ the text and the `;`, in a title of a Wardley map] [test: released output that
 the document does not state: a `;` and no directive, U+2029 between the keyword
 and the text, in a title of a Wardley map] [test: released output that the
 document does not state: a `;` and no directive, a comment touching the `;`, in
-a title of a Wardley map] [test: released output that the document does not
-state: a `;` and no directive, a `;` in a comment after the text, no `;` before,
-in a title of a Wardley map] [test: released output that the document does not
-state: a `;` and no directive, a `;` in a comment after the `;`, in a title of a
-Wardley map] [test: a `;` and no directive, two `;`, in a title of a Wardley
-map] [test: a `;` and no directive, two `;` that spaces separate, in a title of
-a Wardley map] [test: a `;` and no directive, the `;` that the line rule
-ignores, in a title of a Wardley map] [test: a `;` and no directive, the `;`
-that the line rule ignores, a no-break space after, in a title of a Wardley map]
-[test: a `;` in the text, spaces before the directive, one space before the
-first directive, in a title of a Wardley map] [test: a `;` in the text, spaces
-before the directive, one space after the last directive, in a title of a
-Wardley map] [test: a `;` in the text, spaces before the directive, U+2028 after
+a title of a Wardley map] [test: a `;` and no directive, a `;` in a comment
+after the text, no `;` before, in a title of a Wardley map] [test: a `;` and no
+directive, a `;` in a comment after the `;`, in a title of a Wardley map] [test:
+a `;` and no directive, two `;`, in a title of a Wardley map] [test: a `;` and
+no directive, two `;` that spaces separate, in a title of a Wardley map] [test:
+a `;` and no directive, the `;` that the line rule ignores, in a title of a
+Wardley map] [test: a `;` and no directive, the `;` that the line rule ignores,
+a no-break space after, in a title of a Wardley map] [test: a `;` in the text,
+spaces before the directive, one space before the first directive, in a title of
+a Wardley map] [test: a `;` in the text, spaces before the directive, one space
+after the last directive, in a title of a Wardley map] [test: a `;` in the text,
+spaces before the directive, U+2028 after the last directive, in a title of a
+Wardley map] [test: a `;` in the text, spaces before the directive, U+2029 after
 the last directive, in a title of a Wardley map] [test: a `;` in the text,
-spaces before the directive, U+2029 after the last directive, in a title of a
-Wardley map] [test: a `;` in the text, spaces before the directive, the first
-directive holds a line break inside, in a title of a Wardley map] [test: a `;`
-in the text, spaces before the directive, the first directive holds a `;`
-inside, in a title of a Wardley map] [test: a `;` in the text, spaces before the
-directive, the first directive holds a U+2028 inside, in a title of a Wardley
-map] [test: a `;` in the text, spaces between two directives, a tab before the
-first directive, in a title of a Wardley map] [test: a `;` in the text, spaces
-between two directives, a no-break space before the first directive, in a title
-of a Wardley map] [test: a `;` in the text, spaces between two directives,
-U+2028 before the first directive, in a title of a Wardley map] [test: a `;` in
-the text, spaces between two directives, U+2029 before the first directive, in a
-title of a Wardley map] [test: a `;` in the text, spaces between two directives,
-a tab between the two directives, in a title of a Wardley map] [test: a `;` in
-the text, spaces between two directives, U+2028 between the two directives, in a
-title of a Wardley map] [test: a `;` in the text, spaces between two directives,
-U+2029 between the two directives, in a title of a Wardley map] [test: a `;` in
-the text, spaces between two directives, the first directive holds a line break
+spaces before the directive, the first directive holds a line break inside, in a
+title of a Wardley map] [test: a `;` in the text, spaces before the directive,
+the first directive holds a `;` inside, in a title of a Wardley map] [test: a
+`;` in the text, spaces before the directive, the first directive holds a U+2028
 inside, in a title of a Wardley map] [test: a `;` in the text, spaces between
-two directives, the last directive holds a line break inside, in a title of a
-Wardley map] [test: a `;` in the text, spaces between two directives, the first
-directive holds a `;` inside, in a title of a Wardley map] [test: a `;` in the
-text, spaces between two directives, the last directive holds a `;` inside, in a
+two directives, a tab before the first directive, in a title of a Wardley map]
+[test: a `;` in the text, spaces between two directives, a no-break space before
+the first directive, in a title of a Wardley map] [test: a `;` in the text,
+spaces between two directives, U+2028 before the first directive, in a title of
+a Wardley map] [test: a `;` in the text, spaces between two directives, U+2029
+before the first directive, in a title of a Wardley map] [test: a `;` in the
+text, spaces between two directives, a tab between the two directives, in a
 title of a Wardley map] [test: a `;` in the text, spaces between two directives,
-the first directive holds a U+2028 inside, in a title of a Wardley map] [test: a
-`;` in the text, spaces between two directives, the last directive holds a
-U+2028 inside, in a title of a Wardley map] [test: a `;` in the text, spaces
-between two directives, a comment touching the last directive, in a title of a
-Wardley map] [test: a `;` between two directives, spaces around it, one space
-before the first directive, in a title of a Wardley map] [test: a `;` between
-two directives, spaces around it, a tab before the first directive, in a title
-of a Wardley map] [test: a `;` between two directives, spaces around it, a
-no-break space before the first directive, in a title of a Wardley map] [test: a
-`;` between two directives, spaces around it, U+2028 before the first directive,
+U+2028 between the two directives, in a title of a Wardley map] [test: a `;` in
+the text, spaces between two directives, U+2029 between the two directives, in a
+title of a Wardley map] [test: a `;` in the text, spaces between two directives,
+the first directive holds a line break inside, in a title of a Wardley map]
+[test: a `;` in the text, spaces between two directives, the last directive
+holds a line break inside, in a title of a Wardley map] [test: a `;` in the
+text, spaces between two directives, the first directive holds a `;` inside, in
+a title of a Wardley map] [test: a `;` in the text, spaces between two
+directives, the last directive holds a `;` inside, in a title of a Wardley map]
+[test: a `;` in the text, spaces between two directives, the first directive
+holds a U+2028 inside, in a title of a Wardley map] [test: a `;` in the text,
+spaces between two directives, the last directive holds a U+2028 inside, in a
+title of a Wardley map] [test: a `;` in the text, spaces between two directives,
+a comment touching the last directive, in a title of a Wardley map] [test: a `;`
+between two directives, spaces around it, one space before the first directive,
 in a title of a Wardley map] [test: a `;` between two directives, spaces around
-it, U+2029 before the first directive, in a title of a Wardley map] [test: a `;`
-between two directives, spaces around it, one space after the last directive, in
-a title of a Wardley map] [test: a `;` between two directives, spaces around it,
-a run of spaces after the last directive, in a title of a Wardley map] [test: a
-`;` between two directives, spaces around it, a tab after the last directive, in
-a title of a Wardley map] [test: a `;` between two directives, spaces around it,
-a no-break space after the last directive, in a title of a Wardley map] [test: a
+it, a tab before the first directive, in a title of a Wardley map] [test: a `;`
+between two directives, spaces around it, a no-break space before the first
+directive, in a title of a Wardley map] [test: a `;` between two directives,
+spaces around it, U+2028 before the first directive, in a title of a Wardley
+map] [test: a `;` between two directives, spaces around it, U+2029 before the
+first directive, in a title of a Wardley map] [test: a `;` between two
+directives, spaces around it, one space after the last directive, in a title of
+a Wardley map] [test: a `;` between two directives, spaces around it, a run of
+spaces after the last directive, in a title of a Wardley map] [test: a `;`
+between two directives, spaces around it, a tab after the last directive, in a
+title of a Wardley map] [test: a `;` between two directives, spaces around it, a
+no-break space after the last directive, in a title of a Wardley map] [test: a
 `;` between two directives, spaces around it, U+2028 after the last directive,
 in a title of a Wardley map] [test: a `;` between two directives, spaces around
 it, U+2029 after the last directive, in a title of a Wardley map] [test: a `;`
@@ -1948,30 +1942,27 @@ spaces and a comment after the last one, a tab between the two directives, in a
 title of a Wardley map] [test: a U+2028 between two directives, spaces and a
 comment after the last one, a no-break space between the two directives, in a
 title of a Wardley map] [test: a U+2028 between two directives, spaces and a
-comment after the last one, no comment, in a title of a Wardley map] [test:
-released output that the document does not state: a `;` and no directive, a
-U+2028 and a space stand before the text, in a title of a Wardley map] [test:
-released output that the document does not state: a `;` and no directive, a
-U+2028 and a tab stand before the text, in a title of a Wardley map] [test:
-released output that the document does not state: a `;` and no directive, a
-U+2029 and two spaces stand before the text, in a title of a Wardley map] [test:
-released output that the document does not state: a `;` and no directive, a
-U+2028 and a no-break space stand before the text, in a title of a Wardley map]
-[test: a directive, a `;`, two spaces, a directive, in a title of directives
-only of a Wardley map] [test: a directive, a space, a `;`, two spaces, a
-directive, in a title of directives only of a Wardley map] [test: a directive, a
-tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley
-map] [test: a directive, a no-break space, a `;`, two spaces, a directive, in a
-title of directives only of a Wardley map] [test: a directive, U+3000, a `;`,
+comment after the last one, no comment, in a title of a Wardley map] [test: a
+`;` and no directive, a U+2028 and a space stand before the text, in a title of
+a Wardley map] [test: a `;` and no directive, a U+2028 and a tab stand before
+the text, in a title of a Wardley map] [test: a `;` and no directive, a U+2029
+and two spaces stand before the text, in a title of a Wardley map] [test: a `;`
+and no directive, a U+2028 and a no-break space stand before the text, in a
+title of a Wardley map] [test: a directive, a `;`, two spaces, a directive, in a
+title of directives only of a Wardley map] [test: a directive, a space, a `;`,
 two spaces, a directive, in a title of directives only of a Wardley map] [test:
-a directive, a vertical tab, a `;`, two spaces, a directive, in a title of
-directives only of a Wardley map] [test: a directive, a form feed, a `;`, two
-spaces, a directive, in a title of directives only of a Wardley map] [test: a
-directive, U+2028, a `;`, two spaces, a directive, in a title of directives only
-of a Wardley map] [test: a directive, U+2029, a `;`, two spaces, a directive, in
-a title of directives only of a Wardley map] [test: a directive, a space,
-U+2028, a `;`, two spaces, a directive, in a title of directives only of a
-Wardley map] [test: a directive, U+2028, a space, a `;`, two spaces, a
+a directive, a tab, a `;`, two spaces, a directive, in a title of directives
+only of a Wardley map] [test: a directive, a no-break space, a `;`, two spaces,
+a directive, in a title of directives only of a Wardley map] [test: a directive,
+U+3000, a `;`, two spaces, a directive, in a title of directives only of a
+Wardley map] [test: a directive, a vertical tab, a `;`, two spaces, a directive,
+in a title of directives only of a Wardley map] [test: a directive, a form feed,
+a `;`, two spaces, a directive, in a title of directives only of a Wardley map]
+[test: a directive, U+2028, a `;`, two spaces, a directive, in a title of
+directives only of a Wardley map] [test: a directive, U+2029, a `;`, two spaces,
+a directive, in a title of directives only of a Wardley map] [test: a directive,
+a space, U+2028, a `;`, two spaces, a directive, in a title of directives only
+of a Wardley map] [test: a directive, U+2028, a space, a `;`, two spaces, a
 directive, in a title of directives only of a Wardley map] [test: a directive,
 two spaces, a `;`, a directive, in a title of directives only of a Wardley map]
 [test: a directive, two spaces, a `;`, a space, a directive, in a title of
@@ -2085,112 +2076,111 @@ starts the text of a title, two spaces and a text after it, spaces at the end,
 of a Wardley map] [test: a `;` at the end of a title, spaces after the keyword,
 of a Wardley map] [test: a `;` at the end of a title, a run of spaces inside the
 text, of a Wardley map] [test: a `;` after spaces at the end of a title, spaces
-after it, of a Wardley map] [test: released output that the document does not
-state: a text after the `;` of a title, spaces at the end, of a Wardley map]
-[test: released output that the document does not state: a U+2028 in the text of
-a title that ends with a `;`, of a Wardley map] [test: a comment after the text
-of a title, spaces before it, of a Wardley map] [test: a run of spaces inside
-the text of a title, of a Wardley map] [test: a run of tabs inside the text of a
-title, spaces at the end, of a Wardley map] [test: a run of spaces inside a
-quoted string in a title, of a Wardley map] [test: a run of spaces beside a
-directive inside the text of a title, of a Wardley map] [test: text after the
-`;` that the line rule ignores in a title, runs before and after it, of a
-Wardley map] [test: text touching the `;` that the line rule ignores in a title,
-a run before it, of a Wardley map] [test: text and a run after the `;` that the
-line rule ignores in a title, spaces at the end, of a Wardley map] [test: two
-touching `;` that the line rule reads in a title, a run before them, of a
-Wardley map] [test: two `;` with spaces between them that the line rule reads in
-a title, a run before them, of a Wardley map] [test: text after the last of two
-`;` that the line rule reads in a title, runs around them, of a Wardley map]
-[test: text after the `;` that the line rule ignores after classDef in a title,
-of a Wardley map] [test: nothing after the `;` that the line rule ignores in a
-title, runs before it, of a Wardley map] [test: a run inside the stretch of the
-line rule, nothing after the `;` in a title, spaces at the end, of a Wardley
-map] [test: nothing after the last of two `;` that the line rule reads in a
-title, of a Wardley map] [test: a comment after the `;` that the line rule
-ignores in a title, of a Wardley map] [test: released output that the document
-does not state: a `;` inside the comment at the end of a title, a run and spaces
-at the end, of a Wardley map] [test: nothing after the `;` that the line rule
-ignores in a title, spaces at the end, of a Wardley map] [test: a run after the
-keyword of a title, nothing after the `;` that the line rule ignores, of a
-Wardley map] [test: the literal style without the trigger and a `;` at the end
-of a title, spaces at the end, of a Wardley map] [test: the word Style with a
-capital and a `;` at the end of a title, spaces at the end, of a Wardley map]
-[test: a tab after the `;` that the line rule ignores in a title, runs before
-it, of a Wardley map] [test: a classDef trigger with nothing after the `;` in a
-title, runs before it, of a Wardley map] [test: the literal classDef and a `;`
-at the end of a title, spaces at the end, of a Wardley map] [test: the literal
-style inside a word and a `;` at the end of a title, spaces at the end, of a
-Wardley map] [test: the word classdef in lower case and a `;` at the end of a
-title, spaces at the end, of a Wardley map] [test: U+2028 before a directive
-that a comment touches, a line follows, in a title of a Wardley map] [test:
-U+2028 before a directive that a comment touches, the text ends, in a title of a
-Wardley map] [test: U+2028 before a directive that a comment touches, an empty
-line follows, in a title of a Wardley map] [test: U+2028 before a directive that
-a comment follows after spaces, a line follows, in a title of a Wardley map]
-[test: U+2028 before a directive that a comment follows after spaces, the text
-ends, in a title of a Wardley map] [test: U+2028 before a directive that a
-comment follows after spaces, an empty line follows, in a title of a Wardley
-map] [test: U+2029 before a directive that a comment touches, a line follows, in
-a title of a Wardley map] [test: U+2029 before a directive that a comment
-touches, the text ends, in a title of a Wardley map] [test: U+2029 before a
-directive that a comment touches, an empty line follows, in a title of a Wardley
-map] [test: U+2029 before a directive that a comment follows after spaces, a
-line follows, in a title of a Wardley map] [test: U+2029 before a directive that
-a comment follows after spaces, the text ends, in a title of a Wardley map]
-[test: U+2029 before a directive that a comment follows after spaces, an empty
-line follows, in a title of a Wardley map] [test: U+2028 before a directive that
-a comment touches, a comment line follows, in a title of a Wardley map] [test:
-U+2028 before a directive that a comment touches, a line of whitespace follows,
-in a title of a Wardley map] [test: U+2028 before a directive that a comment
-touches, a directive line follows, in a title of a Wardley map] [test: U+2028
-before a directive that a comment touches, a directive line and a comment line
-follow, in a title of a Wardley map] [test: U+2028 before a directive that a
-comment touches, an empty line and a comment line follow, in a title of a
+after it, of a Wardley map] [test: a text after the `;` of a title, spaces at
+the end, of a Wardley map] [test: released output that the document does not
+state: a U+2028 in the text of a title that ends with a `;`, of a Wardley map]
+[test: a comment after the text of a title, spaces before it, of a Wardley map]
+[test: a run of spaces inside the text of a title, of a Wardley map] [test: a
+run of tabs inside the text of a title, spaces at the end, of a Wardley map]
+[test: a run of spaces inside a quoted string in a title, of a Wardley map]
+[test: a run of spaces beside a directive inside the text of a title, of a
+Wardley map] [test: text after the `;` that the line rule ignores in a title,
+runs before and after it, of a Wardley map] [test: text touching the `;` that
+the line rule ignores in a title, a run before it, of a Wardley map] [test: text
+and a run after the `;` that the line rule ignores in a title, spaces at the
+end, of a Wardley map] [test: two touching `;` that the line rule reads in a
+title, a run before them, of a Wardley map] [test: two `;` with spaces between
+them that the line rule reads in a title, a run before them, of a Wardley map]
+[test: text after the last of two `;` that the line rule reads in a title, runs
+around them, of a Wardley map] [test: text after the `;` that the line rule
+ignores after classDef in a title, of a Wardley map] [test: nothing after the
+`;` that the line rule ignores in a title, runs before it, of a Wardley map]
+[test: a run inside the stretch of the line rule, nothing after the `;` in a
+title, spaces at the end, of a Wardley map] [test: nothing after the last of two
+`;` that the line rule reads in a title, of a Wardley map] [test: a comment
+after the `;` that the line rule ignores in a title, of a Wardley map] [test: a
+`;` inside the comment at the end of a title, a run and spaces at the end, of a
+Wardley map] [test: nothing after the `;` that the line rule ignores in a title,
+spaces at the end, of a Wardley map] [test: a run after the keyword of a title,
+nothing after the `;` that the line rule ignores, of a Wardley map] [test: the
+literal style without the trigger and a `;` at the end of a title, spaces at the
+end, of a Wardley map] [test: the word Style with a capital and a `;` at the end
+of a title, spaces at the end, of a Wardley map] [test: a tab after the `;` that
+the line rule ignores in a title, runs before it, of a Wardley map] [test: a
+classDef trigger with nothing after the `;` in a title, runs before it, of a
+Wardley map] [test: the literal classDef and a `;` at the end of a title, spaces
+at the end, of a Wardley map] [test: the literal style inside a word and a `;`
+at the end of a title, spaces at the end, of a Wardley map] [test: the word
+classdef in lower case and a `;` at the end of a title, spaces at the end, of a
+Wardley map] [test: U+2028 before a directive that a comment touches, a line
+follows, in a title of a Wardley map] [test: U+2028 before a directive that a
+comment touches, the text ends, in a title of a Wardley map] [test: U+2028
+before a directive that a comment touches, an empty line follows, in a title of
+a Wardley map] [test: U+2028 before a directive that a comment follows after
+spaces, a line follows, in a title of a Wardley map] [test: U+2028 before a
+directive that a comment follows after spaces, the text ends, in a title of a
+Wardley map] [test: U+2028 before a directive that a comment follows after
+spaces, an empty line follows, in a title of a Wardley map] [test: U+2029 before
+a directive that a comment touches, a line follows, in a title of a Wardley map]
+[test: U+2029 before a directive that a comment touches, the text ends, in a
+title of a Wardley map] [test: U+2029 before a directive that a comment touches,
+an empty line follows, in a title of a Wardley map] [test: U+2029 before a
+directive that a comment follows after spaces, a line follows, in a title of a
+Wardley map] [test: U+2029 before a directive that a comment follows after
+spaces, the text ends, in a title of a Wardley map] [test: U+2029 before a
+directive that a comment follows after spaces, an empty line follows, in a title
+of a Wardley map] [test: U+2028 before a directive that a comment touches, a
+comment line follows, in a title of a Wardley map] [test: U+2028 before a
+directive that a comment touches, a line of whitespace follows, in a title of a
 Wardley map] [test: U+2028 before a directive that a comment touches, a
-directive line, an empty line, and a comment line follow, in a title of a
-Wardley map] [test: U+2028 before a directive that a comment touches, an empty
-line and a directive line follow, in a title of a Wardley map] [test: U+2028
-before a directive that a comment touches, a directive line follows and the text
-ends, in a title of a Wardley map] [test: U+2028 before two directives with
-spaces between them that a comment touches, the text ends, in a title of a
-Wardley map] [test: U+2028 before two directives with a tab between them that a
-comment follows after spaces, the text ends, in a title of a Wardley map] [test:
-U+2029 before a directive that a comment touches, a directive line and a comment
-line follow, in a title of a Wardley map] [test: U+2028 after the last
-directive, spaces and a comment after it, a comment line follows, in a title of
-a Wardley map] [test: U+2028 after the last directive, spaces and a comment
-after it, a line of whitespace follows, in a title of a Wardley map] [test:
-U+2028 after the last directive, spaces and a comment after it, a directive line
-follows, in a title of a Wardley map] [test: U+2028 after the last directive,
-spaces and a comment after it, a directive line and a comment line follow, in a
-title of a Wardley map] [test: U+2028 after the last directive, spaces and a
-comment after it, an empty line and a comment line follow, in a title of a
-Wardley map] [test: U+2028 after the last directive, spaces and a comment after
-it, a directive line, an empty line, and a comment line follow, in a title of a
-Wardley map] [test: U+2028 after the last directive, spaces and a comment after
-it, an empty line and a directive line follow, in a title of a Wardley map]
-[test: U+2028 after the last directive, spaces and a comment after it, a
-directive line follows and the text ends, in a title of a Wardley map] [test:
-U+2028 after the last directive, spaces and a comment after it, the text ends,
-in a title of a Wardley map] [test: U+2028 after the last directive, spaces and
-a comment after it, an empty line follows, in a title of a Wardley map] [test:
-U+2028 after the last directive, spaces and a comment after it, a line follows,
-in a title of a Wardley map] [test: U+2029 after the last directive, spaces and
-a comment after it, the text ends, in a title of a Wardley map] [test: U+2028
-after the last directive, a comment touching it, the text ends, in a title of a
-Wardley map] [test: U+2028 after the last directive, a comment touching it, a
-directive line follows, in a title of a Wardley map] [test: U+2028 between two
-directives, spaces and a comment after it, a comment line follows, in a title of
-a Wardley map] [test: U+2028 between two directives, spaces and a comment after
-it, a line of whitespace follows, in a title of a Wardley map] [test: U+2028
-between two directives, spaces and a comment after it, a directive line follows,
-in a title of a Wardley map] [test: U+2028 between two directives, spaces and a
-comment after it, a directive line and a comment line follow, in a title of a
-Wardley map] [test: U+2028 between two directives, spaces and a comment after
-it, an empty line and a comment line follow, in a title of a Wardley map] [test:
-U+2028 between two directives, spaces and a comment after it, a directive line,
-an empty line, and a comment line follow, in a title of a Wardley map] [test:
+directive line follows, in a title of a Wardley map] [test: U+2028 before a
+directive that a comment touches, a directive line and a comment line follow, in
+a title of a Wardley map] [test: U+2028 before a directive that a comment
+touches, an empty line and a comment line follow, in a title of a Wardley map]
+[test: U+2028 before a directive that a comment touches, a directive line, an
+empty line, and a comment line follow, in a title of a Wardley map] [test:
+U+2028 before a directive that a comment touches, an empty line and a directive
+line follow, in a title of a Wardley map] [test: U+2028 before a directive that
+a comment touches, a directive line follows and the text ends, in a title of a
+Wardley map] [test: U+2028 before two directives with spaces between them that a
+comment touches, the text ends, in a title of a Wardley map] [test: U+2028
+before two directives with a tab between them that a comment follows after
+spaces, the text ends, in a title of a Wardley map] [test: U+2029 before a
+directive that a comment touches, a directive line and a comment line follow, in
+a title of a Wardley map] [test: U+2028 after the last directive, spaces and a
+comment after it, a comment line follows, in a title of a Wardley map] [test:
+U+2028 after the last directive, spaces and a comment after it, a line of
+whitespace follows, in a title of a Wardley map] [test: U+2028 after the last
+directive, spaces and a comment after it, a directive line follows, in a title
+of a Wardley map] [test: U+2028 after the last directive, spaces and a comment
+after it, a directive line and a comment line follow, in a title of a Wardley
+map] [test: U+2028 after the last directive, spaces and a comment after it, an
+empty line and a comment line follow, in a title of a Wardley map] [test: U+2028
+after the last directive, spaces and a comment after it, a directive line, an
+empty line, and a comment line follow, in a title of a Wardley map] [test:
+U+2028 after the last directive, spaces and a comment after it, an empty line
+and a directive line follow, in a title of a Wardley map] [test: U+2028 after
+the last directive, spaces and a comment after it, a directive line follows and
+the text ends, in a title of a Wardley map] [test: U+2028 after the last
+directive, spaces and a comment after it, the text ends, in a title of a Wardley
+map] [test: U+2028 after the last directive, spaces and a comment after it, an
+empty line follows, in a title of a Wardley map] [test: U+2028 after the last
+directive, spaces and a comment after it, a line follows, in a title of a
+Wardley map] [test: U+2029 after the last directive, spaces and a comment after
+it, the text ends, in a title of a Wardley map] [test: U+2028 after the last
+directive, a comment touching it, the text ends, in a title of a Wardley map]
+[test: U+2028 after the last directive, a comment touching it, a directive line
+follows, in a title of a Wardley map] [test: U+2028 between two directives,
+spaces and a comment after it, a comment line follows, in a title of a Wardley
+map] [test: U+2028 between two directives, spaces and a comment after it, a line
+of whitespace follows, in a title of a Wardley map] [test: U+2028 between two
+directives, spaces and a comment after it, a directive line follows, in a title
+of a Wardley map] [test: U+2028 between two directives, spaces and a comment
+after it, a directive line and a comment line follow, in a title of a Wardley
+map] [test: U+2028 between two directives, spaces and a comment after it, an
+empty line and a comment line follow, in a title of a Wardley map] [test: U+2028
+between two directives, spaces and a comment after it, a directive line, an
+empty line, and a comment line follow, in a title of a Wardley map] [test:
 U+2028 between two directives, spaces and a comment after it, an empty line and
 a directive line follow, in a title of a Wardley map] [test: U+2028 between two
 directives, spaces and a comment after it, a directive line follows and the text
@@ -2421,48 +2411,45 @@ a Wardley map] [test: a U+2028 between two directives, spaces and a comment
 after the last one, a comment line and a statement follow, in a title of a
 Wardley map] [test: a U+2028 between two directives, spaces and a comment after
 the last one, an empty line and a statement follow, in a title of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive,
-a U+2028 and a space stand before the text, the text ends, in a title of a
-Wardley map] [test: released output that the document does not state: a `;` and
-no directive, a U+2028 and a tab stand before the text, the text ends, in a
-title of a Wardley map] [test: released output that the document does not state:
-a `;` and no directive, a U+2029 and two spaces stand before the text, the text
-ends, in a title of a Wardley map] [test: released output that the document does
-not state: a `;` and no directive, a U+2028 and a no-break space stand before
-the text, the text ends, in a title of a Wardley map] [test: a line of a
-directive, two spaces before a comment line after a U+2028 before two
-directives, the text ends, in a title of a Wardley map] [test: a line of two
-spaces, a directive before a comment line after a U+2028 before two directives,
-the text ends, in a title of a Wardley map] [test: a line of a tab, a directive
-before a comment line after a U+2028 before two directives, the text ends, in a
-title of a Wardley map] [test: a line of a directive, a tab before a comment
-line after a U+2028 before two directives, the text ends, in a title of a
-Wardley map] [test: a line of a no-break space, a directive before a comment
-line after a U+2028 before two directives, the text ends, in a title of a
-Wardley map] [test: a line of a directive, a no-break space before a comment
-line after a U+2028 before two directives, the text ends, in a title of a
-Wardley map] [test: a line of a directive, two spaces, a directive before a
-comment line after a U+2028 before two directives, the text ends, in a title of
-a Wardley map] [test: a line of a directive, U+2028 before a comment line after
-a U+2028 before two directives, the text ends, in a title of a Wardley map]
-[test: a line of a directive, a space, a comment before a comment line after a
+[test: a `;` and no directive, a U+2028 and a space stand before the text, the
+text ends, in a title of a Wardley map] [test: a `;` and no directive, a U+2028
+and a tab stand before the text, the text ends, in a title of a Wardley map]
+[test: a `;` and no directive, a U+2029 and two spaces stand before the text,
+the text ends, in a title of a Wardley map] [test: a `;` and no directive, a
+U+2028 and a no-break space stand before the text, the text ends, in a title of
+a Wardley map] [test: a line of a directive, two spaces before a comment line
+after a U+2028 before two directives, the text ends, in a title of a Wardley
+map] [test: a line of two spaces, a directive before a comment line after a
 U+2028 before two directives, the text ends, in a title of a Wardley map] [test:
-a line of a tab before a comment line after a U+2028 before a directive, the
-text ends, in a title of a Wardley map] [test: a line of a no-break space before
-a comment line after a U+2028 before a directive, the text ends, in a title of a
-Wardley map] [test: a line of U+3000 before a comment line after a U+2028 before
+a line of a tab, a directive before a comment line after a U+2028 before two
+directives, the text ends, in a title of a Wardley map] [test: a line of a
+directive, a tab before a comment line after a U+2028 before two directives, the
+text ends, in a title of a Wardley map] [test: a line of a no-break space, a
+directive before a comment line after a U+2028 before two directives, the text
+ends, in a title of a Wardley map] [test: a line of a directive, a no-break
+space before a comment line after a U+2028 before two directives, the text ends,
+in a title of a Wardley map] [test: a line of a directive, two spaces, a
+directive before a comment line after a U+2028 before two directives, the text
+ends, in a title of a Wardley map] [test: a line of a directive, U+2028 before a
+comment line after a U+2028 before two directives, the text ends, in a title of
+a Wardley map] [test: a line of a directive, a space, a comment before a comment
+line after a U+2028 before two directives, the text ends, in a title of a
+Wardley map] [test: a line of a tab before a comment line after a U+2028 before
 a directive, the text ends, in a title of a Wardley map] [test: a line of a
-vertical tab before a comment line after a U+2028 before a directive, the text
-ends, in a title of a Wardley map] [test: a line of a form feed before a comment
-line after a U+2028 before a directive, the text ends, in a title of a Wardley
-map] [test: a line of U+2028 before a comment line after a U+2028 before a
-directive, the text ends, in a title of a Wardley map] [test: a line of U+2029
-before a comment line after a U+2028 before a directive, the text ends, in a
-title of a Wardley map] [test: a line of U+0085 before a comment line after a
+no-break space before a comment line after a U+2028 before a directive, the text
+ends, in a title of a Wardley map] [test: a line of U+3000 before a comment line
+after a U+2028 before a directive, the text ends, in a title of a Wardley map]
+[test: a line of a vertical tab before a comment line after a U+2028 before a
+directive, the text ends, in a title of a Wardley map] [test: a line of a form
+feed before a comment line after a U+2028 before a directive, the text ends, in
+a title of a Wardley map] [test: a line of U+2028 before a comment line after a
 U+2028 before a directive, the text ends, in a title of a Wardley map] [test: a
-line of U+180E before a comment line after a U+2028 before a directive, the text
-ends, in a title of a Wardley map] [test: U+2028 between two directives and
-after the last, a comment touches it, the text ends, in a title of a Wardley
+line of U+2029 before a comment line after a U+2028 before a directive, the text
+ends, in a title of a Wardley map] [test: a line of U+0085 before a comment line
+after a U+2028 before a directive, the text ends, in a title of a Wardley map]
+[test: a line of U+180E before a comment line after a U+2028 before a directive,
+the text ends, in a title of a Wardley map] [test: U+2028 between two directives
+and after the last, a comment touches it, the text ends, in a title of a Wardley
 map] [test: U+2028 between two directives and after the last, a comment follows
 after spaces, the text ends, in a title of a Wardley map] [test: U+2029 between
 two directives and after the last, a comment follows after spaces, the text
@@ -2662,9 +2649,6 @@ the text change there; the whitespace at the end of the line stays:
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
 accessibility/acctitle-directive-before-text-end-blanks-kept]
 
-An `accTitle:` or `accDescr:` line whose directive holds a `;` stays as written,
-as [Semicolons](#semicolons) keeps the text up to a `;`.
-
 [test: the accTitle: of a Wardley map with a directive that holds a line break
 or a semicolon] [test: the accDescr: of a Wardley map with a directive that
 holds a line break or a semicolon]
@@ -2749,14 +2733,10 @@ the keyword included, is one space.
 
 A line with directives and a `;` inside a comment stays as written.
 
-A line of `accTitle:` or `accDescr:` that holds a `;` and no directive stays as
-written through its last `;`, the gap before its colon included, where the line
-holds neither `style` nor `classDef`, the last `;` stands outside a comment,
-nothing but spaces and tabs follow it, and no U+2028 or U+2029 stands in the
-line, and the spaces and tabs after the last `;` are left out: `accTitle : T;`
-and `accDescr:   A   B;` are not changed. Lines that hold a `;` and no
-directive, and hold `style` or `classDef`, follow the [Semicolons](#semicolons)
-section.
+A line of `accTitle:` or `accDescr:` that holds a `;` is printed as the
+accessibility lines of the other diagram types are, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says:
+`accDescr:   A   B;` is printed `accDescr: A B;`.
 
 [fixture: accessibility/acc-directives-end-blanks-dropped] [fixture:
 accessibility/acc-directives-end-tabs-dropped] [fixture:
@@ -3148,131 +3128,129 @@ directive after a U+2028 inside the text of an accTitle line of a Wardley map]
 [test: spaces after the last semicolon of an accTitle line, no directive, of a
 Wardley map] [test: a tab after the last semicolon of an accDescr line, no
 directive, of a Wardley map] [test: spaces after the semicolon that the line
-rule ignores, no directive, in an accTitle line of a Wardley map] [test:
-released output that the document does not state: a semicolon inside a comment
-after the text of an accTitle line, no directive, of a Wardley map] [test:
-released output that the document does not state: a semicolon inside a comment
-after the text of an accDescr line, no directive, of a Wardley map] [test:
-U+000B before a directive that a comment touches in an accTitle line of a
-Wardley map] [test: U+000C before a directive that a comment touches in an
-accTitle line of a Wardley map] [test: a no-break space before a directive that
-a comment touches in an accTitle line of a Wardley map] [test: U+1680 before a
-directive that a comment touches in an accTitle line of a Wardley map] [test:
-U+2000 before a directive that a comment touches in an accTitle line of a
-Wardley map] [test: U+2001 before a directive that a comment touches in an
-accTitle line of a Wardley map] [test: U+2002 before a directive that a comment
-touches in an accTitle line of a Wardley map] [test: U+2003 before a directive
-that a comment touches in an accTitle line of a Wardley map] [test: U+2004
+rule ignores, no directive, in an accTitle line of a Wardley map] [test: a
+semicolon inside a comment after the text of an accTitle line, no directive, of
+a Wardley map] [test: a semicolon inside a comment after the text of an accDescr
+line, no directive, of a Wardley map] [test: U+000B before a directive that a
+comment touches in an accTitle line of a Wardley map] [test: U+000C before a
+directive that a comment touches in an accTitle line of a Wardley map] [test: a
+no-break space before a directive that a comment touches in an accTitle line of
+a Wardley map] [test: U+1680 before a directive that a comment touches in an
+accTitle line of a Wardley map] [test: U+2000 before a directive that a comment
+touches in an accTitle line of a Wardley map] [test: U+2001 before a directive
+that a comment touches in an accTitle line of a Wardley map] [test: U+2002
 before a directive that a comment touches in an accTitle line of a Wardley map]
-[test: U+2005 before a directive that a comment touches in an accTitle line of a
-Wardley map] [test: U+2006 before a directive that a comment touches in an
-accTitle line of a Wardley map] [test: U+2007 before a directive that a comment
-touches in an accTitle line of a Wardley map] [test: U+2008 before a directive
-that a comment touches in an accTitle line of a Wardley map] [test: U+2009
+[test: U+2003 before a directive that a comment touches in an accTitle line of a
+Wardley map] [test: U+2004 before a directive that a comment touches in an
+accTitle line of a Wardley map] [test: U+2005 before a directive that a comment
+touches in an accTitle line of a Wardley map] [test: U+2006 before a directive
+that a comment touches in an accTitle line of a Wardley map] [test: U+2007
 before a directive that a comment touches in an accTitle line of a Wardley map]
-[test: U+200A before a directive that a comment touches in an accTitle line of a
-Wardley map] [test: U+202F before a directive that a comment touches in an
-accTitle line of a Wardley map] [test: U+205F before a directive that a comment
-touches in an accTitle line of a Wardley map] [test: U+3000 before a directive
-that a comment touches in an accTitle line of a Wardley map] [test: U+FEFF
+[test: U+2008 before a directive that a comment touches in an accTitle line of a
+Wardley map] [test: U+2009 before a directive that a comment touches in an
+accTitle line of a Wardley map] [test: U+200A before a directive that a comment
+touches in an accTitle line of a Wardley map] [test: U+202F before a directive
+that a comment touches in an accTitle line of a Wardley map] [test: U+205F
 before a directive that a comment touches in an accTitle line of a Wardley map]
-[test: a no-break space and spaces before a directive that a comment touches in
-an accTitle line of a Wardley map] [test: a no-break space and a tab before the
-directive that ends an accTitle line of a Wardley map] [test: U+000B and spaces
+[test: U+3000 before a directive that a comment touches in an accTitle line of a
+Wardley map] [test: U+FEFF before a directive that a comment touches in an
+accTitle line of a Wardley map] [test: a no-break space and spaces before a
+directive that a comment touches in an accTitle line of a Wardley map] [test: a
+no-break space and a tab before the directive that ends an accTitle line of a
+Wardley map] [test: U+000B and spaces before the first of two directives that
+spaces separate, in an accTitle line of a Wardley map] [test: U+000C and spaces
 before the first of two directives that spaces separate, in an accTitle line of
-a Wardley map] [test: U+000C and spaces before the first of two directives that
-spaces separate, in an accTitle line of a Wardley map] [test: a no-break space
-and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+1680 and spaces before the first of two
+a Wardley map] [test: a no-break space and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+2000 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+2001 and spaces before the first of two
+U+1680 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+2000 and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+2002 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+2003 and spaces before the first of two
+U+2001 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+2002 and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+2004 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+2005 and spaces before the first of two
+U+2003 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+2004 and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+2006 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+2007 and spaces before the first of two
+U+2005 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+2006 and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+2008 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+2009 and spaces before the first of two
+U+2007 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+2008 and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+200A and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+202F and spaces before the first of two
+U+2009 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+200A and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+205F and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: U+3000 and spaces before the first of two
+U+202F and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+205F and spaces before the first of two
 directives that spaces separate, in an accTitle line of a Wardley map] [test:
-U+FEFF and spaces before the first of two directives that spaces separate, in an
-accTitle line of a Wardley map] [test: a no-break space and a tab before the
-first of two directives that a space separates, in an accTitle line of a Wardley
-map] [test: a no-break space before the first of two directives that a tab
-separates, in an accTitle line of a Wardley map] [test: U+2003 and a tab before
-the first of two directives that a space separates, in an accTitle line of a
-Wardley map] [test: U+2003 before the first of two directives that a tab
-separates, in an accTitle line of a Wardley map] [test: U+2028 before the first
-of two directives that a tab separates, in an accTitle line of a Wardley map]
-[test: U+2029 before the first of two directives that a tab separates, in an
-accTitle line of a Wardley map] [test: a U+2028 inside the directive that ends
-an accTitle line, spaces before it, of a Wardley map] [test: a U+2028 inside the
-directive that ends an accTitle line, spaces after it, of a Wardley map] [test:
-a U+2029 inside the directive that ends an accTitle line, spaces before it, of a
-Wardley map] [test: a U+2029 inside the directive that ends an accTitle line,
-spaces after it, of a Wardley map] [test: a line break inside the directive that
-ends an accTitle line, spaces before it, of a Wardley map] [test: a line break
+U+3000 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a Wardley map] [test: U+FEFF and spaces before the first of two
+directives that spaces separate, in an accTitle line of a Wardley map] [test: a
+no-break space and a tab before the first of two directives that a space
+separates, in an accTitle line of a Wardley map] [test: a no-break space before
+the first of two directives that a tab separates, in an accTitle line of a
+Wardley map] [test: U+2003 and a tab before the first of two directives that a
+space separates, in an accTitle line of a Wardley map] [test: U+2003 before the
+first of two directives that a tab separates, in an accTitle line of a Wardley
+map] [test: U+2028 before the first of two directives that a tab separates, in
+an accTitle line of a Wardley map] [test: U+2029 before the first of two
+directives that a tab separates, in an accTitle line of a Wardley map] [test: a
+U+2028 inside the directive that ends an accTitle line, spaces before it, of a
+Wardley map] [test: a U+2028 inside the directive that ends an accTitle line,
+spaces after it, of a Wardley map] [test: a U+2029 inside the directive that
+ends an accTitle line, spaces before it, of a Wardley map] [test: a U+2029
 inside the directive that ends an accTitle line, spaces after it, of a Wardley
-map] [test: a U+2028 inside the directive that ends an accDescr line, spaces
-before it, of a Wardley map] [test: a U+2028 inside the directive that ends an
-accDescr line, spaces after it, of a Wardley map] [test: a U+2029 inside the
+map] [test: a line break inside the directive that ends an accTitle line, spaces
+before it, of a Wardley map] [test: a line break inside the directive that ends
+an accTitle line, spaces after it, of a Wardley map] [test: a U+2028 inside the
 directive that ends an accDescr line, spaces before it, of a Wardley map] [test:
-a U+2029 inside the directive that ends an accDescr line, spaces after it, of a
-Wardley map] [test: a line break inside the directive that ends an accDescr
-line, spaces before it, of a Wardley map] [test: a line break inside the
-directive that ends an accDescr line, spaces after it, of a Wardley map] [test:
-U+000B between the colon and the directive of an accTitle line of directives
-only of a Wardley map] [test: U+000C between the colon and the directive of an
-accTitle line of directives only of a Wardley map] [test: a no-break space
-between the colon and the directive of an accTitle line of directives only of a
-Wardley map] [test: U+1680 between the colon and the directive of an accTitle
-line of directives only of a Wardley map] [test: U+2000 between the colon and
-the directive of an accTitle line of directives only of a Wardley map] [test:
-U+2001 between the colon and the directive of an accTitle line of directives
-only of a Wardley map] [test: U+2002 between the colon and the directive of an
-accTitle line of directives only of a Wardley map] [test: U+2003 between the
+a U+2028 inside the directive that ends an accDescr line, spaces after it, of a
+Wardley map] [test: a U+2029 inside the directive that ends an accDescr line,
+spaces before it, of a Wardley map] [test: a U+2029 inside the directive that
+ends an accDescr line, spaces after it, of a Wardley map] [test: a line break
+inside the directive that ends an accDescr line, spaces before it, of a Wardley
+map] [test: a line break inside the directive that ends an accDescr line, spaces
+after it, of a Wardley map] [test: U+000B between the colon and the directive of
+an accTitle line of directives only of a Wardley map] [test: U+000C between the
 colon and the directive of an accTitle line of directives only of a Wardley map]
-[test: U+2004 between the colon and the directive of an accTitle line of
-directives only of a Wardley map] [test: U+2005 between the colon and the
-directive of an accTitle line of directives only of a Wardley map] [test: U+2006
+[test: a no-break space between the colon and the directive of an accTitle line
+of directives only of a Wardley map] [test: U+1680 between the colon and the
+directive of an accTitle line of directives only of a Wardley map] [test: U+2000
 between the colon and the directive of an accTitle line of directives only of a
-Wardley map] [test: U+2007 between the colon and the directive of an accTitle
-line of directives only of a Wardley map] [test: U+2008 between the colon and
+Wardley map] [test: U+2001 between the colon and the directive of an accTitle
+line of directives only of a Wardley map] [test: U+2002 between the colon and
 the directive of an accTitle line of directives only of a Wardley map] [test:
-U+2009 between the colon and the directive of an accTitle line of directives
-only of a Wardley map] [test: U+200A between the colon and the directive of an
-accTitle line of directives only of a Wardley map] [test: U+202F between the
+U+2003 between the colon and the directive of an accTitle line of directives
+only of a Wardley map] [test: U+2004 between the colon and the directive of an
+accTitle line of directives only of a Wardley map] [test: U+2005 between the
 colon and the directive of an accTitle line of directives only of a Wardley map]
-[test: U+205F between the colon and the directive of an accTitle line of
-directives only of a Wardley map] [test: U+3000 between the colon and the
-directive of an accTitle line of directives only of a Wardley map] [test: U+FEFF
+[test: U+2006 between the colon and the directive of an accTitle line of
+directives only of a Wardley map] [test: U+2007 between the colon and the
+directive of an accTitle line of directives only of a Wardley map] [test: U+2008
 between the colon and the directive of an accTitle line of directives only of a
-Wardley map] [test: a directive that touches the keyword of a title of
-directives only of a Wardley map] [test: the gap before the colon of an accDescr
-line of directives only of a Wardley map] [test: spaces after the directive of
-an accDescr line of directives only of a Wardley map] [test: spaces between two
-directives after a U+2028 inside the text of an accTitle line of a Wardley map]
-[test: spaces after the directive after a U+2029 inside the text of an accTitle
-line of a Wardley map] [test: a run before the directive after a U+2029 inside
-the text of an accTitle line of a Wardley map] [test: a run before two
-directives that touch after a U+2028 inside the text of an accTitle line of a
-Wardley map] [test: spaces between two directives after a U+2028 inside the text
-of an accDescr line of a Wardley map] [test: spaces after the directive after a
-U+2029 inside the text of an accDescr line of a Wardley map] [test: a run before
-the directive after a U+2029 inside the text of an accDescr line of a Wardley
-map] [test: a run before two directives that touch after a U+2028 inside the
-text of an accDescr line of a Wardley map] [test: released output that the
+Wardley map] [test: U+2009 between the colon and the directive of an accTitle
+line of directives only of a Wardley map] [test: U+200A between the colon and
+the directive of an accTitle line of directives only of a Wardley map] [test:
+U+202F between the colon and the directive of an accTitle line of directives
+only of a Wardley map] [test: U+205F between the colon and the directive of an
+accTitle line of directives only of a Wardley map] [test: U+3000 between the
+colon and the directive of an accTitle line of directives only of a Wardley map]
+[test: U+FEFF between the colon and the directive of an accTitle line of
+directives only of a Wardley map] [test: a directive that touches the keyword of
+a title of directives only of a Wardley map] [test: the gap before the colon of
+an accDescr line of directives only of a Wardley map] [test: spaces after the
+directive of an accDescr line of directives only of a Wardley map] [test: spaces
+between two directives after a U+2028 inside the text of an accTitle line of a
+Wardley map] [test: spaces after the directive after a U+2029 inside the text of
+an accTitle line of a Wardley map] [test: a run before the directive after a
+U+2029 inside the text of an accTitle line of a Wardley map] [test: a run before
+two directives that touch after a U+2028 inside the text of an accTitle line of
+a Wardley map] [test: spaces between two directives after a U+2028 inside the
+text of an accDescr line of a Wardley map] [test: spaces after the directive
+after a U+2029 inside the text of an accDescr line of a Wardley map] [test: a
+run before the directive after a U+2029 inside the text of an accDescr line of a
+Wardley map] [test: a run before two directives that touch after a U+2028 inside
+the text of an accDescr line of a Wardley map] [test: released output that the
 document does not state: U+000B after the last semicolon of an accTitle line, no
 directive, of a Wardley map] [test: released output that the document does not
 state: U+000C after the last semicolon of an accTitle line, no directive, of a
@@ -3356,58 +3334,55 @@ last directive, a U+2028 before the directives, a comment after it, in an
 accDescr line of a Wardley map] [test: a `;` between two directives, a U+2028
 before the directives, a comment after them, in an accTitle line of a Wardley
 map] [test: a `;` between two directives, a U+2028 before the directives, a
-comment after them, in an accDescr line of a Wardley map] [test: released output
-that the document does not state: a `;` and no directive, a U+2028 and a space
-stand before the text of accTitle, the gap before the colon is a space, in an
-accTitle line of a Wardley map] [test: released output that the document does
-not state: a `;` and no directive, a U+2029 and two spaces stand before the text
-of accTitle, in an accTitle line of a Wardley map] [test: released output that
-the document does not state: a `;` and no directive, a U+2028 and a space stand
-before the text of accDescr, the gap before the colon is a space, in an accDescr
-line of a Wardley map] [test: released output that the document does not state:
-a `;` and no directive, a U+2029 and two spaces stand before the text of
-accDescr, in an accDescr line of a Wardley map] [test: two U+2028 before the
-directive that ends an accTitle line, of a Wardley map] [test: U+2029 and U+2028
-before the directive that ends an accDescr line, of a Wardley map] [test: two
-U+2028 before the directive that ends an accTitle line, spaces after it, of a
-Wardley map] [test: two U+2029 before a directive that a space and another
-directive follow in an accDescr line, of a Wardley map] [test: a U+2028 inside
-the directive that ends an accDescr line, spaces before it, a comment after two
-spaces, of a Wardley map] [test: a line break inside the directive that ends an
-accTitle line, a comment after two spaces, of a Wardley map] [test: a directive
-that starts the text of a title, tabs before and after it, of a Wardley map]
-[test: a directive that touches the keyword of a title, a space and a text after
-it, of a Wardley map] [test: a directive that touches the colon of an accTitle
-line, a space and a text after it, of a Wardley map] [test: a directive that
-starts the text of an accTitle line, two spaces and a text after it, spaces at
-the end, of a Wardley map] [test: a directive that starts the text of an
-accDescr line, two spaces and a text after it, spaces at the end, of a Wardley
-map] [test: a `;` at the end of a title, a tab after the keyword, spaces after
-the `;`, of a Wardley map] [test: a `;` at the end of an accDescr line, a run of
-spaces inside the text, of a Wardley map] [test: a `;` at the end of an accTitle
-line, a tab after the colon, spaces after the `;`, of a Wardley map] [test: a
-`;` at the end of an accDescr line, a gap before the colon, of a Wardley map]
-[test: a comment after the text of an accTitle line, spaces before it, of a
-Wardley map] [test: a comment after the text of an accDescr line, spaces before
-it, of a Wardley map] [test: a run of spaces inside the text of an accDescr
-line, of a Wardley map] [test: a run of spaces inside the text of an accTitle
-line, of a Wardley map] [test: a run of spaces inside a quoted string in an
-accDescr line, of a Wardley map] [test: text after the `;` that the line rule
-ignores in an accDescr line, runs before and after it, of a Wardley map] [test:
-nothing after the `;` that the line rule ignores in an accDescr line, runs
-before it, of a Wardley map] [test: two touching `;` that the line rule reads in
-an accDescr line, a run before them, of a Wardley map] [test: text after the `;`
-that the line rule ignores in an accTitle line, of a Wardley map] [test:
-released output that the document does not state: a `;` inside the comment at
-the end of an accTitle line, a gap before the colon, spaces at the end, of a
-Wardley map] [test: a gap before and after the colon of an accTitle line,
-nothing after the `;` that the line rule ignores, of a Wardley map] [test:
-U+2028 before a directive that a comment touches, a line follows, in an accTitle
-line of a Wardley map] [test: U+2028 before a directive that a comment touches,
-the text ends, in an accTitle line of a Wardley map] [test: U+2028 before a
-directive that a comment follows after spaces, a line follows, in an accTitle
-line of a Wardley map] [test: U+2028 before a directive that a comment follows
-after spaces, the text ends, in an accTitle line of a Wardley map] [test: U+2029
+comment after them, in an accDescr line of a Wardley map] [test: a `;` and no
+directive, a U+2028 and a space stand before the text of accTitle, the gap
+before the colon is a space, in an accTitle line of a Wardley map] [test: a `;`
+and no directive, a U+2029 and two spaces stand before the text of accTitle, in
+an accTitle line of a Wardley map] [test: a `;` and no directive, a U+2028 and a
+space stand before the text of accDescr, the gap before the colon is a space, in
+an accDescr line of a Wardley map] [test: a `;` and no directive, a U+2029 and
+two spaces stand before the text of accDescr, in an accDescr line of a Wardley
+map] [test: two U+2028 before the directive that ends an accTitle line, of a
+Wardley map] [test: U+2029 and U+2028 before the directive that ends an accDescr
+line, of a Wardley map] [test: two U+2028 before the directive that ends an
+accTitle line, spaces after it, of a Wardley map] [test: two U+2029 before a
+directive that a space and another directive follow in an accDescr line, of a
+Wardley map] [test: a U+2028 inside the directive that ends an accDescr line,
+spaces before it, a comment after two spaces, of a Wardley map] [test: a line
+break inside the directive that ends an accTitle line, a comment after two
+spaces, of a Wardley map] [test: a directive that starts the text of a title,
+tabs before and after it, of a Wardley map] [test: a directive that touches the
+keyword of a title, a space and a text after it, of a Wardley map] [test: a
+directive that touches the colon of an accTitle line, a space and a text after
+it, of a Wardley map] [test: a directive that starts the text of an accTitle
+line, two spaces and a text after it, spaces at the end, of a Wardley map]
+[test: a directive that starts the text of an accDescr line, two spaces and a
+text after it, spaces at the end, of a Wardley map] [test: a `;` at the end of a
+title, a tab after the keyword, spaces after the `;`, of a Wardley map] [test: a
+`;` at the end of an accDescr line, a run of spaces inside the text, of a
+Wardley map] [test: a `;` at the end of an accTitle line, a tab after the colon,
+spaces after the `;`, of a Wardley map] [test: a `;` at the end of an accDescr
+line, a gap before the colon, of a Wardley map] [test: a comment after the text
+of an accTitle line, spaces before it, of a Wardley map] [test: a comment after
+the text of an accDescr line, spaces before it, of a Wardley map] [test: a run
+of spaces inside the text of an accDescr line, of a Wardley map] [test: a run of
+spaces inside the text of an accTitle line, of a Wardley map] [test: a run of
+spaces inside a quoted string in an accDescr line, of a Wardley map] [test: text
+after the `;` that the line rule ignores in an accDescr line, runs before and
+after it, of a Wardley map] [test: nothing after the `;` that the line rule
+ignores in an accDescr line, runs before it, of a Wardley map] [test: two
+touching `;` that the line rule reads in an accDescr line, a run before them, of
+a Wardley map] [test: text after the `;` that the line rule ignores in an
+accTitle line, of a Wardley map] [test: a `;` inside the comment at the end of
+an accTitle line, a gap before the colon, spaces at the end, of a Wardley map]
+[test: a gap before and after the colon of an accTitle line, nothing after the
+`;` that the line rule ignores, of a Wardley map] [test: U+2028 before a
+directive that a comment touches, a line follows, in an accTitle line of a
+Wardley map] [test: U+2028 before a directive that a comment touches, the text
+ends, in an accTitle line of a Wardley map] [test: U+2028 before a directive
+that a comment follows after spaces, a line follows, in an accTitle line of a
+Wardley map] [test: U+2028 before a directive that a comment follows after
+spaces, the text ends, in an accTitle line of a Wardley map] [test: U+2029
 before a directive that a comment touches, a line follows, in an accTitle line
 of a Wardley map] [test: U+2029 before a directive that a comment touches, the
 text ends, in an accTitle line of a Wardley map] [test: U+2029 before a
@@ -3712,84 +3687,77 @@ U+2028 between two directives, spaces and a comment after the last one, a
 comment line and a statement follow, in an accDescr line of a Wardley map]
 [test: a U+2028 between two directives, spaces and a comment after the last one,
 an empty line and a statement follow, in an accDescr line of a Wardley map]
-[test: released output that the document does not state: a `;` and no directive,
-a U+2028 and a space stand before the text of accTitle, the gap before the colon
-is a space, the text ends, in an accTitle line of a Wardley map] [test: released
-output that the document does not state: a `;` and no directive, a U+2029 and
-two spaces stand before the text of accTitle, the text ends, in an accTitle line
-of a Wardley map] [test: released output that the document does not state: a `;`
-and no directive, a U+2028 and a space stand before the text of accDescr, the
-gap before the colon is a space, the text ends, in an accDescr line of a Wardley
-map] [test: released output that the document does not state: a `;` and no
-directive, a U+2029 and two spaces stand before the text of accDescr, the text
-ends, in an accDescr line of a Wardley map] [test: a directive that two spaces
-follow, before a comment line after a U+2028 before a directive, the text ends,
-in an accTitle line of a Wardley map] [test: a directive that two spaces follow,
-before a comment line after a U+2028 before a directive, the text ends, in an
-accDescr line of a Wardley map] [test: U+2028 between two directives and after
-the last, a comment follows after spaces, the text ends, in an accTitle line of
-a Wardley map] [test: U+2028 between two directives and after the last, a
-comment follows after spaces, the text ends, in an accDescr line of a Wardley
-map] [test: U+2028 between two directives and after the last, two spaces after
-the first, a comment touches the last U+2028, the text ends, in an accTitle line
-of a Wardley map] [test: U+2028 between two directives and after the last, two
-spaces after the first, a comment touches the last U+2028, the text ends, in an
-accDescr line of a Wardley map] [test: U+2028 between the first and the second
-of three directives and between the second and the third, a comment follows the
-third after a space, the text ends, in an accTitle line of a Wardley map] [test:
+[test: a `;` and no directive, a U+2028 and a space stand before the text of
+accTitle, the gap before the colon is a space, the text ends, in an accTitle
+line of a Wardley map] [test: a `;` and no directive, a U+2029 and two spaces
+stand before the text of accTitle, the text ends, in an accTitle line of a
+Wardley map] [test: a `;` and no directive, a U+2028 and a space stand before
+the text of accDescr, the gap before the colon is a space, the text ends, in an
+accDescr line of a Wardley map] [test: a `;` and no directive, a U+2029 and two
+spaces stand before the text of accDescr, the text ends, in an accDescr line of
+a Wardley map] [test: a directive that two spaces follow, before a comment line
+after a U+2028 before a directive, the text ends, in an accTitle line of a
+Wardley map] [test: a directive that two spaces follow, before a comment line
+after a U+2028 before a directive, the text ends, in an accDescr line of a
+Wardley map] [test: U+2028 between two directives and after the last, a comment
+follows after spaces, the text ends, in an accTitle line of a Wardley map]
+[test: U+2028 between two directives and after the last, a comment follows after
+spaces, the text ends, in an accDescr line of a Wardley map] [test: U+2028
+between two directives and after the last, two spaces after the first, a comment
+touches the last U+2028, the text ends, in an accTitle line of a Wardley map]
+[test: U+2028 between two directives and after the last, two spaces after the
+first, a comment touches the last U+2028, the text ends, in an accDescr line of
+a Wardley map] [test: U+2028 between the first and the second of three
+directives and between the second and the third, a comment follows the third
+after a space, the text ends, in an accTitle line of a Wardley map] [test:
 U+2028 between the first and the second of three directives and between the
 second and the third, a comment follows the third after a space, the text ends,
-in an accDescr line of a Wardley map] [test: released output that the document
-does not state: accTitle with a gap before the colon, a `;` before a U+2028, the
-text ends, in an accTitle line of a Wardley map] [test: released output that the
-document does not state: accTitle with a gap before the colon, a `;` after the
-U+2028, the text ends, in an accTitle line of a Wardley map] [test: released
-output that the document does not state: accDescr with a gap before the colon, a
-`;` before a U+2028, the text ends, in an accDescr line of a Wardley map] [test:
-released output that the document does not state: accDescr with a gap before the
-colon, a `;` after the U+2028, the text ends, in an accDescr line of a Wardley
-map] [test: accTitle with a gap before the colon, a `;` inside a directive that
-touches the text, the text ends, in an accTitle line of a Wardley map] [test:
-released output that the document does not state: accTitle with a gap before the
-colon, a `;` inside a comment after the text, the text ends, in an accTitle line
-of a Wardley map] [test: released output that the document does not state:
-accTitle with a gap before the colon, a `;` right after the colon and a U+2028
-after it, the text ends, in an accTitle line of a Wardley map] [test: a `;`
-before the U+2028 between two directives, a comment follows the last directive
-after two spaces, the text ends, in an accTitle line of a Wardley map] [test:
-two U+2028 with two spaces on each side between two directives, a comment
-follows the last directive after two spaces, the text ends, in an accTitle line
-of a Wardley map] [test: released output that the document does not state:
-accTitle with a gap before the colon, a U+2028 before a `;`, and a second U+2028
-after the `;`, the text ends, in an accTitle line of a Wardley map] [test:
-released output that the document does not state: accDescr with a gap before the
-colon, a U+2028 before a `;`, and a second U+2028 after the `;`, the text ends,
-in an accDescr line of a Wardley map] [test: released output that the document
-does not state: accTitle with a gap before the colon, a `;` before two U+2028,
-the text ends, in an accTitle line of a Wardley map] [test: accTitle with a gap
-before the colon, a `;` inside a directive that a U+2028 follows, the text ends,
-in an accTitle line of a Wardley map] [test: released output that the document
-does not state: accTitle with a gap before the colon, a `;` inside a comment
-that a U+2028 follows, the text ends, in an accTitle line of a Wardley map]
-[test: accTitle with a gap before the colon, a U+2028 inside a directive and a
-`;` after it inside the same directive, the text ends, in an accTitle line of a
-Wardley map] [test: accTitle with a gap before the colon, a U+2028 inside a
-directive and no `;`, the text ends, in an accTitle line of a Wardley map]
-[test: accTitle with a gap before the colon, a U+2028 inside a directive and a
-`;` inside a directive after it, the text ends, in an accTitle line of a Wardley
+in an accDescr line of a Wardley map] [test: accTitle with a gap before the
+colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley
 map] [test: released output that the document does not state: accTitle with a
-gap before the colon, a U+2028 inside a comment and a `;` after it in the
-comment, the text ends, in an accTitle line of a Wardley map] [test: accTitle
-with a gap before the colon, a U+2028 inside a comment and no `;`, the text
-ends, in an accTitle line of a Wardley map] [test: a U+2028 between the text and
-a directive, a U+2028 between the directive and the comment, an empty line and a
-statement follow, in an accTitle line of a Wardley map] [test: a U+2028 before a
-directive that a comment follows after two spaces, an empty line and a statement
-follow, in an accTitle line of a Wardley map] [test: a U+2028 before a directive
-that a comment follows after two spaces, a comment line follows, in an accTitle
-line of a Wardley map] [test: a comment after the last directive after two
-spaces, a comment line that holds a `;` follows, in an accTitle line of a
-Wardley map]
+gap before the colon, a `;` after the U+2028, the text ends, in an accTitle line
+of a Wardley map] [test: accDescr with a gap before the colon, a `;` before a
+U+2028, the text ends, in an accDescr line of a Wardley map] [test: released
+output that the document does not state: accDescr with a gap before the colon, a
+`;` after the U+2028, the text ends, in an accDescr line of a Wardley map]
+[test: accTitle with a gap before the colon, a `;` inside a directive that
+touches the text, the text ends, in an accTitle line of a Wardley map] [test:
+accTitle with a gap before the colon, a `;` inside a comment after the text, the
+text ends, in an accTitle line of a Wardley map] [test: accTitle with a gap
+before the colon, a `;` right after the colon and a U+2028 after it, the text
+ends, in an accTitle line of a Wardley map] [test: a `;` before the U+2028
+between two directives, a comment follows the last directive after two spaces,
+the text ends, in an accTitle line of a Wardley map] [test: two U+2028 with two
+spaces on each side between two directives, a comment follows the last directive
+after two spaces, the text ends, in an accTitle line of a Wardley map] [test:
+released output that the document does not state: accTitle with a gap before the
+colon, a U+2028 before a `;`, and a second U+2028 after the `;`, the text ends,
+in an accTitle line of a Wardley map] [test: released output that the document
+does not state: accDescr with a gap before the colon, a U+2028 before a `;`, and
+a second U+2028 after the `;`, the text ends, in an accDescr line of a Wardley
+map] [test: accTitle with a gap before the colon, a `;` before two U+2028, the
+text ends, in an accTitle line of a Wardley map] [test: accTitle with a gap
+before the colon, a `;` inside a directive that a U+2028 follows, the text ends,
+in an accTitle line of a Wardley map] [test: accTitle with a gap before the
+colon, a `;` inside a comment that a U+2028 follows, the text ends, in an
+accTitle line of a Wardley map] [test: accTitle with a gap before the colon, a
+U+2028 inside a directive and a `;` after it inside the same directive, the text
+ends, in an accTitle line of a Wardley map] [test: accTitle with a gap before
+the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle
+line of a Wardley map] [test: accTitle with a gap before the colon, a U+2028
+inside a directive and a `;` inside a directive after it, the text ends, in an
+accTitle line of a Wardley map] [test: accTitle with a gap before the colon, a
+U+2028 inside a comment and a `;` after it in the comment, the text ends, in an
+accTitle line of a Wardley map] [test: accTitle with a gap before the colon, a
+U+2028 inside a comment and no `;`, the text ends, in an accTitle line of a
+Wardley map] [test: a U+2028 between the text and a directive, a U+2028 between
+the directive and the comment, an empty line and a statement follow, in an
+accTitle line of a Wardley map] [test: a U+2028 before a directive that a
+comment follows after two spaces, an empty line and a statement follow, in an
+accTitle line of a Wardley map] [test: a U+2028 before a directive that a
+comment follows after two spaces, a comment line follows, in an accTitle line of
+a Wardley map] [test: a comment after the last directive after two spaces, a
+comment line that holds a `;` follows, in an accTitle line of a Wardley map]
 
 A description block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -4289,28 +4257,15 @@ wardley-beta
 
 ### Semicolons
 
-Use shared complete-line protection for source lines containing both a semicolon
-and literal style or classDef after Root directives are omitted, including
-nontriggering word lines with a semicolon. A name such as `mystyle` alone does
-not prevent ordinary component and pipeline spacing. Keep their statements,
-comments and hidden forms together and do not join neighboring lines. Align the
-first line with its body; keep its content and all later columns. Count a line
-as Mermaid reads it, including directive-spanning words and comment regions
-after U+2028/U+2029. The line rule can ignore a grammatical label opener, so
-preserving the complete line avoids predicting its selection after moving text.
-Keep all authored semicolons. Exclude grammatical link-label openers from shared
-textual-prefix protection; other semicolons protect their source segment through
-the last semicolon and whole crossing values/trivia. Words inside removed Root
-directives alone do not trigger complete-line protection. A Root directive
-before the header is omitted in the same way, and the lines of the body after it
-are protected or formatted as before.
+A line that holds a `;` is printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. Keep all
+authored semicolons. In a statement that is no title and no accessibility line,
+a `;` that is no grammatical link-label opener and that the line rule does not
+ignore protects its source segment through the last semicolon, with whole
+crossing values and trivia.
 
-The whitespace around a `;` of a word line stays as written, since it changes
-how mermaid.js reads the line: `A -> B;` at the end of a line is rejected, while
-`A -> B;` followed by spaces is accepted, so the printer does not choose a form
-that mermaid.js reads otherwise.
-
-[fixture: wardley/semicolons/word-line-semicolon-whitespace-kept] [fixture:
+[fixture: wardley/semicolons/semicolon-after-text-runs-collapsed] [fixture:
+wardley/semicolons/word-line-semicolon-whitespace-kept] [fixture:
 wardley/semicolons/style-label]
 
 [fixture: wardley/semicolons/style-selected-delimiter]
@@ -4374,7 +4329,7 @@ Output
 
 ```mmd
 wardley-beta
-  Alpha  -> Beta; style:#tone;
+  Alpha -> Beta; style:#tone;
 ```
 
 ### Multiline values

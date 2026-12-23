@@ -193,8 +193,8 @@ export function spansLinesThatCannotJoin(
 
 /**
  * A statement crossing a shared word-protected line keeps its complete source
- * span, so moving its edges cannot alter line-rule selection (docs/railroad.md
- * and docs/wardley.md, Semicolons). The block printer retains same-line siblings.
+ * span, so moving its edges cannot alter line-rule selection (docs/railroad.md,
+ * Semicolons). The block printer retains same-line siblings.
  */
 export function layoutOnVerbatimStyleLine(
   source: Source,

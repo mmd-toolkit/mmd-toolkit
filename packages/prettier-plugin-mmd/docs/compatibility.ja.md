@@ -7817,15 +7817,10 @@ pie/accessibility-lines/acctitle-directives-apart-touching-colon-space-added]
 [fixture:
 radar/accessibility-lines/accdescr-directives-apart-touching-colon-space-added]
 
-Wardley map と railroad の図では、そうした行も、
+railroad の図では、そうした行も、
 ディレクティブのどれかが `;` を含むときは書かれたまま残します（詳しくは
-[セミコロン](./wardley.ja.md#セミコロン) と
 [セミコロン](./railroad.ja.md#セミコロン) を参照）。
 
-[test: the accTitle: of a Wardley map
-with a directive that holds a line break or a semicolon]
-[test: the accDescr: of a Wardley map
-with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a railroad diagram
 with a directive that holds a line break or a semicolon]
 [test: the accDescr: of a railroad diagram
@@ -9840,9 +9835,8 @@ railroad 図の文字列と特殊シーケンスです。
 
 - 次の場所では、どの `;` でも、それを含むテキスト。
   flowchart、swimlane、agentflow の `accDescr:` の行、
-  wardley と railroad の `title` の行と `accDescr:` の行、
-  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列、
-  EBNF の特殊シーケンスです。
+  railroad の `title` の行と `accDescr:` の行、EBNF、ABNF、
+  PEG で書いた railroad の文字列、EBNF の特殊シーケンスです。
   そこでは `accDescr: a  b;c  d` を変えません。
   flowchart、swimlane、agentflow の `accDescr:` の行では、
   ディレクティブの中の `;` は、これに当たりません。
@@ -9851,10 +9845,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
   [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
   [fixture: agentflow/accessibility/value-with-semicolon-runs-kept]
-  [fixture: wardley/title/title-with-semicolon-runs-kept]
-  [fixture: wardley/accessibility/description-with-semicolon-runs-kept]
-  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-kept]
-  [fixture: wardley/flows/flow-label-with-semicolon-runs-kept]
   [fixture: railroad/title/title-with-semicolon-runs-kept]
   [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
@@ -9862,21 +9852,20 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
   [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
+  [fixture: wardley/title/title-with-semicolon-runs-collapsed]
+  [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
+  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
+  [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
 
-- [wardley のセミコロン](./wardley.ja.md#セミコロン)か
-  [railroad のセミコロン](./railroad.ja.md#セミコロン)
+- [railroad のセミコロン](./railroad.ja.md#セミコロン)
   の節が書かれたまま残す行のテキスト。
   残す理由が行のどこにあるかは問いません。
-  wardley では、
-  テキストの外の `;` が `A +'a  style:#b'> B;` の連なりを残します。
-  railroad では、
   `style` か `classDef` という語が `title a  style` の連なりを残し、
   行に `;` は要りません。
 
-  [fixture: wardley/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/word-line-text-runs-kept]
 
@@ -14525,9 +14514,8 @@ gitGraph 図と C4 図では、
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
 `accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
-Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+railroad 図は、`style` と `;` の両方がある行を、
 書かれたままにします（詳しくは
-[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
 ディレクティブは、
@@ -16879,9 +16867,8 @@ user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレ
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
-Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+railroad 図は、`style` と `;` の両方がある行を、
 書かれたままにします（詳しくは
-[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
 [railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 Gantt 図のセクション名の末尾の空白は、
 mermaid.js がほかのセクション名と比べる名前の一部です。
@@ -22520,24 +22507,11 @@ Db に影響するのが片方だけでも、両ラベルとポートを残し�
 [fixture: wardley/semicolon-labels/label-two-semicolons]
 [corpus fixture: wardley/tail-link-empty-label]
 
-大域的なディレクティブを除いた後でセミコロンと文字列 `style` か `classDef`
-の両方を含む原文行は、共有の行保護で文、コメント、
-隠れた形を含めて丸ごと保ちます。
-そのセミコロンが選ばれなくても同じです。
-セミコロンがない行では、
-名前に `mystyle` を含む component や pipeline も通常どおり整形します。
+Wardley の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 
 [fixture: wardley/semicolons/style-no-semicolon-directive-lines]
 [fixture: wardley/semicolons/style-pipeline-header]
 [fixture: wardley/semicolons/style-pipeline-child]
-
-最初の行は本文の段に揃え、中身と後続行の列は保ち、前後の行と結びません。
-ディレクティブをまたぐ語と U+2028/U+2029 後のコメント領域の結合も、
-mermaid が 1 行として読む範囲で数えます。
-行規則が文法上のラベル開始を無視して端点やラベルを変えることがあるため、
-原文行を丸ごと保ち、移動後の効き方を予測する必要をなくします。
-除去する大域的なディレクティブの内部だけにある語は、行を保護する理由にしません。
-
 [fixture: wardley/semicolons/style-selected-delimiter]
 [fixture: wardley/semicolons/style-delimiter-hash-after]
 [fixture: wardley/semicolons/style-colon-space-nontrigger]
