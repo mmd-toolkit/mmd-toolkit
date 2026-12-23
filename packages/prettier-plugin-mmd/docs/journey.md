@@ -367,14 +367,17 @@ left out of the column where it runs over lines, also by a U+2028 or a U+2029,
 where a directive stands before it on its line or at the end of its description,
 and where its description is `title` or `section`, which whitespace after it
 would turn into that statement; its padding does not make the colons of its
-section be lined up. A section where a name holds a tab is left as written, and
-so is one where lining the colons up would make a line longer than `printWidth`,
-as in a Gantt chart.
+section be lined up. A section where a name holds a tab is not lined up, and
+neither is one where lining the colons up would make a line longer than
+`printWidth`, as in a Gantt chart: where a task of the column of such a section
+has padding, every task of that column keeps the whitespace before its colon as
+written.
 
-A task that is left out of the column, and a task of a section that is not lined
-up, keep the whitespace before their colons where it is padding. One space there
-is left out, except after a description that holds a directive or ends with a
-whitespace character other than a space or a tab (`A\u3000 : 5` with U+3000).
+A task that is left out of the column keeps the whitespace before its colon
+where it is padding. One space there is left out, and so is one in a section
+where no task of the column has padding, except after a description that holds a
+directive or ends with a whitespace character other than a space or a tab
+(`A\u3000 : 5` with U+3000).
 
 In a journey that declares `white-space`, every task keeps the whitespace before
 its colon as written, whether its section has padding or not, since its CSS may
