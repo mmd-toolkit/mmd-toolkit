@@ -9,6 +9,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -17,7 +18,6 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
-  replaceInAtoms,
 } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -43,7 +43,6 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
-  isSpaceOrTab,
   textRead,
 } from "./source.ts"
 
@@ -258,27 +257,6 @@ export function layoutGanttStatement(
     outdented: new Set(),
     lineBreaks: "joined",
   }
-}
-
-/**
- * Prints the whitespace between the name of a task and its colon as the spaces
- * that put the colon in its column, where `colonSpaces` has a number of them
- * for the task (docs/gantt.md, Task data).
- */
-function alignColon(
-  source: Source,
-  task: GanttTaskStatement,
-  atoms: Atom[],
-  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
-): void {
-  const spaces = colonSpaces.get(task)
-  if (spaces === undefined) return
-  const [from, colon] = task.description.range
-  let nameEnd = colon
-  while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
-  ])
 }
 
 /**
