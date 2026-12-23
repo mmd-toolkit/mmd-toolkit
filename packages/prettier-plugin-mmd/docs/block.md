@@ -2567,170 +2567,171 @@ and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a width and a semicolon, to the end of the text, after a U+2028: the
 U+2028 stays] [test: a node and a semicolon, to the end of the text, after a
 U+2029: the U+2029 stays] [test: a semicolon inside a directive after a style,
-to the end of the text, after a U+2028: the U+2028 stays] [test: a semicolon
-inside a comment after a style, to the end of the text, after a U+2028: the
-U+2028 stays] [test: a semicolon inside a comment after a directive after a
-style, to the end of the text, after a U+2028: the U+2028 stays] [test: a
-semicolon inside a directive after a node, to the end of the text, after a
-U+2028: the U+2028 stays] [test: two semicolons, then a space before the U+2028,
-to the end of the text, the color stays as written] [test: two semicolons that a
-space separates, then a space before the U+2028, to the end of the text, the
-color stays as written] [test: two semicolons, then a tab before the U+2028, to
-the end of the text, the color stays as written] [test: two semicolons that a
-space separates, then a tab before the U+2028, to the end of the text, the color
-stays as written] [test: two semicolons, then a vertical tab and a space before
+to the end of the text, after a U+2028: the comment goes to a line of its own]
+[test: a semicolon inside a comment after a style, to the end of the text, after
+a U+2028: the U+2028 stays] [test: a semicolon inside a comment after a
+directive after a style, to the end of the text, after a U+2028: the U+2028
+stays] [test: a semicolon inside a directive after a node, to the end of the
+text, after a U+2028: the comment goes to a line of its own] [test: two
+semicolons, then a space before the U+2028, to the end of the text, the color
+stays as written] [test: two semicolons that a space separates, then a space
+before the U+2028, to the end of the text, the color stays as written] [test:
+two semicolons, then a tab before the U+2028, to the end of the text, the color
+stays as written] [test: two semicolons that a space separates, then a tab
+before the U+2028, to the end of the text, the color stays as written] [test:
+two semicolons, then a vertical tab and a space before the U+2028, to the end of
+the text, the color stays as written] [test: two semicolons that a space
+separates, then a vertical tab and a space before the U+2028, to the end of the
+text, the color stays as written] [test: two semicolons, then a character before
 the U+2028, to the end of the text, the color stays as written] [test: two
-semicolons that a space separates, then a vertical tab and a space before the
-U+2028, to the end of the text, the color stays as written] [test: two
-semicolons, then a character before the U+2028, to the end of the text, the
-color stays as written] [test: two semicolons that a space separates, then a
-character before the U+2028, to the end of the text, the color stays as written]
-[test: two semicolons, then a space before the U+2028, a statement follows, the
-color stays as written] [test: a semicolon that a character touches the line
-rule keeps, to the end of the text, after a style statement and a U+2028: the
-color stays as written] [test: a semicolon that a comment touches the line rule
+semicolons that a space separates, then a character before the U+2028, to the
+end of the text, the color stays as written] [test: two semicolons, then a space
+before the U+2028, a statement follows, the color stays as written] [test: a
+semicolon that a character touches the line rule keeps, to the end of the text,
+after a style statement and a U+2028: the color stays as written] [test: a
+semicolon that a comment touches the line rule keeps, to the end of the text,
+after a style statement and a U+2028: the color stays as written] [test: a
+semicolon that a directive and a comment touches the line rule keeps, to the end
+of the text, after a style statement and a U+2028: the color stays as written]
+[test: a semicolon that a vertical tab and a character touches the line rule
 keeps, to the end of the text, after a style statement and a U+2028: the color
-stays as written] [test: a semicolon that a directive and a comment touches the
-line rule keeps, to the end of the text, after a style statement and a U+2028:
-the color stays as written] [test: a semicolon that a vertical tab and a
-character touches the line rule keeps, to the end of the text, after a style
-statement and a U+2028: the color stays as written] [test: a semicolon that a
-no-break space and a character touches the line rule keeps, to the end of the
-text, after a style statement and a U+2028: the color stays as written] [test: a
-semicolon that a character touches, a statement follows with an empty line
-before it, the color stays as written] [test: a semicolon that a character
-touches, in a class definition, after a U+2029, the color stays as written]
-[test: a semicolon that only a directive touches, to the end of the text, the
-color is in lower case] [test: a semicolon that only a directive touches, a
-statement follows right after the comment line, the color stays as written]
-[test: a form feed and a character after a semicolon, a statement follows, the
-color is in lower case] [test: spaces and a directive after a semicolon, a
-statement follows, the color is in lower case] [test: a directive and spaces
-after a semicolon, a statement follows, the color is in lower case] [test: a
-semicolon after a color and a comment after spaces, to the end of the text, the
-color is in lower case] [test: the end of a composite block and a semicolon, to
-the end of the text, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and a semicolon, to the end of the text,
-after a U+2029: the whole composite stays as written] [test: the end of a
-composite block, a statement follows the comment line, after a U+2028: the whole
-composite stays as written] [test: the end of a composite block and no
-semicolon, to the end of the text, after a U+2028: the U+2028 is dropped and the
-composite is formatted] [test: a node and no semicolon, to the end of the text,
-after a U+2029: the U+2029 is dropped] [test: a node and no semicolon, a
-statement follows the comment line, after a U+2028: the U+2028 stays] [test: a
-node and a semicolon, a statement follows the comment line, after a U+2029: the
-U+2029 stays] [test: a node and a semicolon in a comment, to the end of the
-text, after a U+2028: the U+2028 stays] [test: a node and a comment that a space
-separates from it, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an edge and a comment that a space separates from it, a statement follows
-the comment line, after a U+2029: the U+2029 stays] [test: a node and a comment
-that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: the end of a composite block and a comment that touches it, to the end of
-the text, after a U+2028: the whole composite stays as written] [test: the end
-of a composite block and a comment after a space, to the end of the text, after
-a U+2028: the whole composite stays as written] [test: the end of a composite
-block and a directive and a comment after a space, to the end of the text, after
-a U+2028: the whole composite stays as written] [test: the end of a composite
-block and a directive that touches it, to the end of the text, after a U+2028:
-the U+2028 is dropped and the composite is formatted] [test: the end of a
-composite block and a directive after a space, to the end of the text, after a
-U+2028: the U+2028 is dropped and the composite is formatted] [test: a width and
-a comment after a space, to the end of the text, after a U+2028: the U+2028
-stays] [test: a width and a comment that touches it, to the end of the text,
-after a U+2028: the U+2028 stays] [test: a width and a directive, to the end of
-the text, after a U+2028: the U+2028 is dropped] [test: an empty block and a
-comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an empty block and a comment that touches it, to the end of the text,
-after a U+2028: the U+2028 stays] [test: a block arrow and a comment after a
-space, to the end of the text, after a U+2028: the U+2028 stays] [test: a block
-arrow and a comment that touches it, to the end of the text, after a U+2028: the
-U+2028 stays] [test: a node with a label and a comment that touches it, to the
-end of the text, after a U+2028: the U+2028 stays] [test: an edge and a comment
-that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a directive after a space, to the end of the text, after a
-U+2028: the U+2028 is dropped] [test: an edge and a directive after a space, to
-the end of the text, after a U+2028: the U+2028 is dropped] [test: a node, a
-directive, and a comment after a space, to the end of the text, after a U+2028:
-the U+2028 stays] [test: a style statement and a comment after a space, to the
-end of the text, after a U+2028: the U+2028 is dropped] [test: a style statement
-and a comment that touches the color, to the end of the text, after a U+2028:
-the U+2028 is dropped] [test: a class definition and a comment after a space, to
-the end of the text, after a U+2028: the U+2028 is dropped] [test: a class
-statement and a comment after a space, to the end of the text, after a U+2028:
-the U+2028 is dropped] [test: a style statement, a directive, and a comment, to
-the end of the text, after a U+2028: the U+2028 is dropped] [test: a semicolon,
-a directive, and a semicolon after a color, to the end of the text, after a
-U+2028: the U+2028 stays and the color stays as written] [test: a semicolon, a
-vertical tab, and a comment after a color, to the end of the text, after a
-U+2028: the U+2028 stays and the color stays as written] [test: the head of a
-composite block and a comment that touches it, a statement follows the comment
-line, after a U+2028: the U+2028 stays and the head is formatted] [test: the
-head of a composite block and a comment after a space, a statement follows the
-comment line, after a U+2028: the U+2028 stays and the head is formatted] [test:
-a class definition and nothing, to the end of the text, after a U+2028: the
-U+2028 is dropped] [test: a class definition and a comment that touches it, to
-the end of the text, after a U+2028: the U+2028 is dropped] [test: a class
-definition and a directive after a space, to the end of the text, after a
-U+2028: the U+2028 is dropped] [test: a class definition and a directive and a
-comment after a space, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a class statement and nothing, to the end of the text, after a
-U+2028: the U+2028 is dropped] [test: a class statement and a comment that
-touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a class statement and a directive after a space, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a class statement and a directive
-and a comment after a space, to the end of the text, after a U+2028: the U+2028
-is dropped] [test: a node, a directive after a space and a comment that touches
-the directive, to the end of the text, after a U+2028: the U+2028 stays] [test:
-an edge, a directive after a space and a comment that touches the directive, to
-the end of the text, after a U+2028: the U+2028 stays] [test: an edge and a
-directive that touches it, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a node with a width and a comment after a space, to the end of
-the text, after a U+2028: the U+2028 stays] [test: a node with a width and a
+stays as written] [test: a semicolon that a no-break space and a character
+touches the line rule keeps, to the end of the text, after a style statement and
+a U+2028: the color stays as written] [test: a semicolon that a character
+touches, a statement follows with an empty line before it, the color stays as
+written] [test: a semicolon that a character touches, in a class definition,
+after a U+2029, the color stays as written] [test: a semicolon that only a
+directive touches, to the end of the text, the color is in lower case] [test: a
+semicolon that only a directive touches, a statement follows right after the
+comment line, the color stays as written] [test: a form feed and a character
+after a semicolon, a statement follows, the color is in lower case] [test:
+spaces and a directive after a semicolon, a statement follows, the color is in
+lower case] [test: a directive and spaces after a semicolon, a statement
+follows, the color is in lower case] [test: a semicolon after a color and a
+comment after spaces, to the end of the text, the color is in lower case] [test:
+the end of a composite block and a semicolon, to the end of the text, after a
+U+2028: the whole composite stays as written] [test: the end of a composite
+block and a semicolon, to the end of the text, after a U+2029: the whole
+composite stays as written] [test: the end of a composite block, a statement
+follows the comment line, after a U+2028: the whole composite stays as written]
+[test: the end of a composite block and no semicolon, to the end of the text,
+after a U+2028: the U+2028 is dropped and the composite is formatted] [test: a
+node and no semicolon, to the end of the text, after a U+2029: the U+2029 is
+dropped] [test: a node and no semicolon, a statement follows the comment line,
+after a U+2028: the U+2028 stays] [test: a node and a semicolon, a statement
+follows the comment line, after a U+2029: the U+2029 stays] [test: a node and a
+semicolon in a comment, to the end of the text, after a U+2028: the U+2028
+stays] [test: a node and a comment that a space separates from it, to the end of
+the text, after a U+2028: the U+2028 stays] [test: an edge and a comment that a
+space separates from it, a statement follows the comment line, after a U+2029:
+the U+2029 stays] [test: a node and a comment that touches it, to the end of the
+text, after a U+2028: the U+2028 is dropped] [test: the end of a composite block
+and a comment that touches it, to the end of the text, after a U+2028: the whole
+composite stays as written] [test: the end of a composite block and a comment
+after a space, to the end of the text, after a U+2028: the whole composite stays
+as written] [test: the end of a composite block and a directive and a comment
+after a space, to the end of the text, after a U+2028: the whole composite stays
+as written] [test: the end of a composite block and a directive that touches it,
+to the end of the text, after a U+2028: the U+2028 is dropped and the composite
+is formatted] [test: the end of a composite block and a directive after a space,
+to the end of the text, after a U+2028: the U+2028 is dropped and the composite
+is formatted] [test: a width and a comment after a space, to the end of the
+text, after a U+2028: the U+2028 stays] [test: a width and a comment that
+touches it, to the end of the text, after a U+2028: the U+2028 stays] [test: a
+width and a directive, to the end of the text, after a U+2028: the U+2028 is
+dropped] [test: an empty block and a comment after a space, to the end of the
+text, after a U+2028: the U+2028 stays] [test: an empty block and a comment that
+touches it, to the end of the text, after a U+2028: the U+2028 stays] [test: a
+block arrow and a comment after a space, to the end of the text, after a U+2028:
+the U+2028 stays] [test: a block arrow and a comment that touches it, to the end
+of the text, after a U+2028: the U+2028 stays] [test: a node with a label and a
 comment that touches it, to the end of the text, after a U+2028: the U+2028
-stays] [test: a node with a width and a directive that touches it, to the end of
-the text, after a U+2028: the U+2028 is dropped] [test: an edge with a width and
-a comment that touches it, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a node and a tab before the comment, to the end of the text,
-after a U+2028: the U+2028 stays] [test: a node and a run of spaces before the
+stays] [test: an edge and a comment that touches it, to the end of the text,
+after a U+2028: the U+2028 is dropped] [test: a node and a directive after a
+space, to the end of the text, after a U+2028: the U+2028 is dropped] [test: an
+edge and a directive after a space, to the end of the text, after a U+2028: the
+U+2028 is dropped] [test: a node, a directive, and a comment after a space, to
+the end of the text, after a U+2028: the U+2028 stays] [test: a style statement
+and a comment after a space, to the end of the text, after a U+2028: the U+2028
+is dropped] [test: a style statement and a comment that touches the color, to
+the end of the text, after a U+2028: the U+2028 is dropped] [test: a class
+definition and a comment after a space, to the end of the text, after a U+2028:
+the U+2028 is dropped] [test: a class statement and a comment after a space, to
+the end of the text, after a U+2028: the U+2028 is dropped] [test: a style
+statement, a directive, and a comment, to the end of the text, after a U+2028:
+the U+2028 is dropped] [test: a semicolon, a directive, and a semicolon after a
+color, to the end of the text, after a U+2028: the U+2028 stays and the color
+stays as written] [test: a semicolon, a vertical tab, and a comment after a
+color, to the end of the text, after a U+2028: the U+2028 stays and the color
+stays as written] [test: the head of a composite block and a comment that
+touches it, a statement follows the comment line, after a U+2028: the U+2028
+stays and the head is formatted] [test: the head of a composite block and a
+comment after a space, a statement follows the comment line, after a U+2028: the
+U+2028 stays and the head is formatted] [test: a class definition and nothing,
+to the end of the text, after a U+2028: the U+2028 is dropped] [test: a class
+definition and a comment that touches it, to the end of the text, after a
+U+2028: the U+2028 is dropped] [test: a class definition and a directive after a
+space, to the end of the text, after a U+2028: the U+2028 is dropped] [test: a
+class definition and a directive and a comment after a space, to the end of the
+text, after a U+2028: the U+2028 is dropped] [test: a class statement and
+nothing, to the end of the text, after a U+2028: the U+2028 is dropped] [test: a
+class statement and a comment that touches it, to the end of the text, after a
+U+2028: the U+2028 is dropped] [test: a class statement and a directive after a
+space, to the end of the text, after a U+2028: the U+2028 is dropped] [test: a
+class statement and a directive and a comment after a space, to the end of the
+text, after a U+2028: the U+2028 is dropped] [test: a node, a directive after a
+space and a comment that touches the directive, to the end of the text, after a
+U+2028: the U+2028 stays] [test: an edge, a directive after a space and a
+comment that touches the directive, to the end of the text, after a U+2028: the
+U+2028 stays] [test: an edge and a directive that touches it, to the end of the
+text, after a U+2028: the U+2028 is dropped] [test: a node with a width and a
+comment after a space, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node with a width and a comment that touches it, to the end of the
+text, after a U+2028: the U+2028 stays] [test: a node with a width and a
+directive that touches it, to the end of the text, after a U+2028: the U+2028 is
+dropped] [test: an edge with a width and a comment that touches it, to the end
+of the text, after a U+2028: the U+2028 is dropped] [test: a node and a tab
+before the comment, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node and a run of spaces before the comment, to the end of the text,
+after a U+2028: the U+2028 stays] [test: a node and a no-break space before the
 comment, to the end of the text, after a U+2028: the U+2028 stays] [test: a node
-and a no-break space before the comment, to the end of the text, after a U+2028:
-the U+2028 stays] [test: a node and U+3000 before the comment, to the end of the
-text, after a U+2028: the U+2028 stays] [test: a node and a vertical tab before
+and U+3000 before the comment, to the end of the text, after a U+2028: the
+U+2028 stays] [test: a node and a vertical tab before the comment, to the end of
+the text, after a U+2028: the U+2028 stays] [test: a node and a form feed before
 the comment, to the end of the text, after a U+2028: the U+2028 stays] [test: a
-node and a form feed before the comment, to the end of the text, after a U+2028:
-the U+2028 stays] [test: a node and U+FEFF before the comment, to the end of the
-text, after a U+2028: the U+2028 stays] [test: a node, a comment line, and a
-second U+2028 and a comment, to the end of the text: the first U+2028 or U+2029
-is dropped and the second stays] [test: a node, a comment line, and a second
-U+2028 and nothing, to the end of the text: the first U+2028 or U+2029 is
-dropped and the second stays] [test: a node, a comment line, and a second U+2028
-and the text of a statement, to the end of the text: the first U+2028 or U+2029
-is dropped and the second stays] [test: a node, a comment line, and a U+2029
-inside it, to the end of the text: the first U+2028 or U+2029 is dropped and the
-second stays] [test: a node, a U+2029, a comment line, and a U+2028 inside it,
+node and U+FEFF before the comment, to the end of the text, after a U+2028: the
+U+2028 stays] [test: a node, a comment line, and a second U+2028 and a comment,
 to the end of the text: the first U+2028 or U+2029 is dropped and the second
-stays] [test: a node and a comment line that holds two more U+2028, to the end
-of the text: the first U+2028 or U+2029 is dropped and the second stays] [test:
-a style statement, a comment line, and a second U+2028 and a comment, to the end
-of the text: the first U+2028 or U+2029 is dropped and the second stays] [test:
-a node and a comment that touches it, a comment line that holds a U+2028, to the
+stays] [test: a node, a comment line, and a second U+2028 and nothing, to the
 end of the text: the first U+2028 or U+2029 is dropped and the second stays]
-[test: a node and a comment after a space, a comment line that holds a U+2028,
-to the end of the text: the first U+2028 stays] [test: a node and a semicolon, a
+[test: a node, a comment line, and a second U+2028 and the text of a statement,
+to the end of the text: the first U+2028 or U+2029 is dropped and the second
+stays] [test: a node, a comment line, and a U+2029 inside it, to the end of the
+text: the first U+2028 or U+2029 is dropped and the second stays] [test: a node,
+a U+2029, a comment line, and a U+2028 inside it, to the end of the text: the
+first U+2028 or U+2029 is dropped and the second stays] [test: a node and a
+comment line that holds two more U+2028, to the end of the text: the first
+U+2028 or U+2029 is dropped and the second stays] [test: a style statement, a
 comment line, and a second U+2028 and a comment, to the end of the text: the
-first U+2028 stays] [test: a node and two U+2028 before a comment line, to the
-end of the text: both are dropped] [test: a style statement and two U+2028
-before a comment line, to the end of the text: both are dropped] [test: an edge
-to a node with a label and a comment that touches it, to the end of the text,
-after a U+2028: the U+2028 stays] [test: an edge with a width to a node with a
+first U+2028 or U+2029 is dropped and the second stays] [test: a node and a
+comment that touches it, a comment line that holds a U+2028, to the end of the
+text: the first U+2028 or U+2029 is dropped and the second stays] [test: a node
+and a comment after a space, a comment line that holds a U+2028, to the end of
+the text: the first U+2028 stays] [test: a node and a semicolon, a comment line,
+and a second U+2028 and a comment, to the end of the text: the first U+2028
+stays] [test: a node and two U+2028 before a comment line, to the end of the
+text: both are dropped] [test: a style statement and two U+2028 before a comment
+line, to the end of the text: both are dropped] [test: an edge to a node with a
 label and a comment that touches it, to the end of the text, after a U+2028: the
-U+2028 stays] [test: a node with a round label and a comment that touches it, to
-the end of the text, after a U+2028: the U+2028 stays] [test: an edge with a
-label to a node with a label and a comment that touches it, to the end of the
-text, after a U+2028: the U+2028 stays] [test: a chain of edges to a node with a
-label and a comment that touches it, to the end of the text, after a U+2028: the
-U+2028 stays] [test: an edge from a node with a label to a node and a comment
-that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
+U+2028 stays] [test: an edge with a width to a node with a label and a comment
+that touches it, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node with a round label and a comment that touches it, to the end of
+the text, after a U+2028: the U+2028 stays] [test: an edge with a label to a
+node with a label and a comment that touches it, to the end of the text, after a
+U+2028: the U+2028 stays] [test: a chain of edges to a node with a label and a
+comment that touches it, to the end of the text, after a U+2028: the U+2028
+stays] [test: an edge from a node with a label to a node and a comment that
+touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge with a label to a node and a comment that touches it, to the end
 of the text, after a U+2028: the U+2028 is dropped] [test: two nodes in a row
 and a comment that touches the last, to the end of the text, after a U+2028: the
