@@ -551,9 +551,9 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state a\u2028[[choice]]\n",
   ],
   [
-    "U+2028 at the end of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A fill:#f00\u2028\nB\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00\u2028\n  B\n",
+    "U+2029 before a word of a style statement that a version draws as a description",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029direction\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029direction\n",
   ],
   [
     "U+2028 before an arrow of a state",
@@ -570,6 +570,21 @@ const examples: readonly (readonly [string, string, string])[] = [
  */
 const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
   [
+    [
+      "U+2028 at the end of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00\u2028\nB\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n  B\n",
+    ],
+    [
+      "U+2029 after the comma of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f, stroke-width: 4px\n",
+    ],
+    [
+      "U+2029 before the first style of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n",
+    ],
     [
       "a state line starting with a directive before U+2028",
       "stateDiagram-v2\n%%{wrap foo}%%\u2028A",
@@ -10049,11 +10064,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\n  classDef c fill:\u2029#f00\n  class A c\n",
   ],
   [
-    "U+2029 after the comma of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-  ],
-  [
     "U+2029 after the colon of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:\u2029#f00\n",
     "stateDiagram-v2\n  A\n  style A fill:\u2029#f00\n",
@@ -10077,11 +10087,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 before the comma of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:#f00\u2029,stroke:#00f\n",
     "stateDiagram-v2\n  A\n  style A fill:#f00\u2029,stroke:#00f\n",
-  ],
-  [
-    "U+2029 before the first style of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
-    "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
   ],
   [
     "U+2029 between an arrow and an id",

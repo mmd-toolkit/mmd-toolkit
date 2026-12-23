@@ -885,7 +885,7 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-directive-run-collapsed]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
-ただし、`style` 文で `,` と、`:` で始まるスタイルの間にあるものは、
+ただし、`style` 文で `,` と、その後のスタイルの間にあるものは、
 空白とタブと同じに印字します。
 ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
 
@@ -3016,14 +3016,20 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 矢印や `{` のようなほかのものの前の隙間も残します（`state a b`、U+2028、`{`）。
 行末の隙間は、`%` で始まる行の前にあれば残します。
 
-`style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
-語で始まるスタイルの前では、書かれたまま残します。
-文の終わりにあるものも残します。
-`style A`、U+2029、`fill:#f00` と、`style A fill:#f00,`、U+2029、
-`stroke:#00f` は、書かれたまま残ります。
-`,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
+`style` 文では、最初のスタイル、`,` の後のスタイル、
+行末が後ろに続く U+2028 と U+2029 は、空白とタブと同じに印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
+`style A`、U+2029、`fill:#f00` は `style A fill: #f00` に印字し、
 `style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
+スタイルの中と `,` の前にあるものは、書かれたまま残します。
+`style A fill:`、U+2029、`#f00` は、書かれたまま残ります。
+行の最初の `:` より後にあり、それより後ろに `:` がないものも残します。
+`style A fill:#f00,`、U+2029、`direction` がその例です。
+対象にする版の一部は、そうした行を説明の付いた状態として読み、
+`:` より後ろを描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 before the string of a state statement with a direction in a composite state stays]
 [test: U+2028 before the colon of a state after a direction line that wins stays]
@@ -3083,6 +3089,7 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 inside the value of a style statement of a state]
 [test: U+2029 before the comma of a style statement of a state]
 [test: U+2029 before the first style of a style statement of a state]
+[test: U+2029 before a word of a style statement that a version draws as a description]
 [test: U+2029 at the start of a line before the bracket of a state]
 [test: U+2028 before the colon in a classDef line of a state stays]
 [test: a line that holds only U+2028] [test: U+2028 at the start of a line

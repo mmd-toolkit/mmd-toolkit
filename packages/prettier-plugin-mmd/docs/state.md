@@ -813,8 +813,8 @@ whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/style-directive-space-added] [fixture:
 whitespace-between-tokens/style-directive-run-collapsed]
 
-A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
-and a style of a `style` statement that starts with a `:`, which is printed as
+A U+2028 or U+2029 among the styles stays where it is, but in a `style`
+statement one that stands between a `,` and the style after it is printed as
 spaces and tabs are, except where [Line separators](#line-separators) keeps it.
 
 [test: U+2028 before the comma of a state classDef statement] [test: U+2029
@@ -2774,13 +2774,17 @@ before a `{` that two names or more stand before (`state a b`, U+2028, and
 (`state a b`, U+2028, and `{`), and, at the end of a line, one before a line
 that starts with `%`.
 
-In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
-before the first style, and before a style that starts with a word, and so does
-one at the end of the statement: `style A`, U+2029, and `fill:#f00`, and
-`style A fill:#f00,`, U+2029, and `stroke:#00f` stay. One between a `,` and a
-style that starts with a `:` is printed as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps the whole line:
-`style A fill:red,`, U+2029, and `:b` is printed `style A fill: red, : b`.
+In a `style` statement, a U+2028 or U+2029 that the first style, a style after a
+`,`, or the end of the line follows is printed as spaces and tabs are, except
+where [Line separators](./sequence.md#line-separators) keeps the whole line:
+`style A`, U+2029, and `fill:#f00` is printed `style A fill: #f00`, and
+`style A fill:red,`, U+2029, and `:b` is printed `style A fill: red, : b`. One
+inside a style, or before a `,`, stays as written: `style A fill:`, U+2029, and
+`#f00` stays. So does one that stands after the first `:` of the line with no
+`:` after it, as in `style A fill:#f00,`, U+2029, and `direction`: some of the
+versions that count read such a line as a state with a description, and draw
+what follows the `:` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 before the string of a state statement with a direction in a
 composite state stays] [test: U+2028 before the colon of a state after a
@@ -2834,12 +2838,13 @@ style of a style statement of a state] [test: U+2029 before the colon of the
 first style of a style statement of a state] [test: U+2029 inside the value of a
 style statement of a state] [test: U+2029 before the comma of a style statement
 of a state] [test: U+2029 before the first style of a style statement of a
-state] [test: U+2029 at the start of a line before the bracket of a state]
-[test: U+2028 before the colon in a classDef line of a state stays] [test:
-state: U+2028 before a word] [test: state: U+2028 between an arrow and an id]
-[test: state: U+2028 before the name of a composite state] [test: a line that
-holds only U+2028] [test: U+2028 at the start of a line before a mark after a
-transition] [test: U+2028 before a fork mark in brackets stays] [test: U+2028
+state] [test: U+2029 before a word of a style statement that a version draws as
+a description] [test: U+2029 at the start of a line before the bracket of a
+state] [test: U+2028 before the colon in a classDef line of a state stays]
+[test: state: U+2028 before a word] [test: state: U+2028 between an arrow and an
+id] [test: state: U+2028 before the name of a composite state] [test: a line
+that holds only U+2028] [test: U+2028 at the start of a line before a mark after
+a transition] [test: U+2028 before a fork mark in brackets stays] [test: U+2028
 before a choice mark in brackets stays] [test: U+2028 at the end of a style
 statement of a state] [test: U+2028 before an arrow of a state] [test: U+2028
 before the brace of a composite statement] [test: a direction line after U+2028]

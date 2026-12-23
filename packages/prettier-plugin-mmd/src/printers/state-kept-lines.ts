@@ -187,13 +187,13 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
  *   start a comment line that joins the lines; or
  * - stands before a mark (`isSeparatorGapBeforeMark`), with no direction line
  *   that can start after it (`holdsDirectionLine`); or
- * - stands before a word, with no direction line on the line.
+ * - stands before a word, with no direction line on the line, and, in a
+ *   `style` statement, not where 10.9.8 draws what follows it.
  *
  * Before a mark or a word, no text may end at the separator for the lexer
  * (`readsAcrossGap`).
  *
- * In a `style` statement only the gap before a mark is printed so
- * (docs/state.md, Line separators).
+ * See docs/state.md, Line separators.
  */
 function separatorGapReadAsSpacesEnd(
   source: Source,
@@ -217,10 +217,18 @@ function separatorGapReadAsSpacesEnd(
       ? undefined
       : end
   }
-  if (isStyleLine) return undefined
   if (next === "" || next === "\n") {
     return source.text.slice(end).trimStart().startsWith("%") ? undefined : end
   }
+  // mermaid.js 10.9.8 draws a `style` whose styles after the first hold no
+  // `:` as a state with a description (see `readsStyleAsDescription`), so what
+  // stands after the first `:` of such a line is drawn.
+  if (
+    isStyleLine &&
+    before.includes(":") &&
+    !source.text.slice(end, lineEndOf(source, end)).includes(":")
+  )
+    return undefined
   return isSeparatorGapReadAsSpaces(source, start, end) &&
     directionStretchesOf(source, end).length === 0 &&
     !readsAcrossGap(source, before, end)
