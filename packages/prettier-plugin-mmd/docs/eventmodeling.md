@@ -2034,9 +2034,12 @@ data D {
 ### Frontmatter yaml
 
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
-YAML, indented or padded fences, HTML quote hazards and bodies that would create
-a fence stay written under the existing guards. YAML nesting uses a positive
-minimum indentation even at width zero, for the reason that
+YAML, indented fences, HTML quote hazards and bodies that would create a fence
+stay written under the existing guards. The `---` lines are printed without the
+spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
+uses a positive minimum indentation even at width zero, for the reason that
 [Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
 present, retain the complete prefix through the header: promoting native YAML or
 DIRECTIVE into real frontmatter/configuration can change acceptance.
@@ -2051,7 +2054,7 @@ DIRECTIVE into real frontmatter/configuration can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/html-frontmatter-guard-unchanged]
 
-[fixture: eventmodeling/frontmatter-yaml/delimiter-padding-kept]
+[fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
 [fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
 

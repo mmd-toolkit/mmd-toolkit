@@ -11280,9 +11280,9 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n    A\n",
     ],
     [
-      "kanban: closing-delimiter-whitespace-kept",
+      "kanban: closing-delimiter-whitespace",
       "---  \ntitle:   x\n---\t \nkanban\n S\n",
-      "---  \ntitle: x\n---\t \nkanban\n  S\n",
+      "---\ntitle: x\n---\nkanban\n  S\n",
     ],
     [
       "kanban: crlf-in-multiline-values",

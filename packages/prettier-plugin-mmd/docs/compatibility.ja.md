@@ -5071,7 +5071,8 @@ sequence では、Mermaid がブロック全体の両端の空白を除くため
 
 フロントマターは、
 Prettier が YAML として読めるときは Prettier の YAML 整形で整形し、
-読めないときは書かれたまま残します（[フロントマター](#フロントマター)を参照）。
+読めないときは、
+YAML を書かれたまま残します（[フロントマター](#フロントマター)を参照）。
 
 [fixture: flowchart/frontmatter-yaml/formatted]
 [fixture: flowchart/frontmatter-yaml/malformed-kept]
@@ -20393,7 +20394,9 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
 ## フロントマター
 
 `---` の行の間の YAML は、Prettier の YAML 整形で整形します。
-`---` の行は書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: flowchart/frontmatter-yaml/formatted]
 
@@ -20506,6 +20509,7 @@ Markdown では、コードブロックを Prettier に任せます。
 [fixture: error/as-written/frontmatter-kept]
 [fixture: error/as-written/trailing-whitespace-and-comment-kept]
 [fixture: error/as-written/directive-kept]
+[fixture: error/as-written/frontmatter-delimiter-padding-kept]
 [corpus fixture: common/error-pseudo-diagram]
 [corpus fixture: common/error-comment-inside]
 

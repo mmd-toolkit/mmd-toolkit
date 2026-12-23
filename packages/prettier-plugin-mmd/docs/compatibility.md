@@ -5035,7 +5035,7 @@ sequence/multi-line-values/data-multiple-lines-kept] [fixture:
 usecase/json-tables/tab-statement-space-body]
 
 The frontmatter is formatted with Prettier's YAML formatter when Prettier can
-read it as YAML, and kept as written otherwise (see
+read it as YAML, and its YAML is kept as written otherwise (see
 [Frontmatter](#frontmatter)).
 
 [fixture: flowchart/frontmatter-yaml/formatted] [fixture:
@@ -20534,7 +20534,9 @@ documents of the diagram types say what is theirs:
 ## Frontmatter
 
 The YAML between the `---` lines is formatted with Prettier's YAML formatter.
-The `---` lines are kept as written.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: flowchart/frontmatter-yaml/formatted]
 
@@ -20632,8 +20634,9 @@ left to Prettier.
 
 [fixture: error/as-written/frontmatter-kept] [fixture:
 error/as-written/trailing-whitespace-and-comment-kept] [fixture:
-error/as-written/directive-kept] [corpus fixture: common/error-pseudo-diagram]
-[corpus fixture: common/error-comment-inside]
+error/as-written/directive-kept] [fixture:
+error/as-written/frontmatter-delimiter-padding-kept] [corpus fixture:
+common/error-pseudo-diagram] [corpus fixture: common/error-comment-inside]
 
 ## Kanban indentation, opaque suffixes, and kept lines
 

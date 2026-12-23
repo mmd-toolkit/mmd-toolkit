@@ -425,8 +425,8 @@ pie/hidden-yaml/yaml-closer-indent-kept]
 フロントマターは、
 Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。
 Prettier が YAML として読めれば整形し（`title:   [a,b]` は `title: [a, b]`）、
-読めなければ書かれたまま印字する（`title:   [`）。
-Prettier が読めるのに書かれたまま残すフロントマターは、図種の文書に挙げてある。
+読めなければ YAML を書かれたまま印字する（`title:   [`）。
+Prettier が読めるのに書かれたまま残す YAML は、図種の文書に挙げてある。
 
 [fixture: gantt/frontmatter-yaml/formatted] [fixture:
 gantt/frontmatter-yaml/malformed-kept]

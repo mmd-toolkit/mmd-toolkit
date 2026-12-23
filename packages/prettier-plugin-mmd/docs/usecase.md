@@ -2182,13 +2182,15 @@ line, spaces around it]
 Safe configuration is formatted with Prettier's YAML formatter, as Prettier does
 for YAML anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)),
 while malformed bodies, indented delimiters, HTML tag starts in
-written/formatted YAML and formatted delimiter hazards retain their reading.
-Keep delimiters and closing padding, comments and directives before the header;
-frontmatter title is not an accessibility statement, and usecase clears the
-common title at this pin. YAML uses the shared positive minimum even with
-`tabWidth: 0`, while the body remains zero. HTML cross-frontmatter cases use the
-specified body-only reading without rewriting body quotes to imitate raw
-Mermaid.
+written/formatted YAML and formatted delimiter hazards retain their reading. The
+`---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep comments
+and directives before the header; frontmatter title is not an accessibility
+statement, and usecase clears the common title at this pin. YAML uses the shared
+positive minimum even with `tabWidth: 0`, while the body remains zero. HTML
+cross-frontmatter cases use the specified body-only reading without rewriting
+body quotes to imitate raw Mermaid.
 
 [fixture: frontmatter-yaml/frontmatter-safe] [corpus fixture:
 usecase/div-frontmatter-malformed] [fixture:

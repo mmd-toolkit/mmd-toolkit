@@ -4128,13 +4128,15 @@ radar-beta
 
 ### Frontmatter yaml
 
-Use the shared guarded YAML formatter only for safe real frontmatter. Keep
-delimiter padding, malformed YAML, indented fences, HTML hazards and bodies
-whose formatting would create a fence. At tabWidth zero YAML nesting/block
-scalars use the shared positive minimum indentation. Prettier cannot read
-malformed YAML, and the reasons for the indented fences, the fence that
-formatting would create, the HTML hazards, and the minimum are under
-[Frontmatter](./compatibility.md#frontmatter) and
+Use the shared guarded YAML formatter only for safe real frontmatter. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep malformed
+YAML, indented fences, HTML hazards and bodies whose formatting would create a
+fence. At tabWidth zero YAML nesting/block scalars use the shared positive
+minimum indentation. Prettier cannot read malformed YAML, and the reasons for
+the indented fences, the fence that formatting would create, the HTML hazards,
+and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
 Hidden YAML and retained prefixes stay opaque. This keeps effective data
 separate from ignored text; do not move drawing settings into statement options

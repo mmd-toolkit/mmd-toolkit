@@ -1333,11 +1333,14 @@ cynefin-beta
 ### Frontmatter yaml
 
 Use shared guarded YAML formatting only for safe real frontmatter, choosing the
-Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences,
-delimiter padding, HTML hazards and bodies whose formatting could create a fence
-under the shared guards. YAML nesting/block scalars use a positive minimum at
-tabWidth zero. Retained/native YAML remains source text; preserve the empty
-title reset to the frontmatter fallback.
+Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences, HTML
+hazards and bodies whose formatting could create a fence under the shared
+guards. The `---` lines are printed without the spaces and tabs at their ends,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML
+nesting/block scalars use a positive minimum at tabWidth zero. Retained/native
+YAML remains source text; preserve the empty title reset to the frontmatter
+fallback.
 
 [fixture: cynefin/frontmatter-yaml/frontmatter-safe-yaml]
 
