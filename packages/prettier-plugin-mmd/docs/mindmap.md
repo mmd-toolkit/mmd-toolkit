@@ -30,7 +30,11 @@ mindmap/indentation/tab-width-0-kept] [fixture:
 mindmap/indentation/tab-width-0-leading-directive] [fixture:
 mindmap/indentation/tab-width-0-use-tabs]
 
-The printer keeps the width of every step as written.
+The printer keeps the width of every step as written. Above a node that has
+children, another width draws differently in some of the versions that count,
+which draw the line from that node to a child as thick as its indentation sets
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: indentation/step-widths-kept] [fixture:
 indentation/tree-from-the-indentation] [fixture:
@@ -1055,7 +1059,8 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept.
+A comment line between the frontmatter and the header is kept, as Prettier
+removes no comment of a text that it formats.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

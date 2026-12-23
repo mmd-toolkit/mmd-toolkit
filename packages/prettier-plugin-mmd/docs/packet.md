@@ -118,18 +118,21 @@ alone: `3-3` is `3`, since mermaid.js reads both the same and the examples in
 its documentation write the position alone 7 times against none of the range
 with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
-A range with something other than whitespace and the `-` between its ends, a
-hidden YAML block for example, stays as written. The label of a range that is
-printed as the position alone is printed as the label of a field written with a
-single position (see [Label content](#label-content)), so that a second
-formatting, which reads the position alone, changes nothing.
+A range with something other than whitespace and the `-` between its ends is not
+printed as the position alone: a hidden YAML block there stays as written, and a
+directive is placed as under [Directives](./flowchart.md#directives). The label
+of a range that is printed as the position alone is printed as the label of a
+field written with a single position (see [Label content](#label-content)), so
+that a second formatting, which reads the position alone, changes nothing.
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
 packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
 packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
-packet/label-content/equal-range-label-runs-directive-kept]
+packet/label-content/equal-range-label-runs-directive-kept] [fixture:
+packet/range-dash/directive-beside-dash] [fixture:
+packet/range-dash/dash-global-after]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
@@ -164,14 +167,16 @@ packet
 Print ordinary range gaps with no spaces, as `0-15`, so the numeric range reads
 as one visual unit. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts no spaces or tabs beside the `-` that joins the start and the end of a
-range of numbers, since `0 - 15` reads as a subtraction. Preserve global trivia
-and hidden boundaries instead of tightening them: a consumed LF is not an
-ordinary space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space
-before `-` stays, since some of the versions of mermaid.js that count reject
-`0%%{!left}%%-%%{!right}%%2:"Hidden dash"` (see
+range of numbers, since `0 - 15` reads as a subtraction. A directive beside the
+`-` is placed as under [Directives](./flowchart.md#directives), so it touches
+both sides. Preserve hidden boundaries instead of tightening them: a consumed LF
+is not an ordinary space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the
+space before `-` stays, since some of the versions of mermaid.js that count
+reject `0%%{!left}%%-%%{!right}%%2:"Hidden dash"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: packet/range-dash/dash-tight]
+[fixture: packet/range-dash/dash-tight] [fixture:
+range-dash/directive-beside-dash]
 
 [fixture: packet/range-dash/dash-hidden]
 
@@ -192,14 +197,16 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. Global trivia
-and hidden forms retain their contact and consumed LF. For
-`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
-some of the versions of mermaid.js that count reject
-`+%%{!count}%%3:"Hidden plus"` (see
+relative length read together. Keep the count digits as written. A directive
+between the `+` and the count is placed as under
+[Directives](./flowchart.md#directives), so it touches both. Hidden forms retain
+their contact and consumed LF. For `+%%{!count}%% 3:"Hidden plus"`, the space
+after the hidden form stays, since some of the versions of mermaid.js that count
+reject `+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: packet/relative-plus/plus-tight]
+[fixture: packet/relative-plus/plus-tight] [fixture:
+relative-plus/directive-beside-plus]
 
 [fixture: packet/relative-plus/plus-hidden]
 
@@ -226,10 +233,9 @@ of mermaid.js decide the whitespace before it (step 3 of
 examples that write a space after the colon, 29 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-A directive in the gap after the colon is printed after the space that the gap
-gets, touching the label, as under
+A directive in the gap after the colon has a space on each side, as under
 [Directives between tokens](./compatibility.md#directives-between-tokens):
-`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%%"A"`. A hidden form keeps the
+`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%% "A"`. A hidden form keeps the
 boundaries of its gap. For `0%%{!before}%% :%%{!after}%% "Gap"`, the space
 before `:` stays, since some of the versions of mermaid.js that count reject
 `0%%{!before}%%:%%{!after}%% "Gap"` (see
@@ -301,8 +307,8 @@ Runs of spaces and tabs inside the label of a field written with a range whose
 two ends differ, or with a count, are kept as written. A range whose two ends
 are the same is printed as a single position, and its label is printed as the
 label of a single position, unless something other than whitespace and the `-`
-stands between its ends: that range stays as written, and so does its label (see
-[Block forms and order](#block-forms-and-order)).
+stands between its ends: that range is not printed as a single position, and its
+label stays as written (see [Block forms and order](#block-forms-and-order)).
 
 [fixture: packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/range-label-tabs-kept] [fixture:
@@ -311,7 +317,8 @@ packet/label-content/count-one-label-runs-kept] [fixture:
 packet/label-content/count-label-tabs-kept] [fixture:
 packet/label-content/count-one-label-tabs-kept] [fixture:
 packet/label-content/equal-range-label-runs] [fixture:
-packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
+packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
+packet/label-content/range-directive-label-runs-kept]
 
 Decoding entity text in a label changes the SVG; decoding HTML entity text
 changes the drawing. Physical line endings alone follow the shared host policy.

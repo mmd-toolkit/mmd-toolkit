@@ -971,9 +971,11 @@ Keep line breaks between structural parts with a comment or directive in their
 gaps: titles, headers, axes, plots and accessibility line statements. For
 example, mermaid.js rejects `xychart %% orientation` followed by `horizontal` on
 the next line, so the comment cannot move onto the header. Place later parts and
-standalone trivia lines one continuation level inside their statement. Preserve
-each gap's first line tail, including complete inline directives: removing the
-whitespace before an inline directive is rejected.
+standalone trivia lines one continuation level inside their statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Preserve each gap's first line tail, including complete
+inline directives: removing the whitespace before an inline directive is
+rejected.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1212,12 +1214,11 @@ xychart
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. A directive on a line of its own stands at the level of
-the statement after it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
-inside a block.
+without the directive, and the directive has a space on each side where the gap
+has a space. A directive on a line of its own stands at the level of the
+statement after it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the depth of a standalone directive line inside the diagram body, as
+Prettier prints the lines inside a block.
 
 [fixture: directives/directive-line-at-the-level-of-the-next-statement]
 [fixture: directives/directive-line-before-the-header] [fixture:
@@ -1271,8 +1272,8 @@ Output
 
 ```mmd
 xychart
-  line %%{init: {}}%%[1]
-  x-axis %%{init: {}}%%[a]
+  line %%{init: {}}%% [1]
+  x-axis %%{init: {}}%% [a]
 ```
 
 ### Frontmatter YAML

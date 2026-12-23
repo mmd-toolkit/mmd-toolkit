@@ -98,8 +98,10 @@ spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 `class A {}`. Comments or directives between the name and the brace keep the
 line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper. The line that holds the `{` of a block, with its name
-or on a line of its own, stands at the level of its statement.
+stands one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. The line that holds the `{` of a block, with its name or
+on a line of its own, stands at the level of its statement.
 
 [fixture: composite-states/split] [fixture:
 composite-states/brace-after-one-space] [fixture:
@@ -625,6 +627,16 @@ whitespace-between-tokens/style-comment-runs-kept] [fixture:
 whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
 
+A directive before the first style of a `classDef` or a `style` statement has
+one space on each side, as under [Directives](#directives):
+`style A %%{init: {}}%%fill:#f00` is printed `style A %%{init: {}}%% fill:#f00`.
+mermaid.js removes the directive, and every version that counts that reads the
+statement draws both forms the same.
+
+[fixture: whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed] [fixture:
+whitespace-between-tokens/classdef-directive-space-added]
+
 The colon of a key in a style is the first `:` that no backslash escapes and no
 string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the
 text of a string or of the parentheses of `url(` as characters of a value, and
@@ -748,9 +760,11 @@ prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-A statement stays as written where a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A directive after the last style is no
+The styles of a statement stay as written where a directive stands inside the
+statement, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive in
+the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. A `%%` that starts no
 directive and stands before any U+2028 or U+2029 is part of the style that holds
 it, and the whitespace inside that style is printed as in any other style:
@@ -764,7 +778,9 @@ whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-form
 [fixture: whitespace-between-tokens/style-percent-text-spaced] [fixture:
 whitespace-between-tokens/style-comma-spaced] [fixture:
 whitespace-between-tokens/style-comma-beside-directive] [fixture:
-whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
+whitespace-between-tokens/style-directive-space-added] [fixture:
+whitespace-between-tokens/style-directive-run-collapsed]
 
 A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
 and a style of a `style` statement that starts with a `:`, which is printed as
@@ -1882,7 +1898,7 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive stands after its space and touches the unit that follows it.
+directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-statement] [fixture: directives/whitespace-on-each-side]
@@ -1916,7 +1932,7 @@ stateDiagram-v2
     %%{init: {}}%%
     B
   }
-  Foo %%{init: {}}%%--> B
+  Foo %%{init: {}}%% --> B
 ```
 
 A directive line before the header stands at the first column, which reads
@@ -2424,9 +2440,11 @@ multi-line-statements/empty-line-inside-joined]
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
-case-insensitively, even after other value text. Every version that counts reads
-the joined text as a direction statement, draws the diagram in that direction,
-and has no title or description (see
+case-insensitively, even after other value text.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Every version that counts reads the joined text as a
+direction statement, draws the diagram in that direction, and has no title or
+description (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the line break preserves the title or description instead of changing the
 diagram's direction. Thus `"accTitle:\n direction LR"` prints
@@ -2449,6 +2467,8 @@ multi-line-statements/next-line-direction-td-joined]
 
 CRLF before the value and NBSP indentation follow the same rule, printed with
 the configured line ending and continuation indentation.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column.
 
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
@@ -2464,9 +2484,11 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper. The whitespace
-inside a text follows the rules of its text, here as on one line: a run of
-spaces and tabs inside the text of an `accDescr` is printed as one space (see
+continuations and intervening trivia stand one level deeper.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. The whitespace inside a text follows the rules of its
+text, here as on one line: a run of spaces and tabs inside the text of an
+`accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
 gives), of a transition label, and of a note stays as written. The whitespace

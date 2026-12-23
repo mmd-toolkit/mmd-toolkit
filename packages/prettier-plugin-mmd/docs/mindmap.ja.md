@@ -32,6 +32,12 @@ fixture の置き方と確かめ方は、
 [fixture: mindmap/indentation/tab-width-0-use-tabs]
 
 印字は、どの段の幅も書かれたまま残します。
+子を持つノードより上の段の幅を変えると、
+数える版のうちいくつかは違う絵を描きます。
+そのノードから子への線を、そのノードの字下げで決まる太さで描くためです。
+どの版かは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表にあります。
 
 [fixture: indentation/step-widths-kept]
 [fixture: indentation/tree-from-the-indentation]
@@ -1093,6 +1099,7 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
+Prettier は整形するテキストのコメントを消さないので、
 フロントマターとヘッダーの間のコメント行は残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

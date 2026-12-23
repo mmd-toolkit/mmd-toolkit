@@ -1032,14 +1032,16 @@ json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
 usecase/gram-json-space-after-at]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
-comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
-properties with integer keys changes the drawing. Balanced malformed contents
-follow the specified opaque reading, while balancing failures remain failures.
-Db checks follow the shared data-block path: authored formatting fixtures
-without supplied effects compare as null and check the written embedded strings
-instead. The corpus uses recorded effects where available; the written-string
-comparison allows only the uniform movement defined in
-[Data blocks](./flowchart.md#data-blocks).
+comments stay authored. Prettier prints them so in JSON: the keys of an object
+stay in their order, both of two equal keys stay, and `1e2`, the escape
+`\u0061`, and the string `"//"` stay as written. Sorting keys can change
+`propertyOrder`. Swapping two properties with integer keys changes the drawing.
+Balanced malformed contents follow the specified opaque reading, while balancing
+failures remain failures. Db checks follow the shared data-block path: authored
+formatting fixtures without supplied effects compare as null and check the
+written embedded strings instead. The corpus uses recorded effects where
+available; the written-string comparison allows only the uniform movement
+defined in [Data blocks](./flowchart.md#data-blocks).
 
 When `{` is immediately followed by a newline, shift all body lines by the same
 number of ASCII spaces so the shallowest text stands one level inside the JSON
@@ -1945,7 +1947,7 @@ Output
 
 ```mmd
 usecase-beta
-  actor %%{init: {}}%%User
+  actor %%{init: {}}%% User
 ```
 
 ### Multiline values and order

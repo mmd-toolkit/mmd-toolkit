@@ -65,7 +65,7 @@ describe("the kinds of exception that restore a Db", () => {
   it("names the kinds in the order in which they are applied", () => {
     expect(
       kindsOfFixture(
-        "gantt/titles-and-sections/title-directive-padding-trailing-directive-blanks-dropped",
+        "gantt/titles-and-sections/title-directives-gap-runs-collapsed",
       ),
     ).toEqual([
       "compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same",

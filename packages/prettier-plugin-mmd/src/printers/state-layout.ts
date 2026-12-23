@@ -1262,9 +1262,16 @@ function statementRules(
       addFloatingNoteRules(source, statement, rules)
       break
     case "StateClassDefStatement":
-    case "StateStyleStatement":
+    case "StateStyleStatement": {
+      // One space on each side of a directive before the first style
+      // (docs/state.md, Whitespace between tokens).
+      const first = statement.styles[0]
+      if (first !== null && first !== undefined) {
+        rules.set(first.range[0], "space")
+      }
       addStyleCommaRules(source, statement, rules)
       break
+    }
     default:
       break
   }
