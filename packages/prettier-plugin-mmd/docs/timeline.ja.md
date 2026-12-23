@@ -61,14 +61,9 @@ U+2029 のどれかがある行も、同じ字下げで印字し、その文字�
 
 [fixture: indentation/header-leading-whitespace]
 
-`accDescr` ブロックの後ろのテキスト行は、その文より 1 段深く置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 [複数行の値](#複数行の値)を参照してください。
 
 [fixture: indentation/description-block-under-a-section]
@@ -1211,16 +1206,9 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 [fixture: accessibility-statements/block-text-on-opening-line]
 [fixture: accessibility-statements/block-inner-runs-collapsed]
 
-本文が複数行のブロックでは、
-後ろのテキスト行はその文より 1
-段深く置きます（[複数行の値](#複数行の値)を参照）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
-Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+本文が複数行のブロックの後ろのテキスト行の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください（[複数行の値](#複数行の値)も参照）。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
@@ -1515,10 +1503,9 @@ T
 
 ### 複数行の値
 
-`accDescr` ブロックの後ろのテキスト行は、その文より 1 段深く置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
-mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
-それを開く行より 1 段深く置くからです。
+`accDescr` ブロックの行と `}` の置き方は、共通の節に従います。
+詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+を参照してください。
 置き換えるのは、LF の直後の ASCII の空白とタブだけです。
 Db の設定処理はこの字下げを捨てるので、section の中でも、
 テキストをブロックの内側にそろえられます。
@@ -1532,34 +1519,38 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 [fixture: multi-line-values/description-tabs]
 [fixture: multi-line-values/description-zero-width]
 
-改行と内部の空行は保ちます。
-行末の空白は、テキストの最後の行のものを除いて保ちます。
-空白だけの行は空行にします。
-それらは書かれたまま残します。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、空白とタブと同じく、書かれたまま残ります。
+ほかの行の行末では、それは書かれたまま残ります。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
-[fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept]
-[fixture: timeline/multi-line-values/blank-line-run-kept]
+[fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped]
+[fixture: timeline/multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/description-line-ending-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
@@ -1591,7 +1582,8 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: multi-line-values/description-directive-lines]
 [fixture: timeline/multi-line-values/directive-star-interior-kept]
 
-コメントか指令だけのブロックも同じ字下げを使い、閉じる括弧は文の段に置きます。
+コメントか指令だけのブロックも同じ字下げを使い、
+閉じる括弧は `{` のある行と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 このコメント行や指令行を開始行より 1 段深く置き、
 閉じる括弧を開始行と同じ段に置きます。
@@ -1628,6 +1620,20 @@ timeline
     b
   }
 ```
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
+[fixture: multi-line-values/brace-on-a-later-line-directive-only]
+[fixture: multi-line-values/brace-on-a-later-line-comment-inside-only]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
 
 ### トークンの間の空白
 

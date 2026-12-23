@@ -2276,44 +2276,68 @@ accessibility/block-spaced-text] [fixture: accessibility/block-padded-text]
 [fixture: accessibility/block-left-padding-only] [fixture:
 accessibility/block-right-padding-only]
 
-At the top level, align the body lines of a closed description block one step
-inside its statement. The body lines of a closed description block stand one
-level inside its top-level statement.
+At the top level, the body lines of a closed description block stand one level
+inside the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Inside a flow or global
-body, their columns are kept as written. In a flow, mermaid.js reads the text of
-such a block, without the whitespace at its ends, as a node of the flow, with
-the columns of its later lines. The indentation of the later lines, a run of
-empty lines, a line of whitespace only, and a directive line between two lines
-of text are kept as written there; a line that starts with `%%` there is a line
-of text of the node. The formatter keeps the indentation of the first line of
-text and the empty lines, the lines of whitespace only, and the directive lines
-at the start and the end of the block as written. A directive that is not closed
-is read and printed as in [Multi-line values](./flowchart.md#multi-line-values)
-of flowchart: what follows it goes on its line and stays as written, the line of
-the directive is printed as any other directive line of the block, and the
-formatter keeps that line where it is written in a flow. In a global body, the
-text of such a block decides the members of a later flow (a text `X` leaves the
-node `X` out of a later flow that holds it). The formatter keeps its columns and
-its empty lines as written.
+a block, one level deeper than the line that opens it. At the top level,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. Inside a flow or global body,
+the columns of their later lines are kept as written. In a flow, mermaid.js
+reads the text of such a block, without the whitespace at its ends, as a node of
+the flow, with the columns of its later lines. The indentation of the later
+lines, a run of empty lines, a line of whitespace only, and a directive line
+between two lines of text are kept as written there; a line that starts with
+`%%` there is a line of text of the node. The first line of text and the
+directive lines at the start and the end of the block are no part of the node,
+so they stand one level inside the block, as every line inside a block does
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
+above), and the empty lines and the lines of whitespace only at the start and at
+the end of the block are dropped, as rule 1 gives it: Prettier prints no empty
+line at the start or at the end of the statements of a function body. A
+directive that is not closed is read and printed as in
+[Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
+it goes on its line and stays as written, the line of the directive is printed
+as any other directive line of the block, and in a flow it stands where the
+other lines of its kind do: at the start of the block one level inside the
+block, and among the lines of text as written. In a global body, the text of
+such a block decides the members of a later flow (a text `X` leaves the node `X`
+out of a later flow that holds it). The formatter keeps the columns of its later
+lines and the empty lines among them as written, and aligns its first line of
+text and drops the empty lines at its start and at its end, which the text of
+the members does not hold.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
-accessibility/flow-description-directive-lines-at-the-ends-kept] [fixture:
-accessibility/flow-description-blank-lines-at-the-ends-kept] [fixture:
+accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
+accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
 accessibility/flow-description-unclosed-directive-line-kept] [fixture:
-accessibility/global-description-blank-lines-kept]
+accessibility/global-description-blank-lines-kept] [fixture:
+accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
+accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
+accessibility/flow-description-comment-line-between-text-lines-is-text]
 
-A closed description brace on its own line aligns with `accDescr`, whether
-written at column zero or indented. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+Where the `{` stands on the `accDescr` line, a closed description brace on its
+own line aligns with `accDescr`, whether written at column zero or indented.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility/block-close-column-zero] [fixture:
 accessibility/block-close-indented] [fixture:
 accessibility/block-comment-looking-line-close-column-zero] [fixture:
 accessibility/block-comment-looking-line-close-indented]
+
+A `{` that stands on a line of its own, after the `accDescr` line or a
+directive, stands one level deeper than the statement, which is the level of a
+directive on a line of its own. The lines between the braces stand one level
+deeper than the `{`, and the closing `}` stands at the level of the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints the closing line of a block at the level of the line that opens
+it.
+
+[fixture: accessibility/brace-after-a-directive]
 
 The same empty-block and closer rules apply with the minimum body step at
 `tabWidth: 0`.
@@ -2395,16 +2419,16 @@ agentflow-beta TB
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops the other whitespace at the end of the last line of text,
 such as a no-break space; at the end of another line of text, a no-break space
 and a U+3000 change the accessible text, so they stay as written.

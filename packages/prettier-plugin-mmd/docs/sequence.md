@@ -2476,10 +2476,11 @@ printed `{}` too.
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment line
-inside the block aligns with the description text, as Prettier prints a comment
-line at the level of the lines around it.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a
+comment line inside the block aligns with the description text, as Prettier
+prints a comment line at the level of the lines around it.
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2489,32 +2490,43 @@ every version that counts would read the comment as part of the description (see
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
-Align the lines of an `accDescr { ... }` body one step inside its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block. mermaid.js discards the indentation after a line feed from the
-description. Mermaid.js records spaces at the end of an internal description
-line as part of the description in the Db, and those spaces stay as written.
+Align the lines of an `accDescr { ... }` body one step inside the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A block that holds no text,
+only comments and directives, has no empty line at its start or at its end
+either. A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block. mermaid.js discards the indentation after a line feed
+from the description. Mermaid.js records spaces at the end of an internal
+description line as part of the description in the Db, and the formatter drops
+them, as
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines.
+
+[fixture: multi-line-values/blank-line-run-collapsed] [fixture:
+multi-line-values/no-text-blank-lines-at-the-ends-dropped]
 
 [corpus fixture: sequence/db-acc-descr-block-blank-lines]
 
 [fixture: multi-line-values/description-and-data-indented] [fixture:
 multi-line-values/accdescr-block-closing-brace-after-text] [fixture:
-multi-line-values/accdescr-block-blank-and-comment-lines-kept] [fixture:
-multi-line-values/data-block-in-block-indented]
+multi-line-values/accdescr-block-blank-lines-at-the-ends-dropped-comment-aligned]
+[fixture: multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
-comment lines stand one level deeper than the `accDescr`.
+comment lines stand one level deeper than the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level deeper than the line that opens the block, as Prettier prints
-comment lines inside a block. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+comment lines inside a block. A separate `}` stands at the level of the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the opening line, as
+Prettier prints the closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-comment-only] [fixture:
 multi-line-values/accdescr-block-without-text-kept]
@@ -2522,12 +2534,13 @@ multi-line-values/accdescr-block-without-text-kept]
 A description block that the text ends, as in `accDescr {` with no `}` after it,
 is accepted by mermaid.js (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context)),
-and its body lines stand one level inside the statement as in a closed block; no
-`}` is added. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this level: mermaid.js reads these lines without their indentation, so they are
-lines inside a block, one level deeper than the line that opens it. An
-unfinished description block receives no `}` because closing it changes the
-accessible text, even when its body contains text.
+and its body lines stand one level inside the line that holds the `{` as in a
+closed block; no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. An unfinished description
+block receives no `}` because closing it changes the accessible text, even when
+its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]
@@ -2646,16 +2659,16 @@ sequenceDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops other whitespace at the end of the last line of text, such
 as a no-break space; at the end of another line of text, a no-break space and a
 U+3000 change the accessible text, so they stay as written.
@@ -2669,6 +2682,19 @@ multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
 sequence whitespace-before-line-separators-kept]
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-a-later-line-unclosed] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
+multi-line-values/brace-on-the-next-line] [fixture:
+multi-line-values/brace-after-a-directive]
 
 ## Kept as written
 

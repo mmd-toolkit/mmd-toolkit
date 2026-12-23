@@ -19069,13 +19069,13 @@ describe("an architecture description with a separator before its comment", () =
   it("architecture description: U+2028 and a comment before an empty block", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2028%% c\n{}\n",
-      "architecture-beta\n  accDescr\n    %% c\n  {}\n",
+      "architecture-beta\n  accDescr\n    %% c\n    {}\n",
     )
   })
   it("architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end", async () => {
     await expectKept(
       "architecture-beta\naccDescr\u2029%%{x}%% %% c\n\n{}",
-      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n  {}\n",
+      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n    {}\n",
     )
   })
 })
@@ -49342,42 +49342,42 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "gitGraph: a form feed",
       "gitGraph\naccDescr {\nx\f\n\n  \ny  \n}\ncommit\n",
-      "gitGraph\n  accDescr {\n    x\f\n\n\n    y\n  }\n  commit\n",
+      "gitGraph\n  accDescr {\n    x\f\n\n    y\n  }\n  commit\n",
     ],
     [
       "pie: a form feed",
       'pie\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'pie\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "A": 1\n',
+      'pie\n  accDescr {\n    x\f\n\n    y\n  }\n  "A": 1\n',
     ],
     [
       "agentflow: a form feed",
       "agentflow-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "agentflow-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "C4: a form feed",
       'C4Context\naccDescr {\nx\f\n\n  \ny  \n}\nPerson(a,"A")\n',
-      'C4Context\n  accDescr {\n    x\f\n\n\n    y\n  }\n  Person(a, "A")\n',
+      'C4Context\n  accDescr {\n    x\f\n\n    y\n  }\n  Person(a, "A")\n',
     ],
     [
       "class: a form feed",
       "classDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nclass A\n",
-      "classDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  class A\n",
+      "classDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  class A\n",
     ],
     [
       "ER: a form feed",
       "erDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "erDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "erDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "flowchart: a form feed",
       "flowchart TD\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "flowchart TD\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "flowchart TD\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "Gantt: a form feed",
       "gantt\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "gantt\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "gantt\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "journey: a form feed",
@@ -49392,82 +49392,82 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "requirement: a form feed",
       "requirementDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "requirementDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "requirementDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "sequence: a form feed",
       "sequenceDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nA->>B: x\n",
-      "sequenceDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  A ->> B: x\n",
     ],
     [
       "state: a form feed",
       "stateDiagram-v2\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "stateDiagram-v2\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+      "stateDiagram-v2\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
     ],
     [
       "swimlane: a form feed",
       "swimlane-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA-->B\n",
-      "swimlane-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A --> B\n",
+      "swimlane-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A --> B\n",
     ],
     [
       "timeline: a form feed",
       "timeline\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "timeline\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "timeline\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "usecase: a form feed",
       "usecase-beta\naccDescr {\nx\f\n\n  \ny  \n}\nactor A\n",
-      "usecase-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  actor A\n",
+      "usecase-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  actor A\n",
     ],
     [
       "xychart: a form feed",
       "xychart\naccDescr {\nx\f\n\n  \ny  \n}\nline [1]\n",
-      "xychart\n  accDescr {\n    x\f\n\n\n    y\n  }\n  line [1]\n",
+      "xychart\n  accDescr {\n    x\f\n\n    y\n  }\n  line [1]\n",
     ],
     [
       "architecture: a form feed",
       "architecture-beta\naccDescr {\nx\f\n\n  \ny  \n}\nservice a(server)[A]\n",
-      "architecture-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  service a(server)[A]\n",
     ],
     [
       "Cynefin: a form feed",
       "cynefin-beta\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "cynefin-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "cynefin-beta\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "info: a form feed",
       "info\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "info\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+      "info\n  accDescr {\n    x\f\n\n    y\n  }\n",
     ],
     [
       "packet: a form feed",
       'packet-beta\naccDescr {\nx\f\n\n  \ny  \n}\n0-7: "a"\n',
-      'packet-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  0-7: "a"\n',
     ],
     [
       "radar: a form feed",
       "radar-beta\naccDescr {\nx\f\n\n  \ny  \n}\naxis a\ncurve c{1}\n",
-      "radar-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  axis a\n  curve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  axis a\n  curve c{1}\n",
     ],
     [
       "railroad: a form feed",
       'railroad-beta\naccDescr {\nx\f\n\n  \ny  \n}\nr=terminal("x");\n',
-      'railroad-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  r = terminal("x");\n',
     ],
     [
       "treemap: a form feed",
       'treemap-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'treemap\naccDescr {\n  x\f\n\n\n  y\n}\n  "A": 1\n',
+      'treemap\naccDescr {\n  x\f\n\n  y\n}\n  "A": 1\n',
     ],
     [
       "treeView: a form feed",
       'treeView-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"a"\n',
-      'treeView-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "a"\n',
+      'treeView-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  "a"\n',
     ],
     [
       "Wardley: a form feed",
       "wardley-beta\naccDescr {\nx\f\n\n  \ny  \n}\ncomponent A [0.5, 0.5]\n",
-      "wardley-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  component A [0.5, 0.5]\n",
     ],
   ]
   it("a form feed at the end of a line of a description block", async () => {

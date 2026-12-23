@@ -90,6 +90,17 @@ export interface AtomLayout {
    */
   readonly outdented: ReadonlySet<number>
   /**
+   * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
+   * its own stands at the level of its line, and the `}` stands at that level
+   * too, with the lines between one level deeper (docs/printed-form.md, Lines
+   * inside a block). A block that is not closed has no `closing`, and its lines
+   * run to the end.
+   */
+  readonly descriptionBraces?: {
+    readonly opening: number
+    readonly closing?: number
+  }
+  /**
    * How the line breaks between atoms are printed. A layout whose line
    * breaks are joined has none in a gap that holds a comment or a
    * directive: such a statement is laid out as one atom, kept as written.
@@ -107,6 +118,17 @@ export interface AtomLayout {
   readonly joinedBefore?: ReadonlySet<number>
   /** Gaps that retain every blank line while their items and tokens align. */
   readonly keptBreaksBefore?: ReadonlySet<number>
+  /**
+   * The most empty lines that stay in the gap before the atom that starts at
+   * the key: a run of empty lines is one empty line, and none stands at the
+   * start or at the end of a block (docs/printed-form.md, Lines inside a
+   * block). It covers the gaps of `keptBreaksBefore` too, whose breaks are
+   * otherwise all kept. The gap is the stretch before its first comment line,
+   * the stretches between comment lines, and the stretch before the atom:
+   * `first` is the limit of the first stretch, `last` that of the last, and
+   * one empty line is the limit of the stretches between.
+   */
+  readonly blankLineLimits?: ReadonlyMap<number, BlankLineLimit>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
   readonly writtenGapsBefore?: ReadonlySet<number>
   /**
@@ -127,6 +149,28 @@ export interface AtomLayout {
    * does not add to.
    */
   readonly keepsJoinedLinesFlush?: boolean
+}
+
+/** The most empty lines in the first and in the last stretch of a gap. */
+export interface BlankLineLimit {
+  readonly first: number
+  readonly last: number
+}
+
+/**
+ * The most empty lines in the stretch of a gap at `index` of `count`, or
+ * undefined where the layout has no limit: a gap of one stretch is at the start
+ * and at the end of what it separates.
+ */
+function stretchLimit(
+  limit: BlankLineLimit | undefined,
+  index: number,
+  count: number,
+): number | undefined {
+  if (limit === undefined) return undefined
+  if (count === 1) return Math.min(limit.first, limit.last)
+  if (index === 0) return limit.first
+  return index === count - 1 ? limit.last : 1
 }
 
 /** Where the lines of a statement start. */
@@ -166,10 +210,18 @@ export function printAtoms(
 ): PrintedAtoms {
   const lines: StatementLine[] = []
   let current: Doc[] = []
+  /** One level of indentation. */
+  const unit = indentation.continuation.slice(indentation.statement.length)
   let currentBlank = false
   let currentEndsWithWhitespace = false
   let currentOutdented = false
-  let currentWrittenIndentation: string | undefined,
+  let currentDeeper = false
+  // `openingOutdented` is whether the `{` of a description block that starts a
+  // line is outdented; `openingIndentation` is the indentation of such a `{`
+  // that stands after a comment or a directive, which its `}` follows.
+  let openingOutdented: boolean | undefined,
+    openingIndentation: string | undefined,
+    currentWrittenIndentation: string | undefined,
     currentWrittenBreak: Doc | undefined,
     previous: Atom | undefined
 
@@ -178,12 +230,14 @@ export function printAtoms(
     blankBefore: boolean,
     outdented: boolean,
     writtenIndentation?: string,
+    deeper = false,
   ): void {
     lines.push({
       doc: current,
       blankBefore: currentBlank,
       endsWithWhitespace: currentEndsWithWhitespace,
       outdented: currentOutdented,
+      ...(currentDeeper ? { extraIndentation: unit } : {}),
       ...(currentWrittenIndentation === undefined
         ? {}
         : { writtenIndentation: currentWrittenIndentation }),
@@ -195,6 +249,7 @@ export function printAtoms(
     currentBlank = blankBefore
     currentEndsWithWhitespace = false
     currentOutdented = outdented
+    currentDeeper = deeper
     currentWrittenIndentation = writtenIndentation
     currentWrittenBreak = undefined
   }
@@ -319,42 +374,80 @@ export function printAtoms(
         current.push(spaceFor(layout.rules.get(atom.start), previous, atom))
       } else if (gap.breaksLine) {
         let gapOffset = previous.end
+        const braces = layout.descriptionBraces
+        if (braces !== undefined && atom.start === braces.opening)
+          openingOutdented = layout.outdented.has(atom.start)
+        // The lines before this atom stand one level deeper when they are
+        // inside the braces and the `{` is not outdented.
+        const insideBraces =
+          braces !== undefined &&
+          openingOutdented === false &&
+          braces.opening < atom.start &&
+          (braces.closing === undefined || atom.start <= braces.closing)
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
+        const blankLimit = layout.blankLineLimits?.get(atom.start)
+        const stretches = gap.lines.length + 1
         if (gap.trailing !== null) {
           current = [withTrailing(current, gap.trailing)]
           currentEndsWithWhitespace = gap.trailing.endsWithWhitespace
           gapOffset = gap.trailing.range[1]
         }
-        for (const line of gap.lines) {
+        for (const [index, line] of gap.lines.entries()) {
+          const limit = stretchLimit(blankLimit, index, stretches)
           // A line that a comment region joins to the line before it, by the
           // line feed that it removes, has no indentation of its own: the
           // whitespace before it is part of the text that the line before it
           // ends with, which the printer does not add to.
+          // An indentation of the trivia that the layout sets is written as it
+          // is, so the level inside the braces is part of it.
+          const triviaIndentation = alignedIndentation ?? indentation.trivia
           breakCurrentLine(
-            line.blankBefore,
+            line.blankBefore && limit !== 0,
             false,
             layout.keepsJoinedLinesFlush === true &&
               joinsLineBefore(source, line.run.range[0])
               ? ""
-              : (alignedIndentation ?? indentation.trivia),
+              : insideBraces && triviaIndentation !== undefined
+                ? triviaIndentation + unit
+                : triviaIndentation,
+            insideBraces,
           )
           currentWrittenBreak = keepsBreaks
-            ? literalBreaksBetween(source, gapOffset, line.run.range[0])
+            ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
             : undefined
           current = [line.run.doc]
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }
+        const limit = stretchLimit(blankLimit, gap.lines.length, stretches)
+        // The `{` on a line of its own after a comment or a directive stands
+        // where that comment or directive stands, and the `}` stands under it.
+        let lineIndentation = atom.writtenIndentation ?? alignedIndentation
+        if (
+          lineIndentation === undefined &&
+          atom.start === braces?.opening &&
+          openingOutdented === false &&
+          (gap.trailing !== null || gap.lines.length > 0)
+        ) {
+          lineIndentation = indentation.trivia
+          openingIndentation = lineIndentation
+        }
+        if (atom.start === braces?.closing && openingIndentation !== undefined)
+          lineIndentation = openingIndentation
         breakCurrentLine(
-          gap.blankAfter,
-          layout.outdented.has(atom.start),
-          atom.writtenIndentation ?? alignedIndentation,
+          gap.blankAfter && limit !== 0,
+          atom.start === braces?.closing && openingOutdented !== undefined
+            ? openingOutdented
+            : layout.outdented.has(atom.start),
+          lineIndentation,
+          insideBraces && atom.start !== braces?.closing,
         )
         currentWrittenBreak = keepsBreaks
           ? literalBreaksBetween(
               source,
               gapOffset,
               gap.leading?.range[0] ?? atom.start,
+              limit,
             )
           : undefined
         if (gap.leading !== null) current = [withLeading(gap.leading, "")]
@@ -468,11 +561,13 @@ function literalBreaksBetween(
   source: Source,
   start: number,
   end: number,
+  blankLineLimit?: number,
 ): Doc | undefined {
   const breaks = source.text.slice(start, end).split("\n").slice(1)
-  return breaks.length === 0
-    ? undefined
-    : breaks.map(() => builders.literalline)
+  if (breaks.length === 0) return undefined
+  const kept =
+    blankLineLimit === undefined ? breaks : breaks.slice(0, blankLineLimit + 1)
+  return kept.map(() => builders.literalline)
 }
 
 /**
