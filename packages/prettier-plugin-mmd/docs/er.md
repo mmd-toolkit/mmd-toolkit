@@ -2694,13 +2694,16 @@ the text after it stand on the next line. The fourth form is after `direction`,
 after the colon of `accTitle`, and after the keyword of a `style` or a
 `classDef` statement, where the gap stays as written: rule 2 gives that form,
 since [flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or
-U+2029 at these places as written. The other places are not stated here. Where
-these forms keep the U+2028 or U+2029, or the line as written, they do so
-because, in the pinned mermaid.js, a space or a line break in place of the
-character draws another figure or is rejected. Between the name of a `classDef`
-statement and what follows it, the character is part of the name: with a space
-in its place, an entity of the class `c` draws otherwise in the pinned
-mermaid.js.
+U+2029 at these places as written. The other places are not stated here. Between
+the name of a subgraph and its title, the character stays for 11.7.0, which
+draws another figure with a space in its place (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
+they do so because, in the pinned mermaid.js, a space or a line break in place
+of the character draws another figure or is rejected. Between the name of a
+`classDef` statement and what follows it, the character is part of the name:
+with a space in its place, an entity of the class `c` draws otherwise in the
+pinned mermaid.js.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
