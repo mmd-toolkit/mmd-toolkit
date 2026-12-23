@@ -3158,16 +3158,17 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
-名前だけで宣言した状態、`as` で名前を付けた状態、`click` に接するコメントは、
-接したままにします。
+名前だけで宣言した状態、`as` で名前を付けた状態、`;` で終わる遷移、
+`click` に接するコメントは、接したままにします。
 対象にする版の中に、
 `%%` を文の一部として読む版があるからです（10.9.8 と 11.7.0 は、
-`T%% c` の状態 `T` を描きません）。
+`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を描きます）。
 前に空白を置くと、
 その版の描くものが変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
 [fixture: comments/touching-after-state-kept]
+[fixture: comments/touching-after-transition-kept]
 
 [fixture: comments/mark-run-one-space]

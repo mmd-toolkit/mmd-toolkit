@@ -4549,7 +4549,7 @@ const directiveHoldingKinds: readonly (readonly [
       "%%{x}%%",
       "%%{x}%%",
       "%%{x}%%  %% c  ",
-      "%%{x}%%%% c",
+      "%%{x}%% %% c",
       "%%{x}%%",
     ],
   ],

@@ -994,17 +994,19 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints
 
 A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `x = 1;// c` as `x = 1; // c`. `A[y]%% d` prints `A[y] %% d`.
-After a bare id, in a label, and in a class, `%%` is a character of the text
-(`S %% x`, `A[%% y]`, `:::c %% z`), and a line that starts with `#` or with a
-single `%` is node text; the printer does not touch these. A comment line is
-removed with the text up to the line feed, and a U+2028 or a U+2029 on it does
-not end it: the text after the separator is part of the removed comment, and the
-printer keeps it there.
+Prettier prints `x = 1;// c` as `x = 1; // c`. `A[y]%% d` prints `A[y] %% d`. A
+comment that touches a directive has one space before it too:
+`A[a] %%{x: 1}%%%% d` prints `A[a] %%{x: 1}%% %% d`. After a bare id, in a
+label, and in a class, `%%` is a character of the text (`S %% x`, `A[%% y]`,
+`:::c %% z`), and a line that starts with `#` or with a single `%` is node text;
+the printer does not touch these. A comment line is removed with the text up to
+the line feed, and a U+2028 or a U+2029 on it does not end it: the text after
+the separator is part of the removed comment, and the printer keeps it there.
 
 [fixture: comments/inline] [fixture: comments/header-comment-gap] [fixture:
 comments/comment-after-data-gap] [fixture: comments/comment-after-icon-gap]
-[fixture: comments/percent-values] [test: kanban: comment-line-ls-taken]
+[fixture: comments/percent-values] [fixture: comments/touching-directive] [test:
+kanban: comment-line-ls-taken]
 
 Input
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):

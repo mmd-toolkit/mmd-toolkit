@@ -1096,6 +1096,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 `A[y]%% d` は `A[y] %% d` になります。
+ディレクティブに接するコメントも、前に空白を 1 つ置きます。
+`A[a] %%{x: 1}%%%% d` は `A[a] %%{x: 1}%% %% d` になります。
 裸の id の後、ラベルの中、クラスの中の `%%` はテキストの文字で（`S %% x`、
 `A[%% y]`、`:::c %% z`）、`#` や 1 つの `%` で始まる行はノードのテキストです。
 印字はこれらに触りません。
@@ -1106,7 +1108,7 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/inline] [fixture: comments/header-comment-gap]
 [fixture: comments/comment-after-data-gap]
 [fixture: comments/comment-after-icon-gap] [fixture: comments/percent-values]
-[test: kanban: comment-line-ls-taken]
+[fixture: comments/touching-directive] [test: kanban: comment-line-ls-taken]
 
 入力
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):
