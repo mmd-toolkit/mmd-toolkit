@@ -1114,7 +1114,8 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/comment-after-data-gap]
 [fixture: comments/comment-after-icon-gap] [fixture: comments/percent-values]
 [fixture: comments/touching-directive]
-[fixture: comments/touching-directive-after-data] [test: kanban: comment-line-ls-taken]
+[fixture: comments/touching-directive-after-data]
+[test: kanban: comment-line-ls-taken]
 
 入力
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):
