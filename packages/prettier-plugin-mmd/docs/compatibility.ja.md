@@ -6767,12 +6767,17 @@ Prettier は CSS の `rgb( 1 , 2 )` を `rgb(1, 2)` と、
 `url( a,b )` を `url(a,b)` と印字します。
 CSS は `url(` の括弧の両端の空白を読まないので、指すものは変わりません。
 文字列やコメントの中と、バックスラッシュの後ろの空白は、値の一部なので残します。
-state 図の `style` では、空白を残します。
+state 図の `style` で、2 つ目以降のスタイルに `:` がない行では、空白を残します。
 10.9.8 はこの行を状態とその説明として読み、説明をそのまま描くためです。
+後ろのスタイルに `:` がある行は 10.9.8 が拒否するので、空白を取り除きます。
+`style A fill:rgb( 1, 2, 3 ),stroke:red` は
+`style A fill: rgb(1, 2, 3), stroke: red` と印字します。
 
 [fixture: block/styles/style-parenthesis-padding-dropped]
 [fixture: treemap/styles/class-def-parenthesis-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-parenthesis-padding-kept]
+[fixture: state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
 
 次の場合は、文のスタイルを書かれたまま残します。
 スタイルが改行か U+2028・U+2029 を含む場合、

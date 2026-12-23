@@ -939,7 +939,9 @@ the whitespace around it, in a `style` and in a `classDef`:
 `,` after the comment or after the closing parenthesis is printed as around any
 other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
 without the spaces and tabs at the ends of its parentheses,
-`style A fill:url( a,b )` keeps them (see
+`style A fill:url( a,b )`, where no style after the first holds a `:`, keeps
+them, and `style A fill:url( a,b ),stroke:red` is printed
+`style A fill: url(a,b), stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
 and a `%%` after the style, which is part of the last style, or a directive
 inside the parentheses is read as in any other style.

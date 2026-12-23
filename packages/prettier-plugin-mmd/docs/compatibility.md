@@ -6651,13 +6651,18 @@ diagrams whose styles can hold one: `fill:rgb( 1, 2, 3 )` is printed
 as Prettier prints `rgb( 1 , 2 )` in CSS as `rgb(1, 2)` and `url( a,b )` as
 `url(a,b)`. CSS does not read the whitespace at the ends of the parentheses of
 `url(`, so it names the same resource. Inside a string or a comment, and after a
-backslash, the whitespace is part of the value and stays. In the `style` of a
-state diagram the whitespace stays: 10.9.8 reads the line as states and the
-description of one, which it draws as it is.
+backslash, the whitespace is part of the value and stays. In a `style` of a
+state diagram where no style after the first holds a `:`, the whitespace stays:
+10.9.8 reads the line as states and the description of one, which it draws as it
+is. Where a later style holds a `:`, 10.9.8 rejects the line, and the whitespace
+is left out: `style A fill:rgb( 1, 2, 3 ),stroke:red` is printed
+`style A fill: rgb(1, 2, 3), stroke: red`.
 
 [fixture: block/styles/style-parenthesis-padding-dropped] [fixture:
 treemap/styles/class-def-parenthesis-padding-dropped] [fixture:
-state/whitespace-between-tokens/style-parenthesis-padding-kept]
+state/whitespace-between-tokens/style-parenthesis-padding-kept] [fixture:
+state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
 
 The styles of a statement stay as written where a style holds a line break or a
 U+2028 or U+2029, where a directive stands inside the statement, before the end

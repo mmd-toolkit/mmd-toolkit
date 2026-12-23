@@ -426,7 +426,9 @@ export function layoutStateStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
-      keepsParenthesisPadding: printedStyled.type === "StateStyleStatement",
+      keepsParenthesisPadding:
+        printedStyled.type === "StateStyleStatement" &&
+        readsStyleAsDescription(source, printedStyled.styles),
     })
   }
   return {

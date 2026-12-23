@@ -124,7 +124,8 @@ interface StyleReading {
   readonly joinsFormFeeds: boolean
   /**
    * The printer leaves out the spaces and tabs just inside a parenthesis, so
-   * they are no margin: everywhere but in the `style` of a state diagram.
+   * they are no margin: everywhere but in a `style` of a state diagram where no
+   * style after the first holds a `:`.
    */
   readonly dropsParenthesisPadding: boolean
   /**
@@ -498,7 +499,11 @@ export function styleDbForFormattingComparison(
         collapsesWordGaps: runCollapsingDiagramTypes.has(diagramType),
         joinsFormFeeds: joinsFormFeedsAt(path, diagramType),
         dropsParenthesisPadding:
-          diagramType !== "stateDiagram" || path.at(-2) === "classDefs",
+          diagramType !== "stateDiagram" ||
+          path.at(-2) === "classDefs" ||
+          // A later style with a `:` is one that 10.9.8 rejects.
+          (writtenList?.slice(1).some((style) => String(style).includes(":")) ??
+            false),
         dropsEveryWhitespaceAtEnd:
           diagramType === "agentflow" &&
           key === "styles" &&
