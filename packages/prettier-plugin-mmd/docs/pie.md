@@ -817,8 +817,8 @@ pie
 
 Reuse [global directive opacity](./flowchart.md#directives): common removal
 supplies no separator, and semicolon selection reads source segments. Keep
-directives in their authored gaps, including multiline contents and EOF-reaching
-endings. Within a printed line, place a directive as under
+directives in their authored gaps, including multiline and EOF-reaching
+contents. Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
 right boundary stays touching or separated, while its left contact is broken. A
@@ -1119,16 +1119,18 @@ Output (escaped):
 Guard the frontmatter, because only real leading YAML supplies
 title/configuration. Format safe YAML with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Preserve delimiter
-padding, and keep malformed, indented, HTML-hazard and delimiter-producing
-bodies as written. YAML uses at least one indentation character at tabWidth
-zero. Preserving hidden preheader text is shared by diagram types whose
-specified lexical rules retain these hidden forms before the header; pie is the
-first printer to apply it. Keep the entire prefix, including leading LF, comment
-columns, second-scan forms, bare-line trivia and fence order: removing or moving
-that prefix can promote ignored YAML into effective frontmatter. Never send
-PieIgnoredText to the YAML formatter. Check written source separately from
-embedded effects.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Keep
+malformed, indented, HTML-hazard and delimiter-producing bodies as written. YAML
+uses at least one indentation character at tabWidth zero. Preserving hidden
+preheader text is shared by diagram types whose specified lexical rules retain
+these hidden forms before the header; pie is the first printer to apply it. Keep
+the entire prefix, including leading LF, comment columns, second-scan forms,
+bare-line trivia and fence order: removing or moving that prefix can promote
+ignored YAML into effective frontmatter. Never send PieIgnoredText to the YAML
+formatter. Check written source separately from embedded effects.
 
 [fixture: pie/frontmatter-yaml/frontmatter-safe] [fixture:
 pie/frontmatter-yaml/frontmatter-invalid] [fixture:
@@ -1188,11 +1190,11 @@ host.
 Reuse the [shared file ending](./c4.md#final-newline) for a predictable
 terminator: ordinary accepted files end with one configured newline.
 Header-only, sections, closed blocks, empty common values, bare/triple-percent
-comments and closed hidden forms use this path. Keep EOF-reaching global
-directives and hidden closing padding; a closed hidden token may consume the
-appended LF and satisfy EOL at EOF. Ordinary terminal blank runs disappear,
-while protected hidden/preheader boundaries stay. A final LF may change raw C4
-detection without changing the specified pie reading.
+comments and closed hidden forms use this path. Keep hidden closing padding; a
+closed hidden token may consume the appended LF and satisfy EOL at EOF. A
+directive that is not closed gains the final line break too. Ordinary terminal
+blank runs disappear, while protected hidden/preheader boundaries stay. A final
+LF may change raw C4 detection without changing the specified pie reading.
 
 [fixture: pie/final-newline/final-newline] [fixture:
 pie/final-newline/final-bare] [fixture: pie/final-newline/final-global-open]

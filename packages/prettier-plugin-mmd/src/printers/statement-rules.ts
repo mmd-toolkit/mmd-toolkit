@@ -1069,18 +1069,80 @@ export function keptWithDirectiveEnd(
   source: Source,
   start: number,
   end: number,
+  separatorInDirective: "ends" | "removed" = "ends",
+  gapBeforeFirstDirective: "kept" | "oneSpace" = "kept",
+  textEdits: readonly TextEdit[] = [],
 ): AtomLayout {
-  const layout = keptAsWritten(start, end)
-  if (!endsWithDirectives(source, [start, end])) return layout
-  const edits = collectTextEndEdits(source, start, end, "kept")
+  const layout = keptWithEdits(source, start, end, textEdits)
+  if (
+    !endsWithDirectives(
+      source,
+      [start, end],
+      isSpaceOrTab,
+      separatorInDirective,
+    )
+  )
+    return layout
+  let edits = collectTextEndEdits(source, start, end, "kept")
+  if (gapBeforeFirstDirective === "oneSpace") {
+    // A no-break space and the like looks like a space, so the gap before the
+    // first directive is one space also where it holds one.
+    const gap = findGapBeforeFirstDirective(source, [start, end])
+    if (gap !== undefined) {
+      edits = edits.filter(
+        (edit) => edit.range[1] <= gap[0] || edit.range[0] >= gap[1],
+      )
+      edits.push({ range: gap, replacement: " " })
+      edits.sort((a, b) => a.range[0] - b.range[0])
+    }
+  }
   if (edits.length === 0) return layout
   const endStart = minOf(edits.map((edit) => edit.range[0]))
   const atoms: Atom[] = [
     { start, end: endStart },
     { start: endStart, end },
   ]
+  replaceInAtoms(
+    source,
+    atoms,
+    [...textEdits, ...edits].sort((a, b) => a.range[0] - b.range[0]),
+  )
+  return { ...layout, atoms }
+}
+
+/** The text from `start` to `end` as written, but for `edits`. */
+export function keptWithEdits(
+  source: Source,
+  start: number,
+  end: number,
+  edits: readonly TextEdit[],
+): AtomLayout {
+  const layout = keptAsWritten(start, end)
+  if (edits.length === 0) return layout
+  const atoms = [...layout.atoms]
   replaceInAtoms(source, atoms, edits)
   return { ...layout, atoms }
+}
+
+/**
+ * The whitespace before the first directive in `[from, to)`, where it holds a
+ * character that is no space or tab.
+ */
+function findGapBeforeFirstDirective(
+  source: Source,
+  [from, to]: Range,
+): Range | undefined {
+  const directive = findTriviaBetween(source, from, to).find(
+    (item) => item.type === "Directive",
+  )
+  if (directive === undefined) return undefined
+  const end = directive.range[0]
+  let start = end
+  while (start > from && isWhitespace(source.text[start - 1])) start--
+  const holdsOtherWhitespace = [...source.text.slice(start, end)].some(
+    (character) => !isSpaceOrTab(character),
+  )
+  return holdsOtherWhitespace ? [start, end] : undefined
 }
 
 /**

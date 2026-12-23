@@ -233,7 +233,13 @@ mermaid.js の文書の例の書き方と同じです。
 mermaid.js はその空白を Db に残しますが、
 図の CSS が `class` 属性の値を読める場合を除いて、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-テキストの中の空白は残します。
+どちらも、語の間の空白とタブの連なりは空白 1 つにします。
+空白 2 つの `:::big  red` は `:::big red` と印字します。
+ディレクティブで始まる行では、語の間の連なりも両端の空白とタブも残します。
+（[ディレクティブ](#ディレクティブ)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+空白の連なりがあっても同じに描かれるテキストの 2 語の間に、空白 1 つを与えます。
+Prettier が Markdown の段落の `A   B` を `A B` と印字するのと同じです。
 空白とタブだけのアイコンは、空白 1 つで印字します。
 これが、アイコンを保つ最小の空白です。
 `::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
@@ -243,11 +249,14 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 を参照してください。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
 
+[fixture: decorations/word-runs-joined]
+[fixture: decorations/whitespace-kept-after-leading-directive]
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 
 図の CSS が `class` 属性の値を読める場合は、アイコンと class のテキストを、
-両端の空白とタブも、空白とタブだけのテキストも、書かれたまま残します。
+語の間の空白の連なりも、両端の空白とタブも、空白とタブだけのテキストも、
+書かれたまま残します。
 mermaid.js がそれを属性に書き（アイコンは対象にする版の一部で）、
 CSS が区別できるからです。
 詳しくは
@@ -255,6 +264,7 @@ CSS が区別できるからです。
 を参照してください。
 ノードのテキストと形のテキストは、そのような CSS がない図と同じに印字します。
 
+[fixture: decorations/word-runs-kept-where-css-reads-class]
 [fixture: decorations/icon-padding-kept-where-css-reads-class]
 [fixture: decorations/icon-tabs-kept-where-css-reads-class]
 [fixture: decorations/class-padding-kept-where-css-reads-class]
@@ -1088,10 +1098,12 @@ mindmap
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が YAML を読めないときは、書かれたまま残します。
 
@@ -1134,7 +1146,21 @@ mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろ�
 この文字から字下げが始まる新しい行です。
 印字は、そこに改行を書き、その後ろの行を、
 区切り文字を 1 文字と数えて字下げします。
-ノードのテキスト、形のテキスト、アイコンの中では、これらは文字で、
+エディタはこの区切りを、広い隙間や記号で表示することも、
+何も表示しないこともあり、読み手にはコメントの終わりが見えません。
+改行を置いて印字した方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+区切り文字のある文を mermaid.js が受理する場合、
+mermaid.js はそこで改行を読みます。
+そこにコメントか空行がある文の一部を、mermaid.js は、
+書いた形か印字する形で拒否します。
+どれを拒否するかは、
+宣言済みの相違
+[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)
+が定めます。
+ノードのテキスト、形のテキスト、アイコンの中では、U+2028 と U+2029 は文字で、
 そのまま残します。
 mindmap のノードのテキストの中の U+2028 は、書かれたまま残します。
 対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
@@ -1145,6 +1171,7 @@ mindmap のノードのテキストの中の U+2028 は、書かれたまま残�
 
 [test: U+2028 after a comment on the header line]
 [test: U+2028 after a comment after a shape]
+[test: U+2028 before a line feed after a comment after a shape]
 [test: U+2028 after a comment after an icon]
 [test: U+2028 after a bare comment between nodes]
 [test: U+2028 inside a node text] [test: U+2029 inside a shape text]
@@ -1152,9 +1179,16 @@ mindmap のノードのテキストの中の U+2028 は、書かれたまま残�
 [test: mindmap: a U+2028 inside the text of a node]
 
 区切り文字のそばの `;` は、これらを何も変えません。
-行の規則が無視する `;` はコメントの末尾に残り、
-区切り文字の後ろのノードのテキストにある `;` は、
-アイコンの後ろでもそのテキストの文字です。
+行の規則が無視する `;` はコメントの末尾に残ります。
+この `;` はコメントのほかの文字と同じく `%%` の後ろにあり、
+mermaid.js が読まないのもほかの文字と同じです。
+消すと読み手がコメントから読むものが欠けるだけなので、
+欠けずにある方が読みやすくなります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+区切り文字の後ろのノードのテキストにある `;` は、アイコンの後ろでも残します。
+これはテキストの文字で、[規則 3](./printed-form.ja.md#3-綴り)は、
+文字を書かれたまま残します。
 区切り文字の後ろの広い字下げは、段の幅に書き直します。
 タブ幅 0 のときもタブを使うときも、その行は他の行と同じに字下げします。
 

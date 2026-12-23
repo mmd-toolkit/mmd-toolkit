@@ -625,7 +625,9 @@ Print labelled lines as `a:R <-[label]-> L:b`: the single dashes, whole
 bracketed label and markers form one visual unit. Remove the ordinary exterior
 gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
-[Label content](#label-content)): `a:R -[ Label ]- L:b` is printed
+[Label content](#label-content)), as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 Preserve the rest of the label range, including empty quoted content and runs of
 spaces and tabs. A label with a comment or a directive stays as written, and so
@@ -774,6 +776,9 @@ Where item 6 splits a line, none of the other items applies to it:
   `;` in the text before the first directive is part of the text and changes
   nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -4468,19 +4473,22 @@ architecture-beta
 ### Frontmatter yaml
 
 Format only safe real frontmatter with the shared guarded YAML formatter. Keep
-malformed YAML, indented fences, delimiter padding, HTML hazards and bodies
-whose formatting would produce a fence. YAML uses the shared positive minimum
-indentation at tabWidth zero. At `tabWidth: 0` mermaid.js rejects a block scalar
-without indentation, and draws the diagram differently when a nested `config`
-value is no longer nested (see [Frontmatter](./compatibility.md#frontmatter)).
-If textBeforeHeader is present, retain the complete prefix, including leading
-LF, comments, passed bare trivia, second-scan forms and real/hidden order:
-cleanup could promote ignored YAML into effective data. Without the line feed
-before a `---` block of invalid YAML, some of the versions that count read the
-block as frontmatter and reject the text, which they accept with it (see
+malformed YAML, indented fences, HTML hazards and bodies whose formatting would
+produce a fence. The `---` lines are printed without the spaces and tabs at
+their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the end of a line and as Prettier prints the front matter of Markdown and CSS.
+YAML uses the shared positive minimum indentation at tabWidth zero. At
+`tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
+the diagram differently when a nested `config` value is no longer nested (see
+[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
+retain the complete prefix, including leading LF, comments, passed bare trivia,
+second-scan forms and real/hidden order: cleanup could promote ignored YAML into
+effective data. Without the line feed before a `---` block of invalid YAML, some
+of the versions that count read the block as frontmatter and reject the text,
+which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
+[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
@@ -4729,8 +4737,9 @@ final statements and comments. Remove ordinary terminal blank runs for a
 predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
-empty lines at the end. EOF-reaching global directives and hidden closing
-padding keep their shared boundary behavior; a closed hidden form can gain LF.
+empty lines at the end. One line break ends the text after a directive that is
+not closed too. Hidden closing padding keeps its shared boundary behavior; a
+closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 

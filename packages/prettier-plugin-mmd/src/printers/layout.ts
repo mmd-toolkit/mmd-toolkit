@@ -645,7 +645,7 @@ export interface AccDescrBlock {
 }
 
 /** Whether a character ends a line: LF, CR, U+2028, or U+2029. */
-function isLineBreak(character: string): boolean {
+export function isLineBreak(character: string): boolean {
   return ["\n", "\r", "\u2028", "\u2029"].includes(character)
 }
 

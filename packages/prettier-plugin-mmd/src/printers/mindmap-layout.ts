@@ -17,10 +17,11 @@ import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
-  printPaddedLiteral,
   printShapeText,
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
+  printDecoration,
+  collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import { isWhitespace } from "./source.ts"
@@ -133,10 +134,26 @@ export function layoutMindmapLine(
   if (printed === undefined) {
     // The text of a class runs to the end of the line, so the whitespace around
     // a directive that ends the line is part of the attribute too.
+    const wordEdits =
+      line.type === "MindmapNode" || holdsReadableClassText(source, line)
+        ? []
+        : collectDecorationWordEdits(
+            source,
+            line.type === "MindmapIconStatement"
+              ? line.icon.range
+              : line.cssClass.range,
+          )
     return line.type === "MindmapClassStatement" &&
       holdsReadableClassText(source, line)
       ? keptAsWritten(line.range[0], end)
-      : keptWithDirectiveEnd(source, line.range[0], end)
+      : keptWithDirectiveEnd(
+          source,
+          line.range[0],
+          end,
+          "ends",
+          "kept",
+          wordEdits,
+        )
   }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],
@@ -150,12 +167,13 @@ export function layoutMindmapLine(
  * The text of a line of an icon, a class, or a node with a shape, printed
  * without the whitespace that mermaid.js keeps in the Db and does not draw
  * (docs/compatibility.md, Mindmap texts that are drawn the same): the spaces
- * and tabs at the ends of an icon and of a class, and the whitespace between
+ * and tabs at the ends of an icon and of a class, their runs between words,
+ * and the whitespace between
  * the node text and its shape, which goes with the node text. The text of the
  * shape stays as written except for a text of nothing but whitespace (see
  * `printShapeText`). Undefined where the line stays as written: a line over
  * lines, one with a comment or a directive in it or after it, and the texts
- * that `printPaddedLiteral` leaves.
+ * that `printDecoration` leaves.
  */
 function printMindmapText(
   source: Source,
@@ -173,11 +191,11 @@ function printMindmapText(
       source,
       line.range[0],
       line.range[1],
-      printPaddedLiteral(source, line.range, line.icon.range),
+      printDecoration(source, line.range, line.icon.range),
     )
   }
   if (line.type === "MindmapClassStatement")
-    return printPaddedLiteral(source, line.range, line.cssClass.range)
+    return printDecoration(source, line.range, line.cssClass.range)
   const { id, shape } = line
   return (
     (id === null

@@ -57,6 +57,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
+  startsMark,
   textRead,
 } from "./source.ts"
 import { findStateSemicolonLines } from "./state-kept-lines.ts"
@@ -225,6 +226,38 @@ export function layoutBodyOpening(
   opening: Token,
   followsStateName: boolean,
 ): AtomLayout {
+  return keepingGapsBeforeWords(
+    source,
+    layoutBodyOpeningUnits(source, statement, opening, followsStateName),
+  )
+}
+
+/**
+ * The layout with the gaps that hold a U+2028 or U+2029 kept as written
+ * before every unit that starts with no mark: a state diagram prints such a
+ * gap as spaces only before a mark (docs/state.md, Line separators).
+ */
+function keepingGapsBeforeWords(
+  source: Source,
+  layout: AtomLayout,
+): AtomLayout {
+  return {
+    ...layout,
+    keptSeparatorGaps: new Set(
+      layout.atoms
+        .filter((atom) => !startsMark(source.text.charAt(atom.start)))
+        .map((atom) => atom.start),
+    ),
+  }
+}
+
+/** The layout of the line that opens a body, before the gaps before words are kept. */
+function layoutBodyOpeningUnits(
+  source: Source,
+  statement: StateBodyStatement,
+  opening: Token,
+  followsStateName: boolean,
+): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
   const keptBreaks = findKeptBreaks(source, start, end)
@@ -302,6 +335,26 @@ function holdsBrace(source: Source, start: number, end: number): boolean {
  *   definition, are kept as written (docs/state.md, Notes and Aliases).
  */
 export function layoutStateStatement(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+  end: number,
+  followsStateName: boolean,
+  noteIndentation: string,
+): AtomLayout {
+  return keepingGapsBeforeWords(
+    source,
+    layoutStateStatementUnits(
+      source,
+      statement,
+      end,
+      followsStateName,
+      noteIndentation,
+    ),
+  )
+}
+
+/** The layout of the units of a statement, before the gaps before words are kept. */
+function layoutStateStatementUnits(
   source: Source,
   statement: StateSimpleStatement | StateBodyStatement,
   end: number,

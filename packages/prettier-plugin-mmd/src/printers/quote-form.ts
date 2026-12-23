@@ -15,10 +15,10 @@ import {
   findCommentAfter,
   holdsJoiningRegion,
   isFollowedByComment,
+  printsSeparatorGapAsSpaces,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
-  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -33,6 +33,7 @@ import {
   findTriviaAt,
   isBracketPadding,
   isInlineWhitespace,
+  isLineSeparator,
   isStructural,
   isSpaceOrTab,
   isWordCharacter,
@@ -1563,6 +1564,27 @@ export function findQuoteFormRespellings(
 }
 
 /**
+ * Whether the text at `offset` follows a token of its line and a gap of U+2028
+ * or U+2029 that the printer prints as the gap of spaces is
+ * (`printsSeparatorGapAsSpaces`): the printed text has no line start there, so
+ * the text is no first unit of a line, which the second formatting reads.
+ */
+function followsPrintedSeparatorGap(source: Source, offset: number): boolean {
+  let gap = offset
+  while (
+    gap > 0 &&
+    (isInlineWhitespace(source.text[gap - 1]) ||
+      isLineSeparator(source.text[gap - 1]))
+  )
+    gap--
+  return (
+    gap < offset &&
+    source.text.slice(lineStartOf(source, gap), gap).trim() !== "" &&
+    printsSeparatorGapAsSpaces(source, gap, offset, '"')
+  )
+}
+
+/**
  * Whether only spaces, tabs, and directives lie between the start of the line
  * and `offset`: the first unit of its line, which is the place where mermaid.js
  * rejects a string in an agentflow diagram. It removes the directives before it
@@ -1607,6 +1629,32 @@ function followsJoiningRegion(source: Source, offset: number): boolean {
       region.end <= offset &&
       [...textRead(source, region.end, offset)].every(isWhitespace),
   )
+}
+
+/**
+ * The text of the line from `line` to `start` as the printer prints what stands
+ * before the text: a gap of U+2028 or U+2029 that it prints as spaces
+ * (`printsSeparatorGapAsSpaces`) is one space, since the rule that decides
+ * whether the text is put in quotes reads the text that the second
+ * formatting reads. `printedFirst` is the first character that the text is
+ * printed with.
+ */
+function textBeforeAsPrinted(
+  source: Source,
+  line: number,
+  start: number,
+  printedFirst: string,
+): string {
+  let from = start
+  while (
+    from > line &&
+    (isInlineWhitespace(source.text[from - 1]) ||
+      isLineSeparator(source.text[from - 1]))
+  )
+    from--
+  return printsSeparatorGapAsSpaces(source, from, start, printedFirst)
+    ? `${textRead(source, line, from)} `
+    : textRead(source, line, start)
 }
 
 /**
@@ -1686,7 +1734,7 @@ function respell(
         closing < 1 ||
         !(
           [...tail].every(isSpaceOrTab) ||
-          printsSeparatorGapBeforeMarkAsSpaces(source, start + closing + 1, end)
+          printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== written.slice(1, closing) + tail
       )
@@ -1721,7 +1769,12 @@ function respell(
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
   const after = next < lineEnd ? source.text[next] : undefined
-  if (rule.afterTextOnItsLine === true && startsItsLine(source, start)) return
+  if (
+    rule.afterTextOnItsLine === true &&
+    startsItsLine(source, start) &&
+    !followsPrintedSeparatorGap(source, start)
+  )
+    return
   // A `%%` that a U+2028, a U+2029, or a line feed comes before starts a
   // comment of its own, so it touches no text before the character.
   const startsCommentAfterLineBreak =
@@ -1746,7 +1799,12 @@ function respell(
       : (!"#%".includes(after ?? "\n") || startsCommentAfterLineBreak) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     rule.joins?.(
-      textRead(source, line, start),
+      textBeforeAsPrinted(
+        source,
+        line,
+        start,
+        isString ? printed.charAt(0) : '"',
+      ),
       textRead(source, textEnd, lineEndOf(source, textEnd)),
       source,
       start,

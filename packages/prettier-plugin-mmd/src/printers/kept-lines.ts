@@ -17,13 +17,14 @@ import {
   indexOutsideDirectives,
   isAtLineEnd,
   isCssWhitespace,
-  isSeparatorGapBeforeMark,
+  isSeparatorGapReadAsSpaces,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
   isWordCharacter,
   previousRead,
   skipRemoved,
+  startsMark,
   textRead,
 } from "./source.ts"
 
@@ -2847,14 +2848,66 @@ export function lastKeptSemicolonBefore(source: Source, end: number): number {
  * flowchart keeps such a line as a whole (`graph-kept-lines.ts`).
  */
 const directionLineRules: ReadonlyMap<string, DirectionLineRule> = new Map([
-  ["C4Diagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
-  ["ClassDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: false }],
-  ["StateDiagram", { values: ["TB", "BT", "RL", "LR"], ignoresCase: true }],
+  [
+    "C4Diagram",
+    {
+      values: ["TB", "BT", "RL", "LR"],
+      ignoresCase: false,
+      readBeforeMarks: true,
+    },
+  ],
+  [
+    "ClassDiagram",
+    {
+      values: ["TB", "BT", "RL", "LR"],
+      ignoresCase: false,
+      readBeforeMarks: true,
+    },
+  ],
+  [
+    "ErDiagram",
+    {
+      values: ["TB", "BT", "RL", "LR"],
+      ignoresCase: true,
+      readBeforeMarks: false,
+    },
+  ],
+  [
+    "FlowchartDiagram",
+    {
+      values: ["TB", "BT", "RL", "LR", "TD"],
+      ignoresCase: false,
+      readBeforeMarks: false,
+    },
+  ],
+  [
+    "RequirementDiagram",
+    {
+      values: ["TB", "BT", "RL", "LR"],
+      ignoresCase: true,
+      readBeforeMarks: false,
+    },
+  ],
+  [
+    "StateDiagram",
+    {
+      values: ["TB", "BT", "RL", "LR"],
+      ignoresCase: true,
+      readBeforeMarks: true,
+    },
+  ],
 ])
 
 interface DirectionLineRule {
   readonly values: readonly string[]
   readonly ignoresCase: boolean
+  /**
+   * Whether a direction line keeps a gap before a mark, as it keeps a gap
+   * before a word: false where mermaid.js reads the marks before the direction
+   * line, or the printer keeps the whole line (docs/sequence.md, Line
+   * separators).
+   */
+  readonly readBeforeMarks: boolean
 }
 
 /**
@@ -2870,9 +2923,22 @@ const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
  * word, whitespace, and a direction value. The line is read without its
  * directives and comment regions, as the lexer reads it.
  */
-function holdsDirectionLine(source: Source, offset: number): boolean {
+export function holdsDirectionLine(source: Source, offset: number): boolean {
+  if (!directionLineRules.get(source.root.body.type)?.readBeforeMarks) {
+    return false
+  }
+  const stretches = directionStretchesOf(source, offset)
+  const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
+  return stretch !== undefined && stretch[0] <= offset
+}
+
+/**
+ * The stretches of the line of `offset` (see `directionStretchesBySource`), none
+ * where the diagram type has no direction line.
+ */
+function directionStretchesOf(source: Source, offset: number): Range[] {
   const rule = directionLineRules.get(source.root.body.type)
-  if (rule === undefined) return false
+  if (rule === undefined) return []
   const line = lineStartOf(source, offset)
   let found = directionStretchesBySource.get(source)
   if (found === undefined) {
@@ -2884,11 +2950,10 @@ function holdsDirectionLine(source: Source, offset: number): boolean {
     stretches = findDirectionStretches(source, line, rule)
     found.set(line, stretches)
   }
-  const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
-  return stretch !== undefined && stretch[0] <= offset
+  return stretches
 }
 
-/** What `holdsDirectionLine` looks up, for the line at `line`. */
+/** What `directionStretchesOf` looks up, for the line at `line`. */
 function findDirectionStretches(
   source: Source,
   line: number,
@@ -2956,7 +3021,10 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * where the rule ignores a `;`, read as segments or with every separator read
  * as a space, is such a line.
  */
-function separatorsDecideLineRule(source: Source, offset: number): boolean {
+export function separatorsDecideLineRule(
+  source: Source,
+  offset: number,
+): boolean {
   const first = lineStartOf(source, offset)
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
@@ -2976,24 +3044,32 @@ function separatorsDecideLineRule(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the gap from `from` to `to` is one that `isSeparatorGapBeforeMark`
- * accepts, on a line where reading its U+2028 and U+2029 as spaces changes
- * nothing that a rule of the whole line reads. No direction line may start
- * after it (`holdsDirectionLine`): the rule reads the characters before
- * `direction` only up to the last U+2028 or U+2029, and the characters after
- * its value up to the end of the line, whatever they are (the specification of
- * each diagram type, The direction line). And the line rule must not read the
- * line segment by segment (`separatorsDecideLineRule`).
+ * Whether the printer prints the gap from `from` to `to`, which holds a U+2028
+ * or U+2029, as the gap of spaces is: `isSeparatorGapReadAsSpaces`, outside a
+ * stretch of the line rule, on a line where reading the separators as spaces
+ * changes nothing that a rule of the whole line reads.
+ *
+ * - No direction line may start after the gap: the rule reads the characters
+ *   before `direction` only up to the last U+2028 or U+2029, and the characters
+ *   after its value up to the end of the line, whatever they are (the
+ *   specification of each diagram type, The direction line). Before a mark, only
+ *   a `direction` that follows with no other separator between counts
+ *   (`holdsDirectionLine`), before a word any direction line of the line.
+ * - The line rule must not read the line segment by segment
+ *   (`separatorsDecideLineRule`).
  */
-export function printsSeparatorGapBeforeMarkAsSpaces(
+export function printsSeparatorGapAsSpaces(
   source: Source,
   from: number,
   to: number,
   printedFirst: string = source.text.charAt(to),
 ): boolean {
   return (
-    isSeparatorGapBeforeMark(source, from, to, printedFirst) &&
-    !holdsDirectionLine(source, to) &&
-    !separatorsDecideLineRule(source, to)
+    isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
+    !isInsideStyleRuleStretch(source, from, to) &&
+    !separatorsDecideLineRule(source, to) &&
+    !(startsMark(printedFirst)
+      ? holdsDirectionLine(source, to)
+      : directionStretchesOf(source, to).length > 0)
   )
 }
