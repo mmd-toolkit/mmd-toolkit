@@ -2230,6 +2230,12 @@ is printed `id: 1%%{x}%%`.
 directives/at-ends-of-classes] [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
 
+A `;` inside a closed directive keeps no quotes, on that line or in that text:
+mermaid.js removes the directive before it reads the line, so the line holds no
+such `;`. `text: "a%%{x;y}%%b"` is printed `text: a%%{x;y}%%b`.
+
+[fixture: directives/semicolon-directive-in-quotes]
+
 The quotes stay in these cases:
 
 - A text that holds a directive that is not closed keeps them, as such a

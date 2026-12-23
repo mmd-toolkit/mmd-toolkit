@@ -2304,6 +2304,14 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
 
+閉じたディレクティブの中の `;` は、
+その行や文字列の引用符を残す理由になりません。
+mermaid.js は行を読む前にディレクティブを除くので、
+その行にそのような `;` はありません。
+`text: "a%%{x;y}%%b"` は `text: a%%{x;y}%%b` と印字します。
+
+[fixture: directives/semicolon-directive-in-quotes]
+
 次の場合は引用符を残します。
 
 - 閉じていないディレクティブを持つ文字列。

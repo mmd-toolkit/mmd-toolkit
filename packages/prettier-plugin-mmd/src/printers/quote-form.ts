@@ -1553,9 +1553,28 @@ function isKept(source: Source, offset: number): boolean {
           lineEndOf(source, offset),
           offset,
         )
-      : kept.joined.has(line) || kept.verbatim.has(line)) ||
-    joinsNextLine(source, offset)
+      : (kept.joined.has(line) &&
+          !(
+            kept.ownIndentation?.has(line) !== true &&
+            keptForDirectiveSemicolons(source, line, offset)
+          )) ||
+        kept.verbatim.has(line)) || joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Whether every `;` of a line of a requirement diagram lies in a closed
+ * directive. mermaid.js removes the directive before it reads the line, so
+ * such a `;` keeps no text in its quotes (docs/requirement.md, Directives).
+ */
+function keptForDirectiveSemicolons(
+  source: Source,
+  line: number,
+  offset: number,
+): boolean {
+  if (source.root.diagramType !== "requirement") return false
+  const text = withoutClosedDirectives(source, line, lineEndOf(source, offset))
+  return !text.includes(";")
 }
 
 /**
