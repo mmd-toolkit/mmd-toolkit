@@ -96,11 +96,11 @@ versions that count, so none needs the touching form (see
 mermaid.js rejects a space before the colon (`block : G`), so the printer never
 writes it. Whitespace may stand after `block:`, line feeds included, and a gap
 of spaces, tabs, or a line break is printed as the one space: `block:`, a line
-break, and `G` become `block: G`. A directive in that gap stands after the space
-and touches the node (see [Directives](#directives)). The first statement after
-the head, and the statement after `end`, go to lines of their own, also where
-the composite was written on one line (`block:G a b end`), so that every
-composite is laid out in the same way and the indentation shows its body:
+break, and `G` become `block: G`. A directive in that gap has a space on each
+side (see [Directives](#directives)). The first statement after the head, and
+the statement after `end`, go to lines of their own, also where the composite
+was written on one line (`block:G a b end`), so that every composite is laid out
+in the same way and the indentation shows its body:
 [state diagrams](./state.md#composite-states) split a nonempty body written on
 one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -525,9 +525,9 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 `(right%%{x}%%, down)` stay). After a `,` the gap is printed as without the
-directive, and the directive stands after its space and touches the unit that
-follows it, as under [Directives](#directives): `(right,  %%{x}%%  down)` and
-`(right,%%{x}%%down)` are printed `(right, %%{x}%%down)`. Where the gap holds a
+directive, and the directive has a space on each side where the gap has a space,
+as under [Directives](#directives): `(right,  %%{x}%%  down)` and
+`(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
 U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
 U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
 a `,`, the whitespace before it stays as written and the next line stands one
@@ -1026,23 +1026,24 @@ follow in a class definition that a line break joins] [test: a color that a
 no-break space and a character follow in a class definition that a line break
 joins stays as written]
 
-A statement keeps its whitespace as written, and its colors are printed as under
-[Colors](#colors), where a directive stands inside it, before the end of its
-last style, where a style is all whitespace, or where a style holds a line break
-or its line holds a kept `;`, except that, in a statement that holds a line
-break, a color that a `;` that the line rule ignores touches stays as written
-(see [Multi-line statements](#multi-line-statements)); a statement of one line
-prints it in lower case, unless a second `;` follows it
+The styles of a statement keep their whitespace as written, and its colors are
+printed as under [Colors](#colors), where a directive stands inside it, before
+the end of its last style, where a style is all whitespace, or where a style
+holds a line break or its line holds a kept `;`, except that, in a statement
+that holds a line break, a color that a `;` that the line rule ignores touches
+stays as written (see [Multi-line statements](#multi-line-statements)); a
+statement of one line prints it in lower case, unless a second `;` follows it
 (`style a fill:#F00,  stroke:#ABC;  %%{x}%%` is printed
-`fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). Where
-the line rule keeps the `;`, because whitespace stands between the `:` and the
-`#`, the `;` is part of the text, and a color that touches it stays as written,
-in a statement of one line as well (`classDef c fill: #F00;`, and
-`style a fill: #F00,stroke: #ABC;` is printed
-`style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a form feed
-separates from it is in lower case (`#f00 ;`), and one that any other character
-separates from it stays; the first character after the color decides. A
-directive after the last style is no part of the statement, which is formatted
+`fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). A
+directive in the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). Where the line rule keeps the `;`,
+because whitespace stands between the `:` and the `#`, the `;` is part of the
+text, and a color that touches it stays as written, in a statement of one line
+as well (`classDef c fill: #F00;`, and `style a fill: #F00,stroke: #ABC;` is
+printed `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a
+form feed separates from it is in lower case (`#f00 ;`), and one that any other
+character separates from it stays; the first character after the color decides.
+A directive after the last style is no part of the statement, which is formatted
 as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
 is part of the style that holds it, and the whitespace inside that style is
 printed as in any other style: `style B fill:green   %%   note` is printed
@@ -1085,7 +1086,8 @@ line rule keeps in a class definition of one line, the color stays as written]
 [test: a no-break space between a color and the semicolon that the line rule
 keeps in a class definition of one line, the color stays as written] [test:
 U+2003 between a color and the semicolon that the line rule keeps in a class
-definition of one line, the color stays as written]
+definition of one line, the color stays as written] [fixture:
+styles/style-directive-before-the-styles]
 
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,
@@ -1903,14 +1905,19 @@ block-beta
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. mermaid.js removes a directive before it reads the text,
-so the whitespace that remains is that of the two sides together. A directive on
-a line of its own stands at the level of the statement after it, and one before
-the header stands at the first column, as a comment line does.
+without the directive, and the directive has a space on each side where the gap
+has a space. mermaid.js removes a directive before it reads the text, so the
+whitespace that remains is that of the two sides together. A directive on a line
+of its own stands at the level of the statement after it, and one before the
+header stands at the first column, as a comment line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+Prettier prints the lines inside a block. `title` is an id in a block diagram,
+and `title %%{x}%%A b` is printed `title %%{x}%% A b`, as the gap between any
+two ids is.
+
+[test: runs after a directive after the title word of a block diagram, which
+reads it as an id]
 
 [fixture: directives/directive-before-the-header] [fixture:
 directives/directive-line-at-the-level-of-the-next-statement] [fixture:
@@ -1951,7 +1958,7 @@ Output
 
 ```mmd
 block-beta
-  a %%{init: {}}%%b
+  a %%{init: {}}%% b
 ```
 
 Input

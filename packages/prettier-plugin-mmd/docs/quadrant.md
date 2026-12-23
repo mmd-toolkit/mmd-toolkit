@@ -549,6 +549,19 @@ styles/class-definition-semicolons-case-kept] [fixture:
 styles/class-definition-with-an-ignored-semicolon] [fixture:
 styles/class-definition-space-before-the-comma-dropped]
 
+mermaid.js reads the name after `classDef` after exactly one whitespace
+character, and a space on each side of a directive would leave two: mermaid.js
+rejects `classDef %%{init: {}}%% c1 color: #f00` in every version that counts,
+and 10.9.8 rejects the form with the touching directive too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A directive between `classDef` and the name therefore stands after the one space
+and touches the name (`classDef%%{init: {}}%% c1 color:#f00` is printed
+`classDef %%{init: {}}%%c1 color: #f00`), and a directive between the name and
+the first style has a space on each side, as under
+[Directives](./flowchart.md#directives).
+
+[fixture: directives/class-def-name-one-space]
+
 Input
 ([styles/styles-after-one-space-input.mmd](../tests/fixtures/quadrant/styles/styles-after-one-space-input.mmd)):
 
@@ -1198,10 +1211,10 @@ quadrantChart
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. A directive on a line of its own stands at the level of
-the statement after it, and a directive between two statements on a line moves
-with the statement after it.
+without the directive, and the directive has a space on each side where the gap
+has a space. A directive on a line of its own stands at the level of the
+statement after it, and a directive between two statements on a line moves with
+the statement after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block.
@@ -1256,8 +1269,8 @@ Output
 
 ```mmd
 quadrantChart
-  quadrant-1 %%{init: {}}%%A
-  x-axis %%{init: {}}%%L
+  quadrant-1 %%{init: {}}%% A
+  x-axis %%{init: {}}%% L
 ```
 
 ### Frontmatter YAML
@@ -1303,18 +1316,21 @@ quadrantChart
 
 U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
-the name of a class. A text and a name keep them at their ends too; a title, an
-accessibility text, and the text of a description block drop them at their ends,
-but for a U+2028 or a U+2029 at the start of a title or of an accessibility text
-that text follows, which stays with the gap that holds it (`title`, a space,
-U+2028, and `T` is not changed), and which a title of directives only loses
-where the U+2028 or U+2029 touches the directive and nothing follows it
-(`title`, a space, U+2028, and `%%{x}%%` is printed `title %%{x}%%` where a
-statement follows the title directly or the text ends after it). Dropping it
-there removes an invisible line-separator character before a directive with no
-title text for it to separate. A gap that holds one is printed as written,
-except where [Line separators](./sequence.md#line-separators) prints it as
-spaces and tabs are, and so is the text that holds one.
+the name of a class. A text and a name keep them at their ends too; one inside a
+text stays since
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written. A title, an accessibility text, and the text of a
+description block drop them at their ends, but for a U+2028 or a U+2029 at the
+start of a title or of an accessibility text that text follows, which stays with
+the gap that holds it (`title`, a space, U+2028, and `T` is not changed), and
+which a title of directives only loses where the U+2028 or U+2029 touches the
+directive and nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is
+printed `title %%{x}%%` where a statement follows the title directly or the text
+ends after it). Dropping it there removes an invisible line-separator character
+before a directive with no title text for it to separate. A gap that holds one
+is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are, and so is the text that holds one.
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

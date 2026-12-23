@@ -620,11 +620,10 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 属性の部分の間にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じに置きます。
 mermaid.js はテキストを読む前にディレクティブを取り除くので、
-隙間はディレクティブがないときと同じ規則で印字し、
-ディレクティブはその規則の空白の後に、
-次の単位に接して置きます（`int a %%{init: {}}%% PK` は
-`int a %%{init: {}}%%PK`、
-`int%%{init: {}}%% b` は `int %%{init: {}}%%b` と印字します）。
+隙間はディレクティブがないときと同じ規則で印字し、規則が空白を置く所では、
+ディレクティブの両側に空白 1 つずつを置きます（`int a %%{init: {}}%%PK` は
+`int a %%{init: {}}%% PK`、
+`int%%{init: {}}%% b` は `int %%{init: {}}%% b` と印字します）。
 2 つの属性の間で行に単独で置かれたディレクティブは、その間に残します。
 同じ行に書かれた 2 つの属性の間のディレクティブは、各属性が単独の行に立つので、
 後ろの属性と一緒に次の行へ移ります。
@@ -2682,23 +2681,23 @@ erDiagram
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 ほかの規則が配置を書かれたまま残す所は別です。
 閉じていないディレクティブ（次の段落で挙げます）と、
 コメント領域が結ぶ行（[複数行の文](#複数行の文)を参照）です。
 U+2028 や U+2029 を含む隙間は、後述のとおり、空白 1 つを加えるか、
 空白を加えないか、改行を印字するか、書かれたまま残します。
 関係では、その文字の前に空白もタブもないとき、その文字は残り、
-ディレクティブは空白 1 つの後ろに置いて、後ろの単位に接します。
+ディレクティブの両側に空白 1 つずつを置きます。
 その文字の前にあるのが、ほかの空白文字（ノーブレークスペース、U+1680、
 U+2000 から U+200A、U+202F、U+205F、U+3000、U+FEFF）でも同じです。
 mermaid.js は、
 そこにある垂直タブとフォームフィードを拒否します（`invalid` の単位です。
 [単位と文脈](../../spec/docs/diagrams/er.ja.md#単位と文脈)を参照）。
 その文字の前に空白かタブがあるときは、隙間を書かれたまま残します。
-属性の `int`、U+2029、`%%{x}%%`、空白、`a` は、`int`、U+2029、空白、
-`%%{x}%%a` に印字します。
+属性の `int`、U+2029、`%%{x}%%`、空白、`a` は、`int`、U+2029、空白、`%%{x}%%`、
+空白、`a` に印字します。
 属性では、その文字の前に空白、タブ、垂直タブ、フォームフィード、
 ノーブレークスペースのどれかがあるとき、隙間を書かれたまま残し、
 ほかの空白文字があるときは、関係と同じに印字します。
@@ -2719,7 +2718,7 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 エンティティと属性の `{` の間、`style`、`classDef`、
 `class` の文の名前とその後ろの間、関係の名前とコロンの間、
 属性の名前とキーやコメントの間では、その文字は残り、
-ディレクティブは空白 1 つの後ろに置いて、後ろの単位に接します。
+ディレクティブの両側に空白 1 つずつを置きます。
 関係と同じです。
 エンティティとそのエイリアスの間、エンティティとその CSS クラスの間、
 サブグラフの名前とその題の間では、その文字は残り、
@@ -2811,20 +2810,20 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2028 and a directive in the label of an ER relationship, before the text]
 [test: U+2028 and a directive in the label of an ER relationship, with nothing after the directive: the line stays as written]
 [corpus fixture: er/lex-vertical-tab] [corpus fixture: er/lex-form-feed]
-[test: U+2028 and a directive in the gap between an entity and the opening brace of its attributes of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between an entity and the opening brace of its attributes of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name of a class statement and its class of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name of a class statement and its class of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name of a relationship and its colon of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name of a relationship and its colon of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name and the key of an attribute of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name and the key of an attribute of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2028 and a directive in the gap between the name and the comment of an attribute of an ER diagram: the directive stands after one space and touches the unit that follows it]
-[test: U+2029 and a directive in the gap between the name and the comment of an attribute of an ER diagram: the directive stands after one space and touches the unit that follows it]
+[test: U+2028 and a directive in the gap between an entity and the opening brace of its attributes of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between an entity and the opening brace of its attributes of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name of a class statement and its class of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name of a class statement and its class of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name of a relationship and its colon of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name of a relationship and its colon of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name and the key of an attribute of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name and the key of an attribute of an ER diagram: the directive has a space on each side]
+[test: U+2028 and a directive in the gap between the name and the comment of an attribute of an ER diagram: the directive has a space on each side]
+[test: U+2029 and a directive in the gap between the name and the comment of an attribute of an ER diagram: the directive has a space on each side]
 [test: U+2028 and a directive in the gap between an entity and its alias of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
 [test: U+2029 and a directive in the gap between an entity and its alias of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
 [test: U+2028 and a directive in the gap between an entity and its CSS class of an ER diagram: the spaces after the directive are left out, and the directive touches the unit that follows it]
@@ -2912,8 +2911,8 @@ A||--o{ %%{init: {}}%%B : y
 
 ```mmd
 erDiagram
-  A %%{init: {}}%%||--o{ B : x
-  A ||--o{ %%{init: {}}%%B : y
+  A %%{init: {}}%% ||--o{ B : x
+  A ||--o{ %%{init: {}}%% B : y
 ```
 
 入力
@@ -2930,7 +2929,7 @@ C  %%{init: {}}%%  D
 
 ```mmd
 erDiagram
-  A %%{init: {}}%%||--o{ B : x
+  A %%{init: {}}%% ||--o{ B : x
   C
   %%{init: {}}%% D
 ```

@@ -360,8 +360,12 @@ after the `>>`, where it stands before the class) and nothing inside the
 delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
 `<<interface>> Class01`. The annotation is printed with one space outside its
-delimiters and nothing inside them. mermaid.js trims the text of an annotation
-outside a body, so every spelling gives the same Db. The space reads better, as
+delimiters and nothing inside them. For the spaces and tabs inside them,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints none inside the marks that enclose a type argument
+(`Array<  string  >` in TypeScript is printed `Array<string>`). mermaid.js trims
+the text of an annotation outside a body, so every spelling gives the same Db.
+The space reads better, as
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
 shows where the name ends and where the annotation begins, so that the two read
 as units of their own, where `Shape<<interface>>` and `<<interface>>Shape` run
@@ -456,7 +460,7 @@ the form: Prettier prints a space after a comma
 
 A directive in the gap is placed as under [Directives](#directives): the gap
 before the `,` has no space, so the directive touches the name and the `,`, and
-the gap after it has one, which stands before the directive.
+the gap after it has one, so the directive has a space on each side there.
 
 [fixture: whitespace-between-tokens/classdef-names-beside-directive] [fixture:
 whitespace-between-tokens/classdef-names-beside-directive-runs]
@@ -591,9 +595,11 @@ both orders: `classDef c fill:abc\  ,stroke:green` is printed
 whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-A statement stays as written where a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A directive after the last style is no
+The styles of a statement stay as written where a directive stands inside the
+statement, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A directive in
+the gap before the first style is placed as under
+[Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. Where a `:` of the statement
 stands before it, a `%%` that starts no directive and stands before any U+2028
 or U+2029 is part of the style that holds the first such `:`, and the whitespace
@@ -615,7 +621,8 @@ A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
 `style A fill: #f00; color: white;`, is rejected in every version that counts.
 
-[fixture: whitespace-between-tokens/style-comma-before-dropped]
+[fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
+whitespace-between-tokens/style-directive-before-the-styles]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
@@ -1529,8 +1536,9 @@ draw it differently from `+ int x` (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()`, also in a diagram whose settings set `flowchart.htmlLabels` to
-false (see
+printed `+m()`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints a mark that modifies the one thing beside it touching that thing, also in
+a diagram whose settings set `flowchart.htmlLabels` to false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
@@ -1744,7 +1752,7 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive on the line of a statement
 is placed as in a flowchart: the gap is printed as without the directive, and
-the directive stands after its space and touches the unit that follows it.
+the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/in-namespace] [fixture: directives/after-header-on-same-line]

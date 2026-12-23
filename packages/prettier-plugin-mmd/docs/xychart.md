@@ -1216,12 +1216,11 @@ xychart
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. A directive on a line of its own stands at the level of
-the statement after it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
-inside a block.
+without the directive, and the directive has a space on each side where the gap
+has a space. A directive on a line of its own stands at the level of the
+statement after it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the depth of a standalone directive line inside the diagram body, as
+Prettier prints the lines inside a block.
 
 [fixture: directives/directive-line-at-the-level-of-the-next-statement]
 [fixture: directives/directive-line-before-the-header] [fixture:
@@ -1275,8 +1274,8 @@ Output
 
 ```mmd
 xychart
-  line %%{init: {}}%%[1]
-  x-axis %%{init: {}}%%[a]
+  line %%{init: {}}%% [1]
+  x-axis %%{init: {}}%% [a]
 ```
 
 ### Frontmatter YAML

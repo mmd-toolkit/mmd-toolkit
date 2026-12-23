@@ -135,14 +135,17 @@ printed `f(a)[0];`). [Block](./block.md#shapes) and
 [mindmap](./mindmap.md#node-text) print the shape of a node touching its id too
 (`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
 icon is an independent value, so print `service a "I" [A]`. Missing optional
-parts stay absent. Trivia-bearing gaps keep their contact. A hidden form that
-stands before the `(` of an icon keeps the gap after it: in
-`service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the hidden form draws the
-node without its label `A` in every version that counts (see
+parts stay absent. A directive in such a gap is placed as under
+[Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
+form keeps its contact. A hidden form that stands before the `(` of an icon
+keeps the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches
+the hidden form draws the node without its label `A` in every version that
+counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
-architecture/declaration-spacing/icon-hidden-form-gap-kept]
+architecture/declaration-spacing/icon-hidden-form-gap-kept] [fixture:
+declaration-spacing/directive-between-components]
 
 [fixture: architecture/declaration-spacing/double-text-icon]
 
@@ -215,13 +218,13 @@ looks the icon up by that name, so another spelling is another name and not
 another form of the same name. The composite requires a nonempty unpadded name:
 inserting spaces would reject accepted input. Rule 1 prints none for spaces and
 tabs either: Prettier prints no whitespace inside parentheses (`f( a )` is
-printed `f(a);`). Global directives between complete components retain their
-boundaries. A directive in such a gap is placed as under
+printed `f(a);`). A directive between complete components is placed as under
 [Directives](./flowchart.md#directives): the gap is printed as without the
 directive, and inside the parentheses of an icon it has no space, so the
 directive touches the unit on each side.
 
-[fixture: architecture/named-icons/leading-symbols]
+[fixture: architecture/named-icons/leading-symbols] [fixture:
+named-icons/directive-between-components]
 
 [fixture: architecture/named-icons/unknown-name]
 
@@ -442,7 +445,7 @@ while `service s(logos:aws)[ #y; ]` has no `style` before the `:` and is printed
 `service s(logos:aws)[#y;]`. The rule reads a line without its directives, so a
 `style`, a `:`, a `#`, or a `;` inside one makes no stretch:
 `service%%{style}%% s0(logos:aws)[ #y; ]` is printed
-`service %%{style}%%s0(logos:aws)[#y;]`,
+`service %%{style}%% s0(logos:aws)[#y;]`,
 `service style1(logos:aws)[ #y ]%%{init:{"a":";"}}%%` is printed with `[#y]`,
 and the same line with a `;` outside the directive, `[ #y; ]`, keeps its space.
 
@@ -552,14 +555,17 @@ Close ordinary gaps on both sides of each port colon, as `a:R` and `L:b`. The
 colon is a colon inside a name: the side `R` is a part of how the edge names its
 end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
-is no aligned field. Keep trivia and hidden boundaries instead of tightening
-them. Where a hidden form stands before the colon, as in `a %%{!x}%%  :R`, the
-gap after the hidden form stays as written: a colon that touches the hidden
-form, as in `a %%{!x}%%:R`, is rejected in every version that counts (see
+is no aligned field. A directive beside the colon is placed as under
+[Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
+boundaries instead of tightening them. Where a hidden form stands before the
+colon, as in `a %%{!x}%%  :R`, the gap after the hidden form stays as written: a
+colon that touches the hidden form, as in `a %%{!x}%%:R`, is rejected in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
-architecture/port-colons/port-colon-hidden-form-gap-kept]
+architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
+port-colons/directive-beside-colon]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.
@@ -854,10 +860,13 @@ one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
 no directive holds a `;`, a line break, a U+2028, or a U+2029, and no line
 between it and the next statement holds a `;` inside a comment or a directive,
-the spaces and tabs between the directives and the rest of the text are left
-out, with the spaces and tabs at the end of the line: `title %%{x}%%  T  ` is
-printed `title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
+the spaces and tabs between the directives and the rest of the text are printed
+as one space, and the spaces and tabs at the end of the line are left out:
+`title %%{x}%%  T  ` is printed `title %%{x}%% T`, and
+`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`. A directive is
+a block comment between the keyword and the text, and Prettier prints one space
+on each side of a block comment between two things: it prints `x = a/* c */+b`
+as `x = a /* c */ + b;`. mermaid.js removes the directives before it reads the
 text, and it draws the title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
@@ -2605,6 +2614,16 @@ a directive that starts the text, two spaces and a text after it, spaces at the
 end, a statement follows, in a title of an architecture diagram] [test: a
 directive that starts the text, two spaces and a text after it, a statement
 whose label holds a `;` follows, in a title of an architecture diagram]
+
+A directive at the start of the text has one space after it also where
+whitespace separates it from a second directive, and in an `accTitle:` or
+`accDescr:` line, as a block comment between two things has. Only the gaps up to
+the text change there; the whitespace at the end of the line stays:
+`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+
+[fixture: title/title-directives-apart-then-text-space-added] [fixture:
+accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
 
 In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
