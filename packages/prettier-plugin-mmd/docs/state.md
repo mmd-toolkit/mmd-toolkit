@@ -2040,7 +2040,7 @@ YAML formatter where that is safe (see
 state/div-html-tag-starts-in-frontmatter-description] [fixture:
 frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/indented-delimiters-kept]
 
 Input
@@ -2124,7 +2124,9 @@ multi-line-values/floating-note-empty-line-kept]
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block, with one space
-inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`.
+inside each brace: `accDescr {a} %% c` is printed `accDescr { a } %% c`. After
+the colon of `accDescr:`, every version that counts would read `%% c` as a part
+of the description, and draw it.
 
 [fixture: multi-line-values/block-text-on-one-line-padded] [fixture:
 multi-line-values/block-then-comment-kept]

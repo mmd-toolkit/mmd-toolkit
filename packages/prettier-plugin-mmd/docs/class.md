@@ -335,12 +335,25 @@ version that counts (see the same section).
 whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
-A `.` that touches the names beside it stays touching:
+A `.` of a class name or a namespace name touches what stands on either side,
+whatever whitespace other than U+2028 and U+2029 is written there, and a
+directive beside it touches both: `class A . B` is printed `class A.B`,
+``class A . `b c` `` is printed ``class A.`b c` ``, and
+`class A . %%{init: {}}%% B` is printed `class A.%%{init: {}}%%B`. mermaid.js
+reads the name without that whitespace, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
 member access with no whitespace beside it, as Prettier prints `x = a . b;` as
-`x = a.b;`.
+`x = a.b;`. Every version that counts that accepts the text draws the written
+and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+U+2028 and U+2029 beside the `.` stay as written.
 
-[fixture: whitespace-between-tokens/dot-touching-kept]
+[fixture: whitespace-between-tokens/dot-touching-kept] [fixture:
+whitespace-between-tokens/dot-spaced] [fixture:
+whitespace-between-tokens/dot-spaced-before-backquoted-name] [fixture:
+whitespace-between-tokens/dot-spaced-beside-directive] [test: class name dots: a
+no-break space beside a dot] [test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -2090,7 +2103,7 @@ YAML formatter where that is safe (see
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/less-than-before-other-formatted] [fixture:
 frontmatter-yaml/comment-after-frontmatter-before-header]

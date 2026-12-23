@@ -3438,8 +3438,10 @@ architecture-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけを、共有の保護条件付きの YAML 整形で整えます。
-不正な YAML、字下げした囲み、区切りの余白、HTML の危険、
-整形で囲みができる本文は保ちます。
+不正な YAML、字下げした囲み、HTML の危険、整形で囲みができる本文は保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 `tabWidth` が 0 のとき、mermaid.js は、字下げのないブロックスカラーを拒否し、
 入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
@@ -3454,7 +3456,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
+[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 

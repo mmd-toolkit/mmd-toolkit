@@ -1283,9 +1283,10 @@ xychart
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
-[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written. The title value of the frontmatter stays as
-written; its orientation setting stays because changing it changes the drawing.
+[Frontmatter YAML](./flowchart.md#frontmatter-yaml)); the YAML of a frontmatter
+that is no valid YAML stays as written. The title value of the frontmatter stays
+as written; its orientation setting stays because changing it changes the
+drawing.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:

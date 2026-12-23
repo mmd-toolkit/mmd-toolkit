@@ -829,10 +829,13 @@ parentheses of `url(` in CSS as written.
 
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays. A style that holds a `;`, or that has a directive
-on its line, stays too (a `%%` that starts no directive, after the last style
-and before any U+2028 or U+2029, does not keep it: it is part of that style, and
-the statement is formatted as usual, see
+or after the last one, stays: without it, every version that counts draws the
+statement differently (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A style that holds a `;`, or that has a directive on its line, stays too (a `%%`
+that starts no directive, after the last style and before any U+2028 or U+2029,
+does not keep it: it is part of that style, and the statement is formatted as
+usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the
@@ -2023,10 +2026,13 @@ formatting. Safe leading frontmatter uses Prettier’s YAML formatter, as
 [Frontmatter](./compatibility.md#frontmatter) specifies;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives no
 space before and one after mapping key colons, and one space inside braces
-holding named values. Keep indented fences, closing padding, malformed YAML,
-HTML quote hazards and bodies that formatting could turn into fences as written.
-The frontmatter line `title: "<a b=\"c\">"` stays, since every version of
-mermaid.js that counts rejects `title: '<a b="c">'` (see
+holding named values. The `---` lines are printed without the spaces and tabs at
+their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the end of a line and as Prettier prints the front matter of Markdown and CSS.
+Keep indented fences, malformed YAML, HTML quote hazards and bodies that
+formatting could turn into fences as written. The frontmatter line
+`title: "<a b=\"c\">"` stays, since every version of mermaid.js that counts
+rejects `title: '<a b="c">'` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 YAML nested values and block scalars use at least one space at tabWidth zero. At
 zero width, mermaid.js rejects a block scalar and draws the diagram differently

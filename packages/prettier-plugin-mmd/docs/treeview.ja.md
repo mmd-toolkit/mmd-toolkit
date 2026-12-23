@@ -76,6 +76,7 @@ treeView-beta
 ### Modes
 
 字下げと罫線のモードを保ちます。
+ただし、[装飾](#decorations)だけが文章を罫線の図にしているときは別です。
 罫線文字は各行で、次の兄弟があるか、ノードが最後の子か、
 上の段の兄弟が続くかを示します。
 字下げでは、これらは下の行の列だけで示されます。
@@ -99,7 +100,8 @@ mermaid.js のドキュメントの木の図 13 件のうち、10 件は字下�
 元の文字の列だけを移すと、最後の子の `├` や、
 次の兄弟がない所の `│` が残ってしまいます。
 枝の前置部分の本文保持の条件によって、モードと値内の罫線の読みを保ちます。
-共通文の前置部分は外し、普通の共通文は第 1 列に置き、子のように見せません。
+共通文の前置部分は外し、罫線の図では普通の共通文を第 1 列に置き、
+子のように見せません。
 
 コメント行内の罫線文字は罫線モードを選ばず、
 字下げモードのコメントは次の文にそろえます。
@@ -670,19 +672,46 @@ treeview/semicolons/box-redraw-protected-value-on-enclosed-prefix-line]
 mermaid.js が読む木のその文字の位置に罫線の文字を描き直す形を与えるためであり、
 注釈は子ノードを加えないので、その枝は木に無い子を示すことになります。
 古い縦線、太い線やダッシュだけの形を、読む木の続きに置き換えるためです。
-罫線モードの選択に必要な装飾は保ちます。
-それが `accDescr` の開始記号前の唯一の選び手なら、装飾を含む隙間全体だけを保ち、
+印字する文章の罫線の文字が装飾の中にしか無く、
+装飾だけが文章を罫線の図に保つことになるときは、図に描く枝が無いので、
+装飾をすべて消して字下げの形で印字し、文はヘッダーより 1 段下げます。
+[規則 3](./printed-form.ja.md#3-綴り)が字下げの形を与えるためです。
+ノード `R` と `S` の間の行の `─` は、消した装飾の空行を 2 つの間に残します。
+印字で失われる罫線の文字は数えません。
+`title`、`accTitle`、`accDescr` の行の前に書いた枝は外し、
+そうしてこれらの語で始まる行を mermaid.js はモードの判定から除くので、
+`title a─b` の `─` も罫線モードを選びません。
+対象にする版のうち、受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そのような文章で、引用符付きの名前か `accDescr` の block が、`│`、`┃`、
+空白だけの行を持つときは、最初の装飾 1 つを残し、ほかは消します。
+`accDescr` の開始記号の前の隙間に残る装飾は、その隙間全体を保ちます。
 block の残りと本文は普通に整形するので、書いたまま保つのはその隙間だけです。
-mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
-`│` と空白だけの行を、字下げモードでは描き、罫線モードでは描きません。
-そのため、その行を持つ文章の唯一の選び手を消すと、対象にする版の一部は、
-違う名前や説明を描きます。
+mermaid.js は、値のそのような行を字下げモードでは描き、
+罫線モードでは描きません。
+そのため、そのような行を持つ文章の唯一の選び手を消すと、
+対象にする版のいくつかは、別の名前か説明を描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-値に所有された装飾の範囲は保ちます。
-装飾の行に共有の付随要素があれば、削除せず本文を保ちます。
+引用符付きの名前か `accDescr` の block のほかの行が罫線の文字を持つときは、
+その行が文章を罫線の図に保つので、そのための装飾は要りません。
+値が持つ装飾の区間は変えません。
+装飾の行に共有のコメントなどがあるときは、削除せず本文を保ちます。
 
+[fixture: treeview/decorations/sole-selectors-removed]
+[fixture: treeview/decorations/value-box-line-keeps-box-mode]
+[fixture: treeview/decorations/value-bar-line-one-selector-kept]
+[fixture: treeview/decorations/value-heavy-bar-line-one-selector-kept]
+[fixture: treeview/decorations/prefixed-title-value-bar-line-one-selector-kept]
+[fixture: treeview/decorations/block-box-line-keeps-box-mode]
+[fixture: treeview/decorations/prefixed-title-selectors-removed]
+[fixture: treeview/decorations/prefixed-accessibility-selectors-removed]
+[fixture: treeview/decorations/prefixed-annotation-selectors-removed]
+[fixture: treeview/decorations/prefixed-annotation-box-character-keeps-box-mode]
 [fixture: treeview/decorations/explicit-empty-description-trivia]
 [fixture: treeview/decorations/pending-name-before-first-root]
 [fixture: treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
@@ -1541,7 +1570,7 @@ Prettier がブロックの中の行を同じ段に印字する形です。
 選ばれるセミコロンやコメント領域が無い場合だけです。
 それ以外の場合は、本文全体を保ちます。
 寄せることで値の枝が露出する、値のタブの読みが変わる、
-罫線モードが失われる場合も含みます。
+モードを選ぶ装飾の無い文章で罫線モードが失われる場合も含みます。
 既存の `##` の説明の後へ注釈を寄せると、説明のテキストとして読まれます。
 注釈とノードの間のコメントも、その位置を保つ必要があります。
 コメント領域や除かれたディレクティブの後の物理行から始まる注釈は、
@@ -1740,6 +1769,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 
 普通の class の部品は `:::Name`、icon は `icon(reference)` に詰めます。
 `icon()` と `icon(:file)` も同様で、名前の綴りは保ちます。
+`:::` は隣の 1 つの名前を修飾するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおり、間に空白を置きません。
 印後を詰めると class がまとまり、icon の内側の空白は文法にありません。
 名前と部品の間、または 2 つの部品の間のディレクティブは、
 [Directives](#directives) のとおりに置きます。
@@ -2569,6 +2600,8 @@ Prettier がブロックを閉じる行を印字する形です。
 ただし罫線モードでは、`{` と `}` を文と同じ段に置きます。
 Mermaid は説明から LF 後の字下げを除きます。
 本文も設定の字下げを使い、タブと幅 0 の正の最小段幅も同じです。
+[装飾](#decorations)だけが罫線の図にしていた文章では、
+block は字下げモードと同じ形で置きます。
 罫線モードではキーワードと開始記号の普通の前置部分を外し、
 共通文を第 1 列に置きます。
 本文のテキスト行は、最初の行も含めて、列を原文どおり保ちます。
@@ -2578,7 +2611,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 値内に罫線がある場合は、引き続き波括弧の範囲を丸ごと保ちます。
 最初の有効な `}` が閉じ記号のままです。
 共通値のタブなど、安全に外せない形は枝の前置部分の本文保持に従います。
-開始記号の隙間の唯一のモードの選び手は、装飾に従って隙間だけを保ちます。
+開始記号の隙間に残すモードの選び手は、装飾に従って隙間だけを保ちます。
 `}` の前の空白はテキストではありません。
 コメント行の後でも、毎回の整形で `}` を `{` のある行と同じ段にそろえます。
 
@@ -3596,7 +3629,10 @@ Prettier が YAML をどこでも印字するのと同じに印字します。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 を参照してください。
 [flowchart](./flowchart.ja.md#フロントマターの-yaml)と同じです。
-字下げされた囲みの区切り、閉じ記号の余白、不正な YAML、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+字下げされた囲みの区切り、不正な YAML、
 HTML の引用符の危険と囲みの区切りを作る本文は保ちます。
 入れ子とスカラー値は `tabWidth` 0 でも最低でも空白 1 つです。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)と同じです。

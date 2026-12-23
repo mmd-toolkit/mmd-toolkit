@@ -1198,7 +1198,9 @@ Prettier が `class A{}` を `class A {}` と印字するためです。
 実際の先頭の YAML だけが title/configuration を与えるためです。
 安全な YAML は、ほかの場所の YAML と同じく、Prettier の YAML 整形で整えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-区切りの空白は残し、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 不正・字下げ付き・HTML の危険・区切りを生成する内部は原文を保ちます。
 YAML の字下げは幅0でも最低1文字です。
 隠れた形式を含む前置きを保持する規則は、
