@@ -5634,8 +5634,14 @@ eventmodeling のブロックはヘッダーの行にあり、
 `%%{!x}%%` のように mermaid.js がディレクティブとして読まないものと、
 隠れた `---` ブロックは、直後の改行を取り込みます。
 間に空白かタブがあると改行を取り込まず、その改行が行を終えます。
-行の形の前に文があり、次の文が次の行にあり（間のコメント行も含む）、
-形の前の文が改行を必要とするときは、その空白とタブを残します。
+その空白とタブが、改行を必要とする文を終えるものである所では、残します。
+形の前に文があり、後ろに別の文があり、
+2 つの間に mermaid.js に届く改行がほかにない所です。
+間の隠れた形、コメント、ディレクティブの行は読み飛ばし、
+次の文が行の形やディレクティブの後ろにある場合も同じです。
+形の直後の改行は mermaid.js に届かず、コメント行を取り除くと、
+その改行と前の空行も取り除かれます。
+文を終えられる空白とタブが何か所もあるときは、最初の所を残します。
 除くと mermaid.js がそのテキストを拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
@@ -5654,6 +5660,16 @@ radar の図と cynefin の図の題、アクセシビリティの行、
 [fixture: radar/hidden-boundaries/hidden-acctitle-space]
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]
 [fixture: cynefin/hidden-boundaries/title-line-feed-kept]
+[fixture: pie/hidden-directives/space-before-form-line]
+[fixture: pie/hidden-directives/space-before-comment-and-form-lines]
+[fixture: pie/hidden-directives/space-before-form-and-statement]
+[fixture: pie/hidden-directives/space-before-yaml-block]
+[fixture: pie/hidden-directives/space-on-form-line]
+[fixture: pie/hidden-directives/space-on-form-line-after-comment]
+[fixture: pie/hidden-directives/space-after-yaml-block]
+[fixture: pie/hidden-directives/space-before-directive-and-statement]
+[fixture: pie/hidden-directives/space-twice-first-kept]
+[fixture: gitgraph/hidden-directives/space-before-form-line]
 
 railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
 eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、
@@ -5668,8 +5684,9 @@ mermaid.js は、空白があってもなくても次の行を読むので、そ
 [fixture: cynefin/hidden-boundaries/no-line-feed-needed-dropped]
 [fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
-形だけの行の後、ヘッダーの後、空行やディレクティブの行の前、
-テキストの終わりの空白とタブも同じです。
+形の後ろのそれ以外の空白とタブは、行末の空白として除きます。
+ヘッダーの後、空行やディレクティブの行の改行などがほかに文を終える所、
+テキストの終わりです。
 
 [fixture: pie/hidden-yaml/yaml-padding]
 [fixture: pie/hidden-yaml/yaml-after-space-empty-line]

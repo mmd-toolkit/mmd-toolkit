@@ -125,13 +125,20 @@ export function createFlatHiddenDiagramPrinter<
     // a child cannot remove its parent's protection on the next formatting
     // (docs/cynefin.md, Hidden boundaries).
     const allHidden: Node[] = []
+    const headerForms: Node[] = []
     collectBodyHidden(diagram.body)
+    const everyForm = [...allHidden, ...headerForms]
+    const forms = {
+      byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
+      byStart: new Map(everyForm.map((item) => [item.range[0], item])),
+    }
     const kept = findHiddenKeptLines(source, allHidden)
     // Only leading forms attached to the header belong to its edge. A
     // statement's textAfter remains a body boundary even when a kept segment
     // leaves that statement on the header's line (docs/packet.md, Blank lines).
     const headerHiddenEnds = new Set<number>()
-    let headerEnd = findLayoutEnd(headerLayout)
+    const headerTextEnd = findLayoutEnd(headerLayout)
+    let headerEnd = headerTextEnd
     for (const item of diagram.body) {
       if (
         item.type !== layouts.ignoredType ||
@@ -196,6 +203,7 @@ export function createFlatHiddenDiagramPrinter<
     /** Only authored body boundaries join lines; inner component gaps do not. */
     function collectBodyHidden(body: readonly Statement[]): void {
       for (const item of body) {
+        appendItems(headerForms, layouts.headerSuffixes?.(item) ?? [])
         appendItems(allHidden, layouts.prefixes?.(item) ?? [])
         if (item.type === layouts.ignoredType) allHidden.push(item)
         appendItems(allHidden, layouts.suffixes?.(item) ?? item.textAfter ?? [])
@@ -316,7 +324,7 @@ export function createFlatHiddenDiagramPrinter<
       const rules = hiddenBlockRules(
         source,
         hiddenEnds,
-        new Map(hidden.map((item) => [item.range[1], item])),
+        forms,
         freeEnds,
         kept,
         (item: Node) => {
@@ -326,6 +334,7 @@ export function createFlatHiddenDiagramPrinter<
             : findLayoutEnd(statements.get(item)!)
         },
         openingHiddenEnds,
+        headerTextEnd,
       )
       return printBlock(
         [...statements].map(([item, layout]) => {

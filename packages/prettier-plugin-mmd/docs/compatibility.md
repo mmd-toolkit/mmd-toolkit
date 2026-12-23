@@ -5581,9 +5581,14 @@ diagram stands on the header line, and the formatter keeps it whole (see
 A directive that mermaid.js does not read as one, as `%%{!x}%%`, and a hidden
 `---` block take the line feed right after them. With a space or a tab between,
 they leave that line feed, and it ends the line. Those spaces and tabs stay
-where a statement stands before the form on its line, the next statement stands
-on the next line, also with comment lines between, and the statement before the
-form needs the line feed: mermaid.js rejects the text without them (see
+where they are what ends a statement that needs a line feed: a statement stands
+before the form, another statement follows, and no other line feed that reaches
+mermaid.js stands between the two. Lines of hidden forms, comments, and
+directives between them are read through, also a next statement that stands
+after a form or a directive on its line. A line feed right after a form does not
+reach mermaid.js, and the removal of a comment line takes its line feed and the
+empty lines before it. Where several places of spaces and tabs could end the
+statement, the first stays. mermaid.js rejects the text without them (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Such statements are those of architecture, gitGraph, info, packet, pie, and
 wardley diagrams, a title, an accessibility line, and an accessibility block of
@@ -5599,7 +5604,17 @@ wardley/hidden-boundaries/pipeline-child-space] [fixture:
 radar/hidden-boundaries/hidden-title-space] [fixture:
 radar/hidden-boundaries/hidden-acctitle-space] [fixture:
 cynefin/hidden-boundaries/boundary-suffix-directive-space] [fixture:
-cynefin/hidden-boundaries/title-line-feed-kept]
+cynefin/hidden-boundaries/title-line-feed-kept] [fixture:
+pie/hidden-directives/space-before-form-line] [fixture:
+pie/hidden-directives/space-before-comment-and-form-lines] [fixture:
+pie/hidden-directives/space-before-form-and-statement] [fixture:
+pie/hidden-directives/space-before-yaml-block] [fixture:
+pie/hidden-directives/space-on-form-line] [fixture:
+pie/hidden-directives/space-on-form-line-after-comment] [fixture:
+pie/hidden-directives/space-after-yaml-block] [fixture:
+pie/hidden-directives/space-before-directive-and-statement] [fixture:
+pie/hidden-directives/space-twice-first-kept] [fixture:
+gitgraph/hidden-directives/space-before-form-line]
 
 A railroad statement, an axis, a curve, and an option of a radar chart, a domain
 and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
@@ -5615,8 +5630,9 @@ radar/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
 cynefin/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
 eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
-So are the spaces and tabs after a form on lines of its own, after the header,
-before an empty line or a directive line, and at the end of the text.
+All other spaces and tabs after a form are left out as whitespace at the end of
+a line: after the header, where another line feed ends the statement, as that of
+an empty line or a directive line, and at the end of the text.
 
 [fixture: pie/hidden-yaml/yaml-padding] [fixture:
 pie/hidden-yaml/yaml-after-space-empty-line] [fixture:
