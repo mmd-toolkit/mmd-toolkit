@@ -286,7 +286,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 括弧とタイトルに接します。
 `flow F[ %%{x}%% T ]` は `flow F[%%{x}%%T]` に、
 `flow G[ T %%{x}%% ]` は `flow G[T%%{x}%%]` になります。
-`]` と同じ行にある U+2028 と U+2029 は残し、
+`]` の前にある U+2028 と U+2029 は空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 継続行の先頭にあるものは字下げとして読まれます。
 
 [fixture: names-and-headings/heading-title-directive-at-edge]
@@ -335,7 +336,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-隙間の U+2028 と U+2029 は、そのまま残します。
+隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
@@ -2432,37 +2434,55 @@ U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとお�
 [fixture: accessibility/block-left-padding-only]
 [fixture: accessibility/block-right-padding-only]
 
-トップレベルの閉じた説明ブロックの本文は文より 1 段深くそろえます。
+トップレベルの閉じた説明ブロックの本文は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-flow または global の本文では、元の列を残します。
+トップレベルでは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+flow または global の本文では、2 行目以降の列を元のまま残します。
 flow の中では、mermaid.js はそのブロックのテキストを、端の空白を除いて、
 2 行目以降の列とともに flow のノードとして読みます。
 2 行目以降の字下げ、2 つのテキストの行の間の空行の連なり、空白だけの行、
 ディレクティブの行は、そこで書かれたまま残します。
 そこで `%%` で始まる行は、ノードのテキストの行です。
-整形器は、テキストの 1 行目の字下げと、ブロックの頭と終わりの空行、
-空白だけの行、ディレクティブの行を書かれたまま残します。
+テキストの 1 行目と、ブロックの頭と終わりのディレクティブの行は、
+ノードにありません。
+それらは、ブロックの中のすべての行と同じく、ブロックの 1 段内側に置きます。
+この段は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が上で述べたとおり与えます。
+ブロックの頭と終わりの空行と空白だけの行もノードにありません。
+それらは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier が関数本体の文の頭と終わりに空行を印字しない形を与えます。
 閉じていないディレクティブは、
 flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく読み、
 印字します。
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
-整形器は、flow の中ではその行を書かれた所に残します。
+flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
+ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
-整形器はその列と空行を書かれたまま残します。
+整形器は、2 行目以降の列とその間の空行を書かれたまま残し、1 行目を揃え、
+頭と終わりの空行を落とします。
+それらはノードのテキストにありません。
 
 [fixture: accessibility/global-description-membership-kept]
-[fixture: accessibility/flow-description-directive-lines-at-the-ends-kept]
-[fixture: accessibility/flow-description-blank-lines-at-the-ends-kept]
+[fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
+[fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
 [fixture: accessibility/flow-description-unclosed-directive-line-kept]
 [fixture: accessibility/global-description-blank-lines-kept]
+[fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
+[fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
+[fixture: accessibility/flow-description-comment-line-between-text-lines-is-text]
 
-単独行の閉じ括弧は、0桁目でも字下げされていても`accDescr`に揃えます。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
+`{` が `accDescr` の行にあるとき、単独行の閉じ括弧は、
+0桁目でも字下げされていても`accDescr`に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
@@ -2470,6 +2490,15 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility/block-close-indented]
 [fixture: accessibility/block-comment-looking-line-close-column-zero]
 [fixture: accessibility/block-comment-looking-line-close-indented]
+
+`{` が、`accDescr` の行かディレクティブの後の単独行にあるときは、
+`{` を文より 1 段内側に置きます。
+これは独立した行のディレクティブと同じ段です。
+括弧の間の行は `{` より 1 段内側に、閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+
+[fixture: accessibility/brace-after-a-directive]
 
 `tabWidth: 0`の本文の最小幅でも同じ空ブロックと閉じ括弧の規則を使います。
 
@@ -2550,20 +2579,20 @@ agentflow-beta TB
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3125,6 +3154,21 @@ agentflowには当てません。
 [fixture: click-statements/prefix-gaps-before-url-kept]
 [fixture: click-statements/prefix-gaps-before-url-tooltip-kept]
 [fixture: click-statements/prefix-gaps-before-callback-tooltip-kept]
+
+click 文の文字列（`href` の後の URL、id の後の文字列、
+ツールチップ）の前の U+2028 と U+2029 は、ほかの図種の `"` の前の文字と同じに、
+空白 1 つに印字します。
+ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+`click A href`、U+2028、`"/u"` は `click A href "/u"` に印字します。
+どちらの形も、対象の版すべてで同じに描きます。
+
+[test: agentflow: U+2028 before the string of a click href]
+[test: agentflow: U+2028 before the string after the id of a click]
+[test: agentflow: U+2028 before the tooltip after the string of a click]
+[test: agentflow: U+2028 before the tooltip after the call of a click]
+[test: agentflow: U+2029 before the string of a click href]
+[test: agentflow: U+2029 before the string after the id of a click]
+[test: agentflow: U+2029 before the tooltip after the string of a click]
 
 固定のリンクtarget前のタブも保ちます。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。

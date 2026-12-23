@@ -208,31 +208,29 @@ inside a template literal of JavaScript stays as written, and so does a line of
 a value that spreads over several lines where mermaid.js draws the whitespace of
 that line, as Prettier keeps the whitespace at the end of the lines inside a
 template literal: a line inside the quotes of an argument of a `click` call
-written over lines, which the function gets with the argument, and the
-whitespace at the end of a line of a description of a requirement diagram, which
-is drawn with another description than the one without `x` and two spaces before
-a line break. Where mermaid.js reads the whitespace of a line into the Db and
-draws the same without it, the line is no such line: the later lines of the body
-of a note of a state diagram and the lines of the body of an eventmodeling
-`data` block that a frame reads are such lines, and where the formatter aligns
-them, as the rules of [Notes](./state.md#notes) and of
-[Data blocks](./eventmodeling.md#data-blocks) do, the Db changes and the drawing
-does not, in a kind that
+written over lines, which the function gets with the argument. Where mermaid.js
+reads the whitespace of a line into the Db and draws the same without it, the
+line is no such line: the later lines of the body of a note of a state diagram
+and the lines of the body of an eventmodeling `data` block that a frame reads
+are such lines, and where the formatter aligns them, as the rules of
+[Notes](./state.md#notes) and of [Data blocks](./eventmodeling.md#data-blocks)
+do, the Db changes and the drawing does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 allows. The alignment is not the form that this row gives. Three kinds of lines
 hold their indentation in the Db: the later lines of a string of a flowchart
 label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
-`flow` of an agentflow diagram, whose text mermaid.js also reads, without the
-whitespace at its ends, as a node of the subgraph or the flow, with the columns
+`flow` or in the `global` body of an agentflow diagram, whose text mermaid.js
+also reads, without the whitespace at its ends, as a node of the subgraph or the
+flow, or as the text that decides the members of a later flow, with the columns
 of its later lines; and the lines of the arguments of a `click` call whose
 parentheses hold more than whitespace, written over lines outside the quotes,
 the line of its `)` among them, for which the function gets the same arguments.
 In the recorded pairs, which change the indentation of a label string of a
 flowchart, of a description block inside a `subgraph` of a flowchart, a swimlane
-diagram, or an ER diagram and inside a `flow` of an agentflow diagram, and of
-the lines of a `click` call of a flowchart, every version that counts and
-accepts them draws the pair the same (see
+diagram, or an ER diagram, inside a `flow` and in the `global` body of an
+agentflow diagram, and of the lines of a `click` call of a flowchart, every
+version that counts and accepts them draws the pair the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
@@ -252,29 +250,29 @@ Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 must allow the change; where none does, as for the three kinds of lines above,
 the line is kept as written. So do the lines between the `{` and the `}` of a
-description block: its text lines, which mermaid.js reads without their
-indentation but for the later lines inside such a `subgraph` or `flow`, the
-second of the three kinds above; its comment lines, which it removes with their
-indentation (in an agentflow diagram, a line there that starts with `%%` is a
-line of text); and its directive lines, which it removes, but for those between
-two lines of text inside such a `subgraph` or `flow`, whose indentation stays in
-the node, as lines of the second kind. So do the lines of a description block in
-the `global` body of an agentflow diagram, whose text decides the members of a
-later flow but whose whitespace does not; the first line of the body of a note
-of a state diagram, which mermaid.js reads without its indentation; the lines of
-the body of an eventmodeling note and of a `data` block that no frame reads,
-which no field of the Db holds; and a comment line among the arguments of a
-`click` call written over lines, which mermaid.js removes with its indentation.
-The line breaks between the lines of text of a description block stay, since
-mermaid.js keeps them in the value, and the empty lines among its lines follow
-the row Blank lines: a run of them becomes one, and none stands at the start or
-the end of the block, as Prettier prints the statements of a function body.
-Inside such a `subgraph` or `flow`, a run of empty lines and a line of
-whitespace only between two lines of text stay as written, as lines of the
+description block, each because mermaid.js reads it without its indentation or
+removes it: its text lines; its comment lines (in an agentflow diagram, a line
+there that starts with `%%` is a line of text); and its directive lines. The
+exceptions are lines of the second kind above, which stay as written: inside a
+`subgraph` of a flowchart, a swimlane diagram, or an ER diagram, inside a
+`flow`, and in the `global` body of an agentflow diagram, the later lines of
+text, and a directive line between two lines of text. So do the first line of
+the body of a note of a state diagram, which mermaid.js reads without its
+indentation; the lines of the body of an eventmodeling note and of a `data`
+block that no frame reads, which no field of the Db holds; and a comment line
+among the arguments of a `click` call written over lines, which mermaid.js
+removes with its indentation. The line breaks between the lines of text of a
+description block stay, since mermaid.js keeps them in the value, and the empty
+lines among its lines follow the row Blank lines: a run of them becomes one, and
+none stands at the start or the end of the block, as Prettier prints the
+statements of a function body. In those places, a run of empty lines and a line
+of whitespace only between two lines of text stay as written, as lines of the
 second kind, while the indentation of its first line of text, and the empty
 lines, the lines of whitespace only, and the directive lines at the start and
 the end of the block, are no part of the node. The closing `}` of a description
-block stands at the level of the line that opens it.
+block stands at the level of the line of its `{`, and the lines between the
+braces stand one level deeper than that line, also where the `{` stands on a
+line of its own after the line of the keyword.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
@@ -286,14 +284,6 @@ stands at the column of the line that opens its block, as the closing line does
 in this row. This form corrects the form of this row, as AGENTS.md (item 4) says
 of a rule whose form reads worse than another form that draws the same (see
 [Indentation](./eventmodeling.md#indentation)).
-
-The whitespace at the end of a line of text of a description block of a timeline
-diagram stays as written, as it does in the other diagram types, where
-mermaid.js draws it, though the figure of a timeline diagram does not show the
-description. The form is that of the other diagram types: no kind of exception
-is made for the one diagram type whose figure shows no description. This form
-corrects the form of this row (see
-[Multi-line values](./timeline.md#multi-line-values)).
 
 A keyword stands between two things (`a in b`) or before what it takes
 (`return x`, `typeof y`, `throw e`, and in CSS `@media screen` and
@@ -898,6 +888,23 @@ and where it does not.
 - In a flowchart, an agentflow diagram, and a kanban board, a data block
   (`@{ … }`) on one line whose line is wider than `printWidth` prints on several
   lines, one entry on each, where the lines read better than the one line.
+- A `{` that opens an `accDescr` block and stands on a line of its own after a
+  comment or a directive that stands on a line of its own stands at the level of
+  that comment or directive, and the `}` stands at the level of that `{`; where
+  only the `accDescr` line holds a directive, the `{` stands one level inside
+  the statement. This holds in every diagram type that has the block except the
+  box reading of treeview, where the `{` and the `}` stand at the level of the
+  statement, since the box syntax rejects an indented plain line. Rule 1 gives
+  no form for the `{` there: Prettier keeps a `{` that stands after a comment
+  line at the level of the line that it opens (`if (a)`, a comment line, and `{`
+  in JavaScript) and joins it to the comment in CSS (`a`, `/* c */`, and `{`).
+  The `{` at the level of the comment keeps the whole block, from the comment to
+  the `}`, one level inside its keyword, where the form at the level of the
+  statement puts the `{` and the `}` among the lines of the sibling statements.
+
+  [fixture:
+  architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+
 - In a timeline, the padding that lines the colons of periods up stays as
   written: `A    : x` above `Long : y` keeps its spaces.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
@@ -1018,6 +1025,8 @@ are:
   types and of a quadrant chart, and at its start but for a U+2028 and a U+2029
   in a quadrant chart, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
+- the spaces and tabs at the end of the lines of a description block, defined in
+  [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, defined in
