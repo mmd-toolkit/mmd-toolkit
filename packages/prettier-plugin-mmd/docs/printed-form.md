@@ -623,10 +623,15 @@ in a string of JavaScript (`"MiXeD └─ \n"`). So is a code that stands for a
 character that shows nothing or that looks like a space: `&nbsp;`, and `&#8203;`
 for a zero-width space. With the character in place of the code, a reader sees a
 space or nothing there, and cannot tell that another character stands in the
-text.
+text. A code for a character that an editor does show, such as `&amp;` and the
+`#9829;` of mermaid.js, stays a code, and the character stays the character:
+Prettier prints both `&hearts;` and `♥` as written in a paragraph of Markdown,
+and both `\u2665` and `♥` in a string of JavaScript.
 
 [fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
-packet/label-content/label-escapes]
+packet/label-content/label-escapes] [corpus fixture:
+kanban/db-grid-entity-item-label-quoted] [test:
+info/authored-values/literal-html-entity]
 
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the
@@ -760,13 +765,15 @@ no space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
 like). An editor shows such a character as a space, as a wider gap, as a line
 break, as a mark, or as nothing, and which of these depends on the character and
 on the editor. What a reader sees there may then differ from what mermaid.js
-reads, which is the same as with a space. So, beside a mark, between two units,
-at the start or the end of a line, and on a line of its own, the text reads
-better printed as the same text is with a space in place of the character:
-`title`, a no-break space, a space, and `T` in a Venn diagram are printed
-`title T`, and a U+2028 after the `end` of a subgraph of a flowchart is left
-out. Where the formatter keeps the character, or prints a line break in its
-place, this reason does not give the form.
+reads, which is the same as with a space or, where the character ends a
+statement, as with a line break. So, beside a mark, between two units, at the
+start or the end of a line, and on a line of its own, the text reads better
+printed as the same text is with that space or that line break in place of the
+character: `title`, a no-break space, a space, and `T` in a Venn diagram are
+printed `title T`, and a U+2028 after the `end` of a subgraph of a flowchart is
+left out. Where a version that counts draws another figure with either of them,
+the character stays (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
@@ -792,10 +799,7 @@ An order can say something that the drawing does not. `classDef ok`,
 stands before `click Finish`, and `stroke` and `stroke-width` stand side by
 side. The text does not show which orders say something, and once the items are
 sorted, a reader cannot get the order back. So items of one kind read better in
-the order in which they are written, and are printed in it. Statements and
-fields that begin with different keywords are not items of one kind: the `id`
-and the `text` of a requirement, `ticks` and `max` of a radar chart, `clear` and
-`complex` of a cynefin diagram, and a `title` and the sections of a pie chart.
+the order in which they are written, and are printed in it.
 
 [fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
 [fixture: venn/name-lists/name-order-keep] [fixture:
@@ -803,6 +807,33 @@ c4/statements-one-per-line/excess-order-kept] [fixture:
 eventmodeling/gwt-clauses-and-items/items-of-one-type-order-kept] [fixture:
 flowchart/comments/tab-indented-and-consecutive] [fixture:
 er/directives/before-header] [fixture: radar/hidden-forms/yaml-two-forms]
+
+Statements and fields that begin with different keywords or marks are not items
+of one kind: the `id` and the `text` of a requirement, `ticks` and `max` of a
+radar chart, `clear` and `complex` of a cynefin diagram, and a `title` and the
+sections of a pie chart. They keep their order too, and a directive between two
+items of either sort is not moved past one of them. What stands first can be
+what the author wants seen first, as the tag in `commit tag: "v1" id: "A"`, and
+a comment line can speak of the statement below it, of the one above it, or of
+all that follow. The text does not show which of these holds, so moving a
+statement or a field can take something from what the author said, or make a
+comment say something else, and nothing in the printed text shows it. This holds
+also where another order may read better, as with the `title` of a pie chart
+above its sections. Where the formatter drops the quotes of a name or a `;`,
+what stands beside them stays where it was. Prettier draws the same line: it
+prints imports, the members of a class, the keys of an object, the attributes of
+an HTML element, and the declarations of CSS in the written order, and
+[its documentation](https://prettier.io/docs/rationale#what-prettier-is-not-concerned-about)
+names moving them as something that it is not concerned about. In JavaScript, a
+linter asks for such an order, as `sort-keys` of ESLint does, so that the author
+sees each place.
+
+[fixture: requirement/fields/order-kept] [fixture:
+radar/source-order/declaration-order-kept] [fixture:
+radar/options/min-max-order-kept] [fixture:
+pie/statements-one-per-line/statement-interleaving] [fixture:
+gitgraph/cherry-pick-options/cherry-spacing] [fixture:
+architecture/source-order/authored-order]
 
 A third such reason holds for every diagram type, for a part of the text that
 mermaid.js accepts without a message and that changes nothing in the drawing.
@@ -873,6 +904,20 @@ and where it does not.
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
+- In every diagram type, a directive between two statements on one line, or
+  between the header and a statement after it, stands on a line of its own:
+  `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
+  `%%{init: {}}%%`, and `D`. A directive sets options of the whole diagram, and
+  on the line of a statement it reads as a note on that statement. Rule 1 gives
+  no form: Prettier prints a block comment between two statements before the
+  second in JavaScript and after the first in CSS.
+- In a list of an agentflow diagram or of a Gantt chart, a comma with no item
+  beside it is left out: `class ,A,,B, c` is `class A,B c`, and `includes ,a,`
+  is `includes a`. Such a comma separates nothing, and Prettier leaves it out of
+  the arguments of GraphQL, where it means nothing either. A list of commas
+  alone is one comma, since the statement needs a list.
+- In an XY chart, the title of a bar that is one word stands in quotes, as the
+  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
 
 ## The versions of mermaid.js that count
 

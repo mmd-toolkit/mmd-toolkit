@@ -688,9 +688,15 @@ JavaScript の文字列（`"MiXeD └─ \n"`）でも、これらを書かれ�
 `&nbsp;` と、幅のない空白を表す `&#8203;` がこれに当たる。
 符号の代わりにその文字を置くと、読み手には空白が見えるか、何も見えず、
 別の文字があることが分からない。
+`&amp;` や mermaid.js の `#9829;` のように、
+エディターで見える文字を表す符号も符号のまま、文字は文字のまま印字する。
+Prettier は、Markdown の段落の `&hearts;` と `♥` も、
+JavaScript の文字列の `\u2665` と `♥` も、どちらも書かれたまま印字する。
 
-[fixture: flowchart/quotes/characters-of-a-text-kept] [fixture:
-packet/label-content/label-escapes]
+[fixture: flowchart/quotes/characters-of-a-text-kept]
+[fixture: packet/label-content/label-escapes]
+[corpus fixture: kanban/db-grid-entity-item-label-quoted]
+[test: info/authored-values/literal-html-entity]
 
 ヘッダーの名前の `-beta` は、例外である。
 `-beta` つきの名前と、なしの名前の両方を、
@@ -843,12 +849,17 @@ U+3000 など）についての理由である。
 何も見せない。
 どれになるかは、文字とエディターによって違う。
 そのため、読み手がそこに見るものは、mermaid.js の読みと合わないことがある。
-mermaid.js は、空白があるときと同じに読むからである。
+mermaid.js は、空白があるときと同じに読み、その文字が文を終わらせる所では、
+改行があるときと同じに読むからである。
 そこで、記号の横、2 つの単位の間、行の始まりと終わり、その文字だけの行では、
-その文字の場所に空白を書いた同じテキストと同じに印字するほうが読みやすい。
+その文字の場所にその空白か改行を書いた、
+同じテキストと同じに印字するほうが読みやすい。
 Venn 図の `title`、改行しない空白、空白、`T` は `title T` と印字し、
 flowchart のサブグラフの `end` の後の U+2028 は落とす。
-整形器がその文字を残す所と、改行に替えて印字する所では、この理由は形を与えない。
+対象にする版のどれかが、どちらに替えても違う図を描く所では、その文字を残す。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照。
 
 [test: U+00A0 inside the brackets of a point] [test: venn: nbsp-title-separator]
 [test: U+2028 after the `end` of a subgraph] [test: U+00A0 in the indentation]
@@ -878,10 +889,6 @@ flowchart のサブグラフの `end` の後の U+2028 は落とす。
 どの順序が何かを伝えているかは、テキストからは分からず、並べ替えた後では、
 読み手は元の順序を取り戻せない。
 そのため、同じ種類の項目は、書かれた順のほうが読みやすく、その順に印字する。
-違うキーワードで始まる文と欄は、同じ種類の項目ではない。
-requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
-cynefin 図の `clear` と `complex`、
-円グラフの `title` とセクションがこれに当たる。
 
 [fixture: flowchart/statements-one-per-line/items-of-one-kind-order-kept]
 [fixture: venn/name-lists/name-order-keep]
@@ -890,6 +897,38 @@ cynefin 図の `clear` と `complex`、
 [fixture: flowchart/comments/tab-indented-and-consecutive]
 [fixture: er/directives/before-header]
 [fixture: radar/hidden-forms/yaml-two-forms]
+
+違うキーワードや記号で始まる文と欄は、同じ種類の項目ではない。
+requirement 図の `id` と `text`、radar 図の `ticks` と `max`、
+cynefin 図の `clear` と `complex`、
+円グラフの `title` とセクションがこれに当たる。
+これらも書かれた順に印字する。
+どちらの項目の間にあるディレクティブも、項目を越えて動かさない。
+先に書かれたものは、書いた人が先に見てほしいものかもしれない。
+`commit tag: "v1" id: "A"` のタグがその例である。
+コメントの行は、下の文についてのものか、上の文についてのものか、
+後に続くすべてについてのものかの、どれでもありうる。
+そのどれに当たるかは、テキストからは分からない。
+そのため、文や欄を動かすと、書いた人が伝えたことが失われたり、
+コメントが別のことを述べたりすることがあり、印字したテキストには、
+それに気付く手がかりも残らない。
+円グラフの `title` をセクションの上に置くときのように、
+別の順のほうが読みやすいかもしれない所でも、これは変わらない。
+名前の引用符や `;` を落とすときは、隣にあるものの位置は変わらない。
+Prettier も同じ所に線を引いている。
+import、クラスのメンバー、オブジェクトのキー、HTML の要素の属性、CSS の宣言は、
+書かれた順に印字し、
+[Prettier の文書](https://prettier.io/docs/rationale#what-prettier-is-not-concerned-about)
+は、これらを動かすことを、Prettier が扱わないことに挙げている。
+JavaScript では、ESLint の `sort-keys` のように、
+並べ方を求めるのはリンターなので、書いた人が 1 か所ずつ目にする。
+
+[fixture: requirement/fields/order-kept]
+[fixture: radar/source-order/declaration-order-kept]
+[fixture: radar/options/min-max-order-kept]
+[fixture: pie/statements-one-per-line/statement-interleaving]
+[fixture: gitgraph/cherry-pick-options/cherry-spacing]
+[fixture: architecture/source-order/authored-order]
 
 さらにもう 1 つ、どの図種にも当てはまる理由がある。
 mermaid.js が何も知らせずに受け付け、図を何も変えない部分についての理由である。
@@ -964,6 +1003,22 @@ AGENTS.md の 4 にある決め方で決めた形である。
   最長の名前の後に空白 1 つを置いた桁にそろえる。
 - use case 図では、ステレオタイプの中の U+2028 か U+2029 と、
   改行もディレクティブも挟まずに続くコメント行の `%%` の間に、空白 1 つを置く。
+- どの図種でも、1 行に書いた 2 つの文の間のディレクティブと、
+  見出しとその後の文の間のディレクティブは、それだけの行に置く。
+  ER 図の `C %%{init: {}}%% D` は、`C`、`%%{init: {}}%%`、`D` の 3 行になる。
+  ディレクティブは図全体の設定で、文と同じ行にあると、
+  その文についての注釈に見える。
+  規則 1 は形を与えない。
+  Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
+  CSS では前の文の後に印字する。
+- agentflow 図と Gantt 図の一覧では、隣に項目のないコンマを落とす。
+  `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+- XY チャートでは、1 語で書いた棒の題を、折れ線の題と同じに引用符で囲む。
+  `bar Costs [1, 2]` は `bar "Costs" [1, 2]` になる。
 
 ## 対象にする mermaid.js の版
 
