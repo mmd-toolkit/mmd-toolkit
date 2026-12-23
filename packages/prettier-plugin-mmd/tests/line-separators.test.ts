@@ -37038,7 +37038,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%% %%{y}%% ;  %%{z}%%",
+    "title %%{x}%% %%{y}%% ; %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of a Wardley map",
