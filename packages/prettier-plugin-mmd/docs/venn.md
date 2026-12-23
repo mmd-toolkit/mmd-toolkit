@@ -526,14 +526,23 @@ each comma: `style A fill:rgb(1,2,3)` is printed `style A fill: rgb(1, 2, 3)`.
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The whitespace before a comma, immediately after the opening `(`, and
-immediately before the closing `)` stays as written, a run of spaces and tabs
-too, and so does a function in capitals (`RGB(1,2,3)`) or one that runs over
-lines.
+Spaces and tabs before a comma, immediately after the opening `(`, and
+immediately before the closing `)` of such a function are dropped:
+`style A fill:rgb( 1 ,2,3 )` is printed `style A fill: rgb(1, 2, 3)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
+units, and after a comma it stands between two spaces (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)):
+`style A fill:rgb( 1 %%{init: {}}%% ,2,3)` is printed
+`style A fill: rgb(1%%{init: {}}%%, 2, 3)`, and
+`style A fill:rgb(1,%%{init: {}}%%2,3)` is printed
+`style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function in capitals
+(`RGB(1,2,3)`) or one that runs over lines stays as written.
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-kept] [fixture:
-colors/functions-as-written]
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped] [fixture:
+venn/directives/color-function-gaps] [fixture:
+colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):
@@ -736,15 +745,14 @@ venn-beta
 
 ### Style properties
 
-Color-function comma spacing reads through directives: the one space after a
-comma stands before a directive that follows the comma, in place of the
-whitespace that was there, and the contents of the directive and the whitespace
-after it stay as written (`rgb(1,%%{x}%%  2,3)` is printed
-`rgb(1, %%{x}%%  2, 3)`).
+Color-function comma spacing reads through directives: a directive that follows
+a comma stands between two spaces, in place of the whitespace that was there,
+and its contents stay as written, a `)` among them (`rgb(1,%%{x}%%  2,3)` is
+printed `rgb(1, %%{x}%% 2, 3)`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`.
 
-[fixture: style-properties/word-run-directive-parenthesis-kept]
+[fixture: style-properties/color-function-directive-with-parenthesis]
 
 A property is printed `key: value`, with no space before the colon and one after
 it, and the properties are separated by a comma and one space
@@ -767,10 +775,11 @@ value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
 runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. Whole rgb/rgba
-tokens, including their component gaps, stay as written; a quoted value is
-printed without quotes as [Quotes](#quotes) says; key case stays because
-changing it changes the drawing in every version that counts (see
+written, as Prettier prints `//    spaced   text` as written. The whitespace
+inside the parentheses of an rgb/rgba token is printed as [Colors](#colors)
+says; a quoted value is printed without quotes as [Quotes](#quotes) says; key
+case stays because changing it changes the drawing in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 repetitions and separate statements stay as written. A kept prefix overrides
 punctuation spacing so colon-to-hash gaps cannot change semicolon selection.
@@ -795,7 +804,7 @@ venn/style-properties/style-color-kept] [fixture:
 venn/style-properties/colon-directive-before-hash-kept] [corpus fixture:
 venn/db-form-style-rgb] [fixture:
 venn/style-properties/style-color-space-differs] [fixture:
-venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
+venn/style-properties/color-function-directive-with-parenthesis] [fixture:
 venn/style-properties/style-parentheses-comment-line-kept] [fixture:
 venn/style-properties/style-common-comment] [fixture:
 venn/style-properties/style-order-kept] [fixture:
@@ -1194,23 +1203,19 @@ venn-beta
 Standalone directives align with nearby statements (see
 [Indentation](#indentation)); inline directives retain their containing line,
 order and contents, and are placed in their gaps as under
-[Directives](./flowchart.md#directives), except in the gaps of a color function.
-After its `(`, before a comma, and before its `)`, where the whitespace stays as
-written (see [Colors](#colors)), the whitespace on both sides of a directive
-stays as written; after a comma, which is printed with one space after it, the
-whitespace after a directive stays as written (see
-[Style properties](#style-properties)). In a function that stays as written, in
-capitals (`RGB(`) or over lines, a directive stays as written with the function
-(see [Colors](#colors)). A leading directive retains the positive versus zero
-logical indentation of implicit versus explicit text, choosing exterior
-indentation before the first directive while keeping its internal gap relations.
-Directives inside a label, unclosed directives and directives at the end of the
-text keep their boundaries; no embedded data is reformatted. Swapping two inline
-`init` directives that set the same option changes the drawing.
+[Directives](./flowchart.md#directives), those of a color function included. In
+a function that stays as written, in capitals (`RGB(`) or over lines, a
+directive stays as written with the function (see [Colors](#colors)). A leading
+directive retains the positive versus zero logical indentation of implicit
+versus explicit text, choosing exterior indentation before the first directive
+while keeping its internal gap relations. Directives inside a label, unclosed
+directives and directives at the end of the text keep their boundaries; no
+embedded data is reformatted. Swapping two inline `init` directives that set the
+same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
-venn/directives/color-function-gaps-kept] [fixture:
-venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
+venn/directives/color-function-gaps] [fixture:
+venn/style-properties/color-function-directive-with-parenthesis] [fixture:
 venn/directives/function-as-written-directive-kept] [fixture:
 venn/directives/directive-in-value] [fixture:
 venn/directives/declaration-trailing-directive]

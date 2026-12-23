@@ -28,7 +28,10 @@ import {
   textReadBeforeLineRule,
 } from "./source.ts"
 
-/** The text to print in place of the token or node at an offset. */
+/**
+ * The text to print in place of what stands from an offset to `end`, which is
+ * at least one character.
+ */
 export interface Respelling {
   readonly end: number
   readonly text: string

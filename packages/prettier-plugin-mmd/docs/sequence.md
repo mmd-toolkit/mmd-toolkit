@@ -834,28 +834,36 @@ alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
 browser-compat-data records no first version; the printer touches these as well.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
-`box rgb (33,66,99) Team`, and a `rect` with more text than the function.
-Whether there is whitespace before a comma, immediately after the opening `(`,
-and immediately before the closing `)` stays as written, and a run of spaces and
-tabs there is printed as one space, as between any two tokens (see
-[Whitespace between tokens](#whitespace-between-tokens)).
+`box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
+and tabs before a comma, immediately after the opening `(`, and immediately
+before the closing `)` of such a function are dropped:
+`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
+as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
+units, and after a comma it stands between two spaces (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)):
+`rect rgb( 1 %%{init: {}}%% ,2,3)` is printed `rect rgb(1%%{init: {}}%%, 2, 3)`,
+and `rect rgb(1,%%{init: {}}%%2,3)` is printed
+`rect rgb(1, %%{init: {}}%% 2, 3)`.
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-printed-as-one-space] [fixture:
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped] [fixture:
+directives/color-function-gaps] [fixture:
+colors/function-directive-touching-comma] [fixture:
 colors/function-single-tab-printed-as-one-space] [fixture:
-colors/function-comma-runs-printed-as-one-space] [fixture:
-colors/function-open-paren-single-tab-printed-as-one-space] [fixture:
-colors/function-before-comma-single-tab-printed-as-one-space] [fixture:
-colors/function-close-paren-single-tab-printed-as-one-space] [fixture:
+colors/function-comma-runs-printed-as-comma-space] [fixture:
+colors/function-open-paren-single-tab-dropped] [fixture:
+colors/function-before-comma-single-tab-dropped] [fixture:
+colors/function-close-paren-single-tab-dropped] [fixture:
 colors/function-after-comma-tab-run-printed-as-one-space] [fixture:
 colors/function-after-comma-space-tab-mix-printed-as-one-space] [fixture:
-colors/rect-leading-and-comma-padding-kept] [fixture:
-colors/rect-open-paren-padding-kept] [fixture:
-colors/rect-close-paren-padding-kept] [fixture:
-colors/box-open-paren-padding-kept] [fixture:
-colors/box-close-paren-padding-kept] [fixture: colors/box-comma-padding-kept]
-[fixture: colors/functions-as-written] [fixture:
-colors/functions-beside-comment-marks-and-directives]
+colors/rect-leading-and-comma-padding-dropped] [fixture:
+colors/rect-open-paren-padding-dropped] [fixture:
+colors/rect-close-paren-padding-dropped] [fixture:
+colors/box-open-paren-padding-dropped] [fixture:
+colors/box-close-paren-padding-dropped] [fixture:
+colors/box-comma-padding-dropped] [fixture: colors/functions-as-written]
+[fixture: colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -2273,20 +2281,15 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive has a space on each side where the gap has a space. In the gaps of a
-color function of a `rect` or of the color of a `box`, it is placed otherwise:
-after the `(`, before a comma, and before the `)`, the whitespace on both sides
-of the directive stays as written, a run too (see [Colors](#colors)), and after
-a comma, which is printed with one space after it, the whitespace after the
-directive stays as written (see [Colors](#colors)). In a function that stays as
-written, such as one in capitals (`RGB(`), the directive stays as written with
-it.
+directive has a space on each side where the gap has a space. The gaps of the
+color function of a `rect` or of a `box` are such gaps (see [Colors](#colors)).
+In a function that stays as written, such as one in capitals (`RGB(`), the
+directive stays as written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
-[fixture: directives/block-lines-kept] [fixture:
-directives/color-function-gaps-kept] [fixture:
-directives/function-as-written-directive-kept]
+[fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
+[fixture: directives/function-as-written-directive-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

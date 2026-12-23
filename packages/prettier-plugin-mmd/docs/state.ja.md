@@ -1033,8 +1033,10 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` と `classDef k fill:url( a,b )` は、
-括弧の両端の空白を残します。
+`classDef k fill:url( a,b )` は、
+括弧の両端の空白とタブを取り除いて `classDef k fill: url(a,b)` と印字し、
+`style A fill:url( a,b )` はそれを残します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、

@@ -15,6 +15,7 @@ import {
   findStyleColon,
   isHexDigit,
   readStyles,
+  paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
 import {
@@ -183,8 +184,8 @@ export function printStyleUnitSpacing(source: Source, style: Node): Doc {
 function printWordGaps(source: Source, start: number, end: number): Doc {
   const parts: Doc[] = []
   let position = start
-  for (const { range } of styleRunEdits(source, start, end)) {
-    parts.push(printAsWritten(source, position, range[0]), " ")
+  for (const { range, replacement } of styleRunEdits(source, start, end)) {
+    parts.push(printAsWritten(source, position, range[0]), replacement)
     position = range[1]
   }
   parts.push(printAsWritten(source, position, end))
@@ -209,6 +210,7 @@ export function addWordGapEdits(
   edits: TextEdit[],
   joinsFormFeeds = false,
   reading?: StyleReading,
+  keepsPadding = false,
 ): void {
   // The start of a style that goes on with a string, a comment, or `url(` of
   // the style before it lies inside it, and the runs there are characters of
@@ -218,12 +220,22 @@ export function addWordGapEdits(
   const colon = reading?.colon ?? findStyleColon(source, start, end)
   const hasColon = colon !== -1
   const startsAfterWord = start > range[0]
+  // A style that goes on with the `url(` of the style before it holds the
+  // `)` of that `url(`.
+  const closing =
+    !keepsPadding &&
+    reading?.startsInKeptRegion &&
+    source.text[start - 1] === ")"
+      ? paddingBeforeParenthesisEdit(source, range[0], start - 1)
+      : undefined
+  if (closing !== undefined) edits.push(closing)
   for (const edit of styleRunEdits(
     source,
     start,
     end,
     joinsFormFeeds,
     startsAfterWord,
+    keepsPadding,
   )) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
@@ -325,6 +337,12 @@ export interface StyleListUse {
    * 10.9.8; docs/compatibility.md, Whitespace at the end of a style).
    */
   readonly joinsFormFeeds?: boolean
+  /**
+   * The spaces and tabs just inside a parenthesis stay: the `style` of a state
+   * diagram, which 10.9.8 reads as states and the description of one, and draws
+   * as it is (docs/compatibility.md, Styles that are drawn the same).
+   */
+  readonly keepsParenthesisPadding?: boolean
   /**
    * The text of the last style reaches over the whitespace after it, as in a
    * treemap, where the style runs to the end of the line: that whitespace is
@@ -527,6 +545,7 @@ export function normalizeStyleList(
     escapesComma = false,
     collapsesWordGaps = false,
     joinsFormFeeds = false,
+    keepsParenthesisPadding = false,
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
@@ -599,7 +618,14 @@ export function normalizeStyleList(
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
       })
       if (collapsesWordGaps) {
-        addWordGapEdits(source, core, edits, joinsFormFeeds, reading)
+        addWordGapEdits(
+          source,
+          core,
+          edits,
+          joinsFormFeeds,
+          reading,
+          keepsParenthesisPadding,
+        )
       }
     }
     if (trimsEnd && comma === to && core[1] < comma) {
