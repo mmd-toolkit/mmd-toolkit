@@ -2716,6 +2716,8 @@ classDiagram
 を参照してください。
 従来の複数行の配置で値を語より1段深く置き、
 値が方向文として読まれるのを防ぎます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: multi-line-statements/title-next-direction-tb]
 [fixture: class/multi-line-statements/direction-directive-in-value-kept]

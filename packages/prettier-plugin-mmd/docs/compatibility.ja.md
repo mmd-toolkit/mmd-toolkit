@@ -905,6 +905,7 @@ railroad、swimlane、agentflow、use case。
 | [mindmap](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)                                | 長い形のテキストの角括弧の内側の空白かタブ                                                                                                                                                                                                                                           | それらのないテキスト                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が、それらのない形を違う形に描く                                                                          | [fixture: mindmap/shapes/inner-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [mindmap](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)                                | 形のテキストの先頭のタブ                                                                                                                                                                                                                                                             | それのないテキスト                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、それのない形を違う形に描く                                                | [fixture: mindmap/shapes/inner-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [mindmap](./mindmap.ja.md#インデント)                                                             | `tabWidth: 0` で根の下に字下げした子                                                                                                                                                                                                                                                 | 根と同じ桁の子                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: mindmap/indentation/tab-width-0]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [mindmap](./mindmap.ja.md#インデント)                                                             | 子を持つノードより上の、1 段と違う幅の段                                                                                                                                                                                                                                             | その段を 1 段の幅にする                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 は別の形を違って描く                                                                                      | [fixture: mindmap/indentation/step-widths-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [mindmap](./mindmap.ja.md#飾り行)                                                                 | `::icon( )`                                                                                                                                                                                                                                                                          | `::icon()`                                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 対象の全版: 10.9.8、11.7.0 がもう一方の形を違って描く。11.17.2、12.0.0、12.3.0 がもう一方の形で違う SVG を描く                    | [fixture: mindmap/decorations/blank-icon-and-class-one-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [mindmap](./compatibility.ja.md#テキストの引用符)                                                 | `a["x)"]`                                                                                                                                                                                                                                                                            | `a[x)]`                                                                            | [3](./printed-form.ja.md#3-綴り)                      | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                      | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [mindmap](./compatibility.ja.md#テキストの引用符)                                                 | `h("-x")`、`f(-"x"-)`                                                                                                                                                                                                                                                                | 引用符のない文字                                                                   | [3](./printed-form.ja.md#3-綴り)                      | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -16234,6 +16235,8 @@ C4 図の `accTitle: %% c Text` は `%% c Text` という title を持ちます�
 コメント行は、それが隔てる 2 つの部分の間に残ります。
 この節を参照する図種のすべてで、コメントを 2 つの部分の間に置き、
 コメント行とその後ろの部分を文より 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 ほかの規則が配置を書かれたまま残す所は別で、
 行を動かすと mermaid.js が描くものが変わる所や、
 動かすと mermaid.js がテキストを拒否する所などです。
@@ -18960,6 +18963,8 @@ mermaid.js は sankey 図を CSV として読みます。
 - コメント行や指令を含む文は必要な改行を残し、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
+  この列の理由は、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -19067,6 +19072,8 @@ mermaid.js は sankey 図を CSV として読みます。
 - コメント行や指令を含む点とアクセシビリティの文は必要な改行を残し、
   [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえ、
   継続行を文より 1 段深く置きます。
+  この列の理由は、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -20216,6 +20223,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 コロン形式のアクセシビリティは注釈の改行を残し、
 値の外側の構造と独立した注釈を継続行として字下げし、文より 1 段深く置きます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 説明ブロックの独立したディレクティブは本文にそろえ、内容と接触は変えません。
 図固有の `title` と `accDescription` の値の前置空白、方向の文字を含む行、
 セミコロンの保護、コメントで結合される領域は、それぞれの保持規則に従います。
@@ -21335,6 +21344,8 @@ Prettier は `if(a){b();}` の `b();` をブロックより 1 段内側に印字
 
 class のスタイル区切りの独立した注釈類とスタイルの継続行は、
 `classDef` より1段内側にそろえます。
+この列の理由は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 スタイル本文と、複数行にわたる文のセミコロンが保護する区間は変えません。
 
 [fixture: treemap/style-gaps/css-comment]
@@ -21778,9 +21789,12 @@ IR の規則 2 つ、EBNF の選択肢 2 つ、
 中身を解析しない 1 つの項目として保ち、周囲の文法を構造に沿って字下げします。
 構築子の後ろに改行があれば、両方の括弧を継続行として字下げし、
 引数をさらに1段深く置きます。
+[コメント](./railroad.ja.md#コメント)を参照。
 値の中のセミコロンは、この配置を妨げません。
 `style` や `classDef` を含む行と無視されるセミコロンは、保護した配置を使います。
 EBNF、ABNF、PEG は平坦な配置を保ちます。
+行は折り返しません。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
 [fixture: railroad/comments/ir-leaf-value-comments]
 [fixture: railroad/comments/ir-leaf-boundary-comments]
