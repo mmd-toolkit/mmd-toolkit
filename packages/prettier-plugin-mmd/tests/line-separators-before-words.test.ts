@@ -182,6 +182,21 @@ const printedAsSpaces: readonly Example[] = [
     'flowchart LR\n  A\n  click\u2028A cb "t"\n',
     'flowchart LR\n  A\n  click A cb "t"\n',
   ],
+  [
+    "state: U+2028 before a word",
+    "stateDiagram-v2\n  state\u2028X\n",
+    "stateDiagram-v2\n  state X\n",
+  ],
+  [
+    "state: U+2028 between an arrow and an id",
+    "stateDiagram-v2\n  A -->\u2028B\n",
+    "stateDiagram-v2\n  A --> B\n",
+  ],
+  [
+    "state: U+2028 before the name of a composite state",
+    "stateDiagram-v2\n  state\u2028X {\n    A\n  }\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
 ]
 
 const keptAsWritten: readonly Example[] = [
@@ -249,21 +264,6 @@ const keptAsWritten: readonly Example[] = [
     "state: U+2028 before a string that holds direction",
     'stateDiagram-v2\n  state\u2028"direction LR" as A\n',
     'stateDiagram-v2\n  state\u2028"direction LR" as A\n',
-  ],
-  [
-    "state: U+2028 before a word",
-    "stateDiagram-v2\n  state\u2028X\n",
-    "stateDiagram-v2\n  state\u2028X\n",
-  ],
-  [
-    "state: U+2028 between an arrow and an id",
-    "stateDiagram-v2\n  A -->\u2028B\n",
-    "stateDiagram-v2\n  A -->\u2028B\n",
-  ],
-  [
-    "state: U+2028 before the name of a composite state",
-    "stateDiagram-v2\n  state\u2028X {\n    A\n  }\n",
-    "stateDiagram-v2\n  state\u2028X {\n    A\n  }\n",
   ],
   [
     "gantt: U+2028 between two words of a title",

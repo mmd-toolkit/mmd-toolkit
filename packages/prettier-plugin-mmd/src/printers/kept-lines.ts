@@ -2922,7 +2922,7 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
-function directionStretchesOf(source: Source, offset: number): Range[] {
+export function directionStretchesOf(source: Source, offset: number): Range[] {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return []
   const line = lineStartOf(source, offset)

@@ -2875,7 +2875,8 @@ stateDiagram-v2
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
 
-U+2028 か U+2029 を含む行は、書かれたまま残します。
+トークン、コメント、ディレクティブの中に U+2028 か U+2029 を含む行は、
+書かれたまま残します。
 別名の 2 つ目の説明も、その文字の後の空白も含めて残します。
 `state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、書かれたまま残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
@@ -2920,20 +2921,24 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 [test: state: U+2028 before a comment line that a number-sign comment follows]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
-その内側以外に区切り文字があれば、行は書かれたまま残します。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
-[test: state exterior separator keeps the line]
+[test: state exterior separator before a word]
 [test: state separator with comment stays written]
 
-行の中のトークンの後で、`:`、`:::`、`[`、`"` の前にある U+2028 と U+2029 は、
-もう 1 つの例外です。
-その隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
-行のそのような文字がすべてそうなら、空白とタブと同じに印字します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+`:`、`:::`、`[`、`"`、語の前に立つか、行末にある U+2028 と U+2029 は、
+空白とタブと同じに印字します。
+隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
+ただし、行のそのような文字がすべてそうである場合に限ります。
+理由は、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が、空白でもタブでもない空白の文字について述べるとおりです。
+[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 `A`、U+2028、`: a` は `A: a` に印字します。
-`A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
-`state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
+`A -->`、U+2028、`[*]` は `A --> [*]` に、`A -->`、U+2028、
+`B` は `A --> B` に印字します。
+`state`、U+2028、`X {` は `state X {` に印字します。
+U+2028 だけの行は空行に、U+2028 が続く `}` は `}` に印字します。
 `classDef` 文は、書かれたまま残します。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
@@ -2943,8 +2948,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取ります。
 `state`、U+2028、`"direction LR" as A` と、`A`、U+2028、`: x direction`、改行、
 `LR` は、空白に替えると対象の版すべてで描きが変わります。
-
-後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かない隙間は、
+記号の前の隙間は、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かなければ、
 ほかと同じに印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 `A : direction TB`、U+2028、`: x` は `A : direction TB : x` に印字します。
@@ -2956,12 +2961,22 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-語の前の U+2028 と U+2029 は、記号の前のものが空白と同じに印字されるのに対し、
-書かれたまま残します。
-`A -->`、U+2028、`B` と、本体を開く `state`、U+2028、`X {` がそうです。
+
+語の前の隙間は、方向の行を持つ行ではすべて残します。
+`A --> B`、U+2028、`direction LR` を空白に替えると、
+全体が 1 つの方向の行になり、矢印は描かれません。
+記号か語の前の隙間は、
+その文字が mermaid.js の探す文字列を終わらせる所でも残します。
+そこでは、対象にする版が空白を拒否するか、別の図を描くからです。
+行の後ろの擬似状態の印の前がそうです（`state a`、U+2028、
+`[[fork]]` や `b <<fork>>`）。
+名前が 2 つ以上前に立つ `{` の前もそうです（`state a`、U+2028、`b {`）。
+矢印や `{` のようなほかのものの前の隙間も残します（`state a b`、U+2028、`{`）。
+行末の隙間は、`%` で始まる行の前にあれば残します。
 
 `style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
 語で始まるスタイルの前では、書かれたまま残します。
+文の終わりにあるものも残します。
 `style A`、U+2029、`fill:#f00` と、`style A fill:#f00,`、U+2029、
 `stroke:#00f` は、書かれたまま残ります。
 `,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
@@ -3028,14 +3043,18 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 before the first style of a style statement of a state]
 [test: U+2029 at the start of a line before the bracket of a state]
 [test: U+2028 before the colon in a classDef line of a state stays]
+[test: a line that holds only U+2028] [test: U+2028 at the start of a line
+before a mark after a transition] [test: U+2028 before a fork mark in brackets
+stays] [test: U+2028 before a choice mark in brackets stays] [test: U+2028 at
+the end of a style statement of a state] [test: U+2028 before an arrow of a
+state] [test: U+2028 before the brace of a composite statement] [test: a
+direction line after U+2028] [test: a pseudostate mark after U+2028] [test: a
+second name before a brace that U+2028 separates from it]
 
-それを開く行に持つ composite の文は、その文字を残し、
+開く行がその文字を残す composite の文は、文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
 本体には通常の字下げの規則を使います。
-閉じる行にあるときも同じです。
-`state A {`、本体の行 `B`、U+2028 が後ろにある `}` では、
-`}` の後ろの空白を文字ごと書かれたまま残し、本体は字下げします。
 
 [corpus fixture: state/lex-state-two-names-body]
 
@@ -3046,8 +3065,7 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2028 after the closing brace at the end of the text]
 [test: U+2028 on the opening and on the closing line of a composite statement]
 
-入れ子になった composite の文も、2 つの閉じる行がどうであっても、
-同じように印字します。
+入れ子になった composite の文も、同じように印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は入れ子の各ブロックに適用し、
 本文をそれぞれの開始行より 1 段深く置きます。
 Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
@@ -3055,15 +3073,12 @@ Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
 [test: U+2028 on the closing lines of a composite statement and of one in its body]
 [test: U+2028 on the closing lines of three nested composite statements]
 
-本体にその文字を含む行がある複合文、本体が空で、
-閉じる行がその文字を含む複合文（`state A {`、空白だけの行、`}`。
-字下げするブロックがないので、その行は書かれたままです）、
-閉じる `}` が行頭にない複合文（`B }` や、前にディレクティブがある場合）、
-閉じる行で文字の後にコメント行か、別の規則が残す `;` がある複合文は、
-文全体を書かれたまま印字し、本体の字下げは、
-直しません（[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) と、
+閉じる行がその文字を残す複合文は、文全体を書かれたまま印字し、
+本体の字下げは直しません。
+別の規則が残すコメント行か `;` が、その文字の後にある場合がそうです。
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) と、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-を参照）。
+を参照してください。
 
 [test: U+2028 on a line of the body of a composite statement]
 [test: U+2028 on the closing line of a composite statement with an empty body]
