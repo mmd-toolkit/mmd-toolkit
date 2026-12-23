@@ -21726,10 +21726,12 @@ following sibling uses `├── `, the last sibling `└── `, and continui
 `│   `. This redrawing corrects the form of
 [rule 3](./printed-form.md#3-a-spelling): the box characters show the structure
 on each line, which indentation shows only in the columns of the lines below,
-and drawn from the tree they say what mermaid.js reads. Light strokes, two
-dashes and four-column cells give one form to branches and guides that are
-already being drawn anew; keeping only authored weights would mix two ways of
-drawing. Mixed or prefixed roots all receive root branches; otherwise roots and
+and drawn from the tree they say what mermaid.js reads. A text that only
+[decorations](./treeview.md#decorations) would keep a box diagram has no branch
+to draw and is printed with indentation. Light strokes, two dashes and
+four-column cells give one form to branches and guides that are already being
+drawn anew; keeping only authored weights would mix two ways of drawing. Mixed
+or prefixed roots all receive root branches; otherwise roots and
 first-generation branches start at column one, since some of the versions that
 count reject a root that stands one level in (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).

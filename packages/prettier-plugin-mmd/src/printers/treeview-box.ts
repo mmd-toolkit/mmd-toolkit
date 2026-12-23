@@ -26,6 +26,7 @@ import {
 } from "./source.ts"
 import type { TreeviewLine, TreeviewPhysicalLine } from "./treeview-layout.ts"
 import {
+  isMetadataLine,
   isTreeviewCommonStatement,
   treeviewPhysicalLines,
 } from "./treeview-layout.ts"
@@ -61,32 +62,23 @@ export type TreeviewBoxPlan =
     }
 
 /**
- * Whether a line of a name or of the text of an `accDescr` block holds nothing
- * but `│`, `┃`, and whitespace, and at least one of the two bars.
+ * Whether a line of a name or of the text of an `accDescr` block, one that
+ * starts inside it, holds nothing but `│`, `┃`, and whitespace, and at least
+ * one of the two bars.
  */
 function isBarLineOfValue(
   line: TreeviewPhysicalLine,
   values: readonly Node[],
 ): boolean {
   const characters = [...line.text]
+  const offset = line.offsets[0]
   return (
     characters.some((character) => character === "│" || character === "┃") &&
     characters.every(
       (character) =>
         isWhitespace(character) || character === "│" || character === "┃",
     ) &&
-    isLineOfValue(line, values)
-  )
-}
-
-/** Whether a line starts inside a name or the text of an `accDescr` block. */
-function isLineOfValue(
-  line: TreeviewPhysicalLine,
-  values: readonly Node[],
-): boolean {
-  const offset = line.offsets[0]
-  return values.some(
-    (value) => value.range[0] < offset && offset < value.range[1],
+    values.some((value) => value.range[0] < offset && offset < value.range[1])
   )
 }
 
@@ -417,43 +409,38 @@ export function planTreeviewBox(
       physicalLineAt(decoration.range[0]),
     ),
   )
-  // A line of a value keeps its box characters, whatever its shape.
+  // Whether the printed text has a box character on a line that selects the
+  // mode, decorations aside: a branch that the printer draws, or a character
+  // that stays where it is written. A written branch prefix goes, also the one
+  // of a common statement or of an annotation, so that its characters do not
+  // count, and a `title`, `accTitle` or `accDescr` line that loses one no
+  // longer selects the mode. A line of a value has no prefix, and keeps all of
+  // its own.
   const remainingSelector =
     columns.length > 0 ||
-    physical.some(
-      (line) =>
-        line.candidate &&
-        !selectingLines.has(line) &&
-        (line.prefix === null || isLineOfValue(line, values)) &&
-        [...line.text].some((character) =>
-          treeviewBoxCharacters.includes(character),
-        ),
-    )
-  // A text that only its decorations read as a box diagram is read the same
-  // with indentation, so they go, unless a value holds a line of nothing but
-  // `│`, which only the box diagram leaves out of it: then one of them stays
-  // (docs/treeview.md, Decorations).
-  const onlySelectors =
-    !remainingSelector &&
-    selectingDecorations.length > 0 &&
-    physical.every(
-      (line) =>
-        !line.candidate ||
-        selectingLines.has(line) ||
-        ![...line.text].some((character) =>
-          treeviewBoxCharacters.includes(character),
-        ),
-    )
+    physical.some((line) => {
+      if (!line.candidate || selectingLines.has(line)) return false
+      const kept = line.offsets.flatMap((offset, index) =>
+        prefixes.some(
+          (prefix) => prefix.range[0] <= offset && offset < prefix.range[1],
+        )
+          ? []
+          : [line.text[index]],
+      )
+      return (
+        !isMetadataLine(kept.join("").trimStart()) &&
+        kept.some((character) => treeviewBoxCharacters.includes(character))
+      )
+    })
+  // A text that only its decorations would still read as a box diagram is read
+  // the same with indentation, so they go, unless a value holds a line of
+  // nothing but `│`, which only the box diagram leaves out of it: then one of
+  // them stays (docs/treeview.md, Decorations).
+  const onlySelectors = !remainingSelector && selectingDecorations.length > 0
   const needsSelector =
     onlySelectors && physical.some((line) => isBarLineOfValue(line, values))
   const keptSelectors = new Set<Node>(
-    remainingSelector
-      ? []
-      : needsSelector
-        ? selectingDecorations.slice(0, 1)
-        : onlySelectors
-          ? []
-          : selectingDecorations,
+    needsSelector ? selectingDecorations.slice(0, 1) : [],
   )
   if (!remainingSelector && selectingDecorations.length === 0)
     reasons.add("redraw removes the box-mode selector")

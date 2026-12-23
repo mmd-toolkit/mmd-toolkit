@@ -91,8 +91,8 @@ indentation-mode input into a box diagram. Redrawing makes `├`, `└`, and `�
 what mermaid.js reads; moving only the authored characters' columns would leave
 a `├` on a last child or a `│` where no sibling follows. Preserve the mode and
 the reading of enclosed box forms, using the body-retention conditions in Branch
-prefixes. Common statement prefixes are removed and ordinary common statements
-use column one, so they do not appear as children.
+prefixes. Common statement prefixes are removed and, in a box diagram, ordinary
+common statements use column one, so they do not appear as children.
 
 Box characters inside a comment line do not select box mode; in indentation mode
 that comment aligns with the following statement.
@@ -356,18 +356,19 @@ Choose body retention once before drawing. Keep the complete body as written if
 an outer prefix or its separator crosses arbitrary text, a directive, selected
 semicolon or comment region, or a decoration line crosses shared trivia. This
 keeps characters that redrawing would otherwise drop. Also retain it for fixed
-source row boundaries, unsafe annotation moves, loss of box mode, changed
-effective indentation of a prefix inside a value, or a newly added/removed
-branch changing owned value tabs or tails. An annotation moved after an existing
-`##` description would be read as description text; an intervening comment must
-also keep its place. Splitting a box-mode logical line also retains the body
-when it would expose leading Unicode whitespace in a name on a new unprefixed
-line, and where drawing a branch would give one to a node that ends at a U+2028
-or U+2029 before a comment region or a directive (see
-[Line terminators and unicode](#line-terminators-and-unicode)). These conditions
-compose; one protected row can determine the first positive branch column for
-every other row. Body-retained diagrams are exempt from visual agreement. Names,
-values, arbitrary prefix text and shared trivia are never discarded.
+source row boundaries, unsafe annotation moves, loss of box mode in a text with
+no decoration that selects it, changed effective indentation of a prefix inside
+a value, or a newly added/removed branch changing owned value tabs or tails. An
+annotation moved after an existing `##` description would be read as description
+text; an intervening comment must also keep its place. Splitting a box-mode
+logical line also retains the body when it would expose leading Unicode
+whitespace in a name on a new unprefixed line, and where drawing a branch would
+give one to a node that ends at a U+2028 or U+2029 before a comment region or a
+directive (see [Line terminators and unicode](#line-terminators-and-unicode)).
+These conditions compose; one protected row can determine the first positive
+branch column for every other row. Body-retained diagrams are exempt from visual
+agreement. Names, values, arbitrary prefix text and shared trivia are never
+discarded.
 
 [test: treeview/branch-prefixes/uppercase-entity-and-tab-column]
 
@@ -666,29 +667,42 @@ line, before the continuing tree, as the box-tree correction of
 tree that mermaid.js reads has it: the annotation adds no child node, so its
 branch would show a child that the tree does not have. This replaces stale
 verticals, heavy lines and dash-only shapes with the tree's continuation. Where
-only decorations make the text a box diagram, the diagram has no branch to draw,
-so every one of them goes and the text is printed with indentation, its
-statements one level below the header, as
-[rule 3](./printed-form.md#3-a-spelling) gives the indentation form: `─` on a
-line between the nodes `R` and `S` leaves the blank line of a removed decoration
-between them. mermaid.js draws the written and the printed form the same in
-every version that counts and accepts them (see
+the printed text would have no box character outside its decorations, so that
+only they would keep it a box diagram, the diagram has no branch to draw: every
+one of them goes, and the text is printed with indentation, its statements one
+level below the header, as [rule 3](./printed-form.md#3-a-spelling) gives the
+indentation form. `─` on a line between the nodes `R` and `S` leaves the blank
+line of a removed decoration between them. A box character that the printed text
+loses does not count: a branch written before a `title`, an `accTitle`, or an
+`accDescr` line is removed, and mermaid.js leaves a line that then starts with
+one of these words out of the mode test, so that the `─` of `title a─b` selects
+no box mode either. mermaid.js draws the written and the printed form the same
+in every version that counts and accepts them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 In such a text, where a quoted name or the block of an `accDescr` holds a line
-of nothing but `│` and whitespace, one decoration stays, the first, and the
-others go. mermaid.js draws such a line in indentation mode and leaves it out in
-box mode, so that some of the versions that count draw another name or
-description where the only selector of a text that holds such a line is deleted
-(see
+of nothing but `│`, `┃`, and whitespace, one decoration stays, the first, and
+the others go. A decoration that stays in the gap before an `accDescr` opener
+keeps that whole gap; the rest of the block and the body are formatted as usual,
+so that only that gap stays as written. mermaid.js draws such a line of a value
+in indentation mode and leaves it out in box mode, so that some of the versions
+that count draw another name or description where the only selector of a text
+that holds such a line is deleted (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where a line of a quoted name or of the block of an `accDescr` holds a box
-character, that line keeps the text a box diagram, so that no other decoration
-is needed for it. Keep value-owned decoration spans unchanged. Shared trivia on
-a decoration line invokes body retention rather than deletion.
+Where another line of a quoted name or of the block of an `accDescr` holds a box
+character, that line keeps the text a box diagram, so that no decoration is
+needed for it. Keep value-owned decoration spans unchanged. Shared trivia on a
+decoration line invokes body retention rather than deletion.
 
 [fixture: treeview/decorations/sole-selectors-removed] [fixture:
 treeview/decorations/value-box-line-keeps-box-mode] [fixture:
 treeview/decorations/value-bar-line-one-selector-kept] [fixture:
+treeview/decorations/value-heavy-bar-line-one-selector-kept] [fixture:
+treeview/decorations/prefixed-title-value-bar-line-one-selector-kept] [fixture:
+treeview/decorations/block-box-line-keeps-box-mode] [fixture:
+treeview/decorations/prefixed-title-selectors-removed] [fixture:
+treeview/decorations/prefixed-accessibility-selectors-removed] [fixture:
+treeview/decorations/prefixed-annotation-selectors-removed] [fixture:
+treeview/decorations/prefixed-annotation-box-character-keeps-box-mode] [fixture:
 treeview/decorations/explicit-empty-description-trivia] [fixture:
 treeview/decorations/pending-name-before-first-root] [fixture:
 treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
@@ -2563,17 +2577,18 @@ comment or directive (the
 that level), except in box mode, where the `{` and the `}` stand at the level of
 the statement. Mermaid discards indentation after LF from the description. The
 body uses the configured indentation, including tabs and the positive minimum
-step at width zero. In box mode remove ordinary keyword/opener prefixes and
-place the common statement at column one, while keeping the authored columns of
-every line of text of the body, the first one included: indenting a plain
-physical line can make box syntax reject it. A comment line and a directive line
-stand one level inside the line that holds the `{`, as they do outside box mode.
-Value-owned box geometry still keeps its complete brace span. The first
-effective `}` remains the closer. Unsafe removal follows Branch prefixes,
-including common-value tabs. A mode selector that stays in the opener gap keeps
-just that gap, as described in Decorations. The whitespace before the `}` is no
-text, so the `}` stays aligned with the line that holds the `{` in every pass,
-also after a comment line.
+step at width zero. Where only [decorations](#decorations) made the text a box
+diagram, the block stands as in indentation mode. In box mode remove ordinary
+keyword/opener prefixes and place the common statement at column one, while
+keeping the authored columns of every line of text of the body, the first one
+included: indenting a plain physical line can make box syntax reject it. A
+comment line and a directive line stand one level inside the line that holds the
+`{`, as they do outside box mode. Value-owned box geometry still keeps its
+complete brace span. The first effective `}` remains the closer. Unsafe removal
+follows Branch prefixes, including common-value tabs. A mode selector that stays
+in the opener gap keeps just that gap, as described in Decorations. The
+whitespace before the `}` is no text, so the `}` stays aligned with the line
+that holds the `{` in every pass, also after a comment line.
 
 [fixture: treeview/description-blocks/brace-on-a-later-line-comment-only]
 [fixture: treeview/description-blocks/brace-on-a-later-line]
