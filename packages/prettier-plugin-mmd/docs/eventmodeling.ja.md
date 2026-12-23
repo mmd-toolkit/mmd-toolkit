@@ -1491,12 +1491,14 @@ U+180E、U+200B を字句解析のエラーで拒否するので、そこでは�
 
 単位を行に分けるとき、
 間の行内のコメントはディレクティブと同じく次の単位へ付けます。
-印、内容、末尾空白、ブロックコメントの継続列を保ちます。
+印、内容、ブロックコメントの継続列を保ちます。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
-その行の終わりの空白も書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+その行の終わりの空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 図固有の `//` と `%%` は LS・PS を越えて物理 LF まで読みます。
 data ブロック、note、`accDescr` ブロック、スラッシュのブロックコメント、
 隠れた形の内部の `%%` のコメント行は、そのテキストの一部です。
@@ -1755,7 +1757,7 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-内容、順序、複数行の内部、値の中の位置、未完 EOF の終端を保ちます。
+内容、順序、複数行の内部、値の中の位置、未完のディレクティブの中身を保ちます。
 独立した開始は所属本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブの行を周りの行と同じ段に置きます。
@@ -1787,7 +1789,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -1937,8 +1939,8 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 [radar](./radar.ja.md#trailing-whitespace)も、行末の空白を落とします。
 物理行ごとの両端の空白の除去ではなく所有ノードで判断します。
 メタデータの値と前置部分、許容した余白変更以外の data 内部、
-コメント・ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
-書かれたまま保ちます。
+ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
+書かれたまま保ち、コメントは [Comments](#comments) に従います。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -2068,6 +2070,8 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 フレームのデータの本文（行内の波括弧の中か、
 `data` 宣言のブロック内）の引用符は、除くと図が変わるので残します。
 タイトルの引用符は、書かれたまま残します。
+mermaid.js はタイトルを行の終わりまで読むので、引用符はタイトルの文字で、
+[規則 3](./printed-form.ja.md#3-綴り)は、文字を書かれたまま残します。
 アクセシビリティの値の引用符は、
 除くとアクセシビリティのテキストが変わるので残します。
 
@@ -2248,10 +2252,9 @@ mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
 を参照してください。
 末尾の LF はすでに読む文字です。
-必要な隠れた形・data の閉じの空白、保護原文、
-EOF に達する未完ディレクティブは字句上の終端を保ちます。
-共有の末尾方針に揃えつつ、ディレクティブ内容への LF 追加や、
-ブロック終端トークンの先読みの変更を避けます。
+必要な隠れた形・data の閉じの空白と保護原文は字句上の終端を保ち、
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+共有の末尾方針に揃えつつ、ブロック終端トークンの先読みの変更を避けます。
 
 [fixture: eventmodeling/final-newline/final-common-line-newline]
 [fixture: eventmodeling/final-newline/final-blank-run-removed]

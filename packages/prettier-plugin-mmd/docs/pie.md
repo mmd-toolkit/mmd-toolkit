@@ -779,16 +779,17 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
 or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
 that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
-marks and trailing comment spaces. The whitespace at the end of the line of a
-comment stays too. Pie native comments end at LF, retaining LS/PS inside them,
-because ending a comment at U+2028 or U+2029 would expose the rest of the line
-as a statement and change the drawing; strings and block interiors keep percent
-content, while line common values stop at it. Common removed regions keep their
-complete swallowed source and joined continuation columns, because re-indenting
-a continuation adds spaces to the joined label. The whitespace at the start of
-the text of a comment and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. A protected
+marks; spaces and tabs at the end of the line of a comment are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Pie native comments end at LF, retaining LS/PS inside
+them, because ending a comment at U+2028 or U+2029 would expose the rest of the
+line as a statement and change the drawing; strings and block interiors keep
+percent content, while line common values stop at it. Common removed regions
+keep their complete swallowed source and joined continuation columns, because
+re-indenting a continuation adds spaces to the joined label. The whitespace at
+the start of the text of a comment and the runs of whitespace inside it stay as
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
+as written, as Prettier prints `//    spaced   text` as written. A protected
 preheader prefix overrides ordinary alignment. The first column reads better
 than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
@@ -822,8 +823,8 @@ pie
 
 Reuse [global directive opacity](./flowchart.md#directives): common removal
 supplies no separator, and semicolon selection reads source segments. Keep
-directives in their authored gaps, including multiline contents and EOF-reaching
-endings. Within a printed line, place a directive as under
+directives in their authored gaps, including multiline and EOF-reaching
+contents. Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
 right boundary stays touching or separated, while its left contact is broken. A
@@ -959,11 +960,12 @@ padding after headers, numbers and completed blocks. Prettier removes spaces and
 tabs at the end of an ordinary line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that cleanup
 after headers, numbers and completed blocks. Common line edges follow Title and
-Accessibility lines. Preserve label lines, comments, directive/ignored
-interiors, common-region continuations and protected semicolon text. A label
-over several lines keeps its lines, as Prettier prints the content of a string
-as written. Hidden closing-boundary spaces are outside the node range but can
-preserve required EOL, so they remain, including at EOF.
+Accessibility lines. Preserve label lines, directive/ignored interiors,
+common-region continuations and protected semicolon text; comments follow
+[Comments](#comments). A label over several lines keeps its lines, as Prettier
+prints the content of a string as written. Hidden closing-boundary spaces are
+outside the node range but can preserve required EOL, so they remain, including
+at EOF.
 
 [fixture: pie/trailing-whitespace/trailing-exterior] [fixture:
 pie/trailing-whitespace/trailing-values] [fixture:
@@ -1192,11 +1194,11 @@ host.
 Reuse the [shared file ending](./c4.md#final-newline) for a predictable
 terminator: ordinary accepted files end with one configured newline.
 Header-only, sections, closed blocks, empty common values, bare/triple-percent
-comments and closed hidden forms use this path. Keep EOF-reaching global
-directives and hidden closing padding; a closed hidden token may consume the
-appended LF and satisfy EOL at EOF. Ordinary terminal blank runs disappear,
-while protected hidden/preheader boundaries stay. A final LF may change raw C4
-detection without changing the specified pie reading.
+comments and closed hidden forms use this path. Keep hidden closing padding; a
+closed hidden token may consume the appended LF and satisfy EOL at EOF. A
+directive that is not closed gains the final line break too. Ordinary terminal
+blank runs disappear, while protected hidden/preheader boundaries stay. A final
+LF may change raw C4 detection without changing the specified pie reading.
 
 [fixture: pie/final-newline/final-newline] [fixture:
 pie/final-newline/final-bare] [fixture: pie/final-newline/final-global-open]

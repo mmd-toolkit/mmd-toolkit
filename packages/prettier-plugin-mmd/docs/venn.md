@@ -207,6 +207,9 @@ state. A title takes the rest of its line as its value, so statement-looking
 words after `title` cannot be split out, and swallowed fragments stay with their
 written line neighbours. Where whitespace stands between statements that stay
 together on a line, it is one space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
+between things that follow one another for spaces and tabs, as Prettier prints
+`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [corpus fixture: venn/db-indent-after-same-line-explicit-text] [fixture:
 venn/statements-one-per-line/directive-in-declaration-group] [corpus fixture:
@@ -314,9 +317,10 @@ fragment from its comment is rejected in every version that counts (see
 The lexer swallows a preceding fragment by position, so adding or removing the
 gap before a comment can change which fragment is swallowed. A required
 one-character name that a comment already swallows is rejected, and no space is
-added to rescue it. Comment contents, including trailing spaces and
-U+2028/U+2029 through LF or EOF, stay whole; percent pairs inside values remain
-value text. The whitespace at the end of the line of a comment stays too.
+added to rescue it. Comment contents, including U+2028/U+2029 through LF or EOF,
+stay whole except that spaces and tabs at the end of a comment line are dropped
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), unless only
+whitespace follows `%%`; percent pairs inside values remain value text.
 Protected gaps retain comment and mode boundaries.
 
 [test: a venn set with two spaces before a comment and an empty line after the
@@ -509,8 +513,10 @@ properties of a `style` statement of a Venn diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A style value consisting of `#` and five or seven hexadecimal digits is no
-color, so its spelling stays as written.
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
+style value consisting of `#` and five or seven hexadecimal digits is no color,
+so its spelling stays as written.
 
 [corpus fixture: venn/db-style-hex-five] [corpus fixture:
 venn/db-style-hex-seven]
@@ -1538,9 +1544,10 @@ Ordinary accepted input ends with one configured newline for the shared file
 convention, including a header-only body. Prettier ends ordinary text with one
 line break and no final blank line in JavaScript, CSS, YAML, and Markdown;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary Venn
-input the same ending. Protected comment gaps and unclosed directives reaching
-EOF retain their written endings; terminal value spaces remain. Markdown
-supplies fence/container indentation around these same Venn rules.
+input the same ending. Protected comment gaps retain their written endings, and
+terminal value spaces remain. An unclosed directive reaching EOF gains the final
+line break too. Markdown supplies fence/container indentation around these same
+Venn rules.
 
 [fixture: venn/final-newline/bounded-argument-eof] [fixture:
 venn/final-newline/comment-gap-eof] [corpus fixture: venn/db-style-string-eof]

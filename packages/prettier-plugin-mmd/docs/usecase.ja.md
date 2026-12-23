@@ -341,6 +341,9 @@ usecase 図の `style`、`classDef` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 `url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
 断片を小文字にすると、、ブラウザーが計算する `fill` が変わります。
 
@@ -1870,7 +1873,10 @@ usecase-beta
 ### Comments
 
 周囲の文、境界の `end` の前では宣言に揃えます。
-末尾の水平空白を含むコメント全体を保ちます。
+コメントのテキストを保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
@@ -1967,7 +1973,17 @@ usecase-beta
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白かタブが書かれていれば、空白 1 つにします。
+ディレクティブとコメントの間に書かれていた空白（空白、タブ、
+U+2028 と U+2029 以外の空白文字）を、空白 1 つにします。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、
+U+1680、U+202F、U+205F、U+2000 から U+200A のすべても、
+`/*x*/` と `// c` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]
@@ -1975,6 +1991,27 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [test: usecase: an accTitle line, U+2028, a directive touching a comment]
 [test: usecase: an accTitle line, U+2028, a directive, a tab, and a comment]
 [test: usecase: an accTitle line, U+2029, a directive, two spaces, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, a no-break space, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+3000, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, a form feed, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, a vertical tab, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+FEFF, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2002, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, two no-break spaces, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, a space and a no-break space, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2000, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2001, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2003, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2004, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2005, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2006, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2007, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2008, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+2009, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+200A, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+1680, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+202F, and a comment]
+[test: usecase: an accTitle line, U+2028, a directive, U+205F, and a comment]
 
 ### Directives
 
@@ -2009,7 +2046,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
 
 固有の `@{`、引用のない語、矢印は原子的な単位のままです。
-EOF まで続くディレクティブの末尾と、止めるセミコロンの位置を保ちます。
+EOF まで続くディレクティブの中身と、止めるセミコロンの位置を保ちます。
 固有の引用キーと値はディレクティブの断片を含められます。
 
 [fixture: native-metadata/metadata-key-multiline-directive]
@@ -2089,8 +2126,9 @@ CSS 宣言のコロンの前後の余白は、
 
 [fixture: stereotypes/side-padding]
 
-引用と markdown の値、JSON、固有プロパティの文字列、コメント、
-ディレクティブ内の末尾の全文字は保ちます。
+引用と markdown の値、JSON、固有プロパティの文字列、
+ディレクティブ内の末尾の全文字は保ち、
+コメントは [Comments](#comments) に従います。
 固有の icon の文字列は、末尾の文字を書かれたまま保ちます。
 JSON の表の文字列は、末尾の文字を除くと SVG が変わるので残します。
 markdown のラベルは、末尾の文字を除くと図が変わるので残します。
@@ -2199,6 +2237,13 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 値が空か空白だけのときは空白を置かず、テキストの末尾の空白は削除します。
 1 回目の整形が、2 回目の整形が前に印字した形を印字するので、
 2 回整形しても変わりません。
+エディタは U+2028 や U+2029 を、広い隙間や記号で表示することも、
+何も表示しないこともあり、文のテキストがコメントまで続くように見えます。
+mermaid.js はそこでテキストを終えるので、
+その文字の代わりに改行を置いた方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 続くコメント行は 1 つのコメント行と数え、最後のコメント行の次の行で決めます。
 コメント行の次の行に文か `;` があるときは、ディレクティブが前にあっても、
 文のテキスト、U+2028 か U+2029、コメント行、その次の行は書かれたままにします。
@@ -2300,7 +2345,7 @@ usecase-beta
 ヘッダーだけ、裸のコメント、空のアクセシビリティ行も同じです。
 各規則が残す値の余白を改行の前に保ち、アクセシビリティ行の外側の空白は、
 その規則に従って除きます。
-EOF まで続くディレクティブの値に文字を加えません。
+EOF まで続くディレクティブの後にも、最後の改行を足します。
 
 [test: usecase: terminal-comment-tab] [test: usecase: terminal-a11y-tab]
 

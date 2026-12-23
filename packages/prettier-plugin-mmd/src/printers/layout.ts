@@ -2,7 +2,7 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
-import { readGapElement } from "./gap.ts"
+import { keepsEndWhitespace, readGapElement } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -745,9 +745,9 @@ export function formatDescriptionBlock(
  * starts after it and the Db is the same. The whitespace before a comment or a
  * directive on the line is one space where it is a run or a tab, as a gap
  * before a directive at the end of a printed line is (docs/compatibility.md,
- * Description block indentation and Directives between tokens). The whitespace
- * after a comment is part of the comment and stays, as does a removed line
- * feed.
+ * Description block indentation and Directives between tokens). The spaces and
+ * tabs after a comment are left to `dropSpacesAfterComments`, and a removed
+ * line feed stays.
  */
 function dropOpeningLineWhitespace(
   source: Source,
@@ -925,7 +925,7 @@ export function indentDescriptionLines(
     }
     if (start < atom.end) atoms.push({ ...atom, start })
   }
-  const result: AtomLayout = {
+  return dropSpacesAfterComments(source, block, {
     ...layout,
     atoms: atoms.map((atom) => {
       const column = writtenColumns.get(atom.start)
@@ -940,8 +940,46 @@ export function indentDescriptionLines(
       opening: opening.range[0],
       ...(closing === null ? {} : { closing }),
     },
+  })
+}
+
+/**
+ * The edits that leave out the spaces and tabs at the end of each comment of
+ * the range that ends its line, in a text that is otherwise printed as written
+ * (docs/printed-form.md, rule 1).
+ */
+export function findCommentEndEdits(source: Source, range: Range): TextEdit[] {
+  const edits: TextEdit[] = []
+  for (const item of findTriviaBetween(source, ...range)) {
+    const [from, to] = item.range
+    const written = source.text.slice(from, to)
+    if (item.type !== "Comment" || keepsEndWhitespace(item, written)) continue
+    if (to < source.text.length && source.text[to] !== "\n") continue
+    let trimmed = to
+    while (
+      source.text[trimmed - 1] === " " ||
+      source.text[trimmed - 1] === "\t"
+    )
+      trimmed--
+    if (trimmed < to) edits.push({ range: [trimmed, to], replacement: "" })
   }
-  return result
+  return edits
+}
+
+/**
+ * Leaves out the spaces and tabs at the end of each comment of the block that
+ * ends its line: mermaid.js removes a comment line before it reads the text,
+ * also in a block whose other lines are kept as written
+ * (docs/printed-form.md, rule 1).
+ */
+function dropSpacesAfterComments(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  const atoms = [...layout.atoms]
+  replaceInAtoms(source, atoms, findCommentEndEdits(source, block.range))
+  return { ...layout, atoms }
 }
 
 /**

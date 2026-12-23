@@ -614,6 +614,9 @@ U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   at the end of the line. A `;` in the text before the first directive is part
   of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -3685,8 +3688,10 @@ the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
-trailing padding; for the text before line-end padding,
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
+spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. For the text before line-end padding,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
 comment, after its mark, is printed as written", including the third `%` of
 `%%%`, which follows the `%%` mark as comment text. Native comments end at
@@ -3736,7 +3741,7 @@ under [Directives](./flowchart.md#directives). When formatting splits units that
 were on the same line, a directive in their gap moves with the following unit:
 its right boundary stays touching or separated, while its left contact is
 broken. Ordinary standalone starts use one body step; multiline interiors and
-EOF-reaching unfinished endings remain written.
+the content of unfinished directives remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -4093,10 +4098,11 @@ radar-beta
 Remove harmless exterior ASCII padding after the header, completed
 axis/curve/options statements and description closers, since Prettier prints no
 whitespace at the end of a line in JavaScript, CSS, or YAML. Shared common-line
-trimming handles value edges. Keep comment tails, physical value continuations,
-directive/hidden interiors, protected segments and retained prefixes. Hidden
-closer padding remains before another statement, where it can decide acceptance.
-At the end of the text it stays as written.
+trimming handles value edges. Keep physical value continuations,
+directive/hidden interiors, protected segments and retained prefixes; comments
+follow [Comments](#comments). Hidden closer padding remains before another
+statement, where it can decide acceptance. At the end of the text it stays as
+written.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 
@@ -4225,8 +4231,9 @@ Drop ordinary terminal blank lines for a consistent file ending.
 ends a file with one newline and no empty line before it, and
 [pie](./pie.md#final-newline), [packet](./packet.md#final-newline), and
 [kanban](./kanban.md#final-newline) end the text with one line break and drop
-the empty lines before it. Preserve EOF-reaching global-directive endings and
-required hidden/prefix boundaries instead of appending text inside them.
+the empty lines before it. Preserve required hidden/prefix boundaries instead of
+appending text inside them. A directive that is not closed gains the final line
+break too.
 
 [fixture: radar/final-newline/final-comment]
 

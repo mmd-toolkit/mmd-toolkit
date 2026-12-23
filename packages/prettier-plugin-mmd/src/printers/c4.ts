@@ -12,7 +12,11 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
-import { c4KeptGapEnd, findC4KeptLines } from "./c4-kept-lines.ts"
+import {
+  c4KeptGapEnd,
+  findC4DirectiveEndEdits,
+  findC4KeptLines,
+} from "./c4-kept-lines.ts"
 import {
   lineStartOf,
   semicolonSegmentEnd,
@@ -27,7 +31,7 @@ import {
   groupC4Units,
 } from "./c4-layout.ts"
 import type { C4Unit } from "./c4-layout.ts"
-import { findLayoutEnd } from "./layout.ts"
+import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 
@@ -196,6 +200,11 @@ function blockRules(
     keepsDirectiveLinesUnindented: true,
     keptGapEnd: (start, end, before) =>
       c4KeptGapEnd(source, start, end, before),
+    keptGapEdits: (range) =>
+      [
+        ...findCommentEndEdits(source, range),
+        ...findC4DirectiveEndEdits(source, range),
+      ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
     keptClosingJoin: "",
     keepsOpeningLine,

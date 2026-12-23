@@ -294,13 +294,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-node-u0085",
     input: 'treeView-beta\n"R"%%{unfinished\u0085',
-    output: 'treeView-beta\n  "R"%%{unfinished\u0085',
+    output: 'treeView-beta\n  "R"%%{unfinished\u0085\n',
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-node-u180e",
     input: 'treeView-beta\n"R"%%{unfinished\u180e',
-    output: 'treeView-beta\n  "R"%%{unfinished\u180e',
+    output: 'treeView-beta\n  "R"%%{unfinished\u180e\n',
     options: {},
   },
   {
@@ -360,7 +360,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-u180e",
     input: 'treeView-beta\n"R"\n%%{unfinished\u180e',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u180e',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\u180e\n',
     options: {},
   },
   {
@@ -372,7 +372,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-node-nothing-after",
     input: 'treeView-beta\n"R"%%{unfinished',
-    output: 'treeView-beta\n  "R"%%{unfinished',
+    output: 'treeView-beta\n  "R"%%{unfinished\n',
     options: {},
   },
   {
@@ -402,7 +402,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-nothing-after",
     input: 'treeView-beta\n"R"\n%%{unfinished',
-    output: 'treeView-beta\n  "R"\n%%{unfinished',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\n',
     options: {},
   },
   {
@@ -504,13 +504,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-nel",
     input: 'treeView-beta\n"R"\n%%{unfinished\u0085',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u0085',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\u0085\n',
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-zero-width-space",
     input: 'treeView-beta\n"R"\n%%{unfinished\u200b',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u200b',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\u200b\n',
     options: {},
   },
   {
@@ -1328,7 +1328,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/line-terminators-and-unicode/prefixed-name-line-separator-directive-comment-own-line",
     input: "treeView-beta\n├── a\n├── b \u2028 %%{x}%%  %% c  \n\n└── c\n",
-    output: "treeView-beta\n├── a\n├── b\n%%{x}%% %% c  \n\n└── c\n",
+    output: "treeView-beta\n├── a\n├── b\n%%{x}%% %% c\n\n└── c\n",
     options: {},
   },
   {

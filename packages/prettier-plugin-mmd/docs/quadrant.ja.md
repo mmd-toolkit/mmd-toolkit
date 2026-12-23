@@ -309,8 +309,9 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 軸や象限のキーワードの直後にある U+2028 と U+2029 は、
 テキストの最初の文字なので（[行区切り文字](#行区切り文字)を参照）、
-その前に空白を 1 つ置き、`title` の後にあるものは、`"` の前を除いて、
-そのまま残します（[行区切り](./sequence.ja.md#行区切り)）。
+その前に空白を 1 つ置きます。
+`title` の後にあるものは、語や記号の前のものと同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between an axis keyword and its text]
 [test: U+2029 between a quadrant keyword and its text]
@@ -454,6 +455,9 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+`:::` は 2 つのものの間の印ですが、
+そこに[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形の
+`A ::: c1: [0.3, 0.6]` は拒否されます。
 `:` は、前にどんな空白が書かれていても、クラス名に接します。
 理由は、次の文が述べるとおりです。
 座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
@@ -472,6 +476,7 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 
+[corpus fixture: quadrant/gram-class-spaces-around-marker]
 [fixture: points/colon-touches-the-name]
 [fixture: points/spaces-inside-the-brackets]
 [fixture: points/name-whitespace-at-the-ends-dropped]
@@ -913,7 +918,10 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
 そのようなブロックの両方の波括弧に接するディレクティブは、接したまま残します。
-ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
+Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
+そのため、波括弧の中のコメントだけには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+ブロックは、ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
 文法がブロックを受け入れるのは、文の始まりと、文の最後の単位の後です。
 mermaid.js は、どこにあってもトークンのないものとして読みます。
 1 行で書かれた、ディレクティブだけを持つブロックは、
@@ -1219,7 +1227,7 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [fixture: comments/comment-mark-in-an-accessibility-text]
 [fixture: comments/comment-lines-and-empty-lines]
 [fixture: comments/bare-percent-comment]
-[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 文の後ろのコメントは文の行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -1393,9 +1401,10 @@ quadrantChart
 書かれたまま印字するからです。
 title、アクセシビリティのテキスト、説明ブロックのテキストは、
 それらを両端で落とします。
-ただし、title とアクセシビリティのテキストの先頭にあり、
-後ろにテキストが続く U+2028 と U+2029 は、
-それを含む隙間と一緒に残します（`title`、空白、U+2028、`T` は変えません）。
+title とアクセシビリティのテキストの先頭にあり、
+後ろにテキストが続く U+2028 と U+2029 は、キーワードの後の隙間にあり、
+空白 1 つに印字します（`title`、空白、U+2028、`T` は `title T` に印字します）。
+後ろにディレクティブ、テキストの順に続くものは残します。
 ディレクティブだけのタイトルは、U+2028 か U+2029 がディレクティブに接し、
 後ろに何もないとき、それを除きます（`title`、空白、U+2028、`%%{x}%%` は、
 タイトルのすぐ後に文が続くか、そこでテキストが終わるとき、
