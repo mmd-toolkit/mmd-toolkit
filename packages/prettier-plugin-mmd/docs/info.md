@@ -553,11 +553,13 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Preserve marks, contents
-and trailing spaces. Native comments end at physical LF, keeping LS/PS. A bare
-percent line inside an earlier block may be value text. Common removed regions
-retain swallowed source and continuation columns. The interior of a directive
-stays as written under
+A comment that touches what precedes it stays touching. Preserve marks and
+contents; spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments end at physical LF, keeping LS/PS. A
+bare percent line inside an earlier block may be value text. Common removed
+regions retain swallowed source and continuation columns. The interior of a
+directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -773,9 +775,9 @@ blocks, giving ordinary line ends one form. Prettier removes spaces and tabs at
 the end of a line, as it prints `const x = 1; \t` as `const x = 1;`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes that exterior
 padding. Common line edges follow Title and Accessibility lines. Keep
-comment/directive/hidden contents, value continuation lines and protected
-segments. Hidden closing padding remains even at EOF: being outside a node range
-does not make it safe to delete.
+directive/hidden contents, value continuation lines and protected segments;
+comments follow [Comments](#comments). Hidden closing padding remains even at
+EOF: being outside a node range does not make it safe to delete.
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 

@@ -66,10 +66,10 @@ const cases: readonly MarkdownAgentflowCase[] = [
     input:
       '```mermaid\nagentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill:red, \nB\n```\n',
     output:
-      '```mermaid\nagentflow-beta TB\n  A["x  \n  y"]\n  %% c  \n  style A fill:red, \n  B\n```\n',
+      '```mermaid\nagentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill:red, \n  B\n```\n',
     before: 'agentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill:red, \nB\n',
     after:
-      'agentflow-beta TB\n  A["x  \n  y"]\n  %% c  \n  style A fill:red, \n  B\n',
+      'agentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill:red, \n  B\n',
   },
   {
     name: "agentflow Markdown: zero width",

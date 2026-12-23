@@ -1,11 +1,9 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
-import { utils } from "prettier/doc"
+import { builders, utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
-  isFirstOnItsLine,
   isInsideStyleRuleStretch,
-  ignoredSemicolonAtCommentEnd,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
@@ -28,6 +26,7 @@ import {
   textRead,
 } from "./source.ts"
 
+const { trim } = builders
 const { replaceEndOfLine } = utils
 
 /**
@@ -948,6 +947,20 @@ function toRun(
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
+  } else if (printed.item.type === "Comment") {
+    // A line break that keeps the written indentation of the next line removes
+    // nothing by itself, so a comment removes its own end whitespace.
+    const written = source.text.slice(
+      printed.item.range[0],
+      printed.item.range[1],
+    )
+    if (
+      endsWithSpaceOrTab(written) &&
+      !keepsEndWhitespace(printed.item, written)
+    ) {
+      doc.push(trim)
+      docWithSemicolonsAgainstItems.push(trim)
+    }
   }
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
@@ -972,20 +985,12 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    // The same comment-end decision that allows statements to split also
-    // lets hardline remove the whitespace after the comment of a statement; a
-    // comment line keeps it, as every comment does (docs/sequence.md,
-    // Statements one per line; docs/flowchart.md, Comments).
     endsWithWhitespace:
       tail !== "" ||
-      (endsWithSpaceOrTab(
+      keepsEndWhitespace(
+        printed.item,
         source.text.slice(printed.item.range[0], printed.item.range[1]),
-      ) &&
-        !(
-          printed.item.type === "Comment" &&
-          !isFirstOnItsLine(source, printed.item.range[0]) &&
-          ignoredSemicolonAtCommentEnd(source, printed.item.range) !== undefined
-        )),
+      ),
   }
 }
 
@@ -1102,6 +1107,22 @@ export function printAbsentItems(
   )
     doc.push(" ")
   return doc
+}
+
+/**
+ * Whether the spaces and tabs at the end of an item stay at the end of its line.
+ * The hardline that ends the line removes the whitespace after a comment
+ * (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but whitespace
+ * after it keeps it: mermaid.js removes a comment line only where something
+ * follows the `%%`, and rejects a bare `;` in ABNF.
+ */
+export function keepsEndWhitespace(
+  item: { readonly type: string },
+  written: string,
+): boolean {
+  if (!endsWithSpaceOrTab(written)) return false
+  const text = written.trimEnd()
+  return item.type !== "Comment" || text === "%%" || text === ";"
 }
 
 /**

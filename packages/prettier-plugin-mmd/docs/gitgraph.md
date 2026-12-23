@@ -811,16 +811,17 @@ the lines inside a block. Inline comments stay on the same line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks, content and
-trailing whitespace. The whitespace at the start of the text of a comment and
-the runs of whitespace inside it stay as written:
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks and content. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. The whitespace at
-the end of the line of a comment stays as written. Native comments keep LS/PS as
-content; strings/blocks own percent text while line values stop before it.
-Common removed regions retain complete source spans. Retained prefixes override
-ordinary alignment. The first column reads better than the written indentation,
-for the reasons that
+written, as Prettier prints `//    spaced   text` as written. The spaces and
+tabs at the end of the line of a comment are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments keep LS/PS as content; strings/blocks
+own percent text while line values stop before it. Common removed regions retain
+complete source spans. Retained prefixes override ordinary alignment. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1080,9 +1081,10 @@ gitGraph title style:#a;b
 
 Remove harmless exterior ASCII padding after ordinary headers and completed
 options, names, numbers and blocks. Common line values use their outer-edge
-rules. Keep trailing source inside strings, comments, directive/hidden
-interiors, protected segments and continuation lines. Hidden closing-boundary
-padding remains even at EOF because it can keep a required EOL visible.
+rules. Keep trailing source inside strings, directive/hidden interiors,
+protected segments and continuation lines; comments follow
+[Comments](#comments). Hidden closing-boundary padding remains even at EOF
+because it can keep a required EOL visible.
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe] [fixture:
 gitgraph/trailing-whitespace/trailing-string-kept] [corpus fixture:

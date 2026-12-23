@@ -1734,7 +1734,10 @@ Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[]
 `end note` はノートと同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
 見出しの id の後の空白は落とします。
-その行のコメントやディレクティブの後の空白は、書かれたまま残します。
+その行のディレクティブの後の空白は、書かれたまま残します。
+その行のコメントの末尾の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
+ただし、`%%` の後に空白しかない場合は除きます。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-kept]
