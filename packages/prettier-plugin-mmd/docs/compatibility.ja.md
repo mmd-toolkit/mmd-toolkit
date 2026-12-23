@@ -4343,7 +4343,6 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [use case](./usecase.ja.md#comments)                                           | `usecase-beta\naccTitle: T \u2028 %%{x}%%\u2002%% c\n\nactor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [use case](./usecase.ja.md#comments)                                           | `usecase-beta\naccTitle: T \u2028 %%{x}%%\u00a0\u00a0%% c\n\nactor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [use case](./usecase.ja.md#comments)                                           | `usecase-beta\naccTitle: T \u2028 %%{x}%% \u00a0%% c\n\nactor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `usecase-beta\n  accTitle: T\n  %%{x}%% %% c\n\n  actor B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
-|                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |                                         |                                                                                                                                        |     | base |
 | [use case](./usecase.ja.md#stereotypes)                                        | `usecase-beta\nactor A << x\u2028%% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `usecase-beta\n  actor A << x\u2028 %% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [use case](./usecase.ja.md#stereotypes)                                        | `usecase-beta\nactor A << x\u2029%% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `usecase-beta\n  actor A << x\u2029 %% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [use case](./usecase.ja.md#stereotypes)                                        | `usecase-beta\nTask(Work) << x\u2028%% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `usecase-beta\n  Task(Work) << x\u2028 %% c\n  y >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
@@ -5384,78 +5383,108 @@ mermaid.js の行の規則が、行の `:` とその後の `#` のために `;` 
 
 ## 説明ブロックの行末の空白
 
-整形器は、次の表の図種で、
-説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを、
-最後のテキストの行を除いて、書かれたまま残します。
-最後のテキストの行は、図種ごとの文書が別に扱います。
-no-break space と U+3000 も、書かれたまま残します。
-Chromium が計算するアクセシビリティのテキストが、それらがあると違う図種は、
-下の表に示します。
-フォームフィードも、書かれたまま残します。
-
-[test: a form feed at the end of a line of a description block]
-
+整形器は、
+説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「行末」の行が、
+この形を与えます。
+Prettier は行末に空白もタブも印字しないからです。
+これは、次の表のすべての図種に当てはまります。
+図に説明が出ない timeline も含みます。
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
 その図種で数える版のそれぞれで Chromium に描き、
 その空白がある形とない形を比べました。
-また、固定した版の Db を、空白のない形の Db と比べました。
-
 記録した各対では、`x` の後の空白 2 つがあるときも、ないときも、
 テキストを描く対象の版では、Chromium が図に計算する名前と説明は同じでした。
 pie の記録した 2 対では、`x` の後のタブやフォームフィードがあるときも、
 ないときも同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-no-break space や U+3000 に替えると、
-表の版で説明が違いました（詳しくは
+
+固定した版の Db が空白を持つ図種（表の 2 列目。
+mermaid.js はテキスト全体の両端の空白を取り除き、
+中の行の行末の空白は残します）では、この整形は Db を変え、描画は変えません。
+これは、
+[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
+が定める種類の例外です。
+テストは、説明を、行末の空白とタブを書かれたテキストから戻して比べ、
+ほかは何も戻しません。
+最後のテキストの行以外の行末にある no-break space、U+3000、
+フォームフィードは書かれたまま残します。
+
+[test: a form feed at the end of a line of a description block]
+
+空白の代わりに no-break space や U+3000 を置くと、
+表の版でアクセシビリティのテキストが違いました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+そのため、それらは書かれたまま残します。
 最後のテキストの行の行末に no-break space があるときは、
 その前に空白があってもなくても、
 pie と gitGraph の記録した対で図と Db が同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+整形器はそこでは落とします。
+U+3000 とフォームフィードも、最後のテキストの行の行末では落とします。
+mermaid.js が説明の両端の空白を取り除くからです。
+ほかの行の行末のフォームフィードは書かれたまま残します。
+規則 1 が形を与えるのは、空白とタブだけだからです。
+`subgraph`、`flow`、`global` の本文の中の説明は、
+mermaid.js がノードの名前として、
+または後の flow のメンバーを決めるテキストとして、
+2 行目以降の列とともに読むので、最後のテキストの行を除いて、
+行末の空白とタブも書かれたまま残します。
+詳しくは
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」の行を、
+参照してください。
 
-| 図種                                                    | 固定した版の Db が空白を持つ | no-break space か U+3000 で図を違って描く版                                            | 印字                           | fixture                                                                                 |
-| ------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
-| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 10.9.8                                                                                 | 書かれたまま                   | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
-| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 10.9.8                                                                                 | 書かれたまま                   | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
-| [agentflow](./agentflow.ja.md#accessibility)            | 持つ                         | 12.0.0、12.3.0                                                                         | 書かれたまま                   | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
-| [C4](./c4.ja.md#説明ブロック)                           | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
-| [class](./class.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
-| [ER](./er.ja.md#アクセシビリティの文)                   | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
-| [flowchart](./flowchart.ja.md#アクセシビリティの行)     | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
-| [Gantt](./gantt.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
-| [journey](./journey.ja.md#複数行の値)                   | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
-| [quadrant](./quadrant.ja.md#複数行の値)                 | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
-| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
-| [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
-| [state](./state.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | 書かれたまま                   | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
-| [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 11.16.1、11.17.2、12.0.0、12.3.0                                                       | 書かれたまま                   | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
-| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図に説明が出ない （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照） | 書かれたまま。ほかの図種と同じ | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
-| [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 12.0.0、12.3.0                                                                         | 書かれたまま                   | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
-| [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | 11.17.2、12.0.0、12.3.0                                                                | 書かれたまま                   | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
-| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
-| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
-| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: info/description-blocks/block-trailing-whitespace]                            |
-| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
-| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
-| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
-| [treemap](./treemap.ja.md#description-blocks)           | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
-| [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
-| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | 書かれたまま                   | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
+[test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
+accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
+[fixture: flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
+[fixture: flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
+[fixture: er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
+[fixture: agentflow/accessibility/flow-description-line-end-blanks-kept]
+[fixture: agentflow/accessibility/global-description-line-end-blanks-kept]
 
-Db
-も数える版の図も空白を持たない図種（上の表で「持たない」と「なし」の図種）では、
-整形器は、他の規則と出会う次の場所でも、その空白を書かれたまま残します。
-表は、場所ごとに、そこに書かれる形を示します。
+| 図種                                                    | 固定した版の Db が空白を持つ | no-break space か U+3000 で図を違って描く版                                            | fixture                                                                                 |
+| ------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 10.9.8                                                                                 | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 10.9.8                                                                                 | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.ja.md#accessibility)            | 持つ                         | 12.0.0、12.3.0                                                                         | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.ja.md#説明ブロック)                           | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.ja.md#アクセシビリティの文)                   | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.ja.md#アクセシビリティの行)     | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.ja.md#複数行の値)                   | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.ja.md#複数行の値)                 | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.ja.md#複数行の値)                       | 持つ                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0                                                | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 11.16.1、11.17.2、12.0.0、12.3.0                                                       | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図に説明が出ない （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照） | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 12.0.0、12.3.0                                                                         | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | 11.17.2、12.0.0、12.3.0                                                                | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.ja.md#description-blocks)           | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし （[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）                   | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
-| 場所                                   | 書かれた形                                        |
-| -------------------------------------- | ------------------------------------------------- |
-| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  |
-| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       |
-| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ |
-| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        |
-| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         |
-| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       |
+行末の空白とタブが他の規則と出会う次の場所を、表に示します。
+表は、場所ごとに、書かれた形と印字した形を示します。
+行末の空白とタブは落とし、指令、行の規則が無視する `;`、
+U+2028 や U+2029 の前の空白は、行末にないので書かれたまま残します。
+
+| 場所                                   | 書かれた形                                        | 印字した形    |
+| -------------------------------------- | ------------------------------------------------- | ------------- |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 書かれたまま  |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | 書かれたまま  |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | `accDescr {x` |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま  |
 
 [fixture: architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
@@ -5494,7 +5523,7 @@ Db
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
 [test: accessibility blocks: wardley whitespace-before-line-separators-kept]
 
-これらの図種では、
+表の 2 列目が「持たない」の図種では、
 ブロックのテキストの行の中の U+2028 や U+2029 は書かれたまま残し、
 上の表のとおり、その前の空白も一緒に残します。
 その文字を空白や改行に替えると、info を除くこれらのどの図種でも、
@@ -16392,14 +16421,8 @@ class と state の文、ER の文、requirement のヘッダー・フィール�
 sequence の文に適用します。
 ただし、注釈がキーワードと本文を隔てる sequence のタイトルは除きます。
 requirement と element の本文内の空の説明ブロックも、
-独立した注釈と閉じ波括弧の列をそろえます。
-閉じ波括弧は文の段に置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-開始の `{` が文と同じ行にある場合に、
-Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
-この閉じ行の段を与えます。
-規則 1 は、これらの独立した注釈にも、ブロックの 1 段内側の段を与えます。
-ブロックの中の行だからです。
+独立した注釈と閉じ波括弧の列は、
+[説明ブロックの字下げ](#説明ブロックの字下げ)のとおりそろえます。
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
@@ -17872,21 +17895,55 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 [fixture: info/description-blocks/block-gap-presence]
 [fixture: flowchart/accessibility-lines/empty-block-touching-keyword]
 
-通常の閉じた複数行の `accDescr` 本文は文の継続行の字下げを使い、
-独立した `}` は文と同じ段に置きます。
+通常の閉じた複数行の `accDescr` 本文は `{` のある行より 1 段内側に置き、
+独立した `}` はその行と同じ段に置きます。
+ブロックのコメント行とディレクティブの行はテキストと同じ段に置き、
+それだけを持つブロックでも同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
-mermaid.js は説明から行送り後の字下げを除きます。
-それ以外の文字、改行、行末の空白、ディレクティブの内容は保ちます。
+`{` のある行は、文の行です。
+`{` の前に、コメントかディレクティブが独立した行にあるときは、
+`{` が置かれた自分の行が `{` のある行で、
+そのコメントやディレクティブと同じ段に置きます。
+この段は、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+1 段は、設定した字下げです。
+mermaid.js は説明から改行後の字下げを除き、
+置き換えるのはそこの空白とタブだけです。
+それ以外の文字とディレクティブの内容は保ちます。
+テキストの行の間の改行は残します。
+ブロックの行の間の空行は、Prettier が関数本体の文を印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。
+連なりは空行 1 つにし、ブロックの頭にも終わりにも置きません。
+テキストの行の行末の空白とタブは、
+[説明ブロックの行末の空白](#説明ブロックの行末の空白)のとおり落とします。
 2 行の `accDescr` 本文では、mermaid.js が行の間の改行を説明の値に保存し、
 [コロンの後の説明](./compatibility.ja.md#1-行の説明ブロック) は 1 行です。
 本文の改行を残します。
 引用符付きの文字列と不透明なデータブロックは、それぞれの値の保持規則に従います。
+
+timeline で `accDescr {` がヘッダーの行の向きの後にあるときは、
+ブロックの行をその行より 2 段内側に、
+独立した `}` を 1 段内側（図の文の段）に置きます。
+コメント行だけのブロックでも同じです。
+このブロックはその行のテキストの一部だからです（詳しくは
+[ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照）。
+
+[fixture: timeline/header-and-direction/description-block-over-lines-on-the-header-line-formatted]
+[fixture: timeline/header-and-direction/description-block-comment-only-on-the-header-line]
+
+class 図では、コメントとディレクティブだけを持つブロックを、
+見出しの行に書けます（`classDiagram accDescr {`）。
+その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
+見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+詳しくは[複数行の値](./class.ja.md#複数行の値)を参照してください。
+
+[fixture: class/multi-line-values/block-on-header-line-comment-indented]
+[fixture: class/multi-line-values/block-on-header-line-directive-indented]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -17901,12 +17958,16 @@ mermaid.js は説明から行送り後の字下げを除きます。
 [トークンの間のディレクティブ](#トークンの間のディレクティブ)に従います。
 ここでは、空白の連続やタブを空白 1 つにします。
 行末のディレクティブの後の空白は、`{` の後の空白と同じく落とします。
-`%% c` の後の空白は残します。
-`%% c` の後の no-break space と U+3000 も、書かれたまま残します。
-flowchart、agentflow、C4、use case、class は、
-`{` の後の `%% c` を説明のテキストとして読み、コメントとは読まないので、
-その文字は説明の一部で、mermaid.js は、それがあると説明を違って描くからです。
-treeView では `%% c` の後の空白を書かれたまま残します。
+`%% c` の後の空白とタブも、
+[説明ブロックの行末の空白](#説明ブロックの行末の空白)と同じく落とします。
+flowchart、agentflow、C4、use case、
+class は `%% c` を説明のテキストとして読む図種ですが、そこでも落とします。
+agentflow の `global` の本文は、
+後の flow のメンバーとして mermaid.js が読む本文の行と同じく、それらを残します。
+`%% c` の後の no-break space と U+3000 は、書かれたまま残します。
+その 5 つの図種は、`{` の後の `%% c` を説明のテキストとして読み、
+コメントとは読まないので、その文字は説明の一部で、mermaid.js は、
+それがあると説明を違って描くからです。
 mermaid.js は、説明を読む前にディレクティブを除き、
 残る空白を開始波括弧と一緒に読みます。
 開始行のディレクティブの後の空白は、ディレクティブにも説明にも属さないので、
@@ -17925,12 +17986,12 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [fixture: flowchart/multi-line-values/accdescr-block-opener-percent-text-gap-collapsed]
 [fixture: usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
-[fixture: flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
-[fixture: pie/description-blocks/opener-comment-mark-trailing-kept]
-[fixture: treeview/description-blocks/opener-comment-mark-trailing-kept]
-[fixture: c4/description-blocks/opener-comment-mark-trailing-kept]
-[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-kept]
-[fixture: class/multi-line-values/accdescr-block-opener-comment-mark-trailing-kept]
+[fixture: flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
+[fixture: pie/description-blocks/opener-comment-mark-trailing-dropped]
+[fixture: treeview/description-blocks/opener-comment-mark-trailing-dropped]
+[fixture: c4/description-blocks/opener-comment-mark-trailing-dropped]
+[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-dropped]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-comment-mark-trailing-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped]
@@ -17945,13 +18006,18 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [test: flowchart: U+2029 after an opening-line description directive]
 [test: a no-break space and a U+3000 after the comment after the opening brace of a description block]
 
-原文がメンバーの決定にも使われる場合は、説明本文の列を保ちます。
-flowchart の subgraph、Agentflow の flow/global 本文、
-ER の subgraph が対象です。
+flowchart と ER の subgraph、agentflow の `flow` と `global` の本文では、
+原文がメンバーの決定にも使われます。
+そのため、2 行目以降のテキストの行は、列と空行を原文のまま保ちます。
+最初のテキストの行、コメント行、
+最初のテキストの行より前と最後の行より後のディレクティブの行は、
+上のとおりそろえます。
 global 本文の原文を変えると、後続の flow のメンバーが変わる場合があります。
-Treeview の罫線モードも、普通の物理行を字下げすると拒否される場合があるため、
-本文の列を保ちます。
-Eventmodeling の共通終端トークンは原文を値とする固有の規則に従います。
+treeview の罫線の読み方では、`{` と `}` を文の段に置き、
+最初の行を含むすべてのテキストの行の列を保ちます。
+罫線の構文は、字下げした普通の物理行を拒否するためです。
+コメント行、ディレクティブの行、空行、行末は、上のとおり印字します。
+Eventmodeling の共通終端トークンは、原文を値とする固有の規則に従います。
 
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: agentflow/accessibility/global-description-membership-kept]
@@ -18827,7 +18893,9 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 
 `accDescr` ブロック内の後続のテキスト行は、
 LF 直後の空白とタブだけを置き換えて字下げします。
-テキスト、改行、行末の空白、指令の内容は書かれたまま残します。
+テキストと指令の内容は書かれたまま残します。
+改行と空行は[説明ブロックの字下げ](#説明ブロックの字下げ)に、
+行末は[説明ブロックの行末の空白](#説明ブロックの行末の空白)に従います。
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]
@@ -20724,10 +20792,10 @@ usecase の CSS 宣言の単語間の連なりは、空白 1 つにします。
 
 アクセシビリティ行は class と C4 の規則を再利用し、
 両端の空白を除いた値の前を空白 1 個にします。
-説明本文は[説明ブロックの字下げ](#説明ブロックの字下げ)に従い、
-文字と改行を保ちながら普通の行頭の字下げと独立した閉じ波括弧をそろえます。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](#説明ブロックの字下げ)に従って出力します。
 コメントだけの本文も同じ本文・閉じ括弧の配置にします。
-独立した閉じ波括弧は文と同じ段に置きます。
+独立した閉じ波括弧は `{` のある行と同じ段に置きます。
 `{` が文と同じ行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 閉じる行を開く行と同じ段に置く形を与えます。

@@ -277,7 +277,6 @@ export function layoutBlockStatement(
       { ...statement, value: null },
       end,
       blockValueNodeTypes,
-      { formatsEmptyTrivia: true },
     )
   }
   const keptBreaks = findKeptBreaks(source, start, end)
