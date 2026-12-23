@@ -3159,10 +3159,12 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 名前だけで宣言した状態、`as` で名前を付けた状態、`;` で終わる遷移、
+複合状態の波括弧の中の `[*]` で終わらない遷移、
 `click` に接するコメントは、接したままにします。
 対象にする版の中に、
 `%%` を文の一部として読む版があるからです（10.9.8 と 11.7.0 は、
-`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を描きます）。
+`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を、
+波括弧の中の `A --> B%% c` では状態 `B%%` を描きます）。
 前に空白を置くと、
 その版の描くものが変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -3170,5 +3172,6 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/touching-after-state-kept]
 [fixture: comments/touching-after-transition-kept]
+[fixture: comments/touching-in-composite-kept]
 
 [fixture: comments/mark-run-one-space]

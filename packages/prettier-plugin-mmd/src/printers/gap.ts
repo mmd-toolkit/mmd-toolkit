@@ -1,4 +1,9 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type {
+  Node,
+  Range,
+  StateTransitionStatement,
+  Token,
+} from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
@@ -1052,12 +1057,30 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
       statement.reference.cssClass === null) ||
     (statement.type === "StateAliasDefinitionStatement" &&
       statement.body === null) ||
-    // Those versions read `;` and the `%%` after it as a state.
     (statement.type === "StateTransitionStatement" &&
-      source.text[statement.range[1] - 1] === ";") ||
+      transitionReadsComment(source, statement)) ||
     statement.type === "StateClickStatement" ||
     statement.type === "GitgraphAccTitleStatement" ||
     statement.type === "GitgraphAccDescrStatement"
+  )
+}
+
+/**
+ * Whether those versions read the `%%` that touches the transition as a state:
+ * after the `;` that ends it, and, in the braces of a composite state, after
+ * the state on the right of its arrow (docs/state.md, Kept as written).
+ */
+function transitionReadsComment(
+  source: Source,
+  statement: StateTransitionStatement,
+): boolean {
+  if (source.text[statement.range[1] - 1] === ";") return true
+  const { body } = source.root
+  return (
+    body.type === "StateDiagram" &&
+    !body.body.some((item) => item === statement) &&
+    statement.to.cssClass === null &&
+    statement.to.state.type !== "StateTerminal"
   )
 }
 

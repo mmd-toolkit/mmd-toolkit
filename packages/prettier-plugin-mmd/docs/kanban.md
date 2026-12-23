@@ -1005,8 +1005,9 @@ the separator is part of the removed comment, and the printer keeps it there.
 
 [fixture: comments/inline] [fixture: comments/header-comment-gap] [fixture:
 comments/comment-after-data-gap] [fixture: comments/comment-after-icon-gap]
-[fixture: comments/percent-values] [fixture: comments/touching-directive] [test:
-kanban: comment-line-ls-taken]
+[fixture: comments/percent-values] [fixture: comments/touching-directive]
+[fixture: comments/touching-directive-after-data] [test: kanban:
+comment-line-ls-taken]
 
 Input
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):
