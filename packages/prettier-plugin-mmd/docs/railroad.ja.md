@@ -2204,8 +2204,6 @@ Prettier がコメントを書かれた場所に残すのと同じです。
 [fixture: railroad/retained-prefix/abnf-leading]
 [fixture: railroad/retained-prefix/abnf-second-scan]
 
-[fixture: railroad/retained-prefix/abnf-second-scan]
-
 [fixture: railroad/retained-prefix/ebnf-leading]
 
 [fixture: railroad/retained-prefix/ebnf-second-scan]

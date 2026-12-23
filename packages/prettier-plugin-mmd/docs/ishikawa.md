@@ -1195,7 +1195,7 @@ ishikawa/div-header-comment-directive-value-ps] [corpus fixture:
 ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
 
-Common comment regions instead keep swallowed suffixes and joins whole:
+Common comment regions instead keep swallowed suffixes and joins whole.
 mermaid.js removes such a region up to its line feed as comment lines, so a
 U+2028 or U+2029 in it, and what follows that character, are the text of a
 comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints

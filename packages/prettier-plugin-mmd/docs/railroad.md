@@ -2115,8 +2115,6 @@ retained prefix stay as well, as Prettier keeps a comment where it stands.
 [fixture: railroad/retained-prefix/abnf-leading] [fixture:
 railroad/retained-prefix/abnf-second-scan]
 
-[fixture: railroad/retained-prefix/abnf-second-scan]
-
 [fixture: railroad/retained-prefix/ebnf-leading]
 
 [fixture: railroad/retained-prefix/ebnf-second-scan]

@@ -628,14 +628,10 @@ label, as for the title of a group or a service (see
 [Label content](#label-content)), as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
-`a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`. The
-title touches the two halves of the line around it, as a flowchart prints a
-label between `|` touching its arrow
-([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have); see
-[Arrow spacing](./flowchart.md#arrow-spacing)). Preserve the rest of the label
-range, including empty quoted content and runs of spaces and tabs. A label with
-a comment or a directive stays as written, and so does a padding with a U+2028
-or U+2029 in it.
+`a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
+Preserve the rest of the label range, including empty quoted content and runs of
+spaces and tabs. A label with a comment or a directive stays as written, and so
+does a padding with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 

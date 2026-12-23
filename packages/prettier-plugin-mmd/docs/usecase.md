@@ -764,8 +764,9 @@ changing them changes the drawing, with either layout; the dash count stays as
 written because changing it changes the drawing with the layout `dagre`; the dot
 count stays as written. `A---->B` printed as `A --> B` changes the minimum
 length, and `A<--B` printed as `B --> A` changes the order of source and target.
-A split arrow keeps its dash counts even where the Db length is fixed: the
-layout `dagre` draws `A -- "word" ---- B` apart from `A -- "word" -- B` (see
+A split arrow keeps its dash counts even where the Db length is fixed. That is
+because the layout `dagre` draws `A -- "word" ---- B` apart from
+`A -- "word" -- B` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `o` and `x` markers stay as written because replacing them with another
 marker or a markerless arrow changes the drawing, with either layout.
