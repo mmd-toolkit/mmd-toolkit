@@ -1532,8 +1532,9 @@ draw it differently from `+ int x` (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()`, also in a diagram whose settings set `flowchart.htmlLabels` to
-false (see
+printed `+m()`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints a mark that modifies the one thing beside it touching that thing, also in
+a diagram whose settings set `flowchart.htmlLabels` to false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the

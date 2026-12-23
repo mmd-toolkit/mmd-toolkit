@@ -958,9 +958,10 @@ tabs at the end of an ordinary line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that cleanup
 after headers, numbers and completed blocks. Common line edges follow Title and
 Accessibility lines. Preserve label lines, comments, directive/ignored
-interiors, common-region continuations and protected semicolon text. Hidden
-closing-boundary spaces are outside the node range but can preserve required
-EOL, so they remain, including at EOF.
+interiors, common-region continuations and protected semicolon text. A label
+over several lines keeps its lines, as Prettier prints the content of a string
+as written. Hidden closing-boundary spaces are outside the node range but can
+preserve required EOL, so they remain, including at EOF.
 
 [fixture: pie/trailing-whitespace/trailing-exterior] [fixture:
 pie/trailing-whitespace/trailing-values] [fixture:
