@@ -1579,10 +1579,7 @@ notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
 A note over lines with no text, as in `note right of A` followed by a line
-`end note`, is accepted with the empty text, and prints its two lines: the form
-with a colon, `note right of A : ""`, draws another note in every version that
-counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+`end note`, is accepted with the empty text, and prints its two lines.
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 

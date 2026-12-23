@@ -1748,10 +1748,6 @@ Prettier がブロックの中の行をそう印字するためです。
 
 本文のない複数行のノートは、`note right of A` の次の行が `end note` の形で、
 空の本文として受理され、2 行を印字します。
-`:` を使う形 `note right of A : ""` は、
-対象にするどの版でも違うノートを描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 

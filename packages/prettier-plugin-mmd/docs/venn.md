@@ -608,10 +608,7 @@ The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
 printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
 whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
-or a comment inside it stay as written. In quotes, the comment in such a label
-would be a part of the label, which every version that counts draws as another
-figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+or a comment inside it stay as written.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 
