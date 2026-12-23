@@ -71,7 +71,7 @@ agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
-`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%%TB`
+`agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%% TB`
 になります。
 通常の後続文は本文へ移し、ディレクティブの付着はディレクティブの節に従います。
 見出しの末尾に接し、後ろに方向がないディレクティブは、接したまま保ちます。
@@ -1201,7 +1201,9 @@ agentflow-beta TB
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 2 つのものの間のほかの記号の脇の空白とタブに与える形です（Prettier は `x = a+b`
 を `x = a + b;` と印字します）。
-辺IDは@と矢印に接し、ディレクティブとの接触を保ちます。
+辺IDは@と矢印に接します。
+矢印や辺IDの横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
 上限未満では、矢印を短くしても長くしても、配置 `dagre` で図が変わります。
 （`A---->B` を `A --> B` にする場合）。
@@ -1213,7 +1215,7 @@ agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 [fixture: arrows/arrow-cap-spelling]
 [fixture: arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths]
 [fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex]
-[fixture: arrows/three-kinds]
+[fixture: arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 データブロックの後の辺IDは、ブロックに接します。
 vertex 文は、矢印が読む空白を除き、データブロックの後に空白を取りません。
@@ -2073,8 +2075,30 @@ Prettier がブロックの中の行をそう印字するためです。
 ただし、消された `click` を持ち、行の最後に来る click 文の直後の、
 互いに接する指令だけの行は、
 1 列目に置きます（[Click statements](#click-statements) を参照）。
-通常の隙間に空白を置く場合は、行内のディレクティブをその空白の後ろに置き、
-次の単位に接します。
+通常の隙間に空白を置く場合は、行内のディレクティブの両側に空白を置きます。
+`accTitle:` と `accDescr:` のコロンの後も同じです。
+2 つの `|` の間のリンクのラベルの前の隙間には空白がなく、
+そこのディレクティブは `|` に接し、
+後ろに空白を 1 つ置きます（詳しくは
+[ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照）。
+`A -->|%%{init: {}}%%t| B` は `A -->|%%{init: {}}%% t| B` と印字します。
+ラベルの前の空白を書かれたとおりに保つ所では、隙間も書かれたままで、
+`A -->|%%{init: {}}%%-y| B` は変えません。
+図形のラベルと flow の題は引用符つきで印字します。
+12.0.0 と 12.3.0 は、ディレクティブと開きの引用符の間の空白を拒否するので、
+ディレクティブは引用符に接します。
+`A[%%{init: {}}%%t]` は `A[%%{init: {}}%%"t"]` と印字します。
+2 つの `|` の間に残るリンクのラベルを閉じる `|` の後のノードは、
+空白をちょうど 1 文字置いて読むので、
+ディレクティブの両側に空白 1 つずつを置くと、空白が 2 つ残ります。
+12.0.0 と 12.3.0 は `A -->|x.y| %%{init: {}}%% B` を拒否するので、
+そこのディレクティブは 1 つの空白の後ろに置き、ノードに接します。
+`A -->|x.y|%%{init: {}}%%B` は、
+`A -->|x.y| %%{init: {}}%%B` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+2 つの矢印の間に印字するラベルの後のノードには、通常の隙間があります。
+`A -->|x|%%{init: {}}%%B` は `A -- x --> %%{init: {}}%% B` と印字します。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
 本文へ移します。
 行の保持ですでに保つ行は分けません。
@@ -2088,6 +2112,10 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
 [fixture: directives/header-touching-kept-line]
+[fixture: directives/node-after-link-label-one-space]
+[fixture: directives/link-label-directive-touching-text-space-added]
+[fixture: directives/label-starting-apart-directive-touching-kept]
+[fixture: directives/quoted-label-directive-touching-quote-kept]
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]

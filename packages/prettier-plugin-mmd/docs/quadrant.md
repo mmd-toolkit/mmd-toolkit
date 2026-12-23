@@ -549,6 +549,19 @@ styles/class-definition-semicolons-case-kept] [fixture:
 styles/class-definition-with-an-ignored-semicolon] [fixture:
 styles/class-definition-space-before-the-comma-dropped]
 
+mermaid.js reads the name after `classDef` after exactly one whitespace
+character, and a space on each side of a directive would leave two: mermaid.js
+rejects `classDef %%{init: {}}%% c1 color: #f00` in every version that counts,
+and 10.9.8 rejects the form with the touching directive too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A directive between `classDef` and the name therefore stands after the one space
+and touches the name (`classDef%%{init: {}}%% c1 color:#f00` is printed
+`classDef %%{init: {}}%%c1 color: #f00`), and a directive between the name and
+the first style has a space on each side, as under
+[Directives](./flowchart.md#directives).
+
+[fixture: directives/class-def-name-one-space]
+
 Input
 ([styles/styles-after-one-space-input.mmd](../tests/fixtures/quadrant/styles/styles-after-one-space-input.mmd)):
 
@@ -1198,10 +1211,10 @@ quadrantChart
 
 Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
-without the directive, and the directive stands after its space and touches the
-unit that follows it. A directive on a line of its own stands at the level of
-the statement after it, and a directive between two statements on a line moves
-with the statement after it.
+without the directive, and the directive has a space on each side where the gap
+has a space. A directive on a line of its own stands at the level of the
+statement after it, and a directive between two statements on a line moves with
+the statement after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block.
@@ -1256,8 +1269,8 @@ Output
 
 ```mmd
 quadrantChart
-  quadrant-1 %%{init: {}}%%A
-  x-axis %%{init: {}}%%L
+  quadrant-1 %%{init: {}}%% A
+  x-axis %%{init: {}}%% L
 ```
 
 ### Frontmatter YAML

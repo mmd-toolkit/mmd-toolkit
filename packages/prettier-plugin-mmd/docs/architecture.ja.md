@@ -144,7 +144,9 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 `A ("x")` は `A("x")`、`a (x)` は `a(x)` と印字されます。
 文字アイコンは独立した値なので `service a "I" [A]` とします。
 省略された部品は補いません。
-注釈類のある隙間は接触を保ちます。
+そのような隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+コメントか隠れた形のある隙間は、接触を保ちます。
 アイコンの `(` の前に隠れた形があるとき、その後の隙間を保ちます。
 `service a  %%{!x}%%  (cloud)[A]` で `(` を隠れた形に接すると、
 対象にするどの版でも、node がラベル `A` のない図になるためです。
@@ -154,6 +156,7 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
+[fixture: declaration-spacing/directive-between-components]
 
 [fixture: architecture/declaration-spacing/double-text-icon]
 
@@ -226,13 +229,13 @@ Db はアイコン名を書かれたとおりに持ち、描画もその名前�
 この構文単位は空でなく空白のない名前を要求するため、空白を加えると拒否されます。
 規則 1 も、空白とタブについて、
 括弧の内側に空白を置きません（`f( a )` は `f(a);` と印字されます）。
-完全な部品間の大域的なディレクティブは境界を保ちます。
-そのような隙間のディレクティブは、
+完全な部品の間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 隙間はディレクティブがないときと同じに印字され、
 アイコンの括弧の内側には空白がないので、ディレクティブは両側の単位に接します。
 
 [fixture: architecture/named-icons/leading-symbols]
+[fixture: named-icons/directive-between-components]
 
 [fixture: architecture/named-icons/unknown-name]
 
@@ -476,7 +479,7 @@ Prettier は、括弧の内側に空白を置かないからです。
 この規則はディレクティブを除いた行を読むので、その中の `style`、`:`、`#`、
 `;` は区間を作りません。
 `service%%{style}%% s0(logos:aws)[ #y; ]` は
-`service %%{style}%%s0(logos:aws)[#y;]` に、
+`service %%{style}%% s0(logos:aws)[#y;]` に、
 `service style1(logos:aws)[ #y ]%%{init:{"a":";"}}%%` は `[#y]` になります。
 `;` がディレクティブの外にある `[ #y; ]` は、空白を残します。
 
@@ -594,7 +597,10 @@ architecture-beta
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 1 を参照してください。
 列を揃える欄ではありません。
-注釈類と隠れた形の境界は詰めずに保ちます。
+コロンの横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
+両側に接します。
+隠れた形の境界は詰めずに保ちます。
 コロンの前に隠れた形があるとき（`a %%{!x}%%  :R`）、隠れた形の後の隙間は、
 書かれたまま残します。
 隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
@@ -605,6 +611,7 @@ architecture-beta
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
+[fixture: port-colons/directive-beside-colon]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
@@ -914,12 +921,17 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 コメント、`;`、幅のある空白、U+2028、U+2029 がなく、どのディレクティブも `;`、
 改行、U+2028、U+2029 を含まず、次の文までの間の行に、
 コメントかディレクティブの中の `;` がないときは、
-ディレクティブとそれ以外のテキストの間の空白とタブを除き、
-行末の空白とタブも除きます（`title %%{x}%%  T  ` は `title %%{x}%%T` に、
-`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%%%%{y}%%T` になります）。
+ディレクティブとそれ以外のテキストの間の空白とタブは、空白 1 つで印字し、
+行末の空白とタブは除きます（`title %%{x}%%  T  ` は `title %%{x}%% T` に、
+`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` になります）。
+ディレクティブは、キーワードとテキストの間のブロックコメントです。
+Prettier は、2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
 mermaid.js はテキストを読む前にディレクティブを除き、
 題をその先頭の空白なしで描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください。
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: title/title-directives-end-tabs-dropped]
@@ -1973,6 +1985,17 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: two directives that touch and start the text, a text after them, spaces at the end, the text ends, in a title of an architecture diagram]
 [test: a directive that starts the text, two spaces and a text after it, spaces at the end, a statement follows, in a title of an architecture diagram]
 [test: a directive that starts the text, two spaces and a text after it, a statement whose label holds a `;` follows, in a title of an architecture diagram]
+
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
 
 `title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

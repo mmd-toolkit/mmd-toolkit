@@ -274,7 +274,7 @@ function addClassDefRules(
   statement: QuadrantClassDefStatement,
   rules: Map<number, GapRule>,
 ): void {
-  rules.set(statement.name.range[0], "space")
+  rules.set(statement.name.range[0], "single")
   addStyleRules(source, statement.styles, statement.name.range[1], rules)
 }
 

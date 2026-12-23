@@ -1,19 +1,25 @@
 import type { Node, Range, VennStatement } from "@mmd-toolkit/ast"
-import type { AtomLayout, GapRule } from "./atoms.ts"
+import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { holdsKeptSemicolon, lineEndOf, lineStartOf } from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
+  expectToken,
   keptAsWritten,
   protectSemicolonPrefixes,
   replaceInAtoms,
   trimBracketedText,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { trimTextAfterKeyword } from "./statement-rules.ts"
+import {
+  spaceAfterLeadingDirectivesEdits,
+  trimTextAfterKeyword,
+  titleGapRule,
+} from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import {
+  findStructuralToken,
   findTriviaBetween,
   skipRemoved,
   hasTriviaBesidesTrailingDirectives,
@@ -129,12 +135,25 @@ export function layoutVennStatement(
   statement: VennStatement,
 ): AtomLayout {
   const [start, end] = statement.range
+  if (statement.type === "VennIgnoredText") return keptAsWritten(start, end)
   if (
-    statement.type === "VennIgnoredText" ||
-    (statement.type === "VennTitleStatement" &&
-      hasTriviaBesidesTrailingDirectives(source, start, end))
-  )
-    return keptAsWritten(start, end)
+    statement.type === "VennTitleStatement" &&
+    hasTriviaBesidesTrailingDirectives(source, start, end)
+  ) {
+    // The title stays as written, and each directive that starts its text is
+    // followed by one space (docs/compatibility.md, A directive at the start
+    // of one of the texts).
+    const atoms: Atom[] = [{ start, end }]
+    replaceInAtoms(
+      source,
+      atoms,
+      spaceAfterLeadingDirectivesEdits(source, [
+        expectToken(findStructuralToken(source, start), "`title`").range[1],
+        statement.value.range[1],
+      ]),
+    )
+    return { ...keptAsWritten(start, end), atoms }
+  }
   // A title whose text stands on a later line, after a `;` that stays: the
   // line break and the whitespace of the later line are kept, since the
   // indentation of the line is part of what the lexer reads.
@@ -219,6 +238,14 @@ export function layoutVennStatement(
     const afterColon = colonValueStarts.has(atom.start)
     const beforeSizeColon =
       text === ":" && atoms[index + 1]?.start === sizeStart
+    // The text of a title stands after one space (docs/venn.md, Title).
+    if (
+      statement.type === "VennTitleStatement" &&
+      atom.start === statement.value.range[0]
+    ) {
+      rules.set(atom.start, titleGapRule(source, statement.value))
+      continue
+    }
     rules.set(
       atom.start,
       afterColon

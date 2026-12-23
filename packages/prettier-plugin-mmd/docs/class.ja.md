@@ -503,7 +503,7 @@ Prettier はコンマの後ろに空白を置くので、形を決める根拠�
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 `,` の前の隙間には空白を置かないので、ディレクティブは名前と `,` に接し、
-後ろの隙間の空白 1 つは、ディレクティブの前に置きます。
+後ろの隙間には空白 1 つがあるので、ディレクティブはその両側に空白を置きます。
 
 [fixture: whitespace-between-tokens/classdef-names-beside-directive]
 [fixture: whitespace-between-tokens/classdef-names-beside-directive-runs]
@@ -661,9 +661,11 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
 [fixture: whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-最後のスタイルの終わりより前にディレクティブがある文、
-空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
-書かれたままにします。
+文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
+空白だけのスタイルがあるとき、スタイルに改行があるか、
+行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+最初のスタイルの前の隙間のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 `%%` の前に文の `:` があるとき、U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は、最初のその `:` を含むスタイルの一部で、
@@ -697,6 +699,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/style-no-colon-comment-spaced]
 [fixture: whitespace-between-tokens/style-no-colon-before-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+[fixture: whitespace-between-tokens/style-directive-before-the-styles]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
@@ -1942,7 +1945,7 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 文の行の中では、flowchart と同じく、隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+空白がある隙間では、ディレクティブの両側に空白 1 つずつを置きます。
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/in-namespace]

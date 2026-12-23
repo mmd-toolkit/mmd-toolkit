@@ -1831,7 +1831,7 @@ Output
 
 ```mmd
 railroad-beta
-  r %%{wrap}%%= %%{wrap}%%terminal("a%%{wrap}%%last");
+  r %%{wrap}%% = %%{wrap}%% terminal("a%%{wrap}%%last");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr = %%{wrap}%% \"global\";"`.
@@ -1841,7 +1841,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = %%{wrap}%%"global";
+  r = %%{wrap}%% "global";
 ```
 
 Input (escaped):

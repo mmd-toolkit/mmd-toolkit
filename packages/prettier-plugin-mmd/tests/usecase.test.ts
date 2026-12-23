@@ -44,15 +44,15 @@ describe("usecase escaped cases", () => {
  * gives: the text written after `actor ` and the text printed there.
  */
 const stereotypeDirectiveGaps: readonly (readonly [string, string])[] = [
-  ["U%%{x}%%<<s>>", "U %%{x}%%<<s>>"],
-  ["U%%{x}%% <<s>>", "U %%{x}%%<<s>>"],
-  ["U%%{x}%%  <<s>>", "U %%{x}%%<<s>>"],
-  ["U %%{x}%%<<s>>", "U %%{x}%%<<s>>"],
-  ["U %%{x}%% <<s>>", "U %%{x}%%<<s>>"],
-  ["U %%{x}%%  <<s>>", "U %%{x}%%<<s>>"],
-  ["U  %%{x}%%<<s>>", "U %%{x}%%<<s>>"],
-  ["U  %%{x}%% <<s>>", "U %%{x}%%<<s>>"],
-  ["U  %%{x}%%  <<s>>", "U %%{x}%%<<s>>"],
+  ["U%%{x}%%<<s>>", "U %%{x}%% <<s>>"],
+  ["U%%{x}%% <<s>>", "U %%{x}%% <<s>>"],
+  ["U%%{x}%%  <<s>>", "U %%{x}%% <<s>>"],
+  ["U %%{x}%%<<s>>", "U %%{x}%% <<s>>"],
+  ["U %%{x}%% <<s>>", "U %%{x}%% <<s>>"],
+  ["U %%{x}%%  <<s>>", "U %%{x}%% <<s>>"],
+  ["U  %%{x}%%<<s>>", "U %%{x}%% <<s>>"],
+  ["U  %%{x}%% <<s>>", "U %%{x}%% <<s>>"],
+  ["U  %%{x}%%  <<s>>", "U %%{x}%% <<s>>"],
   ["U <<%%{x}%%s>>", "U <<%%{x}%%s>>"],
   ["U <<%%{x}%% s>>", "U <<%%{x}%%s>>"],
   ["U <<%%{x}%%  s>>", "U <<%%{x}%%s>>"],
@@ -82,7 +82,7 @@ const stereotypeDirectiveGaps: readonly (readonly [string, string])[] = [
   ["U <<a  %%{x}%%  b>>", "U <<a  %%{x}%%  b>>"],
   ["U <<s\t%%{x}%%\t>>", "U <<s\t%%{x}%% >>"],
   ["U <<\t%%{x}%%\ts>>", "U << %%{x}%%\ts>>"],
-  ["U\t%%{x}%%\t<<s>>", "U %%{x}%%<<s>>"],
+  ["U\t%%{x}%%\t<<s>>", "U %%{x}%% <<s>>"],
 ]
 
 /** Formats the input as the output states, again to the same, with the Db kept. */

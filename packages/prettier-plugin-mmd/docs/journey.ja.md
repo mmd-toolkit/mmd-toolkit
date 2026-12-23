@@ -592,6 +592,9 @@ Db はそれらを持ちますが、図では描かれません。
 先頭の空白とタブとタイトルの中の連なりは書かれたまま残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+そのような図では、テキストの前のディレクティブがテキストに接していても、
+空白を足しません（`title %%{init: {}}%%T` は変えません）。
+足すと、描かれる空白が増えるからです。
 `title   My trip  ` は `title My trip` と印字します。
 そのような図の `title    My  trip  ` は `title    My  trip` と印字します。
 値の末尾の空白とタブは行末にあり、
@@ -617,6 +620,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
+[fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-white-space-start-blanks-kept]
 [fixture: titles-and-sections/title-white-space-end-blanks-dropped]
 [fixture: titles-and-sections/title-white-space-runs-kept]
@@ -1348,8 +1352,8 @@ journey # c
 そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
-隙間をディレクティブがないものとして印字し、
-ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+隙間をディレクティブがないものとして印字し、空白がある隙間では、
+ディレクティブの両側に空白 1 つずつを置きます。
 行の中では、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
 通常の隙間を一度だけ使う
 [flowchart のディレクティブ](./flowchart.ja.md#ディレクティブ)に従います。
@@ -1445,7 +1449,7 @@ C: 5%%{init: {}}%%: Me
 ```mmd
 journey
   A %%{init: {}}%%: 5
-  B: %%{init: {}}%%5
+  B: %%{init: {}}%% 5
   C: 5%%{init: {}}%%: Me
 ```
 

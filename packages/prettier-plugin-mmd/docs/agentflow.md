@@ -63,8 +63,8 @@ and
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
 printed as absent. Symbol directions stay written, a direction that stands after
 a directive which follows the header is printed like any other (`TD` as `TB`,
-and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%%TB`), and
-next-line LR remains a vertex. Ordinary header followers move into the body;
+and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
+and next-line LR remains a vertex. Ordinary header followers move into the body;
 directive attachment follows Directives. A directive that touches the end of the
 header, with no direction after it, stays touching it.
 
@@ -1131,7 +1131,8 @@ agentflow-beta TB
 One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs beside another mark between two things (Prettier prints `x = a+b` as
-`x = a + b;`). An edge id touches its @ and arrow. Keep directive touching and
+`x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
+or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
 exact dash/dot counts, including counts beyond the Db cap. Below the cap,
 shortening or lengthening an arrow changes the drawing with the layout `dagre`
 (`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
@@ -1142,7 +1143,7 @@ text; no unsupported arrow family is introduced.
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
 arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
-arrows/three-kinds]
+arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 An edge id after a data block touches it: a vertex statement takes no whitespace
 after a data block except the one that an arrow reads, so
@@ -1944,10 +1945,26 @@ line, which stands at the first column (see
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Where an ordinary gap supplies a
-space, an inline directive follows that space and touches the next unit. A
-directive after a header separator moves into the body with its following
-statement, keeping whether they touch. A line already kept under Kept lines
-stays together.
+space, an inline directive has a space on each side, also after the colon of
+`accTitle:` and `accDescr:`. The gap before the label between two `|` of a link
+has no whitespace, and a directive there touches the `|` and has one space after
+it, as under [Directives](./flowchart.md#directives): `A -->|%%{init: {}}%%t| B`
+is printed `A -->|%%{init: {}}%% t| B`, and a label whose whitespace before it
+is kept as written keeps the gap as written: `A -->|%%{init: {}}%%-y| B` is not
+changed. The label of a shape and the title of a flow are printed in quotes, and
+12.0.0 and 12.3.0 reject a space between a directive and the opening quote, so
+the directive touches the quote: `A[%%{init: {}}%%t]` is printed
+`A[%%{init: {}}%%"t"]`. The node after the closing `|` of a link label that
+stays between two `|` is read after exactly one whitespace character, and a
+space on each side of a directive would leave two: 12.0.0 and 12.3.0 reject
+`A -->|x.y| %%{init: {}}%% B`, so a directive there stands after the one space
+and touches the node: `A -->|x.y|%%{init: {}}%%B` is printed
+`A -->|x.y| %%{init: {}}%%B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A label that is printed between two arrows has the ordinary gap before its node:
+`A -->|x|%%{init: {}}%%B` is printed `A -- x --> %%{init: {}}%% B`. A directive
+after a header separator moves into the body with its following statement,
+keeping whether they touch. A line already kept under Kept lines stays together.
 
 Moving the following statement to a line of its own follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
@@ -1961,6 +1978,10 @@ directives/header-touching-kept-line] [fixture: directives/directive-gap]
 [fixture: directives/directive-header] [fixture: directives/directive-multiline]
 [fixture: directives/directive-touch] [fixture: directives/directive-value]
 [fixture: directives/directives-align] [fixture:
+directives/node-after-link-label-one-space] [fixture:
+directives/link-label-directive-touching-text-space-added] [fixture:
+directives/label-starting-apart-directive-touching-kept] [fixture:
+directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-kept]
 
 Keep unclosed EOF endings and semicolons that stop a directive. Name text,

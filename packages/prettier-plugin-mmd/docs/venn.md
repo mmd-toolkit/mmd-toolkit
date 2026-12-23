@@ -366,8 +366,9 @@ changed form without them. A name is printed with or without quotes as
 the SVG, the written target order stays, and a repeated union member stays
 because mermaid.js rejects the changed form without it. Venn reads a list the
 same with or without spaces beside its commas, quoted names included, so, unlike
-a sankey list, a space after each comma is safe. Directives and ignored
-semicolons override ordinary gap spacing.
+a sankey list, a space after each comma is safe. A directive in a name list is
+placed as under [Directives](./flowchart.md#directives); ignored semicolons
+override ordinary gap spacing.
 
 [corpus fixture: venn/db-case-distinct-ids] [corpus fixture:
 venn/db-empty-identifiers] [corpus fixture: venn/db-union-repeated-member]
@@ -377,7 +378,7 @@ venn/lex-union-matching-quoted-padding] [fixture:
 venn/name-lists/empty-quoted-targets] [fixture: venn/name-lists/name-order-keep]
 [fixture: venn/name-lists/name-quoted-padding] [fixture:
 venn/name-lists/names-comma] [corpus fixture: venn/db-form-set] [fixture:
-venn/name-lists/quoted-keyword]
+venn/name-lists/quoted-keyword] [fixture: venn/name-lists/directive-in-a-list]
 
 Input (escaped):
 
@@ -463,8 +464,8 @@ venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
 venn/labels/implicit-text-label-tabs-kept]
 
-Embedded trivia stays inside the label, and gap items retain attachment instead
-of applying tight spacing.
+Embedded trivia stays inside the label, and a directive beside a label or the
+`:` of a size is placed as under [Directives](./flowchart.md#directives).
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -482,7 +483,7 @@ venn/labels/labels-padding-trim-equal-control] [fixture:
 venn/labels/labels-padding-trim-equal] [fixture: venn/labels/multiline-padding]
 [fixture: venn/labels/quoted-delimiter-directive] [fixture:
 venn/labels/quoted-label-padding-trim-equal] [fixture:
-venn/labels/suffix-spacing]
+venn/labels/suffix-spacing] [fixture: venn/labels/directive-beside-a-label]
 
 Input (escaped):
 
@@ -1090,8 +1091,8 @@ venn/title/title-white-space-directive-tab-blanks-kept] [fixture:
 venn/title/title-white-space-frontmatter-directive-tab-blanks-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
-the title, a title with a directive or `%%` text is printed as the Venn and C4
-column of the first table of
+the title, a title with a directive or `%%` text is printed as the Venn column
+of the first table of
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives. Where only directives follow the text, the spaces and tabs after the last
 directive are left out, unless a directive of the line holds a U+2028 or a
@@ -1107,30 +1108,40 @@ printed `title A b %% c d`. For an eligible title ending in `%%` text, the
 exception for title margins permits dropping the final spaces and tabs;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
 without whitespace. A `%%` that follows a directive, a no-break space, U+3000,
-U+2003, U+2028, U+2029, or text after the last directive, spaces after a
-directive that starts the title, and a title of directives only stay as written
-(`title T %%{x}%% U` and two spaces is not changed). A `%%` after U+2028 or
-U+2029 starts a comment, since these two start one although they end no line
-(see [Comment lines](../../spec/docs/common.md#comment-lines)). Where the
-frontmatter or directives of the diagram declare `white-space` for the title,
-the spaces and tabs before a directive or a `%%` stay as written too (see
+U+2003, U+2028, U+2029, or text after the last directive, and a title of
+directives only stay as written (`title T %%{x}%% U` and two spaces is not
+changed). The spaces after a directive that starts the title are printed as one
+space (`title %%{x}%%  T  ` is printed `title %%{x}%% T  `), as the Venn column
+of the first table gives. A directive that starts the title and is not closed
+can take line breaks and the first word of the next line as its argument (see
+[Directives](../../spec/docs/common.md#directives)), so no space is added after
+it, and a line that the title continues on keeps its column: in `title %%{x`
+followed by a line `set A`, the directive takes `set` and the title is `A`, and
+only the title line is indented. A `%%` after U+2028 or U+2029 starts a comment,
+since these two start one although they end no line (see
+[Comment lines](../../spec/docs/common.md#comment-lines)). Where the frontmatter
+or directives of the diagram declare `white-space` for the title, the spaces and
+tabs before a directive or a `%%` stay as written too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
-`title T  %% c  ` is not changed.
+`title T  %% c  ` is not changed. A directive that starts the title and touches
+its text gets no space there either, since the space would add a blank that is
+drawn: `title %%{init: {}}%%T` is not changed.
 
-[fixture: venn/title/title-percent-text-runs-collapsed] [test: runs and spaces
-around a comment after the text of a title] [test: a tab before a comment after
-the text of a title] [test: a no-break space before a comment after the text of
-a title] [test: U+3000 before a comment after the text of a title] [test: U+2003
-before a comment after the text of a title] [test: a comment and spaces after a
-directive that ends a title] [test: a comment and spaces at the end of a title
-after text that follows a directive] [test: a comment after U+2028 after the
-text of a title] [test: a comment after U+2029 after the text of a title] [test:
-a comment after U+2028 after a directive that follows the text of a title]
-[test: a comment after U+2029 after a directive that follows the text of a
-title] [test: spaces after a directive that starts a title] [test: a directive
-and spaces only as a title] [test: text after a directive and spaces at the end
-of a title] [test: a no-break space after a directive and spaces at the end of a
-title] [test: U+2028 and spaces after the last directive of a title] [fixture:
+[fixture: venn/title/title-white-space-directive-touching-text-kept] [fixture:
+venn/title/title-percent-text-runs-collapsed] [test: runs and spaces around a
+comment after the text of a title] [test: a tab before a comment after the text
+of a title] [test: a no-break space before a comment after the text of a title]
+[test: U+3000 before a comment after the text of a title] [test: U+2003 before a
+comment after the text of a title] [test: a comment and spaces after a directive
+that ends a title] [test: a comment and spaces at the end of a title after text
+that follows a directive] [test: a comment after U+2028 after the text of a
+title] [test: a comment after U+2029 after the text of a title] [test: a comment
+after U+2028 after a directive that follows the text of a title] [test: a
+comment after U+2029 after a directive that follows the text of a title] [test:
+spaces after a directive that starts a title] [test: a directive and spaces only
+as a title] [test: text after a directive and spaces at the end of a title]
+[test: a no-break space after a directive and spaces at the end of a title]
+[test: U+2028 and spaces after the last directive of a title] [fixture:
 venn/title/title-white-space-directive-blanks-kept] [fixture:
 venn/title/title-white-space-frontmatter-directive-blanks-kept] [fixture:
 venn/title/title-white-space-comment-mark-gap-kept] [fixture:
@@ -1138,7 +1149,8 @@ venn/title/title-white-space-frontmatter-comment-mark-gap-kept] [test: the title
 of a Venn diagram with a directive that holds a line break or a semicolon]
 [fixture: venn/title/title-comment-mark-tab-gap-collapsed] [fixture:
 venn/title/title-white-space-comment-mark-tab-gap-kept] [fixture:
-venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
+venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept] [fixture:
+venn/title/title-unclosed-directive-then-next-line-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
 stays as written, with the `;` and the indentation of that line: the lexer
@@ -1146,8 +1158,10 @@ rejects the title printed with the text indented.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
 
-LF and the broader accepted title separators may normalize, but trivia, joined
-regions and kept parts protect their written boundaries.
+LF and the broader accepted title separators may normalize, but comments, joined
+regions and kept parts protect their written boundaries, and a directive that
+follows the spaces or tabs after `title` is placed as under
+[Directives](./flowchart.md#directives).
 
 [corpus fixture: venn/db-frontmatter-title-overridden] [corpus fixture:
 venn/db-title-on-header] [corpus fixture: venn/db-title-only-whitespace] [corpus
@@ -1157,7 +1171,8 @@ venn/title/repeated-title] [fixture: venn/title/title-directive] [fixture:
 venn/title/title-inline-percent] [fixture: venn/title/title-next-line] [fixture:
 venn/title/title-tab-separator] [fixture:
 venn/title/title-ends-dropped-at-end-of-input] [fixture:
-venn/title/title-whitespace-only]
+venn/title/title-whitespace-only] [fixture:
+venn/title/title-directive-touching-text]
 
 Input (escaped):
 
@@ -1188,14 +1203,16 @@ capitals (`RGB(`) or over lines, a directive stays as written with the function
 (see [Colors](#colors)). A leading directive retains the positive versus zero
 logical indentation of implicit versus explicit text, choosing exterior
 indentation before the first directive while keeping its internal gap relations.
-Embedded, multiline, semicolon-stopped and EOF directives keep their boundaries;
-no embedded data is reformatted. Swapping two inline `init` directives that set
-the same option changes the drawing.
+Directives inside a label, unclosed directives and directives at the end of the
+text keep their boundaries; no embedded data is reformatted. Swapping two inline
+`init` directives that set the same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps-kept] [fixture:
 venn/style-properties/word-run-directive-parenthesis-kept] [fixture:
-venn/directives/function-as-written-directive-kept]
+venn/directives/function-as-written-directive-kept] [fixture:
+venn/directives/directive-in-value] [fixture:
+venn/directives/declaration-trailing-directive]
 
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line
