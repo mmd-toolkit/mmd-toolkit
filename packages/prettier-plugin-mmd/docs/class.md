@@ -345,8 +345,8 @@ a member access with no whitespace beside it, as Prettier prints `x = a . b;` as
 `x = a.b;`. Every version that counts that accepts the text draws the written
 and the printed form the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A U+2028 or a U+2029 beside the `.` is left out too. This holds also before the
-`.` and before a backquote after it, although
+A U+2028 or a U+2029 beside the `.`, in a gap with no directive, is left out
+too. This holds also before the `.` and before a backquote after it, although
 [Line separators](./sequence.md#line-separators) keeps such a character before
 one that is no mark and starts no word: both are a part of the name. It stays
 only on a line where one before a word stays.
