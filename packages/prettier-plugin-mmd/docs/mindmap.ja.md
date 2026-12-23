@@ -1102,10 +1102,12 @@ mindmap
 `---` の行の間の YAML は、ほかの場所の YAML と同じく、
 Prettier の YAML 整形で整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-`---` の行は、行末の空白とタブも含め、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
 [fixture: frontmatter-yaml/formatted]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
 Prettier が YAML を読めないときは、書かれたまま残します。
 
@@ -1148,7 +1150,21 @@ mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろ�
 この文字から字下げが始まる新しい行です。
 印字は、そこに改行を書き、その後ろの行を、
 区切り文字を 1 文字と数えて字下げします。
-ノードのテキスト、形のテキスト、アイコンの中では、これらは文字で、
+エディタはこの区切りを、広い隙間や記号で表示することも、
+何も表示しないこともあり、読み手にはコメントの終わりが見えません。
+改行を置いて印字した方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+区切り文字のある文を mermaid.js が受理する場合、
+mermaid.js はそこで改行を読みます。
+そこにコメントか空行がある文の一部を、mermaid.js は、
+書いた形か印字する形で拒否します。
+どれを拒否するかは、
+宣言済みの相違
+[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)
+が定めます。
+ノードのテキスト、形のテキスト、アイコンの中では、U+2028 と U+2029 は文字で、
 そのまま残します。
 mindmap のノードのテキストの中の U+2028 は、書かれたまま残します。
 対象にするどの版でも、U+2028 を消すと描画が、空白に置き換えると、
@@ -1159,6 +1175,7 @@ mindmap のノードのテキストの中の U+2028 は、書かれたまま残�
 
 [test: U+2028 after a comment on the header line]
 [test: U+2028 after a comment after a shape]
+[test: U+2028 before a line feed after a comment after a shape]
 [test: U+2028 after a comment after an icon]
 [test: U+2028 after a bare comment between nodes]
 [test: U+2028 inside a node text] [test: U+2029 inside a shape text]
@@ -1166,9 +1183,16 @@ mindmap のノードのテキストの中の U+2028 は、書かれたまま残�
 [test: mindmap: a U+2028 inside the text of a node]
 
 区切り文字のそばの `;` は、これらを何も変えません。
-行の規則が無視する `;` はコメントの末尾に残り、
-区切り文字の後ろのノードのテキストにある `;` は、
-アイコンの後ろでもそのテキストの文字です。
+行の規則が無視する `;` はコメントの末尾に残ります。
+この `;` はコメントのほかの文字と同じく `%%` の後ろにあり、
+mermaid.js が読まないのもほかの文字と同じです。
+消すと読み手がコメントから読むものが欠けるだけなので、
+欠けずにある方が読みやすくなります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+区切り文字の後ろのノードのテキストにある `;` は、アイコンの後ろでも残します。
+これはテキストの文字で、[規則 3](./printed-form.ja.md#3-綴り)は、
+文字を書かれたまま残します。
 区切り文字の後ろの広い字下げは、段の幅に書き直します。
 タブ幅 0 のときもタブを使うときも、その行は他の行と同じに字下げします。
 

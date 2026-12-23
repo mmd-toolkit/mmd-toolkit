@@ -77,7 +77,7 @@ export function isTreeviewCommonStatement(
 }
 
 /** The metadata-shaped exclusions of diagrams/treeview.md, Scope and mode. */
-function isMetadataLine(text: string): boolean {
+export function isMetadataLine(text: string): boolean {
   if (text.startsWith("title ") || text.startsWith("title\t")) return true
   for (const keyword of ["accTitle", "accDescr"]) {
     if (!text.startsWith(keyword)) continue

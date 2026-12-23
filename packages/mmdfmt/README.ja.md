@@ -520,7 +520,8 @@ max_line_length = 100
 - `embeddedLanguageFormatting`、`singleQuote`、`bracketSpacing`、`proseWrap`、
   `trailingComma` は、図の YAML frontmatter に効きます。
   Prettier が `prettier-plugin-mmd` で整形する場合と同じです。
-  `embeddedLanguageFormatting: "off"` は frontmatter を書かれたまま残します。
+  `embeddedLanguageFormatting: "off"` は、
+  frontmatter の YAML を書かれたまま残します。
 
 `mmdfmt` はこれ以外のオプションを読みません。
 後の版の Prettier が足すオプションも読みません。
@@ -627,7 +628,7 @@ Markdown と `.mmd` ファイルに Prettier とプラグインを使う場合�
   どのファイルを整形するかは自分で決め（パターンと `.gitignore`）、
   図全体を整形するからです。
   `embeddedLanguageFormatting` は図の frontmatter にだけ読み、
-  そのときは frontmatter を書かれたまま残します。
+  そのときは frontmatter の YAML を書かれたまま残します。
 
 コマンドも Prettier の CLI とは異なります。
 `.prettierignore` は読まず、`--ignore-path`、`--ignore-unknown`、

@@ -32,7 +32,7 @@ A multi-line data block moves with its statement, all its lines by the same
 number of spaces, where that does not change what mermaid.js reads. A data block
 on one line has one space inside each end, on the same condition. YAML
 frontmatter is formatted with Prettier's YAML formatter when it can be read and
-formatted safely; otherwise, it is kept as written. See [frontmatter
+formatted safely; otherwise, its YAML is kept as written. See [frontmatter
 compatibility][frontmatter] for the exact conditions.
 
 The plugin does not check whether embedded data is valid for Mermaid. Malformed

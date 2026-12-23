@@ -306,7 +306,9 @@ arrow, a colon, the name before the `(` of a callback, `:::`, and the like), a
 run of spaces and tabs between two tokens becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`. Tokens that touch keep touching, as in a flowchart.
+`return x;`. It gives one between things that follow one another, as Prettier
+prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS. Tokens that touch
+keep touching, as in a flowchart.
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed] [fixture:
@@ -333,12 +335,25 @@ version that counts (see the same section).
 whitespace-between-tokens/name-parts-spaced-once] [fixture:
 whitespace-between-tokens/name-parts-keyword-kept]
 
-A `.` that touches the names beside it stays touching:
+A `.` of a class name or a namespace name touches what stands on either side,
+whatever whitespace other than U+2028 and U+2029 is written there, and a
+directive beside it touches both: `class A . B` is printed `class A.B`,
+``class A . `b c` `` is printed ``class A.`b c` ``, and
+`class A . %%{init: {}}%% B` is printed `class A.%%{init: {}}%%B`. mermaid.js
+reads the name without that whitespace, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the dot of a
 member access with no whitespace beside it, as Prettier prints `x = a . b;` as
-`x = a.b;`.
+`x = a.b;`. Every version that counts that accepts the text draws the written
+and the printed form the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+U+2028 and U+2029 beside the `.` stay as written.
 
-[fixture: whitespace-between-tokens/dot-touching-kept]
+[fixture: whitespace-between-tokens/dot-touching-kept] [fixture:
+whitespace-between-tokens/dot-spaced] [fixture:
+whitespace-between-tokens/dot-spaced-before-backquoted-name] [fixture:
+whitespace-between-tokens/dot-spaced-beside-directive] [test: class name dots: a
+no-break space beside a dot] [test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 The `:::` of a CSS class touches the name before it and the class after it:
 `class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
@@ -348,9 +363,8 @@ every spelling as the same class, so nothing forces the form.
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [test: U+2028 before the `:::` of a class] [test: U+2029 after the `:::` of a
 class]
@@ -434,9 +448,8 @@ whitespace-between-tokens/call-after-generic-touching-spaced]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
 U+2029 in a gap with no directive is printed as spaces and tabs are before a
-`[`, `]`, `(`, `)`, `|`, `"`, or `:`, except where
-[Line separators](./sequence.md#line-separators) keeps it, and stays where it is
-before a word.
+mark or a word, except where [Line separators](./sequence.md#line-separators)
+keeps it.
 
 [fixture: whitespace-between-tokens/strings-beside-directive] [test: U+2028
 between the note keyword and its string] [test: U+2029 between the class of a
@@ -470,7 +483,8 @@ A `;` or a `#` that ends the statement follows
 
 [fixture: whitespace-between-tokens/classdef-names-touching-before-terminator]
 
-A U+2028 or U+2029 after the `,` stays where it is.
+A U+2028 or U+2029 after the `,` is printed as spaces and tabs are, one space
+(see [Line separators](./sequence.md#line-separators)).
 
 [test: U+2028 after the comma of a classDef statement] [test: U+2029 after the
 comma of a classDef statement]
@@ -1899,7 +1913,9 @@ A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The exception for hexadecimal colors changes only their case. A `#` that is no
+Such a text is not lowercased, since its characters are characters of a text and
+no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). The
+exception for hexadecimal colors changes only their case. A `#` that is no
 color, such as the `#ABC` of `url(#ABC)`, which refers to an element, stays as
 written: lowercasing its fragment changes the `fill` that the browser computes.
 
@@ -2089,7 +2105,7 @@ YAML formatter where that is safe (see
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/less-than-before-other-formatted] [fixture:
 frontmatter-yaml/comment-after-frontmatter-before-header]

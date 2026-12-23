@@ -1062,10 +1062,12 @@ mindmap
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
-are kept as written, with the spaces and tabs at the end of each.
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 
@@ -1107,7 +1109,15 @@ mindmap
 A diagram comment of a mindmap ends at a U+2028 or a U+2029, and the text after
 it is a new line whose indentation starts with that character. The printer
 writes a line break there, and the line after it is indented with the separator
-counted as one character. In a node text, a shape text, and an icon, they are
+counted as one character. An editor can show such a separator as a wider gap, as
+a mark, or as nothing, so that a reader does not see where the comment ends.
+Printed with a line break, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+mermaid.js reads a line break there where it accepts the text with the
+separator. mermaid.js rejects some of the texts with a comment or a blank line
+there, as written or as printed; the known divergence
+[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)
+defines which. In a node text, a shape text, and an icon, U+2028 and U+2029 are
 characters of the text and stay. A U+2028 inside the text of a node of a mindmap
 stays as written: leaving it out changes the drawing, and replacing it with a
 space changes the name of the text in the accessibility tree, in every version
@@ -1117,16 +1127,23 @@ The examples are written as strings, in which `\u2028` is U+2028 and `\n` is a
 line break.
 
 [test: U+2028 after a comment on the header line] [test: U+2028 after a comment
-after a shape] [test: U+2028 after a comment after an icon] [test: U+2028 after
-a bare comment between nodes] [test: U+2028 inside a node text] [test: U+2029
-inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
-header] [test: mindmap: a U+2028 inside the text of a node]
+after a shape] [test: U+2028 before a line feed after a comment after a shape]
+[test: U+2028 after a comment after an icon] [test: U+2028 after a bare comment
+between nodes] [test: U+2028 inside a node text] [test: U+2029 inside a shape
+text] [test: U+2028 inside an icon] [test: U+2028 after the header] [test:
+mindmap: a U+2028 inside the text of a node]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
-ignores stays at the end of the comment, and a `;` in the text of the node after
-the separator is a character of that text, also after an icon. A wide
-indentation after the separator is written again at the width of its step, and
-with a tab width of 0 or with tabs the line is indented as any other.
+ignores stays at the end of the comment. It stands after the `%%` as the rest of
+the comment does, and mermaid.js reads it no more than the rest, so leaving it
+out would change only what a reader finds in the comment, which reads better
+whole (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+A `;` in the text of the node after the separator stays, also after an icon: it
+is a character of a text, which [rule 3](./printed-form.md#3-a-spelling) keeps
+as written. A wide indentation after the separator is written again at the width
+of its step, and with a tab width of 0 or with tabs the line is indented as any
+other.
 
 [test: mindmap: selected-comment-ls-kept] [test: mindmap:
 comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
