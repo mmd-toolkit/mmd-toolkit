@@ -17,6 +17,7 @@ import { findTreemapStyleEnd } from "./treemap-layout.ts"
 import { findStateStyleEnd } from "./state-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
   readDiagramText,
@@ -79,9 +80,12 @@ function colorFunctionOf(node: Node): Node | null {
 }
 
 /**
- * Records the respelling of the commas of a color function that stands alone
- * in its text: one space after each comma, where mermaid.js draws the same
- * figure (docs/compatibility.md, Colors that are drawn the same).
+ * Records the respelling of a color function that stands alone in its text: no
+ * space or tab just after the `(`, before a comma, or before the `)`, and one
+ * space after each comma, where mermaid.js draws the same figure
+ * (docs/compatibility.md, Colors that are drawn the same). A directive in one of
+ * these places touches both units, and after a comma it stands between two
+ * spaces (docs/compatibility.md, Directives between tokens).
  */
 function findColorFunctionRespellings(
   source: Source,
@@ -94,12 +98,40 @@ function findColorFunctionRespellings(
   const text = textRead(source, start, end)
   const { offsetOf } = readDiagramText(source)
   const readStart = textRead(source, 0, start).length
-  for (const comma of findColorFunctionCommas(text) ?? []) {
-    const writtenComma = offsetOf(readStart + comma)
-    let after = writtenComma + 1
-    while (after < end && isSpaceOrTab(source.text[after])) after++
-    if (source.text.slice(writtenComma, after) !== ", ")
-      found.set(writtenComma, { end: after, text: ", " })
+  const commas = findColorFunctionCommas(text)
+  if (commas === null) return
+
+  /** Whether the character of the text read at an index is a space or a tab. */
+  function isBlank(index: number): boolean {
+    return isSpaceOrTab(text[index])
+  }
+
+  /**
+   * Drops the character of the text read at an index. In the text read, the
+   * whitespace on the two sides of a directive is one run.
+   */
+  function drop(index: number): void {
+    const offset = offsetOf(readStart + index)
+    found.set(offset, { end: offset + 1, text: "" })
+  }
+
+  for (let index = text.indexOf("(") + 1; isBlank(index); index++) drop(index)
+  for (const mark of [...commas, text.length - 1])
+    for (let index = mark - 1; isBlank(index); index--) drop(index)
+  for (const comma of commas) {
+    // One space after the comma, and one after each directive in the gap.
+    const from = offsetOf(readStart + comma)
+    let to = from + 1
+    let printed = ", "
+    for (;;) {
+      while (isSpaceOrTab(source.text[to])) to++
+      const directive = findTriviaAt(source, to)
+      if (directive === undefined) break
+      printed += `${source.text.slice(to, directive.range[1])} `
+      to = directive.range[1]
+    }
+    if (source.text.slice(from, to) !== printed)
+      found.set(from, { end: to, text: printed })
   }
 }
 
