@@ -3056,7 +3056,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 ブロックの中のディレクティブの内容は書かれたまま残します。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: wardley/accessibility/empty-block-directive-braces]
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped]
 [fixture: wardley/accessibility/blank-line-run-collapsed]
 [fixture: wardley/accessibility/brace-on-a-later-line]
@@ -3291,7 +3295,7 @@ Prettier がブロックの中で、同じ深さの 2 行の間のコメント�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 pipeline の先頭や末尾の単独のディレクティブ行を、子文と同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
-複数行の内部と EOF に達する未完の終端は保ちます。
+複数行の内部と、未完のディレクティブの中身は保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
@@ -3352,7 +3356,11 @@ Prettier がブロックの中の行をそう印字するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-印、本文、末尾余白を保ち、pipeline 内では子文の段にします。
+印と本文を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
+pipeline 内では子文の段にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 pipeline の同じ深さの 2 つの子文の間のコメント行を、
 それらの子文と同じ段に置きます。
@@ -3444,8 +3452,9 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 [pie](./pie.ja.md#trailing-whitespace)、
 [gitgraph](./gitgraph.ja.md#trailing-whitespace)も、
 見出しや文の後に空白を印字しません。
-所属先ごとに判断し、link ラベルの末尾、文字列と flow、コメント、ディレクティブ、
-読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ちます。
+所属先ごとに判断し、link ラベルの末尾、文字列と flow、ディレクティブ、
+読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ち、
+コメントは [コメント](#コメント) に従います。
 link ラベルの末尾にある空白とタブの連なりは、
 空白 1 つで印字します（[セミコロンのラベル](#セミコロンのラベル)）。
 全行の末尾を削ると、空白だけの link ラベルは、

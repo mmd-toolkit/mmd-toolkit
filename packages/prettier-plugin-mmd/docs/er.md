@@ -1824,7 +1824,9 @@ A directive between the name and the `[` is placed as under
 [fixture: subgraphs/title-beside-directive] [fixture:
 subgraphs/title-beside-directive-runs]
 
-A U+2028 or U+2029 there stays as written.
+A U+2028 or U+2029 there stays as written: with a space in its place, some of
+the versions that count draw a different figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between an ER subgraph name and its title] [test: U+2029 between
 an ER subgraph name and its title]
@@ -2272,6 +2274,12 @@ lines of text stands there too, since mermaid.js removes it with its
 indentation. The whitespace at the end of the last line of text is dropped, or
 printed as one space before a closer on that line, as above.
 
+The spaces and tabs at the end of a comment line of the block are dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a
+comment: mermaid.js removes the line before it reads the text.
+
+[fixture: multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
+
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped] [fixture:
 er/accessibility-statements/blank-line-run-collapsed] [fixture:
 er/accessibility-statements/blank-line-run-in-subgraph-kept] [fixture:
@@ -2355,7 +2363,9 @@ Db does not hold, also in a block without text, as
 of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive keeps its contents.
+block. A block that holds a directive keeps its contents. A block on one line
+that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus
@@ -2982,7 +2992,9 @@ colors/words-that-are-not-colors-as-written]
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
-that the line rule ignores) stays as written.
+that the line rule ignores) stays as written. mermaid.js reads the style of an
+ER diagram without its whitespace, so the color is then part of the word
+`#F9Fab`, which is no color.
 
 [fixture: colors/color-words-as-read] [fixture:
 colors/color-word-over-ignored-semicolon]
@@ -4051,14 +4063,12 @@ erDiagram
 
 ### Line separators
 
-Whitespace that holds U+2028 or U+2029 is kept as written between tokens, but
-before the `:` of an `accTitle` or `accDescr` line and before the comment of an
-attribute, where it is printed as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps it. A name that holds one
-is kept as written too: in an ER diagram they are characters of a name, except
-where a rule reads whitespace itself. A U+2028 inside the name of an entity of
-an ER diagram stays as written: leaving it out changes the drawing in every
-version that counts (see
+Whitespace that holds U+2028 or U+2029 is kept as written between tokens, except
+where [Line separators](./sequence.md#line-separators) prints it as spaces and
+tabs are, and so is a name that holds one: in an ER diagram they are characters
+of a name, except where a rule reads whitespace itself. A U+2028 inside the name
+of an entity of an ER diagram stays as written: leaving it out changes the
+drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Replacing it with a space changes the drawing in some of the versions that count
 (see

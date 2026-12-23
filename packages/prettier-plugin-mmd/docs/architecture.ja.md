@@ -679,6 +679,9 @@ architecture-beta
 1 つのダッシュ、角括弧ラベル全体、印を視覚上の1単位にします。
 通常の外側の隙間と、ラベルの括弧に接する空白、タブ、改行しない空白を、
 group や service のタイトルと同じく除きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は `f( a )` を `f(a);` と印字します。
 [ラベルの内容](#label-content) を参照してください。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
@@ -839,6 +842,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   最初のディレクティブの前のテキストにある `;` はテキストの一部で、
   ここでは何も変えません。
   `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+  各コメントの前を空白 1 つにし、行末の空白を落として印字します。
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -2945,7 +2951,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 そのコメントやディレクティブと同じ段に置きます。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: architecture/description-blocks/blank-line-run-collapsed]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
 [fixture: description-blocks/blank-lines-at-the-start-dropped]
@@ -3059,7 +3069,10 @@ Prettier がブロックの中の行をそう印字するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-付属先を保つため印・内容・末尾空白を保持します。
+印と内容を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+コメント行の末尾の空白とタブは落とします。
+ただし、`%%` の後が空白だけのときは残します。
 図固有のコメントは LF・CR で終わり、LS・PS は内容です。
 先に始まった値は内側のパーセント文字を所有し、共通行はそこで終わります。
 共通処理が除く領域は原文全体と継続列を保ちます。
@@ -3406,8 +3419,8 @@ architecture-beta
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は行末に空白とタブを印字しません（`a = 1;`
 の後の空白とタブは取り除かれ、`a = 1;` と印字されます）。
-値と継続行、コメント末尾、ディレクティブ・隠れた形の内部、保持する前置部分、
-保護区間は保ちます。
+値と継続行、ディレクティブ・隠れた形の内部、保持する前置部分、保護区間は保ち、
+コメントは [Comments](#comments) に従います。
 隠れた形の閉じの余白は EOF でも保持します。
 両端の空白を除くと可視 EOL が消え得るためです。
 
@@ -3697,8 +3710,8 @@ Prettier は JavaScript のファイルの先頭の BOM を残します。
 どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は改行がないファイルに改行を 1 個加え、末尾の空行は除いて、
 改行 1 個で終えます。
-EOF までの大域的なディレクティブと隠れた形の閉じの余白は、
-共有の境界の挙動を保ちます。
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+隠れた形の閉じの余白は、共有の境界の挙動を保ちます。
 閉じた隠れた形には LF を加えられます。
 
 [fixture: architecture/final-newline/ending-comment]

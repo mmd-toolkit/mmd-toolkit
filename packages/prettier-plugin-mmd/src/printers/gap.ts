@@ -1,11 +1,9 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
-import { utils } from "prettier/doc"
+import { builders, utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
-  isFirstOnItsLine,
   isInsideStyleRuleStretch,
-  ignoredSemicolonAtCommentEnd,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
@@ -28,6 +26,7 @@ import {
   textRead,
 } from "./source.ts"
 
+const { trim } = builders
 const { replaceEndOfLine } = utils
 
 /**
@@ -106,6 +105,7 @@ export interface ItemRun {
 
 /** An item that mermaid.js reads as not there. */
 export interface AbsentItem {
+  readonly range: readonly [number, number]
   readonly doc: Doc
   /** Whether it is a `;`, which stands against what comes before it. */
   readonly isSemicolon: boolean
@@ -947,6 +947,20 @@ function toRun(
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
+  } else if (printed.item.type === "Comment") {
+    // A line break that keeps the written indentation of the next line removes
+    // nothing by itself, so a comment removes its own end whitespace.
+    const written = source.text.slice(
+      printed.item.range[0],
+      printed.item.range[1],
+    )
+    if (
+      endsWithSpaceOrTab(written) &&
+      !keepsEndWhitespace(printed.item, written)
+    ) {
+      doc.push(trim)
+      docWithSemicolonsAgainstItems.push(trim)
+    }
   }
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
@@ -960,6 +974,7 @@ function toRun(
     separators,
     absentItems: parts.every(isAbsentItem)
       ? parts.map((part) => ({
+          range: part.item.range,
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
           isUnclosed:
@@ -970,20 +985,12 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    // The same comment-end decision that allows statements to split also
-    // lets hardline remove the whitespace after the comment of a statement; a
-    // comment line keeps it, as every comment does (docs/sequence.md,
-    // Statements one per line; docs/flowchart.md, Comments).
     endsWithWhitespace:
       tail !== "" ||
-      (endsWithSpaceOrTab(
+      keepsEndWhitespace(
+        printed.item,
         source.text.slice(printed.item.range[0], printed.item.range[1]),
-      ) &&
-        !(
-          printed.item.type === "Comment" &&
-          !isFirstOnItsLine(source, printed.item.range[0]) &&
-          ignoredSemicolonAtCommentEnd(source, printed.item.range) !== undefined
-        )),
+      ),
   }
 }
 
@@ -1057,9 +1064,10 @@ export function printAbsentItems(
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
+  if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
+    return printBracedDirectives(source, start, end, items)
   const written = source.text.slice(start, end)
-  const holdsLineSeparator =
-    written.includes("\u2028") || written.includes("\u2029")
+  const holdsLineSeparator = includesLineSeparator(written)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return replaceEndOfLine(written)
@@ -1099,6 +1107,52 @@ export function printAbsentItems(
   )
     doc.push(" ")
   return doc
+}
+
+/**
+ * Whether the spaces and tabs at the end of an item stay at the end of its line.
+ * The hardline that ends the line removes the whitespace after a comment
+ * (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but whitespace
+ * after it keeps it: mermaid.js removes a comment line only where something
+ * follows the `%%`, and rejects a bare `;` in ABNF.
+ */
+export function keepsEndWhitespace(
+  item: { readonly type: string },
+  written: string,
+): boolean {
+  if (!endsWithSpaceOrTab(written)) return false
+  const text = written.trimEnd()
+  return item.type !== "Comment" || text === "%%" || text === ";"
+}
+
+/**
+ * The directives of braces that hold nothing else: no space inside the braces
+ * and one between two directives. Whitespace that holds a U+2028 or a U+2029
+ * stays as written.
+ */
+function printBracedDirectives(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+): Doc {
+  const doc: Doc[] = []
+  let previousEnd = start
+  for (const item of items) {
+    const before = source.text.slice(previousEnd, item.range[0])
+    if (includesLineSeparator(before)) doc.push(before)
+    else if (doc.length > 0) doc.push(" ")
+    doc.push(item.doc)
+    previousEnd = item.range[1]
+  }
+  const after = source.text.slice(previousEnd, end)
+  if (includesLineSeparator(after)) doc.push(after)
+  return doc
+}
+
+/** Whether a text holds a U+2028 or a U+2029. */
+function includesLineSeparator(text: string): boolean {
+  return text.includes("\u2028") || text.includes("\u2029")
 }
 
 /**

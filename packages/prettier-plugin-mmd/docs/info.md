@@ -356,9 +356,12 @@ line (see [Accessibility lines](#accessibility-lines),
 The runs inside an `accTitle:` text, and the lines of a block with several lines
 of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
 does not wrap values, since a line is not wrapped
-([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Physical multiline block content retains line breaks, with body margins
-following [Description blocks](#description-blocks).
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+quote or a backslash in a value is a character of its text and no string syntax,
+and the characters of a text are no spelling (see
+[A spelling](./printed-form.md#3-a-spelling)). Physical multiline block content
+retains line breaks, with body margins following
+[Description blocks](#description-blocks).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation, and keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
@@ -555,11 +558,13 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Preserve marks, contents
-and trailing spaces. Native comments end at physical LF, keeping LS/PS. A bare
-percent line inside an earlier block may be value text. Common removed regions
-retain swallowed source and continuation columns. The interior of a directive
-stays as written under
+A comment that touches what precedes it stays touching. Preserve marks and
+contents; spaces and tabs at the end of a comment line are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
+whitespace follows `%%`. Native comments end at physical LF, keeping LS/PS. A
+bare percent line inside an earlier block may be value text. Common removed
+regions retain swallowed source and continuation columns. The interior of a
+directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -615,8 +620,8 @@ Align only an ordinary standalone start one body step in.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Keep complete component boundaries and value-internal
-directives, multiline contents, malformed init arguments and EOF-reaching
-endings. The interior of a directive stays as written under
+directives, multiline contents, malformed init arguments and the contents of
+EOF-reaching directives. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -775,9 +780,9 @@ blocks, giving ordinary line ends one form. Prettier removes spaces and tabs at
 the end of a line, as it prints `const x = 1; \t` as `const x = 1;`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes that exterior
 padding. Common line edges follow Title and Accessibility lines. Keep
-comment/directive/hidden contents, value continuation lines and protected
-segments. Hidden closing padding remains even at EOF: being outside a node range
-does not make it safe to delete.
+directive/hidden contents, value continuation lines and protected segments;
+comments follow [Comments](#comments). Hidden closing padding remains even at
+EOF: being outside a node range does not make it safe to delete.
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 
@@ -935,9 +940,9 @@ comments and closed hidden forms use this path; ordinary terminal blank runs
 disappear. Prettier ends a text with one line break and no blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes ordinary
 terminal blank lines and leaves one final line break. Keep hidden closing
-padding and required boundaries, and the original ending of EOF-reaching global
-directives. Adding LF to a C4-bearing EOF comment can change raw detection while
-keeping the specified info reading.
+padding and required boundaries. A directive that is not closed gains the final
+line break too. Adding LF to a C4-bearing EOF comment can change raw detection
+while keeping the specified info reading.
 
 [fixture: info/final-newline/final-common]
 

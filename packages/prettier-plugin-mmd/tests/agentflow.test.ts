@@ -86,12 +86,12 @@ const labelCommentForms = [
   {
     kind: "the label of a vertex, with a semicolon in the comment",
     input: (gap: string) => `agentflow-beta TB\nA[x${gap}%% c;  \n]\n`,
-    output: "agentflow-beta TB\n  A[x %% c;  \n    ]\n",
+    output: "agentflow-beta TB\n  A[x %% c;\n    ]\n",
   },
   {
     kind: "the label of an edge, with a semicolon in the comment",
     input: (gap: string) => `agentflow-beta TB\nA -->|x${gap}%% c;  \n| B\n`,
-    output: "agentflow-beta TB\n  A -->|x %% c;  \n    | B\n",
+    output: "agentflow-beta TB\n  A -->|x %% c;\n    | B\n",
   },
 ] as const
 

@@ -474,13 +474,16 @@ shapes/directive-between-the-id-and-the-shape] [fixture:
 shapes/comment-line-between-the-id-and-the-shape-kept]
 
 A block arrow `<["x"]>` touches its id, and `(` touches the `>` before it
-(`C<["z"]>(right)`). The directions inside the parentheses are printed as
-written: mermaid.js keeps the whitespace after a direction and before the first
-one (`(right down)` has the direction `right ` and `( up)` has ` up`), so
-whitespace there is in the Db, and so is the lack of a `,` (`(rightdown)` has
-the directions `right` and `down`). The whitespace after a `,` is in no
-direction; one space stands there: `(right,down)` and `(right, down)` are
-printed `(right, down)`, as rule 1 gives for spaces and tabs after a comma (see
+(`C<["z"]>(right)`). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this for spaces and tabs, as Prettier prints `Array <string>` in
+TypeScript as `Array<string>`, and `f (a)` in JavaScript as `f(a)`. The
+directions inside the parentheses are printed as written: mermaid.js keeps the
+whitespace after a direction and before the first one (`(right down)` has the
+direction `right ` and `( up)` has ` up`), so whitespace there is in the Db, and
+so is the lack of a `,` (`(rightdown)` has the directions `right` and `down`).
+The whitespace after a `,` is in no direction; one space stands there:
+`(right,down)` and `(right, down)` are printed `(right, down)`, as rule 1 gives
+for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
 whether it holds whitespace, so no space is added there: in
@@ -528,11 +531,12 @@ a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 directive, and the directive has a space on each side where the gap has a space,
 as under [Directives](#directives): `(right,  %%{x}%%  down)` and
 `(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
-U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
-U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
-a `,`, the whitespace before it stays as written and the next line stands one
-level deeper: `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs
-before the directive stays too.
+directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
+` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
+gap is printed as one space (see [Line separators](#line-separators)). Where a
+line break follows a directive after a `,`, the whitespace before it stays as
+written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
+break stay. A run of spaces or tabs before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:
@@ -935,7 +939,9 @@ words of the style that holds them.
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes, since no whitespace stands before the
-colon of a key (rule 1 for spaces and tabs, as above).
+colon of a key (rule 1 for spaces and tabs, as above). The space that stays is
+no whitespace beside the colon, since CSS reads the character after a backslash
+as a character of the name.
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
@@ -1993,9 +1999,12 @@ the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block. Rule 1 gives these standalone trivia lines their depth too, one level
-inside, as lines inside a block whose indentation the Db does not hold.
+inside, as lines inside a block whose indentation the Db does not hold. A block
+on one line that holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: empty-description-blocks/trivia-continuations]
+[fixture: block/empty-description-blocks/empty-block-directive-braces] [fixture:
+empty-description-blocks/trivia-continuations]
 
 It stands on a line of its own, also after the header and between two nodes,
 where the grammar takes it: mermaid.js reads it as nothing wherever it stands,
