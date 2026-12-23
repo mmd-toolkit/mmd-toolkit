@@ -351,21 +351,48 @@ before them (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-So `Make tea : 5: Me` is printed `Make tea: 5: Me`. The padding that lines the
-colons up stays: in a section where some description has two spaces or tabs, or
-more, before its colon, every task of the section stays as written (the tasks
-before the first `section` are a section). A description that ends with a
-whitespace character other than a space or a tab (`A\u3000 : 5` with U+3000), a
-description that holds a directive, and a task over several lines also stay as
-written.
+So `Make tea : 5: Me` is printed `Make tea: 5: Me`.
+
+Where a name of a section has padding before its colon (more than one whitespace
+character, or a tab), the colons of the section are lined up as those of a Gantt
+chart are, by
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
+the printer puts them one space after the longest name of the section, whether
+they were in one column or not, and sections share a column as those of a Gantt
+chart do ([Task data](./gantt.md#task-data)). Where the names that share a
+column all have one width, as the one name of a section of one task has, the
+colons touch them. The tasks before the first `section` are a section. A task is
+left out of the column where it runs over lines, also by a U+2028 or a U+2029,
+where a directive stands before it on its line or at the end of its description,
+and where its description is `title` or `section`, which whitespace after it
+would turn into that statement. A section where a name holds a tab is left as
+written, and so are one where lining the colons up would make a line longer than
+`printWidth`, as in a Gantt chart, and a journey that declares `white-space`,
+since its CSS may draw the whitespace.
+
+In a section that is not lined up, a description that ends with a whitespace
+character other than a space or a tab (`A\u3000 : 5` with U+3000), a description
+that holds a directive, and a task over several lines keep the whitespace before
+their colons.
 
 [fixture: task-data/description-blank-dropped] [fixture:
 task-data/description-blank-dropped-per-section] [fixture:
 task-data/description-blank-directive-kept] [fixture:
 task-data/description-blank-over-lines-kept] [fixture:
 task-data/colon-touches-description] [fixture:
-task-data/description-padding-kept] [fixture:
-task-data/description-padding-space-tab-kept]
+task-data/description-padding-aligned] [fixture:
+task-data/description-padding-space-tab-aligned] [fixture:
+task-data/column-shared-across-sections] [fixture:
+task-data/column-one-width-touching] [fixture:
+task-data/column-keyword-name-kept] [fixture:
+task-data/column-directive-before-task-kept] [fixture:
+task-data/column-directive-in-name-aligned] [fixture:
+task-data/column-directive-at-description-end-kept] [fixture:
+task-data/column-over-lines-kept] [test: the description of a task of a user
+journey with a directive that holds a line break or a semicolon] [fixture:
+task-data/column-tab-in-name-kept] [fixture: task-data/column-white-space-kept]
+[fixture: task-data/column-too-wide-kept]
 
 A description may hold quotes, tags, `%`, and keywords inside it.
 
@@ -486,7 +513,7 @@ journey
 ```
 
 Input
-([task-data/description-padding-kept-input.mmd](../tests/fixtures/journey/task-data/description-padding-kept-input.mmd)):
+([task-data/description-padding-aligned-input.mmd](../tests/fixtures/journey/task-data/description-padding-aligned-input.mmd)):
 
 ```mmd
 journey
@@ -496,13 +523,13 @@ Do work          : 1: Me, Cat
 ```
 
 Output
-([task-data/description-padding-kept-output.mmd](../tests/fixtures/journey/task-data/description-padding-kept-output.mmd)):
+([task-data/description-padding-aligned-output.mmd](../tests/fixtures/journey/task-data/description-padding-aligned-output.mmd)):
 
 ```mmd
 journey
-  Make tea        : 5: Me
-  Go upstairs      : 3: Me
-  Do work          : 1: Me, Cat
+  Make tea    : 5: Me
+  Go upstairs : 3: Me
+  Do work     : 1: Me, Cat
 ```
 
 ### Ignored data

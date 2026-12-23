@@ -7,9 +7,9 @@ import type {
   GanttTaskStatement,
   Node,
 } from "@mmd-toolkit/ast"
-import { util } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -18,7 +18,6 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
-  replaceInAtoms,
 } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -44,7 +43,6 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
-  isSpaceOrTab,
   textRead,
 } from "./source.ts"
 
@@ -258,28 +256,6 @@ export function layoutGanttStatement(
     outdented: new Set(),
     lineBreaks: "joined",
   }
-}
-
-/**
- * Prints the whitespace between the name of a task and its colon as the spaces
- * that put the colon in its column, where `colonColumns` has one for the task
- * (docs/gantt.md, Task data).
- */
-function alignColon(
-  source: Source,
-  task: GanttTaskStatement,
-  atoms: Atom[],
-  colonColumns: ReadonlyMap<GanttTaskStatement, number>,
-): void {
-  const column = colonColumns.get(task)
-  if (column === undefined) return
-  const [from, colon] = task.description.range
-  let nameEnd = colon
-  while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  const nameWidth = util.getStringWidth(source.text.slice(from, nameEnd))
-  replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(column - nameWidth) },
-  ])
 }
 
 /**

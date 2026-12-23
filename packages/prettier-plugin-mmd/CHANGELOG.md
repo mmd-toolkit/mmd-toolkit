@@ -486,6 +486,10 @@
   the documentation of mermaid.js, and a section whose descriptions are padded to
   line the colons up stays as written.
 
+  > **NOTE:**\
+  > Overturned in the next release: the colons of a section whose descriptions
+  > are padded stand in one column, one space after the longest name.
+
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the labels of `flowchart` and `swimlane-beta` diagrams without quotes and
   the labels of shapes and the titles of flows of `agentflow-beta` diagrams in
   quotes, as the documentation of mermaid.js writes them: `A["Start here"]`

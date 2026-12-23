@@ -27,6 +27,8 @@ import {
   titleGapRule,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
+import { alignColon } from "./colon-columns.ts"
+import type { JourneyColons } from "./journey-alignment.ts"
 import { semicolonTailEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
@@ -226,6 +228,7 @@ export function layoutJourneyStatement(
   source: Source,
   statement: JourneyStatement,
   end: number,
+  colons: JourneyColons,
 ): AtomLayout {
   const start = statement.range[0]
   if (statement.type === "JourneyAccDescrBlockStatement") {
@@ -272,7 +275,10 @@ export function layoutJourneyStatement(
     replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
   }
   if (statement.type === "JourneyTaskStatement") {
-    dropDescriptionBlanks(source, statement, atoms)
+    if (colons.columns.has(statement))
+      alignColon(source, statement, atoms, colons.columns)
+    else if (!colons.asWritten.has(statement))
+      dropDescriptionBlanks(source, statement, atoms)
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
@@ -301,51 +307,13 @@ function countDescriptionBlanks(
   return count
 }
 
-/** The padded tasks of each source, found once (`findPaddedTasks`). */
-const paddedTasksOfSource = new WeakMap<
-  Source,
-  ReadonlySet<JourneyTaskStatement>
->()
-
-/**
- * The tasks of the sections in which some description has padding before its
- * colon, two spaces or tabs at least: the padding lines the colons of the
- * section up, so the section stays as written (docs/journey.md, Task data). A
- * section is the tasks up to the next `section`; the tasks before the first
- * one are a section.
- */
-function findPaddedTasks(source: Source): ReadonlySet<JourneyTaskStatement> {
-  let found = paddedTasksOfSource.get(source)
-  if (found === undefined) {
-    const sections: JourneyTaskStatement[][] = [[]]
-    const { body } = source.root
-    if (body.type === "JourneyDiagram") {
-      for (const statement of body.body) {
-        if (statement.type === "JourneySectionStatement") sections.push([])
-        else if (statement.type === "JourneyTaskStatement")
-          sections.at(-1)!.push(statement)
-      }
-    }
-    found = new Set(
-      sections
-        .filter((section) =>
-          section.some((task) => countDescriptionBlanks(source, task) >= 2),
-        )
-        .flat(),
-    )
-    paddedTasksOfSource.set(source, found)
-  }
-  return found
-}
-
 /**
  * Leaves the spaces and tabs before the first colon of a task out of what is
  * printed: the Db keeps them as the end of the description and mermaid.js
  * draws the same task without them, and the examples in its documentation
  * write the colon touching the description (docs/journey.md, Task data). The
- * whitespace stays in a section whose colons it lines up (see
- * `findPaddedTasks`), after a whitespace character other than a space and a
- * tab, in a description of whitespace only, and in a description that holds a
+ * whitespace stays after a whitespace character other than a space and a tab,
+ * in a description of whitespace only, and in a description that holds a
  * directive.
  */
 function dropDescriptionBlanks(
@@ -360,7 +328,6 @@ function dropDescriptionBlanks(
     blanks === 0 ||
     contentEnd === from ||
     isWhitespace(source.text[contentEnd - 1]) ||
-    findPaddedTasks(source).has(task) ||
     findTriviaBetween(source, from, to + 1).length > 0
   ) {
     return
