@@ -26,7 +26,7 @@ import {
   lineStartOf,
   completeKeptLines,
 } from "./kept-lines.ts"
-import { toAsciiLowerCase } from "./layout.ts"
+import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   breakAfter,
@@ -180,6 +180,8 @@ export interface BlockRules<Statement extends Positioned> {
     end: number,
     terminal: boolean,
   ) => Doc | undefined
+  /** The edits of a gap that `keptGapEnd` keeps, in order; none if absent. */
+  readonly keptGapEdits?: (range: Range) => readonly TextEdit[]
   /**
    * Where the source text of a gap that is kept stops, or undefined for a gap
    * that is formatted as usual (docs/kanban.md, Blank lines; docs/c4.md,
@@ -1308,6 +1310,15 @@ export function printBlock<Statement extends Positioned>(
       : undefined
   }
 
+  /** A gap that `keptGapEnd` keeps: as written, but for `keptGapEdits`. */
+  function printKeptGap(start: number, end: number): Doc {
+    return printWithEdits(
+      source,
+      [start, end],
+      rules.keptGapEdits?.([start, end]) ?? [],
+    )
+  }
+
   /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
@@ -1572,7 +1583,7 @@ export function printBlock<Statement extends Positioned>(
         ? triviaBreak === undefined
           ? {}
           : { writtenBreakBefore: triviaBreak }
-        : { writtenBreakBefore: printAsWritten(source, offset, keptEnd) }
+        : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
     const gap = directivesAsLineAfterRejecting(
       readGap(source, keptEnd === undefined ? offset : start, start, false, {
         keepsInlineDirectivesWithPrevious:
@@ -1673,7 +1684,7 @@ export function printBlock<Statement extends Positioned>(
     ...(keepsEnd
       ? {
           writtenEnd: [
-            printAsWritten(source, offset, keptEnd),
+            printKeptGap(offset, keptEnd),
             !bounds.isTopLevel ||
             source.text.endsWith("\n") ||
             endsInsideOpenText(source) ||

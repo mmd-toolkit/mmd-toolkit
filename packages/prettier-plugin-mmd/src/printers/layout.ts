@@ -830,18 +830,13 @@ export function indentDescriptionLines(
 }
 
 /**
- * Leaves out the spaces and tabs at the end of each comment of the block that
- * ends its line: mermaid.js removes a comment line before it reads the text,
- * also in a block whose other lines are kept as written
+ * The edits that leave out the spaces and tabs at the end of each comment of
+ * the range that ends its line, in a text that is otherwise printed as written
  * (docs/printed-form.md, rule 1).
  */
-function dropSpacesAfterComments(
-  source: Source,
-  block: AccDescrBlock,
-  layout: AtomLayout,
-): AtomLayout {
+export function findCommentEndEdits(source: Source, range: Range): TextEdit[] {
   const edits: TextEdit[] = []
-  for (const item of findTriviaBetween(source, ...block.range)) {
+  for (const item of findTriviaBetween(source, ...range)) {
     const [from, to] = item.range
     const written = source.text.slice(from, to)
     if (item.type !== "Comment" || keepsEndWhitespace(item, written)) continue
@@ -854,8 +849,22 @@ function dropSpacesAfterComments(
       trimmed--
     if (trimmed < to) edits.push({ range: [trimmed, to], replacement: "" })
   }
+  return edits
+}
+
+/**
+ * Leaves out the spaces and tabs at the end of each comment of the block that
+ * ends its line: mermaid.js removes a comment line before it reads the text,
+ * also in a block whose other lines are kept as written
+ * (docs/printed-form.md, rule 1).
+ */
+function dropSpacesAfterComments(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
   const atoms = [...layout.atoms]
-  replaceInAtoms(source, atoms, edits)
+  replaceInAtoms(source, atoms, findCommentEndEdits(source, block.range))
   return { ...layout, atoms }
 }
 

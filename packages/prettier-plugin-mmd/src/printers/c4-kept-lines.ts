@@ -1,5 +1,6 @@
-import type { C4Statement } from "@mmd-toolkit/ast"
+import type { C4Statement, Range } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import {
   findIndentationStart,
   findLinesEndedBySemicolon,
@@ -11,6 +12,7 @@ import type { Source } from "./source.ts"
 import {
   findFirstIndex,
   findTokensBetween,
+  findTriviaBetween,
   isCommentLine,
   isWhitespace,
 } from "./source.ts"
@@ -133,4 +135,42 @@ export function c4KeptGapEnd(
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   return takesBreak ? keptEnd : undefined
+}
+
+/**
+ * The edits that leave out the spaces and tabs after the directives of a kept
+ * gap that end their lines. mermaid.js needs whitespace after the last comment
+ * of the gap: where no line of whitespace and no indentation of a directive
+ * gives it, the first directive after that comment keeps what follows it
+ * (docs/c4.md, Trailing whitespace).
+ */
+export function findC4DirectiveEndEdits(
+  source: Source,
+  [start, end]: Range,
+): TextEdit[] {
+  const trivia = [...findTriviaBetween(source, start, end)]
+  const lastComment = trivia.findLast((item) => item.type === "Comment")
+  const needed = lastComment?.range[1] ?? start
+  let hasWhitespace = source.text
+    .slice(needed, end)
+    .split("\n")
+    .slice(1, -1)
+    .some((line) => line !== "" && line.trim() === "")
+  const edits: TextEdit[] = []
+  for (const item of trivia) {
+    if (item.type !== "Directive") continue
+    let after = item.range[1]
+    while (source.text[after] === " " || source.text[after] === "\t") after++
+    const endsLine = after > item.range[1] && source.text[after] === "\n"
+    if (endsLine) edits.push({ range: [item.range[1], after], replacement: "" })
+    if (item.range[0] < needed) continue
+    const line = source.text.slice(
+      lineStartOf(source, item.range[0]),
+      item.range[0],
+    )
+    if (line !== "" && line.trim() === "") hasWhitespace = true
+  }
+  if (hasWhitespace) return edits
+  const kept = edits.findIndex((edit) => edit.range[0] > needed)
+  return edits.filter((_, index) => index !== kept)
 }
