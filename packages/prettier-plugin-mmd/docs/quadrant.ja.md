@@ -1344,7 +1344,7 @@ quadrantChart
 フロントマターは、ほかの場所の YAML と同じく、
 Prettier が YAML として整形します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-正しい YAML でないフロントマターは、書かれたまま残します。
+正しい YAML でないフロントマターの YAML は、書かれたまま残します。
 フロントマターの title の値は、書かれたまま残します。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]

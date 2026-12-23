@@ -2869,6 +2869,7 @@ accessibility and opaque metadata. Use the specified body-only HTML reading
 across frontmatter; do not requote body text to imitate raw preprocessing.
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard] [fixture:
+frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
 frontmatter-yaml/frontmatter-html-guard] [fixture:
 frontmatter-yaml/frontmatter-indented] [fixture:
 frontmatter-yaml/frontmatter-yaml] [fixture:

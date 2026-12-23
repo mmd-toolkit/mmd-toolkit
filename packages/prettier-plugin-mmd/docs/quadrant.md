@@ -1276,8 +1276,8 @@ quadrantChart
 ### Frontmatter YAML
 
 The frontmatter is formatted as YAML by Prettier, as Prettier does for YAML
-anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); a
-frontmatter that is no valid YAML stays as written. The title value of the
+anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); the YAML
+of a frontmatter that is no valid YAML stays as written. The title value of the
 frontmatter stays as written.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]

@@ -373,9 +373,9 @@ pie/hidden-yaml/yaml-closer-indent-kept]
 
 The frontmatter is printed as Prettier prints the front matter of Markdown and
 CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
-`title: [a, b]`), and as written where it does not (`title:   [`). The documents
-of the diagram types name the frontmatter that Prettier reads and that stays as
-written.
+`title: [a, b]`), and its YAML as written where it does not (`title:   [`). The
+documents of the diagram types name the YAML that Prettier reads and that stays
+as written.
 
 [fixture: gantt/frontmatter-yaml/formatted] [fixture:
 gantt/frontmatter-yaml/malformed-kept]

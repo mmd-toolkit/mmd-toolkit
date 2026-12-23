@@ -2229,7 +2229,7 @@ block-beta
 
 フロントマターは、ほかの図と同じに Prettier が YAML として整形します（詳しくは、
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml) を参照）。
-正しい YAML でないフロントマターは、書かれたまま残します。
+正しい YAML でないフロントマターの YAML は、書かれたまま残します。
 Prettier も、Markdown ファイルの正しい YAML でないフロントマターを、
 そのまま残します。
 

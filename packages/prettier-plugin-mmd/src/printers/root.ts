@@ -11,6 +11,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { isSpaceOrTab } from "./source.ts"
 
 /**
  * A diagram's constraint on the completed layout, before it is applied.
@@ -123,7 +124,7 @@ export function printRoot(
  */
 function findFrontmatterEnd(source: Source, frontmatter: Frontmatter): number {
   let end = frontmatter.range[1]
-  while (source.text[end] === " " || source.text[end] === "\t") end++
+  while (isSpaceOrTab(source.text[end])) end++
   return end
 }
 
@@ -145,12 +146,7 @@ function printFrontmatter(
   // Blank lines can stand between the opening line and the body.
   const openingNewline = source.text.indexOf("\n", frontmatter.range[0])
   let openingEnd = openingNewline
-  while (
-    source.text[openingEnd - 1] === " " ||
-    source.text[openingEnd - 1] === "\t"
-  ) {
-    openingEnd--
-  }
+  while (isSpaceOrTab(source.text[openingEnd - 1])) openingEnd--
   return [
     printAsWritten(source, 0, openingEnd),
     printAsWritten(source, openingNewline, valueStart),

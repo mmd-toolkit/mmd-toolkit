@@ -4897,7 +4897,8 @@ sequence では、Mermaid がブロック全体の両端の空白を除くため
 
 フロントマターは、
 Prettier が YAML として読めるときは Prettier の YAML 整形で整形し、
-読めないときは書かれたまま残します（[フロントマター](#フロントマター)を参照）。
+読めないときは、
+YAML を書かれたまま残します（[フロントマター](#フロントマター)を参照）。
 
 [fixture: flowchart/frontmatter-yaml/formatted]
 [fixture: flowchart/frontmatter-yaml/malformed-kept]
@@ -20274,6 +20275,7 @@ Markdown では、コードブロックを Prettier に任せます。
 [fixture: error/as-written/frontmatter-kept]
 [fixture: error/as-written/trailing-whitespace-and-comment-kept]
 [fixture: error/as-written/directive-kept]
+[fixture: error/as-written/frontmatter-delimiter-padding-kept]
 [corpus fixture: common/error-pseudo-diagram]
 [corpus fixture: common/error-comment-inside]
 

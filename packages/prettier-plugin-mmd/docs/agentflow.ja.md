@@ -3067,6 +3067,7 @@ frontmatterをまたぐHTMLには本文だけを見る仕様を使い、
 素の mermaid.js の前処理を真似て本文の引用符を変えません。
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard]
+[fixture: frontmatter-yaml/frontmatter-delimiter-padding]
 [fixture: frontmatter-yaml/frontmatter-html-guard]
 [fixture: frontmatter-yaml/frontmatter-indented]
 [fixture: frontmatter-yaml/frontmatter-yaml]
