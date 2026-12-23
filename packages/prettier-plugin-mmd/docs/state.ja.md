@@ -218,6 +218,29 @@ Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
 [fixture: composite-states/compat-comment-after-name-before-body]
 [fixture: composite-states/header-completion-after-comment]
 
+別名の定義は例外です。
+`state "d" as X` では、
+id と同じ行の `%%` のコメントとの間の空白とディレクティブを、
+書かれたまま印字します。
+後に `{` が同じ行か後の行で続く場合も同じです。
+mermaid.js 10.9.8 から 11.14.0 はそれらを id の一部として読み、
+その id は SVG の状態の要素の id になります。
+そのため、規則 1 が与える空白 1 つでは別の id になります。
+`state "d" as X   %%   c` と次の行の `{` は、書かれたままにします。
+U+2028 と U+2029 はコメントにとって行の終わりなので、
+その後のコメントはほかの場所と同じように印字し、
+コメントが後に無いディレクティブには空白 1 つを置きます。
+
+[fixture: composite-states/alias-comment-gap-before-body-kept]
+[fixture: composite-states/alias-comment-gap-before-same-line-brace-kept]
+[fixture: composite-states/alias-comment-gap-no-body-kept]
+[fixture: composite-states/alias-comment-gap-directive-kept]
+[fixture: composite-states/alias-comment-touching-kept]
+[fixture: composite-states/alias-comment-line-before-body]
+[fixture: composite-states/alias-directive-gap-one-space]
+[test: state: a no-break space before a comment after the id of an alias definition]
+[test: state: U+2028 before a comment after the id of an alias definition]
+
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
 1 行に書くと id は `A accDescr {}` になり、
@@ -759,10 +782,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 コンマの前後の空白を書かれたままにします。
-`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` は、`:` の後の空白を除いて、
-そのまま印字します。
+`style A fill:rgb(1,2,3)` と `style A fill:a,b,c` と `style A fill,stroke:red`
+は、`:` の後の空白を除いて、そのまま印字します。
 対象にする版のうち最も古い mermaid.js は、state 図に `style` 文を持たず、
 そのような行を、状態と、
 その 1 つの説明として読みます（`a,b,c` は状態 `fill` の説明です）。
@@ -1046,8 +1069,12 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
 コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-`style A fill:url( a,b )` と `classDef k fill:url( a,b )` は、
-括弧の両端の空白を残します。
+`classDef k fill:url( a,b )` は、
+括弧の両端の空白とタブを取り除いて `classDef k fill: url(a,b)` と印字し、
+スタイルに 2 つ目の `:` がない `style A fill:url( a,b )` はそれを残し、
+`style A fill:url( a,b ),stroke:red` は `style A fill: url(a,b), stroke: red`
+と印字します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -1923,8 +1950,6 @@ mermaid.js は、説明を末尾のスペースとタブを除いて描きます
 を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
-ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
-（[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -2163,7 +2188,7 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
-最初のスタイルの後のスタイルに `:` がない `style` 文は、
+スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。
 対象にする版のうち最も古い mermaid.js が、その行を、状態の説明として、
@@ -2657,6 +2682,9 @@ stateDiagram-v2
 state 図で文が次の行に続けられるのは、`state` の後、`as` の後、
 ノートの位置の後、`classDef` と `style` とその名前の後、`scale` の後、
 `direction` の後、`accTitle` と `accDescr` の `:` の後です。
+`state`、`as`、`scale`、`direction` のような、キーワードの後の改行には、
+規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [corpus fixture: state/lex-direction-value-next-line]
 [fixture: multi-line-statements/joined]
@@ -2901,6 +2929,11 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 が文を終わらせる文字について与えるとおり、改行として印字します。
 `A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
 `%% c` の 3 行になります。
+その文字の直後に、空白とタブだけを挟んで改行がある場合は、その改行で行が終わり、
+空行は足しません。
+`A`、U+2028、改行、`%% c` は、`A` と `%% c` の 2 行になります。
+コメント行の中の U+2028 と U+2029 はコメントの文字なので、`A`、U+2028、`%% c`、
+U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力します。
 そこに閉じていないディレクティブがあれば、
 そのディレクティブが後の改行を取り込むので、その前の行、ディレクティブ、
 コメント行は書かれたままにします。
@@ -2919,6 +2952,13 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 [test: state: U+2028 before an unclosed directive and a comment line]
 [test: state: U+2028 before a comment line that an unclosed directive follows]
 [test: state: U+2028 before a comment line that a number-sign comment follows]
+[test: state: U+2028 and a line break before a last comment line]
+[test: state: U+2029, a carriage return, and a line break before a last comment line]
+[test: state: U+2028, spaces, and a line break before a last comment line]
+[test: state: U+2028 and a line break before a directive and a last comment line]
+[test: state: U+2028 and an empty line before a last comment line]
+[test: state: U+2028 inside a last comment line after U+2028]
+[test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 

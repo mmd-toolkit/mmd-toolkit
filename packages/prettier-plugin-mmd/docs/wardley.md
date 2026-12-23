@@ -425,10 +425,11 @@ wardley-beta
 ### Numbers
 
 Print NumericLiteral source spans without converting their double values back to
-text. Preserve decimal leading/trailing zeros, precision, rounded boundaries,
-subnormal values, underflow and overflow where accepted. Converting 01.00 to 1
-can reject a decimal-only position; numbers are not converted to percent.
-Rejected leading-zero integers are not repaired.
+text. The zeros at the start of the integer part of a coordinate are left out
+(`000.30` is `0.30`). Preserve decimal trailing zeros, precision, rounded
+boundaries, subnormal values, underflow and overflow where accepted. Converting
+01.00 to 1 can reject a decimal-only position; numbers are not converted to
+percent. Rejected leading-zero integers are not repaired.
 
 [fixture: wardley/numbers/decimal-leading-zero]
 
@@ -451,7 +452,7 @@ Output
 
 ```mmd
 wardley-beta
-  component Digits [000.30, 01.00]
+  component Digits [0.30, 1.00]
 ```
 
 [corpus fixture: wardley/number-int-leading-zero]
@@ -856,18 +857,18 @@ Where a title has text and no directive stands before its text or inside it, and
 no U+2028 or U+2029 stands inside the text, the directives that end it are
 printed as follows, by what stands before them and after them. These directive
 layouts cover a line only where it holds no `;`, including inside a directive or
-a comment, no U+2028 or U+2029 stands inside or after its first directive, no
-directive holds a line break, and no line between it and the next statement
-holds a `;` inside a comment or a directive. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where item 6 splits a line, none of the other items applies to it:
+a comment, no U+2028 or U+2029 stands after its first directive outside a
+directive that a `}%%` closes, or inside one that is not closed, and no line
+between it and the next statement holds a `;` inside a comment. A wide space is
+one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands in the text before them, no directive that is not closed holds a U+2028
+  or a U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run.
@@ -2655,8 +2656,11 @@ holds a `;` follows, in a title of a Wardley map]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there; the whitespace at the end of the line stays:
-`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `, and
+the text change there. A title and an `accDescr:` line leave out the spaces and
+tabs at the end of the line, which mermaid.js draws the same, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
+`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
 `accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
@@ -2704,11 +2708,11 @@ colon touches the keyword, so a gap before it is printed as no gap even where
 the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands in the text before them, no directive that is not closed holds a U+2028
+  or a U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -3968,11 +3972,13 @@ wardley-beta
 ### Hidden boundaries
 
 Use the shared hidden-gap and block rules for consumed LF outside ranges, inline
-contact and closer space/tab, including EOF padding. A suffix that consumes LF
-needs a spare visible LF before another statement, since every version that
-counts rejects the text without it; closer padding can instead keep the first LF
-visible. This is one of the places where mermaid.js decides against the
-whitespace of rule 1 (see
+contact and closer space/tab, apart from padding at the end of a line that no
+statement needs (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+A suffix that consumes LF needs a spare visible LF before another statement,
+since every version that counts rejects the text without it; closer padding can
+instead keep the first LF visible. This is one of the places where mermaid.js
+decides against the whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

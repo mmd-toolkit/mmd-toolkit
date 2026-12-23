@@ -425,8 +425,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%% T",
       quadrant: "%%{x}%% T",
       gantt: "%%{x}%% T",
-      venn: "%%{x}%% T  ",
-      c4: "%%{x}%% T  ",
+      venn: "%%{x}%% T",
+      c4: "%%{x}%% T",
     },
   },
   {
@@ -621,8 +621,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -632,8 +632,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "%%{x}%%  %%{y}%%  %% c",
       quadrant: "%%{x}%% %%{y}%%%% c",
       gantt: "%%{x}%% %%{y}%%%% c",
-      venn: "%%{x}%% %%{y}%% %% c  ",
-      c4: "%%{x}%% %%{y}%% %% c  ",
+      venn: "%%{x}%% %%{y}%% %% c",
+      c4: "%%{x}%% %%{y}%% %% c",
     },
   },
   {
@@ -955,6 +955,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "\u00a0%%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "\u00a0%%{x}%%  %% c",
+      venn: "\u00a0%%{x}%%  %% c",
+      c4: "\u00a0%%{x}%%  %% c",
     },
   },
   {
@@ -964,8 +966,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: " %%{x}%%  %% c",
       quadrant: "%%{x}%%%% c",
       gantt: "%%{x}%%%% c",
-      venn: "%%{x}%% %% c  ",
-      c4: "%%{x}%% %% c  ",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -983,6 +985,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a last directive that holds a semicolon, and spaces after it",
     written: "T  %%{init: {a;b}}%%  ",
     printed: {
+      langium: "T %%{init: {a;b}}%%",
       quadrant: "T %%{init: {a;b}}%%",
       gantt: "T %%{init: {a;b}}%%",
       venn: "T %%{init: {a;b}}%%",
@@ -2308,6 +2311,8 @@ interface AccessibilityDirectiveCase {
   readonly written: string
   /** What the Langium types print; the written value when it is missing. */
   readonly langium?: string
+  /** The `accDescr:` line of a Langium type, where it differs. */
+  readonly langiumAccDescr?: string
   /** What the other types print for an `accTitle:` line; the written value when it is missing. */
   readonly otherAccTitle?: string
   /** What the other types print for an `accDescr:` line; the written value when it is missing. */
@@ -2371,6 +2376,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     otherAccTitle: "%%{x}%% T",
     otherAccDescr: "%%{x}%% T",
     langium: "%%{x}%% T  ",
+    langiumAccDescr: "%%{x}%% T",
   },
   {
     name: "text after a directive and spaces at the end of an accessibility line",
@@ -2603,7 +2609,11 @@ function printedLine(
   isLangium: boolean,
   line: (typeof accessibilityLines)[number],
 ): string {
-  if (isLangium) return row.langium ?? row.written
+  if (isLangium) {
+    const langium =
+      line === "accDescr:" ? (row.langiumAccDescr ?? row.langium) : row.langium
+    return langium ?? row.written
+  }
   const printed = line === "accTitle:" ? row.otherAccTitle : row.otherAccDescr
   return printed ?? row.written
 }
@@ -3042,6 +3052,9 @@ describe("a whitespace character that is no space or tab before the first direct
         let printed = written
         if (group === "quadrant") printed = "%%{x}%%%% c"
         if (group === "gantt") printed = `${character}%%{x}%%  %% c`
+        // A Venn and a C4 title leave out the blanks at the end of the line.
+        if (group === "venn" || group === "c4")
+          printed = withoutSpacesAndTabsAtTheEnd(printed)
         await expectKept(
           input.replace("{title}", written),
           output.replace(
@@ -3059,11 +3072,9 @@ describe("a whitespace character that is no space or tab before the first direct
 /** What a last directive that holds a line break or a `;` leaves of the spaces after it (docs/compatibility.md, Texts after a keyword that are drawn the same). */
 describe("a last directive that holds a line break", () => {
   it("a title whose last directive holds a line break, with spaces after it, in each type", async () => {
-    for (const { name, input, output } of titleTypes) {
+    for (const { input, output } of titleTypes) {
       const written = "T  %%{init: {\n}}%%  "
-      const printed = ["a quadrant chart", "a Venn diagram"].includes(name)
-        ? "T %%{init: {\n}}%%"
-        : written
+      const printed = "T %%{init: {\n}}%%"
       expect(await formatMermaid(input.replace("{title}", written))).toBe(
         output.replace("{title}", printed),
       )
@@ -3075,7 +3086,7 @@ describe("a last directive that holds a line break", () => {
     for (const [input, output] of [
       [
         `kanban\n  S\n    A[x] ${written}\n`,
-        `kanban\n  S\n    A[x] ${written}\n`,
+        "kanban\n  S\n    A[x] %%{init: {\n}}%%\n",
       ],
       [
         `mindmap\n  root\n    a ${written}\n`,
@@ -3090,9 +3101,9 @@ describe("a last directive that holds a line break", () => {
   })
 
   it("a title whose last directive holds a semicolon, with spaces after it, in each group", async () => {
-    for (const { group, input, output } of titleTypesOfEachGroup) {
+    for (const { input, output } of titleTypesOfEachGroup) {
       const written = "T  %%{init: {a;b}}%%  "
-      const printed = group === "langium" ? written : "T %%{init: {a;b}}%%"
+      const printed = "T %%{init: {a;b}}%%"
       await expectKept(
         input.replace("{title}", written),
         output.replace("{title}", printed),
@@ -3133,84 +3144,10 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "written",
-    "written",
-    "written",
-    "written",
-    "written",
     "without",
-    "without",
-    "without",
-    "trimmed",
-    "trimmed",
-    "without",
-    "without",
-    "without",
-    "without",
-  ],
-  [
-    "without",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "without",
-    "L:%%{init: {a;b}}%% T",
-    "L:%%{init: {a;\nb}}%% T",
-    "trimmed",
-    "trimmed",
-    "without",
-    "written",
-    "L:%%{init: {a;b}}%% T",
-    "L:%%{init: {a;\nb}}%% T",
-  ],
-  [
-    // A `;` in a directive keeps the text of a line of a Wardley map and of a
-    // railroad diagram up to it.
-    "without",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "without",
-    "written",
-    "written",
-    "trimmed",
-    "trimmed",
-    "without",
-    "written",
-    "written",
-    "written",
-  ],
-  [
     "without",
     "without",
     "written",
-    "without",
-    "without",
-    "without",
-    "trimmed",
-    "trimmed",
-    "without",
-    "trimmed",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "trimmed",
-  ],
-  [
-    "without",
-    "without",
-    "written",
-    "without",
-    "without",
-    "without",
-    "trimmed",
     "without",
     "without",
     "without",
@@ -3225,19 +3162,19 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "written",
-    "written",
     "without",
-    "written",
-    "trimmed",
-    "written",
     "without",
-    "written",
+    "without",
     "written",
     "without",
     "without",
     "without",
     "without",
-    "written",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
   ],
   [
     "without",
@@ -3261,9 +3198,81 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "written",
-    "written",
+    "without",
+    "without",
+    "without",
+    "trimmed",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
     "without",
     "written",
+    "without",
+    "without",
+    "without",
+    "trimmed",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "written",
+    "without",
+    "without",
+    "without",
+    "trimmed",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "written",
+    "without",
+    "without",
+    "without",
+    "written",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "written",
+    "without",
+    "without",
+    "without",
     "written",
     "without",
     "without",
@@ -3287,24 +3296,6 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "L:%%{init: {a;b}}%% %% c",
-    "without",
-    "without",
-    "without",
-    "without",
-  ],
-  [
-    "without",
-    "without",
-    "written",
-    null,
-    null,
-    null,
-    null,
-    "without",
-    "without",
-    "without",
-    "without",
     "without",
     "without",
     "without",
@@ -3330,20 +3321,38 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
   ],
   [
+    "without",
+    "without",
     "written",
-    "written",
+    null,
+    null,
+    null,
+    null,
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "rejected",
+    "without",
+    "without",
+    "without",
     "rejected",
     "written",
     "written",
     "written",
-    "rejected",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
-    "written",
+    "without",
+    "without",
+    "without",
+    "without",
     "written",
     "written",
   ],
@@ -3370,19 +3379,56 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "written",
     "without",
-    "written",
-    "written",
-    "written",
-    "without",
-    "written",
-    "written",
-    "without",
-    "trimmed",
     "without",
     "without",
     "written",
-    "written",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
   ],
+  [
+    "without",
+    "without",
+    "rejected",
+    "without",
+    "without",
+    "without",
+    "rejected",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    null,
+    null,
+    null,
+    null,
+    "without",
+    "without",
+  ],
+  // the bare node of a mindmap, the directive alone
   [
     "without",
     "without",
@@ -3398,24 +3444,6 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "without",
-    "without",
-  ],
-  [
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    "without",
-    null,
-    null,
-    null,
-    null,
     "without",
     "without",
   ],
@@ -3476,10 +3504,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3527,10 +3555,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3578,10 +3606,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3629,10 +3657,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3680,10 +3708,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3731,10 +3759,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3782,10 +3810,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3833,10 +3861,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3884,10 +3912,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3952,10 +3980,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3986,10 +4014,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4360,10 +4388,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4377,10 +4405,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4394,10 +4422,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4548,7 +4576,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "a bare node of a mindmap, the directive alone with a directive that holds a line break or a semicolon",
-    14,
+    16,
     true,
     "mindmap\n  root\n    a {line}\n",
     "mindmap\n  root\n    a {line}\n",

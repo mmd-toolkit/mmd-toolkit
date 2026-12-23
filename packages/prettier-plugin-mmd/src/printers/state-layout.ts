@@ -53,6 +53,8 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  isLineSeparator,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -244,7 +246,7 @@ export function layoutBodyOpening(
     collectValueNodes(statement, stateValueNodeTypes).filter(
       (value) => value.range[1] <= opening.range[0],
     ),
-    [],
+    findAliasCommentGapStretches(source, statement),
   )
   return alignBlockOpeningLine(
     source,
@@ -256,6 +258,49 @@ export function layoutBodyOpening(
     },
     opening.range[0],
   )
+}
+
+/**
+ * Where the comment after the id of an alias definition starts, where only
+ * whitespace and directives lie between them on its line, or null. mermaid.js
+ * 10.9.8 to 11.14.0 read that gap as a part of the id, so it stays as written.
+ * A U+2028 or U+2029 ends the line for a comment, so a comment after one is
+ * printed as elsewhere (docs/state.md, Composite states and Line separators).
+ */
+function findCommentAfterAliasId(
+  source: Source,
+  statement: StateAliasDefinitionStatement,
+): number | null {
+  if (statement.id === null || statement.secondDescription !== null) return null
+  let position = statement.id.range[1]
+  while (position < source.text.length) {
+    const trivia = findTriviaBetween(source, position, position + 1).at(0)
+    if (trivia?.type === "Comment") return trivia.range[0]
+    if (trivia !== undefined) position = trivia.range[1]
+    else if (
+      source.text[position] !== "\n" &&
+      !isLineSeparator(source.text[position]) &&
+      isWhitespace(source.text[position])
+    )
+      position++
+    else return null
+  }
+  return null
+}
+
+/** The gap before a comment after the id of an alias definition, as written. */
+function findAliasCommentGapStretches(
+  source: Source,
+  statement: StateStatement,
+): { start: number; end: number }[] {
+  if (
+    statement.type !== "StateAliasDefinitionStatement" ||
+    statement.id === null
+  )
+    return []
+  const start = statement.id.range[1]
+  const end = findCommentAfterAliasId(source, statement)
+  return end === null || end === start ? [] : [{ start, end }]
 }
 
 /**
@@ -370,6 +415,7 @@ export function layoutStateStatement(
     return keptAsWritten(start, end)
   }
   const kept = [
+    ...findAliasCommentGapStretches(source, statement),
     ...findNoteStretches(source, statement, end),
     ...findFloatingNoteStretches(source, statement),
     ...findSecondDescriptionStretches(source, statement, end),
@@ -423,6 +469,9 @@ export function layoutStateStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
+      keepsParenthesisPadding:
+        printedStyled.type === "StateStyleStatement" &&
+        readsStyleAsDescription(source, printedStyled.styles),
     })
   }
   return {
@@ -506,7 +555,9 @@ export function findStatePrintedEnd(
   if (statement.type === "StateAliasDefinitionStatement") {
     const text = statement.secondDescription
     return text === null
-      ? statement.range[1]
+      ? statement.body === null
+        ? (findCommentAfterAliasId(source, statement) ?? statement.range[1])
+        : statement.range[1]
       : printedEndOf(source, statement.range[1], text.range[0], text.range[1])
   }
   if (findTrailingValueStart(source, statement) === null) {
@@ -665,12 +716,12 @@ function findSecondDescriptionStretches(
 
 /**
  * The edits that print the end of the second description of an alias
- * definition without a body, unless the text is whitespace only or holds a
- * `;`: the whitespace at the end of the line is part of what mermaid.js reads
- * and draws the same without it, and so is the whitespace around the
- * directives there (docs/compatibility.md, Texts after a keyword that are
- * drawn the same). A `;` there is read by the line rule, which the end of the
- * line decides.
+ * definition without a body, unless the text is whitespace only or holds a `;`
+ * outside its directives: the whitespace at the end of the line is part of
+ * what mermaid.js reads and draws the same without it, and so is the
+ * whitespace around the directives there (docs/compatibility.md, Texts after a
+ * keyword that are drawn the same). A `;` there is read by the line rule,
+ * which the end of the line decides.
  */
 function secondDescriptionEndEdits(
   source: Source,
@@ -694,7 +745,7 @@ function secondDescriptionEndEdits(
   }
   if (
     contentEnd === colon.range[1] ||
-    source.text.slice(colon.range[0], contentEnd).includes(";")
+    indexOutsideDirectives(source, ";", colon.range[0]) < contentEnd
   ) {
     return []
   }

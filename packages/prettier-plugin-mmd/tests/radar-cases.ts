@@ -106,7 +106,7 @@ export const radarCases: readonly RadarCase[] = [
     input:
       "radar-beta\n---\nA\u2028B\u2029C\n---\naxis UnicodeHidden%%{!A\u2028B\u2029C}%% \n",
     output:
-      "radar-beta\n  ---\nA\u2028B\u2029C\n---\n  axis UnicodeHidden%%{!A\u2028B\u2029C}%% \n",
+      "radar-beta\n  ---\nA\u2028B\u2029C\n---\n  axis UnicodeHidden%%{!A\u2028B\u2029C}%%\n",
     options: {},
   },
   {

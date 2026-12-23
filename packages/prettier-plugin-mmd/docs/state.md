@@ -213,6 +213,25 @@ and a space after a `state` that a comment line follows is dropped.
 [fixture: composite-states/compat-comment-after-name-before-body] [fixture:
 composite-states/header-completion-after-comment]
 
+An alias definition is the exception: in `state "d" as X`, the whitespace and
+directives between the id and a `%%` comment on the same line are printed as
+written, also where a `{` follows, on that line or a later one. mermaid.js
+10.9.8 to 11.14.0 read them as part of the id, which is the id of the element of
+the state in the SVG, so the one space that rule 1 gives would draw another id:
+`state "d" as X   %%   c` followed by a line `{` stays as written. A U+2028 or
+U+2029 ends a line for a comment, so a comment after one is printed as
+elsewhere, and a directive that no comment follows gets the one space.
+
+[fixture: composite-states/alias-comment-gap-before-body-kept] [fixture:
+composite-states/alias-comment-gap-before-same-line-brace-kept] [fixture:
+composite-states/alias-comment-gap-no-body-kept] [fixture:
+composite-states/alias-comment-gap-directive-kept] [fixture:
+composite-states/alias-comment-touching-kept] [fixture:
+composite-states/alias-comment-line-before-body] [fixture:
+composite-states/alias-directive-gap-one-space] [test: state: a no-break space
+before a comment after the id of an alias definition] [test: state: U+2028
+before a comment after the id of an alias definition]
+
 An empty description block before a `{` is kept as written too: `state "d" as A`
 followed by a line `accDescr {} {` has the id `A`, while written on one line the
 id is `A accDescr {}`, and mermaid.js rejects the body.
@@ -712,13 +731,13 @@ but keeps the whitespace around the `:` in the Db; the figure is the same (see
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-A `style` statement whose styles after the first hold no `:` keeps the
-whitespace around its commas (`style A fill:rgb(1,2,3)` and `style A fill:a,b,c`
-are printed as they are, apart from the space after the `:`): the oldest version
-of mermaid.js that counts has no `style` statement in a state diagram and reads
-such a line as states and the description of one (`a,b,c` is the description of
-the state `fill`), which it draws as it is, so a space after a comma changes the
-text; it rejects a line with a second `:` (see
+A `style` statement whose styles hold no second `:` keeps the whitespace around
+its commas (`style A fill:rgb(1,2,3)`, `style A fill:a,b,c`, and
+`style A fill,stroke:red` are printed as they are, apart from the space after
+the `:`): the oldest version of mermaid.js that counts has no `style` statement
+in a state diagram and reads such a line as states and the description of one
+(`a,b,c` is the description of the state `fill`), which it draws as it is, so a
+space after a comma changes the text; it rejects a line with a second `:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `,` that a string holds is no exception: `style A content:"a , b"` is printed
 `style A content: "a , b"`, and the other versions that count draw it the same
@@ -949,19 +968,23 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, `style A fill:url( a,b )` and `classDef k fill:url( a,b )` keep the
-whitespace at the ends of their parentheses, and a `%%` after the style, which
-is part of the last style, or a directive inside the parentheses is read as in
-any other style. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this form for spaces and tabs beside a `,`: Prettier prints a `,` of a CSS
-declaration inside `url(` and inside a comment as written (`url(a ,  b)` and
-`url(a,b)` stay), and a `,` in `rgb(` with none before it and one space after
-it. The form with one space after the `,` is no other way of writing `url(a,b)`
-in a `style`: 10.9.8 reads the line as states and the description of one, which
-it draws as it is, so `style A fill:url(a,b)` draws differently from
-`style A fill:url(a, b)` and from `style A fill:url( a,b )` there; the other
-versions that count draw each pair the same, and so does every version that
-counts for a `classDef` (see
+other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
+without the spaces and tabs at the ends of its parentheses,
+`style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
+`style A fill:url( a,b ),stroke:red` is printed
+`style A fill: url(a,b), stroke: red` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. The form with one
+space after the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8
+reads the line as states and the description of one, which it draws as it is, so
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` and from
+`style A fill:url( a,b )` there; the other versions that count draw each pair
+the same, and so does every version that counts for a `classDef` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
@@ -1744,9 +1767,7 @@ space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
-out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)):
-`state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
+out: `state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
 directive is a mark of the kind of a block comment, and Prettier prints a block
 comment that follows something on its line with one space before it and with
 nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
@@ -1971,11 +1992,10 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
 
-A `style` statement whose styles after the first hold no `:` keeps its colors as
-written (`style A fill:#ABC` is printed `style A fill: #ABC`), because the
-oldest version of mermaid.js that counts draws the line as text, as a
-description of a state (see
-[Whitespace between tokens](#whitespace-between-tokens) and
+A `style` statement whose styles hold no second `:` keeps its colors as written
+(`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest
+version of mermaid.js that counts draws the line as text, as a description of a
+state (see [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 the `classDef` statement follows the color rule above.
 
@@ -2447,7 +2467,10 @@ stateDiagram-v2
 A statement written over several lines is printed on one line. In a state
 diagram, a statement may go on to the next line after `state`, after `as`, after
 the position of a note, after `classDef` or `style` and their names, after
-`scale`, after `direction`, and after the `:` of `accTitle` and `accDescr`.
+`scale`, after `direction`, and after the `:` of `accTitle` and `accDescr`. At a
+line break after a keyword, as after `state`, `as`, `scale`, or `direction`,
+rules 1 to 3 give no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [corpus fixture: state/lex-direction-value-next-line] [fixture:
 multi-line-statements/joined] [fixture: multi-line-statements/joined-after-as]
@@ -2673,9 +2696,14 @@ right after the character
 the character, and it is printed as a line break, as
 [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 gives for a character that ends a statement. `A`, U+2028, `%%{x}%%`, a line
-break, and `%% c` are printed `A`, `%%{x}%%`, and `%% c` on three lines. A
-directive there that is not closed takes the line break after it, so the line
-before it, the directive, and the comment line stay as written.
+break, and `%% c` are printed `A`, `%%{x}%%`, and `%% c` on three lines. Where a
+line break stands right after the character, with only spaces and tabs between
+them, that line break ends the line and no empty line is added: `A`, U+2028, a
+line break, and `%% c` are printed `A` and `%% c` on two lines. A U+2028 or
+U+2029 inside the comment line is a character of the comment, so `A`, U+2028,
+`%% c`, U+2028, and `%% d` are printed `A` and, on the next line, the rest as
+written. A directive there that is not closed takes the line break after it, so
+the line before it, the directive, and the comment line stay as written.
 
 [test: state: U+2028 before a comment line at the end of the text] [test: state:
 U+2029 before a comment line at the end of the text] [test: state: U+2028 before
@@ -2690,7 +2718,13 @@ before a comment line that two directives and a comment follow] [test: state:
 U+2028 before a directive line and a comment line] [test: state: U+2028 before a
 comment line that an unclosed directive follows] [test: state: U+2028 before a
 comment line that a number-sign comment follows] [test: state: U+2028 before an
-unclosed directive and a comment line]
+unclosed directive and a comment line] [test: state: U+2028 and a line break
+before a last comment line] [test: state: U+2029, a carriage return, and a line
+break before a last comment line] [test: state: U+2028, spaces, and a line break
+before a last comment line] [test: state: U+2028 and a line break before a
+directive and a last comment line] [test: state: U+2028 and an empty line before
+a last comment line] [test: state: U+2028 inside a last comment line after
+U+2028] [test: state: U+2028 at the end of a last comment line after U+2028]
 
 Whitespace inside a compact empty description block is the exception: no text
 there needs protecting.

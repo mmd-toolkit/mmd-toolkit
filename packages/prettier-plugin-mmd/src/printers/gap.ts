@@ -819,15 +819,26 @@ function scanLines(
  * Whether the region of a comment line of a state diagram that joins no lines
  * starts at `offset`: mermaid.js reads the U+2028 or U+2029 before it as a
  * line end when it removes the region, so a directive of the region stands on a
- * line of its own (docs/state.md, Line separators).
+ * line of its own. Where a line break of the region stands before its first
+ * directive or comment, that line break ends the line, and the character gives
+ * no break of its own (docs/state.md, Line separators).
  */
 function startsLastCommentRegion(source: Source, offset: number): boolean {
-  return (
-    source.root.body.type === "StateDiagram" &&
-    source.joiningRegions.some(
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    !source.joiningRegions.some(
       (region) => region.start === offset && !region.hasTextAfter,
     )
   )
+    return false
+  let position = offset
+  while (
+    position < source.text.length &&
+    source.text[position] !== "\n" &&
+    isWhitespace(source.text[position])
+  )
+    position++
+  return source.text[position] !== "\n"
 }
 
 /**
@@ -1083,7 +1094,22 @@ export function printAbsentItems(
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return printBracedDirectives(source, start, end, items)
   const written = source.text.slice(start, end)
-  const holdsLineSeparator = includesLineSeparator(written)
+  // mermaid.js removes a closed directive before it reads the text, so only a
+  // separator outside those counts.
+  const holdsLineSeparator =
+    [...items, { range: [end, end] as const }].some((item, index) =>
+      includesLineSeparator(
+        source.text.slice(
+          index === 0 ? start : items[index - 1].range[1],
+          item.range[0],
+        ),
+      ),
+    ) ||
+    items.some(
+      (item) =>
+        item.isUnclosed &&
+        includesLineSeparator(source.text.slice(...item.range)),
+    )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return replaceEndOfLine(written)

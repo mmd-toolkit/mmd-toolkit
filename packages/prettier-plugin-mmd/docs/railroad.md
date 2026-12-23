@@ -808,9 +808,8 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 `zeroOrMore` on later lines, one level deeper and one argument per line, with
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
-padding line breaks. This consistently shows the grammar hierarchy. Add no
-trailing commas. Every version that counts rejects a comma with no argument
-after it in an IR call (see
+padding line breaks. Add no trailing commas. Every version that counts rejects a
+comma with no argument after it in an IR call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so multiline calls end their last argument without a trailing comma.
 
@@ -870,7 +869,9 @@ spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
 braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
 printed `x = [1, 2];`), and a comma with none before it and one space after it.
 The braces of an EBNF `{expr}` hold terms alone, with no name given a value, as
-the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
+the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks,
+since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/long-lines/ebnf-written-alternatives] [fixture:
 railroad/long-lines/abnf-written-alternatives] [fixture:
@@ -961,6 +962,8 @@ assignment/choice/sequence/complete-repeat/primary/group; PEG
 assignment/choice/sequence/prefix/suffix/group. Use each gap's ordinary spacing
 rule, with IR calls laid out structurally as in [Long lines](#long-lines). Do
 not split names, compound assignments, repeat components or numeric values.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins them, as
+Prettier prints `x = f("a");` on one line where it was written over several.
 Comments keep their original breaks because mermaid.js rejects the changed form
 when they are joined; directives, hidden boundaries and semicolon protection
 keep their original breaks.
@@ -1126,10 +1129,7 @@ builds in the pinned version and the figure change. The comparison Db of the
 tests omits body titles, which gives no permission to rewrite their contents.
 Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the last directive of a title stand at the end of the
 line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
@@ -1247,10 +1247,7 @@ in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the last directive of an accessibility value stand at
 the end of the line, where
@@ -1981,16 +1978,19 @@ railroad-peg-beta
 ### Hidden boundaries
 
 Outside ordinary IR call gaps, use shared hidden-gap protection for consumed LF
-outside node ranges, closing space/tab and inline contact. Inside those calls,
-keep each complete form as described in [Hidden forms](#hidden-forms). Ordinary
-rules end in required `;`, so do not impose another diagram's visible-EOL
-condition. The shared spare-LF rule applies to body forms; only forms belonging
-to the header itself use the header-edge exception. A statement originally on
-the header line retains its body boundary when moved; shared kept-line rules can
-instead keep a hidden form and its neighbors on that line. Keep both cases
-distinct. A blank line after the line feed that a hidden form of the body takes
-is a blank line between two statements: one is kept, a run of them is printed as
-one, and none is added, as
+outside node ranges, closing space/tab and inline contact. A railroad statement
+needs no line feed after it, so spaces and tabs after a hidden form at the end
+of a line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Inside those calls, keep each complete form as described in
+[Hidden forms](#hidden-forms). Ordinary rules end in required `;`, so do not
+impose another diagram's visible-EOL condition. The shared spare-LF rule applies
+to body forms; only forms belonging to the header itself use the header-edge
+exception. A statement originally on the header line retains its body boundary
+when moved; shared kept-line rules can instead keep a hidden form and its
+neighbors on that line. Keep both cases distinct. A blank line after the line
+feed that a hidden form of the body takes is a blank line between two
+statements: one is kept, a run of them is printed as one, and none is added, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints blank lines
 (`a();`, three blank lines, and `b();` is printed with one blank line).
 
@@ -2109,11 +2109,11 @@ becoming effective frontmatter and changing the embedded configuration, since
 every version that counts draws the text differently without the leading LF
 before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Ordinary comment-only prefixes still use root formatting.
+Ordinary comment-only prefixes still use root formatting. The directives of a
+retained prefix stay as well, as Prettier keeps a comment where it stands.
 
-[fixture: railroad/retained-prefix/abnf-leading]
-
-[fixture: railroad/retained-prefix/abnf-second-scan]
+[fixture: railroad/retained-prefix/abnf-leading] [fixture:
+railroad/retained-prefix/abnf-second-scan]
 
 [fixture: railroad/retained-prefix/ebnf-leading]
 

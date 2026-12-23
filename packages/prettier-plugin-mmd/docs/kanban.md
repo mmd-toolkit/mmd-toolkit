@@ -665,8 +665,11 @@ Apply the safety conditions of [Data blocks](./flowchart.md#data-blocks). When a
 newline immediately follows `@{`, shift every body line by the same number of
 ASCII spaces to put the shallowest text one level inside its node. A section's
 body is two levels below the header, an item's three; nested YAML keeps its
-relative indentation. A separate `}` aligns with the node, even if it had no
-margin; a closer after text stays on that line.
+relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the body there, as Prettier prints the lines inside a block, and the lines
+move by the same number, since YAML reads the nesting from the indentation of
+the lines against one another. A separate `}` aligns with the node, even if it
+had no margin; a closer after text stays on that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
@@ -1042,11 +1045,12 @@ and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
 first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
-stay exactly as written. The whitespace around a directive on the line of a card
-with a bare id stays as written: in `card%%{wrap}%%`, a space between the id and
-the directive changes the `id` of the node of the card in the SVG, from `card`
-to `card `, and so does a space after the directive, in every version that
-counts (see
+stay exactly as written, but for the whitespace at the ends of lines after a
+word argument. The whitespace around a directive on the line of a card with a
+bare id stays as written: in `card%%{wrap}%%`, a space between the id and the
+directive changes the `id` of the node of the card in the SVG, from `card` to
+`card `, and so does a space after the directive, in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A directive right after the opener of the shape of a label, or right before its
 closer, stays touching the label. mermaid.js removes the directive before it
@@ -1253,10 +1257,7 @@ with the id of a column and the id of a card kept. On a kept line the same
 holds. On the line of a column or a card that has a shape or a data block, and
 on the icon line and the class line of a column or a card, the spaces and tabs
 after the last directive are left out, and the run of spaces and tabs before
-each directive is printed as one space, unless a directive of the line holds a
-line break or a `;` (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+each directive is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
