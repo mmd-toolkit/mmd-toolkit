@@ -826,14 +826,20 @@ an HTML element, and the declarations of CSS in the written order, and
 [its documentation](https://prettier.io/docs/rationale#what-prettier-is-not-concerned-about)
 names moving them as something that it is not concerned about. In JavaScript, a
 linter asks for such an order, as `sort-keys` of ESLint does, so that the author
-sees each place.
+sees each place. Inside a statement, a directive stays between the two
+characters that it was written between, also in the middle of a word or of a
+mark, as Prettier leaves the comment of `f(1 /* a */, 2)` between the `1` and
+the `,`.
 
 [fixture: requirement/fields/order-kept] [fixture:
 radar/source-order/declaration-order-kept] [fixture:
 radar/options/min-max-order-kept] [fixture:
 pie/statements-one-per-line/statement-interleaving] [fixture:
 gitgraph/cherry-pick-options/cherry-spacing] [fixture:
-architecture/source-order/authored-order]
+architecture/source-order/authored-order] [fixture:
+sequence/colors/directive-in-channel] [fixture:
+gantt/comments/directive-in-percent-brace-marker] [fixture:
+xychart/quotes/title-after-directive]
 
 A third such reason holds for every diagram type, for a part of the text that
 mermaid.js accepts without a message and that changes nothing in the drawing.

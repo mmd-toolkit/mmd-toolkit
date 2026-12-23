@@ -922,6 +922,9 @@ import、クラスのメンバー、オブジェクトのキー、HTML の要素
 は、これらを動かすことを、Prettier が扱わないことに挙げている。
 JavaScript では、ESLint の `sort-keys` のように、
 並べ方を求めるのはリンターなので、書いた人が 1 か所ずつ目にする。
+文の中のディレクティブも、語や記号の途中にあるものを含めて、
+書かれた 2 つの文字の間に残す。
+Prettier も、`f(1 /* a */, 2)` のコメントを `1` と `,` の間に残す。
 
 [fixture: requirement/fields/order-kept]
 [fixture: radar/source-order/declaration-order-kept]
@@ -929,6 +932,9 @@ JavaScript では、ESLint の `sort-keys` のように、
 [fixture: pie/statements-one-per-line/statement-interleaving]
 [fixture: gitgraph/cherry-pick-options/cherry-spacing]
 [fixture: architecture/source-order/authored-order]
+[fixture: sequence/colors/directive-in-channel]
+[fixture: gantt/comments/directive-in-percent-brace-marker]
+[fixture: xychart/quotes/title-after-directive]
 
 さらにもう 1 つ、どの図種にも当てはまる理由がある。
 mermaid.js が何も知らせずに受け付け、図を何も変えない部分についての理由である。
