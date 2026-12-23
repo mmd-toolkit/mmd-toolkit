@@ -2804,14 +2804,20 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/title-directive-continuation]
 
 この短い形は[1行に1文](#1-行に-1-文)の規則に優先しません。
-値や別の文にある非区切りの`;`を含む行では、
-アクセシビリティの文字と`;`の両側の空白を保ちます。
+非区切りの`;`を含む行に別の文があるときは、
+アクセシビリティの文字と`;`の両側の空白を書かれたまま残します。
+行に 1 つだけあるアクセシビリティの文は、値が `;` を含んでいても、
+[`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおりに印字します。
+`accDescr: a  b;c  d` は `accDescr: a b;c d` になります。
+行の上で文の前や後ろにあるディレクティブは、別の文ではありません。
 複数行に書かれた文は、その行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合に、書かれたまま残します。
 それ以外の複数行の文は、`;` を含んでいても通常どおりつなぎます。
 
 [fixture: accessibility-lines/semicolon-value-kept]
 [fixture: accessibility-lines/neighbour-semicolon-kept]
+[test: a directive after an ignored semicolon in an accessibility line of a graph diagram]
+[test: a directive before a description of a graph diagram that holds a semicolon]
 
 `;` があるだけでは、行をつなぐ妨げにはならないのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
