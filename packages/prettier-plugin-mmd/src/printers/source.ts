@@ -19,6 +19,8 @@ export interface TriviaComment {
 export interface TriviaDirective {
   readonly type: "Directive"
   readonly range: Range
+  /** Whether the directive ends with `}%%`. */
+  readonly closed: boolean
 }
 
 /**
@@ -252,6 +254,19 @@ export function isWordCharacter(character: string | undefined): boolean {
       (character >= "A" && character <= "Z") ||
       (character >= "0" && character <= "9") ||
       character === "_")
+  )
+}
+
+/**
+ * Whether a `;` or a comment stands at `offset`, as one that follows the
+ * directives of a text start and stands against them: no space is put between
+ * them.
+ */
+export function standsAgainst(source: Source, offset: number): boolean {
+  return (
+    source.text.charAt(offset) === ";" ||
+    (source.text.startsWith("%%", offset) &&
+      !source.text.startsWith("%%{", offset))
   )
 }
 
@@ -609,12 +624,11 @@ function extendDirective(
         (candidate) => candidate.range[0] >= directive.range[0],
       )
     ]
-  const taken =
-    record?.range[0] === directive.range[0]
-      ? findTakenWhitespace(text, record)
-      : undefined
+  const isRecorded = record?.range[0] === directive.range[0]
+  const closed = !isRecorded || record.closed
+  const taken = isRecorded ? findTakenWhitespace(text, record) : undefined
   if (taken === undefined) {
-    return { type: "Directive", range: directive.range }
+    return { type: "Directive", range: directive.range, closed }
   }
   // Only the whitespace that the directive takes is searched: a search of the
   // whole text would read it once for each directive.
@@ -624,7 +638,7 @@ function extendDirective(
     whitespace.lastIndexOf("\u2029"),
   )
   if (taken.runsToEnd && stop < 0) {
-    return { type: "Directive", range: directive.range }
+    return { type: "Directive", range: directive.range, closed }
   }
   const lastStop = taken.start + stop
   return {
@@ -633,6 +647,7 @@ function extendDirective(
       directive.range[0],
       taken.runsToEnd && stop >= 0 ? lastStop + 1 : taken.end,
     ],
+    closed,
   }
 }
 

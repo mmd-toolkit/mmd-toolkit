@@ -746,12 +746,17 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 互いに接するディレクティブで始まり、行のそれ以外の部分にディレクティブ、
 コメント、`;`、幅のある空白、U+2028、U+2029 がなく、
 上で除いたどの場合にも当たらないときは、
-ディレクティブとそれ以外のテキストの間の空白とタブを除き、
-行末の空白とタブも除きます（`title %%{x}%%  T  ` は `title %%{x}%%T` に、
-`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%%%%{y}%%T` になります）。
+ディレクティブとそれ以外のテキストの間の空白とタブは、空白 1 つで印字し、
+行末の空白とタブは除きます（`title %%{x}%%  T  ` は `title %%{x}%% T` に、
+`title %%{x}%%%%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` になります）。
+ディレクティブは、キーワードとテキストの間のブロックコメントです。
+Prettier は、2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
 mermaid.js はテキストを読む前にディレクティブを除き、
 題をその先頭の空白なしで描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください。
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: title/title-directives-end-tabs-dropped]
@@ -1820,6 +1825,17 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [fixture: radar/title/title-quote-raw]
 
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
+
+テキストの先頭のディレクティブは、
+空白で 2 つ目のディレクティブと離れているときも、
+`accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
+後ろに空白を 1 つ置きます。
+そこで変えるのはテキストまでの隙間だけで、行末の空白は残ります。
+`title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T  ` と印字し、
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+
+[fixture: title/title-directives-apart-then-text-space-added]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
 
 入力（エスケープ表記）: `"radar-beta\ntitle\t  Topic  words\t \n"`
 

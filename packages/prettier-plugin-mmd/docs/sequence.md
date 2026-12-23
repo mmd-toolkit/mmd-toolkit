@@ -990,7 +990,7 @@ the arrow, `->>+ John`, is printed with the sign on the target as well, like
 `A->>+B`, which is printed `A ->> +B`. The whitespace is dropped only where a
 gap holds nothing but whitespace. A directive in the gap is placed as under
 [Directives](#directives): `A%%{init: {}}%%->>B: v` is printed
-`A %%{init: {}}%%->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
+`A %%{init: {}}%% ->> B: v`, and `A ->> +%%{init: {}}%% B: v` is printed
 `A ->> +%%{init: {}}%%B: v`, since the `+` touches the target.
 
 [fixture: arrow-spacing/directive-beside-arrow] [fixture:
@@ -1286,16 +1286,22 @@ mermaid.js that counts rejects a line of `title` alone (see
 A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the
-spaces and tabs at the start of the text, around the directive too, are left
-out, but not where the frontmatter or directives of the diagram declare
+spaces and tabs at the start of the text join the one space after the keyword,
+and those between the directive and the rest of the text are printed as one
+space, but not where the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
-`title %%{init: {}}%% T` is printed `title %%{init: {}}%%T`, and is not changed
-there.
+`title %%{init: {}}%%  T` is printed `title %%{init: {}}%% T`, and is not
+changed there; neither is `title %%{init: {}}%%T`, where the space would add a
+blank that is drawn. The directive is a block comment between the keyword and
+the text, and Prettier prints one space on each side of a block comment between
+two things (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title/directive-after-keyword-kept] [fixture:
-title/title-white-space-directive-start-blanks-kept]
+title/title-white-space-directive-start-blanks-kept] [fixture:
+title/title-white-space-directive-touching-text-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
@@ -2267,14 +2273,14 @@ it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
-directive stands after its space and touches the unit that follows it. In the
-gaps of a color function of a `rect` or of the color of a `box`, it is placed
-otherwise: after the `(`, before a comma, and before the `)`, the whitespace on
-both sides of the directive stays as written, a run too (see [Colors](#colors)),
-and after a comma, which is printed with one space after it, the whitespace
-after the directive stays as written (see [Colors](#colors)). In a function that
-stays as written, such as one in capitals (`RGB(`), the directive stays as
-written with it.
+directive has a space on each side where the gap has a space. In the gaps of a
+color function of a `rect` or of the color of a `box`, it is placed otherwise:
+after the `(`, before a comma, and before the `)`, the whitespace on both sides
+of the directive stays as written, a run too (see [Colors](#colors)), and after
+a comma, which is printed with one space after it, the whitespace after the
+directive stays as written (see [Colors](#colors)). In a function that stays as
+written, such as one in capitals (`RGB(`), the directive stays as written with
+it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]

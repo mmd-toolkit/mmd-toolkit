@@ -1483,13 +1483,15 @@ treeview/statements-one-per-line/whitespace-node-at-line-end-before-directive-li
 
 Use one ASCII space before an ordinary same-line annotation. Its required
 positive leading gap distinguishes an annotation from name text. Keep authored
-internal name whitespace, and preserve contact or separation on each side of
-trivia instead of applying the plain-gap rule there. The whitespace inside a
-name that is not quoted stays because some of the versions that count draw
-another figure without it (see
+internal name whitespace. A directive beside an annotation is placed as under
+[Directives](./flowchart.md#directives); beside a comment or a hidden form,
+preserve contact or separation on each side instead of applying the plain-gap
+rule there. The whitespace inside a name that is not quoted stays because some
+of the versions that count draw another figure without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: treeview/annotation-gaps/annotation-outer]
+[fixture: treeview/annotation-gaps/annotation-outer] [fixture:
+treeview/annotation-gaps/directive-beside-annotation]
 
 [fixture: treeview/annotation-gaps/annotation-quoted]
 
@@ -1761,8 +1763,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 Print ordinary class components as `:::Name` and icon components as
 `icon(reference)`, including `icon()` and `icon(:file)`. Keep class/reference
 spelling. Compact marker padding groups the class visually; icon-internal
-whitespace is not grammar. Trivia between complete components retains its
-boundaries.
+whitespace is not grammar. A directive between a name and a component, or
+between two components, is placed as under [Directives](#directives).
 
 [fixture: treeview/annotation-components/class-post-marker]
 
@@ -1783,6 +1785,8 @@ boundaries.
 [fixture: treeview/annotation-components/class-directive]
 
 [fixture: treeview/annotation-components/icon-directive]
+
+[fixture: treeview/annotation-components/directive-between-components]
 
 [corpus fixture: treeview/icon-word-open-semicolon]
 
@@ -2025,71 +2029,78 @@ forms of an `accTitle:` and an `accDescr:` line (see
 gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break space, and
 the other `\u` forms are the characters of that number.
 
-| Written after the keyword | `title `            | `accTitle: `        | `accDescr: `        |
-| ------------------------- | ------------------- | ------------------- | ------------------- |
-| `T  %%{x}%%  `            | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%` | `T %%{x}%% %%{y}%%` | `T %%{x}%% %%{y}%%` |
-| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    |
-| `T  %%{x}%%%% c`          | `T %%{x}%%%% c`     | `T %%{x}%%%% c`     | `T %%{x}%%%% c`     |
-| `T %%{x}%%  U  %%{y}%%  ` | as written          | as written          | as written          |
-| `T %%{x}%% U  `           | as written          | as written          | as written          |
-| `T %%{x}%%\u00a0`         | as written          | as written          | as written          |
-| `T %%{x}%%\u3000`         | as written          | as written          | as written          |
-| `T %%{x}%%\u2003`         | as written          | as written          | as written          |
-| `T %%{x}%%\u0085`         | as written          | as written          | as written          |
-| `T %%{x}%%\u2028`         | as written          | as written          | as written          |
-| `T %%{x}%%\u2029`         | as written          | as written          | as written          |
-| `T %%{x}%%;`              | as written          | as written          | as written          |
-| `T %%{x}%%\t`             | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u00a0%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u2028%%{x}%%  `        | as written          | as written          | as written          |
-| `T\u2029%%{x}%%  `        | as written          | as written          | as written          |
-| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`    |
-| `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u2029%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\u0085%%{x}%%`          | as written          | as written          | as written          |
-| `T %%{x}%%\u00a0%% c`     | as written          | as written          | as written          |
-| `T %%{x}%%\u3000%% c`     | as written          | as written          | as written          |
-| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    |
-| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    | `T %%{x}%% %% c`    |
-| `T\t%%{x}%%`              | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `T\t%%{x}%%\t`            | `T %%{x}%%`         | `T %%{x}%%`         | `T %%{x}%%`         |
-| `%%{x}%%  T  `            | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%% T`               | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\tT`              | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u00a0T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u3000T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u2003T`          | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%  T\u00a0`        | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%\u2028T`          | as written          | as written          | as written          |
-| `%%{x}%%\u2029T`          | as written          | as written          | as written          |
-| `%%{x}%%\u0085T`          | as written          | as written          | as written          |
-| `%%{x}%%  T\u2028`        | `%%{x}%%T`          | as written          | as written          |
-| `%%{x}%%  T\u0085`        | `%%{x}%%T\u0085`    | as written          | as written          |
-| `%%{x}%%  %%{y}%%  T  `   | as written          | as written          | as written          |
-| `%%{x}%%  %%{y}%%  T`     | as written          | as written          | as written          |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%%%%{y}%%T`   | as written          | as written          |
-| `%%{x}%%  %%{y}%%T  `     | as written          | as written          | as written          |
-| `%%{x}%% %%{y}%%T`        | as written          | as written          | as written          |
-| `%%{x}%%%%{y}%%T`         | as written          | as written          | as written          |
-| `%%{x}%%  `               | as written          | as written          | as written          |
-| `%%{x}%%\t`               | as written          | as written          | as written          |
-| `%%{x}%%  %%{y}%%  `      | as written          | as written          | as written          |
+| Written after the keyword | `title `              | `accTitle: `          | `accDescr: `          |
+| ------------------------- | --------------------- | --------------------- | --------------------- |
+| `T  %%{x}%%  `            | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%`   |
+| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
+| `T  %%{x}%%%% c`          | `T %%{x}%%%% c`       | `T %%{x}%%%% c`       | `T %%{x}%%%% c`       |
+| `T %%{x}%%  U  %%{y}%%  ` | as written            | as written            | as written            |
+| `T %%{x}%% U  `           | as written            | as written            | as written            |
+| `T %%{x}%%\u00a0`         | as written            | as written            | as written            |
+| `T %%{x}%%\u3000`         | as written            | as written            | as written            |
+| `T %%{x}%%\u2003`         | as written            | as written            | as written            |
+| `T %%{x}%%\u0085`         | as written            | as written            | as written            |
+| `T %%{x}%%\u2028`         | as written            | as written            | as written            |
+| `T %%{x}%%\u2029`         | as written            | as written            | as written            |
+| `T %%{x}%%;`              | as written            | as written            | as written            |
+| `T %%{x}%%\t`             | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u00a0%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u2028%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u2028%%{x}%%  `        | as written            | as written            | as written            |
+| `T\u2029%%{x}%%  `        | as written            | as written            | as written            |
+| `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`      |
+| `T\u3000%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u2003%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u2029%%{x}%%`          | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\u0085%%{x}%%`          | as written            | as written            | as written            |
+| `T %%{x}%%\u00a0%% c`     | as written            | as written            | as written            |
+| `T %%{x}%%\u3000%% c`     | as written            | as written            | as written            |
+| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
+| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      | `T %%{x}%% %% c`      |
+| `T\t%%{x}%%`              | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `T\t%%{x}%%\t`            | `T %%{x}%%`           | `T %%{x}%%`           | `T %%{x}%%`           |
+| `%%{x}%%  T  `            | `%%{x}%% T`           | `%%{x}%% T  `         | `%%{x}%% T  `         |
+| `%%{x}%% T`               | as written            | as written            | as written            |
+| `%%{x}%%\tT`              | `%%{x}%% T`           | `%%{x}%% T`           | `%%{x}%% T`           |
+| `%%{x}%%\u00a0T`          | `%%{x}%% T`           | as written            | as written            |
+| `%%{x}%%\u3000T`          | `%%{x}%% T`           | as written            | as written            |
+| `%%{x}%%\u2003T`          | `%%{x}%% T`           | as written            | as written            |
+| `%%{x}%%  T\u00a0`        | `%%{x}%% T`           | `%%{x}%% T\u00a0`     | `%%{x}%% T\u00a0`     |
+| `%%{x}%%\u2028T`          | as written            | as written            | as written            |
+| `%%{x}%%\u2029T`          | as written            | as written            | as written            |
+| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`     |
+| `%%{x}%%  T\u2028`        | `%%{x}%% T`           | `%%{x}%% T\u2028`     | `%%{x}%% T\u2028`     |
+| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`     |
+| `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
+| `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
+| `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T  ` |
+| `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T`   |
+| `%%{x}%%  `               | as written            | as written            | as written            |
+| `%%{x}%%\t`               | as written            | as written            | as written            |
+| `%%{x}%%  %%{y}%%  `      | as written            | as written            | as written            |
 
 After the text, a tab after the last directive is left out like spaces, and a
 no-break space, U+3000, U+2003, U+0085, U+2028, U+2029, a `;`, and text after it
 stay (`T %%{x}%%\u00a0`, and text after a directive that follows the text,
 `T %%{x}%%  U  %%{y}%%  `, stay too). The whitespace before the last directive
 is printed as the second table below gives. A title that starts with one
-directive and holds text after it loses the whitespace after the directive and
-at its end, but for a U+2028, a U+2029, and a U+0085 after the directive, which
-stay, and a U+0085 at the end; an `accTitle:` or `accDescr:` line stays as
-written there. A title that starts with two directives and spaces between them
-stays as written, and one whose directives touch loses the whitespace after the
-second and at its end where spaces follow it (`title %%{x}%%%%{y}%%  T  ` is
-printed `title %%{x}%%%%{y}%%T`); the lines stay as written in all these forms.
+directive and holds text after it is printed with one space after the directive,
+and loses the whitespace at its end, but for a U+2028 and a U+2029 after the
+directive, which stay, and a U+0085 at the end, which stays; a U+0085 after the
+directive has the one space before it. An `accTitle:` or `accDescr:` line has
+one space after the directive there too, and keeps the whitespace at its end. A
+title or such a line that starts with two directives and holds text after them
+has one space between them and one after the second. Where whitespace stands
+between the two, the whitespace at the end stays (`title %%{x}%%  %%{y}%%  T  `
+is printed `title %%{x}%% %%{y}%% T  `); where they touch, a title loses it
+(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`) and an
+`accTitle:` or `accDescr:` line keeps it. The directive is a block comment
+between the keyword and the text, and Prettier prints one space on each side of
+a block comment between two things (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives and spaces or a tab only stays as written.
 
 [fixture: title/title-directives-end-blanks-dropped] [test:
@@ -2385,9 +2396,9 @@ last directive stays touching: `accDescr: T  %%{x}%%%% c` is printed
 that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
-are printed as a title is, but for a value that starts with one directive and
-holds text after it, which stays as written (`accTitle: %%{x}%%  T  ` is not
-changed); the gap after the colon stays.
+are printed as a title is, but where a value starts with directives and holds
+text after them, the line keeps the whitespace at its end
+(`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `).
 
 [corpus fixture: treeview/space-acctitle-tab] [corpus fixture:
 treeview/common-colon-block-priority]
@@ -2415,7 +2426,8 @@ treeview/accessibility-lines/acctitle-directive-end-u2029] [test:
 treeview/accessibility-lines/acctitle-directive-end-semicolon] [test:
 treeview/accessibility-lines/acctitle-directive-end-text-touching] [test:
 treeview/accessibility-lines/acctitle-directive-end-comment-touching] [test:
-treeview/accessibility-lines/acctitle-directive-leading-then-text-kept] [test:
+treeview/accessibility-lines/acctitle-directive-leading-then-text-space-added]
+[test:
 treeview/accessibility-lines/acctitle-directive-text-between-directives-kept]
 [test: treeview/accessibility-lines/accdescr-directive-end-tab] [test:
 treeview/accessibility-lines/accdescr-directive-end-two-directives] [test:
@@ -2427,7 +2439,8 @@ treeview/accessibility-lines/accdescr-directive-end-u2029] [test:
 treeview/accessibility-lines/accdescr-directive-end-semicolon] [test:
 treeview/accessibility-lines/accdescr-directive-end-text-touching] [test:
 treeview/accessibility-lines/accdescr-directive-end-comment-touching] [test:
-treeview/accessibility-lines/accdescr-directive-leading-then-text-kept] [test:
+treeview/accessibility-lines/accdescr-directive-leading-then-text-space-added]
+[test:
 treeview/accessibility-lines/accdescr-directive-text-between-directives-kept]
 [fixture: treeview/accessibility-lines/acctitle-padding]
 
@@ -2957,7 +2970,8 @@ two sides joined, so a directive that touches a name stays touching
 (`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
 (see [Directives between tokens](./compatibility.md#directives-between-tokens)).
 Within one printed line a directive in the gap of a title, an accessibility
-statement, or the class after `:::` is placed as under
+statement, or the class after `:::`, or between two of the name, the classes,
+the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When

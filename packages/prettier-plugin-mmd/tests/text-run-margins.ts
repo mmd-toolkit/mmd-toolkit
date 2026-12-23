@@ -180,6 +180,20 @@ export function textRunDbForFormattingComparison(
     // are another exception (keyword-text-margins.ts), which accepts or rejects
     // the restored text against the written one.
     const core = withoutBlanks(written)
+    // A text with runs that also gained whitespace at an end keeps the written
+    // text between the ends that it has now.
+    const printedCore = withoutBlanks(printed)
+    if (
+      core === written &&
+      withoutRuns(written) !== written &&
+      withoutRuns(written) === printedCore &&
+      printedCore !== printed
+    )
+      return (
+        printed.slice(0, printed.indexOf(printedCore)) +
+        written +
+        printed.slice(printed.indexOf(printedCore) + printedCore.length)
+      )
     return printed !== written &&
       core !== written &&
       core !== "" &&

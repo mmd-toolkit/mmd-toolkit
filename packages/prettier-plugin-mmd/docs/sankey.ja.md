@@ -447,6 +447,7 @@ mermaid.js はそれを拒否します。
 
 [fixture: header/directive-glued-to-the-header]
 
+Prettier は整形するテキストのコメントを消さないので、
 ヘッダーの前のコメント行と指令の行、後ろのコメント行は、その場所に残します。
 ヘッダーの前の指令については、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -614,6 +615,7 @@ Prettier が読めない YAML は、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
+Prettier は整形するテキストのコメントを消さないので、
 フロントマターとヘッダーの間のコメント行は残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
