@@ -503,10 +503,14 @@ the type is printed as one space:
 between two words of a text that is drawn the same with a run between them (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A name stays as written, also in backquotes, and the text of a comment stays as
-written.
+written. A name in backquotes is drawn with the run inside it, so one space in
+place of the run draws another figure in the versions that count that read the
+name (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed] [fixture:
-attribute-spacing/backquoted-word-runs-collapsed]
+attribute-spacing/backquoted-word-runs-collapsed] [fixture:
+attribute-spacing/backquoted-name-runs-kept]
 
 An attribute written over several lines is printed on one, since the attribute
 block is read without regard to line breaks.
@@ -3637,10 +3641,13 @@ statement where no `;` follows it on its line. A color that characters follow
 after whitespace stays as written, as under Colors, and so does a color that a
 `;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a color that a wide space
 other than the vertical tab and the form feed, a U+2028, or a U+2029 separates
-from the `;`. A color that a space, a tab, a vertical tab, or a form feed
-separates from the `;` is printed as under Colors where no comment region
-follows it on its line: where one does, the color stays as written, since the
-U+2028 or U+2029 that the text of the style keeps after the color makes it a
+from the `;`. A `;` that stays on the line after a color makes the two an entity
+code to mermaid.js, so that the letters of `#ABC;` are the name of the entity
+and not the digits of a color, and they are not lowercased, as [Colors](#colors)
+says of a text that is no color. A color that a space, a tab, a vertical tab, or
+a form feed separates from the `;` is printed as under Colors where no comment
+region follows it on its line: where one does, the color stays as written, since
+the U+2028 or U+2029 that the text of the style keeps after the color makes it a
 word that the character touches where more text of the style follows (see
 [Attribute spacing](#attribute-spacing)). A color that a no-break space, a
 U+2028, or a U+2029 separates from the `;` that ends the text of the style
@@ -3652,6 +3659,8 @@ multi-line-statements/acctitle-text-runs-kept] [fixture:
 multi-line-statements/classdef-styles-after-directive] [fixture:
 multi-line-statements/style-styles-after-directive] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/color-before-two-semicolons-kept] [fixture:
+multi-line-statements/color-before-spaced-semicolons-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:

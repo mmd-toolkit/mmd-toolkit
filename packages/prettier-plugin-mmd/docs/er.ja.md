@@ -482,6 +482,10 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 名前は、バッククォートで囲んだものも、書かれたまま残します。
+バッククォートで囲んだ名前は、内側の連なりも含めて描かれます。
+連なりを空白 1 つにすると、名前を読む対象の版は、別の図を描きます。
+詳しくは次の節を参照してください。
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 コメントのテキストは書かれたまま残します。
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
@@ -3589,6 +3593,9 @@ U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれた
 `;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
 垂直タブとフォームフィードのほかの幅のある空白、U+2028、
 U+2029 が色を `;` から離すときも、書かれたまま残します。
+色の後の行に残る `;` は、mermaid.js にとって、色と合わせて実体の符号です。
+`#ABC;` の文字は色の桁ではなく実体の名前なので、小文字にしません。
+[色](#色)が、色でないテキストは書かれたまま残すと定めています。
 空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
 その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
 続けば、色を書かれたまま残します。
@@ -3603,7 +3610,9 @@ U+00A0、U+2028、U+2029 が、
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/classdef-styles-after-directive]
 [fixture: multi-line-statements/style-styles-after-directive]
-[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/color-before-two-semicolons-kept] [fixture:
+multi-line-statements/color-before-spaced-semicolons-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
