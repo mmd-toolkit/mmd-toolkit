@@ -376,8 +376,12 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`.` の横の U+2028 と U+2029 は、
-その行の[行区切り](./sequence.ja.md#行区切り)が残る所でだけ残します。
+`.` の横の U+2028 と U+2029 も取り除きます。
+[行区切り](./sequence.ja.md#行区切り)は、
+記号でも語の始まりでもない文字の前のものを残しますが、`.` の前と、
+`.` の後の逆引用符の前では残しません。
+どちらも名前の一部だからです。
+残すのは、語の前のものが残る行だけです。
 
 [fixture: whitespace-between-tokens/dot-touching-kept]
 [fixture: whitespace-between-tokens/dot-spaced]
