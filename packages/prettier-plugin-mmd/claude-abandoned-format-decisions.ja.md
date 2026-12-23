@@ -1417,14 +1417,6 @@ kanban、pie、railroad、treemap、treeview、venn、wardleyである。
 | venn      | [Frontmatter YAML（venn.ja.md）](./docs/venn.ja.md#frontmatter-yaml) 「不正、字下げつき、HTML に影響するもの、区切りが変わる YAML は保ちます。」                                                                                                                                                             | `  ---\n  title:   T\n  ---\nvenn-beta\nset A`                                |
 | wardley   | [フロントマターの YAML（wardley.ja.md）](./docs/wardley.ja.md#フロントマターの-yaml) 「不正な YAML、字下げした囲みの区切り、区切りの余白、」                                                                                                                                                                 | `  ---\ntitle: Indented\n  ---\nwardley-beta`                                 |
 
-### D59. 同じ行のコンマの前を詰め、後を1空白にするか
-
-1件の形があり、図種はganttである。
-
-| 図種  | 規則の文書                                                                                                                                                                            | 書かれた形                                                                                       |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| gantt | [同じに描かれる呼び出しの引数（compatibility.ja.md）](./docs/compatibility.ja.md#同じに描かれる呼び出しの引数) 「規則が読むかもしれない引数の間の隙間は、空白があるかないかを保ち、」 | `gantt\n  dateFormat YYYY-MM-DD\n  task : t1, 2024-01-01, 1d\n  click t1 call f(style:x,#b;c)\n` |
-
 ### D62. 囲む記号の内側の余白をなくすか
 
 5件の形があり、図種はagentflow、architecture、class、usecase、vennである。

@@ -1402,14 +1402,6 @@ railroad, treemap, treeview, venn, wardley.
 | venn      | [Frontmatter YAML (venn.md)](./docs/venn.md#frontmatter-yaml) "Delimiters, closing-line padding, comments/directives before the header and title overrides retain their roles;"                                                                                                                                                                        | `  ---\n  title:   T\n  ---\nvenn-beta\nset A`                                |
 | wardley   | [Frontmatter yaml (wardley.md)](./docs/wardley.md#frontmatter-yaml) "Malformed YAML, indented fences, delimiter padding, HTML hazards and bodies"                                                                                                                                                                                                      | `  ---\ntitle: Indented\n  ---\nwardley-beta`                                 |
 
-### D59. Whether inline commas have no leading space and one following space
-
-1 form in gantt.
-
-| Diagram | Rules document                                                                                                                                                                                                     | Written form                                                                                     |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| gantt   | [Call arguments that are drawn the same (compatibility.md)](./docs/compatibility.md#call-arguments-that-are-drawn-the-same) "A gap between the arguments that the rule may read keeps whether it holds whitespace" | `gantt\n  dateFormat YYYY-MM-DD\n  task : t1, 2024-01-01, 1d\n  click t1 call f(style:x,#b;c)\n` |
-
 ### D62. Whether enclosing delimiters have no inner padding
 
 5 forms in agentflow, architecture, class, usecase, venn.
