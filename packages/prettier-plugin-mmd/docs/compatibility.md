@@ -7175,7 +7175,7 @@ types.
 
 A title of directives and `%%` text only (`%%{x}%%  %% c  `, and the same with
 two directives) is printed `%%{x}%%%% c` in a quadrant chart, a Gantt chart, a
-user journey, a timeline, and a sequence diagram, as `%%{x}%% %% c` by the
+user journey, a timeline, and a sequence diagram, as `%%{x}%%  %% c` by the
 Langium types where `%%` starts a comment, and as `%%{x}%% %% c  ` in a Venn
 diagram and a C4 diagram, which keep the spaces after the comment: the forms are
 drawn the same in every version that counts (see
@@ -7183,7 +7183,7 @@ drawn the same in every version that counts (see
 Where the `%%` touches the directive, spaces and tabs before the directive of
 such a title (` %%{x}%%%% c`) are left out by every type; with spaces between
 the directive and the `%%` (`%%{x}%%  %% c `), the Langium types print
-`%%{x}%% %% c` where `%%` starts a comment, a Venn diagram and a C4 diagram
+`%%{x}%%  %% c` where `%%` starts a comment, a Venn diagram and a C4 diagram
 print `%%{x}%% %% c `, and the remaining types print `%%{x}%%%% c`. A U+2028 or
 a U+2029 before the directive of such a title (`title`, a space, a U+2028, a
 space, and `%%{x}%%%% c`), with the comment touching the directive or with
