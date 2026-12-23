@@ -1731,19 +1731,18 @@ after the spaces. `A[x] %%{unfinished`, a no-break space, and nothing else print
 the no-break space after it and a line break, and `A[x] %%{unfinished`, U+3000,
 and two spaces print them as written, with a line break after them.
 `A[x] %%{unfinished` with nothing after it gains a line break too. A card with a
-bare id keeps its line as written where whitespace follows the directive, as a
-column and the icon line and the class line of a column do: `A`, two spaces,
-`%%{unfinished`, and two spaces print as written, with a line break after them.
-After the comment of a statement or of the header line, a last line of
-whitespace that holds no U+2028 or U+2029, that has no line break after it and
-no empty line before it is left out (`S[x] %% c`, a line break, and a line of
-two spaces print `S[x] %% c` and a line break), while one that a line break
-follows stays, and so does one after an empty line, with a line break added
-after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
-print `S[x] %% c`, the empty line, and the line of two spaces with a line break
-after it). Prettier omits blank lines at the end of a text and leaves one final
-line break. For the line of spaces and tabs with no U+2028 or U+2029, no
-following line break, and no preceding empty line,
+bare id keeps its line as written, as a column and the icon line and the class
+line of a column do: `A`, two spaces, `%%{unfinished`, and two spaces print as
+written, with a line break after them. After the comment of a statement or of
+the header line, a last line of whitespace that holds no U+2028 or U+2029, that
+has no line break after it and no empty line before it is left out (`S[x] %% c`,
+a line break, and a line of two spaces print `S[x] %% c` and a line break),
+while one that a line break follows stays, and so does one after an empty line,
+with a line break added after it (`S[x] %% c`, a line break, an empty line, and
+a line of two spaces print `S[x] %% c`, the empty line, and the line of two
+spaces with a line break after it). Prettier omits blank lines at the end of a
+text and leaves one final line break. For the line of spaces and tabs with no
+U+2028 or U+2029, no following line break, and no preceding empty line,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
 omission and the line break after the comment. A last line that holds a U+2028
 or a U+2029, alone or beside whitespace, stays after the comment of the header
