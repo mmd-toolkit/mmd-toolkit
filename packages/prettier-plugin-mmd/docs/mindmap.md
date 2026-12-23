@@ -862,18 +862,21 @@ the first directive it is printed as one space (`a[t]`, a no-break space, and
 `%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
 `%%{x}%%`); a no-break space there is printed as a space because it looks like
 one and a reader cannot see that it is another character. After a class, such a
-character after the last directive, and text after a directive, keep the line as
-written, the spaces after the directive included: `:::c`, `%%{x}%%`, U+3000, and
-two spaces are not changed, and neither is `:::c`, two spaces, `%%{x}%%`, two
-spaces, `%% c`, and two spaces. The U+3000 stays because the text of the node
-holds it, and with a space in its place every version that counts draws another
-figure (see
+character after the last directive, and a `%%` after a directive, keep the line
+as written, the spaces after the directive included: `:::c`, `%%{x}%%`, U+3000,
+and two spaces are not changed, and neither is `:::c`, two spaces, `%%{x}%%`,
+two spaces, `%% c`, and two spaces. The U+3000 stays because the text of the
+node holds it, and with a space in its place every version that counts draws
+another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A node without a shape, the root included, stays as written whole (see
-[Node text](#node-text)): `a`, two spaces, `%%{x}%%`, and two spaces are not
-changed, and neither is `a`, `%%{x}%%`, U+3000, and two spaces. After a shape, a
-run before a directive becomes one space, for the same reason. A run before a
-comment after the last directive becomes one space too.
+Where a directive stands between two words of a class, the spaces and tabs that
+end the line are dropped, as after a class without a directive: `:::c`,
+`%%{x}%%`, `d`, and two spaces print `:::c %%{x}%% d`. A node without a shape,
+the root included, stays as written whole (see [Node text](#node-text)): `a`,
+two spaces, `%%{x}%%`, and two spaces are not changed, and neither is `a`,
+`%%{x}%%`, U+3000, and two spaces. After a shape, a run before a directive
+becomes one space, for the same reason. A run before a comment after the last
+directive becomes one space too.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
@@ -891,6 +894,7 @@ forms the same (see
 A comment that touches the last directive has one space before it too:
 `a[t] %%{x}%%%% c` prints `a[t] %%{x}%% %% c`.
 
+[fixture: decorations/class-directive-between-words-end-blanks-dropped]
 [fixture: shapes/directives-end-blanks-dropped] [fixture:
 decorations/directives-end-blanks-dropped] [fixture: directives/kept] [fixture:
 directives/between-nodes] [fixture: directives/before-the-header] [fixture:

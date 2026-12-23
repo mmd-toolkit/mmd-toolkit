@@ -298,7 +298,9 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
  * Returns where the text that is kept as written stops: before the
  * indentation of the statement that follows, which the printer decides, after
  * the U+2028 or U+2029 that ends a diagram comment when that is the last
- * thing before it; or the end of the gap at the end of the board. Undefined
+ * thing before it; or, at the end of the board, after the last character
+ * that is no whitespace or separator, since the output ends with one line break
+ * (docs/kanban.md, Final newline). Undefined
  * for a gap that is formatted as usual. The indentation of the statement that
  * follows is whitespace other than a line feed and a separator that ends a
  * diagram comment (see `findIndentationStart`).
@@ -318,8 +320,32 @@ export function findKeptGapEnd(
           source.text[offset] !== "\n" &&
           !isCommentEnd(source, offset),
       )
-    : end
+    : findEndOfWrittenText(source, start, end)
   return holdsKeptGap(source, start, end, keptEnd) ? keptEnd : undefined
+}
+
+/**
+ * Where the last line that holds more than whitespace ends in the gap at the
+ * end of a board, without the spaces, tabs, and separators at its end, or the
+ * end of the gap where a directive that is not closed reaches it, whose ending
+ * the line of the directive decides.
+ */
+function findEndOfWrittenText(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  if (source.root.directives.at(-1)?.closed === false) return end
+  let position = end
+  while (position > start && isWhitespace(source.text[position - 1])) position--
+  const lineFeed = source.text.indexOf("\n", position)
+  let lineEnd = lineFeed === -1 || lineFeed > end ? end : lineFeed
+  while (
+    lineEnd > position &&
+    [" ", "\t", "\r", "\u2028", "\u2029"].includes(source.text[lineEnd - 1])
+  )
+    lineEnd--
+  return lineEnd
 }
 
 /**

@@ -176,7 +176,8 @@ export function printDecoration(
  * directive between two words is one space too, since mermaid.js reads the
  * words without the directive. The runs before the first word and after the last
  * one, those beside a line break, and what follows the start of a directive that
- * is not closed stay.
+ * is not closed stay, but for the spaces and tabs that end the line after a
+ * directive between two words (see `findEndBlanksAfterDirective`).
  */
 export function collectDecorationWordEdits(
   source: Source,
@@ -213,5 +214,49 @@ export function collectDecorationWordEdits(
     }
     offset = Math.max(end, offset + 1)
   }
+  const blanks = findEndBlanksAfterDirective(source, [from, to])
+  if (blanks !== undefined) edits.push({ range: blanks, replacement: "" })
   return edits
+}
+
+/**
+ * The spaces and tabs that end the line of the class at `[from, to)` where a
+ * directive stands between two of its words. A directive that ends the line
+ * leaves its own end to `keptWithDirectiveEnd`, which does not reach such a
+ * line: the blanks are dropped as after a class without a directive
+ * (docs/kanban.md, Trailing whitespace). Undefined where the line stays as
+ * written for another reason: a `%%` outside the directives, a directive that
+ * is not closed or holds a `;` or a line break, or a whitespace character that
+ * is no space or tab before the blanks.
+ */
+function findEndBlanksAfterDirective(
+  source: Source,
+  [from, to]: Range,
+): Range | undefined {
+  if (to !== source.text.length && !isLineBreak(source.text[to]))
+    return undefined
+  let start = to
+  while (start > from && isSpaceOrTab(source.text[start - 1])) start--
+  if (start === to || isWhitespace(source.text[start - 1])) return undefined
+  let holdsWord = false
+  let afterDirective = false
+  let isBetweenWords = false
+  let offset = from
+  while (offset < start) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) {
+      const text = source.text.slice(...directive)
+      if (text.includes(";") || [...text].some(isLineBreak)) return undefined
+      afterDirective = holdsWord
+      offset = directive[1]
+      continue
+    }
+    if (source.text.startsWith("%%", offset)) return undefined
+    if (!isWhitespace(source.text[offset])) {
+      if (afterDirective) isBetweenWords = true
+      holdsWord = true
+    }
+    offset++
+  }
+  return isBetweenWords ? [start, to] : undefined
 }

@@ -19,11 +19,7 @@ import {
 } from "./ishikawa-layout.ts"
 import { findNodeLineEnd, placeLeadingDirectives } from "./indentation-lines.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
-import {
-  indentationOf,
-  printAsWritten,
-  significantIndentationOf,
-} from "./lines.ts"
+import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCommentEndingAt,
@@ -189,8 +185,9 @@ export function printIshikawa(
       const comment = findCommentEndingAt(source, separatorStart)
       if (comment === undefined) return undefined
       const separator = source.text[separatorStart]
+      // The output ends with one line break (docs/ishikawa.md, Final newline).
       if (terminal && !isCommentLine(source.text, source.root, comment))
-        return printAsWritten(source, separatorStart, end)
+        return undefined
       if (separator !== "\u2028" && separator !== "\u2029") return undefined
       const breaks =
         source.text.slice(separatorStart, end).split("\n").length - 1

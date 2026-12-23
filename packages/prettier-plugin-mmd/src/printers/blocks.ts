@@ -1701,7 +1701,7 @@ export function printBlock<Statement extends Positioned>(
           writtenEnd: [
             printKeptGap(offset, keptEnd),
             !bounds.isTopLevel ||
-            source.text.endsWith("\n") ||
+            (keptEnd === bounds.end && source.text.endsWith("\n")) ||
             findOpenString(source) !== null ||
             endsInsideValue
               ? ""

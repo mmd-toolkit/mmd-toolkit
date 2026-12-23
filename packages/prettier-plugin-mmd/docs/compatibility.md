@@ -20719,12 +20719,14 @@ and the spaces at the ends of a block on one line in
 adjacent blocks and intervening directives; YAML formatting applies only to
 guarded frontmatter. Complete blank/comment gaps after a line of `%%` alone and
 after a comment that ends the header line, a line that ends in a shape or in a
-data block, or the icon line of a card (`::icon(fa) %% c`), terminal gaps
-included, stay as written under `blank-line-after-header-or-comments`; after a
-comment with text on a line of its own, and after the `%%` text on the line of a
-bare id or on the class line of a card (`:::cls %% c`), a run of empty lines
-becomes one, and none stays at the end of the board. A raw rejection has no raw
-Db; the corpus checks the specified reading.
+data block, or the icon line of a card (`::icon(fa) %% c`), stay as written
+under `blank-line-after-header-or-comments`, and at the end of the board only up
+to their last line that holds more than whitespace (see
+[Final newline](./kanban.md#final-newline)); after a comment with text on a line
+of its own, and after the `%%` text on the line of a bare id or on the class
+line of a card (`:::cls %% c`), a run of empty lines becomes one, and none stays
+at the end of the board. A raw rejection has no raw Db; the corpus checks the
+specified reading.
 
 [fixture: kanban/data-blocks/adjacent] [fixture:
 kanban/data-blocks/data-adjacent-directive] [fixture:
@@ -20957,9 +20959,9 @@ ishikawa/line-rule-and-kept-lines/line-rule-kept]
 Diagram-comment Unicode endings remain characters counted toward the following
 node's depth indentation; common comment regions instead keep their swallowed
 suffixes and joins. Ordinary blank runs collapse to one, including the
-separating blank after diagram comments, while the complete terminal gap after a
-final line of `%%` alone stays written. Accepted divergences use their specified
-tree, and failures are not repaired; raw rejection supplies no raw Db. Guarded
+separating blank after diagram comments, and the empty lines after a final line
+of `%%` alone are dropped. Accepted divergences use their specified tree, and
+failures are not repaired; raw rejection supplies no raw Db. Guarded
 frontmatter, configured CR/LF conversion, EOF directives and Markdown host
 handling use shared paths.
 
