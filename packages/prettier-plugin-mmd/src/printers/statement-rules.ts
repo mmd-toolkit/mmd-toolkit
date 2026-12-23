@@ -258,13 +258,13 @@ export function styleUnitsCanCompact(
   start: number,
   end: number,
   styles: readonly Node[],
-  formatsBesideKeptSemicolon = false,
+  formatsBesideDirectiveOrSemicolon = false,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
   // One that the printer drops from the end of the statement is none.
   const keptSemicolonCounts =
-    !formatsBesideKeptSemicolon ||
+    !formatsBesideDirectiveOrSemicolon ||
     (source.text
       .slice(lineStartOf(source, start), lineEndOf(source, start))
       .includes("#") &&
@@ -284,8 +284,12 @@ export function styleUnitsCanCompact(
     ) &&
     findTriviaBetween(
       source,
-      formatsBesideKeptSemicolon ? (styles.at(0)?.range[0] ?? start) : start,
-      formatsBesideKeptSemicolon ? (styles.at(-1)?.range[1] ?? end) : end,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(0)?.range[0] ?? start)
+        : start,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(-1)?.range[1] ?? end)
+        : end,
     ).length === 0
   )
 }
@@ -297,7 +301,7 @@ export interface StyleListUse {
    * line, and, on a line without a `#`, where the line holds a `;` that the
    * printer keeps (see `styleUnitsCanCompact`).
    */
-  readonly formatsBesideKeptSemicolon?: boolean
+  readonly formatsBesideDirectiveOrSemicolon?: boolean
   /** The statement is a `linkStyle` with link numbers. */
   readonly keepsSpaceBeforeFill?: boolean
   /**
@@ -569,7 +573,7 @@ export function normalizeStyleList(
     keepsStringGaps = false,
     readsMemberText = false,
     dropsGapBeforeFirstColon = false,
-    formatsBesideKeptSemicolon = false,
+    formatsBesideDirectiveOrSemicolon = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -584,7 +588,7 @@ export function normalizeStyleList(
       statement.range[0],
       statement.range[1],
       styles,
-      formatsBesideKeptSemicolon,
+      formatsBesideDirectiveOrSemicolon,
     )
   ) {
     return

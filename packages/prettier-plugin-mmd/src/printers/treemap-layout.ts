@@ -605,7 +605,7 @@ function normalizeTreemapStyle(
       trimsEnd: true,
       readsRules: true,
       keepsStringGaps: true,
-      formatsBesideKeptSemicolon: true,
+      formatsBesideDirectiveOrSemicolon: true,
     },
   )
 }
