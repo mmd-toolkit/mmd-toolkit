@@ -230,7 +230,11 @@ mermaid.js の文書の例の書き方と同じです。
 アイコンと class のテキストは、両端の空白とタブを除いて印字します。
 `::icon( fa fa-book )` は `::icon(fa fa-book)`、
 `::: big red ` は `:::big red` と印字します。
-mermaid.js はその空白を Db に残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+括弧の内側に空白を置かず (Prettier は `f( a )` を `f(a);` と印字します)、
+ノードを修飾する記号 `:::` とクラスの間にも置かず (`! a` は `!a`
+と印字されます)、行末にも置きません。
+mermaid.js は両端の空白を Db に残しますが、
 図の CSS が `class` 属性の値を読める場合を除いて、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 テキストの中の空白は残します。
