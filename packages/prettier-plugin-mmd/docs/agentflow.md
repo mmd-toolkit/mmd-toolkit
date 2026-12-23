@@ -1518,12 +1518,16 @@ inside] [test: data blocks: agentflow one line with no-break spaces at the ends]
 
 For a block whose opener is immediately followed by a newline, move all body
 lines by the same number of ASCII spaces so the shallowest text is one level
-inside the statement, including in a `flow` body. Nested YAML keeps its relative
-indentation; a separate `}` aligns with the statement, and a closer after text
-moves with that line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the depth of that separate closing `}` when the block opens on the
-statement's line: the closing line stands at the level of the opening line, as
-Prettier prints the closing line of a block.
+inside the statement, including in a `flow` body.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it there, as
+Prettier prints the lines inside a block, and the lines move by the same number,
+since YAML reads the nesting from the indentation of the lines against one
+another. Nested YAML keeps its relative indentation; a separate `}` aligns with
+the statement, and a closer after text moves with that line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
+that separate closing `}` when the block opens on the statement's line: the
+closing line stands at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: metadata-blocks/zero-and-shallow] [fixture:
 metadata-blocks/deep-nested-yaml] [fixture: metadata-blocks/closing-after-text]
@@ -1845,9 +1849,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. An empty line inside a quoted label stays as written because
 removing it changes the drawing, with either layout. The empty lines inside a
-metadata block and inside a directive change nothing that is drawn. Agentflow
-comments leave LF and do not consume following blanks; no blank-line-pairing
-divergence applies. Default size branches override ordinary blank layout.
+metadata block and inside a directive change nothing that is drawn. One empty
+line between two entries of a data block stays: it is where rule 1 leaves it, as
+Prettier keeps one empty line between two properties of a JavaScript object.
+
+[fixture: blank-lines/data-block-entry-gap-kept]
+
+Agentflow comments leave LF and do not consume following blanks; no
+blank-line-pairing divergence applies. Default size branches override ordinary
+blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
 agentflow/blank-lines/directive-star-interior-kept]

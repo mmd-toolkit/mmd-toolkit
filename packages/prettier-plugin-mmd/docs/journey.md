@@ -605,7 +605,9 @@ titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)).
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -803,7 +805,11 @@ The text holds `:`, `;`, `%`, and `%%` as characters.
 [fixture: accessibility-statements/special-characters-in-text]
 
 A text written on a later line, or a colon written on a later line than the
-keyword, is printed on one line.
+keyword, is printed on one line. Rules 1 to 3 give a line break before the colon
+of a key no form, and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -972,8 +978,11 @@ journey
 
 A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer: after `title`, `section`,
-`accTitle:`, and `accDescr:`, and around the `:` of `accTitle` and `accDescr`. A
-task is never written over several lines.
+`accTitle:`, and `accDescr:`, and around the `:` of `accTitle` and `accDescr`.
+At a line break after `title` or `section`, or before the colon of `accTitle` or
+`accDescr`, rules 1 to 3 give no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A task is never written over several lines.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/value-on-next-line-joined]
@@ -1347,9 +1356,11 @@ part of that text.
 [fixture: directives/over-lines-kept]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as

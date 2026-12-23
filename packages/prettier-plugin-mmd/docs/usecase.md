@@ -1053,8 +1053,10 @@ defined in [Data blocks](./flowchart.md#data-blocks).
 
 When `{` is immediately followed by a newline, shift all body lines by the same
 number of ASCII spaces so the shallowest text stands one level inside the JSON
-statement. Relative indentation, including nested objects, stays unchanged. A
-separate `}` aligns with the statement; a closer after text stays on that line.
+statement. Relative indentation, including nested objects, stays unchanged.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body there,
+as Prettier prints the lines inside a block. A separate `}` aligns with the
+statement; a closer after text stays on that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -1269,7 +1271,9 @@ value components of one declaration changes the drawing. A run inside a string,
 a comment, or the parentheses of `url(`, and the escape after a backslash, stay
 as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 these forms: Prettier prints a run between two words inside a string, a comment,
-and the parentheses of `url(` in CSS as written.
+and the parentheses of `url(` in CSS as written. The spaces and tabs just inside
+a parenthesis are dropped (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 classes-and-styles/declaration-order-and-repetition] [fixture:
@@ -1546,10 +1550,9 @@ after the directive, with the spaces and tabs between them left out:
 `accDescr: a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
 printed `accDescr: a b style:#x %%{x`, a line break, and `}%%;`, and
 `accDescr: a   b style:#x  %%{x;}%%  ;` is printed
-`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change one
-thing only: the runs of an `accDescr:` text, which are printed as one space,
-stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
-`accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
+`accDescr: a b style:#x %%{x;}%%;`. Directives that precede the text change none
+of this: `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
+`accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
 `accTitle: %%{x}%% T  %%{init: {`, a line break, `}}%%`, and two spaces is
 printed `accTitle: %%{x}%% T %%{init: {`, a line break, and `}}%%`. The gap
@@ -1926,9 +1929,12 @@ arrow-id-boundaries/arrow-marker-both-gap-sides] [fixture:
 usecase/directives/directive-star-interior-kept]
 
 Header-line directives remain with the header. A directive after the header
-stays on the header's line. Value-side gaps, CSS name/value spans and opaque
-JSON remain exact apart from [JSON table margins](#json-tables), including
-separate JSON id/`@`/brace boundaries.
+stays on the header's line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line. Value-side gaps, CSS name/value spans and opaque JSON remain exact
+apart from [JSON table margins](#json-tables), including separate JSON
+id/`@`/brace boundaries.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 json-tables/json-prefix-id-at-multiline-directive]

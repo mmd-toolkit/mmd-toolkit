@@ -207,9 +207,9 @@ as anywhere else, and the `;` stays as written (see
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-The same holds where the `;` stands in the last line of the text of an
-`accDescr` block over several lines and a statement follows its `}`:
-`accDescr {`, a line break, and `alpha;}` stay with `Phase : done` on one line.
+A `;` in the last line of the text of an `accDescr` block over several lines
+keeps the statement that follows its `}` on that line too: `accDescr {`, a line
+break, and `alpha;}` stay with `Phase : done` on one line.
 
 [fixture:
 statements-one-per-line/description-block-end-line-keeps-next-statement]
@@ -454,7 +454,15 @@ form.
 
 An event stays on the line on which it was written: events after the period on
 its line stay on that line, and an event written on a later line, or after a
-period that stands alone on its line, stays on a later line.
+period that stands alone on its line, stays on a later line. Neither form reads
+better in every text: two short events read well on one line, as in
+`2004 : Facebook : Google`, while many events or long ones read better on a line
+each, since a line is not wrapped
+([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+The examples in the documentation of mermaid.js write both. So the choice of the
+author stays, as Prettier keeps an object of JavaScript over several lines where
+the source has a line break after its `{`, and otherwise puts it on one line
+where it fits.
 
 [fixture: periods-and-events/events-on-the-period-line] [fixture:
 periods-and-events/events-on-later-lines] [fixture:
@@ -463,18 +471,23 @@ periods-and-events/events-on-both]
 
 When the first colon immediately follows the period on its line, align later
 event colons under it. This puts the colons of one period in one column,
-including inside a section. Keep tabs as tab stops in the alignment padding and
-use Prettier's display width for the remaining text, including wide characters.
-Count the period's written text, including a directive inside it, since that is
-what the printer displays. A `;` that the line rule ignores between the period
-and the first colon is part of that text and counts in its width, with the
-whitespace around it as written. The rule needs a `style` and then a `:#` before
-the `;` on the line, so another statement stands before the period there, a
-description block that holds `style:#x` for one. The colons of the later lines
-stand at the column that the first colon would have if the period began the
-line, with the indentation of the statement before it, and the line stays whole
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The
-configured indentation still applies at `tabWidth: 0`.
+including inside a section. The events of a period read better in one column
+under its first colon: each then shows which period it belongs to, as mermaid.js
+reads it
+([section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)). Keep
+tabs as tab stops in the alignment padding, since where a tab reaches depends on
+the tab width of the editor, and use Prettier's display width for the remaining
+text, including wide characters. Count the period's written text, including a
+directive inside it, since that is what the printer displays. A `;` that the
+line rule ignores between the period and the first colon is part of that text
+and counts in its width, with the whitespace around it as written. The rule
+needs a `style` and then a `:#` before the `;` on the line, so another statement
+stands before the period there, a description block that holds `style:#x` for
+one. The colons of the later lines stand at the column that the first colon
+would have if the period began the line, with the indentation of the statement
+before it, and the line stays whole (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
+indentation still applies at `tabWidth: 0`.
 
 [fixture: periods-and-events/events-on-later-lines] [corpus fixture:
 timeline/docs-syntax-timeline-1b6ef8c6] [fixture:
@@ -502,14 +515,17 @@ before a later event] [test: U+2029 inside a period before a later event]
 
 Comment lines and directive lines between event lines align with the next event
 colon. When the colons use ordinary continuation indentation, these lines use
-that indentation too. Other rules keep the layout as written where moving a line
-changes what mermaid.js draws, where it makes mermaid.js reject the text, and
-the like. Where mermaid.js draws the same and only the Db holds the text with
-its whitespace, the layout is kept as written unless a kind of exception covers
-the change. A run of empty lines inside the statement becomes one. The blank gap
-follows the Blank lines row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
-consecutive blank lines between JavaScript statements to one.
+that indentation too. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a comment line at the level of the line after it, as Prettier prints a
+comment line between two members of a method chain at the level of the members.
+Other rules keep the layout as written where moving a line changes what
+mermaid.js draws, where it makes mermaid.js reject the text, and the like. Where
+mermaid.js draws the same and only the Db holds the text with its whitespace,
+the layout is kept as written unless a kind of exception covers the change. A
+run of empty lines inside the statement becomes one. The blank gap follows the
+Blank lines row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as Prettier reduces consecutive blank lines between JavaScript statements to
+one.
 
 [fixture: periods-and-events/comment-lines-inside] [fixture:
 periods-and-events/empty-lines-inside] [fixture:
@@ -682,10 +698,13 @@ there too.
 event-statements/directive-line-before] [fixture:
 event-statements/empty-lines-before]
 
-As for a period, each event stays on the line on which it was written. Later
-event lines use the statement's indentation, so peer events do not look nested.
-Comment lines and directive lines between those events use the same indentation.
-This also applies within a section.
+As for a period, each event stays on the line on which it was written. Events
+that an event statement holds on one line stay on it: they are items of one
+statement, not statements of their own, and a line is not wrapped
+([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Later event lines use the statement's indentation, so peer events do not look
+nested. Comment lines and directive lines between those events use the same
+indentation. This also applies within a section.
 
 [fixture: event-statements/several-events] [fixture:
 event-statements/events-of-an-event-statement-on-the-line] [fixture:
@@ -812,7 +831,9 @@ titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)).
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -1174,7 +1195,11 @@ accessibility-statements/text-whitespace-dropped] [fixture:
 accessibility-statements/title-and-accessibility-runs-collapsed]
 
 The text and the colon may stand on later lines, and are printed on the line of
-the keyword.
+the keyword. Rules 1 to 3 give a line break before the colon of a key no form,
+and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1325,8 +1350,12 @@ A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer: after `title`, `section`,
 `accTitle:`, and `accDescr:`, around the `:` of `accTitle` and `accDescr`, and
 after the colon of an event, where the line break is the one whitespace
-character that the lexer reads after the colon. Prettier puts one space between
-a keyword and what it takes, and none before and one after a key's colon.
+character that the lexer reads after the colon. At a line break after `title` or
+`section`, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
+form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+Prettier puts one space between a keyword and what it takes, and none before and
+one after a key's colon.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps for
 spaces and tabs when these lines join, and the one space after the colon of a
 key and after an event colon for line breaks too, leaving the event text beyond
@@ -1827,9 +1856,11 @@ directives/continuation-event-directive-touching-text-space-added] [fixture:
 directives/first-event-directive-touching-text-before-continuation-space-added]
 
 A directive that is not closed is kept as written, with the text that goes on
-its line. An argument that starts with a word character ends with that word,
-also on the next line, and the directive takes the whitespace after it, line
-breaks included, so the text after it goes on the line of the directive (see
+its line. Only the whitespace that it takes after a word argument at the end of
+a line is left out. An argument that starts with a word character ends with that
+word, also on the next line, and the directive takes the whitespace after it,
+line breaks included, so the text after it goes on the line of the directive
+(see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
@@ -1984,7 +2015,8 @@ between the header and a direction]
 At the end of a title and at the end of the last event of a line, U+2028 and
 U+2029 are characters of the text and no spaces or tabs: the spaces after one
 are left out with the other spaces and tabs at the end of the text, and the
-spaces before it stay. Prettier removes spaces and tabs at a line's end, so
+spaces before it stay, as removing the character and them changes the accessible
+text. Prettier removes spaces and tabs at a line's end, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those after
 U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).
@@ -2005,11 +2037,10 @@ event line stays as written]
 
 A directive after a comment line that follows a U+2028 or U+2029 inside a period
 is on the line of the event, since the comment line joins the next line to its
-line, and the whitespace before the directive is part of the text of the event:
-the printer adds none, so a directive written at the start of its line stays
-there, and where whitespace is written before it, it is one space, as in any
-text. The directive is not printed at the indentation of the other lines of the
-statement.
+line. The printer adds no whitespace before it, so a directive written at the
+start of its line stays there, and where whitespace is written before it, it is
+one space, as in any text. The directive is not printed at the indentation of
+the other lines of the statement.
 
 [test: timeline: an event that a comment after U+2028 joins to a directive line,
 with an event after it] [test: timeline: an event that a comment alone after

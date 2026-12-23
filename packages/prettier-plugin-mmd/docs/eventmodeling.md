@@ -244,10 +244,13 @@ gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
 line break between two components, and one after the frame keyword, is one
-space. A required identifier exactly `title` keeps its successful boundary: an
-ordinary LF remains a continuation, while padding after a hidden form's consumed
-LF stays exact. Adding padding before the required `title` after a hidden form's
-consumed LF is rejected in every version that counts (see
+space. After the frame keyword, a keyword before what it takes, rules 1 to 3
+give the line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A required identifier exactly `title` keeps its successful boundary: an ordinary
+LF remains a continuation, while padding after a hidden form's consumed LF stays
+exact. Adding padding before the required `title` after a hidden form's consumed
+LF is rejected in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
@@ -737,12 +740,11 @@ draws the same in every version that counts in the recorded pairs that change
 the margin of both lines of a JSON body and of both lines of a plain-text body
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
-lines inside a block, one level deeper than the line that opens the block. The
-body of a note, and of a `data` block that no frame reads, is in no field of the
-Db, and mermaid.js draws nothing of it, so rule 1 puts its lines in the same
-way, as [pie](./pie.md#description-blocks),
-[radar](./radar.md#description-blocks), and
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
+level deeper than the line that opens the block. The body of a note, and of a
+`data` block that no frame reads, is in no field of the Db, and mermaid.js draws
+nothing of it, so rule 1 puts it at the same depth, as
+[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
 [cynefin](./cynefin.md#description-blocks) put the lines of a description block.
 The formatter aligns the body of a `data` block that a frame reads, a change of
 the Db of the kind that the exception below defines, and keeps the body of a
@@ -1301,8 +1303,11 @@ eventmodeling accDescr
 Print each IgnoredText once from its source range at its AST owner. Keep
 pre-header/body forms, required and optional named gaps, qualified-name tails,
 tags and GWT clause/item gaps. Do not parse retained YAML or native DIRECTIVE as
-configuration. The shared hidden path preserves internal columns, consumed LF
-and closing lookahead padding; ordinary body openers align with their body.
+configuration. The shared hidden path preserves internal columns and consumed
+LF; ordinary body openers align with their body. A frame, a model entity, a
+`gwt` statement, and an accessibility block need no line feed after them, so
+spaces and tabs after a hidden form at the end of their line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line that
 opens a hidden form in the body at the level of the lines around it, as Prettier
 prints every line inside a block at one level, whatever it holds. Its later
@@ -1323,6 +1328,9 @@ cannot remove an enclosing opening's protection on the next formatting.
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: `eventmodeling accDescr {A`, a line break, and
 `B} %%{{native}}%%` stay as they are.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
+Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
+on that line.
 
 [fixture:
 eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
@@ -1355,7 +1363,9 @@ eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]
 
 [fixture: eventmodeling/hidden-forms/adjacent-yaml-closer-source-whole]
 
-[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-retained]
+[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-dropped]
+
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
 [fixture: eventmodeling/hidden-forms/no-spare-lf-required-before-ordinary-frame]
 
@@ -1424,9 +1434,12 @@ follows or the text ends.
 diagram]
 
 When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents and
-block-comment continuation columns. The whitespace at the start of the text of a
-comment and the runs of whitespace inside it stay as written:
+following unit, in the same direction as directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+there, as Prettier prints `a(); /* c */ b();` as `a();` and, on the next line,
+`/* c */ b();`. Keep marks, contents and block-comment continuation columns. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
@@ -1708,7 +1721,8 @@ breaks included, so the next line goes on its line, which is printed as written
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 also where the directive stands after the `}` of a description block over
 several lines: `accDescr {alpha`, a line break, `beta} %%{wrap foo`, a line
-break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`.
+break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`;
+only whitespace at the end of a line after the word argument is left out.
 
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
@@ -2186,17 +2200,17 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Required hidden/data closing padding and
-protected source retain their lexical endings, and one line break ends the text
-after a directive that is not closed too. This shares the file-ending policy
-without changing a block terminal's lookahead.
+character that it already reads. Data closing padding and protected source
+retain their lexical endings, and one line break ends the text after a directive
+that is not closed too. This shares the file-ending policy without changing a
+block terminal's lookahead.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]
 
 [fixture: eventmodeling/final-newline/final-native-comment-newline]
 
-[fixture: eventmodeling/final-newline/final-hidden-closer-padding-kept]
+[fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 

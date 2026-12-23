@@ -628,6 +628,8 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+規則 1 から 3 はその改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -823,6 +825,10 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 後の行に書かれたテキストと、キーワードより後の行に書かれたコロンは、
 1 行に合わせます。
+キーのコロンの前の改行には規則 1 から 3 が形を与えず、そこでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+コロンの後の改行には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 
 [fixture: accessibility-statements/text-on-next-line-joined]
 [fixture: accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -994,6 +1000,9 @@ mermaid.js が複数行にわたって読む文は、
 字句解析器にとって改行が空白である所で 1 行に印字します。
 `title`、`section`、`accTitle:`、`accDescr:` の後と、
 `accTitle` と `accDescr` の `:` の前後が該当します。
+`title` や `section` の後の改行と、
+`accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 タスクは複数行に書かれることがありません。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
@@ -1391,6 +1400,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/over-lines-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+ただし、語の引数の後に取る行末の空白は落とします。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
 そのため、その後ろのテキストはディレクティブの行に乗ります。

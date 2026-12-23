@@ -922,26 +922,38 @@ browser-compat-data はその最初の版を記録していません。
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前に空白があるかどうかは、
-書かれたままです。
-そこにある空白とタブの連なりは、トークンの間と同じく、
-空白 1 つにして印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
+こうした関数の、コンマの前、開き括弧 `(` の直後、
+閉じ括弧 `)` の直前にある空白とタブは、取り除きます。
+`rect rgb( 191 ,223,255 )` は `rect rgb(191, 223, 255)` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
+Prettier は `f( a , b )` を `f(a, b);` と印字します。
+そこにあるディレクティブは、両側の字句に接し、コンマの後のディレクティブは、
+両側に空白を 1 つずつ置きます。
+詳しくは
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+を参照してください。
+`rect rgb( 1 %%{init: {}}%% ,2,3)` は、
+`rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
+`rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 
-[fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
-[fixture: colors/function-padding-runs-printed-as-one-space]
+[fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
+[fixture: colors/function-padding-runs-dropped]
+[fixture: sequence/directives/color-function-gaps]
+[fixture: colors/function-directive-touching-comma]
 [fixture: colors/function-single-tab-printed-as-one-space]
-[fixture: colors/function-comma-runs-printed-as-one-space]
-[fixture: colors/function-open-paren-single-tab-printed-as-one-space]
-[fixture: colors/function-before-comma-single-tab-printed-as-one-space]
-[fixture: colors/function-close-paren-single-tab-printed-as-one-space]
+[fixture: colors/function-comma-runs-printed-as-comma-space]
+[fixture: colors/function-open-paren-single-tab-dropped]
+[fixture: colors/function-before-comma-single-tab-dropped]
+[fixture: colors/function-close-paren-single-tab-dropped]
 [fixture: colors/function-after-comma-tab-run-printed-as-one-space]
 [fixture: colors/function-after-comma-space-tab-mix-printed-as-one-space]
-[fixture: colors/rect-leading-and-comma-padding-kept]
-[fixture: colors/rect-open-paren-padding-kept]
-[fixture: colors/rect-close-paren-padding-kept]
-[fixture: colors/box-open-paren-padding-kept]
-[fixture: colors/box-close-paren-padding-kept]
-[fixture: colors/box-comma-padding-kept] [fixture: colors/functions-as-written]
+[fixture: colors/rect-leading-and-comma-padding-dropped]
+[fixture: colors/rect-open-paren-padding-dropped]
+[fixture: colors/rect-close-paren-padding-dropped]
+[fixture: colors/box-open-paren-padding-dropped]
+[fixture: colors/box-close-paren-padding-dropped]
+[fixture: colors/box-comma-padding-dropped]
+[fixture: colors/functions-as-written]
 [fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。
@@ -2090,7 +2102,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `%%{wrap foo` のように引数が語のときは、
   文字は空白や改行と同じくディレクティブにとって空白で、
   次の行はディレクティブの行に乗ります。
-  整形器はその文字を書かれたまま残します。
+  整形器は、同じ行でその後ろにテキストが続くときは文字を書かれたまま残し、
+  行の終わりでは落とします。
   詳しくは
   [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
   を参照してください。
@@ -2488,18 +2501,14 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-`rect` の色関数と `box` の色の隙間では、置き方が違います。
-`(` の直後、コンマの前、`)` の直前では、ディレクティブの両側の空白を、
-連なりも含めて書かれたまま残します（[色](#色)を参照）。
-コンマの後では、コンマの後を空白 1 つにして、
-ディレクティブの後の空白を書かれたまま残します。
+`rect` と `box` の色関数の隙間も同じです（[色](#色)を参照）。
 大文字の関数（`RGB(`）のように書かれたまま残す関数では、
 ディレクティブも関数といっしょに書かれたまま残します。
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept]
 [fixture: directives/whitespace-on-each-side]
 [fixture: directives/touching-kept] [fixture: directives/block-lines-kept]
-[fixture: directives/color-function-gaps-kept]
+[fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -2628,6 +2637,8 @@ sequenceDiagram
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 キーワードの後の改行も空白 1 つにし、その空白を規則 1 が与えるのは、
 空白とタブについてです。
+規則 1 から 3 はそこの改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/more-lines-joined]

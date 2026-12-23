@@ -15,6 +15,7 @@ import {
   findStyleColon,
   isHexDigit,
   readStyles,
+  paddingBeforeParenthesisEdit,
   styleRunEdits,
 } from "./style-text.ts"
 import {
@@ -22,6 +23,8 @@ import {
   findTextEnd,
   isReachedByWhiteSpace,
   staysAsWritten,
+  findTextStart,
+  type TextStart,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -183,8 +186,8 @@ export function printStyleUnitSpacing(source: Source, style: Node): Doc {
 function printWordGaps(source: Source, start: number, end: number): Doc {
   const parts: Doc[] = []
   let position = start
-  for (const { range } of styleRunEdits(source, start, end)) {
-    parts.push(printAsWritten(source, position, range[0]), " ")
+  for (const { range, replacement } of styleRunEdits(source, start, end)) {
+    parts.push(printAsWritten(source, position, range[0]), replacement)
     position = range[1]
   }
   parts.push(printAsWritten(source, position, end))
@@ -209,6 +212,7 @@ export function addWordGapEdits(
   edits: TextEdit[],
   joinsFormFeeds = false,
   reading?: StyleReading,
+  keepsPadding = false,
 ): void {
   // The start of a style that goes on with a string, a comment, or `url(` of
   // the style before it lies inside it, and the runs there are characters of
@@ -218,12 +222,22 @@ export function addWordGapEdits(
   const colon = reading?.colon ?? findStyleColon(source, start, end)
   const hasColon = colon !== -1
   const startsAfterWord = start > range[0]
+  // A style that goes on with the `url(` of the style before it holds the
+  // `)` of that `url(`.
+  const closing =
+    !keepsPadding &&
+    reading?.startsInKeptRegion &&
+    source.text[start - 1] === ")"
+      ? paddingBeforeParenthesisEdit(source, range[0], start - 1)
+      : undefined
+  if (closing !== undefined) edits.push(closing)
   for (const edit of styleRunEdits(
     source,
     start,
     end,
     joinsFormFeeds,
     startsAfterWord,
+    keepsPadding,
   )) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
@@ -325,6 +339,12 @@ export interface StyleListUse {
    * 10.9.8; docs/compatibility.md, Whitespace at the end of a style).
    */
   readonly joinsFormFeeds?: boolean
+  /**
+   * The spaces and tabs just inside a parenthesis stay: the `style` of a state
+   * diagram, which 10.9.8 reads as states and the description of one, and draws
+   * as it is (docs/compatibility.md, Styles that are drawn the same).
+   */
+  readonly keepsParenthesisPadding?: boolean
   /**
    * The text of the last style reaches over the whitespace after it, as in a
    * treemap, where the style runs to the end of the line: that whitespace is
@@ -527,6 +547,7 @@ export function normalizeStyleList(
     escapesComma = false,
     collapsesWordGaps = false,
     joinsFormFeeds = false,
+    keepsParenthesisPadding = false,
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
@@ -599,7 +620,14 @@ export function normalizeStyleList(
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
       })
       if (collapsesWordGaps) {
-        addWordGapEdits(source, core, edits, joinsFormFeeds, reading)
+        addWordGapEdits(
+          source,
+          core,
+          edits,
+          joinsFormFeeds,
+          reading,
+          keepsParenthesisPadding,
+        )
       }
     }
     if (trimsEnd && comma === to && core[1] < comma) {
@@ -1247,85 +1275,6 @@ export function trimTextAfterKeyword(
     )
   }
   replaceInAtoms(source, atoms, edits)
-}
-
-/**
- * Where the text of a line starts in `[from, to)`: after the whitespace and the
- * directives that precede it, which mermaid.js removes before it reads the
- * line. `start` is `to` where only whitespace and directives stand there.
- * `blanks` are the runs of whitespace before the text, among the directives
- * too, and `skipsDirective` tells that a directive stands among them.
- * `isBlank` tells which characters are whitespace to the line.
- */
-function findTextStart(
-  source: Source,
-  [from, to]: Range,
-  isBlank: (character: string) => boolean,
-): TextStart {
-  const blanks: Range[] = []
-  const directiveEnds: number[] = []
-  let beforeBlanks = from
-  while (isSpaceOrTab(source.text.charAt(beforeBlanks - 1))) beforeBlanks--
-  const followsDirective =
-    findDirectiveEndingAt(source, beforeBlanks) !== undefined
-  let skipsDirective = false
-  let offset = from
-  for (;;) {
-    const position = skipBlanks(source, offset, to, isBlank)
-    if (position > offset) blanks.push([offset, position])
-    if (position >= to)
-      return {
-        start: to,
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: to,
-      }
-    const start = position
-    const directive = findTriviaBetween(source, start, start + 1).find(
-      (item) => item.type === "Directive" && item.range[0] === start,
-    )
-    if (directive === undefined)
-      return {
-        start,
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: to,
-      }
-    skipsDirective = true
-    // A directive that is not closed takes the whitespace after its argument,
-    // line breaks included, so nothing after it is a gap of its own and no
-    // space is put there (docs/compatibility.md, A line that a directive that
-    // is not closed joins).
-    if ("closed" in directive && !directive.closed)
-      return {
-        start: directive.range[1],
-        blanks,
-        directiveEnds,
-        followsDirective,
-        skipsDirective,
-        end: directive.range[1],
-      }
-    directiveEnds.push(directive.range[1])
-    offset = directive.range[1]
-  }
-}
-
-/**
- * What `findTextStart` finds: see there. `directiveEnds` are the ends of the
- * directives that precede the text inside its range, and `followsDirective`
- * tells that a directive ends where the range starts.
- */
-interface TextStart {
-  readonly start: number
-  readonly blanks: readonly Range[]
-  readonly directiveEnds: readonly number[]
-  readonly followsDirective: boolean
-  readonly skipsDirective: boolean
-  readonly end: number
 }
 
 /**
