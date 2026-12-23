@@ -203,6 +203,16 @@ comment.
 composite-states/percent-before-body-drawn] [fixture:
 composite-states/percent-space-brace-comment]
 
+What stands before the comment is printed as elsewhere:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment that stands after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`, and no space or tab at the end of a line.
+`state   X   %%   c` followed by a line `{` is printed `state X %%   c` and `{`,
+and a space after a `state` that a comment line follows is dropped.
+
+[fixture: composite-states/compat-comment-after-name-before-body] [fixture:
+composite-states/header-completion-after-comment]
+
 An empty description block before a `{` is kept as written too: `state "d" as A`
 followed by a line `accDescr {} {` has the id `A`, while written on one line the
 id is `A accDescr {}`, and mermaid.js rejects the body.

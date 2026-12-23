@@ -259,7 +259,6 @@ function layoutBodyOpeningUnits(
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
-  const keptBreaks = findKeptBreaks(source, start, end)
   if (
     holdsJoiningRegion(source, start, end) ||
     hasReadOtherwiseTextBeforeBody(statement) ||
@@ -283,9 +282,7 @@ function layoutBodyOpeningUnits(
   return alignBlockOpeningLine(
     source,
     {
-      atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-        gapKeepsLineBreak(source, keptBreaks, from, to),
-      ),
+      atoms,
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",

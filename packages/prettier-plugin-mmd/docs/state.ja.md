@@ -207,6 +207,17 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 [fixture: composite-states/percent-before-body-drawn]
 [fixture: composite-states/percent-space-brace-comment]
 
+コメントより前は、ほかの場所と同じように印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の中で何かの後に立つコメントの前に空白を 1 つ置き、
+Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
+行末には空白とタブを置きません。
+`state   X   %%   c` と次の行の `{` は、`state X %%   c` と `{` になり、
+コメント行が続く `state` の後の空白は落ちます。
+
+[fixture: composite-states/compat-comment-after-name-before-body]
+[fixture: composite-states/header-completion-after-comment]
+
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
 1 行に書くと id は `A accDescr {}` になり、
