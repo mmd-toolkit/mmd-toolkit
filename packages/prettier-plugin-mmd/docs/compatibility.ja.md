@@ -5448,8 +5448,8 @@ eventmodeling のブロックはヘッダーの行にあり、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 そのような文は、architecture、gitGraph、info、packet、pie、wardley の図の文、
-radar の図の題、アクセシビリティの行、アクセシビリティのブロック、
-cynefin の図の遷移とアクセシビリティのブロックです。
+radar の図と cynefin の図の題、アクセシビリティの行、
+アクセシビリティのブロック、cynefin の図の遷移です。
 
 [fixture: architecture/hidden-boundaries/yaml-space]
 [fixture: gitgraph/hidden-directives/commit-line-feed-kept]
@@ -5461,6 +5461,7 @@ cynefin の図の遷移とアクセシビリティのブロックです。
 [fixture: radar/hidden-boundaries/hidden-title-space]
 [fixture: radar/hidden-boundaries/hidden-acctitle-space]
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]
+[fixture: cynefin/hidden-boundaries/title-line-feed-kept]
 
 railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
 eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、

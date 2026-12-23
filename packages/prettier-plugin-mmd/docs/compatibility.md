@@ -5396,7 +5396,7 @@ form needs the line feed: mermaid.js rejects the text without them (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Such statements are those of architecture, gitGraph, info, packet, pie, and
 wardley diagrams, a title, an accessibility line, and an accessibility block of
-a radar chart, and a transition and an accessibility block of a cynefin chart.
+a radar chart and of a cynefin chart, and a transition of a cynefin chart.
 
 [fixture: architecture/hidden-boundaries/yaml-space] [fixture:
 gitgraph/hidden-directives/commit-line-feed-kept] [fixture:
@@ -5407,7 +5407,8 @@ wardley/hidden-boundaries/hidden-closing-space] [fixture:
 wardley/hidden-boundaries/pipeline-child-space] [fixture:
 radar/hidden-boundaries/hidden-title-space] [fixture:
 radar/hidden-boundaries/hidden-acctitle-space] [fixture:
-cynefin/hidden-boundaries/boundary-suffix-directive-space]
+cynefin/hidden-boundaries/boundary-suffix-directive-space] [fixture:
+cynefin/hidden-boundaries/title-line-feed-kept]
 
 A railroad statement, an axis, a curve, and an option of a radar chart, a domain
 and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
