@@ -129,8 +129,8 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The ranges, from the last character of a line up to its comment, of the
- * comment lines that a U+2028 or U+2029 starts and that nothing that the
+ * The ranges, from the last character of a line to the end of its comment, of
+ * the comment lines that a U+2028 or U+2029 starts and that nothing that the
  * lexer reads follows. Such a comment line joins no lines: mermaid.js removes
  * it with what follows, so it goes to a line of its own and the separators
  * before it are left out (docs/compatibility.md, A comment line after U+2028
@@ -142,7 +142,9 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
     .map((region) => {
       let start = region.start
       while (start > 0 && isWhitespace(source.text[start - 1])) start--
-      return [start, region.comment.range[0]]
+      // A U+2028 or U+2029 inside the comment is a character of it, since
+      // mermaid.js reads the line as one comment line.
+      return [start, region.comment.range[1]]
     })
 }
 

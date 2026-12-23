@@ -218,6 +218,29 @@ Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
 [fixture: composite-states/compat-comment-after-name-before-body]
 [fixture: composite-states/header-completion-after-comment]
 
+別名の定義は例外です。
+`state "d" as X` では、
+id と同じ行の `%%` のコメントとの間の空白とディレクティブを、
+書かれたまま印字します。
+後に `{` が同じ行か後の行で続く場合も同じです。
+mermaid.js 10.9.8 から 11.14.0 はそれらを id の一部として読み、
+その id は SVG の状態の要素の id になります。
+そのため、規則 1 が与える空白 1 つでは別の id になります。
+`state "d" as X   %%   c` と次の行の `{` は、書かれたままにします。
+U+2028 と U+2029 はコメントにとって行の終わりなので、
+その後のコメントはほかの場所と同じように印字し、
+コメントが後に無いディレクティブには空白 1 つを置きます。
+
+[fixture: composite-states/alias-comment-gap-before-body-kept]
+[fixture: composite-states/alias-comment-gap-before-same-line-brace-kept]
+[fixture: composite-states/alias-comment-gap-no-body-kept]
+[fixture: composite-states/alias-comment-gap-directive-kept]
+[fixture: composite-states/alias-comment-touching-kept]
+[fixture: composite-states/alias-comment-line-before-body]
+[fixture: composite-states/alias-directive-gap-one-space]
+[test: state: a no-break space before a comment after the id of an alias definition]
+[test: state: U+2028 before a comment after the id of an alias definition]
+
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
 1 行に書くと id は `A accDescr {}` になり、
@@ -2900,6 +2923,11 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 が文を終わらせる文字について与えるとおり、改行として印字します。
 `A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
 `%% c` の 3 行になります。
+その文字の直後に、空白とタブだけを挟んで改行がある場合は、その改行で行が終わり、
+空行は足しません。
+`A`、U+2028、改行、`%% c` は、`A` と `%% c` の 2 行になります。
+コメント行の中の U+2028 と U+2029 はコメントの文字なので、`A`、U+2028、`%% c`、
+U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力します。
 そこに閉じていないディレクティブがあれば、
 そのディレクティブが後の改行を取り込むので、その前の行、ディレクティブ、
 コメント行は書かれたままにします。
@@ -2918,6 +2946,13 @@ U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%`
 [test: state: U+2028 before an unclosed directive and a comment line]
 [test: state: U+2028 before a comment line that an unclosed directive follows]
 [test: state: U+2028 before a comment line that a number-sign comment follows]
+[test: state: U+2028 and a line break before a last comment line]
+[test: state: U+2029, a carriage return, and a line break before a last comment line]
+[test: state: U+2028, spaces, and a line break before a last comment line]
+[test: state: U+2028 and a line break before a directive and a last comment line]
+[test: state: U+2028 and an empty line before a last comment line]
+[test: state: U+2028 inside a last comment line after U+2028]
+[test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 その内側以外に区切り文字があれば、行は書かれたまま残します。

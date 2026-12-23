@@ -216,6 +216,51 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
   [
+    "state: U+2028 and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2029, a carriage return, and a line break before a last comment line",
+    "stateDiagram-v2\n[*] --> A\u2029\r\n%% c\n",
+    "stateDiagram-v2\n  [*] --> A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, spaces, and a line break before a last comment line",
+    "stateDiagram-v2\nA \u2028  \n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and a line break before a directive and a last comment line",
+    "stateDiagram-v2\nA\u2028\n%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and an empty line before a last comment line",
+    "stateDiagram-v2\nA\u2028\n\n%% c\n",
+    "stateDiagram-v2\n  A\n\n  %% c\n",
+  ],
+  [
+    "state: U+2028 inside a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028%% d\n",
+  ],
+  [
+    "state: U+2028 at the end of a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028\n",
+  ],
+  [
+    "state: a no-break space before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u00a0%% c\n{\nA\n}\n',
+    'stateDiagram-v2\n  state "d" as X\u00a0%% c\n  {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u2028%% c\n',
+    'stateDiagram-v2\n  state "d" as X\n  %% c\n',
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",
