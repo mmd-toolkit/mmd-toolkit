@@ -425,10 +425,11 @@ wardley-beta
 ### Numbers
 
 Print NumericLiteral source spans without converting their double values back to
-text. Preserve decimal leading/trailing zeros, precision, rounded boundaries,
-subnormal values, underflow and overflow where accepted. Converting 01.00 to 1
-can reject a decimal-only position; numbers are not converted to percent.
-Rejected leading-zero integers are not repaired.
+text. The zeros at the start of the integer part of a coordinate are left out
+(`000.30` is `0.30`). Preserve decimal trailing zeros, precision, rounded
+boundaries, subnormal values, underflow and overflow where accepted. Converting
+01.00 to 1 can reject a decimal-only position; numbers are not converted to
+percent. Rejected leading-zero integers are not repaired.
 
 [fixture: wardley/numbers/decimal-leading-zero]
 
@@ -451,7 +452,7 @@ Output
 
 ```mmd
 wardley-beta
-  component Digits [000.30, 01.00]
+  component Digits [0.30, 1.00]
 ```
 
 [corpus fixture: wardley/number-int-leading-zero]

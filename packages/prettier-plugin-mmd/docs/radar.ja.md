@@ -483,14 +483,14 @@ radar-beta
 項目と ticks・max・min の数は `NumericLiteral` の原文の範囲を印字します。
 普通の十進表記は最短の形で印字し、`1.50` は `1.5`、`5.00` は `5` にします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-整数部の先頭のゼロ、丸められる精度、非正規化数、過小値の丸め、
-桁あふれの綴りを保ちます。
+整数部の先頭のゼロは除き、`007.0` は `7` にします。
+丸められる精度、非正規化数、過小値の丸め、桁あふれの綴りを保ちます。
 倍精度浮動小数点数値からの再出力は、
 radar が拒否する指数表記や `Infinity` を出すこともあるためです。
 
 [fixture: radar/numbers/shortest-form]
 
-[fixture: radar/numbers/forms-kept]
+[fixture: radar/numbers/leading-zeros]
 
 [fixture: radar/numbers/raw-number-forms]
 
@@ -514,7 +514,7 @@ radar が拒否する指数表記や `Infinity` を出すこともあるため�
 
 ```mmd
 radar-beta
-  curve trial{0004.5000, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options

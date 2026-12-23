@@ -448,13 +448,14 @@ radar-beta
 Print NumericLiteral source spans in entries and ticks/max/min. A plain decimal
 is printed in the shortest form (`1.50` is `1.5`, `5.00` is `5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Preserve a zero at the start of the integer part, rounded precision, subnormals,
-underflow and overflow. Reprinting double values can produce exponents or
-Infinity, which radar's number grammar rejects.
+The zeros at the start of the integer part are left out (`007.0` is `7`).
+Preserve rounded precision, subnormals, underflow and overflow. Reprinting
+double values can produce exponents or Infinity, which radar's number grammar
+rejects.
 
 [fixture: radar/numbers/shortest-form]
 
-[fixture: radar/numbers/forms-kept]
+[fixture: radar/numbers/leading-zeros]
 
 [fixture: radar/numbers/raw-number-forms]
 
@@ -478,7 +479,7 @@ Output
 
 ```mmd
 radar-beta
-  curve trial{0004.5000, 9007199254740993, 0.12345678901234567890, 0}
+  curve trial{4.5, 9007199254740993, 0.12345678901234567890, 0}
 ```
 
 ### Options

@@ -171,15 +171,17 @@ A NumericLiteral that is a plain decimal is printed in the shortest form, as in
 [XY chart authored numbers](./xychart.md#numbers) (`1.50` is `1.5`, `2.0` is
 `2`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and every other source span is printed rather than its converted double. Keep
-negative zero, a zero at the start of the integer part, long precision, zero and
-small slices. Overflow and signed underflow follow the accepted corpus readings;
-invalid spellings and negative duplicates remain parser failures.
+and every other source span is printed rather than its converted double. A
+negative zero is printed `0` and the zeros at the start of the integer part are
+left out (`0007.2300` is `7.23`). Keep long precision, zero and small slices.
+Overflow and signed underflow follow the accepted corpus readings; invalid
+spellings and negative duplicates remain parser failures.
 
-[fixture: pie/numbers/shortest-form] [fixture: pie/numbers/forms-kept] [fixture:
-pie/numbers/number-spellings] [fixture: pie/numbers/number-normalize-authored]
-[fixture: pie/numbers/number-zero-small] [corpus fixture: pie/number-overflow]
-[corpus fixture: pie/review-number-negative-underflow-final] [corpus fixture:
+[fixture: pie/numbers/shortest-form] [fixture: pie/numbers/leading-zeros]
+[fixture: pie/numbers/number-spellings] [fixture:
+pie/numbers/number-normalize-authored] [fixture: pie/numbers/number-zero-small]
+[corpus fixture: pie/number-overflow] [corpus fixture:
+pie/review-number-negative-underflow-final] [corpus fixture:
 pie/db-duplicate-negative]
 
 Input (escaped):
@@ -190,8 +192,8 @@ Output
 
 ```mmd
 pie showData
-  "negative zero": -0
-  "fraction": 0007.2300
+  "negative zero": 0
+  "fraction": 7.23
   "precision": 0.12345678901234567890123456789
 ```
 

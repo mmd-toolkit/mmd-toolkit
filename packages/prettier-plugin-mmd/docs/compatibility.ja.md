@@ -13947,21 +13947,26 @@ Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
 
 ### 最短の形の数
 
-印字は、数の `+`、小数部の末尾のゼロ、末尾の `.` をなくし、
-先頭の `.` の前に `0` を置きます。
-`+3` は `3`、`1.50` は `1.5`、`2.0` は `2`、`3.` は `3`、`.5` は `0.5` です。
+印字は、数の `+`、整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.`、
+ゼロの前の `-`、ゼロの指数をなくし、先頭の `.` の前に `0` を置きます。
+`+3` は `3`、`007` は `7`、`1.50` は `1.5`、`2.0` は `2`、`3.` は `3`、
+`.5` は `0.5`、`-0` は `0`、`1e0` は `1` です。
 対象は、mermaid.js が数として読む数のうち、次の場所だけです。
 円グラフの区分の値、
 XY チャートの `bar` と `line`
 の値と範囲（`a --> b`）の両端（分類は含みません）、treemap の葉の値のうち、
-数字、数字と小数部、小数部だけの形（符号、末尾の `.`、`,`、
-`_` がある葉は書かれたままです）、radar チャートの `max`、`min`、
-`ticks` と曲線の値、sankey 図のリンクの値（引用符で囲まれた値や、
+数字だけの形、数字の後に `.` がある形（小数部はなくてもよい）、
+小数部だけの形（符号、`,`、`_` がある葉は書かれたままです）、
+radar チャートの `max`、`min`、`ticks` と曲線の値、
+sankey 図のリンクの値（引用符で囲まれた値や、
 後ろにテキストがある値は含みません）、
 Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）です。
 例にあるこれらの場所の数 300 個のうち 297 個はこの形で、
 3 個（すべて XY チャートの `49.0`、`103.0`、`177.0`）は、
 小数部の末尾にゼロがあります。
+例がこれらの場所に書く数には、整数部の先頭のゼロ、負のゼロ、末尾の `.`、
+指数のあるものがないので、
+[規則 3](./printed-form.ja.md#3-綴り)がそれらのない形を与えます。
 
 [fixture: pie/numbers/shortest-form]
 [fixture: xychart/numbers/range-numbers-one-form]
@@ -13973,6 +13978,11 @@ Venn の集合の `:` の後の大きさ（`text` や style の数は含みま�
 [fixture: venn/sizes-and-numbers/size-spaces]
 [fixture: sankey/values/shortest-form]
 [fixture: sankey/values/shortest-form-with-trivia]
+[fixture: pie/numbers/leading-zeros] [fixture: radar/numbers/leading-zeros]
+[fixture: treemap/numbers/leading-zeros]
+[fixture: treemap/numbers/trailing-dot-left-out]
+[fixture: pie/numbers/number-spellings] [fixture: sankey/values/forms-kept]
+[fixture: wardley/numbers/decimal-leading-zero]
 
 これらの数は、数をテキストとして書く設定（円グラフの `showData`、
 XY チャートの `showDataLabel`、treemap の値のラベル、radar チャートの目盛り、
@@ -13984,41 +13994,31 @@ sankey のリンクの値は、図を読むときに `parseFloat` で数にさ�
 値を示すラベルは、書かれたテキストではなく、その数から作られます。
 （[レンダラー](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts#L178)）。
 mermaid.js がテキストとして読む数（Venn 図の `text A 1.50`、style の値、
-XY チャートの x 軸の分類 `007` や `1.50`）、指数のある数（`1e3`）、
+XY チャートの x 軸の分類 `007` や `1.50`）、ゼロでない指数のある数（`1e3`）、
 単純な十進表記でない値（sankey のリンクの値の `abc`、`1_0`、`0x1`）、
 この節にない図種の数は、書かれたまま残します。
 ただし、次の段落が挙げるものは別です。
 Wardley マップの座標は、小数 162 個のうち 76 個で小数部の末尾にゼロがあります。
+そのため座標では、例が書かない整数部の先頭のゼロだけを除きます。
+`[000.30,01.00]` は `[0.30, 1.00]` と印字します。
 15 桁より多い数も、書かれたまま残します。
 
 [fixture: venn/sizes-and-numbers/text-number-forms]
 [fixture: venn/sizes-and-numbers/text-and-style-numbers-kept]
 [fixture: xychart/numbers/forms-kept]
 [fixture: xychart/numbers/category-trailing-zero-kept]
-[fixture: pie/numbers/forms-kept] [fixture: radar/numbers/forms-kept]
-[fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: sankey/values/forms-kept]
-[fixture: wardley/numbers/forms-kept] [fixture: treemap/numbers/precision]
+[fixture: sankey/values/forms-kept] [fixture: wardley/numbers/forms-kept]
+[fixture: treemap/numbers/precision]
 [fixture: gitgraph/order-numbers/precision-digits]
 [fixture: packet/numbers/number-precision]
 
 整形ツールは、次の綴りを書かれたまま印字します。
-整数部の先頭のゼロ（`007`）は、この節の場所、ユーザージャーニーのタスクの点数、
-quadrant 図の `radius`、Wardley マップの座標、
-railroad の ABNF の繰り返しの回数にあるときです。
-`-0` は、この節の場所にあるときです。
-指数（`1e0`）は、sankey のリンクの値にあるときです。
-末尾の `.`（`3.`）は、treemap の葉にあるときです。
+整数部の先頭のゼロ（`007`）は、ユーザージャーニーのタスクの点数、
+quadrant 図の `radius`、railroad の ABNF の繰り返しの回数にあるときです。
 
 [fixture: journey/task-data/score-forms-kept]
-[fixture: pie/numbers/number-spellings] [fixture: xychart/numbers/forms-kept]
-[fixture: treemap/numbers/forms-kept]
-[fixture: treemap/numbers/trailing-dot-kept] [fixture: radar/numbers/forms-kept]
-[fixture: venn/sizes-and-numbers/absent-zero-signs]
-[fixture: wardley/numbers/decimal-leading-zero]
 [fixture: railroad/repeats/abnf-spellings]
 [fixture: quadrant/styles/style-colon-padding]
-[fixture: sankey/values/forms-kept]
 
 ### ヘッダーの向き
 
@@ -21449,8 +21449,7 @@ Markdown の埋め込み先は本文の最終行の余白を除きますが、
 見出しの語の直後のコロンは、その前の空白と一緒に除きます。
 詳しくは [ヘッダーの後のコロン](#ヘッダーの後のコロン) を参照してください。
 単純な十進表記の `NumericLiteral` の原文の範囲は最短の形で印字し、
-その他は整数部の先頭のゼロ、丸められる精度、非正規化数、アンダーフロー、
-桁あふれを保ちます。
+その他は丸められる精度、非正規化数、アンダーフロー、桁あふれを保ちます。
 倍精度浮動小数点の値から再出力しません。
 オプションの値は作者のままです。
 ticks の制限、min・max の並べ替え、描画設定からの置換はしません。

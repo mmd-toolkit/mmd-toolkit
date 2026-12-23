@@ -190,11 +190,13 @@ XY chart の[数](./xychart.ja.md#数)と同じく、最短の形で印字し、
 `2.0` は `2` にします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 その他は、変換後の倍精度浮動小数点数ではなく原文の範囲を印字します。
-負のゼロ、整数部の先頭のゼロ、長い精度、ゼロや小さい扇形を残します。
+負のゼロは `0` と印字し、整数部の先頭のゼロは除きます。
+`0007.2300` は `7.23` になります。
+長い精度、ゼロや小さい扇形は残します。
 桁あふれと符号付きの過小値の丸めはコーパスの受理された読みを使い、
 不正な綴りや負の重複値は解析失敗のままです。
 
-[fixture: pie/numbers/shortest-form] [fixture: pie/numbers/forms-kept]
+[fixture: pie/numbers/shortest-form] [fixture: pie/numbers/leading-zeros]
 [fixture: pie/numbers/number-spellings]
 [fixture: pie/numbers/number-normalize-authored]
 [fixture: pie/numbers/number-zero-small] [corpus fixture: pie/number-overflow]
@@ -209,8 +211,8 @@ XY chart の[数](./xychart.ja.md#数)と同じく、最短の形で印字し、
 
 ```mmd
 pie showData
-  "negative zero": -0
-  "fraction": 0007.2300
+  "negative zero": 0
+  "fraction": 7.23
   "precision": 0.12345678901234567890123456789
 ```
 

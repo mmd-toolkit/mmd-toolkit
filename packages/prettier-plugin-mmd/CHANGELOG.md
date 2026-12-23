@@ -1335,6 +1335,11 @@
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and
   > `end` of an `erDiagram` keep their case, as in `SUBGRAPH S`, and so does
   > the direction of a `timeline` header, as in `timeline td`.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the zeros at the start of a number, a `-0`,
+  > an exponent of zero, and a `.` at the end of a `treemap` value are left out
+  > too, as in `7` for `007`.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:
