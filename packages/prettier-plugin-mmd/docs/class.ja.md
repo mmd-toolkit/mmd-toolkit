@@ -327,6 +327,8 @@ classDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 キーワードとそれが取るものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
+続くものの間にも空白 1 つを与えます。
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 接しているトークンは flowchart と同じく接したまま残します。
 下の規則が別の形を与える例は、文字列、矢印、コロン、
 コールバックの `(` の前の名前、`:::` などです。
@@ -361,12 +363,29 @@ Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
 [fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
-接している `.` は、両側の名前に接したままです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+クラス名と名前空間名の `.` は、
+横に U+2028 と U+2029 以外の空白が書かれていても両側に接して印字し、
+横のディレクティブも両側に接します。
+`class A . B` は `class A.B`、``class A . `b c` `` は ``class A.`b c` ``、
+`class A . %%{init: {}}%% B` は `class A.%%{init: {}}%%B` と印字します。
+mermaid.js はその空白を除いて名前を読み、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 メンバーアクセスのドットの横に空白を置かない形を与えます。
-Prettier が `x = a . b;` を `x = a.b;` と印字するのと同じです。
+Prettier は `x = a . b;` を `x = a.b;` と印字します。
+対象にする版のうち、そのテキストを受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`.` の横の U+2028 と U+2029 は書かれたまま保ちます。
 
 [fixture: whitespace-between-tokens/dot-touching-kept]
+[fixture: whitespace-between-tokens/dot-spaced]
+[fixture: whitespace-between-tokens/dot-spaced-before-backquoted-name]
+[fixture: whitespace-between-tokens/dot-spaced-beside-directive]
+[test: class name dots: a no-break space beside a dot]
+[test: U+2028 before the `.` of a class name]
+[test: U+2029 after the `.` of a class name]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。
@@ -375,8 +394,8 @@ mermaid.js はどの書き方も同じクラスとして読むので、形を強
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
-`:` の前では空白とタブと同じに印字し、語の前では、そのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
+空白とタブと同じに印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [test: U+2028 before the `:::` of a class]
@@ -475,8 +494,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [fixture: whitespace-between-tokens/call-after-generic-touching-spaced]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、`[`、`]`、`(`、`)`、`|`、`"`、
-`:` の前では空白とタブと同じに印字し、語の前では、そのまま残します。
+ディレクティブのない隙間の U+2028 と U+2029 は、記号か語の前では、
+空白とタブと同じに印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 
 [fixture: whitespace-between-tokens/strings-beside-directive]
@@ -517,7 +536,8 @@ Prettier はコンマの後ろに空白を置くので、形を決める根拠�
 
 [fixture: whitespace-between-tokens/classdef-names-touching-before-terminator]
 
-`,` の後ろの U+2028 と U+2029 は、そのまま残します。
+`,` の後ろの U+2028 と U+2029 は、空白とタブと同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 after the comma of a classDef statement]
 [test: U+2029 after the comma of a classDef statement]
@@ -2108,6 +2128,9 @@ class 図の `style` 文のスタイルの色が対象で、
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+色でないテキストは小文字にしません。
+その文字はテキストの文字で、
+色の綴りではないからです（[綴り](./printed-form.ja.md#3-綴り)）。
 16 進数の色についての例外は、大小文字の変更だけを認めます。
 `url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
 断片を小文字にすると、ブラウザーが計算する `fill` が変わります。
@@ -2306,7 +2329,7 @@ flowchart と同じです。
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/less-than-before-other-formatted]
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]

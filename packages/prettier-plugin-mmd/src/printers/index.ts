@@ -43,10 +43,10 @@ export interface DiagramTextRules {
   readonly keepsCommentLines: boolean
   /**
    * The diagram printer prints the text as written, so nothing before the body
-   * is formatted either: the text before it is kept as `keepsPrefix` keeps it,
-   * the frontmatter is not formatted as YAML, and a document embedded in
-   * Markdown is declined, because Prettier strips the trailing line breaks of
-   * every embedded document.
+   * is formatted either: the text before it is printed as written, the
+   * frontmatter included, and a document embedded in Markdown is declined,
+   * because Prettier strips the trailing line breaks of every embedded
+   * document.
    */
   readonly printsAsWritten?: boolean
   readonly keepsPrefix?: (source: Source) => boolean

@@ -674,6 +674,9 @@ architecture-beta
 1 つのダッシュ、角括弧ラベル全体、印を視覚上の1単位にします。
 通常の外側の隙間と、ラベルの括弧に接する空白、タブ、改行しない空白を、
 group や service のタイトルと同じく除きます。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は `f( a )` を `f(a);` と印字します。
 [ラベルの内容](#label-content) を参照してください。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
@@ -831,6 +834,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   最初のディレクティブの前のテキストにある `;` はテキストの一部で、
   ここでは何も変えません。
   `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+  各コメントの前を空白 1 つにし、行末の空白を落として印字します。
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -3436,8 +3442,10 @@ architecture-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけを、共有の保護条件付きの YAML 整形で整えます。
-不正な YAML、字下げした囲み、区切りの余白、HTML の危険、
-整形で囲みができる本文は保ちます。
+不正な YAML、字下げした囲み、HTML の危険、整形で囲みができる本文は保ちます。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 `tabWidth` が 0 のとき、mermaid.js は、字下げのないブロックスカラーを拒否し、
 入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
@@ -3452,7 +3460,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
+[fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
@@ -3700,8 +3708,8 @@ Prettier は JavaScript のファイルの先頭の BOM を残します。
 どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は改行がないファイルに改行を 1 個加え、末尾の空行は除いて、
 改行 1 個で終えます。
-EOF までの大域的なディレクティブと隠れた形の閉じの余白は、
-共有の境界の挙動を保ちます。
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+隠れた形の閉じの余白は、共有の境界の挙動を保ちます。
 閉じた隠れた形には LF を加えられます。
 
 [fixture: architecture/final-newline/ending-comment]

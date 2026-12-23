@@ -1628,9 +1628,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-directive]
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 
-[test: timeline: U+2028 beside the braces of a description block]
+[test: timeline: U+2028 after the opening brace of a description block]
 
-[test: timeline: U+2029 beside the braces of a description block]
+[test: timeline: U+2029 after the opening brace of a description block]
 
 [test: timeline: a no-break space beside the braces of a description block]
 
@@ -1893,11 +1893,13 @@ timeline
 
 The YAML between the `---` lines is formatted with Prettier's YAML formatter, as
 Prettier does for YAML anywhere
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `---`
-lines are kept as written, with the spaces and tabs at the end of each.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: frontmatter-yaml/formatted] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept]
+frontmatter-yaml/closing-delimiter-whitespace]
 
 The YAML is kept as written when Prettier cannot read it.
 
@@ -2036,8 +2038,14 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. Prettier
 prints `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where spaces or tabs were written. Two
-comment lines on the next lines with no empty line between keep the line as
+between the directive and the comment where whitespace was written: spaces,
+tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
+prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,
+U+202F, U+205F, and each of U+2000 to U+200A between `/*x*/` and `// c` as one
+space too, in every parser of JavaScript (the stylesheet languages reject most
+of them), and every version that counts draws the printed text the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Two comment lines on the next lines with no empty line between keep the line as
 written. The line stays as written because splitting it changes the drawing:
 `# c`, U+2028, `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on
 lines of their own as
@@ -2052,6 +2060,30 @@ comment line, U+2028, a directive, two spaces, and a comment] [test: timeline: a
 hash comment line, U+2028, a directive touching a comment] [test: timeline: a
 percent comment line, U+2028, a directive, a tab, and a comment] [test:
 timeline: a hash comment line, U+2029, a directive, two spaces, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, a no-break space, and
+a comment] [test: timeline: a hash comment line, U+2028, a directive, U+3000,
+and a comment] [test: timeline: a hash comment line, U+2028, a directive, a form
+feed, and a comment] [test: timeline: a hash comment line, U+2028, a directive,
+a vertical tab, and a comment] [test: timeline: a hash comment line, U+2028, a
+directive, U+FEFF, and a comment] [test: timeline: a hash comment line, U+2028,
+a directive, U+2002, and a comment] [test: timeline: a hash comment line,
+U+2028, a directive, two no-break spaces, and a comment] [test: timeline: a hash
+comment line, U+2028, a directive, a space and a no-break space, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+2000, and a
+comment] [test: timeline: a hash comment line, U+2028, a directive, U+2001, and
+a comment] [test: timeline: a hash comment line, U+2028, a directive, U+2003,
+and a comment] [test: timeline: a hash comment line, U+2028, a directive,
+U+2004, and a comment] [test: timeline: a hash comment line, U+2028, a
+directive, U+2005, and a comment] [test: timeline: a hash comment line, U+2028,
+a directive, U+2006, and a comment] [test: timeline: a hash comment line,
+U+2028, a directive, U+2007, and a comment] [test: timeline: a hash comment
+line, U+2028, a directive, U+2008, and a comment] [test: timeline: a hash
+comment line, U+2028, a directive, U+2009, and a comment] [test: timeline: a
+hash comment line, U+2028, a directive, U+200A, and a comment] [test: timeline:
+a hash comment line, U+2028, a directive, U+1680, and a comment] [test:
+timeline: a hash comment line, U+2028, a directive, U+202F, and a comment]
+[test: timeline: a hash comment line, U+2028, a directive, U+205F, and a
+comment]
 
 ### Whitespace characters
 
