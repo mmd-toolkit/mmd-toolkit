@@ -18,6 +18,7 @@ import {
   joinsNextLine,
   lineEndOf,
   lineStartOf,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -1683,7 +1684,10 @@ function respell(
           written.startsWith("`")
         ) ||
         closing < 1 ||
-        ![...tail].every(isSpaceOrTab) ||
+        !(
+          [...tail].every(isSpaceOrTab) ||
+          printsSeparatorGapBeforeMarkAsSpaces(source, start + closing + 1, end)
+        ) ||
         content !== written.slice(1, closing) + tail
       )
         return
