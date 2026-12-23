@@ -3942,12 +3942,14 @@ comment line after a U+2028 or U+2029 joins the next line to its line where the
 lexer reads something after the comment line besides those `;`: a statement or a
 directive, or a `;` on the line right after the comment line, which stays with
 the line that the comment line joins, as written: `B --> C`, U+2028, `%% c`, a
-line feed, and `;` are printed as they are. Where only `;`, whitespace, and
-comment lines follow, and no `;` stands on the line right after the comment
-line, the `;` and the comment lines after it are no text: what stands before the
-comment line is printed as it is without them, and a second formatting finds the
-same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
-diagram, a form decided under
+line feed, and `;` are printed as they are. Where an empty line follows the
+comment line, the comment line goes to a line of its own instead (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+Where only `;`, whitespace, and comment lines follow, and no `;` stands on the
+line right after the comment line, the `;` and the comment lines after it are no
+text: what stands before the comment line is printed as it is without them, and
+a second formatting finds the same; omitting those standalone top-level `;` is,
+in a flowchart and a swimlane diagram, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -3955,7 +3957,8 @@ the same form to agentflow, sequence, quadrant, and XY diagrams from that
 flowchart and swimlane precedent. In every other diagram type a `;` is text or a
 statement of its own, and it counts as text after the comment line wherever it
 stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
-printed as they are in a state diagram, a block diagram, and a treeView.
+printed as they are in a state diagram and a treeView; a block diagram gives the
+comment line a line of its own there.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement

@@ -79,7 +79,7 @@ describe("comment regions that join lines", () => {
   })
 
   it("leave an empty line after the comment line as the end of the line", () => {
-    expect(removedLines("flowchart LR\nA\u2028%% c\n\n;B\n")).toEqual([1])
+    expect(removedLines("flowchart LR\nA\u2028%% c\n\n;B\n")).toEqual([])
   })
 
   it("start after a U+2028 that precedes a directive", () => {

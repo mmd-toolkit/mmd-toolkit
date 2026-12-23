@@ -1,4 +1,5 @@
 import type { Comment, Directive, Range, Root, Token } from "@mmd-toolkit/ast"
+import { traverseNodes } from "@mmd-toolkit/parser"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -120,9 +121,11 @@ export interface JoiningRegion {
   readonly end: number
   /**
    * Whether the lexer reads anything after the region, wherever it stands, to be
-   * joined to what comes before (see `findReadEnd`). `findCommentRegions`
-   * decides it next to `joinsText`, which looks only at the line right after
-   * the region.
+   * joined to what comes before (see `findReadEnd`). False also where an empty
+   * line follows the region in a diagram type that gives the comment line a line
+   * of its own there (see `diagramBodiesWithOwnCommentLines`).
+   * `findCommentRegions` decides it next to `joinsText`, which looks only at
+   * the line right after the region.
    */
   readonly hasTextAfter: boolean
   /**
@@ -787,6 +790,67 @@ function findReadEnd(
 }
 
 /**
+ * The ranges of the values that the tree holds as written text: the literal
+ * nodes, such as the value of a style or the text of a title. Names are not
+ * among them.
+ */
+function findLiteralRanges(root: Root): readonly Range[] {
+  const found: Range[] = []
+  traverseNodes(root, {
+    enterNode(node) {
+      if (node.type.endsWith("Literal")) found.push(node.range)
+    },
+    leaveNode() {
+      // Nothing to do on the way up.
+    },
+  })
+  return found
+}
+
+/**
+ * Whether the line that ends before `regionStart` stays as written together with
+ * the directive lines that follow its comment line (see `findCommentRegions`).
+ * A comment line goes to a line of its own past such lines only in a block
+ * diagram, and in a flowchart or a class diagram after a line that ends with no
+ * literal, and never after a line that holds a `;` (docs/block.md, Line
+ * separators). Elsewhere the line and what follows it stay as written.
+ */
+function keepsDirectiveLines(
+  text: string,
+  root: Root,
+  literalRanges: readonly Range[],
+  regionStart: number,
+): boolean {
+  const token = root.tokens.findLast(
+    (candidate) =>
+      candidate.range[0] < regionStart && candidate.type !== "Directive",
+  )
+  if (token === undefined) return true
+  const lineStart = text.lastIndexOf("\n", token.range[0]) + 1
+  if (text.slice(lineStart, regionStart).includes(";")) return true
+  switch (root.body.type) {
+    case "BlockDiagram":
+      return false
+    case "ClassDiagram":
+    case "FlowchartDiagram":
+      return findCoveringRange(literalRanges, token.range[0]) !== undefined
+    default:
+      return true
+  }
+}
+
+/**
+ * The diagram types that put a comment line after U+2028 or U+2029 on a line of
+ * its own where an empty line follows it (docs/compatibility.md, A comment line
+ * after U+2028 or U+2029).
+ */
+const diagramBodiesWithOwnCommentLines = new Set<Root["body"]["type"]>([
+  "BlockDiagram",
+  "ClassDiagram",
+  "FlowchartDiagram",
+])
+
+/**
  * Finds the comment regions (see `JoiningRegion`), and those that join lines.
  *
  * The region of a comment starts at the earliest comment start from which
@@ -888,17 +952,104 @@ function findCommentRegions(
   // drops them, except one on the line that follows the region, which stays
   // with the line that the region joins
   // (docs/flowchart.md, Semicolons).
-  const readEnd = findReadEnd(text, all, false)
-  const statementEnd = diagramBodiesWithSeparatingSemicolons.has(root.body.type)
-    ? findReadEnd(text, all, true)
-    : readEnd
-  const joining: JoiningRegion[] = regions.map((region) => ({
-    ...region,
-    hasTextAfter:
+
+  /** Whether text follows a region where the lexer reads without `removed`. */
+  function followsText(removed: readonly Range[]) {
+    const readEnd = findReadEnd(text, removed, false)
+    const statementEnd = diagramBodiesWithSeparatingSemicolons.has(
+      root.body.type,
+    )
+      ? findReadEnd(text, removed, true)
+      : readEnd
+    return (region: { readonly end: number }) =>
       region.end < statementEnd ||
-      (region.end < readEnd && holdsSemicolonOnLine(text, region.end)),
-    joinsText: holdsTextOnLine(region.end),
-  }))
+      (region.end < readEnd && holdsSemicolonOnLine(text, region.end))
+  }
+
+  // mermaid.js removes the directives too, so directive lines are no text. They
+  // count where the line before the region stays as written with them (see
+  // `keepsDirectiveLines`).
+  const followsTextOrDirective = followsText(all)
+  const followsReadText = followsText(
+    [...all, ...directiveRanges].sort((a, b) => a[0] - b[0]),
+  )
+  const literalRanges = regions.length === 0 ? [] : findLiteralRanges(root)
+
+  /**
+   * Whether an empty line follows the region, past the directive lines where
+   * they are no text, on a line that no `;` keeps: the comment line then goes
+   * to a line of its own (docs/compatibility.md, A comment line after U+2028 or
+   * U+2029).
+   */
+  function precedesEmptyLine(
+    region: { readonly start: number; readonly end: number },
+    directivesAreText: boolean,
+  ): boolean {
+    const lineStart = text.lastIndexOf("\n", region.start - 1) + 1
+    if (text.slice(lineStart, region.start).includes(";")) return false
+    // A header and a statement that goes on past the comment line stay as
+    // written (docs/flowchart.md, Multi-line statements).
+    if (opensAcross(lineStart, region)) return false
+    let from = region.end
+    for (;;) {
+      const lineEnd = text.indexOf("\n", from)
+      if (lineEnd < 0) return false
+      let offset = from
+      let directives = 0
+      while (offset < lineEnd) {
+        const directiveEnd = directiveEndByStart.get(offset)
+        if (directiveEnd !== undefined) {
+          offset = directiveEnd
+          directives++
+          continue
+        }
+        if (text[offset].trim() !== "") return false
+        offset++
+      }
+      if (directives === 0) return true
+      if (directivesAreText) return false
+      from = offset + 1
+    }
+  }
+
+  /** Whether a node that starts on the line of the region goes on past it. */
+  function opensAcross(
+    lineStart: number,
+    region: { readonly start: number; readonly end: number },
+  ): boolean {
+    let found = false
+    traverseNodes(root, {
+      enterNode(node) {
+        const [start, end] = node.range
+        if (start >= lineStart && start < region.start && end > region.end)
+          found = true
+      },
+      leaveNode() {
+        // Nothing to do on the way up.
+      },
+    })
+    return found
+  }
+
+  const joining: JoiningRegion[] = regions.map((region) => {
+    const directivesAreText = keepsDirectiveLines(
+      text,
+      root,
+      literalRanges,
+      region.start,
+    )
+    const follows = directivesAreText ? followsTextOrDirective : followsReadText
+    return {
+      ...region,
+      hasTextAfter:
+        follows(region) &&
+        !(
+          diagramBodiesWithOwnCommentLines.has(root.body.type) &&
+          precedesEmptyLine(region, directivesAreText)
+        ),
+      joinsText: holdsTextOnLine(region.end),
+    }
+  })
   // Regions that touch are removed together: text follows all of them, and the
   // last one decides, not the next comment line, which is removed too.
   for (let index = joining.length - 2; index >= 0; index--) {

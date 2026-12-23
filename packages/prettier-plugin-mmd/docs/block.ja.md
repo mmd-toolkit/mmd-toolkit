@@ -2287,42 +2287,42 @@ U+2028 と U+2029 は、ブロック図の単位の間の空白で、空白と�
 `style a fill:#F00`、U+2028、`%% c`、改行の後は、
 ブロック図は次のように印字します。
 
-| コメント行の後に続くもの                                                                    | U+2028 や U+2029 と行                                                           | 色     |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ |
-| 何もなく、テキストの末尾                                                                    | 落とす。コメント行は、普通の行と同じに自分の行に置く                            | `#f00` |
-| コメント行だけで、テキストの末尾                                                            | 落とす。各コメント行は、普通の行と同じに自分の行に置く                          | `#f00` |
-| 空行で、テキストの末尾                                                                      | 落とす。コメント行は、普通の行と同じに自分の行に置く                            | `#f00` |
-| 空白だけの行で、テキストの末尾                                                              | 落とす。コメント行は、普通の行と同じに自分の行に置く                            | `#f00` |
-| 空行とコメント行で、テキストの末尾                                                          | 落とす。どの行も、普通の行と同じに自分の行に置く。空行は残す                    | `#f00` |
-| すぐに文（接する `b` か、空白の後の ` y`）                                                  | 残す。文はコメント行の次の行に、書かれたままで残る                              | `#F00` |
-| コメント行 2 つと文                                                                         | 残す。文はコメント行の次の行に、書かれたままで残る                              | `#F00` |
-| 空行と文                                                                                    | 残す。文は離れて、文の段に置く                                                  | `#f00` |
-| コメント行、空行、文                                                                        | 残す。文は離れて、文の段に置く                                                  | `#f00` |
-| 空白だけの行と文                                                                            | 残す。文は離れて、文の段に置く                                                  | `#f00` |
-| ディレクティブの行で、テキストの末尾                                                        | 残す                                                                            | `#f00` |
-| ディレクティブの行と文                                                                      | 残す。文は離れて、文の段に置く                                                  | `#f00` |
-| ディレクティブの行とコメント行で、テキストの末尾                                            | 落とす。どの行も、普通の行と同じに自分の行に置く                                | `#f00` |
-| コメント行、ディレクティブの行、コメント行で、テキストの末尾                                | 落とす。どの行も、普通の行と同じに自分の行に置く                                | `#f00` |
-| 空行、ディレクティブの行、コメント行で、テキストの末尾                                      | 落とす。どの行も、普通の行と同じに自分の行に置き、空行を残す                    | `#f00` |
-| ディレクティブの行、空行、コメント行で、テキストの末尾                                      | 落とす。どの行も、普通の行と同じに自分の行に置き、空行を残す                    | `#f00` |
-| ディレクティブの行 2 つとコメント行で、テキストの末尾                                       | 落とす。どの行も、普通の行と同じに自分の行に置く                                | `#f00` |
-| ディレクティブの行、コメント行、文                                                          | 残す。文はコメント行の次の行に、書かれたままで残る                              | `#F00` |
-| ディレクティブの行、コメント行、ディレクティブの行で、テキストの末尾                        | 残す                                                                            | `#f00` |
-| コメント行 2 つとディレクティブの行で、テキストの末尾                                       | 残す                                                                            | `#f00` |
-| 空行とディレクティブの行で、テキストの末尾                                                  | 残す。離して文と同じ段（[規則 1](./printed-form.ja.md#1-記号の横の空白)）に置く | `#f00` |
-| ディレクティブの行と空行で、テキストの末尾                                                  | 残す。末尾の空行は落とす                                                        | `#f00` |
-| ディレクティブとコメントが 1 行にある行で、テキストの末尾（`%%{y}%%%% d`、`%%{y}%%  %% d`） | 落とす。その行を、普通の行と同じに自分の行に置く                                | `#f00` |
-| ディレクティブを含むコメント行（`%% d%%{y}%%`）で、テキストの末尾                           | 落とす。その行を、普通の行と同じに自分の行に置く                                | `#f00` |
-| コメント行、ディレクティブの行、文                                                          | 残す。文は離れて、文と同じ段に置く                                              | `#f00` |
-| 空行、コメント行、文                                                                        | 残す。文はコメント行の次の行に、書かれたまま残る                                | `#F00` |
-| `;` だけの行（`;b`、`%%{y}%%;` も）                                                         | 残す。その行はコメント行の次の行に、書かれたまま残る                            | `#F00` |
-| 空行、`;` だけの行                                                                          | 残す。その行は離れて、文と同じ段に置く                                          | `#f00` |
+| コメント行の後に続くもの                                                                    | U+2028 や U+2029 と行                                                    | 色     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------ |
+| 何もなく、テキストの末尾                                                                    | 落とす。コメント行は、普通の行と同じに自分の行に置く                     | `#f00` |
+| コメント行だけで、テキストの末尾                                                            | 落とす。各コメント行は、普通の行と同じに自分の行に置く                   | `#f00` |
+| 空行で、テキストの末尾                                                                      | 落とす。コメント行は、普通の行と同じに自分の行に置く                     | `#f00` |
+| 空白だけの行で、テキストの末尾                                                              | 落とす。コメント行は、普通の行と同じに自分の行に置く                     | `#f00` |
+| 空行とコメント行で、テキストの末尾                                                          | 落とす。どの行も、普通の行と同じに自分の行に置く。空行は残す             | `#f00` |
+| すぐに文（接する `b` か、空白の後の ` y`）                                                  | 残す。文はコメント行の次の行に、書かれたままで残る                       | `#F00` |
+| コメント行 2 つと文                                                                         | 残す。文はコメント行の次の行に、書かれたままで残る                       | `#F00` |
+| 空行と文                                                                                    | 落とす。コメント行は自分の行に置き、文は普通の行と同じく離して置く       | `#f00` |
+| コメント行、空行、文                                                                        | 落とす。どの行も普通の行と同じに自分の行に置き、空行は残す               | `#f00` |
+| 空白だけの行と文                                                                            | 落とす。コメント行は自分の行に置き、文は普通の行と同じく離して置く       | `#f00` |
+| ディレクティブの行で、テキストの末尾                                                        | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| ディレクティブの行と文                                                                      | 残す。文は離れて、文の段に置く                                           | `#f00` |
+| ディレクティブの行とコメント行で、テキストの末尾                                            | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| コメント行、ディレクティブの行、コメント行で、テキストの末尾                                | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| 空行、ディレクティブの行、コメント行で、テキストの末尾                                      | 落とす。どの行も、普通の行と同じに自分の行に置き、空行を残す             | `#f00` |
+| ディレクティブの行、空行、コメント行で、テキストの末尾                                      | 落とす。どの行も、普通の行と同じに自分の行に置き、空行を残す             | `#f00` |
+| ディレクティブの行 2 つとコメント行で、テキストの末尾                                       | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| ディレクティブの行、コメント行、文                                                          | 残す。文はコメント行の次の行に、書かれたままで残る                       | `#F00` |
+| ディレクティブの行、コメント行、ディレクティブの行で、テキストの末尾                        | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| コメント行 2 つとディレクティブの行で、テキストの末尾                                       | 落とす。どの行も、普通の行と同じに自分の行に置く                         | `#f00` |
+| 空行とディレクティブの行で、テキストの末尾                                                  | 落とす。どの行も、普通の行と同じに自分の行に置く。空行は残す             | `#f00` |
+| ディレクティブの行と空行で、テキストの末尾                                                  | 落とす。どの行も、普通の行と同じに自分の行に置く。末尾の空行は落とす     | `#f00` |
+| ディレクティブとコメントが 1 行にある行で、テキストの末尾（`%%{y}%%%% d`、`%%{y}%%  %% d`） | 落とす。その行を、普通の行と同じに自分の行に置く                         | `#f00` |
+| ディレクティブを含むコメント行（`%% d%%{y}%%`）で、テキストの末尾                           | 落とす。その行を、普通の行と同じに自分の行に置く                         | `#f00` |
+| コメント行、ディレクティブの行、文                                                          | 残す。文は離れて、文と同じ段に置く                                       | `#f00` |
+| 空行、コメント行、文                                                                        | 残す。文はコメント行の次の行に、書かれたまま残る                         | `#F00` |
+| `;` だけの行（`;b`、`%%{y}%%;` も）                                                         | 残す。その行はコメント行の次の行に、書かれたまま残る                     | `#F00` |
+| 空行、`;` だけの行                                                                          | 落とす。コメント行は自分の行に置き、`;` の行は普通の行と同じく離して置く | `#f00` |
 
-U+2028 や U+2029 は、文が続かず、
-空白でない最後の行がコメントを含むとき（コメント行、
-ディレクティブを含むコメント行、ディレクティブとコメントが 1 行にある行）、
-その前の行に `;` がないときに落とし、前の行に `;` があるとき、文が続くとき、
-または空白でない最後の行にディレクティブしかないときは残します。
+U+2028 や U+2029 は、コメント行の前の行に `;` がなく、文が続かないか、
+コメント行と後に続くものの間に空行か空白だけの行があるときに落とします。
+その行に `;` があるとき、またはそうした行を挟まずに文が続くときは残します。
+mermaid.js はディレクティブの行を取り除くので、
+ディレクティブの行は文ではありません。
 `;` だけの行、`;` と文字の行、ディレクティブと `;` の行は、ここでは文です。
 これは `style` と `classDef` に限らず、ブロック図のどの文でも同じです。
 `b`、`b["x"]`、`b-->c`、`columns 2` は、
@@ -2353,14 +2353,14 @@ U+2028 を残して `#f00` と印字します）。
 次のコメントは見えない区切り文字の後ろではなく、独立した行として見えます。
 複合ブロックの `end` も、ほかの文と同じ文です。
 `end;`、`end%% x`、`end %% x` のように U+2028 が残るとき、
-または文がコメント行の後に続くときは、複合ブロック全体を書かれたままにし、
+または文がコメント行の次の行に続くときは、複合ブロック全体を書かれたままにし、
 頭も本体も字下げしません（`block:G`、`  b`、`end;`、U+2028、`%% c`）。
 落とすとき（`end`、`end %%{x}%%`）は、複合ブロックを通常どおり整形します。
 複合ブロックの頭は、後ろに必ず文（少なくとも `end`）が続くので、
-前に `%%` があるときも、`%%` が頭に接するときも空白を挟んで続くときも、
-U+2028 や U+2029 を残し、通常どおり整形します（`block:G%% x`、U+2028、
-`%% c` は `block: G%% x`、U+2028、`%% c` になり、
-`block:G %% x` は `block: G %% x` になります）。
+コメント行の後に空行があるときも、前に `%%` があるときも、
+`%%` が頭に接するときも空白を挟んで続くときも、U+2028 や U+2029 を残し、
+通常どおり整形します（`block:G%% x`、U+2028、`%% c` は `block: G%% x`、U+2028、
+`%% c` になり、`block:G %% x` は `block: G %% x` になります）。
 コメント行にある 2 つ目の U+2028 や U+2029（`b`、U+2028、`%% c`、U+2028、
 `%% d`）は、次の改行までのコメントの一部なので、後ろに何が続いても（何もない、
 コメント、文のテキスト）書かれたまま残ります。
@@ -2371,7 +2371,7 @@ U+2028 や U+2029 を残し、通常どおり整形します（`block:G%% x`、U
 1 つのときと同じく上の規則に従い、U+2029 が 2 つのときも同じです。
 1 つ目を落とすときは両方を落とし、改行が 1 つ残り、
 1 つ目が残るときは（`b %% x`、`b;`、
-コメント行の後に文がある `b`）両方が残ります。
+コメント行の次の行に文がある `b`）両方が残ります。
 文が続くときの色は、文がコメント行のすぐ後の行にあれば書かれたまま残り、空行、
 空白だけの行、ディレクティブの行が文のすぐ前にあれば小文字になります。
 これらの行の色の大文字小文字は、色の規則が与えるとおりです。
@@ -2469,18 +2469,18 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: block: color-before-a-ls-comment-line-that-a-statement-follows]
 [test: block: color-before-a-semicolon-that-the-line-rule-ignores-in-a-classdef-that-whitespace-and-a-line-break-join]
 [test: block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef]
-[test: block: style-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color]
-[test: block: style-ps-before-a-comment-and-a-directive-line-keeps-the-ps-and-lowers-the-color]
-[test: block: classdef-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color]
+[test: block: style-ls-before-a-comment-and-a-directive-line-is-dropped]
+[test: block: style-ps-before-a-comment-and-a-directive-line-is-dropped]
+[test: block: classdef-ls-before-a-comment-and-a-directive-line-is-dropped]
 [test: block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped]
-[test: block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
+[test: block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-is-dropped]
 [test: block: style-ls-before-a-comment-line-a-directive-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
 [test: block: style-ls-before-a-comment-line-a-directive-line-and-a-comment-line-at-the-end-is-dropped]
 [test: block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-statement-keeps-the-lines]
-[test: block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-keeps-the-ls]
+[test: block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-is-dropped]
 [test: block: style-ls-before-two-comment-lines-and-a-statement-keeps-the-lines]
-[test: block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-keeps-the-ls-and-lowers-the-color]
-[test: block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
+[test: block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-is-dropped]
+[test: block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-is-dropped]
 [test: block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]
 [test: block: style-ls-before-a-comment-line-an-empty-line-and-a-comment-line-at-the-end-is-dropped]
 [test: block: style-ls-before-a-comment-line-and-a-whitespace-only-line-at-the-end-is-dropped]
@@ -2499,9 +2499,9 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a color that a semicolon touches before a U+2028 and a comment line in a class definition, a statement after the comment line]
 [test: a color that a semicolon touches before a U+2029 and a comment line in a style statement, nothing after the comment line]
 [test: a color that a semicolon touches before a U+2028 and a comment line in a style statement, and a second style statement after the comment line]
-[test: a directive line after two comment lines, to the end of the text, after a style statement and a U+2028]
-[test: a directive line after an empty line, to the end of the text, after a style statement and a U+2028]
-[test: a directive line and an empty line, to the end of the text, after a style statement and a U+2028]
+[test: a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
+[test: a directive line after an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
+[test: a directive line and an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a no-break space between a color and the semicolon in a class definition that a line break joins stays as written]
 [test: U+3000 between a color and the semicolon in a class definition that a line break joins stays as written]
 [test: U+3000 and a character after a color in a class definition that a line break joins stays as written]
@@ -2577,7 +2577,7 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is as written]
 [test: a line that holds a semicolon and a character after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is as written]
 [test: a directive and a semicolon on a line after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is as written]
-[test: an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case]
+[test: an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case]
 [test: a comment line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is as written]
 [test: a node and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]

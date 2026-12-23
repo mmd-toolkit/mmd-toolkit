@@ -19831,6 +19831,9 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 空白だけの行しか続かないときに自分の行に置かれ、
 間に空行を挟まずに文が続くときは、
 書かれたまま残ります（[Title](./treemap.ja.md#title)を参照）。
+ヘッダー、ブロックを開く行、コメント行の後も続く文は、
+コメント行の後に空行があるときも U+2028 か U+2029 を残します。
+`block:G`、U+2028、`%% c`、空行、`b`、`end` の複合ブロックの頭がその例です。
 整形は止まりません。
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment]
@@ -19866,6 +19869,18 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 [test: a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line]
 [test: a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text]
 [test: a radar chart: a U+2028 or U+2029 before a comment at the end of the text, after a title or an accessibility line]
+
+[test: flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+
+[test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
+[test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
+[test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays]
 
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。

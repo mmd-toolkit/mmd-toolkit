@@ -1595,7 +1595,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, and a statement",
     "flowchart TD\nB --> C\u2028%% c\n\n;\nD --> E\n",
-    "flowchart TD\n  B --> C\u2028%% c\n\n  D --> E\n",
+    "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -1635,7 +1635,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "block: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "block-beta\nA B\u2028%% c\n\n;\n",
-    "block-beta\n  A B\u2028%% c\n\n  ;\n",
+    "block-beta\n  A B\n  %% c\n\n  ;\n",
   ],
   [
     "treeview: a title, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -6863,19 +6863,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
-    "block: style-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
-    "block: style-ps-before-a-comment-and-a-directive-line-keeps-the-ps-and-lowers-the-color",
+    "block: style-ps-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2029%% c\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2029%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
-    "block: classdef-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color",
+    "block: classdef-ls-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n%%{x}%%\n",
-    "block-beta\n  classDef c fill:#abc\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  classDef c fill: #abc\n  %% c\n  %%{x}%%\n",
   ],
   [
     "block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped",
@@ -6883,9 +6883,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  b\n",
   ],
   [
     "block: style-ls-before-a-comment-line-a-directive-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
@@ -6903,9 +6903,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%%{x}%%\n%% d\nb\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-keeps-the-ls",
+    "block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n%% d\n%%{y}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n%% d\n%%{y}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n  %% d\n  %%{y}%%\n",
   ],
   [
     "block: style-ls-before-two-comment-lines-and-a-statement-keeps-the-lines",
@@ -6913,14 +6913,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%% d\nb\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%% d\n\nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%% d\n\n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n\n  b\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n  \nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n  \n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  b\n",
   ],
   [
     "block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped",
@@ -7203,19 +7203,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c fill:#f00,stroke:#ABC;;\n",
   ],
   [
-    "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028",
+    "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%% d\n%% e\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%% d\n%% e\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n  %% e\n  %%{x}%%\n",
   ],
   [
-    "a directive line after an empty line, to the end of the text, after a style statement and a U+2028",
+    "a directive line after an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  %%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  %%{x}%%\n",
   ],
   [
-    "a directive line and an empty line, to the end of the text, after a style statement and a U+2028",
+    "a directive line and an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
     "a no-break space between a color and the semicolon in a class definition that a line break joins stays as written",
@@ -8018,9 +8018,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%%{y}%%;\n",
   ],
   [
-    "an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case",
+    "an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\n;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  ;\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  ;\n",
   ],
   [
     "a directive line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case",
@@ -8728,6 +8728,80 @@ describe("a state diagram with a semicolon that a line keeps", () => {
 
 describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * mermaid.js removes directive lines, so a comment line after U+2028 that only
+ * such lines follow goes to a line of its own (docs/compatibility.md, A comment
+ * line after U+2028 or U+2029).
+ */
+describe("a comment line that only directive lines follow", () => {
+  it.each([
+    [
+      "flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n%%{x}%%\n",
+      "flowchart LR\n  A\n  %% c\n  %%{x}%%\n",
+    ],
+    [
+      "flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n%% d\n%%{x}%%\n",
+      "flowchart LR\n  A\n  %% c\n  %% d\n  %%{x}%%\n",
+    ],
+    [
+      "class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n%%{x}%%\n",
+      "classDiagram\n  class A\n  %% c\n  %%{x}%%\n",
+    ],
+    [
+      "class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n%% d\n%%{x}%%\n",
+      "classDiagram\n  class A\n  %% c\n  %% d\n  %%{x}%%\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * A comment line after U+2028 that an empty line follows goes to a line of its
+ * own, but a header and a statement that goes on past it stay as written
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+describe("a comment line that an empty line follows", () => {
+  it.each([
+    [
+      "flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n\nB\n",
+      "flowchart LR\n  A\n  %% c\n\n  B\n",
+    ],
+    [
+      "class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n\nclass B\n",
+      "classDiagram\n  class A\n  %% c\n\n  class B\n",
+    ],
+    [
+      "block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
+      "block-beta\na\u2028%% c\n\nb\n",
+      "block-beta\n  a\n  %% c\n\n  b\n",
+    ],
+    [
+      "block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped",
+      "block-beta\na\u2028%% c\n%%{x}%%\n\nb\n",
+      "block-beta\n  a\n  %% c\n  %%{x}%%\n\n  b\n",
+    ],
+    [
+      "flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays",
+      "flowchart LR\nsubgraph S\u2028%% c\n\nB\nend\n",
+      "flowchart LR\n  subgraph S\u2028%% c\n\n    B\n  end\n",
+    ],
+    [
+      "flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays",
+      "flowchart LR\nA\u2028%% c\n\n-->B\n",
+      "flowchart LR\n  A\u2028%% c\n\n-->B\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

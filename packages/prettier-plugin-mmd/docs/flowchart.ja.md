@@ -4148,6 +4148,10 @@ U+2028 か U+2029 の後のコメント行が次の行をその行につなぐ�
 またはコメント行のすぐ後の行に `;` があるときです。
 後者の `;` は、コメント行がつなぐ行に残り、書かれたまま印字します。
 `B --> C`、U+2028、`%% c`、改行、`;` は、そのまま印字します。
+コメント行の後に空行があるときは、そうせずに、コメント行を自分の行に置きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 `;` と空白とコメント行だけが続き、コメント行のすぐ後の行に `;` がないときは、
 その `;` とその後のコメント行はテキストではありません。
 コメント行の前にあるものは、それらがないものとして印字し、
@@ -4160,8 +4164,9 @@ agentflow、sequence、quadrant、XY の図には、
 その flowchart と swimlane 図の形を先例として同じ形を与えます。
 そのほかの図の種類では、`;` はテキストか、それだけで 1 つの文で、
 コメント行の後のどこにあってもテキストとして数えます。
-文、U+2028、`%% c`、空行、`;` の行は、state 図、block 図、treeView で、
+文、U+2028、`%% c`、空行、`;` の行は、state 図と treeView では、
 そのまま印字します。
+block 図は、そこでコメント行を自分の行に置きます。
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon]
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon, in a header without a semicolon]
