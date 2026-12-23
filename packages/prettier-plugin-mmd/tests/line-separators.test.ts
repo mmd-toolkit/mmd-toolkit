@@ -2900,7 +2900,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of a style that a comment line cuts from its keyword, where the text ends after it",
     "erDiagram\nA\nstyle A \n%% c\nfill:#F00,stroke:#ABC\n",
-    "erDiagram\n  A\n  style A \n    %% c\n    fill:#f00,stroke:#abc\n",
+    "erDiagram\n  A\n  style A \n    %% c\n    fill: #f00, stroke: #abc\n",
   ],
   [
     "a color that characters follow after whitespace in a class definition that whitespace and a line break join",
@@ -4730,22 +4730,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive has a space on each side",
     "erDiagram\nA\nstyle A\u2028%%{x}%%  fill:red\n",
-    "erDiagram\n  A\n  style A\u2028 %%{x}%% fill:red\n",
+    "erDiagram\n  A\n  style A\u2028 %%{x}%% fill: red\n",
   ],
   [
     "U+2029 and a directive in the gap between the name of a style statement and its styles of an ER diagram: the directive has a space on each side",
     "erDiagram\nA\nstyle A\u2029%%{x}%%  fill:red\n",
-    "erDiagram\n  A\n  style A\u2029 %%{x}%% fill:red\n",
+    "erDiagram\n  A\n  style A\u2029 %%{x}%% fill: red\n",
   ],
   [
     "U+2028 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive has a space on each side",
     "erDiagram\nA\nclassDef c\u2028%%{x}%%  fill:red\n",
-    "erDiagram\n  A\n  classDef c\u2028 %%{x}%% fill:red\n",
+    "erDiagram\n  A\n  classDef c\u2028 %%{x}%% fill: red\n",
   ],
   [
     "U+2029 and a directive in the gap between the name of a class definition and its styles of an ER diagram: the directive has a space on each side",
     "erDiagram\nA\nclassDef c\u2029%%{x}%%  fill:red\n",
-    "erDiagram\n  A\n  classDef c\u2029 %%{x}%% fill:red\n",
+    "erDiagram\n  A\n  classDef c\u2029 %%{x}%% fill: red\n",
   ],
   [
     "U+2028 and a directive in the gap between the name of a class statement and its class of an ER diagram: the directive has a space on each side",
@@ -4880,22 +4880,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 and a directive in the gap between the keyword of a style statement and its name of an ER diagram: the gap stays as written",
     "erDiagram\nA\nstyle\u2028%%{x}%%  A fill:red\n",
-    "erDiagram\n  A\n  style\u2028%%{x}%%  A fill:red\n",
+    "erDiagram\n  A\n  style\u2028%%{x}%%  A fill: red\n",
   ],
   [
     "U+2029 and a directive in the gap between the keyword of a style statement and its name of an ER diagram: the gap stays as written",
     "erDiagram\nA\nstyle\u2029%%{x}%%  A fill:red\n",
-    "erDiagram\n  A\n  style\u2029%%{x}%%  A fill:red\n",
+    "erDiagram\n  A\n  style\u2029%%{x}%%  A fill: red\n",
   ],
   [
     "U+2028 and a directive in the gap between the keyword of a class definition and its name of an ER diagram: the gap stays as written",
     "erDiagram\nA\nclassDef\u2028%%{x}%%  c fill:red\n",
-    "erDiagram\n  A\n  classDef\u2028%%{x}%%  c fill:red\n",
+    "erDiagram\n  A\n  classDef\u2028%%{x}%%  c fill: red\n",
   ],
   [
     "U+2029 and a directive in the gap between the keyword of a class definition and its name of an ER diagram: the gap stays as written",
     "erDiagram\nA\nclassDef\u2029%%{x}%%  c fill:red\n",
-    "erDiagram\n  A\n  classDef\u2029%%{x}%%  c fill:red\n",
+    "erDiagram\n  A\n  classDef\u2029%%{x}%%  c fill: red\n",
   ],
   [
     "U+2029 and a directive with a space after it in the gap between the type and the name of an ER attribute",

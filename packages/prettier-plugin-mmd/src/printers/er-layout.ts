@@ -518,14 +518,17 @@ export function layoutErStatement(
     return keptAsWritten(start, end)
   }
   const kept = findKeptStretches(source, statement)
-  // A statement with a kept line break keeps its styles as written: printing
-  // them changes whether joining its lines is safe, so a second pass would
-  // join them.
+  // A statement with a kept line break and a `;` keeps its styles as written:
+  // printing them changes whether joining its lines is safe, so a second pass
+  // would join them. Without a `;`, the line rule ignores nothing, and the
+  // line breaks beside comments and directives are kept either way.
   const styles = withoutDroppedSeparator(source, written, statement.range[1])
   const printsStyles =
     styles.length > 0 &&
-    !keepsLineBreaks &&
-    styleUnitsCanCompact(source, start, end, styles)
+    (!keepsLineBreaks || !source.text.slice(start, end).includes(";")) &&
+    // A comment or a directive before the first style leaves the styles as
+    // they are read.
+    styleUnitsCanCompact(source, styles[0].range[0], end, styles)
   if (printsStyles)
     for (const [index, style] of styles.entries())
       kept.push({
