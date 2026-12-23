@@ -42,6 +42,11 @@ import {
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
+import {
+  findFirstIndex,
+  findSeparatorGapAround,
+  isSeparatorGapBeforeMark,
+} from "./source.ts"
 import type { Source } from "./source.ts"
 import {
   normalizeBlankLabels,
@@ -768,13 +773,62 @@ function addClickKeptStretches(
       ? addBlankCallbackRule(source, statement, rules)
       : null
   if (parentheses === null) {
-    kept.push({ start: idsStart, end })
+    keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
     return
   }
-  kept.push(
+  keepWithSeparatorGaps(
+    source,
     { start: idsStart, end: parentheses.opening.range[1] },
-    { start: parentheses.closing.range[0], end },
+    kept,
+    rules,
   )
+  keepWithSeparatorGaps(
+    source,
+    { start: parentheses.closing.range[0], end },
+    kept,
+    rules,
+  )
+}
+
+/**
+ * Adds a stretch of a click statement that is printed as written, except that
+ * a gap of U+2028 or U+2029 before a string of the statement is printed as one
+ * space (`isSeparatorGapBeforeMark`; docs/sequence.md, Line separators).
+ */
+function keepWithSeparatorGaps(
+  source: Source,
+  stretch: Atom,
+  kept: Atom[],
+  rules: Map<number, GapRule>,
+): void {
+  let start = stretch.start
+  const { tokens } = source.root
+  for (
+    let index = findFirstIndex(
+      tokens,
+      (token) => token.range[0] > stretch.start,
+    );
+    index < tokens.length && tokens[index].range[1] <= stretch.end;
+    index++
+  ) {
+    const token = tokens[index]
+    if (token.type !== "String") continue
+    const gapStart = findSeparatorGapAround(
+      source,
+      token.range[0],
+      token.range[0],
+      start,
+    ).start
+    if (
+      gapStart === start ||
+      !isSeparatorGapBeforeMark(source, gapStart, token.range[0])
+    )
+      continue
+    kept.push({ start, end: gapStart })
+    rules.set(token.range[0], "space")
+    start = token.range[0]
+  }
+  kept.push({ start, end: stretch.end })
 }
 
 /** Agentflow statements use flowchart's shared graph spacing and atom printer. */

@@ -1022,12 +1022,15 @@ Keep physical newlines, internal blank lines and continuation columns inside
 strings and EBNF special sequences. These values are indivisible atoms and gain
 no structural indentation on their later lines. PEG predicate labels also stay
 as written. Description body indentation and exterior edges use the shared
-description rule. A separate `}` aligns with its statement.
+description rule. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: railroad/description-blocks/brace-on-a-later-line]
 
@@ -1338,37 +1341,45 @@ railroad/description-blocks/ir-edges] [fixture:
 railroad/description-blocks/peg-edges]
 
 In a block with a text over several lines, ordinary description body and
-standalone comment lines align one level inside the statement: the Db removes
-indentation after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this level: mermaid.js reads these lines without their indentation, so
-they are lines inside a block, one level deeper than the line that opens it.
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one; a line of whitespace only becomes an empty
-line. The formatter keeps the spaces and tabs at the end of a line of text as
-written. The formatter keeps them as written also in the places where they meet
-another rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+standalone comment lines align one level inside the line that holds the `{`: the
+Db removes indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. A separate
+`}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
-[fixture: railroad/description-blocks/blank-lines-at-the-ends-kept] [fixture:
-railroad/description-blocks/blank-line-run-kept] [fixture:
+[fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+railroad/description-blocks/blank-line-run-collapsed] [fixture:
 railroad/description-blocks/brace-on-a-later-line]
 
 [fixture: railroad/description-blocks/abnf-lines] [fixture:

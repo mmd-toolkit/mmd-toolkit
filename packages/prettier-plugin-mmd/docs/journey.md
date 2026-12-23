@@ -59,15 +59,15 @@ it. A header at the first column is easier to find than an indented one.
 [fixture: indentation/header-leading-whitespace]
 
 Values kept as written retain their columns. Description-body lines instead
-stand one step inside their statement (see
+stand one step inside the line that holds the `{` (see
 [Multi-line values](#multi-line-values)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+a block, one level deeper than the line that opens it. A separate `}` stands at
+the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: indentation/description-block-under-a-section]
 
@@ -818,14 +818,14 @@ A block on one line follows
 [fixture: accessibility-statements/block-text-on-opening-line]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+line that holds the `{`: mermaid.js discards indentation after LF from the
+description. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it. A separate
+`}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -915,12 +915,11 @@ empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside]
 
-A block with a directive or a comment line keeps its contents and line breaks,
-with body indentation under
-[Accessibility statements](#accessibility-statements).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line in a description block one level deeper than the line that opens
-it, as Prettier prints the lines inside a block.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line in a description block one level deeper than the line
+that opens it, as Prettier prints the lines inside a block.
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
@@ -1070,14 +1069,15 @@ T
 
 ### Multi-line values
 
-Keep the text and line breaks of an `accDescr` block, and align its body lines
-one step inside the statement, as described in
-[Accessibility statements](#accessibility-statements).
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Align its body lines one step inside the line that holds the `{`, as
+described in [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
-these lines, since mermaid.js reads them without their indentation, and keeps
-the line breaks between the lines of text, since mermaid.js keeps them in the
-value. Spaces before an internal LF in an `accDescr` block remain in the Db,
-while mermaid.js discards indentation after LF. Those spaces stay as written.
+these lines, since mermaid.js reads them without their indentation. Spaces
+before an internal LF in an `accDescr` block remain in the Db, while mermaid.js
+discards indentation after LF. The formatter drops those spaces and tabs (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:
 multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -1111,16 +1111,16 @@ journey
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops other whitespace at the end of the last line of text, such
 as a no-break space; at the end of another line of text, a no-break space and a
 U+3000 change the accessible text, so they stay as written.
@@ -1134,6 +1134,29 @@ multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: journey no-break-space-at-line-ends] [test: accessibility blocks:
 journey whitespace-before-line-separators-kept]
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
+multi-line-values/brace-on-a-later-line-directive-only] [fixture:
+multi-line-values/brace-on-a-later-line-comment-inside-only] [fixture:
+multi-line-values/brace-on-the-next-line] [fixture:
+multi-line-values/brace-after-a-directive]
+
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body.
+
+[fixture: multi-line-values/blank-line-run-collapsed] [fixture:
+multi-line-values/blank-lines-at-the-start-dropped] [fixture:
+multi-line-values/blank-lines-at-the-end-dropped]
 
 ### Whitespace between tokens
 
@@ -1462,10 +1485,11 @@ journey
 U+2028 and U+2029 are whitespace between the units of a user journey and
 characters of a text. Between statements they are a line break like any
 whitespace: the statements go to lines of their own. A gap inside a statement
-that holds one is printed as written, and so is a text: a description, a title,
-a section name, the ignored data, and an accessibility text keep them. The
-examples are written as strings, in which `\u2028` is U+2028 and `\n` is a line
-break.
+that holds one is printed as written, except where
+[Line separators](./sequence.md#line-separators) prints it as spaces and tabs
+are, and so is a text: a description, a title, a section name, the ignored data,
+and an accessibility text keep them. The examples are written as strings, in
+which `\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 between the header and a statement] [test: U+2028 between a
 description block and a task] [test: U+2028 inside a task description] [test:

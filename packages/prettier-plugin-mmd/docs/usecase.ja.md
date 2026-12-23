@@ -1457,8 +1457,10 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 `accTitle: first last` では異なるタイトルのテキストを描くためです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-複数行の `accDescr` ブロックで、最後を除くテキスト行の末尾の空白は、
-書かれたまま残します。
+複数行の `accDescr` ブロックのテキスト行の末尾の空白とタブは落とします。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 空と空白だけの行は、値のないコロン形式にします。
 空のアクセシビリティ行はコロンで終わり、その後ろの空白は行末の空白になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -1475,13 +1477,12 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
-説明ブロックは、本文行を文より 1 段深くします。
+説明ブロックは、本文行を `{` のある行より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 コメント行だけが入ったブロックも同じ配置です。
 mermaid.js は説明から行送り後の字下げを除きます。
@@ -1495,9 +1496,8 @@ mermaid.js は説明から行送り後の字下げを除きます。
 
 `}` の前の空白はテキストではありません。
 コメント行の後でも、毎回の整形で `}` を文と同じ段にそろえます。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 
 [fixture: direction-and-accessibility/block-comment-line-after-the-text]
@@ -1796,20 +1796,20 @@ usecase-beta
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1824,6 +1824,16 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: direction-and-accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: usecase no-break-space-at-line-ends]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
+
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
+
+[fixture: direction-and-accessibility/blank-line-run-collapsed]
+[fixture: direction-and-accessibility/blank-lines-at-the-start-dropped]
+[fixture: direction-and-accessibility/blank-lines-at-the-end-dropped]
 
 ### Blank lines
 

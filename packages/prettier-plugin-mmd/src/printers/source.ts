@@ -185,6 +185,63 @@ export function isLineSeparator(character: string | undefined): boolean {
 }
 
 /**
+ * Whether a character can stand in a gap that holds a U+2028 or a U+2029: the
+ * two characters themselves, and spaces, tabs, and other whitespace that ends
+ * no line.
+ */
+export function isSeparatorGapCharacter(
+  character: string | undefined,
+): boolean {
+  return isLineSeparator(character) || isInlineWhitespace(character)
+}
+
+/**
+ * The extent of the gap that stands around `from` and `to`: the offset where
+ * the characters of a gap (`isSeparatorGapCharacter`) that end at `from` start,
+ * not before `lowerBound`, and the offset where those that start at `to` end.
+ */
+export function findSeparatorGapAround(
+  source: Source,
+  from: number,
+  to: number,
+  lowerBound: number,
+): { readonly start: number; readonly end: number } {
+  let start = from
+  while (start > lowerBound && isSeparatorGapCharacter(source.text[start - 1]))
+    start--
+  let end = to
+  while (end < source.text.length && isSeparatorGapCharacter(source.text[end]))
+    end++
+  return { start, end }
+}
+
+/**
+ * The marks that no word follows in a statement: a bracket, a parenthesis, a
+ * bar, a quote, and a colon.
+ */
+const marksAfterSeparators = '[]()|":'
+
+/**
+ * Whether the text from `from` to `to` is a gap that holds a U+2028 or a U+2029
+ * with spaces, tabs, and other whitespace that does not end a line, before a
+ * mark that no word follows. mermaid.js reads such a gap as it reads spaces,
+ * so it is printed as the gap of spaces is (docs/sequence.md, Line
+ * separators). The mark is the first character that the text after the gap is
+ * printed with, which is not the written one where the text is respelled.
+ */
+export function isSeparatorGapBeforeMark(
+  source: Source,
+  from: number,
+  to: number,
+  printedFirst: string = source.text.charAt(to),
+): boolean {
+  if (printedFirst === "" || !marksAfterSeparators.includes(printedFirst))
+    return false
+  const gap = [...source.text.slice(from, to)]
+  return gap.some(isLineSeparator) && gap.every(isSeparatorGapCharacter)
+}
+
+/**
  * Whether a character is an ASCII letter, an ASCII digit, or `_`: the
  * characters that the lexers read as a word (common.md, Notation).
  */

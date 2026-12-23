@@ -3893,8 +3893,8 @@ the directive on its line, the line stays as written.
 [test: architecture description: U+2029 before a directive and comment, an empty
 line and an empty block at the end]
 
-The line that holds the `{` after a comment or a directive stands at the level
-of its statement.
+The line that holds the `{` after a comment or a directive on a line of its own
+stands at the level of that comment or directive.
 
 [fixture: architecture/description-blocks/opener-trivia] [test:
 architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -3937,45 +3937,53 @@ every line inside a block at that level.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does
-not hold. A separate `}` stands at the level of the `accDescr`. The contents and
-line breaks of a block that holds a directive are kept as written. Ordinary
-description body and standalone comment lines align one level inside the
-statement, since the Db removes indentation after LF. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs at the end of a line of text as written. The formatter
-keeps them as written also in the places where they meet another rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+not hold. A separate `}` stands at the level of the line that holds the `{`. The
+contents of a directive in a block are kept as written. Ordinary description
+body and standalone comment lines align one level inside the line that holds the
+`{`, since the Db removes indentation after LF. Print the lines of an `accDescr`
+block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 The whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
-block and stand one level inside the statement. Rule 1 keeps the line breaks
-between the lines of text. The formatter keeps a run of empty lines and the
-empty lines at the start and the end of the block as written. Directives and
-shared removed comment regions keep their complete source. The interior of a
-directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. A separate closer aligns with the statement; the first closing
-brace still ends the value.
+block and stand one level inside the line that holds the `{`. Rule 1 keeps the
+line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. Directives and shared removed
+comment regions keep their complete source. The interior of a directive stays as
+written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. A separate closer aligns with the line
+that holds the `{`; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement.
+or a directive stands on a line of its own before the `{`, the line of its own
+that the `{` stands on, which stands at the level of that comment or directive
+(the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+give that level).
 
-[fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
+[fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:
+description-blocks/blank-lines-at-the-start-dropped] [fixture:
+description-blocks/blank-lines-at-the-end-dropped] [fixture:
 architecture/description-blocks/directive-star-interior-kept]
 
 [fixture: architecture/description-blocks/asymmetric] [fixture:

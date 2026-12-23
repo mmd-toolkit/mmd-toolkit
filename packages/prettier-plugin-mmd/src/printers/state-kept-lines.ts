@@ -5,10 +5,12 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
+  printsSeparatorGapBeforeMarkAsSpaces,
 } from "./kept-lines.ts"
 import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findSeparatorGapAround,
   findStructuralToken,
   findTokenStartingAt,
   isWhitespace,
@@ -73,15 +75,20 @@ export function findStateKeptLines(source: Source): KeptLines {
  * `b <<fork>>` is the state name `a` and the fork `b`, and with a space in
  * place of the U+2028, the fork `a b` (diagrams/state.md, The state
  * context). Such a line is printed as written (docs/state.md, Line
- * separators).
+ * separators), except a line whose every such character stands in a gap that
+ * is printed as spaces and tabs are (see `separatorGapBeforeMarkEnd`), and
+ * which is no `classDef` line.
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   const compactedInteriors: Range[] = []
+  const classDefLines = new Set<number>()
   // Empty descriptions have no text whose reading a separator can change.
   // Keep other separators on the same line protected (docs/state.md,
   // Line separators and Multi-line values).
   walk(source.root.body, (node) => {
+    if (node.type === "StateClassDefStatement")
+      classDefLines.add(lineStartOf(source, node.range[0]))
     if (
       node.type !== "StateAccDescrBlockStatement" ||
       node.value !== null ||
@@ -106,10 +113,38 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         ([start, end]) => start <= offset && offset < end,
       )
     ) {
-      lines.add(lineStartOf(source, offset))
+      const line = lineStartOf(source, offset)
+      const gapEnd = separatorGapBeforeMarkEnd(source, line, offset)
+      if (gapEnd === undefined || classDefLines.has(line)) lines.add(line)
+      else offset = gapEnd
     }
   }
   return lines
+}
+
+/**
+ * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
+ * printed as spaces and tabs are, and no text of the line can read the
+ * character differently: the gap stands after a token of the line, before a
+ * mark, and no direction line can start after it
+ * (`printsSeparatorGapBeforeMarkAsSpaces`; docs/state.md, Line separators).
+ */
+function separatorGapBeforeMarkEnd(
+  source: Source,
+  line: number,
+  offset: number,
+): number | undefined {
+  const { start, end } = findSeparatorGapAround(
+    source,
+    offset,
+    offset + 1,
+    line,
+  )
+  return start > line &&
+    source.text.slice(line, start).trim() !== "" &&
+    printsSeparatorGapBeforeMarkAsSpaces(source, start, end)
+    ? end
+    : undefined
 }
 
 /**

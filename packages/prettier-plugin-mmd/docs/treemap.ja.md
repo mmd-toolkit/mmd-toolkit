@@ -1601,28 +1601,37 @@ Prettier は `class A{}` を `class A {}` と印字します。
 囲む文字がないときは余白が不要なためです。
 開始記号前の普通の空白は詰めます。
 コメントやディレクティブの中身と境界、内部の空行は保ちます。
-本文行は文より 1 段深くそろえます。
+本文行は`{` のある行より 1 段深くそろえます。
 Mermaid が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 規則 1 は、テキストの行の間の改行を残します。
-整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 本文も設定の字下げを使い、タブと幅 0 の正の最小段幅も同じです。
-別行の開始記号は文の列にそろえます。
-独立した行の `}` は文と同じ段に置きます。
+別行の開始記号は、前に独立した行にあるコメントかディレクティブにそろえます。
+`accDescr` の行にディレクティブがあるときは、`{` を文より 1 段内側に置きます。
+独立した行の `}` は `{` のある行と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この深さを与えます。
 閉じる行を `{` のある行と同じ段に置く形で、
 Prettier がブロックを閉じる行を印字する形です。
-`{` のある行は、`accDescr` の行か、
-`{` の前にコメントかディレクティブがあるときは、文と同じ段の後の行です。
+`{` のある行は、`accDescr` の行か、`{` の前に、
+コメントかディレクティブが独立した行にあるときは、`{` が置かれた自分の行で、
+そのコメントやディレクティブと同じ段に置きます。
+その段は、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 最初の `}` がブロックを閉じます。
 字下げして書かれていないブロックは行頭に置いて印字し、
 本文はその 1 段内側に置きます。
 詳しくは [タイトル](#title) を参照してください。
 
-[fixture: treemap/description-blocks/blank-lines-at-the-ends-kept]
+[fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: treemap/description-blocks/brace-on-a-later-line]
+[fixture: treemap/description-blocks/brace-on-a-later-line-comment-only]
 
 [fixture: treemap/description-blocks/block-touching-with-text-fixed]
 [fixture: treemap/description-blocks/empty]
@@ -1636,7 +1645,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: treemap/description-blocks/right-touching]
 
 [fixture: treemap/description-blocks/continuation]
-[fixture: treemap/description-blocks/blank-line-run-kept]
+[fixture: treemap/description-blocks/blank-line-run-collapsed]
 
 [fixture: treemap/description-blocks/body-tabs]
 
@@ -1679,17 +1688,20 @@ accDescr {
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-整形器は、テキストの行末の空白とタブを書かれたまま残します。
-整形器は、その空白とタブを、他の規則と出会う場所でも書かれたまま残します。
-その場所は
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
+詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 
