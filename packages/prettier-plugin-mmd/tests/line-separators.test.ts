@@ -40556,7 +40556,7 @@ describe("style semicolons", () => {
     [
       "treemap classDef: a directive before the separators",
       "treemap\nclassDef zz color:red%%{x}%%\u2028\u2029 %% d;\n",
-      "treemap\n  classDef zz color:red%%{x}%%\u2028\u2029 %% d;\n",
+      "treemap\n  classDef zz color: red%%{x}%%\u2028\u2029 %% d;\n",
     ],
     [
       "pie accTitle: two separators before a comment that ends in a semicolon",

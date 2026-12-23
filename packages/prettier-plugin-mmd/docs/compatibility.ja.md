@@ -7019,7 +7019,7 @@ treemap の図は、ディレクティブを始めない `%%` の後ろでは文
 [fixture: er/styles-and-classes/directive-touching-last-style]
 [fixture: flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
-[fixture: treemap/styles/directive-line-kept]
+[fixture: treemap/styles/directive-line-formatted]
 [fixture: flowchart/colors/colors-next-to-comment-marks-and-directives]
 [fixture: agentflow/single-space-gaps/style-directive-before-the-styles-kept]
 [fixture: flowchart/whitespace-between-tokens/style-directive-before-the-styles]
@@ -21891,8 +21891,9 @@ treemap で対象にする版で同じに描かれました（詳しくは
 class style は、[Styles](./treemap.ja.md#styles) に従って印字します。
 コロン、コンマ、語の間の連なり、末尾の空白を整えます。
 名前と値のまわりの空白以外も印字で変わるスタイルは、書かれたまま残します。
-それは、コンマの間や最後の後ろにある空のスタイルと、`;` を持つスタイルと、
-ディレクティブのある行のスタイルです。
+それは、コンマの間や最後の後ろにある空のスタイルと、`;`、ディレクティブ、
+コメントのいずれかを持つスタイルと、
+`#` があって残る `;` もある行のスタイルです。
 class の再定義、空代入、未解決の selector、元順を保ちます。
 
 同じ class の同じ性質を指定する 2 つのクラス定義を入れ替えると、図が変わります。

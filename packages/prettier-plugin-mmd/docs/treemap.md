@@ -832,25 +832,30 @@ whitespace around the names and the values. An empty style between two commas,
 or after the last one, stays: without it, every version that counts draws the
 statement differently (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A style that holds a `;`, or that has a directive on its line, stays too (a `%%`
-that starts no directive, after the last style and before any U+2028 or U+2029,
-does not keep it: it is part of that style, and the statement is formatted as
-usual, see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
-a `;` there may be ignored by the line rule of mermaid.js, which reads the
-whitespace between a `:` and a later `#`, and a second formatting must find the
-same text. Spaces, tabs, and form feeds after a directive at the end of that
+A style that holds a `;`, or that has a directive or a comment inside it, stays
+too (a `%%` that starts no directive, after the last style and before any U+2028
+or U+2029, does not keep it: it is part of that style, and the statement is
+formatted as usual, see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+So does a style on a line that holds a `#` and a `;` that the formatter keeps:
+the line rule of mermaid.js reads the whitespace between a `:` and a later `#`,
+and a second formatting must find the same text. Elsewhere a directive or a kept
+`;` does not change how the style is printed: `classDef zz fill : #f00` with a
+directive after it is printed `classDef zz fill: #f00` with the same directive,
+and `classDef aa fill:red;%%{init: {}}%%` is printed
+`classDef aa fill: red;%%{init: {}}%%`. A directive at the end of a style is no
+part of it. Spaces, tabs, and form feeds after a directive at the end of that
 line are dropped like the whitespace at the end of other lines, unless a
 character that CSS does not read as whitespace is in the whitespace at the end
 of the style, before or after the directive: all the whitespace after the
-directive then stays as written. The spacing inside the style stays as written.
-The whitespace that separates the style from the name of the class is not part
-of the style (see [Style gaps](#style-gaps)).
+directive then stays as written. The spacing inside a style that stays is as
+written. The whitespace that separates the style from the name of the class is
+not part of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
 treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
-treemap/styles/directive-line-kept] [fixture:
+treemap/styles/directive-line-formatted] [fixture:
 treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace

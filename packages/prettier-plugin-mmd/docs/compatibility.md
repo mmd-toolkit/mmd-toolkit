@@ -6905,7 +6905,7 @@ er/styles-and-classes/directive-before-next-line] [fixture:
 er/styles-and-classes/directive-touching-last-style] [fixture:
 flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
-[fixture: treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/directive-line-formatted] [fixture:
 flowchart/colors/colors-next-to-comment-marks-and-directives] [fixture:
 agentflow/single-space-gaps/style-directive-before-the-styles-kept] [fixture:
 flowchart/whitespace-between-tokens/style-directive-before-the-styles] [fixture:
@@ -21901,14 +21901,15 @@ are printed as [Styles](./treemap.md#styles) says: the colon, the commas, the
 runs between words, and the whitespace at the end are tidied, and a style stays
 as written where printing it could change more than the whitespace around the
 names and the values (an empty style between two commas or after the last one, a
-style that holds a `;`, or a directive on its line). Retain repeated classes,
-empty assignments, unresolved selectors and source order. Swapping two class
-definitions of one class that set the same property changes the drawing.
-Swapping two `title` assignments changes the drawing. Swapping two `accTitle`
-lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
-text. Common values and description blocks use shared exterior spacing while
-retaining internal text and trivia, except that a run of spaces and tabs inside
-the text of a `title` or an `accDescr` is printed as one space (see
+style that holds a `;`, a directive, or a comment, and a style on a line that
+holds a `#` and a `;` that stays). Retain repeated classes, empty assignments,
+unresolved selectors and source order. Swapping two class definitions of one
+class that set the same property changes the drawing. Swapping two `title`
+assignments changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text. Common values and
+description blocks use shared exterior spacing while retaining internal text and
+trivia, except that a run of spaces and tabs inside the text of a `title` or an
+`accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Every semicolon stays, and the protected segments of a statement over several
 lines retain their columns without extra indentation inside them.

@@ -548,6 +548,19 @@ export function layoutTreemapStatement(
   return { ...layout, atoms }
 }
 
+/** Where the style at `range` ends without the directives at its end. */
+function findStylesEnd(source: Source, [start, end]: Range): number {
+  let stylesEnd = end
+  for (;;) {
+    let position = stylesEnd
+    while (position > start && isWhitespace(source.text[position - 1]))
+      position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] <= start) return stylesEnd
+    stylesEnd = directive.range[0]
+  }
+}
+
 /**
  * Prints the style of a `classDef` in the atoms as the styles of the other
  * diagram types are printed: the whitespace around the first `:` and the `,` of
@@ -572,10 +585,13 @@ function normalizeTreemapStyle(
 ): void {
   const { style } = statement
   if (style === null || styleEnd === undefined) return
-  const range: Range = [style.range[0], styleEnd]
+  // A directive at the end of the style is no part of the styles. The tree
+  // holds one in the style where something follows it, as a `;` does.
+  const stylesEnd = findStylesEnd(source, style.range)
+  const range: Range = [style.range[0], Math.min(styleEnd, stylesEnd)]
   if (
     source.text.slice(...range).includes(";") ||
-    findTriviaBetween(source, range[0], lineEndOf(source, range[0])).length > 0
+    findTriviaBetween(source, ...range).length > 0
   )
     return
   normalizeStyleList(
@@ -589,6 +605,7 @@ function normalizeTreemapStyle(
       trimsEnd: true,
       readsRules: true,
       keepsStringGaps: true,
+      formatsBesideKeptSemicolon: true,
     },
   )
 }

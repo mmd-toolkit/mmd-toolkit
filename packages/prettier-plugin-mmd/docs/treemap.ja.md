@@ -910,28 +910,35 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 対象にするどの版もその文を違って描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-`;` を含むスタイルや、同じ行にディレクティブがあるスタイルも保ちます。
+`;` を含むスタイルや、内側にディレクティブかコメントがあるスタイルも保ちます。
 最後のスタイルの後ろで U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は別で、それはスタイルの一部であり、
 文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-その `;` は mermaid.js の行の規則で無視されることがあり、
-その規則は `:` と後の `#` の間の空白を読むため、
+`#` があり、整形が残す `;` もある行のスタイルも保ちます。
+mermaid.js の行の規則は `:` と後の `#` の間の空白を読むため、
 2 回目の整形でも同じテキストである必要があります。
+ほかの行では、ディレクティブや残る `;` があっても、
+スタイルの印字は変わりません。
+`classDef zz fill : #f00` は、
+後ろにディレクティブがあっても `classDef zz fill: #f00` と印字し、
+`classDef aa fill:red;%%{init: {}}%%` は `classDef aa fill: red;%%{init: {}}%%`
+になります。
+スタイルの末尾のディレクティブは、スタイルの一部ではありません。
 その行の末尾のディレクティブの後の空白、タブ、改ページは、
 ほかの行末の空白と同じく除きますが、
 スタイル末尾の空白の中のディレクティブの前か後に、
 CSS が空白として読まない文字があるときは別です。
 そのときはディレクティブの後の空白をすべて書かれたまま残します。
-スタイルの内側の空白は、書かれたまま残します。
+保つスタイルの内側の空白は、書かれたまま残します。
 スタイルとクラス名を隔てる空白は、
 スタイルの一部ではありません（[スタイルの隙間](#style-gaps)を参照）。
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced]
 [fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
-[fixture: treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/directive-line-formatted] [fixture:
 treemap/styles/directive-trailing-whitespace]
 [fixture: semicolons/protected-class-column]
 [test: leaves out the whitespace after a directive at the end of the classDef of a treemap]
