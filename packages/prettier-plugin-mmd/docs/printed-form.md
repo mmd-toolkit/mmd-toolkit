@@ -187,11 +187,16 @@ breaks, its empty lines, the columns of its lines, and the spaces and tabs at
 the ends of its lines. Where an interior has several lines and every line after
 the first, the line of the closing mark included, starts with `*`, JavaScript
 aligns the lines and CSS prints them as written, so this row gives no form for
-that interior. Prettier prints a comment that another tool reads as
-configuration the same way:
+that interior. It stays as written for another reason. In a comment of
+JavaScript such a `*` is a margin, and the text of the line begins after it. In
+a directive nothing makes it a margin: it can be the mark of a list, whose
+column says the level of the item. The alignment takes the levels away: Prettier
+prints `  * a` and `      * b` in a comment of JavaScript as ` * a` and ` * b`,
+and keeps their columns in a comment of CSS, Markdown, and HTML. A comment that
+another tool reads as configuration stays as written in JavaScript too:
 `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
-`/* global   a,   b */`, which ESLint reads as settings, stay as written in
-JavaScript. The text between `%%{` and `}%%` that mermaid.js leaves out without
+`/* global   a,   b */`, which ESLint reads as settings, are printed as they
+stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
 reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
 interior too, and so is the text of a directive that is not closed, up to where
 mermaid.js ends the directive, with the whitespace that the directive takes
