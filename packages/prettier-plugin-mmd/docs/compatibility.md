@@ -5623,6 +5623,70 @@ every version that counts, is not in the table. The block of an eventmodeling
 diagram stands on the header line, and the formatter keeps it whole (see
 [Description blocks](./eventmodeling.md#description-blocks)).
 
+## Spaces and tabs after a hidden form
+
+A directive that mermaid.js does not read as one, as `%%{!x}%%`, and a hidden
+`---` block take the line feed right after them. With a space or a tab between,
+they leave that line feed, and it ends the line. Those spaces and tabs stay
+where they are what ends a statement that needs a line feed: a statement stands
+before the form, another statement follows, and no other line feed that reaches
+mermaid.js stands between the two. Lines of hidden forms, comments, and
+directives between them are read through, also a next statement that stands
+after a form or a directive on its line. A line feed right after a form does not
+reach mermaid.js, and the removal of a comment line takes its line feed and the
+empty lines before it. Where several places of spaces and tabs could end the
+statement, the first stays. mermaid.js rejects the text without them (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+Such statements are those of architecture, gitGraph, info, packet, pie, and
+wardley diagrams, a title, an accessibility line, and an accessibility block of
+a radar chart and of a cynefin chart, and a transition of a cynefin chart.
+
+[fixture: architecture/hidden-boundaries/yaml-space] [fixture:
+gitgraph/hidden-directives/commit-line-feed-kept] [fixture:
+info/hidden-yaml/yaml-block-space] [fixture:
+packet/hidden-directives/hidden-multiple] [fixture:
+pie/hidden-directives/hidden-after-space-comment-line] [fixture:
+wardley/hidden-boundaries/hidden-closing-space] [fixture:
+wardley/hidden-boundaries/pipeline-child-space] [fixture:
+radar/hidden-boundaries/hidden-title-space] [fixture:
+radar/hidden-boundaries/hidden-acctitle-space] [fixture:
+cynefin/hidden-boundaries/boundary-suffix-directive-space] [fixture:
+cynefin/hidden-boundaries/title-line-feed-kept] [fixture:
+pie/hidden-directives/space-before-form-line] [fixture:
+pie/hidden-directives/space-before-comment-and-form-lines] [fixture:
+pie/hidden-directives/space-before-form-and-statement] [fixture:
+pie/hidden-directives/space-before-yaml-block] [fixture:
+pie/hidden-directives/space-on-form-line] [fixture:
+pie/hidden-directives/space-on-form-line-after-comment] [fixture:
+pie/hidden-directives/space-after-yaml-block] [fixture:
+pie/hidden-directives/space-before-directive-and-statement] [fixture:
+pie/hidden-directives/space-twice-first-kept] [fixture:
+gitgraph/hidden-directives/space-before-form-line]
+
+A railroad statement, an axis, a curve, and an option of a radar chart, a domain
+and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
+and an accessibility block of an eventmodeling diagram need none: mermaid.js
+reads the next line with and without the spaces, so they are whitespace at the
+end of a line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+leaves out.
+
+[fixture: railroad/hidden-boundaries/ir-closing-padding] [fixture:
+railroad/hidden-boundaries/ebnf-closing-padding] [fixture:
+railroad/hidden-boundaries/peg-closing-padding] [fixture:
+radar/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
+cynefin/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
+eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+
+All other spaces and tabs after a form are left out as whitespace at the end of
+a line: after the header, where another line feed ends the statement, as that of
+an empty line or a directive line, and at the end of the text.
+
+[fixture: pie/hidden-yaml/yaml-padding] [fixture:
+pie/hidden-yaml/yaml-after-space-empty-line] [fixture:
+pie/hidden-yaml/yaml-after-space-directive-line] [fixture:
+info/hidden-directives/hidden-header-eof-padding] [fixture:
+gitgraph/hidden-directives/standalone-closing-padding]
+
 ## Whitespace at the end of a style
 
 Spaces and tabs at the end of a `style`, `classDef`, or `linkStyle` statement
@@ -21359,8 +21423,9 @@ Pie uses zero body indentation at `tabWidth: 0`; YAML retains its shared
 positive minimum. Every semicolon remains, and the stretch that the line rule
 reads is protected. Physical EOL/BOM and final-newline handling are shared.
 Markdown hosts trim final code-block-line padding, including final hidden
-boundary padding; interior hidden boundary padding remains necessary before a
-later statement.
+boundary padding; spaces and tabs after a hidden form inside the payload stay
+only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: pie/indentation/indent-zero] [fixture:
 pie/frontmatter-yaml/frontmatter-zero] [fixture:
@@ -21411,11 +21476,13 @@ gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
 gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 GitgraphIgnoredText holds native hidden YAML/DIRECTIVE, separately from real
-frontmatter and global directives. Keep its complete hidden source at its owner
-and closing padding, including at EOF. Required exterior LF and edge blanks
-follow [gitgraph Blank lines](./gitgraph.md#blank-lines). Hidden YAML closers
-keep their source columns. Preserve the entire retained preheader prefix so
-ignored YAML cannot become effective frontmatter. Safe real YAML uses the shared
+frontmatter and global directives. Keep its complete hidden source at its owner,
+and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Required exterior LF and edge blanks follow
+[gitgraph Blank lines](./gitgraph.md#blank-lines). Hidden YAML closers keep
+their source columns. Preserve the entire retained preheader prefix so ignored
+YAML cannot become effective frontmatter. Safe real YAML uses the shared
 formatter and positive indentation minimum at tabWidth zero. YAML keeps at least
 one space of indentation where the configured unit of indentation would be zero,
 for the reason that [Frontmatter](#frontmatter) gives. Global trivia, comments
@@ -21436,7 +21503,9 @@ next physical line. Shared description-block layout keeps interior brace
 contacts, empty blocks and trivia, and aligns ordinary body indentation under
 [Description block indentation](#description-block-indentation). Physical EOL,
 BOM and final newline use the shared host path. Markdown trims final payload
-padding; interior hidden padding stays necessary.
+padding; spaces and tabs after a hidden form inside the payload stay only where
+a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: gitgraph/title-next-line] [fixture:
 gitgraph/title-and-common-values/a11y-no-next-line] [fixture:
@@ -21477,12 +21546,14 @@ info/title/title-next-comment-directive] [fixture:
 info/accessibility-lines/a11y-line-braces]
 
 InfoIgnoredText holds hidden YAML/DIRECTIVE at its original owner, separately
-from real frontmatter and Root directives. Keep complete hidden source and
-closing padding, including at EOF: removing the padding after a hidden directive
-is rejected (see [Hidden directives](./info.md#hidden-directives)). Required
-exterior LF and edge blanks follow [info Blank lines](./info.md#blank-lines).
-Hidden YAML closers retain their columns. A hidden YAML closer stays at the
-column where it was written: mermaid.js rejects an indented closing fence (see
+from real frontmatter and Root directives. Keep complete hidden source, and the
+closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+removing the padding after a hidden directive is rejected (see
+[Hidden directives](./info.md#hidden-directives)). Required exterior LF and edge
+blanks follow [info Blank lines](./info.md#blank-lines). Hidden YAML closers
+retain their columns. A hidden YAML closer stays at the column where it was
+written: mermaid.js rejects an indented closing fence (see
 [Hidden YAML](./info.md#hidden-yaml)), while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it one
 level inside the block, as Prettier indents `b();` inside `if(a){b();}`. Keep
@@ -21496,7 +21567,7 @@ reason that [Frontmatter](#frontmatter) gives.
 [fixture: info/hidden-yaml/yaml-block-space] [fixture:
 info/hidden-yaml/yaml-block-spare] [fixture:
 info/hidden-directives/hidden-title-space] [fixture:
-info/trailing-whitespace/trailing-hidden-eof-kept] [fixture:
+info/trailing-whitespace/trailing-hidden-eof-dropped] [fixture:
 info/retained-prefix/prefix-leading-lf-kept] [fixture:
 info/frontmatter-yaml/frontmatter-zero-minimum]
 
@@ -21562,8 +21633,10 @@ packet/label-content/label-escapes] [fixture: packet/numbers/number-precision]
 
 PacketIgnoredText holds native hidden YAML/DIRECTIVE separately from real
 frontmatter and Root directives. Keep its complete hidden source in its named
-owner and closing padding, including EOF: these can decide whether a following
-statement has visible EOL. Required exterior LF and edge blanks follow
+owner, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+these can decide whether a following statement has visible EOL. Required
+exterior LF and edge blanks follow
 [packet Blank lines](./packet.md#blank-lines). Keep internal and closing
 columns, and keep the complete retained preheader prefix so ignored YAML cannot
 become effective title/configuration. Only safe real frontmatter uses the
@@ -21588,8 +21661,9 @@ opaque content and attachment; removing init can change row configuration. All
 semicolons remain, using shared segment protection for crossing values/trivia
 and header/body groups: removing selected semicolons changes the drawing. Their
 triggers stay in place. Physical EOL, BOM, final-newline and Markdown handling
-are shared. Markdown trims final payload-line padding; interior hidden padding
-stays necessary.
+are shared. Markdown trims final payload-line padding; spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/title/title-no-next] [fixture:
 packet/accessibility-lines/a11y-empty-next] [fixture:
@@ -21639,20 +21713,21 @@ architecture/text-icons/double-quote] [fixture: architecture/text-icons/padding]
 architecture/arrow-lines/arrow-reversed-markers]
 
 Keep every native hidden YAML/DIRECTIVE source span in its AST owner and retain
-consumed LF and closing padding outside it. These boundaries can decide
-acceptance. Only the header's own hidden forms need no spare LF; a statement on
-the header line still needs its statement boundary. Keep the complete retained
-prefix so ignored YAML cannot become effective frontmatter. Only safe real
-frontmatter uses guarded YAML formatting, with the shared positive minimum
-indentation. All authored semicolons remain under shared segment protection;
-removing a selected one can select another and change a label. Source order,
-repeated constraints and empty common assignments remain written. Swapping two
-`service` declarations, two `group` declarations, or two `junction` declarations
-changes the SVG. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text. In architecture diagrams, edges
-keep their source order because reversing it changes the SVG, and alignment
-constraints keep their repetitions as written. Deleting an empty common
-assignment can change the final value, as
+consumed LF outside it, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+These boundaries can decide acceptance. Only the header's own hidden forms need
+no spare LF; a statement on the header line still needs its statement boundary.
+Keep the complete retained prefix so ignored YAML cannot become effective
+frontmatter. Only safe real frontmatter uses guarded YAML formatting, with the
+shared positive minimum indentation. All authored semicolons remain under shared
+segment protection; removing a selected one can select another and change a
+label. Source order, repeated constraints and empty common assignments remain
+written. Swapping two `service` declarations, two `group` declarations, or two
+`junction` declarations changes the SVG. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text. In
+architecture diagrams, edges keep their source order because reversing it
+changes the SVG, and alignment constraints keep their repetitions as written.
+Deleting an empty common assignment can change the final value, as
 [Source order](./architecture.md#source-order) describes, so such assignments
 also stay as written.
 
@@ -21674,7 +21749,9 @@ acceptance-setting configuration key and is detected before C4; no C4 detection
 exception is added. Raw rejection supplies no raw Db or invented effects. Parser
 failures report standalone syntax errors without repaired output and decline
 Markdown embedding. Markdown's host trims the final payload line's padding;
-interior hidden padding remains necessary.
+spaces and tabs after a hidden form inside the payload stay only where a
+statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: architecture/div-directive-name] [corpus fixture:
 architecture/div-semicolon-parent-id] [corpus fixture:
@@ -21732,15 +21809,17 @@ Shared common-line trimming changes only ordinary value edges; trivia and
 semicolon protection take precedence. Descriptions use the shared block layout,
 including compact whitespace-only interiors and
 [ordinary body indentation](#description-block-indentation). Each native hidden
-form is printed once at its AST owner, with consumed LF and closing padding
-retained outside its range. The last member of a group owns its suffix; it uses
-the same boundary rule as other statements. Only the header's own hidden forms
-use the header-edge exception. Keep the complete retained prefix so ignored YAML
-does not become effective frontmatter; safe real frontmatter alone uses guarded
-YAML formatting. All authored semicolons stay under shared segment protection,
-preserving continuation columns without added indentation inside each protected
-segment, including a semicolon on the last line of a multiline statement:
-joining a style-like label to it can change another statement's value.
+form is printed once at its AST owner, with consumed LF retained outside its
+range, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+The last member of a group owns its suffix; it uses the same boundary rule as
+other statements. Only the header's own hidden forms use the header-edge
+exception. Keep the complete retained prefix so ignored YAML does not become
+effective frontmatter; safe real frontmatter alone uses guarded YAML formatting.
+All authored semicolons stay under shared segment protection, preserving
+continuation columns without added indentation inside each protected segment,
+including a semicolon on the last line of a multiline statement: joining a
+style-like label to it can change another statement's value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -21748,7 +21827,7 @@ radar/multiline-values/physical-value-columns] [fixture:
 radar/hidden-forms/named-entry-hidden-owners] [fixture:
 radar/hidden-boundaries/header-axis-suffix] [fixture:
 radar/hidden-boundaries/hidden-title-space] [fixture:
-radar/trailing-whitespace/trailing-hidden-eof-kept] [fixture:
+radar/trailing-whitespace/trailing-hidden-eof-dropped] [fixture:
 radar/retained-prefix/retained-leading-lf] [fixture:
 radar/frontmatter-yaml/frontmatter-safe] [fixture:
 radar/semicolons/semicolon-selected-kept] [fixture:
@@ -22422,12 +22501,15 @@ railroad/semicolons/peg-word-middle-line]
 
 Common lines and descriptions use the shared layouts. Hidden YAML and native
 directives remain whole RailroadIgnoredText spans at each AST owner; consumed LF
-and closing padding remain outside their ranges. Only header-owned forms use the
-header-edge exception; body forms retain the shared spare-LF rule, including
-after a statement moved from the header line. Keep the complete retained prefix
-so ignored YAML cannot become effective frontmatter. Safe real frontmatter alone
-uses guarded YAML formatting. Physical CR/CRLF, leading BOM and final Markdown
-payload padding follow the shared host limits.
+and closing padding are outside their ranges, and the padding stays where a
+statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only header-owned forms use the header-edge exception; body forms retain the
+shared spare-LF rule, including after a statement moved from the header line.
+Keep the complete retained prefix so ignored YAML cannot become effective
+frontmatter. Safe real frontmatter alone uses guarded YAML formatting. Physical
+CR/CRLF, leading BOM and final Markdown payload padding follow the shared host
+limits.
 
 [fixture: railroad/description-blocks/ir-edges] [fixture:
 railroad/hidden-forms/ir-owners] [fixture: railroad/hidden-forms/ebnf-owners]
@@ -22562,12 +22644,14 @@ wardley/semicolons/style-comment-ls-connected] [test:
 wardley/semicolons/style-comment-both-connected] [fixture:
 wardley/semicolons/style-inside-global]
 
-Hidden forms remain source spans at their AST owner, with consumed LF and
-closing padding protected by shared rules. Pipeline opening braces and children
-need visible LF even at tabWidth zero; hidden forms do not supply it. Only
-header-owned forms use the header-edge exception. Keep the complete retained
-prefix so ignored YAML cannot become effective frontmatter. Safe real YAML alone
-uses guarded formatting; description blocks use the shared layout.
+Hidden forms remain source spans at their AST owner, with consumed LF protected
+by shared rules, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Pipeline opening braces and children need visible LF even at tabWidth zero;
+hidden forms do not supply it. Only header-owned forms use the header-edge
+exception. Keep the complete retained prefix so ignored YAML cannot become
+effective frontmatter. Safe real YAML alone uses guarded formatting; description
+blocks use the shared layout.
 
 [fixture: wardley/pipeline/pipeline-zero] [fixture:
 wardley/hidden-boundaries/hidden-pipeline-opening] [fixture:
@@ -22683,8 +22767,10 @@ atomic cuts, frontmatter HTML, opaque embedded data, passed bare-percent trivia
 and C4 words. Raw rejection supplies no raw Db; Cynefin adds no divergence or
 acceptance-setting key. Standalone parse failures leave files unchanged through
 a syntax error; Markdown declines embedding. CR/CRLF and leading BOM follow
-shared host limits. Markdown trims final code-line hidden padding; standalone
-formatting retains it, and required internal padding stays protected.
+shared host limits. Markdown trims final code-line hidden padding, and
+standalone formatting prints none; spaces and tabs after a hidden form inside
+the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form)).
 
 [corpus fixture: cynefin/directive-arrow-inside] [corpus fixture:
 cynefin/semicolon-arrow-inside] [test:
@@ -22781,10 +22867,11 @@ eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]
 Every source occurrence remains, including model entities, notes, GWT, unused or
 later same-name data, repeated references, type words and inline data alongside
 a reference. GWT's clauses/items use the shared range-ended body path. Hidden
-YAML and native DIRECTIVE print once at their original owner; consumed LF and
-closing padding are protected by the shared hidden rules. A retained pre-header
-form keeps the complete prefix so it cannot become real frontmatter. Safe real
-frontmatter alone uses the guarded YAML formatter.
+YAML and native DIRECTIVE print once at their original owner; consumed LF is
+protected by the shared hidden rules, and spaces and tabs after the form follow
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form). A
+retained pre-header form keeps the complete prefix so it cannot become real
+frontmatter. Safe real frontmatter alone uses the guarded YAML formatter.
 
 [fixture: eventmodeling/source-order/all-occurrences-retained] [fixture:
 eventmodeling/hidden-forms/hidden-gwt-clause-item-owners] [fixture:

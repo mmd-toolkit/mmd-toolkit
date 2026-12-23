@@ -3972,11 +3972,13 @@ wardley-beta
 ### Hidden boundaries
 
 Use the shared hidden-gap and block rules for consumed LF outside ranges, inline
-contact and closer space/tab, including EOF padding. A suffix that consumes LF
-needs a spare visible LF before another statement, since every version that
-counts rejects the text without it; closer padding can instead keep the first LF
-visible. This is one of the places where mermaid.js decides against the
-whitespace of rule 1 (see
+contact and closer space/tab, apart from padding at the end of a line that no
+statement needs (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+A suffix that consumes LF needs a spare visible LF before another statement,
+since every version that counts rejects the text without it; closer padding can
+instead keep the first LF visible. This is one of the places where mermaid.js
+decides against the whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

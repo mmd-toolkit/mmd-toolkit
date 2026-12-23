@@ -4469,8 +4469,9 @@ declarations, edges, alignments and description closers.
 prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
 tab is printed `a = 1;`). Keep source inside values and continuation lines,
 directive/hidden interiors, retained prefixes and protected segments; comments
-follow [Comments](#comments). Hidden closing padding remains even at EOF because
-trimming it can remove visible EOL.
+follow [Comments](#comments). Spaces and tabs after a hidden form stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 
@@ -4759,8 +4760,10 @@ predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
 empty lines at the end. One line break ends the text after a directive that is
-not closed too. Hidden closing padding keeps its shared boundary behavior; a
-closed hidden form can gain LF.
+not closed too. Spaces and tabs after a hidden form are left out at the end of
+the text (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form));
+a closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 
@@ -4888,9 +4891,11 @@ output.
 
 Apply the same rules to the dedented payload through the shared Markdown route.
 The host supplies fence/list/quote indentation and EOL. It trims final
-payload-line padding, including final hidden padding, while interior hidden
-boundaries remain necessary. Check host output and idempotence separately from
-payload Db and source preservation.
+payload-line padding, including final hidden padding. Spaces and tabs after a
+hidden form inside the payload stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Check host output and idempotence separately from payload Db and source
+preservation.
 
 [test: architecture Markdown: top-level]
 

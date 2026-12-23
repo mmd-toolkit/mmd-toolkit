@@ -737,7 +737,9 @@ packet
 
 Keep every yaml-block PacketIgnoredText once at its
 textBeforeHeader/body/named-gap/textAfter owner, as its complete source span.
-Preserve consumed LF outside the range and closing padding, including EOF:
+Preserve consumed LF outside the range, and the closing padding where a
+statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
 moving or trimming a required boundary can reject a following statement.
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Never
 format its opaque body as YAML or add LF before it. A line break before hidden
@@ -1020,9 +1022,9 @@ packet
 Remove harmless exterior ASCII padding after ordinary headers, completed blocks
 and description closers, giving ordinary line ends one form. Common line edges
 use their compact layouts. Preserve value continuation lines, directives, hidden
-interiors and protected segments; comments follow [Comments](#comments). Hidden
-closing padding stays even at EOF because range-exterior whitespace can keep
-required EOL visible.
+interiors and protected segments; comments follow [Comments](#comments). Spaces
+and tabs after a hidden form stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: packet/trailing-whitespace/trailing-safe]
 
@@ -1128,10 +1130,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep hidden closing
-padding and required prefix/consumed-LF boundaries. A directive that is not
-closed gains the final line break too. A final LF can change raw C4 detection
-while keeping the specified packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep required
+prefix/consumed-LF boundaries. A directive that is not closed gains the final
+line break too. A final LF can change raw C4 detection while keeping the
+specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 
@@ -1196,8 +1198,10 @@ repaired output is supplied.
 Apply packet rules to the dedented payload through the shared Markdown route;
 the host supplies fence/list/quote indentation and EOL. Check actual host
 output/idempotence separately from payload Db, tree and source. Markdown trims
-final code-block-line padding, including a final hidden-boundary space where no
-following statement requires EOL; interior hidden padding stays necessary.
+final code-block-line padding, and the formatter prints no space after a final
+hidden form; spaces and tabs after a hidden form inside the payload stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Rejected payloads follow the host unchanged-code path.
 
 [test: packet Markdown: top-level]
