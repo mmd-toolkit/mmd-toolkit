@@ -198,6 +198,9 @@ architecture-beta
 ### Parent references
 
 同じ意味の空白を統一するため、`in` の前後は空白1個にし、列を揃えません。
+列を揃えない理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 明示された参照と省略を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `in` の前後の空白とタブの形を与えます。
@@ -212,6 +215,8 @@ Prettier は `[G]in p` を `[G] in p`、`a  in   b` を `a in b` と印字し、
 [fixture: architecture/parent-references/junction-parent]
 
 [fixture: architecture/parent-references/service-parent]
+
+[fixture: architecture/parent-references/lined-up-in]
 
 [corpus fixture: architecture/lex-keyword-prefix-ids]
 
@@ -783,6 +788,9 @@ Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるのと同じです。
 `a   b` と、`a`、タブ、`b` は `a b` と印字されます。
 列揃え、構成要素の並べ替え、繰り返す制約の統合、折り返しはしません。
+列を揃えない理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 整列制約の 2 つの構成要素を入れ替えると、SVG が変わります。
 作者が書いた順序を変えず、可視の改行を加えずに隙間を統一します。
 

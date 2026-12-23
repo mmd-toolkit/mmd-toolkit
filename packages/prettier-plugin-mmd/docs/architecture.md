@@ -184,21 +184,25 @@ architecture-beta
 
 ### Parent references
 
-Put one space on each side of `in`, without column alignment. This gives
-equivalent padding a consistent spelling while preserving explicit references
-and their absence. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the space for spaces and tabs on each side of `in`: it is a mark between
-two things, as it is in JavaScript, where Prettier prints `[G]in p` as
-`[G] in p` and `a  in   b` as `a in b`, with one space on each side as for any
-other mark between two things. Do not move declarations to resolve parents or
-turn membership into a nested body. Swapping a `group` declaration and its
-parent `group` declaration is rejected.
+Put one space on each side of `in`, without column alignment (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+This gives equivalent padding a consistent spelling while preserving explicit
+references and their absence.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs on each side of `in`: it is a mark between two things, as it is
+in JavaScript, where Prettier prints `[G]in p` as `[G] in p` and `a  in   b` as
+`a in b`, with one space on each side as for any other mark between two things.
+Do not move declarations to resolve parents or turn membership into a nested
+body. Swapping a `group` declaration and its parent `group` declaration is
+rejected.
 
 [fixture: architecture/parent-references/group-parent]
 
 [fixture: architecture/parent-references/junction-parent]
 
 [fixture: architecture/parent-references/service-parent]
+
+[fixture: architecture/parent-references/lined-up-in]
 
 [corpus fixture: architecture/lex-keyword-prefix-ids]
 
@@ -727,9 +731,11 @@ direction and the gap between the direction and the first member.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
-printed `a b`. Do not align columns, sort members, merge repeated constraints or
-wrap them. Swapping two members of an alignment constraint changes the SVG. The
-gaps do not change authored order or introduce visible EOL.
+printed `a b`. Do not align columns (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)),
+sort members, merge repeated constraints or wrap them. Swapping two members of
+an alignment constraint changes the SVG. The gaps do not change authored order
+or introduce visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 

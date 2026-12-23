@@ -413,8 +413,9 @@ under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 column is the narrowest that leaves one space after every name, and whitespace
 beyond it carries nothing, so it does not stay; the author can add a longer name
 and let the printer pad the others. The width of a name is the width Prettier
-gives a text, so a full-width character counts 2, and the whitespace that is set
-is spaces, which replace a tab.
+gives a text, with which it pads the cells of a table of Markdown, so a
+full-width character counts 2, and the whitespace that is set is spaces, which
+replace a tab.
 
 [fixture: task-data/colon-column-new-longest-name] [fixture:
 task-data/description-padding-tightened] [fixture:
@@ -481,8 +482,9 @@ line, and a section with padding after it]
 The colons stay where they are in these cases. A section in which no name has
 more than one space before its colon is left: no colon moves, and a name that
 touches its colon gets its one space as above. A section is left where the
-aligned lines would be longer than `printWidth` and longer than they are. A
-chart whose frontmatter or directives declare
+aligned lines would be longer than `printWidth` and longer than they are, since
+`printWidth` is the line length that Prettier formats to, and the padding alone
+would carry the lines past it. A chart whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 is left, with its names that touch their colons, since the CSS of the chart may
 draw the whitespace at the end of a name, and the figure then depends on it (see
@@ -505,10 +507,9 @@ task-data/colon-column-white-space-comment-aligned]
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their
 column, and a name that touches its colon gets no space, where its name ends
-with a directive, since the whitespace beside a directive stays (see
-[Directives](#directives)), and where a directive stands before it with no
-statement between. Its colon and its data are printed as those of any other
-task: `%%{init: {}}%% A task:a2,after a1,2d` is printed
+with a directive, and where a directive stands before it with no statement
+between. Its colon and its data are printed as those of any other task:
+`%%{init: {}}%% A task:a2,after a1,2d` is printed
 `%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
 data too, where the printer prints its line as written (see
 [Statements one per line](#statements-one-per-line) and the data of whitespace
@@ -969,7 +970,9 @@ A directive between the keyword and the value stays where it is (see
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)).
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -1120,6 +1123,8 @@ gantt
 
 A `weekday` or `weekend` statement stands as the keyword, one space, and the
 day, however much whitespace and how many line breaks were written between them.
+Rules 1 to 3 give a line break there no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 The days `monday` and `friday` are printed in lower case, as the examples in the
 documentation of mermaid.js write them (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same));
@@ -1445,7 +1450,11 @@ The text holds `:`, `#`, `;`, and `%%` as characters.
 [fixture: accessibility-statements/special-characters-in-text]
 
 A text written on a later line, or a colon written on a later line than the
-keyword, is printed on one line.
+keyword, is printed on one line. Rules 1 to 3 give a line break before the colon
+of a key no form, and there
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+after the colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break the one space.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1633,7 +1642,11 @@ setting, `weekday`, `weekend`, `includes`, `excludes`, `accTitle:`, and
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and what it takes, as Prettier prints
 `return  x` as `return x;`. A value that stood on a later line is printed after
-the keyword with one space. Empty lines there are dropped too.
+the keyword with one space. At a line break after a keyword before what it
+takes, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
+form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+Empty lines there are dropped too.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
 multi-line-statements/blank-lines-between-keyword-and-day]

@@ -433,9 +433,11 @@ Spaces and tabs there are joined into that space:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
 a keyword before what it takes for spaces and tabs, as Prettier prints
 `return  x` as `return x;`. A line break there and Unicode whitespace there are
-joined into the space too. mermaid.js needs whitespace there and does not keep
-its width. Do not reinterpret names beginning with `title`; class names require
-at least two characters, unlike selectors.
+joined into the space too. Rules 1 to 3 give that line break no form, and
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+mermaid.js needs whitespace there and does not keep its width. Do not
+reinterpret names beginning with `title`; class names require at least two
+characters, unlike selectors.
 
 [fixture: treemap/class-definitions/keyword-space]
 
@@ -1641,10 +1643,12 @@ treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
-Do not wrap names at printWidth; do not wrap numbers because mermaid.js rejects
-the inserted line break. Styles stay unwrapped, and common values stay unwrapped
-because mermaid.js rejects the inserted line break. Keep authored value line
-breaks rather than treating them as layout opportunities.
+Do not wrap names at printWidth, since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); do
+not wrap numbers because mermaid.js rejects the inserted line break. Styles stay
+unwrapped, and common values stay unwrapped because mermaid.js rejects the
+inserted line break. Keep authored value line breaks rather than treating them
+as layout opportunities.
 
 [fixture: treemap/long-lines/name-and-number]
 

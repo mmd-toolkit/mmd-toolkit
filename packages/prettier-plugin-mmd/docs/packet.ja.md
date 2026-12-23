@@ -253,6 +253,9 @@ packet
 ### Block colons
 
 通常はコロンの前を空白0個、後を1個にし、列は揃えません。
+列を揃えない理由は、
+[桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+にあります。
 例は `0-15: "Source Port"`、`16: "Flag"`、`+3: "Payload"` です。
 各行がブロックを 1 つ足すので、このコロンはキーのコロンではなく、
 範囲とそのラベルの間に立つ記号とも読めます。
@@ -278,6 +281,8 @@ packet
 を参照してください。
 
 [fixture: packet/block-colons/colon-compact]
+
+[fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
 

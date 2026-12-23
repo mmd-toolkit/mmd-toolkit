@@ -665,8 +665,11 @@ Apply the safety conditions of [Data blocks](./flowchart.md#data-blocks). When a
 newline immediately follows `@{`, shift every body line by the same number of
 ASCII spaces to put the shallowest text one level inside its node. A section's
 body is two levels below the header, an item's three; nested YAML keeps its
-relative indentation. A separate `}` aligns with the node, even if it had no
-margin; a closer after text stays on that line.
+relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the body there, as Prettier prints the lines inside a block, and the lines
+move by the same number, since YAML reads the nesting from the indentation of
+the lines against one another. A separate `}` aligns with the node, even if it
+had no margin; a closer after text stays on that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing

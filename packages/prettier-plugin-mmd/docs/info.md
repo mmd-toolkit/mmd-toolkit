@@ -360,8 +360,10 @@ line (see [Accessibility lines](#accessibility-lines),
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The runs inside an `accTitle:` text, and the lines of a block with several lines
 of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
-does not wrap values. A quote or a backslash in a value is a character of its
-text and no string syntax, and the characters of a text are no spelling (see
+does not wrap values, since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+quote or a backslash in a value is a character of its text and no string syntax,
+and the characters of a text are no spelling (see
 [A spelling](./printed-form.md#3-a-spelling)). Physical multiline block content
 retains line breaks, with body margins following
 [Description blocks](#description-blocks).

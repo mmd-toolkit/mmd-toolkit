@@ -233,10 +233,11 @@ packet
 ### Block colons
 
 Print `0-15: "Source Port"`, `16: "Flag"` and `+3: "Payload"`: zero ordinary
-spaces before the colon, one after it, without column alignment. Each line adds
-a block, so the colon is not the colon of a key, and it can be read as a mark
-that stands between the range and its label. The examples in the documentation
-of mermaid.js decide the whitespace before it (step 3 of
+spaces before the colon, one after it, without column alignment (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+Each line adds a block, so the colon is not the colon of a key, and it can be
+read as a mark that stands between the range and its label. The examples in the
+documentation of mermaid.js decide the whitespace before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
 examples that write a space after the colon, 29 write no space before it and
 none writes one (counted as under
@@ -250,6 +251,8 @@ before `:` stays, since some of the versions of mermaid.js that count reject
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/block-colons/colon-compact]
+
+[fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
 

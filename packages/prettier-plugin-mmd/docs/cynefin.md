@@ -143,17 +143,17 @@ cynefin-beta
 ### Domains and items
 
 Put the domain word on its own line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each item one
-level deeper than its domain line, as Prettier prints the lines inside a block.
-The grammar requires no EOL between a domain and its items, adjacent strings or
-adjacent domains, so splitting these units keeps the Db. Keep empty strings,
-repeated items and multiline strings. An empty string and each occurrence of a
-repeated item stay because deleting an occurrence changes the drawing. Removing
-an empty item or a duplicate changes the drawing. Comments, directives, blanks
-and hidden forms between items leave the sequence open. Protected or hidden
-inline neighbors take precedence; add no closing delimiter. The Cynefin grammar
-has no braces around a domain, and mermaid.js rejects braces used as domain
-delimiters, so no closing delimiter is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each item a
+line of its own, one level deeper than its domain line, as Prettier prints the
+lines inside a block. The grammar requires no EOL between a domain and its
+items, adjacent strings or adjacent domains, so splitting these units keeps the
+Db. Keep empty strings, repeated items and multiline strings. An empty string
+and each occurrence of a repeated item stay because deleting an occurrence
+changes the drawing. Removing an empty item or a duplicate changes the drawing.
+Comments, directives, blanks and hidden forms between items leave the sequence
+open. Protected or hidden inline neighbors take precedence; add no closing
+delimiter. The Cynefin grammar has no braces around a domain, and mermaid.js
+rejects braces used as domain delimiters, so no closing delimiter is added.
 
 [corpus fixture: cynefin/gram-domain-braces]
 
