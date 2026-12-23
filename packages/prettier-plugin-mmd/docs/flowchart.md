@@ -4975,7 +4975,10 @@ words of the style that holds them.
 [test: prints a form feed before a comment as one space]
 
 A no-break space before the `%%` is no part of such a run, and it stays as
-written.
+written. CSS counts it as a character of the value, not as whitespace, and
+Prettier prints the no-break space of CSS `a { fill: red\u00a0%% c; }` as
+written, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+written form.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 

@@ -5244,6 +5244,10 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [test: prints a form feed before a comment as one space]
 
 `%%` の前のノーブレークスペースは、その連なりに入らず、書かれたまま残します。
+CSS はこれを空白ではなく値の文字として数え、
+Prettier は CSS の `a { fill: red\u00a0%% c; }`
+のノーブレークスペースを書かれたまま印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は書かれた形を与えます。
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
