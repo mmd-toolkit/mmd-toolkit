@@ -49883,7 +49883,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%% %% c  \n",
   ],
   [
     "kanban class line: a no-break space before the directive of a card",

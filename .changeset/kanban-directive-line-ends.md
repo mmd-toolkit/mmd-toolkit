@@ -7,5 +7,5 @@ a column with a shape as on a card: `A[x]  %%{init: {}}%%  ` becomes
 `A[x] %%{init: {}}%%`. Such a line stayed as written because those spaces belong
 to the id of a column without a shape, but the id of a column with a shape does
 not hold them, so one line came out in several forms. Now only the line of a
-column without a shape stays, and a no-break space before such a directive is
-printed as a space.
+column or a card without a shape stays, and a no-break space before such a
+directive is printed as a space.

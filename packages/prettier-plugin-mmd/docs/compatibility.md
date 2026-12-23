@@ -6980,8 +6980,8 @@ journey, except that a task whose description holds a directive stays as written
 state alias. Trailing directives after a shape, an icon, or a class of a
 [mindmap](./mindmap.md#directives) node print with one space where spaces or
 tabs preceded them and keep touching where none did, and so do those of
-[kanban](./kanban.md#trailing-whitespace) cards that have a shape or a data
-block, and of the icon line and the class line of a card.
+[kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape or
+a data block, and of the icon lines and the class lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
@@ -12729,8 +12729,10 @@ and the class are the exception where the CSS of the diagram can read the value
 of a `class` attribute: they stay as written, with the spaces and tabs at their
 ends (see [Class texts that CSS can read](#class-texts-that-css-can-read)). A
 text over lines, and a line with a `%%` or a directive in it or after it, stay
-as written, except that the directives that end the text of a shape, of an icon,
-of a class, or of a card are printed as in
+as written, except that the runs between the words of an icon or a class on such
+a line are one space, on both sides of a directive between two words too, while
+a run beside a line break stays, and that the directives that end the text of a
+shape, of an icon, of a class, or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
 
 [fixture: mindmap/node-text/trailing-whitespace-kept] [fixture:

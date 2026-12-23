@@ -1114,8 +1114,9 @@ export function keptWithDirectiveEnd(
   end: number,
   separatorInDirective: "ends" | "removed" = "ends",
   gapBeforeFirstDirective: "kept" | "oneSpace" = "kept",
+  textEdits: readonly TextEdit[] = [],
 ): AtomLayout {
-  const layout = keptAsWritten(start, end)
+  const layout = keptWithEdits(source, start, end, textEdits)
   if (
     !endsWithDirectives(
       source,
@@ -1144,6 +1145,24 @@ export function keptWithDirectiveEnd(
     { start, end: endStart },
     { start: endStart, end },
   ]
+  replaceInAtoms(
+    source,
+    atoms,
+    [...textEdits, ...edits].sort((a, b) => a.range[0] - b.range[0]),
+  )
+  return { ...layout, atoms }
+}
+
+/** The text from `start` to `end` as written, but for `edits`. */
+export function keptWithEdits(
+  source: Source,
+  start: number,
+  end: number,
+  edits: readonly TextEdit[],
+): AtomLayout {
+  const layout = keptAsWritten(start, end)
+  if (edits.length === 0) return layout
+  const atoms = [...layout.atoms]
   replaceInAtoms(source, atoms, edits)
   return { ...layout, atoms }
 }

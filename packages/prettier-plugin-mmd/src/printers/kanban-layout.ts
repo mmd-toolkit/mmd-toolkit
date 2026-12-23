@@ -16,12 +16,14 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten } from "./layout.ts"
-import { keptWithDirectiveEnd } from "./statement-rules.ts"
+import { keptWithDirectiveEnd, keptWithEdits } from "./statement-rules.ts"
+import type { TextEdit } from "./layout.ts"
 import {
   isPlainLine,
   printShapeText,
   printDecoration,
   joinDecorationWords,
+  collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -166,6 +168,7 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
+  const wordEdits = collectKanbanWordEdits(source, line.node)
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
@@ -182,14 +185,22 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
           line.range[1],
           "removed",
           "oneSpace",
+          wordEdits,
         )
       }
       // A directive that is not closed takes the rest of the text, which a
       // column and its decorations keep as written (docs/kanban.md, Final
       // newline).
       return line.depth === 2
-        ? keptWithDirectiveEnd(source, start, line.range[1])
-        : keptAsWritten(start, line.range[1])
+        ? keptWithDirectiveEnd(
+            source,
+            start,
+            line.range[1],
+            "ends",
+            "kept",
+            wordEdits,
+          )
+        : keptWithEdits(source, start, line.range[1], wordEdits)
     }
     return {
       atoms: [{ start, end: line.range[1], doc: printed }],
@@ -211,6 +222,18 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
     outdented: new Set(),
     lineBreaks: "kept",
   }
+}
+
+/** The edits of the words of an icon or a class line that stays otherwise. */
+function collectKanbanWordEdits(
+  source: Source,
+  node: KanbanLine["node"],
+): readonly TextEdit[] {
+  if (node.type === "KanbanIconStatement")
+    return collectDecorationWordEdits(source, node.icon.range)
+  if (node.type === "KanbanClassStatement")
+    return collectDecorationWordEdits(source, node.cssClass.range)
+  return []
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */

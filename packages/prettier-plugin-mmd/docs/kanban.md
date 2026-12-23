@@ -511,10 +511,15 @@ icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
 
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
-[Directives](#directives)), except that the end of a card's class line that ends
-with a directive is printed as [Trailing whitespace](#trailing-whitespace) says:
-`::: hot  %%{x}%%  ` of a card is printed `::: hot %%{x}%%`. Only spaces and
-tabs are dropped: `:::` followed by spaces and a U+00A0 is printed with the
+[Directives](#directives)), except that a run of spaces and tabs between two
+words of the class is one space, on both sides of a directive between them too
+(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
+line that ends with a directive is printed as
+[Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
+printed `::: hot %%{x}%%`. The runs between words are one space on an icon line
+with a directive and on an icon or a class line with a comment too:
+`::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
+and tabs are dropped: `:::` followed by spaces and a U+00A0 is printed with the
 U+00A0 next to the `:::`, and it stays.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:

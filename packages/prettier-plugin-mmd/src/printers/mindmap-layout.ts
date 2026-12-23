@@ -21,6 +21,7 @@ import {
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
   printDecoration,
+  collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import { isWhitespace } from "./source.ts"
@@ -133,10 +134,26 @@ export function layoutMindmapLine(
   if (printed === undefined) {
     // The text of a class runs to the end of the line, so the whitespace around
     // a directive that ends the line is part of the attribute too.
+    const wordEdits =
+      line.type === "MindmapNode" || holdsReadableClassText(source, line)
+        ? []
+        : collectDecorationWordEdits(
+            source,
+            line.type === "MindmapIconStatement"
+              ? line.icon.range
+              : line.cssClass.range,
+          )
     return line.type === "MindmapClassStatement" &&
       holdsReadableClassText(source, line)
       ? keptAsWritten(line.range[0], end)
-      : keptWithDirectiveEnd(source, line.range[0], end)
+      : keptWithDirectiveEnd(
+          source,
+          line.range[0],
+          end,
+          "ends",
+          "kept",
+          wordEdits,
+        )
   }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],
