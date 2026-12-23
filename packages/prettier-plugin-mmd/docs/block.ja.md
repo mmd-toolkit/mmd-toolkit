@@ -1968,6 +1968,9 @@ composite ブロックの `end` の前のコメント行は、
 ブロックの中の文と同じ段に置きます。
 行頭でない `%%` は id の文字で、書かれた場所に、
 始まる文と一緒に残します（[行](#行)を参照）。
+行の中で前の文に接するコメント（`space` の後など）の前には、
+空白 1 つを置きます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字する形です。
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement]
 [fixture: comments/comment-before-the-header]

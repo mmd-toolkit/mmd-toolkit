@@ -543,7 +543,7 @@ export function findNamePrintedEnd(
  * whitespace character (agentflow reads one space unit for each). The text ends
  * with the keyword as a unit when the units before it end where it starts.
  */
-function endsWithSpaceTakingKeyword(text: string): boolean {
+export function endsWithSpaceTakingKeyword(text: string): boolean {
   const spaceTakingKeyword = ["end", "global"].find((word) =>
     text.endsWith(word),
   )

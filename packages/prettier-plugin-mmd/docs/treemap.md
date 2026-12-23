@@ -1776,6 +1776,11 @@ a comment and its surrounding statements alike inside `if (a) { … }`.
 [fixture: treemap/comments/aligned-empty-description] [fixture:
 treemap/comments/aligned-protected-title]
 
+A comment that touches the text of a `title`, `accTitle:`, or `accDescr:` line
+has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`.
+Elsewhere a comment that touches stays touching, since mermaid.js reads
+whitespace there as indentation.
+
 Keep inline comments on their line and preserve content, marks, order and
 ownership; spaces and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only

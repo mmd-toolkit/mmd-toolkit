@@ -1164,10 +1164,11 @@ A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching, since mermaid.js reads a `%%` that touches a unit of one character
-together with that character (the known divergence `comment-takes-character`):
-`title T%% c` is rejected, and `title A B%% c` has the title `A`.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too, except after a `title`, since
+mermaid.js reads a `%%` that touches a unit of one character together with that
+character (the known divergence `comment-takes-character`): `title T%% c` is
+rejected, and `title A B%% c` has the title `A`.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:

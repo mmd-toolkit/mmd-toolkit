@@ -2049,8 +2049,8 @@ them (`title T  %%{x}%%  %% c` is printed `title T %%{x}%% %% c`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-last directive stays touching: `title T  %%{x}%%%% c` is printed
-`title T %%{x}%%%% c`. The whitespace between them is printed as the second
+last directive has that space too: `title T  %%{x}%%%% c` is printed
+`title T %%{x}%% %% c`. The whitespace between them is printed as the second
 table below gives (a no-break space keeps the line as written,
 `T %%{x}%%\u00a0%% c`). The other forms of a title with a directive, and the
 forms of an `accTitle:` and an `accDescr:` line (see
@@ -2417,8 +2417,8 @@ the text of a title (see
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-last directive stays touching: `accDescr: T  %%{x}%%%% c` is printed
-`accDescr: T %%{x}%%%% c`. In the ordinary `accTitle:` and `accDescr:` forms
+last directive has that space too: `accDescr: T  %%{x}%%%% c` is printed
+`accDescr: T %%{x}%% %% c`. In the ordinary `accTitle:` and `accDescr:` forms
 that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
@@ -2859,6 +2859,11 @@ Prettier indents a comment and the statement beside it alike, as with
 
 [fixture: treeview/comments/aligned-empty-description] [fixture:
 treeview/comments/aligned-protected-title]
+
+A comment that touches the text of a `title`, `accTitle:`, or `accDescr:` line
+has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`.
+Elsewhere a comment that touches stays touching, since mermaid.js reads
+whitespace there as indentation.
 
 Keep inline comments on their line, preserving marks and contents, including
 native LS/PS; spaces and tabs at the end of a comment line are dropped under

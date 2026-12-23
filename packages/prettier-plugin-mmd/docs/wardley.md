@@ -4163,7 +4163,9 @@ Align ordinary standalone comments with the containing body and prefix comments
 at column one. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the depth of a standalone comment line inside the diagram body, as Prettier
 prints the lines inside a block. Inline comments keep their line. A comment that
-touches stays touching.
+touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and text;

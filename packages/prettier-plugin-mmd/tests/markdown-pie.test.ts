@@ -119,9 +119,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "pie Markdown: final-comment",
     input: '```mermaid\npie\n"Comment host":3%% final  \n```\n',
-    output: '```mermaid\npie\n  "Comment host": 3%% final\n```\n',
+    output: '```mermaid\npie\n  "Comment host": 3 %% final\n```\n',
     payloadInput: 'pie\n"Comment host":3%% final  ',
-    payloadOutput: 'pie\n  "Comment host": 3%% final\n',
+    payloadOutput: 'pie\n  "Comment host": 3 %% final\n',
     options: {},
     hostTrims: true,
   },

@@ -3087,7 +3087,15 @@ C" ["D
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+後ろに別の文がある service、junction、エッジの文の後ろでは、
+`%%` は接したまま残します。
+11.7.0 が空白を置いた形を違って描くためです。
+
+[fixture: architecture/comments/touching-before-statement-kept]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -3133,7 +3141,7 @@ U+2028 を空白に置き換えても、消しても、
 architecture-beta
   service percent "A%%B" [C%%D]
   accDescr { E%%F }
-  title Topic%% inline
+  title Topic %% inline
 ```
 
 ### Global directives

@@ -2044,8 +2044,8 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-最後のディレクティブに接するコメントは接したまま残します。
-`title T  %%{x}%%%% c` は `title T %%{x}%%%% c` と印字します。
+最後のディレクティブに接するコメントの前にも、この空白を置きます。
+`title T  %%{x}%%%% c` は `title T %%{x}%% %% c` と印字します。
 間にある空白は、
 後の 2 番目の表のとおりに印字します（改行しない空白があるときは、
 行は書かれたまま残ります。`T %%{x}%%\u00a0%% c`）。
@@ -2432,8 +2432,8 @@ title の場合と同じに印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-最後のディレクティブに接するコメントは接したまま残します。
-`accDescr: T  %%{x}%%%% c` は `accDescr: T %%{x}%%%% c` と印字します。
+最後のディレクティブに接するコメントの前にも、この空白を置きます。
+`accDescr: T  %%{x}%%%% c` は `accDescr: T %%{x}%% %% c` と印字します。
 `accTitle:` と `accDescr:` の普通の行で、最後にディレクティブがあるときは、
 その後の空白とタブは行末の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、それらを除く形を与えます。
@@ -2894,6 +2894,12 @@ Prettier が `if (a) { … }` の中の `// before child` と `b();` のよう�
 
 [fixture: treeview/comments/aligned-empty-description]
 [fixture: treeview/comments/aligned-protected-title]
+
+`title`、`accTitle:`、`accDescr:` の行のテキストに接するコメントの前にも、
+空白 1 つを置きます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字する形です。
+ほかの場所の接するコメントは接したまま残します。
+mermaid.js がそこの空白をインデントとして読むためです。
 
 行内のコメントは同じ行に置きます。
 印、内容と図種固有のコメントの LS・PS を保ちます。

@@ -4129,7 +4129,14 @@ Align ordinary standalone comments one body step in, or column one before the
 header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
-line. A comment that touches stays touching.
+line. A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. After a service, a junction, or
+an edge statement that another statement follows, a `%%` stays touching, since
+11.7.0 draws the other form differently.
+
+[fixture: architecture/comments/touching-before-statement-kept]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
@@ -4173,7 +4180,7 @@ Output
 architecture-beta
   service percent "A%%B" [C%%D]
   accDescr { E%%F }
-  title Topic%% inline
+  title Topic %% inline
 ```
 
 ### Global directives

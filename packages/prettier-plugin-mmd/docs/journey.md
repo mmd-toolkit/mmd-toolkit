@@ -1252,7 +1252,8 @@ gives.
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 
 A comment after a statement, or after the header, stays on the line. A comment
-that touches stays touching.
+that touches what precedes it has one space before it too, except a `#` after a
+`title` or a `section`, which mermaid.js reads together with the text before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on

@@ -62,7 +62,7 @@ Output
 ([header/ir-comment-output.mmd](../tests/fixtures/railroad/header/ir-comment-output.mmd)):
 
 ```mmd
-railroad-beta%% heading
+railroad-beta %% heading
   r = terminal("x");
 ```
 
@@ -1497,8 +1497,10 @@ Standalone comments use one body step, or column one before the header.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. Outside ordinary IR calls, inline comments keep their side and
-their line. An inline comment that touches stays touching. Preserve marks, text,
-block continuation columns and source order. A line comment leaves its following
+their line. A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Preserve marks, text, block
+continuation columns and source order. A line comment leaves its following
 operand or terminator on the next line. For the terminator of an ABNF rule,
 every version that counts rejects `r="comment"; note ;`, since the comment takes
 the terminator (see
@@ -1644,7 +1646,7 @@ Output
 
 ```mmd
 railroad-beta
-  r =/*first
+  r = /*first
  second*/terminal("comment");
 ```
 
@@ -1655,7 +1657,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r =(*first
+  r = (*first
  second*)"comment";
 ```
 
@@ -1666,7 +1668,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  r = "comment"; note
+  r = "comment" ; note
   ;
 ```
 
@@ -1678,7 +1680,7 @@ Output
 ```mmd
 railroad-peg-beta
   #
-  r <- "bare comment";#
+  r <- "bare comment"; #
 ```
 
 The whitespace after the `;` of an ABNF comment is the end of the text of the

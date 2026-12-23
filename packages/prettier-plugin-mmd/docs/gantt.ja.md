@@ -2107,8 +2107,9 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したままにします。
-文に接するコメントを mermaid.js が別に読むことがあるためです。
+前のものに接するコメントの前にも空白 1 つを置きます。
+ただし、指令に接する `%%{` は接したまま残します。
+前に空白を置くと mermaid.js が拒否するためです。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement]
@@ -2162,7 +2163,7 @@ weekend   friday   % d
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2182,7 +2183,7 @@ click id1 call f()  %% d
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 

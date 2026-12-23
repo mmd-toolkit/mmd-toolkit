@@ -138,9 +138,9 @@ const cases: readonly MarkdownCase[] = [
     input:
       "```mermaid\narchitecture-beta\nservice comment_host%% final  \n```\n",
     output:
-      "```mermaid\narchitecture-beta\n  service comment_host%% final\n```\n",
+      "```mermaid\narchitecture-beta\n  service comment_host %% final\n```\n",
     payloadInput: "architecture-beta\nservice comment_host%% final  ",
-    payloadOutput: "architecture-beta\n  service comment_host%% final\n",
+    payloadOutput: "architecture-beta\n  service comment_host %% final\n",
     options: {},
     hostTrims: true,
   },

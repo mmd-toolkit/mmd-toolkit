@@ -54,13 +54,13 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/line-terminators-and-unicode/unicode-comments",
     input: 'pie\n"Before":1%% c\u2028hidden\u2029tail\n"After":2',
-    output: 'pie\n  "Before": 1%% c\u2028hidden\u2029tail\n  "After": 2\n',
+    output: 'pie\n  "Before": 1 %% c\u2028hidden\u2029tail\n  "After": 2\n',
     options: {},
   },
   {
     name: "pie/line-terminators-and-unicode/unicode-comment-split-kept",
     input: 'pie\n"Before":1%% c\u2028"Hidden":3\n"After":2',
-    output: 'pie\n  "Before": 1%% c\u2028"Hidden":3\n  "After": 2\n',
+    output: 'pie\n  "Before": 1 %% c\u2028"Hidden":3\n  "After": 2\n',
     options: {},
   },
   {
@@ -252,13 +252,13 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/title/title-ls-comment-then-blank-line-moved",
     input: 'pie\ntitle \u2028%%{x}%%%% c\n\n"A": 1\n',
-    output: 'pie\n  title\n  %%{x}%%%% c\n\n  "A": 1\n',
+    output: 'pie\n  title\n  %%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "pie/title/title-ls-comment-then-directive-line-moved",
     input: 'pie\ntitle \u2028%%{x}%%%% c\n%%{y}%%\n"A": 1\n',
-    output: 'pie\n  title\n  %%{x}%%%% c\n  %%{y}%%\n  "A": 1\n',
+    output: 'pie\n  title\n  %%{x}%% %% c\n  %%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
@@ -270,7 +270,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/title/title-comment-then-percent-line-without-separator",
     input: 'pie\ntitle %%{x}%%%% c\n%%\n"A": 1\n',
-    output: 'pie\n  title %%{x}%%%% c\n  %%\n  "A": 1\n',
+    output: 'pie\n  title %%{x}%% %% c\n  %%\n  "A": 1\n',
     options: {},
   },
   {
@@ -312,13 +312,13 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/accessibility-lines/acctitle-ls-comment-then-blank-line-moved",
     input: 'pie\naccTitle: T\u2028%%{x}%%%% c\n\n"A": 1\n',
-    output: 'pie\n  accTitle: T\n  %%{x}%%%% c\n\n  "A": 1\n',
+    output: 'pie\n  accTitle: T\n  %%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "pie/accessibility-lines/acctitle-ls-comment-then-unclosed-directive-line-moved",
     input: 'pie\naccTitle: T\u2028%%{x}%%%% c\n%%{y\n"A": 1\n',
-    output: 'pie\n  accTitle: T\n  %%{x}%%%% c\n  %%{y\n"A": 1\n',
+    output: 'pie\n  accTitle: T\n  %%{x}%% %% c\n  %%{y\n"A": 1\n',
     options: {},
   },
   {
@@ -360,13 +360,13 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/accessibility-lines/accdescr-ls-comment-then-blank-line-moved",
     input: 'pie\naccDescr: D\u2028%%{x}%%%% c\n\n"A": 1\n',
-    output: 'pie\n  accDescr: D\n  %%{x}%%%% c\n\n  "A": 1\n',
+    output: 'pie\n  accDescr: D\n  %%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "pie/accessibility-lines/accdescr-ls-comment-then-unclosed-directive-line-moved",
     input: 'pie\naccDescr: D\u2028%%{x}%%%% c\n%%{y\n"A": 1\n',
-    output: 'pie\n  accDescr: D\n  %%{x}%%%% c\n  %%{y\n"A": 1\n',
+    output: 'pie\n  accDescr: D\n  %%{x}%% %% c\n  %%{y\n"A": 1\n',
     options: {},
   },
   {
@@ -390,7 +390,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/title/title-text-ls-comment-then-unclosed-directive-line-moved",
     input: 'pie\ntitle T\u2028%%{x}%%%% c\n%%{y\n"A": 1\n',
-    output: 'pie\n  title T\n  %%{x}%%%% c\n  %%{y\n"A": 1\n',
+    output: 'pie\n  title T\n  %%{x}%% %% c\n  %%{y\n"A": 1\n',
     options: {},
   },
   {
@@ -420,7 +420,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/accessibility-lines/accdescr-ps-directive-comment-at-end-moved",
     input: "pie\naccDescr: D\u2029%%{x}%%%% c",
-    output: "pie\n  accDescr: D\n  %%{x}%%%% c\n",
+    output: "pie\n  accDescr: D\n  %%{x}%% %% c\n",
     options: {},
   },
 ]

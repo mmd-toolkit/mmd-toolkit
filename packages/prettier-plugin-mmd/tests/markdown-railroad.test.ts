@@ -143,9 +143,9 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\nrailroad-beta\nr=terminal("comment host");%% final  \n```\n',
     output:
-      '```mermaid\nrailroad-beta\n  r = terminal("comment host");%% final\n```\n',
+      '```mermaid\nrailroad-beta\n  r = terminal("comment host"); %% final\n```\n',
     payloadInput: 'railroad-beta\nr=terminal("comment host");%% final  ',
-    payloadOutput: 'railroad-beta\n  r = terminal("comment host");%% final\n',
+    payloadOutput: 'railroad-beta\n  r = terminal("comment host"); %% final\n',
     options: {},
     hostTrims: true,
   },

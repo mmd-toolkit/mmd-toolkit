@@ -66,7 +66,7 @@ mermaid.js はこの 4 つの名前を、この綴りだけで読みます。
 ([header/ir-comment-output.mmd](../tests/fixtures/railroad/header/ir-comment-output.mmd)):
 
 ```mmd
-railroad-beta%% heading
+railroad-beta %% heading
   r = terminal("x");
 ```
 
@@ -1568,7 +1568,9 @@ railroad-peg-beta
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 通常の IR 呼出し以外では、行内のコメントは左右の位置と行を変えません。
-接する行内コメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 印、内容、ブロックの継続列、順序を保ちます。
 行コメントの後の適用先と終端は次行に残します。
 ABNF の規則の終端では、`r="comment"; note ;` は、コメントが終端を取り込むので、
@@ -1717,7 +1719,7 @@ railroad-beta
 
 ```mmd
 railroad-beta
-  r =/*first
+  r = /*first
  second*/terminal("comment");
 ```
 
@@ -1729,7 +1731,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r =(*first
+  r = (*first
  second*)"comment";
 ```
 
@@ -1740,7 +1742,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  r = "comment"; note
+  r = "comment" ; note
   ;
 ```
 
@@ -1752,7 +1754,7 @@ railroad-abnf-beta
 ```mmd
 railroad-peg-beta
   #
-  r <- "bare comment";#
+  r <- "bare comment"; #
 ```
 
 ABNF のコメントの `;` の後ろの空白は、そのコメントの本文の末尾で、

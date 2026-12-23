@@ -1489,12 +1489,14 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 [fixture: comments/block-edges-kept] [fixture: comments/text-whitespace-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
-A comment after a statement stays on its line. A comment that touches stays
-touching. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space for spaces and tabs before a comment that stands after something on its
-line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
-a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
-the number 5 (see
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too, except after `autonumber` with a start
+number only, and a `#` after a `title`, where mermaid.js reads it together with
+what precedes it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace
+before a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c`
+without the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id and the whitespace inside an `accTitle` value
 stay as written, as does whitespace before a `%%` comment after the data block
@@ -2873,5 +2875,6 @@ The case of the keywords that the table under
 does not list stays as written; changing the case of the header keyword
 `sequenceDiagram` is rejected. The space before a comment that spaces or tabs
 preceded is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-as described in [Comments](#comments). A comment that touches stays touching.
-After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+as described in [Comments](#comments), which also gives the space before a
+comment that touches. After `autonumber 5`, whitespace before `%%` also decides
+what mermaid.js reads.

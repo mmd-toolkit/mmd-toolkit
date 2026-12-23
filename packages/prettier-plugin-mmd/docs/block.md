@@ -1851,8 +1851,10 @@ comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A comment line before the `end` of a
 composite block stands at the level of the statements inside it. A `%%` that
 does not start a line is the text of an id, and stays where it is, with the
-statement that it starts (see [Rows](#rows)). The first column reads better than
-the written indentation, for the reasons that
+statement that it starts (see [Rows](#rows)). A comment that touches the
+statement before it on its line, as after `space`, has one space before it, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

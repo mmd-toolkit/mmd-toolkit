@@ -1430,7 +1430,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/title/directive-end-comment-touching",
     input: "treeView-beta\ntitle T  %%{x}%%%% c\nR\n",
-    output: "treeView-beta\n  title T %%{x}%%%% c\n  R\n",
+    output: "treeView-beta\n  title T %%{x}%% %% c\n  R\n",
     options: {},
   },
   {
@@ -1508,7 +1508,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/accessibility-lines/acctitle-directive-end-comment-touching",
     input: "treeView-beta\naccTitle: T  %%{x}%%%% c\nR\n",
-    output: "treeView-beta\n  accTitle: T %%{x}%%%% c\n  R\n",
+    output: "treeView-beta\n  accTitle: T %%{x}%% %% c\n  R\n",
     options: {},
   },
   {
@@ -1580,7 +1580,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/accessibility-lines/accdescr-directive-end-comment-touching",
     input: "treeView-beta\naccDescr: T  %%{x}%%%% c\nR\n",
-    output: "treeView-beta\n  accDescr: T %%{x}%%%% c\n  R\n",
+    output: "treeView-beta\n  accDescr: T %%{x}%% %% c\n  R\n",
     options: {},
   },
   {

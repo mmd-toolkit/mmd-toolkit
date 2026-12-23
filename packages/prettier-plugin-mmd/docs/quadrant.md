@@ -1164,10 +1164,13 @@ comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 A comment after a statement stays on the line of the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching: mermaid.js reads a `%%` that touches a unit of one character together
-with that character (the known divergence `comment-takes-character`):
-`x-axis L%% c` is rejected, and `quadrant-1 a b%% c` has the text `a`.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too, except after the label of a quadrant,
+after the labels of an axis, and after an `accDescr` block on the lines that the
+parser reads only with the two touching. mermaid.js also reads a `%%` that
+touches a unit of one character together with that character (the known
+divergence `comment-takes-character`): `x-axis L%% c` is rejected, and
+`quadrant-1 a b%% c` has the text `a`.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:

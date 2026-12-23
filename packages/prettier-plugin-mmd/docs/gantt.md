@@ -2028,9 +2028,9 @@ A comment after a statement, or after the header, stays on the line. Where
 whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching, since mermaid.js reads a comment that touches its statement
-differently.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too, except a `%%{` that touches a
+directive, which stays touching: mermaid.js rejects it after a space.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement] [fixture:
@@ -2084,7 +2084,7 @@ Output
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2104,7 +2104,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 

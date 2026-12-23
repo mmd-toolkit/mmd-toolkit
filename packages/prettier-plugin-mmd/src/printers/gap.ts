@@ -7,12 +7,14 @@ import type {
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
+  lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import { endsWithSpaceTakingKeyword } from "./agentflow-layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
@@ -1003,23 +1005,6 @@ function toRun(
 }
 
 /**
- * The diagram types that print one space before a comment that touches what
- * stands before it. The others keep such a comment as written.
- */
-const commentSpacedBodies: ReadonlySet<string> = new Set([
-  "C4Diagram",
-  "ClassDiagram",
-  "CynefinDiagram",
-  "GitgraphDiagram",
-  "IshikawaDiagram",
-  "KanbanDiagram",
-  "MindmapDiagram",
-  "RequirementDiagram",
-  "StateDiagram",
-  "TimelineDiagram",
-])
-
-/**
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
@@ -1028,11 +1013,49 @@ const commentSpacedBodies: ReadonlySet<string> = new Set([
 function isTouchingComment(source: Source, item: GapItem): boolean {
   return (
     item.type === "Comment" &&
-    commentSpacedBodies.has(source.root.body.type) &&
     !isFirstOnItsLine(source, item.range[0]) &&
-    !isWhitespace(source.text[item.range[0] - 1]) &&
+    (!isWhitespace(source.text[item.range[0] - 1]) ||
+      followsTreeDescriptionBlock(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
-    !isOnALineReadToItsEnd(source, item.range[0])
+    !isOnALineReadToItsEnd(source, item.range[0]) &&
+    !isKeptInEventModel(source, item.range[0])
+  )
+}
+
+/**
+ * Whether a line starts between `end` and the comment at `offset`, or between
+ * `end` and the directives that stand right before the comment. A line break in
+ * a directive starts no such line.
+ */
+function startsALineWithDirectives(
+  source: Source,
+  end: number,
+  offset: number,
+): boolean {
+  let position = offset
+  while (position > end) {
+    const character = source.text[position - 1]
+    if (character === "\n" || isLineSeparator(character)) return true
+    const directive = findDirectiveEndingAt(source, position)
+    position = directive === undefined ? position - 1 : directive.range[0]
+  }
+  return false
+}
+
+/**
+ * Whether the comment at `offset` follows a description block of a treemap or a
+ * treeView. The whitespace between them is carried to the next row as its
+ * indentation, so a space is printed for it where the block is written on one
+ * line, where the whitespace is part of the value (docs/treemap.md and
+ * docs/treeview.md, Comments).
+ */
+function followsTreeDescriptionBlock(source: Source, offset: number): boolean {
+  const { body } = source.root
+  return (
+    (body.type === "TreemapDiagram" || body.type === "TreeviewDiagram") &&
+    findStatementBefore(body, offset)?.type.endsWith(
+      "AccDescrBlockStatement",
+    ) === true
   )
 }
 
@@ -1046,12 +1069,65 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
  * (docs/timeline.md, Comments).
  */
 function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
-  const statement = findStatementBefore(source.root.body, offset)
+  const { body } = source.root
+  const statement = findStatementBefore(body, offset)
+  // A treemap and a treeView are read by lines, and the versions that count
+  // reject a space before a `%%` after the header or after a node.
+  if (body.type === "TreemapDiagram" || body.type === "TreeviewDiagram") {
+    // A line that starts after the statement is printed with no space in it,
+    // and a U+0085 before the comment is kept as the title is written with it.
+    if (source.text[offset - 1] === "\u0085") return true
+    let end = statement?.range[1] ?? 0
+    while (end > 0 && isWhitespace(source.text[end - 1])) end--
+    return !(
+      statement !== undefined &&
+      !startsALineWithDirectives(source, end, offset) &&
+      (statement.type.endsWith("TitleStatement") ||
+        statement.type.endsWith("AccDescrStatement") ||
+        // A `;` in the block can make the line one that the line rule reads.
+        (statement.type.endsWith("AccDescrBlockStatement") &&
+          !source.text.slice(...statement.range).includes(";")))
+    )
+  }
+  // A `%%{` right after a directive is rejected once a space stands there.
+  if (body.type === "GanttDiagram" && source.text.startsWith("%%{", offset)) {
+    return true
+  }
+  if (isHashThatFreesSemicolon(source, offset)) return true
+  if (
+    body.type === "AgentflowDiagram" &&
+    followsSpaceTakingName(source, offset)
+  )
+    return true
+  if (body.type === "VennDiagram") {
+    // Those versions read a text that is no statement, or a `;`, together
+    // with the `%%`, and reject the line with a space there.
+    return (
+      statement?.type === "VennIgnoredText" || source.text[offset - 1] === ";"
+    )
+  }
   if (statement === undefined) {
     return followsTimelineDirection(source, offset)
   }
   if (skipRemoved(source, statement.range[1]) !== offset) return false
   return (
+    // Those versions read the label of a quadrant chart, the labels of an
+    // axis, and the title of an XY chart together with the `%%`.
+    statement.type === "QuadrantQuadrantStatement" ||
+    statement.type === "QuadrantAxisStatement" ||
+    statement.type === "XychartTitleStatement" ||
+    // The parser rejects a space after the block of a quadrant chart.
+    statement.type === "QuadrantAccDescrBlockStatement" ||
+    // Those versions read the number of `autonumber`, and, before a `#`, the
+    // title of a sequence diagram and a title or a section of a journey,
+    // together with what follows.
+    (statement.type === "SequenceAutonumberStatement" &&
+      statement.step === null &&
+      statement.start !== null) ||
+    ((statement.type === "SequenceTitleStatement" ||
+      statement.type === "JourneyTitleStatement" ||
+      statement.type === "JourneySectionStatement") &&
+      source.text[offset] === "#") ||
     // Those versions reject a state with `:::`.
     (statement.type === "StateDefinitionStatement" &&
       statement.reference.cssClass === null) ||
@@ -1061,7 +1137,17 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
       transitionReadsComment(source, statement)) ||
     statement.type === "StateClickStatement" ||
     statement.type === "GitgraphAccTitleStatement" ||
-    statement.type === "GitgraphAccDescrStatement"
+    statement.type === "GitgraphAccDescrStatement" ||
+    // mermaid.js 11.7.0 draws another diagram where a space stands
+    // there and a statement follows.
+    ((statement.type === "ArchitectureServiceStatement" ||
+      statement.type === "ArchitectureJunctionStatement" ||
+      statement.type === "ArchitectureEdgeStatement") &&
+      source.root.body.type === "ArchitectureDiagram" &&
+      statement !== source.root.body.body.at(-1)) ||
+    statement.type === "PieTitleStatement" ||
+    statement.type === "PieAccTitleStatement" ||
+    statement.type === "PieAccDescrStatement"
   )
 }
 
@@ -1085,6 +1171,38 @@ function transitionReadsComment(
 }
 
 /**
+ * Whether a name of an agentflow diagram that ends with a keyword that takes
+ * the whitespace after it stands before `offset`: a space there would belong
+ * to the name (docs/agentflow.md, Comments).
+ */
+function followsSpaceTakingName(source: Source, offset: number): boolean {
+  let end = offset
+  while (end > 0 && " \t;".includes(source.text[end - 1])) end--
+  const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
+  return text !== "end" && endsWithSpaceTakingKeyword(text)
+}
+
+/**
+ * Whether the `#` at `offset` follows `:` in a line that holds `style` or
+ * `classDef`, that `:`, the `#`, and a `;` in this order: mermaid.js drops the
+ * last `;` of such a line only while no whitespace stands before the `#`
+ * (common.md, `style` and `classDef` lines).
+ */
+function isHashThatFreesSemicolon(source: Source, offset: number): boolean {
+  if (source.text[offset] !== "#" || source.text[offset - 1] !== ":") {
+    return false
+  }
+  const end = source.text.indexOf("\n", offset)
+  const line = source.text.slice(
+    lineStartOf(source, offset),
+    end === -1 ? source.text.length : end,
+  )
+  return (
+    (line.includes("style") || line.includes("classDef")) && line.includes(";")
+  )
+}
+
+/**
  * Whether the direction of a timeline header stands before `offset`, with
  * nothing but directives between them.
  */
@@ -1100,6 +1218,40 @@ function followsTimelineDirection(source: Source, offset: number): boolean {
     end = directives[index].range[0]
   }
   return source.text.startsWith(body.direction, end - body.direction.length)
+}
+
+/**
+ * Whether a comment that starts at `offset` stays as written in an event model:
+ * after the dot of a qualified name, and inside the type tag of the data or
+ * right after it (docs/eventmodeling.md, Qualified names, Type tags).
+ */
+function isKeptInEventModel(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset)
+  if (statement === undefined) return false
+  let data = null
+  if (statement.type === "EventmodelingDataBlock") data = statement
+  else if (
+    statement.type === "EventmodelingTimeFrameStatement" ||
+    statement.type === "EventmodelingResetFrameStatement"
+  ) {
+    data = statement.data
+  }
+  // A comment after the dot of a qualified name touches the dot, as Prettier
+  // prints `a./*c*/b`.
+  if (
+    "entityIdentifier" in statement &&
+    offset > statement.entityIdentifier.range[0] &&
+    offset < statement.entityIdentifier.range[1] &&
+    source.text[offset - 1] === "."
+  ) {
+    return true
+  }
+  return (
+    data !== null &&
+    data.dataType !== null &&
+    offset >= data.range[0] &&
+    (data.value === null || offset < data.value.range[0])
+  )
 }
 
 /** The innermost statement that starts last before `offset`. */

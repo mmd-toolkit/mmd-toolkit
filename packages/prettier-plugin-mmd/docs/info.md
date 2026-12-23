@@ -126,10 +126,10 @@ each statement its own line, as a
 [packet diagram](./packet.md#statements-one-per-line) prints separate statements
 on separate lines, including an empty title followed by an accessibility line.
 Trivia-bearing values, hidden suffixes and semicolon protection retain their
-source boundaries. `title T%% c` is printed as written. Where only directives
-follow the text of a title, they are printed with one space before each that has
-spaces or tabs before it, and the spaces and tabs after the last one are left
-out (see
+source boundaries. `title T%% c` is printed `title T %% c`. Where only
+directives follow the text of a title, they are printed with one space before
+each that has spaces or tabs before it, and the spaces and tabs after the last
+one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -187,8 +187,8 @@ value. An accessibility line gives the diagram its one accessible title or
 description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints the colon, for spaces and tabs, as the colon of a key: no space before it
 and one before a nonempty value. Empty values end at the colon. This consistent
-compact form preserves interior text and touching comments, except that a run of
-spaces and tabs inside an `accDescr:` text is printed as one space (see
+compact form preserves interior text, except that a run of spaces and tabs
+inside an `accDescr:` text is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the runs inside an `accTitle:` text stay as written. A brace after the
 colon remains line content. Empty values never take the next physical line
@@ -566,8 +566,10 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Preserve marks and
-contents; spaces and tabs at the end of a comment line are dropped under
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Preserve marks and contents;
+spaces and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
 whitespace follows `%%`. Native comments end at physical LF, keeping LS/PS. A
 bare percent line inside an earlier block may be value text. Common removed
