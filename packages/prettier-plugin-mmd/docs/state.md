@@ -2768,10 +2768,10 @@ direction line, and no arrow is drawn. A gap before a mark or a word also stays
 where the character ends a text that mermaid.js looks for, where versions that
 count reject the space or draw another figure with it: before a pseudostate mark
 later on the line (`state a`, U+2028, and `[[fork]]`, or `b <<fork>>`), and
-before a `{` that two names or more stand before (`state a`, U+2028, and `b {`).
-So do a gap before anything else, as before an arrow or a `{` (`state a b`,
-U+2028, and `{`), and, at the end of a line, one before a line that starts with
-`%`.
+before a `{` that two names or more stand before (`state a b`, U+2028, and
+`: x {`). So do a gap before anything else, as before an arrow or a `{`
+(`state a b`, U+2028, and `{`), and, at the end of a line, one before a line
+that starts with `%`.
 
 In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
 before the first style, and before a style that starts with a word, and so does
@@ -2848,9 +2848,15 @@ U+2028 separates from it]
 A composite statement whose opening line keeps one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body, which follow the ordinary indentation rule.
+What stands before the composite statement on that line stays as written too:
+`state a b`, U+2028, and `: x {` is read as the states `a`, `b`, and `:` and the
+composite state `x`, and stays.
 
 [corpus fixture: state/lex-state-two-names-body]
 
+[test: U+2028 before a colon on the opening line of a composite statement]
+[test: U+2029 before a class annotation on the opening line of a composite
+statement] [test: U+2028 before a word of an alias definition that opens a body]
 [test: U+2028 before the brace of a composite statement] [test: U+2028 on the
 closing line of a composite statement] [test: U+2029 and whitespace before it on
 the closing line of a composite statement] [test: U+2028 on the closing line of

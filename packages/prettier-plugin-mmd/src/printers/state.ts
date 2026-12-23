@@ -12,6 +12,7 @@ import {
 } from "./blocks.ts"
 import { expectToken } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import { indentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt } from "./source.ts"
@@ -181,6 +182,13 @@ function stateBlockRules(source: Source): BlockRules<StateStatement> {
   return {
     kept: findStateKeptLines(source),
     printedEnd: (statement) => findStatePrintedEnd(source, statement),
+    writtenBeforeBlock: (from, to) => {
+      const written = source.text.slice(from, to)
+      return (
+        (written.includes("\u2028") || written.includes("\u2029")) &&
+        findStateKeptLines(source).verbatim.has(lineStartOf(source, from))
+      )
+    },
     holdsStatements: (statement) => {
       const classified = classifyStateStatement(statement)
       return (

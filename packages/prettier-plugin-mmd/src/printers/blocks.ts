@@ -99,6 +99,13 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly textGapBefore?: (statement: Statement) => boolean
   /**
+   * Whether the text from `from`, the start of a stretch, to `to`, where the
+   * statement that opens the block of the stretch starts, is printed as
+   * written while the block is printed as any other: the statements that stand
+   * before that statement on a kept line (docs/state.md, Line separators).
+   */
+  readonly writtenBeforeBlock?: (from: number, to: number) => boolean
+  /**
    * A statement that follows a stretch printed as written on its line and
    * that is printed on its own, as the block that it holds: the stretch ends
    * before it, and `writtenGapBefore` attaches it to the line with the gap
@@ -1395,7 +1402,24 @@ export function printBlock<Statement extends Positioned>(
     }
     const parts: Doc[] = []
     let position = stretch.start
-    for (const [index, statement] of covered.entries()) {
+    // Where the statements before the block of the stretch stay as written,
+    // they are one part, which ends where the block starts.
+    const block = covered.at(-1)
+    const isWrittenBeforeBlock =
+      covered.length > 1 &&
+      block !== undefined &&
+      rules.holdsStatements(block) &&
+      rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true
+    if (isWrittenBeforeBlock) {
+      parts.push(
+        printAsWritten(source, position, printedStartOf(block)),
+        docs[stretch.after - 1],
+      )
+      position = rules.printedEnd(block)
+    }
+    for (const [index, statement] of isWrittenBeforeBlock
+      ? []
+      : covered.entries()) {
       const textGap =
         rules.textGapBefore?.(statement) === true
           ? printTextGap(source, position, printedStartOf(statement))

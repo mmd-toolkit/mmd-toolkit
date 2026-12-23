@@ -60,7 +60,10 @@ import {
   isWhitespace,
   textRead,
 } from "./source.ts"
-import { findStateSemicolonLines } from "./state-kept-lines.ts"
+import {
+  findStateKeptLines,
+  findStateSemicolonLines,
+} from "./state-kept-lines.ts"
 import {
   addCssClassRules,
   collectTextEndEdits,
@@ -218,7 +221,8 @@ export function layoutStateHeader(source: Source, keyword: Token): AtomLayout {
  * semicolons protect it, when text that
  * mermaid.js does not read stands before its `{` and is read by its place
  * (see `hasReadOtherwiseTextBeforeBody`), or when it follows a state name
- * (see `isStateNameStatement`).
+ * (see `isStateNameStatement`). On a line that is printed as written, a gap
+ * that holds U+2028 or U+2029 keeps it (docs/state.md, Line separators).
  */
 export function layoutBodyOpening(
   source: Source,
@@ -248,6 +252,7 @@ export function layoutBodyOpening(
     ),
     findAliasCommentGapStretches(source, statement),
   )
+  const { verbatim } = findStateKeptLines(source)
   return alignBlockOpeningLine(
     source,
     {
@@ -255,6 +260,11 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
+      keptSeparatorGaps: new Set(
+        atoms
+          .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
+          .map((atom) => atom.start),
+      ),
     },
     opening.range[0],
   )

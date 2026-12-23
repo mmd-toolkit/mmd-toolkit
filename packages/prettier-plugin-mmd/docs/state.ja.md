@@ -3010,7 +3010,7 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 そこでは、対象にする版が空白を拒否するか、別の図を描くからです。
 行の後ろの擬似状態の印の前がそうです（`state a`、U+2028、
 `[[fork]]` や `b <<fork>>`）。
-名前が 2 つ以上前に立つ `{` の前もそうです（`state a`、U+2028、`b {`）。
+名前が 2 つ以上前に立つ `{` の前もそうです（`state a b`、U+2028、`: x {`）。
 矢印や `{` のようなほかのものの前の隙間も残します（`state a b`、U+2028、`{`）。
 行末の隙間は、`%` で始まる行の前にあれば残します。
 
@@ -3095,9 +3095,15 @@ second name before a brace that U+2028 separates from it]
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
 本体には通常の字下げの規則を使います。
+その行で composite の文の前にあるものも、書かれたまま残します。
+`state a b`、U+2028、`: x {` は、状態 `a`、`b`、
+`:` と composite state の `x` として読まれ、そのまま残ります。
 
 [corpus fixture: state/lex-state-two-names-body]
 
+[test: U+2028 before a colon on the opening line of a composite statement]
+[test: U+2029 before a class annotation on the opening line of a composite statement]
+[test: U+2028 before a word of an alias definition that opens a body]
 [test: U+2028 before the brace of a composite statement]
 [test: U+2028 on the closing line of a composite statement]
 [test: U+2029 and whitespace before it on the closing line of a composite statement]

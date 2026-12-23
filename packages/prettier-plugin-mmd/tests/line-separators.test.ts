@@ -486,6 +486,21 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state a b\u2028{\n    C\n  }\n",
   ],
   [
+    "U+2028 before a colon on the opening line of a composite statement",
+    "stateDiagram-v2\nstate a b\u2028: x {\nC\n}\n",
+    "stateDiagram-v2\n  state a b\u2028: x {\n    C\n  }\n",
+  ],
+  [
+    "U+2029 before a class annotation on the opening line of a composite statement",
+    "stateDiagram-v2\nstate a b\u2029:::c {\nC\n}\n",
+    "stateDiagram-v2\n  state a b\u2029:::c {\n    C\n  }\n",
+  ],
+  [
+    "U+2028 before a word of an alias definition that opens a body",
+    'stateDiagram-v2\nstate "x" as\u2028a {\nC\n}\n',
+    'stateDiagram-v2\n  state "x" as\u2028a {\n    C\n  }\n',
+  ],
+  [
     "a `;` after U+2029 on the closing line of a composite statement",
     "stateDiagram-v2\nstate   A   {\nB\n}\u2029;\nC\n",
     "stateDiagram-v2\n  state   A   {\nB\n}\u2029;\n  C\n",
