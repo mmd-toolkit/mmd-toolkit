@@ -642,11 +642,16 @@ every version that counts draws the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 This form corrects the form of rule 1 too. Rule 1 puts one space on each side of
 a part of a line with something between its parts, as in `A -- text --> B` of a
-flowchart, where each part has at least two characters and reads as a line. Here
-each part is one dash, which mermaid.js reads as no line (it rejects
-`a:R - L:b`), so with a space on each side it reads as a mark of its own and not
-as a part of the line; touching, the dashes and the brackets read as one line
-with its label on it.
+flowchart, where each part has at least two characters and reads as a line. The
+two dashes here are the `--` of a line without a label, `a:R -- L:b`, which the
+label splits. One of them alone is no line (mermaid.js rejects `a:R - L:b`), so
+with a space on each side it reads as a mark of its own and not as a part of the
+line; touching, the dashes and the brackets read as one line with its label on
+it. A relation of a requirement diagram, `a - satisfies -> b`, keeps the form of
+rule 1. It is never written without its type (mermaid.js rejects `a -> b` and
+`a --> b`), so its dash and its arrow are no parts of one mark that the type
+splits, and with no brackets around the type, a dash that touches it reads as a
+hyphen of the word.
 
 ### A text that the tree holds whole
 
