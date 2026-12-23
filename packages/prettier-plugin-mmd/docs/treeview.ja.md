@@ -76,6 +76,7 @@ treeView-beta
 ### Modes
 
 字下げと罫線のモードを保ちます。
+ただし、[装飾](#decorations)だけが文章を罫線の図にしているときは別です。
 罫線文字は各行で、次の兄弟があるか、ノードが最後の子か、
 上の段の兄弟が続くかを示します。
 字下げでは、これらは下の行の列だけで示されます。
@@ -669,19 +670,31 @@ treeview/semicolons/box-redraw-protected-value-on-enclosed-prefix-line]
 mermaid.js が読む木のその文字の位置に罫線の文字を描き直す形を与えるためであり、
 注釈は子ノードを加えないので、その枝は木に無い子を示すことになります。
 古い縦線、太い線やダッシュだけの形を、読む木の続きに置き換えるためです。
-罫線モードの選択に必要な装飾は保ちます。
-それが `accDescr` の開始記号前の唯一の選び手なら、装飾を含む隙間全体だけを保ち、
-block の残りと本文は普通に整形するので、書いたまま保つのはその隙間だけです。
-mermaid.js は、引用符付きの名前や `accDescr` の block の中の、
-`│` と空白だけの行を、字下げモードでは描き、罫線モードでは描きません。
+装飾だけが文章を罫線の図にしているときは、図に描く枝が無いので、
+装飾をすべて消して字下げの形で印字し、文はヘッダーより 1 段下げます。
+[規則 3](./printed-form.ja.md#3-綴り)が字下げの形を与えるためです。
+ノード `R` と `S` の間の行の `─` は、消した装飾の空行を 2 つの間に残します。
+対象にする版のうち、受け付ける版はどれも、
+書かれた形と印字する形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そのような文章で、引用符付きの名前か `accDescr` の block が、
+`│` と空白だけの行を持つときは、最初の装飾 1 つを残し、ほかは消します。
+mermaid.js は、この行を字下げモードでは描き、罫線モードでは描きません。
 そのため、その行を持つ文章の唯一の選び手を消すと、対象にする版の一部は、
 違う名前や説明を描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+引用符付きの名前か `accDescr` の block の行が罫線の文字を持つときは、
+その行が文章を罫線の図に保つので、そのための装飾はほかに要りません。
 値に所有された装飾の範囲は保ちます。
 装飾の行に共有の付随要素があれば、削除せず本文を保ちます。
 
+[fixture: treeview/decorations/sole-selectors-removed]
+[fixture: treeview/decorations/value-box-line-keeps-box-mode]
+[fixture: treeview/decorations/value-bar-line-one-selector-kept]
 [fixture: treeview/decorations/explicit-empty-description-trivia]
 [fixture: treeview/decorations/pending-name-before-first-root]
 [fixture: treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
@@ -2577,7 +2590,7 @@ Mermaid は説明から LF 後の字下げを除きます。
 値内に罫線がある場合は、引き続き波括弧の範囲を丸ごと保ちます。
 最初の有効な `}` が閉じ記号のままです。
 共通値のタブなど、安全に外せない形は枝の前置部分の本文保持に従います。
-開始記号の隙間の唯一のモードの選び手は、装飾に従って隙間だけを保ちます。
+開始記号の隙間に残すモードの選び手は、装飾に従って隙間だけを保ちます。
 `}` の前の空白はテキストではありません。
 コメント行の後でも、毎回の整形で `}` を `{` のある行と同じ段にそろえます。
 

@@ -35,6 +35,11 @@ export type TreeviewBoxPlan =
   | { readonly kind: "written"; readonly reasons: readonly string[] }
   | {
       readonly kind: "drawn"
+      /**
+       * Whether the printed text has no box character left, so that it is
+       * read with indentation and its statements stand one level in.
+       */
+      readonly indented: boolean
       readonly lines: readonly TreeviewLine[]
       readonly heads: ReadonlyMap<TreeviewNode, string>
       readonly decorations: ReadonlyMap<TreeviewIgnoredText, string>
@@ -54,6 +59,36 @@ export type TreeviewBoxPlan =
         Range
       >
     }
+
+/**
+ * Whether a line of a name or of the text of an `accDescr` block holds nothing
+ * but `│`, `┃`, and whitespace, and at least one of the two bars.
+ */
+function isBarLineOfValue(
+  line: TreeviewPhysicalLine,
+  values: readonly Node[],
+): boolean {
+  const characters = [...line.text]
+  return (
+    characters.some((character) => character === "│" || character === "┃") &&
+    characters.every(
+      (character) =>
+        isWhitespace(character) || character === "│" || character === "┃",
+    ) &&
+    isLineOfValue(line, values)
+  )
+}
+
+/** Whether a line starts inside a name or the text of an `accDescr` block. */
+function isLineOfValue(
+  line: TreeviewPhysicalLine,
+  values: readonly Node[],
+): boolean {
+  const offset = line.offsets[0]
+  return values.some(
+    (value) => value.range[0] < offset && offset < value.range[1],
+  )
+}
 
 /** A source interval intersects another, without inventing token boundaries. */
 function overlaps(a: Range, b: Range): boolean {
@@ -373,23 +408,52 @@ export function planTreeviewBox(
         reasons.add("removing a common prefix changes value tabs")
     }
   }
+  const selectingDecorations = decorations.filter((decoration) => {
+    const line = physicalLineAt(decoration.range[0])
+    return line !== undefined && line.candidate && line.decoration
+  })
+  const selectingLines = new Set(
+    selectingDecorations.map((decoration) =>
+      physicalLineAt(decoration.range[0]),
+    ),
+  )
+  // A line of a value keeps its box characters, whatever its shape.
   const remainingSelector =
     columns.length > 0 ||
     physical.some(
       (line) =>
         line.candidate &&
-        line.prefix === null &&
-        !line.decoration &&
+        !selectingLines.has(line) &&
+        (line.prefix === null || isLineOfValue(line, values)) &&
         [...line.text].some((character) =>
           treeviewBoxCharacters.includes(character),
         ),
     )
-  const selectingDecorations = decorations.filter((decoration) => {
-    const line = physicalLineAt(decoration.range[0])
-    return line !== undefined && line.candidate && line.decoration
-  })
+  // A text that only its decorations read as a box diagram is read the same
+  // with indentation, so they go, unless a value holds a line of nothing but
+  // `│`, which only the box diagram leaves out of it: then one of them stays
+  // (docs/treeview.md, Decorations).
+  const onlySelectors =
+    !remainingSelector &&
+    selectingDecorations.length > 0 &&
+    physical.every(
+      (line) =>
+        !line.candidate ||
+        selectingLines.has(line) ||
+        ![...line.text].some((character) =>
+          treeviewBoxCharacters.includes(character),
+        ),
+    )
+  const needsSelector =
+    onlySelectors && physical.some((line) => isBarLineOfValue(line, values))
   const keptSelectors = new Set<Node>(
-    remainingSelector ? [] : selectingDecorations,
+    remainingSelector
+      ? []
+      : needsSelector
+        ? selectingDecorations.slice(0, 1)
+        : onlySelectors
+          ? []
+          : selectingDecorations,
   )
   if (!remainingSelector && selectingDecorations.length === 0)
     reasons.add("redraw removes the box-mode selector")
@@ -530,6 +594,7 @@ export function planTreeviewBox(
   }
   return {
     kind: "drawn",
+    indented: onlySelectors && !needsSelector,
     lines: planned,
     heads,
     decorations: drawings,
