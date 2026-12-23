@@ -3759,10 +3759,11 @@ The node value omits shared trivia, so print its range, not its value. Do not
 promote member gaps to body statements or format hidden YAML/JSON. Preserve
 empty bodies, three fences forming one match, separate matches, later qualifying
 closers and internal global/comment cuts. Ordinary body openers may indent;
-interiors and closers keep their columns. For the body YAML with `not: [yaml` as
-its only interior line, that line and the closing `---` stay at column one,
-since every version that counts rejects the form with both indented two spaces
-(see
+interiors and closers keep their columns, as
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines
+between two `---` lines. For the body YAML with `not: [yaml` as its only
+interior line, that line and the closing `---` stay at column one, since every
+version that counts rejects the form with both indented two spaces (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Never invent a newline before a hidden form. Strings/common values retain their
 hidden-looking content, and failed native forms remain comments.

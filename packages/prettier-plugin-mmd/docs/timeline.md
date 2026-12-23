@@ -213,9 +213,9 @@ as anywhere else, and the `;` stays as written (see
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-The same holds where the `;` stands in the last line of the text of an
-`accDescr` block over several lines and a statement follows its `}`:
-`accDescr {`, a line break, and `alpha;}` stay with `Phase : done` on one line.
+A `;` in the last line of the text of an `accDescr` block over several lines
+keeps the statement that follows its `}` on that line too: `accDescr {`, a line
+break, and `alpha;}` stay with `Phase : done` on one line.
 
 [fixture:
 statements-one-per-line/description-block-end-line-keeps-next-statement]
@@ -468,18 +468,23 @@ periods-and-events/events-on-both]
 
 When the first colon immediately follows the period on its line, align later
 event colons under it. This puts the colons of one period in one column,
-including inside a section. Keep tabs as tab stops in the alignment padding and
-use Prettier's display width for the remaining text, including wide characters.
-Count the period's written text, including a directive inside it, since that is
-what the printer displays. A `;` that the line rule ignores between the period
-and the first colon is part of that text and counts in its width, with the
-whitespace around it as written. The rule needs a `style` and then a `:#` before
-the `;` on the line, so another statement stands before the period there, a
-description block that holds `style:#x` for one. The colons of the later lines
-stand at the column that the first colon would have if the period began the
-line, with the indentation of the statement before it, and the line stays whole
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The
-configured indentation still applies at `tabWidth: 0`.
+including inside a section. The events of a period read better in one column
+under its first colon: each then shows which period it belongs to, as mermaid.js
+reads it
+([section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)). Keep
+tabs as tab stops in the alignment padding, since where a tab reaches depends on
+the tab width of the editor, and use Prettier's display width for the remaining
+text, including wide characters. Count the period's written text, including a
+directive inside it, since that is what the printer displays. A `;` that the
+line rule ignores between the period and the first colon is part of that text
+and counts in its width, with the whitespace around it as written. The rule
+needs a `style` and then a `:#` before the `;` on the line, so another statement
+stands before the period there, a description block that holds `style:#x` for
+one. The colons of the later lines stand at the column that the first colon
+would have if the period began the line, with the indentation of the statement
+before it, and the line stays whole (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
+indentation still applies at `tabWidth: 0`.
 
 [fixture: periods-and-events/events-on-later-lines] [corpus fixture:
 timeline/docs-syntax-timeline-1b6ef8c6] [fixture:
@@ -506,8 +511,10 @@ periods-and-events/colon-alignment-written-period] [test: U+2028 inside a period
 before a later event] [test: U+2029 inside a period before a later event]
 
 Comment lines and directive lines between event lines align with the next event
-colon. When the colons use ordinary continuation indentation, these lines use
-that indentation too. Other rules keep the layout as written where moving a line
+colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts them
+there, as Prettier prints a comment line at the level of the lines around it.
+When the colons use ordinary continuation indentation, these lines use that
+indentation too. Other rules keep the layout as written where moving a line
 changes what mermaid.js draws, where it makes mermaid.js reject the text, and
 the like. Where mermaid.js draws the same and only the Db holds the text with
 its whitespace, the layout is kept as written unless a kind of exception covers
@@ -814,7 +821,9 @@ titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)).
+[Multi-line statements](#multi-line-statements)). Where rules 1 to 3 give such a
+line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -1172,7 +1181,8 @@ accessibility-statements/text-whitespace-dropped] [fixture:
 accessibility-statements/title-and-accessibility-runs-collapsed]
 
 The text and the colon may stand on later lines, and are printed on the line of
-the keyword.
+the keyword. Where rules 1 to 3 give such a line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1327,8 +1337,11 @@ A statement that mermaid.js reads over several lines is printed on one line
 where the line break is whitespace to the lexer: after `title`, `section`,
 `accTitle:`, and `accDescr:`, around the `:` of `accTitle` and `accDescr`, and
 after the colon of an event, where the line break is the one whitespace
-character that the lexer reads after the colon. Prettier puts one space between
-a keyword and what it takes, and none before and one after a key's colon.
+character that the lexer reads after the colon. Where rules 1 to 3 give such a
+line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+Prettier puts one space between a keyword and what it takes, and none before and
+one after a key's colon.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps for
 spaces and tabs when these lines join, and the one space after the colon of a
 key and after an event colon for line breaks too, leaving the event text beyond

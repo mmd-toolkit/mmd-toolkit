@@ -222,8 +222,8 @@ mermaid.js の行の規則は、`style` と、その後ろの `:`、
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-`;` が、複数行の `accDescr` ブロックのテキストの最後の行にあり、
-その `}` の後ろに文が続くときも同じです。
+複数行の `accDescr` ブロックのテキストの最後の行に `;` があると、
+その `}` の後ろに続く文も、その行に残ります。
 `accDescr {`、改行、`alpha;}` は、`Phase : done` と同じ行に残ります。
 
 [fixture: statements-one-per-line/description-block-end-line-keeps-next-statement]
@@ -483,7 +483,13 @@ period だけの行の後ろの event は、後ろの行に残します。
 最初の `:` が period と同じ行で直後に続くとき、
 後ろの行の event の `:` をその下にそろえます。
 section の中でも、同じ period の `:` は 1 つの桁に置きます。
-整列用の空白では、タブをタブ位置として残し、
+1 つの period の event は、
+最初の `:` の下の 1 つの列にあるほうが読みやすくなります。
+mermaid.js が読むとおり、どの period のものかが分かるためです。
+詳しくは
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)を参照してください。
+タブがどこまで進むかはエディターのタブ幅によるので、整列用の空白では、
+タブをタブ位置として残し、
 全角文字を含む残りのテキストには Prettier の表示幅を使います。
 中にある指令も含め、period に書かれたテキストの幅を数えます。
 そのテキストが印字で表示されるためです。
@@ -524,6 +530,8 @@ period の前に別の文があります。
 [test: U+2029 inside a period before a later event]
 
 event 行の間のコメント行と指令の行は、次の event の `:` と同じ列にそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+Prettier がコメント行を周りの行の段に印字するのと同じです。
 `:` が通常の継続行の字下げを使うときは、これらの行も同じ字下げを使います。
 ほかの規則が配置を書かれたまま残す所は別で、
 行を動かすと mermaid.js が描くものが変わる所や、
@@ -841,6 +849,8 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
 間にコメント行があるときは、
 その文を書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -1201,6 +1211,8 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 [fixture: accessibility-statements/title-and-accessibility-runs-collapsed]
 
 テキストと `:` が後ろの行にあるときは、キーワードの行に寄せます。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: accessibility-statements/text-on-next-line-joined]
 [fixture: accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -1358,6 +1370,8 @@ mermaid.js が複数行にわたって読む文は、字句解析器が改行を
 `title`、`section`、`accTitle:`、`accDescr:` の後ろ、
 `accTitle` と `accDescr` の `:` の前後、そして event の `:` の後ろです。
 event の `:` の後ろの改行は、字句解析器が読む区切りの空白 1 文字です。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 Prettier は、キーワードとその値の間に、空白 1 つを置き、
 キーの `:` には前の空白を置かず、後ろに空白 1 つを置きます。
 行をつなぐときのこれらの隙間は、空白とタブについて、

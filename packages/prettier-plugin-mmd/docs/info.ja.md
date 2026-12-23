@@ -367,7 +367,10 @@ info が共通値を公開しなくても、大小文字、引用符、エスケ
 [Description blocks](#description-blocks)、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`singleQuote` で引用符を変えず、`printWidth` で値を折り返しません。
+`singleQuote` で引用符を変えず、行は折り返さないので、
+`printWidth` で値を折り返しません。
+詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 物理的な複数行ブロックは改行と空行を保ちます。
 本文の字下げは [説明ブロック](#description-blocks) に従います。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行の段を与え、

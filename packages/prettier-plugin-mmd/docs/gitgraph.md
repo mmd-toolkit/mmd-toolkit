@@ -62,8 +62,11 @@ empty line at the start of the body, and Prettier keeps no blank line at the
 start of a block, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this form. A comment or directive between the block and that colon keeps
 its attachment to the block or its normal indentation before the first
-statement; the omitted colon leaves no empty line. This also applies when an
-unclosed directive, or a directive inside its argument, precedes the colon.
+statement; the omitted colon leaves no empty line, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: Prettier
+prints a comment line, a line with only `;`, and `x();` as the comment line and
+`x();`. This also applies when an unclosed directive, or a directive inside its
+argument, precedes the colon.
 
 [fixture: gitgraph/header/yaml-colon-after-comment] [fixture:
 gitgraph/header/yaml-colon-after-inline-directive] [fixture:

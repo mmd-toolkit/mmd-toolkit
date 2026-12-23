@@ -801,9 +801,8 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 `zeroOrMore` on later lines, one level deeper and one argument per line, with
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
-padding line breaks. This consistently shows the grammar hierarchy. Add no
-trailing commas. Every version that counts rejects a comma with no argument
-after it in an IR call (see
+padding line breaks. Add no trailing commas. Every version that counts rejects a
+comma with no argument after it in an IR call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so multiline calls end their last argument without a trailing comma.
 
@@ -861,7 +860,9 @@ spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
 braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
 printed `x = [1, 2];`), and a comma with none before it and one space after it.
 The braces of an EBNF `{expr}` hold terms alone, with no name given a value, as
-the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
+the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks,
+since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/long-lines/ebnf-written-alternatives] [fixture:
 railroad/long-lines/abnf-written-alternatives] [fixture:
@@ -952,6 +953,8 @@ assignment/choice/sequence/complete-repeat/primary/group; PEG
 assignment/choice/sequence/prefix/suffix/group. Use each gap's ordinary spacing
 rule, with IR calls laid out structurally as in [Long lines](#long-lines). Do
 not split names, compound assignments, repeat components or numeric values.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins them, as
+Prettier prints `x = f("a");` on one line where it was written over several.
 Comments keep their original breaks because mermaid.js rejects the changed form
 when they are joined; directives, hidden boundaries and semicolon protection
 keep their original breaks.

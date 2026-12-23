@@ -2590,6 +2590,8 @@ stateDiagram-v2
 state 図で文が次の行に続けられるのは、`state` の後、`as` の後、
 ノートの位置の後、`classDef` と `style` とその名前の後、`scale` の後、
 `direction` の後、`accTitle` と `accDescr` の `:` の後です。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [corpus fixture: state/lex-direction-value-next-line]
 [fixture: multi-line-statements/joined]

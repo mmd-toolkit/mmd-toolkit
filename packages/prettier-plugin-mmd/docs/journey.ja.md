@@ -625,6 +625,8 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -820,6 +822,8 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 後の行に書かれたテキストと、キーワードより後の行に書かれたコロンは、
 1 行に合わせます。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: accessibility-statements/text-on-next-line-joined]
 [fixture: accessibility-statements/keyword-and-colon-over-lines-joined]
@@ -988,6 +992,8 @@ mermaid.js が複数行にわたって読む文は、
 字句解析器にとって改行が空白である所で 1 行に印字します。
 `title`、`section`、`accTitle:`、`accDescr:` の後と、
 `accTitle` と `accDescr` の `:` の前後が該当します。
+規則 1 から 3 がそのような改行に形を与えないところでは、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 タスクは複数行に書かれることがありません。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]

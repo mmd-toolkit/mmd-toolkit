@@ -2388,6 +2388,8 @@ A statement written over several lines is printed on one line. In a state
 diagram, a statement may go on to the next line after `state`, after `as`, after
 the position of a note, after `classDef` or `style` and their names, after
 `scale`, after `direction`, and after the `:` of `accTitle` and `accDescr`.
+Where rules 1 to 3 give such a line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [corpus fixture: state/lex-direction-value-next-line] [fixture:
 multi-line-statements/joined] [fixture: multi-line-statements/joined-after-as]

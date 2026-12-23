@@ -965,6 +965,19 @@ HTML で複数行に書いた開始タグの `>` を、最初の行の列に置�
 [fixture: class/multi-line-statements/comment-inside-kept]
 [fixture: state/multi-line-statements/brace-after-comment-line-kept]
 
+もう 1 つのこのような理由は、どの図種にも当てはまり、
+文の中の改行についてのものです。
+その改行がなくても mermaid.js が同じに読み、取るものの前のキーワードの後や、
+キーのコロンの前のように、規則 1 から 3 のどれもその改行に形を与えないときです。
+このような文は、1 行のほうが読みやすくなります。
+`direction` の後の `LR`、`accTitle` の後の `: T`、文字列の後の `:::c` は、
+1 行を占めると、それだけで 1 つの文に読めます。
+しかし mermaid.js は、上の文の一部として読みます。
+
+[fixture: class/multi-line-statements/joined] [fixture:
+journey/multi-line-statements/value-on-next-line-joined] [fixture:
+requirement/statements-one-per-line/string-continued-after-styles]
+
 ### 規則 4 で決めた形
 
 次の形は、規則 1 から 3 のどれも形を与えない所で、

@@ -122,7 +122,8 @@ member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 
 A body written on one line, as in `class Duck { +swim() }`, is split so:
 mermaid.js ends a member line at a line break, a `{`, or a `}`, so it reads the
-same members.
+same members. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the split, as Prettier prints `class A { x = 1 }` on three lines.
 
 [fixture: member-bodies/split] [corpus fixture: class/lex-member-body-one-line]
 [corpus fixture: class/lex-member-body-close-on-member-line]
@@ -183,6 +184,8 @@ it, which a line break before the `}` would part from it. The `}` that closes a
 namespace does not keep the `}` of a class body inside it on the line, since it
 stands on a line of its own: `namespace Alpha { class Beta { +style:#x; } }` is
 printed with each `}` on a line of its own.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
+`}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
 [fixture: member-bodies/closing-brace-before-ignored-semicolon-kept] [fixture:
 member-bodies/namespace-closing-brace-before-ignored-semicolon-kept] [fixture:
@@ -2116,7 +2119,10 @@ spaces and tabs after text and before an interior line break stay as written. A
 string, a backquoted name, and a generic type written over several lines are
 kept as written too. Line feeds inside a note string stay as written because
 joining the lines changes the drawing; indentation inside a backquoted class
-name stays as written.
+name stays as written, since the name, its line breaks and indentation included,
+identifies the class: two classes whose names differ only there are drawn as two
+classes, in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: class/lex-string-multi-line]
 
@@ -2366,7 +2372,9 @@ where the text may be: so `direction`, a line break, and `LR` is printed as
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
-the value it takes, is joined onto the line of the keyword too.
+the value it takes, is joined onto the line of the keyword too. Where rules 1 to
+3 give such a line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/acc-descr-joined] [fixture:

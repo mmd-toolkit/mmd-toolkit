@@ -872,6 +872,18 @@ timeline/periods-and-events/events-on-later-lines] [fixture:
 class/multi-line-statements/comment-inside-kept] [fixture:
 state/multi-line-statements/brace-after-comment-line-kept]
 
+Another such reason holds for every diagram type, for a line break inside a
+statement that mermaid.js reads the same without, where none of rules 1 to 3
+gives the break a form, as after a keyword before what it takes, or before the
+colon of a key. The statement reads better on one line: on a line of its own,
+`LR` after `direction`, `: T` after `accTitle`, or `:::c` after a string reads
+as a statement of its own, while mermaid.js reads it as a part of the statement
+above.
+
+[fixture: class/multi-line-statements/joined] [fixture:
+journey/multi-line-statements/value-on-next-line-joined] [fixture:
+requirement/statements-one-per-line/string-continued-after-styles]
+
 ### Forms decided under rule 4
 
 These forms were decided as AGENTS.md (item 4) says, where none of rules 1 to 3

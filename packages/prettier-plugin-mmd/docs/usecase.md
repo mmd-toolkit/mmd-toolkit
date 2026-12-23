@@ -1043,8 +1043,10 @@ comparison allows only the uniform movement defined in
 
 When `{` is immediately followed by a newline, shift all body lines by the same
 number of ASCII spaces so the shallowest text stands one level inside the JSON
-statement. Relative indentation, including nested objects, stays unchanged. A
-separate `}` aligns with the statement; a closer after text stays on that line.
+statement. Relative indentation, including nested objects, stays unchanged.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body there,
+as Prettier prints the lines inside a block. A separate `}` aligns with the
+statement; a closer after text stays on that line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the

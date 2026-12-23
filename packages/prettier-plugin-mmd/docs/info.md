@@ -346,9 +346,10 @@ line (see [Accessibility lines](#accessibility-lines),
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The runs inside an `accTitle:` text, and the lines of a block with several lines
 of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
-does not wrap values. Physical multiline block content retains line breaks and
-blank lines, with body margins following
-[Description blocks](#description-blocks).
+does not wrap values, since a line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Physical multiline block content retains line breaks and blank lines, with body
+margins following [Description blocks](#description-blocks).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation, and keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the

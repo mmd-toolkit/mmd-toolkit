@@ -244,10 +244,12 @@ gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
 line break between two components, and one after the frame keyword, is one
-space. A required identifier exactly `title` keeps its successful boundary: an
-ordinary LF remains a continuation, while padding after a hidden form's consumed
-LF stays exact. Adding padding before the required `title` after a hidden form's
-consumed LF is rejected in every version that counts (see
+space. Where rules 1 to 3 give such a line break no form,
+[the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+A required identifier exactly `title` keeps its successful boundary: an ordinary
+LF remains a continuation, while padding after a hidden form's consumed LF stays
+exact. Adding padding before the required `title` after a hidden form's consumed
+LF is rejected in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
