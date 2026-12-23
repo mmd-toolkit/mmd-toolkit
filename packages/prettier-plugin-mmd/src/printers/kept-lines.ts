@@ -2,7 +2,7 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
-import type { Source } from "./source.ts"
+import type { JoiningRegion, Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -1543,10 +1543,13 @@ export function holdsJoiningRegion(
   source: Source,
   start: number,
   end: number,
+  only: (region: JoiningRegion) => boolean = () => true,
 ): boolean {
   return source.joiningRegions.some(
     (region) =>
-      start <= region.comment.range[0] && region.comment.range[0] < end,
+      start <= region.comment.range[0] &&
+      region.comment.range[0] < end &&
+      only(region),
   )
 }
 
@@ -1617,19 +1620,25 @@ function endsWithSemicolon(source: Source, range: Range): boolean {
  * source is printed as written, from its first line to its end. A layout that
  * prints its joining regions itself leaves out the lines that the regions join
  * (`joinsByRegions` is false; see `BlockRules.joiningRegionsPrintedAsWritten`),
- * and keeps the ones that a directive that is not closed joins.
+ * except the regions that it does not print (`printedByLayout`, see
+ * `BlockRules.joiningRegionPrintedByLayout`), and keeps the ones that a
+ * directive that is not closed joins.
  */
 export function withJoinedLines(
   source: Source,
   kept: KeptLines,
   joinsByRegions = true,
+  printedByLayout: (region: JoiningRegion) => boolean = () => true,
 ): KeptLines {
   const joinedLines = [...source.removedLineFeeds]
     .filter(
       (lineFeed) =>
         joinsByRegions ||
         !source.joiningRegions.some(
-          (region) => region.start <= lineFeed && lineFeed < region.end,
+          (region) =>
+            region.start <= lineFeed &&
+            lineFeed < region.end &&
+            printedByLayout(region),
         ),
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
@@ -1775,10 +1784,11 @@ export function completeKeptLines(
   source: Source,
   kept: KeptLines,
   joinsByRegions = true,
+  printedByLayout?: (region: JoiningRegion) => boolean,
 ): KeptLines {
   return withUnusualStyleEnds(
     source,
-    withJoinedLines(source, kept, joinsByRegions),
+    withJoinedLines(source, kept, joinsByRegions, printedByLayout),
   )
 }
 

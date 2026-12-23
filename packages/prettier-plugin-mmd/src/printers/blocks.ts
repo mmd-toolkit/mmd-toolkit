@@ -39,7 +39,7 @@ import {
   withLeading,
   withTrailing,
 } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
@@ -147,6 +147,13 @@ export interface BlockRules<Statement extends Positioned> {
    * layout needs no hook of its own for it.
    */
   readonly joiningRegionsPrintedAsWritten?: boolean
+  /**
+   * With `joiningRegionsPrintedAsWritten`, whether the layout prints a region
+   * as written. The lines and the stretches that hold a region for which it is
+   * false are kept as written, as when the diagram does not print its regions
+   * as written. Without it, the layout prints every region.
+   */
+  readonly joiningRegionPrintedByLayout?: (region: JoiningRegion) => boolean
   /** The lines whose statements stay together (see `KeptLines`). */
   readonly kept: KeptLines
   /** Overrides ordinary blank placement before a statement, when supplied. */
@@ -549,13 +556,14 @@ export function keptLinesOfBlock(
   source: Source,
   rules: Pick<
     BlockRules<Positioned>,
-    "kept" | "joiningRegionsPrintedAsWritten"
+    "kept" | "joiningRegionsPrintedAsWritten" | "joiningRegionPrintedByLayout"
   >,
 ): KeptLines {
   return completeKeptLines(
     source,
     rules.kept,
     rules.joiningRegionsPrintedAsWritten !== true,
+    rules.joiningRegionPrintedByLayout,
   )
 }
 
@@ -1190,8 +1198,14 @@ export function printBlock<Statement extends Positioned>(
     return (
       (holdsVerbatimLine(source, kept, stretch.start, stretch.end) &&
         !isEdgeLinesOfBlock(stretch, covered)) ||
-      (rules.joiningRegionsPrintedAsWritten !== true &&
-        holdsJoiningRegion(source, stretch.start, stretch.end))
+      holdsJoiningRegion(
+        source,
+        stretch.start,
+        stretch.end,
+        (region) =>
+          rules.joiningRegionsPrintedAsWritten !== true ||
+          rules.joiningRegionPrintedByLayout?.(region) === false,
+      )
     )
   }
 
