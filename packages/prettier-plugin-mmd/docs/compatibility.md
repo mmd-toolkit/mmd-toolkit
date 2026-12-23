@@ -5748,7 +5748,9 @@ same figure: the pixels were the same with the class put on a node (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A character that CSS does not read as whitespace stays, and so do the form feeds
 beside it where no `;` ends the line (see
-[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)).
+[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)), as
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written.
 
 [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -12583,6 +12585,9 @@ gets that whitespace as part of its argument: `click A call f("Alpha  Beta")`
 and `click A call f(a  b)` give `f` an argument with two spaces in it, and
 `click A call f("Alpha Beta")` and `click A call f(a b)` give it one (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+A U+2028 among the arguments stays too, as
+[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written.
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
 [fixture:
@@ -16535,7 +16540,8 @@ one further configured step inside that opening line, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines inside
 a block one level deeper than the line that opens it; native hidden header
 boundaries and body-preservation guards take precedence. Block closers still
-stay at column one. Keep source order and trivia form, as for GWT headers.
+stay at column one. Keep source order and trivia form, as for GWT headers, since
+Prettier keeps a comment line on its own line between the parts of a statement.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 [fixture: eventmodeling/declarations-and-notes/header-opener-comment] [fixture:
@@ -20624,8 +20630,10 @@ spellings of the section above normalize; the roles are ordinary ASCII gaps,
 configured implicit indentation and the title's consumed first separator.
 CR/CRLF use shared EOL handling; Unicode value characters remain, and invalid
 ordinary gaps remain rejected. A U+00A0 inside a bare Venn label stays as
-written. The shared failure, Markdown, frontmatter and final newline paths
-apply. Specified token-boundary divergences still fail, while C4-detection and
+written, as
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+does. The shared failure, Markdown, frontmatter and final newline paths apply.
+Specified token-boundary divergences still fail, while C4-detection and
 opaque-YAML divergences use the specified reading; raw rejection provides no raw
 Db.
 
@@ -20654,7 +20662,9 @@ Quotes, empty-looking forms, apparent accessibility/style/data statements and
 inline percent text remain literals. Internal directive gaps and joined
 physical-line continuation columns stay written, including every trailing
 whitespace character other than a space or a tab, such as a no-break space, on
-ordinary and kept lines; the spaces and tabs at the end of a literal are dropped
+ordinary and kept lines, as
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written; the spaces and tabs at the end of a literal are dropped
 (see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces
 and tabs inside a literal is printed as one space, except in a literal in which
 text stands before a directive and anything but spaces, tabs, and directives

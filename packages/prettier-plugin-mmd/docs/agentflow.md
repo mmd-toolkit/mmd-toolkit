@@ -2481,17 +2481,18 @@ multiline click continuation columns. An extra whitespace character in a click
 gap after the ids and the callback can reject (see
 [Click statements](#click-statements)). Agentflow folds only line whitespace
 immediately before the next LF after a closing brace; later blank LFs remain.
-Keep those raw value lines, including LS/PS/VT/FF/NBSP, and never align an
-opaque data closer as an accessibility closer. mermaid.js keeps those later
-blank lines, and the spaces that start the line after them, in the text of the
-vertex: the label `"a}  \n\n  b"`, written with escapes, has the text
-`a}\n\n  b`. Removing those blank lines changes the drawing, with either layout;
-the spaces that start the following line stay as written. A U+2028 inside a
-quoted label stays as written: replacing it with a line feed changes the
-drawing, with either layout. A U+2028 inside a quoted label of a node of an
-agentflow diagram stays as written: leaving it out changes the drawing, and
-replacing it with a space changes the name of the text in the accessibility
-tree, in every version that counts (see
+The spaces and line breaks inside a text in quotes stay, as Prettier prints the
+content of a string as written. Keep those raw value lines, including
+LS/PS/VT/FF/NBSP, and never align an opaque data closer as an accessibility
+closer. mermaid.js keeps those later blank lines, and the spaces that start the
+line after them, in the text of the vertex: the label `"a}  \n\n  b"`, written
+with escapes, has the text `a}\n\n  b`. Removing those blank lines changes the
+drawing, with either layout; the spaces that start the following line stay as
+written. A U+2028 inside a quoted label stays as written: replacing it with a
+line feed changes the drawing, with either layout. A U+2028 inside a quoted
+label of a node of an agentflow diagram stays as written: leaving it out changes
+the drawing, and replacing it with a space changes the name of the text in the
+accessibility tree, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [corpus fixture:

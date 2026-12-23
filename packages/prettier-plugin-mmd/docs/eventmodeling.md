@@ -620,9 +620,10 @@ entity Shop.Buy
 
 A GWT header continued after a comment or directive uses ordinary continuation
 indentation: the trivia and source-frame line stand one level inside `gwt`. Keep
-their written order and comment form. Clause keywords still use one level, for
-the reason under [Indentation](#indentation), and items two; the source-frame
-line is not a new top-level statement.
+their written order and comment form, since Prettier keeps a comment line on its
+own line between the parts of a statement. Clause keywords still use one level,
+for the reason under [Indentation](#indentation), and items two; the
+source-frame line is not a new top-level statement.
 
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
