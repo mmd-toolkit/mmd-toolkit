@@ -169,9 +169,9 @@ between items and none at the start or end of a block or the text, treating
 lines of spaces and tabs as blank lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
 to ordinary blank lines, including those beside comments. Quoted values,
-description blocks, directive/hidden interiors and retained prefixes keep their
-authored blanks because those belong to source values or lexical roles. The
-interior of a directive stays as written under
+directive/hidden interiors and retained prefixes keep their authored blanks
+because those belong to source values or lexical roles. The interior of a
+directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -590,27 +590,32 @@ comments and directives there stay, as do semicolon layouts. Prettier prints one
 space before the `{` that opens a block (`class A{}` is printed `class A {}`),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space
 for spaces and tabs, also where the block holds text. A separate `}` aligns with
-its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this depth: it puts the closing line at the level of the line that holds the
-`{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands before the `{`, a
-later line at the level of the statement. Ordinary description body and
-standalone comment lines align one level inside it: the Db removes indentation
-after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-level: mermaid.js reads these lines without their indentation, so they are lines
-inside a block, one level deeper than the line that opens it. Keep line breaks
-and interior blank lines, and the whitespace at the end of each line of text
-except the last one; a line of whitespace only becomes an empty line. The spaces
-and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-They stay also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). Ordinary description body and standalone comment lines align one
+level inside it: the Db removes indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 With a space in place of a no-break space at the end of a line that is not the
@@ -619,19 +624,21 @@ diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. Whitespace-only interiors print `{}` because there is no
-text for interior whitespace to surround; tabs, line breaks and Unicode
-whitespace follow the same rule.
+Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Directives
+and shared removed comment regions keep their complete source. Whitespace-only
+interiors print `{}` because there is no text for interior whitespace to
+surround; tabs, line breaks and Unicode whitespace follow the same rule.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
 interior of spaces and tabs: Prettier prints braces that hold nothing with
 nothing inside (`x = { }` is printed `x = {};`).
 
-[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
+[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line] [fixture:
 gitgraph/title-and-common-values/description-opener-directive]
 
@@ -649,7 +656,7 @@ title-and-common-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gitgraph no-break-space-at-line-ends] [test: accessibility blocks:
 gitgraph whitespace-before-line-separators-kept] [fixture:
 gitgraph/title-and-common-values/blank-line-kept] [fixture:
-gitgraph/title-and-common-values/blank-line-run-kept]
+gitgraph/title-and-common-values/blank-line-run-collapsed]
 
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads

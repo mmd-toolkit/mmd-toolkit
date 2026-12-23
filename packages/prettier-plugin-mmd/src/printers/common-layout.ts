@@ -561,7 +561,12 @@ export function layoutCommonDescription(
   source: Source,
   statement: CommonStatement,
   valueTypes: ReadonlySet<Node["type"]>,
-  options: { readonly preservesBodyColumns?: boolean } = {},
+  options: {
+    readonly preservesBodyColumns?: boolean
+    readonly keepsFirstLineColumn?: boolean
+    /** The `{` stays at the column of the statement, as box syntax needs. */
+    readonly keepsOpeningAtStatement?: boolean
+  } = {},
 ): AtomLayout {
   const [start, end] = statement.range
   const after = statement.textAfter?.at(0)?.range[0] ?? end
@@ -591,7 +596,6 @@ export function layoutCommonDescription(
     {
       ...options,
       keepsTrailingTrivia: true,
-      formatsEmptyTrivia: true,
       trimValueEdges: true,
       opening: brace.range[0],
     },
@@ -602,7 +606,11 @@ export function layoutCommonDescription(
   // real trivia keeps its authored break (docs/pie.md, Description blocks).
   layout = {
     ...layout,
-    outdented: new Set([brace.range[0], closer.range[0]]),
+    outdented: new Set(
+      options.keepsOpeningAtStatement === true
+        ? [brace.range[0], closer.range[0]]
+        : [closer.range[0]],
+    ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
       ...(gapHasTrivia ? [] : [brace.range[0]]),

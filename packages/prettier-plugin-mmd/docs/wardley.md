@@ -3805,69 +3805,80 @@ wardley/accessibility/description-block-directive-after-brace]
 In a block that keeps its braces, separate the keyword and `{` by one ordinary
 space even when written touching, compact whitespace-only interiors to `{}`
 because there is no text for the whitespace to surround, join plain opener
-whitespace. A separate `}` aligns with its statement.
+whitespace. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level).
 
 [fixture: wardley/accessibility/brace-on-a-later-line]
 
 [fixture: wardley/accessibility/description-empty]
 
-The line that holds the `{` after a comment or a directive stands at the level
-of its statement.
+The line that holds the `{` after a comment or a directive on a line of its own
+stands at the level of that comment or directive.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
 A directive between `accDescr` and `{` on one line is placed as under
 [Directives](./flowchart.md#directives). Comment lines and semicolon layouts
 there keep their gaps. Ordinary description body and standalone comment lines
-align one level inside the statement: the Db removes indentation after LF.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A directive line among
-the lines of a block with text stands there too, one level inside the statement,
-as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
-body of such a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts a directive line at the level of the lines around it, as Prettier prints
-every line inside a block at one level, whatever it holds. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs at the end of each line of text except the last one as
-written also in the places where they meet another rule, which
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-names. The spaces and tabs at the end of the last line of text are dropped, as
-the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+align one level inside the line that holds the `{`: the Db removes indentation
+after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+level: mermaid.js reads these lines without their indentation, so they are lines
+inside a block, one level deeper than the line that opens it. A directive line
+among the lines of a block with text stands there too, one level inside the line
+that holds the `{`, as
+[quadrant](./quadrant.md#titles-and-accessibility-statements) indents the body
+of such a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
+a directive line at the level of the lines around it, as Prettier prints every
+line inside a block at one level, whatever it holds. Print the lines of an
+`accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of a line of text are dropped, as the
+row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
+figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter keeps the other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source, including in a block that contains only a directive, and
-trivia keeps its shared continuation layout. In a block holding only a
-directive, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-directive line one level deeper than the opening line, as Prettier prints the
-lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the comment lines of a description block one level inside the block, also
-in a block that holds only comment lines, as lines inside a block whose
-indentation the Db does not hold. A separate `}` stands at the level of the
-`accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. The contents and line breaks of a block that holds a directive
-are kept as written.
+Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Directives
+and shared removed comment regions keep their complete source, including in a
+block that contains only a directive, and trivia keeps its shared continuation
+layout. In a block holding only a directive,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the directive
+line one level deeper than the opening line, as Prettier prints the lines inside
+a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+comment lines of a description block one level inside the block, also in a block
+that holds only comment lines, as lines inside a block whose indentation the Db
+does not hold. A separate `}` stands at the level of the line that holds the
+`{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer
+that level, as Prettier prints the closing line at the level of the line that
+opens a block: the line that holds the `{` is the statement's line or, where a
+comment or a directive stands on a line of its own before the `{`, the line of
+its own that the `{` stands on, which stands at the level of that comment or
+directive (the
+[forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
+that level). The contents of a directive in a block are kept as written.
 
-[fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
-wardley/accessibility/blank-line-run-kept] [fixture:
+[fixture: wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
+wardley/accessibility/blank-line-run-collapsed] [fixture:
 wardley/accessibility/brace-on-a-later-line] [fixture:
 wardley/accessibility/directive-before-the-brace]
 
@@ -4156,11 +4167,11 @@ comment line at the start or the end of a pipeline at the level of its children,
 as Prettier prints the lines inside a block. In a pipeline the statements are
 the children: a comment before a child stands at the level of the children, and
 so does one after the last child. A comment line between `accDescr` and its `{`
-is the exception: it stands one level inside the statement, deeper than the `{`
-line that follows. Enclosing strings, flows and link labels retain percent text.
-Common comment-region joins keep their source columns, preventing text from
-changing owner. The first column reads better than the written indentation, for
-the reasons that
+is the exception: it stands one level inside the statement, at the level of the
+`{` line that follows. Enclosing strings, flows and link labels retain percent
+text. Common comment-region joins keep their source columns, preventing text
+from changing owner. The first column reads better than the written indentation,
+for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

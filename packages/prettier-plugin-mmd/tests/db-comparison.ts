@@ -10,6 +10,7 @@ import {
   colorCaseDbForFormattingComparison,
   colorFormDiagramTypes,
 } from "./color-case-differences.ts"
+import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
 import {
   labelTypeDbForFormattingComparison,
@@ -169,6 +170,12 @@ function restoreDifferences(
         afterSource,
       ),
     )
+  // The line ends come before the runs: a description that lost both is
+  // restored to the written text by this function.
+  restored(
+    "compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block",
+    descriptionLineEndDbForFormattingComparison(before, compared),
+  )
   // The runs come first: a text that lost its ends and its runs is restored
   // to the written runs, and then to the written ends.
   if (textRunDiagramTypes.has(type))

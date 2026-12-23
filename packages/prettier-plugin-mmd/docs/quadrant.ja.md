@@ -309,7 +309,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 
 軸や象限のキーワードの直後にある U+2028 と U+2029 は、
 テキストの最初の文字なので（[行区切り文字](#行区切り文字)を参照）、
-その前に空白を 1 つ置き、`title` の後にあるものはそのまま残します。
+その前に空白を 1 つ置き、`title` の後にあるものは、`"` の前を除いて、
+そのまま残します（[行区切り](./sequence.ja.md#行区切り)）。
 
 [test: U+2028 between an axis keyword and its text]
 [test: U+2029 between a quadrant keyword and its text]
@@ -813,20 +814,19 @@ Db はどちらの連なりも保持します。
 
 [fixture: titles-and-accessibility-statements/block-text-on-the-opening-line]
 
-本文が複数行のブロックでは、本文を文より 1 段深くします。
+本文が複数行のブロックでは、本文を`{` のある行より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
-独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+独立した行の `}` は、`{` のある行と同じ段に置きます。
+この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 閉じていないブロックは拒否されるので、印字しません。
 
 [fixture: titles-and-accessibility-statements/block-lines-kept]
 [fixture: titles-and-accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
-[fixture: titles-and-accessibility-statements/block-comment-and-empty-lines-kept]
+[fixture: titles-and-accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: titles-and-accessibility-statements/directive-around-colon-and-braces]
 
 入力
@@ -909,12 +909,10 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: quadrant Unicode and tab interiors]
 
-指令かコメント行の内容と改行は保ち、
-本文の字下げは
-[title とアクセシビリティの文](#title-とアクセシビリティの文)に従います。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
 そのようなブロックの両方の波括弧に接するディレクティブは、接したまま残します。
-説明ブロックの `{` と `}` の間の行は、
-規則 1 の「ブロックの中の行」の対象ではありません。
 ヘッダーの後でも、ほかの文の後でも、自分の行に置きます。
 文法がブロックを受け入れるのは、文の始まりと、文の最後の単位の後です。
 mermaid.js は、どこにあってもトークンのないものとして読みます。
@@ -1036,13 +1034,23 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 改行を含む文字列は、改行と空白を保ちます。
 空白とタブの連なりも含み、どちらも値の一部です（[引用符](#引用符)）。
-説明本文の行は文より 1 段深くそろえます。
+説明本文の行は`{` のある行より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
-それ以外の文字と改行は保ちます。
-`accDescr` ブロックの途中の行の行末の空白は、書かれたまま残します。
+`accDescr` ブロック内の行は、
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
+に従って出力します。
+`accDescr` ブロックの途中の行の行末の空白とタブは落とします。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
@@ -1050,6 +1058,8 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/markdown-string-with-line-break-runs-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/quadrant/multi-line-values/string-with-line-breaks-kept-input.mmd)):
@@ -1094,20 +1104,20 @@ quadrantChart
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-行末の空白とタブは、書かれたまま残します。
+テキストの行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
+この形を与えます。
+数える版の図は、それらがなくても変わりません。
 詳しくは
-[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
-その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
-`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
-書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-テキストの最後の行の行末の空白とタブは落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+を参照してください。
+固定した版の Db が行末のそれらを持つ図種では、
+この変更は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が定める種類の例外です。
+行の規則が無視する `;` の前、その行で閉じる指令の前、
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1122,6 +1132,20 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: quadrant no-break-space-at-line-ends]
 [test: accessibility blocks: quadrant whitespace-before-line-separators-kept]
+
+`{` が、`accDescr` の行、コメント、ディレクティブの後の、
+自分だけの行にあるとき、`{` は文より 1 段深く置きます。
+括弧の間の行は `{` よりさらに 1 段深く置き、
+閉じる `}` は `{` と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は、ブロックを閉じる行を、それを開く行の段に印字するからです。
+
+[fixture: multi-line-values/brace-on-a-later-line]
+[fixture: multi-line-values/brace-on-a-later-line-comment-only]
+[fixture: multi-line-values/brace-on-a-later-line-directive-only]
+[fixture: multi-line-values/brace-on-a-later-line-comment-inside-only]
+[fixture: multi-line-values/brace-on-the-next-line]
+[fixture: multi-line-values/brace-after-a-directive]
 
 ### キーワードの大文字小文字
 
@@ -1369,7 +1393,9 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 `title %%{x}%%` と印字します）。
 ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
 目に見えない行区切り文字です。
-それらを含む隙間と、それらを含むテキストは、書かれたまま印字します。
+それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
+空白とタブと同じに印字する所を除いて、書かれたまま印字し、
+それらを含むテキストも、書かれたまま印字します。
 
 [test: U+2028 between the words of a text]
 [test: U+2029 between the words of a text] [test: U+2028 at the end of a text]
