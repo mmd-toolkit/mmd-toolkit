@@ -396,13 +396,14 @@ info
 
 Keep yaml-block InfoIgnoredText as its complete source span at its owner:
 textBeforeHeader, textBeforeShowInfo, body or textAfter. Preserve consumed LF
-outside the range and closing padding, including at EOF: deleting required
-boundaries can remove EOL and reject the next statement. Exterior spare LF and
-edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
-form or format its opaque body as YAML. Ordinary opener indentation can change;
-interiors and unindented closers retain columns. An indented `---` closes no
-hidden yaml, so indenting a closer gets the text rejected by some of the
-versions that count (see
+outside the range, and the closing padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+deleting required boundaries can remove EOL and reject the next statement.
+Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Never
+insert a break before a form or format its opaque body as YAML. Ordinary opener
+indentation can change; interiors and unindented closers retain columns. An
+indented `---` closes no hidden yaml, so indenting a closer gets the text
+rejected by some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
 retain their written extent. Earlier line/block values keep priority over
@@ -776,8 +777,9 @@ the end of a line, as it prints `const x = 1; \t` as `const x = 1;`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes that exterior
 padding. Common line edges follow Title and Accessibility lines. Keep
 directive/hidden contents, value continuation lines and protected segments;
-comments follow [Comments](#comments). Hidden closing padding remains even at
-EOF: being outside a node range does not make it safe to delete.
+comments follow [Comments](#comments). Spaces and tabs after a hidden form stay
+only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 
@@ -785,7 +787,7 @@ EOF: being outside a node range does not make it safe to delete.
 
 [fixture: info/trailing-whitespace/trailing-block-value-kept]
 
-[fixture: info/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: info/trailing-whitespace/trailing-hidden-eof-dropped]
 
 Input (escaped): `"info showInfo \t\naccDescr {D} \t\n"`.
 
@@ -934,10 +936,10 @@ terminator. Header/flag-only files, common lines, empty blocks, bare/triple
 comments and closed hidden forms use this path; ordinary terminal blank runs
 disappear. Prettier ends a text with one line break and no blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes ordinary
-terminal blank lines and leaves one final line break. Keep hidden closing
-padding and required boundaries, and the original ending of EOF-reaching global
-directives. Adding LF to a C4-bearing EOF comment can change raw detection while
-keeping the specified info reading.
+terminal blank lines and leaves one final line break. Keep required boundaries,
+and the original ending of EOF-reaching global directives. Adding LF to a
+C4-bearing EOF comment can change raw detection while keeping the specified info
+reading.
 
 [fixture: info/final-newline/final-common]
 
@@ -1030,9 +1032,9 @@ repaired output is supplied.
 Use the [shared Markdown path](./compatibility.md#markdown-code-blocks): apply
 info rules to the dedented payload, leaving fence/list/quote indentation and EOL
 to the host. Check actual hosts separately from payload Db and source. Markdown
-trims final code-block-line padding, including a final hidden boundary; interior
-hidden padding must remain before later statements. Invalid payloads decline
-embedding and follow the host's unchanged-code formatting policy.
+trims final code-block-line padding; interior hidden padding must remain before
+later statements. Invalid payloads decline embedding and follow the host's
+unchanged-code formatting policy.
 
 [test: info Markdown: top-level]
 

@@ -925,7 +925,10 @@ gitGraph
 yaml-ブロックの `GitgraphIgnoredText` は、
 見出し・オプション・名前・`textAfter`・本文の所有位置に、
 内部の共通注釈類を含む完全な原文の範囲で保持します。
-範囲外の消費 LF と閉じの余白は、EOF や注釈類・次の形の前でも残します。
+範囲外の消費 LF は残し、閉じの余白は、
+文に必要なときに残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の予備の LF と端の空行は [空行](#blank-lines) に従います。
 直前に LF を足しません。
 本文の開始記号は 1 段にでき、内部と閉じの列は変えません。
@@ -1132,7 +1135,10 @@ gitGraph title style:#a;b
 共通の行値には外端の規則を使います。
 文字列・ディレクティブと隠れた形の内部、保護部分、続きの行の末尾は原文を保持し、
 コメントは [Comments](#comments) に従います。
-隠れた形の閉じの余白は必要な EOL を可視に保つため、EOF でも残します。
+隠れた形の後の空白とタブは、
+文に必要なときだけ残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe]
 [fixture: gitgraph/trailing-whitespace/trailing-string-kept]
@@ -1239,8 +1245,8 @@ gitGraph
 Prettier は、文書を改行 1 個で終え、末尾に空行を残しません。
 通常の末尾空行列は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
-EOF に達する大域的なディレクティブ、隠れた形の閉じの余白、
-保持する前置部分の境界は残し、閉じた隠れた形には終端 LF を足せます。
+EOF に達する大域的なディレクティブ、保持する前置部分の境界は残し、
+閉じた隠れた形には終端 LF を足せます。
 共通のファイル終端を使いながら、消費 LF の境界を守ります。
 
 [corpus fixture: gitgraph/header-eof]

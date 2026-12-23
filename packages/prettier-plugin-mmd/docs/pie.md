@@ -622,12 +622,14 @@ position, as a complete source span rather than its trivia-filtered value.
 Preserving hidden forms in place is shared by diagram types whose specified
 lexical rules have these forms; pie is the first printer to apply it. In pie,
 the hidden rule consumes an immediate LF outside the node, and closing-boundary
-whitespace can leave a required visible EOL. Keep closing padding, including at
-EOF. Required exterior LF and edge blanks follow [Blank lines](#blank-lines).
-Keep opaque malformed/empty/nested-looking contents, internal trivia and
-multiple forms. Do not insert a break before a form: each of these edits changes
-what Mermaid accepts. A break added before a form, or a form moved onto its own
-line, turns the line feed that the form consumed into a visible one inside the
+whitespace can leave a required visible EOL. Keep closing padding where a
+statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Required exterior LF and edge blanks follow [Blank lines](#blank-lines). Keep
+opaque malformed/empty/nested-looking contents, internal trivia and multiple
+forms. Do not insert a break before a form: each of these edits changes what
+Mermaid accepts. A break added before a form, or a form moved onto its own line,
+turns the line feed that the form consumed into a visible one inside the
 statement. Removing a form exposes the line feed that it consumed. Where the
 form follows a statement on its line and the next statement stands on the next
 line, also with comment lines between, removing the closing space lets the form
@@ -636,20 +638,22 @@ mermaid.js that counts and reads such a form rejects that statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 for a form on lines of its own, after the header or its `showData`, before an
 empty line or a directive line, or at the end of the text, no version that
-counts needs the closing space. The closing fence of a hidden YAML block also
-stays at column one: it is the closer only there, and an indented closing fence
-is rejected. Ordinary opener padding can compact and a body opener can be
-indented; its interior and unindented closer keep their columns. Already-started
-string/title/block text retains priority.
+counts needs the closing space, and it is left out. The closing fence of a
+hidden YAML block also stays at column one: it is the closer only there, and an
+indented closing fence is rejected. Ordinary opener padding can compact and a
+body opener can be indented; its interior and unindented closer keep their
+columns. Already-started string/title/block text retains priority.
 
 [fixture: pie/hidden-yaml/yaml-after-space-comment-line] [fixture:
 pie/hidden-yaml/yaml-after-space-empty-line] [fixture:
 pie/hidden-yaml/yaml-after-space-directive-line]
 
-Keep closing padding for standalone forms at the start or middle of the body,
-indented forms, forms after the header or showData, and forms at EOF. The same
-boundary rule applies to hidden YAML and hidden directives. Closing padding also
-stays between forms or before a same-line statement.
+Leave out the closing padding of standalone forms at the start or middle of the
+body, of indented forms, of forms after the header or showData, and of forms at
+EOF (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+The same boundary rule applies to hidden YAML and hidden directives. Whitespace
+between forms or before a same-line statement stays.
 
 [fixture: pie/hidden-yaml/yaml-section-gaps] [fixture:
 pie/hidden-yaml/yaml-body] [fixture: pie/hidden-yaml/yaml-move-gap-kept]
@@ -963,9 +967,9 @@ after headers, numbers and completed blocks. Common line edges follow Title and
 Accessibility lines. Preserve label lines, directive/ignored interiors,
 common-region continuations and protected semicolon text; comments follow
 [Comments](#comments). A label over several lines keeps its lines, as Prettier
-prints the content of a string as written. Hidden closing-boundary spaces are
-outside the node range but can preserve required EOL, so they remain, including
-at EOF.
+prints the content of a string as written. Spaces and tabs after a hidden form
+stay only where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: pie/trailing-whitespace/trailing-exterior] [fixture:
 pie/trailing-whitespace/trailing-values] [fixture:
@@ -1195,10 +1199,10 @@ Reuse the [shared file ending](./c4.md#final-newline) for a predictable
 terminator: ordinary accepted files end with one configured newline.
 Header-only, sections, closed blocks, empty common values, bare/triple-percent
 comments and closed hidden forms use this path. Keep EOF-reaching global
-directives and hidden closing padding; a closed hidden token may consume the
-appended LF and satisfy EOL at EOF. Ordinary terminal blank runs disappear,
-while protected hidden/preheader boundaries stay. A final LF may change raw C4
-detection without changing the specified pie reading.
+directives; a closed hidden token may consume the appended LF and satisfy EOL at
+EOF. Ordinary terminal blank runs disappear, while protected hidden/preheader
+boundaries stay. A final LF may change raw C4 detection without changing the
+specified pie reading.
 
 [fixture: pie/final-newline/final-newline] [fixture:
 pie/final-newline/final-bare] [fixture: pie/final-newline/final-global-open]

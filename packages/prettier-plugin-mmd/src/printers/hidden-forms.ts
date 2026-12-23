@@ -40,6 +40,45 @@ export function findHiddenKeptLines(
   }
 }
 
+/** Whether text is spaces and tabs only, also when it is empty. */
+function isSpacesAndTabs(text: string): boolean {
+  return [...text].every((char) => char === " " || char === "\t")
+}
+
+/** Whether something other than hidden forms precedes a form on its line. */
+function followsStatement(
+  source: Source,
+  form: Node,
+  forms: ReadonlyMap<number, Node>,
+): boolean {
+  const from = lineStartOf(source, form.range[0])
+  let end = form.range[0]
+  while (end > from) {
+    const before = forms.get(end)
+    if (before !== undefined) end = before.range[0]
+    else if (source.text[end - 1] === " " || source.text[end - 1] === "\t")
+      end--
+    else return true
+  }
+  return false
+}
+
+/**
+ * Whether the next line after the one that holds `offset`, comment lines
+ * aside, starts a statement: it is not empty and starts no hidden form.
+ */
+function isBeforeStatement(source: Source, offset: number): boolean {
+  let lineEnd = lineEndOf(source, offset)
+  while (lineEnd < source.text.length) {
+    const start = lineEnd + 1
+    lineEnd = lineEndOf(source, start)
+    const line = source.text.slice(start, lineEnd).trim()
+    if (line.startsWith("%%") && !line.startsWith("%%{")) continue
+    return line !== "" && !line.startsWith("%%{") && !line.startsWith("---")
+  }
+  return false
+}
+
 /**
  * Preserve consumed LF and closing padding outside hidden ranges, while the
  * ordinary shared block printer still aligns standalone trivia.
@@ -47,6 +86,8 @@ export function findHiddenKeptLines(
 export function hiddenBlockRules<Statement extends Node>(
   source: Source,
   hiddenEnds: ReadonlySet<number>,
+  forms: ReadonlyMap<number, Node>,
+  freeEnds: ReadonlySet<number>,
   kept: KeptLines,
   printedEnd: (item: Statement) => number,
   headerHiddenEnds: ReadonlySet<number>,
@@ -84,6 +125,25 @@ export function hiddenBlockRules<Statement extends Node>(
     )
   }
 
+  /**
+   * A statement needs the line feed that a form after it on its line would
+   * consume without the closing padding, where the next statement stands on
+   * the next line, also with comment lines between. `freeEnds` are the forms
+   * after a statement that needs none. Every other padding is whitespace at
+   * the end of a line (docs/compatibility.md, Spaces and tabs after a hidden
+   * form).
+   */
+  function dropsPadding(start: number, padding: string): boolean {
+    if (padding.length === 0 || !isSpacesAndTabs(padding)) return false
+    const form = forms.get(start)
+    if (form === undefined) return false
+    if (headerHiddenEnds.has(start) || freeEnds.has(start)) return true
+    return (
+      !followsStatement(source, form, forms) ||
+      !isBeforeStatement(source, start)
+    )
+  }
+
   return {
     kept,
     printedEnd,
@@ -108,7 +168,9 @@ export function hiddenBlockRules<Statement extends Node>(
     keptGapEnd: (start, end, beforeStatement) => {
       if (findTriviaBetween(source, start, end).length > 0) return undefined
       const stop = hiddenGapEnd(start, end, beforeStatement)
-      return stop === undefined || hasOrdinaryHiddenBreak(start, stop)
+      return stop === undefined ||
+        hasOrdinaryHiddenBreak(start, stop) ||
+        dropsPadding(start, source.text.slice(start, stop))
         ? undefined
         : stop
     },
@@ -116,7 +178,9 @@ export function hiddenBlockRules<Statement extends Node>(
       const stop = hiddenGapEnd(start, end, !terminal)
       if (stop === undefined) return undefined
       if (!hasOrdinaryHiddenBreak(start, stop))
-        return printAsWritten(source, start, stop)
+        return dropsPadding(start, source.text.slice(start, stop))
+          ? []
+          : printAsWritten(source, start, stop)
       const gap = readGap(source, start, stop, false)
       const firstBreak = source.text.indexOf("\n", start)
       // The shared gap decision leaves at most one blank line. A spare LF
@@ -132,7 +196,9 @@ export function hiddenBlockRules<Statement extends Node>(
           : [literalline]
       // The shared terminal path adds LF to input that does not end in LF.
       if (terminal && !source.text.endsWith("\n")) breaks.pop()
-      return [printAsWritten(source, start, firstBreak), ...breaks]
+      return dropsPadding(start, source.text.slice(start, firstBreak))
+        ? breaks
+        : [printAsWritten(source, start, firstBreak), ...breaks]
     },
   }
 }

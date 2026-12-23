@@ -4444,8 +4444,9 @@ declarations, edges, alignments and description closers.
 prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
 tab is printed `a = 1;`). Keep source inside values and continuation lines,
 directive/hidden interiors, retained prefixes and protected segments; comments
-follow [Comments](#comments). Hidden closing padding remains even at EOF because
-trimming it can remove visible EOL.
+follow [Comments](#comments). Spaces and tabs after a hidden form stay only
+where a statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 

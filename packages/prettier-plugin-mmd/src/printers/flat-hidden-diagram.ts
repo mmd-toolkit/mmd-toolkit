@@ -58,6 +58,13 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
   ) => AtomLayout | HiddenBodyLayout<Statement>
   /** Keep the complete source gap attached to this unit, including its LF. */
   readonly writtenGapBefore?: (source: Source, statement: Statement) => boolean
+  /**
+   * Statements that mermaid.js ends without the line feed that a hidden form
+   * after them takes.
+   */
+  readonly needsNoLineEnd?: (statement: Statement) => boolean
+  /** Forms at the end of a child header, which precede its body. */
+  readonly headerSuffixes?: (statement: Statement) => readonly Node[]
   /** A value closer can consume LF outside its range, like a hidden closer. */
   readonly retainsClosingBoundary?: (statement: Statement) => boolean
   /** Forms owned before a child header are printed by the containing body. */
@@ -153,6 +160,39 @@ export function createFlatHiddenDiagramPrinter<
       printDiagramBlock(source, header, block, options, bodyDepth),
     ]
 
+    /** The forms whose preceding statement needs no line feed after them. */
+    function findFreeEnds(
+      body: readonly Statement[],
+      owner: Statement | undefined,
+    ): ReadonlySet<number> {
+      const freeEnds = new Set<number>()
+      let previous = owner
+      if (owner !== undefined)
+        for (const form of layouts.headerSuffixes?.(owner) ?? [])
+          add(owner, form)
+      for (const item of body) {
+        for (const prefix of layouts.prefixes?.(item) ?? [])
+          add(previous, prefix)
+        if (item.type === layouts.ignoredType) {
+          add(previous, item)
+          continue
+        }
+        previous = item
+        for (const suffix of layouts.suffixes?.(item) ?? item.textAfter ?? [])
+          add(item, suffix)
+      }
+      return freeEnds
+
+      /** Records a form after a statement that needs no line feed. */
+      function add(statement: Statement | undefined, form: Node): void {
+        if (
+          statement !== undefined &&
+          layouts.needsNoLineEnd?.(statement) === true
+        )
+          freeEnds.add(form.range[1])
+      }
+    }
+
     /** Only authored body boundaries join lines; inner component gaps do not. */
     function collectBodyHidden(body: readonly Statement[]): void {
       for (const item of body) {
@@ -173,6 +213,7 @@ export function createFlatHiddenDiagramPrinter<
       isTopLevel: boolean,
       openingHiddenEnds: ReadonlySet<number>,
       rangeEnded = false,
+      owner?: Statement,
     ): PrintedBlock {
       const indentation = {
         statement: indentationOf(options, depth),
@@ -189,6 +230,9 @@ export function createFlatHiddenDiagramPrinter<
         body.map((item) => [item, item]),
       )
       const nested = new Map<Node, HiddenBodyLayout<Statement>>()
+      const freeEnds = findFreeEnds(body, owner)
+      if (owner !== undefined)
+        appendItems(hidden, layouts.headerSuffixes?.(owner) ?? [])
       for (const item of body) {
         let selected = layouts.statement(source, item, options)
         const prefixes = layouts.prefixes?.(item) ?? []
@@ -272,6 +316,8 @@ export function createFlatHiddenDiagramPrinter<
       const rules = hiddenBlockRules(
         source,
         hiddenEnds,
+        new Map(hidden.map((item) => [item.range[1], item])),
+        freeEnds,
         kept,
         (item: Node) => {
           const bodyLayout = nested.get(item)
@@ -296,6 +342,7 @@ export function createFlatHiddenDiagramPrinter<
             false,
             new Set(),
             "end" in nestedLayout,
+            item as Statement,
           )
           if (!("closing" in nestedLayout))
             return printOpenBlock(

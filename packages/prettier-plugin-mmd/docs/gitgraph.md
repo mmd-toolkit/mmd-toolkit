@@ -886,19 +886,20 @@ gitGraph
 
 Keep every yaml-block GitgraphIgnoredText in its named
 header/option/name/textAfter/body owner as the complete source span, including
-internal common trivia. Preserve consumed LF outside its range and closing
-padding, also at EOF or before trivia/another form. Exterior spare LF and edge
-blanks follow [Blank lines](#blank-lines). Do not add LF before it. A body
-opener may indent one step; internal and closing columns stay.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
-that opens a hidden form stands at the level of the lines around it, as every
-line inside a block does, whatever it holds, and its later lines keep their
-columns, as Prettier keeps the later lines of a block comment as written where
-they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). Empty bodies,
-three fences, later qualifying closers and multiple forms remain opaque. Earlier
-strings/blocks/line values retain ownership. Moving or trimming these boundaries
-can reject an accepted history.
+internal common trivia. Preserve consumed LF outside its range, and the closing
+padding where a statement needs it (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Do not add
+LF before it. A body opener may indent one step; internal and closing columns
+stay. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the
+line that opens a hidden form stands at the level of the lines around it, as
+every line inside a block does, whatever it holds, and its later lines keep
+their columns, as Prettier keeps the later lines of a block comment as written
+where they do not all, the line of the closing mark included, start with `*` (in
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). Empty
+bodies, three fences, later qualifying closers and multiple forms remain opaque.
+Earlier strings/blocks/line values retain ownership. Moving or trimming these
+boundaries can reject an accepted history.
 
 [corpus fixture: gitgraph/lex-yaml-invalid-body] [corpus fixture:
 gitgraph/lex-hidden-yaml-before-option-value] [fixture:
@@ -1083,8 +1084,9 @@ Remove harmless exterior ASCII padding after ordinary headers and completed
 options, names, numbers and blocks. Common line values use their outer-edge
 rules. Keep trailing source inside strings, directive/hidden interiors,
 protected segments and continuation lines; comments follow
-[Comments](#comments). Hidden closing-boundary padding remains even at EOF
-because it can keep a required EOL visible.
+[Comments](#comments). Spaces and tabs after a hidden form stay only where a
+statement needs them (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe] [fixture:
 gitgraph/trailing-whitespace/trailing-string-kept] [corpus fixture:
@@ -1184,10 +1186,10 @@ Ordinary accepted files end with one configured newline, including header-only
 input, final operations, bare comments and empty blocks. Prettier ends the text
 with one line break and no blank line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes
-ordinary terminal blank runs. Preserve EOF-reaching global directives, hidden
-closing padding and retained-prefix boundaries; a closed hidden form can gain
-the final LF. This reuses the shared predictable file ending while respecting
-consumed-LF boundaries.
+ordinary terminal blank runs. Preserve EOF-reaching global directives and
+retained-prefix boundaries; a closed hidden form can gain the final LF. This
+reuses the shared predictable file ending while respecting consumed-LF
+boundaries.
 
 [corpus fixture: gitgraph/header-eof] [fixture:
 gitgraph/final-newline/final-commit] [fixture:

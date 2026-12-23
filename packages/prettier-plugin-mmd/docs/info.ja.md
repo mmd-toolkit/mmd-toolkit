@@ -420,7 +420,10 @@ info
 
 YAML ブロックの `InfoIgnoredText` は原文全体を所有位置に保ちます。
 所有位置は `textBeforeHeader`、`textBeforeShowInfo`、`body`、`textAfter` です。
-範囲外で消費した LF と閉じの余白を EOF でも保ちます。
+範囲外で消費した LF を保ち、閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 必須の境界を削除すると EOL が失われ、次の文が拒否されることがあるためです。
 範囲外の予備の LF と端の空行は [空行](#blank-lines) に従います。
 形の前に改行を足さず、不透明な本文を YAML 整形しません。
@@ -826,8 +829,10 @@ Prettier は行末の空白とタブを除き、
 共通行の外端はタイトルとアクセシビリティの行に従います。
 ディレクティブ、隠れた形の内容、値の継続行、保護区間は保ち、
 コメントは [Comments](#comments) に従います。
-隠れた形の閉じの余白は EOF でも保持します。
-ノードの範囲外であることは、削除が安全であることを意味しません。
+隠れた形の後の空白とタブは、
+文に必要なときだけ残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 
@@ -835,7 +840,7 @@ Prettier は行末の空白とタブを除き、
 
 [fixture: info/trailing-whitespace/trailing-block-value-kept]
 
-[fixture: info/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: info/trailing-whitespace/trailing-hidden-eof-dropped]
 
 入力（エスケープ表記）: `"info showInfo \t\naccDescr {D} \t\n"`
 
@@ -995,8 +1000,7 @@ Prettier は先頭 BOM を除去・復元するため、
 Prettier は文書の終わりに空行を置かず、改行を 1 つ置きます。
 通常の末尾空行を除き、終端改行を 1 つにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-隠れた形の閉じの余白と必要な境界、
-EOF に達する大域的なディレクティブの原終端は保ちます。
+必要な境界、EOF に達する大域的なディレクティブの原終端は保ちます。
 C4 を含む EOF コメントへの LF 追加は素の mermaid.js
 の検出を変える場合がありますが、指定された info の読みは保ちます。
 

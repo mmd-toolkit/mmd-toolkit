@@ -5437,6 +5437,53 @@ eventmodeling のブロックはヘッダーの行にあり、
 詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
 を参照してください。
 
+## 隠れた形の後の空白とタブ
+
+`%%{!x}%%` のように mermaid.js がディレクティブとして読まないものと、
+隠れた `---` ブロックは、直後の改行を取り込みます。
+間に空白かタブがあると改行を取り込まず、その改行が行を終えます。
+行の形の前に文があり、次の文が次の行にあり（間のコメント行も含む）、
+形の前の文が改行を必要とするときは、その空白とタブを残します。
+除くと mermaid.js がそのテキストを拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+そのような文は、architecture、gitGraph、info、packet、pie、wardley の図の文、
+radar の図の題、アクセシビリティの行、アクセシビリティのブロック、
+cynefin の図の遷移とアクセシビリティのブロックです。
+
+[fixture: architecture/hidden-boundaries/yaml-space]
+[fixture: gitgraph/hidden-directives/commit-line-feed-kept]
+[fixture: info/hidden-yaml/yaml-block-space]
+[fixture: packet/hidden-directives/hidden-multiple]
+[fixture: pie/hidden-directives/hidden-after-space-comment-line]
+[fixture: wardley/hidden-boundaries/hidden-closing-space]
+[fixture: wardley/hidden-boundaries/pipeline-child-space]
+[fixture: radar/hidden-boundaries/hidden-title-space]
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]
+
+railroad の文、radar の図の axis、curve、オプション、cynefin の図の領域と項目、
+eventmodeling の図のフレーム、モデルのエンティティ、`gwt` 文、
+アクセシビリティのブロックは、改行を必要としません。
+mermaid.js は、空白があってもなくても次の行を読むので、その空白は行末の空白で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
+
+[fixture: railroad/hidden-boundaries/ir-closing-padding]
+[fixture: railroad/hidden-boundaries/ebnf-closing-padding]
+[fixture: railroad/hidden-boundaries/peg-closing-padding]
+[fixture: radar/hidden-boundaries/no-line-feed-needed-dropped]
+[fixture: cynefin/hidden-boundaries/no-line-feed-needed-dropped]
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+
+形だけの行の後、ヘッダーの後、空行やディレクティブの行の前、
+テキストの終わりの空白とタブも同じです。
+
+[fixture: pie/hidden-yaml/yaml-padding]
+[fixture: pie/hidden-yaml/yaml-after-space-empty-line]
+[fixture: pie/hidden-yaml/yaml-after-space-directive-line]
+[fixture: info/hidden-directives/hidden-header-eof-padding]
+[fixture: gitgraph/hidden-directives/standalone-closing-padding]
+
 ## スタイルの末尾の空白
 
 `style`、`classDef`、`linkStyle` の文の末尾の空白とタブは取り除きます。
@@ -21046,7 +21093,10 @@ pie は次の物理行の値を結合しません。
 隠れた YAML と隠れた `DIRECTIVE` は `PieIgnoredText` であり、
 先頭のフロントマターや `Root` のディレクティブとは別です。
 隠れた形の範囲全体を原文の位置に保ちます。
-閉じの空白は EOF でも保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れた YAML の閉じの後の空白を取り除くと拒否されます。
 詳しくは [Hidden YAML](./pie.ja.md#hidden-yaml) を参照してください。
 範囲外の必須 LF と端の空行は [pie の空行](./pie.ja.md#blank-lines) に従います。
@@ -21128,7 +21178,10 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 
 `GitgraphIgnoredText` は図固有の隠れた YAML/`DIRECTIVE` を保持し、
 実フロントマターと大域的なディレクティブとは別です。
-隠れた形の範囲全体を所有位置に残し、閉じの余白は EOF でも保持します。
+隠れた形の範囲全体を所有位置に残し、閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の必須 LF と端の空行は [gitgraph の空行](./gitgraph.ja.md#blank-lines)
 に従います。
 隠れた YAML の閉じの列も残します。
@@ -21201,7 +21254,11 @@ info の公開 Db 要約は、title とアクセシビリティの代入があ�
 
 `InfoIgnoredText` は実フロントマターや `Root` ディレクティブと別に、
 隠れた YAML/`DIRECTIVE` を元の所有位置に保ちます。
-隠れた形の範囲全体と閉じの余白を EOF でも保ちます。
+隠れた形の範囲全体を保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れたディレクティブの後の余白を取り除くと、拒否されるためです。
 詳しくは [Hidden directives](./info.ja.md#hidden-directives)
 を参照してください。
@@ -21223,7 +21280,7 @@ Prettier が `if(a){b();}` の `b();` を字下げする形と同じです。
 [fixture: info/hidden-yaml/yaml-block-space]
 [fixture: info/hidden-yaml/yaml-block-spare]
 [fixture: info/hidden-directives/hidden-title-space]
-[fixture: info/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: info/trailing-whitespace/trailing-hidden-eof-dropped]
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 [fixture: info/frontmatter-yaml/frontmatter-zero-minimum]
 
@@ -21294,7 +21351,11 @@ HTML と実体参照は、変えると描画が変わるため、書かれたま
 
 `PacketIgnoredText` は図固有の隠れた YAML・`DIRECTIVE` を、
 実フロントマターと `Root` ディレクティブから分けて保持します。
-名前付きの所有位置で隠れた形の範囲全体と、EOF を含む閉じの余白を保ちます。
+名前付きの所有位置で隠れた形の範囲全体を保ちます。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 これらは、後続文に可視 EOL があるかを決め得るためです。
 範囲外の必須 LF と端の空行は [packet の空行](./packet.ja.md#blank-lines)
 に従います。
@@ -21382,7 +21443,11 @@ Markdown では埋め込みを辞退して本文を修復しません。
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 図固有の隠れた YAML・`DIRECTIVE` の原文全体を AST の所有ノードに保ち、
-範囲外で消費される LF と閉じの余白も保持します。
+範囲外で消費される LF も保持します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 これらの境界が受理を決め得ます。
 見出し自身の隠れた形の直後だけ予備の LF は不要で、
 見出し行の文は文としての境界を必要とします。
@@ -21507,7 +21572,7 @@ style に似たラベルと結合すると、別の文の値が変わりうる�
 [fixture: radar/hidden-forms/named-entry-hidden-owners]
 [fixture: radar/hidden-boundaries/header-axis-suffix]
 [fixture: radar/hidden-boundaries/hidden-title-space]
-[fixture: radar/trailing-whitespace/trailing-hidden-eof-kept]
+[fixture: radar/trailing-whitespace/trailing-hidden-eof-dropped]
 [fixture: radar/retained-prefix/retained-leading-lf]
 [fixture: radar/frontmatter-yaml/frontmatter-safe]
 [fixture: radar/semicolons/semicolon-selected-kept]
@@ -22226,7 +22291,11 @@ railroad では規則の必須終端や ABNF のコメントの印がその対�
 
 common line と説明ブロックは共有の配置に従います。
 隠れた YAML と図固有のディレクティブは AST の所有ノードごとに
-`RailroadIgnoredText` の範囲全体を保ち、範囲外の消費 LF と閉じの余白も残します。
+`RailroadIgnoredText` の範囲全体を保ち、範囲外の消費 LF も残します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し自身の形だけにヘッダーの端の例外を使います。
 本文の形は、見出しの行から文を移した後も共有の予備 LF 規則に従います。
 保持する前置部分全体を保ち、無効だった YAML がフロントマターになるのを防ぎます。
@@ -22379,8 +22448,11 @@ mermaid が 1 行として読む範囲で数えます。
 [test: wardley/semicolons/style-comment-both-connected]
 [fixture: wardley/semicolons/style-inside-global]
 
-隠れた形は木の所有ノードで原文の範囲を保ち、
-消費 LF と閉じの余白を共有規則で保護します。
+隠れた形は木の所有ノードで原文の範囲を保ち、消費 LF を共有規則で保護します。
+閉じの余白は、
+文に必要なときに保ちます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 pipeline の開き括弧と子文には、幅 0 でも可視 LF が必要です。
 隠れた形の LF では代用できません。
 見出し自身の形だけにヘッダーの端の例外を使います。

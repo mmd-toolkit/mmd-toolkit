@@ -1298,8 +1298,11 @@ eventmodeling accDescr
 Print each IgnoredText once from its source range at its AST owner. Keep
 pre-header/body forms, required and optional named gaps, qualified-name tails,
 tags and GWT clause/item gaps. Do not parse retained YAML or native DIRECTIVE as
-configuration. The shared hidden path preserves internal columns, consumed LF
-and closing lookahead padding; ordinary body openers align with their body.
+configuration. The shared hidden path preserves internal columns and consumed
+LF; ordinary body openers align with their body. A frame, a model entity, a
+`gwt` statement, and an accessibility block need no line feed after them, so
+spaces and tabs after a hidden form at the end of their line are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line that
 opens a hidden form in the body at the level of the lines around it, as Prettier
 prints every line inside a block at one level, whatever it holds. Its later
@@ -1352,7 +1355,9 @@ eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]
 
 [fixture: eventmodeling/hidden-forms/adjacent-yaml-closer-source-whole]
 
-[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-retained]
+[fixture: eventmodeling/hidden-forms/native-directive-closer-padding-dropped]
+
+[fixture: eventmodeling/hidden-forms/no-line-feed-needed-dropped]
 
 [fixture: eventmodeling/hidden-forms/no-spare-lf-required-before-ordinary-frame]
 
@@ -2178,17 +2183,17 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Required hidden/data closing padding, protected
-source and EOF-reaching unfinished directives retain their lexical endings. This
-shares the file-ending policy without adding LF to directive content or changing
-a block terminal's lookahead.
+character that it already reads. Data closing padding, protected source and
+EOF-reaching unfinished directives retain their lexical endings. This shares the
+file-ending policy without adding LF to directive content or changing a block
+terminal's lookahead.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]
 
 [fixture: eventmodeling/final-newline/final-native-comment-newline]
 
-[fixture: eventmodeling/final-newline/final-hidden-closer-padding-kept]
+[fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 

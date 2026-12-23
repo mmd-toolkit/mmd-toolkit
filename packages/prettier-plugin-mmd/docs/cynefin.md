@@ -818,10 +818,15 @@ rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Where an empty line or a directive line stands before the next statement, and at
 the end of the text, no version that counts needs the padding (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Domains and items need no visible EOL. Only the header’s own hidden forms use
-its ordinary edge-break exception; a first statement’s suffix remains its suffix
-on the header line. Preserve multiple suffixes and body forms after visible EOL.
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and it is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Domains and items need no visible EOL, so the padding after their hidden forms
+is left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Only the header’s own hidden forms use its ordinary edge-break exception; a
+first statement’s suffix remains its suffix on the header line. Preserve
+multiple suffixes and body forms after visible EOL.
 
 [fixture:
 cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
@@ -1504,9 +1509,10 @@ leaving rejected payloads to the host.
 Apply these rules to dedented payloads through the shared Markdown connection.
 The host supplies fence/list/quote indentation and trims final code-line
 padding. Required internal hidden padding remains protected; standalone
-formatting keeps final hidden padding even when the host trims it. Test actual
-host output and three-pass idempotence separately from standalone payload Db
-equality.
+formatting prints no padding after a final hidden form, as
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)
+gives. Test actual host output and three-pass idempotence separately from
+standalone payload Db equality.
 
 [test: cynefin Markdown: top-level]
 
