@@ -168,7 +168,11 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
-  const wordEdits = collectKanbanWordEdits(source, line.node)
+  const spaces = collectCommentSpaces(source, [start, line.range[1]])
+  const wordEdits = [
+    ...collectKanbanWordEdits(source, line.node),
+    ...spaces,
+  ].sort((a, b) => a.range[0] - b.range[0])
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
@@ -212,7 +216,14 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const written = source.text.slice(...cssClass.range)
   const text = joinDecorationWords(written)
   if (text === written) {
-    return keptWithDirectiveEnd(source, start, line.range[1])
+    return keptWithDirectiveEnd(
+      source,
+      start,
+      line.range[1],
+      "ends",
+      "kept",
+      spaces,
+    )
   }
   // A class of spaces and tabs only is printed as one space: the grammar
   // rejects an empty class (docs/kanban.md, Icons and classes).
@@ -222,6 +233,30 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
     outdented: new Set(),
     lineBreaks: "kept",
   }
+}
+
+/**
+ * One space before each comment in `[from, to)` that touches a closed
+ * directive: a line with such a directive stays as written, so no gap of the
+ * line gives the space (docs/kanban.md, Comments). A directive that holds a
+ * U+2028 or a U+2029 is left as it is, since the comment can belong to it.
+ */
+function collectCommentSpaces(
+  source: Source,
+  [from, to]: Range,
+): readonly TextEdit[] {
+  return source.root.directives.flatMap((directive) => {
+    const [start, end] = directive.range
+    const text = source.text.slice(start, end)
+    const touched =
+      start >= from &&
+      end < to &&
+      directive.closed &&
+      !text.includes("\u2028") &&
+      !text.includes("\u2029") &&
+      source.root.comments.some((comment) => comment.range[0] === end)
+    return touched ? [{ range: [end, end] as const, replacement: " " }] : []
+  })
 }
 
 /** The edits of the words of an icon or a class line that stays otherwise. */

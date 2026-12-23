@@ -1035,28 +1035,48 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
  * Whether a version that counts reads a `%%` that touches the statement before
  * `offset` as a part of it, so that a space printed before the `%%` changes
  * what that version draws: a state without a description, a state named with
- * `as`, or a `click` of a state diagram (docs/state.md, Kept as written), and
- * an `accTitle:` or an `accDescr:` line of a gitGraph (docs/gitgraph.md,
- * Comments).
+ * `as`, a transition that ends with `;`, or a `click` of a state diagram
+ * (docs/state.md, Kept as written), an `accTitle:` or an `accDescr:` line of a
+ * gitGraph (docs/gitgraph.md, Comments), and a timeline header with a direction
+ * (docs/timeline.md, Comments).
  */
 function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
   const statement = findStatementBefore(source.root.body, offset)
-  if (
-    statement === undefined ||
-    skipRemoved(source, statement.range[1]) !== offset
-  ) {
-    return false
+  if (statement === undefined) {
+    return followsTimelineDirection(source, offset)
   }
+  if (skipRemoved(source, statement.range[1]) !== offset) return false
   return (
     // Those versions reject a state with `:::`.
     (statement.type === "StateDefinitionStatement" &&
       statement.reference.cssClass === null) ||
     (statement.type === "StateAliasDefinitionStatement" &&
       statement.body === null) ||
+    // Those versions read `;` and the `%%` after it as a state.
+    (statement.type === "StateTransitionStatement" &&
+      source.text[statement.range[1] - 1] === ";") ||
     statement.type === "StateClickStatement" ||
     statement.type === "GitgraphAccTitleStatement" ||
     statement.type === "GitgraphAccDescrStatement"
   )
+}
+
+/**
+ * Whether the direction of a timeline header stands before `offset`, with
+ * nothing but directives between them.
+ */
+function followsTimelineDirection(source: Source, offset: number): boolean {
+  const { body, directives } = source.root
+  if (body.type !== "TimelineDiagram" || body.direction === null) return false
+  let end = offset
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[1] >= end);
+    directives[index]?.range[1] === end;
+    index--
+  ) {
+    end = directives[index].range[0]
+  }
+  return source.text.startsWith(body.direction, end - body.direction.length)
 }
 
 /** The innermost statement that starts last before `offset`. */

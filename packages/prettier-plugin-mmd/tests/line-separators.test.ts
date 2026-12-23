@@ -11327,7 +11327,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: directive-before-unicode-comment",
       "kanban\n S[x]%%{init: {}}%%%% c\u2028   A\n",
-      "kanban\n  S[x]%%{init: {}}%%%% c\u2028   A\n",
+      "kanban\n  S[x]%%{init: {}}%% %% c\u2028   A\n",
     ],
     [
       "kanban: directive-after-unicode-comment",
