@@ -623,13 +623,14 @@ architecture-beta
 
 Print labelled lines as `a:R <-[label]-> L:b`: the single dashes, whole
 bracketed label and markers form one visual unit. Remove the gaps between the
-dashes and the brackets, as
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
-a label between `|` touches the arrow of a flowchart link, since apart from it
-the label would read as a thing of its own, while mermaid.js reads it as a part
-of the link (see [Arrow spacing](./flowchart.md#arrow-spacing)). Remove also the
-spaces, tabs, and no-break spaces next to the brackets of the label, as for the
-title of a group or a service (see [Label content](#label-content)), as
+dashes and the brackets, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space:
+a dash that stands alone is no line here, and the touching dashes show one line
+with its label on it (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+Remove also the spaces, tabs, and no-break spaces next to the brackets of the
+label, as for the title of a group or a service (see
+[Label content](#label-content)), as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.

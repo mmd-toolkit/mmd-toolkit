@@ -636,6 +636,18 @@ whose form reads worse than another form that draws the same. No space stands
 before the closing `?]` or `=]` of a slanted shape, where mermaid.js would read
 the space and the `?` or `=` as text.
 
+In an architecture diagram, the label of a line touches the two dashes that it
+stands between: `a:R - [Sends] - L:b` is printed `a:R -[Sends]- L:b`, which
+every version that counts draws the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+This form corrects the form of rule 1 too. Rule 1 puts one space on each side of
+a part of a line with something between its parts, as in `A -- text --> B` of a
+flowchart, where each part has at least two characters and reads as a line. Here
+each part is one dash, which mermaid.js reads as no line (it rejects
+`a:R - L:b`), so with a space on each side it reads as a mark of its own and not
+as a part of the line; touching, the dashes and the brackets read as one line
+with its label on it.
+
 ### A text that the tree holds whole
 
 This rule decides the whitespace beside the marks that the syntax tree of the
