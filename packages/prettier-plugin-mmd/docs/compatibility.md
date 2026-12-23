@@ -19913,7 +19913,10 @@ statement follows it with no empty line between (see
 [Title](./treemap.md#title)). A header, a block opening, and a statement that
 goes on past the comment line keep the U+2028 or U+2029 also where an empty line
 follows it, as the head of a composite block does in `block:G`, U+2028, `%% c`,
-an empty line, `b`, and `end`. The formatter does not stop.
+an empty line, `b`, and `end`. The formatter does not stop. An empty line here
+is a line of only spaces and tabs. A line of another character, such as U+00A0,
+is none: after a value such as the styles of a `style`, mermaid.js reads that
+character as part of the value.
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces,
 and a comment] [test: treemap: a title with a `;` inside, a directive, U+2028,
@@ -19964,6 +19967,10 @@ the end of the text: the U+2028 is dropped] [test: class: a node, U+2028, two
 comment lines, and a directive line at the end of the text: the U+2028 is
 dropped]
 
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a
+node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a
+line of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, and an empty line before a
 node: the U+2028 is dropped] [test: class: a class statement, U+2028, a comment
 line, and an empty line before a class statement: the U+2028 is dropped] [test:

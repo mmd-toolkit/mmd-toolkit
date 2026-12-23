@@ -839,21 +839,23 @@ function findReadEnd(
 }
 
 /**
- * The ranges of the values that the tree holds as written text: the literal
- * nodes, such as the value of a style or the text of a title. Names are not
- * among them.
+ * The ranges of the nodes of the tree that `isListed` picks, in the order of
+ * their starts.
  */
-function findLiteralRanges(root: Root): readonly Range[] {
+function findNodeRanges(
+  root: Root,
+  isListed: (type: string) => boolean,
+): readonly Range[] {
   const found: Range[] = []
   traverseNodes(root, {
     enterNode(node) {
-      if (node.type.endsWith("Literal")) found.push(node.range)
+      if (isListed(node.type)) found.push(node.range)
     },
     leaveNode() {
       // Nothing to do on the way up.
     },
   })
-  return found
+  return found.sort((a, b) => a[0] - b[0])
 }
 
 /**
@@ -870,10 +872,13 @@ function keepsDirectiveLines(
   literalRanges: readonly Range[],
   regionStart: number,
 ): boolean {
-  const token = root.tokens.findLast(
-    (candidate) =>
-      candidate.range[0] < regionStart && candidate.type !== "Directive",
+  let index = findFirstIndex(
+    root.tokens,
+    (candidate) => candidate.range[0] >= regionStart,
   )
+  do index--
+  while (root.tokens[index]?.type === "Directive")
+  const token = root.tokens[index]
   if (token === undefined) return true
   const lineStart = text.lastIndexOf("\n", token.range[0]) + 1
   if (text.slice(lineStart, regionStart).includes(";")) return true
@@ -1022,7 +1027,15 @@ function findCommentRegions(
   const followsReadText = followsText(
     [...all, ...directiveRanges].sort((a, b) => a[0] - b[0]),
   )
-  const literalRanges = regions.length === 0 ? [] : findLiteralRanges(root)
+  // Both lists are collected once for all regions. The literal nodes are the
+  // values that the tree holds as written text, such as the value of a style or
+  // the text of a title; names are not among them.
+  const literalRanges =
+    regions.length === 0
+      ? []
+      : findNodeRanges(root, (type) => type.endsWith("Literal"))
+  const nodeRanges =
+    regions.length === 0 ? [] : findNodeRanges(root, () => true)
 
   /**
    * Whether an empty line follows the region, past the directive lines where
@@ -1052,7 +1065,11 @@ function findCommentRegions(
           directives++
           continue
         }
-        if (text[offset].trim() !== "") return false
+        // mermaid.js reads any other character, such as U+00A0, as part of
+        // the value that the line before the region ends with.
+        const character = text[offset]
+        if (character !== " " && character !== "\t" && character !== "\r")
+          return false
         offset++
       }
       if (directives === 0) return true
@@ -1066,18 +1083,10 @@ function findCommentRegions(
     lineStart: number,
     region: { readonly start: number; readonly end: number },
   ): boolean {
-    let found = false
-    traverseNodes(root, {
-      enterNode(node) {
-        const [start, end] = node.range
-        if (start >= lineStart && start < region.start && end > region.end)
-          found = true
-      },
-      leaveNode() {
-        // Nothing to do on the way up.
-      },
-    })
-    return found
+    let index = findFirstIndex(nodeRanges, (range) => range[0] >= lineStart)
+    for (; nodeRanges[index]?.[0] < region.start; index++)
+      if (nodeRanges[index][1] > region.end) return true
+    return false
   }
 
   const joining: JoiningRegion[] = regions.map((region) => {

@@ -19975,6 +19975,10 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 コメント行の後に空行があるときも U+2028 か U+2029 を残します。
 `block:G`、U+2028、`%% c`、空行、`b`、`end` の複合ブロックの頭がその例です。
 整形は止まりません。
+ここでの空行は、空白とタブだけの行です。
+U+00A0 などの別の文字の行は、空行ではありません。
+`style` のスタイルのような値の後では、
+mermaid.js がその文字を値の一部として読みます。
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment]
 [test: treemap: a title with a `;` inside, a directive, U+2028, three spaces, a comment, and an empty line]
@@ -20015,6 +20019,9 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 [test: class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
 [test: class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
 
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
 [test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
 [test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]

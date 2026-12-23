@@ -3955,17 +3955,21 @@ an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form with the flowchart and the swimlane diagram as its precedent. A
 comment line after a U+2028 or U+2029 joins the next line to its line where the
-lexer reads something after the comment line besides those `;`: a statement or a
-directive, or a `;` on the line right after the comment line, which stays with
-the line that the comment line joins, as written: `B --> C`, U+2028, `%% c`, a
-line feed, and `;` are printed as they are. Where an empty line follows the
-comment line, the comment line goes to a line of its own instead (see
+lexer reads something after the comment line besides those `;`: a statement, or
+a `;` on the line right after the comment line, which stays with the line that
+the comment line joins, as written: `B --> C`, U+2028, `%% c`, a line feed, and
+`;` are printed as they are. Where an empty line follows the comment line, the
+comment line goes to a line of its own instead (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-Where only `;`, whitespace, and comment lines follow, and no `;` stands on the
-line right after the comment line, the `;` and the comment lines after it are no
-text: what stands before the comment line is printed as it is without them, and
-a second formatting finds the same; omitting those standalone top-level `;` is,
-in a flowchart and a swimlane diagram, a form decided under
+A directive on a later line counts only where the line before the comment line
+holds a `;` or ends with a value that is written as text, such as the styles of
+a `style`: where only a line of `%%{x}%%` follows `B --> C`, U+2028, and `%% c`,
+the comment line goes to a line of its own. Where only `;`, whitespace, and
+comment lines follow, and no `;` stands on the line right after the comment
+line, the `;` and the comment lines after it are no text: what stands before the
+comment line is printed as it is without them, and a second formatting finds the
+same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
+diagram, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives

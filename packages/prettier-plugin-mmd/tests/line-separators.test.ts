@@ -8782,6 +8782,21 @@ describe("a comment line that only directive lines follow", () => {
 describe("a comment line that an empty line follows", () => {
   it.each([
     [
+      "flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\u00a0\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\u00a0\n  D\n",
+    ],
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\u2028\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\u2028\n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n\u00a0\nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n\u00a0\n  class D\n",
+    ],
+    [
       "flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
       "flowchart LR\nA\u2028%% c\n\nB\n",
       "flowchart LR\n  A\n  %% c\n\n  B\n",
