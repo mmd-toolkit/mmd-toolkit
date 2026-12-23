@@ -9759,6 +9759,8 @@ railroad 図の文字列と特殊シーケンスです。
   `title a  b;  c` は `title a b; c` と、
   `title a  style:#x;  c` は `title a style:#x; c` と、
   `title a  style:#b;;` は `title a style:#b;;` と印字します。
+  flowchart の `accDescr: a  b;c  d` は `accDescr: a b;c d` と、
+  `accDescr: a  b %%{x;y}%%` は `accDescr: a b %%{x;y}%%` と印字します。
   `#` がコメントを始める所では、テキストはその前で終わり、
   コメントの中の無視される `;` はテキストの中にありません。
   `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、
@@ -9773,6 +9775,16 @@ railroad 図の文字列と特殊シーケンスです。
   sequence と journey の `title` は変えません。
   宣言が届かない radar の `title` は、`title a style:#b;` と印字します。
 
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-collapsed]
+  [fixture: wardley/title/title-with-semicolon-runs-collapsed]
+  [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
+  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
+  [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
   [fixture: pie/title/title-ignored-semicolon-runs-kept]
   [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
   [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
@@ -9834,17 +9846,10 @@ railroad 図の文字列と特殊シーケンスです。
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
 - 次の場所では、どの `;` でも、それを含むテキスト。
-  flowchart、swimlane、agentflow の `accDescr:` の行、
   railroad の `title` の行と `accDescr:` の行、EBNF、ABNF、
   PEG で書いた railroad の文字列、EBNF の特殊シーケンスです。
-  そこでは `accDescr: a  b;c  d` を変えません。
-  flowchart、swimlane、agentflow の `accDescr:` の行では、
-  ディレクティブの中の `;` は、これに当たりません。
-  `accDescr: a  b %%{x;y}%%` は `accDescr: a b %%{x;y}%%` と印字します。
+  そこでは `title a  b;c  d` を変えません。
 
-  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
-  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
-  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept]
   [fixture: railroad/title/title-with-semicolon-runs-kept]
   [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
@@ -9852,13 +9857,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
   [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-  [fixture: wardley/title/title-with-semicolon-runs-collapsed]
-  [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
-  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
-  [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
-  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
 
 - [railroad のセミコロン](./railroad.ja.md#セミコロン)
   の節が書かれたまま残す行のテキスト。

@@ -1,5 +1,5 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
 Print titles, accessibility lines, and other texts that hold a `;` which

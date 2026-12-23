@@ -9678,20 +9678,34 @@ These stay as written:
   keeps no run by itself, whether the rule ignores it or not, except in the
   places of the next item: `title a  b;  c` is printed `title a b; c`,
   `title a  style:#x;  c` is printed `title a style:#x; c`, and
-  `title a  style:#b;;` is printed `title a style:#b;;`. Where a `#` starts a
-  comment, the text ends before it, and an ignored `;` in the comment is not in
-  the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
-  so is the `title` of a sequence diagram and of a user journey. What another
-  item of this section, or the document of the diagram type, keeps as written
-  stays so whatever `;` the text holds or stands before: `title <b>a  b</b>;  c`
-  is not changed, and neither is a text that a declared `white-space` reaches
-  (see the item of this list on `<` and `white-space`). With
-  `"themeCSS": "* { white-space: pre }"` in a directive, `title a  b;  c` and
-  `title a  style:#b;` of a pie chart, `A ->> B: a  style:#x;  b`, and the
-  `title` of a sequence diagram and of a user journey are not changed, and the
-  `title` of a radar chart, which no declaration reaches, is printed
-  `title a style:#b;`.
+  `title a  style:#b;;` is printed `title a style:#b;;`. In a flowchart,
+  `accDescr: a  b;c  d` is printed `accDescr: a b;c d`, and
+  `accDescr: a  b %%{x;y}%%` is printed `accDescr: a b %%{x;y}%%`. Where a `#`
+  starts a comment, the text ends before it, and an ignored `;` in the comment
+  is not in the text: `A ->> B: a  style:#x;  b` is printed
+  `A ->> B: a style:#x;  b`, and so is the `title` of a sequence diagram and of
+  a user journey. What another item of this section, or the document of the
+  diagram type, keeps as written stays so whatever `;` the text holds or stands
+  before: `title <b>a  b</b>;  c` is not changed, and neither is a text that a
+  declared `white-space` reaches (see the item of this list on `<` and
+  `white-space`). With `"themeCSS": "* { white-space: pre }"` in a directive,
+  `title a  b;  c` and `title a  style:#b;` of a pie chart,
+  `A ->> B: a  style:#x;  b`, and the `title` of a sequence diagram and of a
+  user journey are not changed, and the `title` of a radar chart, which no
+  declaration reaches, is printed `title a style:#b;`.
 
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-collapsed]
+  [fixture: wardley/title/title-with-semicolon-runs-collapsed] [fixture:
+  wardley/accessibility/description-with-semicolon-runs-collapsed] [fixture:
+  wardley/semicolon-labels/label-with-semicolon-runs-collapsed] [fixture:
+  wardley/flows/flow-label-with-semicolon-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
   [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
   xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
   sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
@@ -9760,32 +9774,18 @@ These stay as written:
   agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
-- A text that holds any `;`, in these places: the `accDescr:` line of a
-  flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and
-  the `accDescr:` line of a railroad diagram, a string of a railroad diagram in
-  EBNF, ABNF, or PEG, and a special sequence in EBNF. `accDescr: a  b;c  d` is
-  not changed there. A `;` in a directive is not one of these:
-  `accDescr: a  b %%{x;y}%%` is printed `accDescr: a b %%{x;y}%%`.
+- A text that holds any `;`, in these places: the `title` line and the
+  `accDescr:` line of a railroad diagram, a string of a railroad diagram in
+  EBNF, ABNF, or PEG, and a special sequence in EBNF. `title a  b;c  d` is not
+  changed there.
 
-  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
-  [fixture:
-  flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
-  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept] [fixture:
-  railroad/title/title-with-semicolon-runs-kept] [fixture:
+  [fixture: railroad/title/title-with-semicolon-runs-kept] [fixture:
   railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
   railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
-  railroad/special-sequences/ebnf-with-semicolon-runs-kept] [fixture:
-  wardley/title/title-with-semicolon-runs-collapsed] [fixture:
-  wardley/accessibility/description-with-semicolon-runs-collapsed] [fixture:
-  wardley/semicolon-labels/label-with-semicolon-runs-collapsed] [fixture:
-  wardley/flows/flow-label-with-semicolon-runs-collapsed] [fixture:
-  flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
-  [fixture:
-  flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
-  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
+  railroad/special-sequences/ebnf-with-semicolon-runs-kept]
 
 - A text on a line that the section Semicolons of
   [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
