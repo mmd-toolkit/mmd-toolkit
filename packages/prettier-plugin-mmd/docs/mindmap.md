@@ -1096,10 +1096,16 @@ A diagram comment of a mindmap ends at a U+2028 or a U+2029, and the text after
 it is a new line whose indentation starts with that character. The printer
 writes a line break there, and the line after it is indented with the separator
 counted as one character. An editor can show such a separator as a wider gap, as
-a mark, or as nothing, so that a reader does not see where the comment ends;
-printed with the line break that mermaid.js reads there, the text reads better
-(see
+a mark, or as nothing, so that a reader does not see where the comment ends.
+Where mermaid.js accepts the text with the separator, it reads a line break
+there, and printed with that line break, the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Where the first node follows on the line of a comment with an odd number of
+diagram comments since the header, or a later statement follows on the line of a
+comment with an even number of them, not zero, since the statement before,
+mermaid.js rejects the text with the separator and accepts the line break that
+is printed (known divergence
+[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)).
 In a node text, a shape text, and an icon, they are characters of the text and
 stay. A U+2028 inside the text of a node of a mindmap stays as written: leaving
 it out changes the drawing, and replacing it with a space changes the name of
@@ -1115,11 +1121,16 @@ inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
 header] [test: mindmap: a U+2028 inside the text of a node]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
-ignores stays at the end of the comment, and a `;` in the text of the node after
-the separator stays, also after an icon: each is a character of a text, which
-[rule 3](./printed-form.md#3-a-spelling) keeps as written. A wide indentation
-after the separator is written again at the width of its step, and with a tab
-width of 0 or with tabs the line is indented as any other.
+ignores stays at the end of the comment. It stands after the `%%` as the rest of
+the comment does, and mermaid.js reads it no more than the rest, so leaving it
+out would change only what a reader finds in the comment, which reads better
+whole (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+A `;` in the text of the node after the separator stays, also after an icon: it
+is a character of a text, which [rule 3](./printed-form.md#3-a-spelling) keeps
+as written. A wide indentation after the separator is written again at the width
+of its step, and with a tab width of 0 or with tabs the line is indented as any
+other.
 
 [test: mindmap: selected-comment-ls-kept] [test: mindmap:
 comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
