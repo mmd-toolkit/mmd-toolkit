@@ -1401,6 +1401,9 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 それらを含む隙間は、[行区切り](./sequence.ja.md#行区切り)が、
 空白とタブと同じに印字する所を除いて、書かれたまま印字し、
 それらを含むテキストも、書かれたまま印字します。
+固定版の mermaid.js は、2 つの語の間の U+2028 を、
+テキストの 1 文字として描きます。
+`quadrant-1 a `、U+2028、`b` は、`quadrant-1 a b` より広く描かれます。
 
 [test: U+2028 between the words of a text]
 [test: U+2029 between the words of a text] [test: U+2028 at the end of a text]

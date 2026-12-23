@@ -30866,6 +30866,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn-beta\n  set A[style:#x;y]%% c;\u2029 x\n",
   ],
   [
+    "venn: ls-title-directive-comment-kept",
+    "venn-beta\ntitle \u2028 %%{x}%%%% c\nset A\nset B\n",
+    "venn-beta\n  title \u2028 %%{x}%%%% c\nset A\n  set B\n",
+  ],
+  [
     "venn: ls-header-comment",
     "venn-beta %% style:#x;y\u2028set Hidden\nset A",
     "venn-beta %% style:#x;y\u2028set Hidden\n  set A\n",

@@ -246,7 +246,11 @@ Commas inside NumericLiteral spans, including trailing commas, remain part of
 the number. A directive beside the comma or the colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the colon from a
 directive after it instead of joining them as `:%%`. A gap that holds a comment
-or a hidden form keeps its contact.
+or a hidden form keeps its contact. The pinned mermaid.js rejects the text with
+a space there, as in `"a": 1 %% c` and `"a" %%{!x}%%: 1`.
+
+[fixture: treemap/separators/hidden-form-contact-kept] [fixture:
+treemap/separators/comment-contact-kept]
 
 [fixture: treemap/separators/colon] [fixture:
 separators/directive-beside-separator]

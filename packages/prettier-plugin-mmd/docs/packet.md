@@ -484,9 +484,12 @@ For blocks that keep their braces,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the keyword and the opening brace, as Prettier prints
 `class A{}` as `class A {}`. Plain opener whitespace can join across physical or
-Unicode lines; real opener trivia keeps its break. Moving a removed comment
-region beside `accDescr` makes it a native comment that no version that counts
-can read between the keyword and `{` (see
+Unicode lines; real opener trivia keeps its break.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
+comment or a directive written on a line of its own between the parts of a
+statement: it stays on a line of its own, as Prettier keeps a comment line
+there. Moving a removed comment region beside `accDescr` makes it a native
+comment that no version that counts can read between the keyword and `{` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so the opening gap keeps the comment region on its own line. Whitespace-only
 interiors become `{}` because no text needs surrounding whitespace. Prettier

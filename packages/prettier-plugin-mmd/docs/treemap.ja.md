@@ -263,6 +263,11 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 コロンと後ろのディレクティブは空白で分かれ、`:%%` とつながりません。
 コメントか隠れた形のある隙間は、接触を保ちます。
+固定版の mermaid.js は、`"a": 1 %% c` や `"a" %%{!x}%%: 1` のように、
+そこに空白を置いたテキストを拒否します。
+
+[fixture: treemap/separators/hidden-form-contact-kept]
+[fixture: treemap/separators/comment-contact-kept]
 
 [fixture: treemap/separators/colon]
 [fixture: separators/directive-beside-separator]

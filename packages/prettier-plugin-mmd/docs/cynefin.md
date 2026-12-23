@@ -283,7 +283,10 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives).
+under [Directives](./flowchart.md#directives). The pinned mermaid.js rejects a
+hidden form that touches what follows it, as in `chaotic --> %%{!x}%%confusion`.
+
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -316,13 +319,17 @@ write a space after the colon write a space before it (counted as under
 Retain an absent label, an empty quoted label and a whitespace-only label as
 distinct authored forms. A whitespace-only transition label stays because
 removing its space changes the SVG; empty and absent labels stay as written.
-Hidden gaps override ordinary spacing. A directive beside the label colon is
+Hidden gaps override ordinary spacing. The pinned mermaid.js draws the label
+otherwise where the colon touches the hidden form, as in
+`chaotic --> confusion %%{!x}%%: "x"`. A directive beside the label colon is
 placed as under [Directives](./flowchart.md#directives), so a space separates
 the endpoint name from a directive after it instead of joining them as
 `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts] [fixture:
 label-colon/directive-beside-colon]
+
+[fixture: cynefin/label-colon/colon-hidden-form-gap-kept]
 
 [fixture: cynefin/label-colon/colon-tabs]
 

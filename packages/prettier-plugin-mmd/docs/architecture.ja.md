@@ -153,6 +153,13 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ラベルの `[` の前に隠れた形があるときも、その後の隙間を保ちます。
+固定版の mermaid.js は `service a (cloud) %%{!x}%%[A]` を、
+空白のある形とは違う図に描きます。
+`service %%{!x}%%a[A]` は拒否します。
+
+[fixture: architecture/declaration-spacing/label-hidden-form-gap-kept]
+[fixture: architecture/declaration-spacing/id-hidden-form-gap-kept]
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -608,6 +615,10 @@ architecture-beta
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+隠れた形と、後に続く向きの間の隙間も残します。
+固定版の mermaid.js は `a: %%{!x}%%R` を拒否します。
+
+[fixture: architecture/port-colons/side-hidden-form-gap-kept]
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -2845,6 +2856,10 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 開始前の単なる空白は結合し、実際の注釈類は改行を保ちます。
 
 コメントやディレクティブの隣の改行は残します。
+文の部品の間で独立した行に書かれたコメントやディレクティブは、
+独立した行のまま残すという形を、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、そこのコメント行を残します。
 `accDescr` の後に U+2028 か U+2029 があるときは、
 その前に空白があってもなくても、コメントが続けばそれを改行で印字し、
 コメントは 1 段深い独立した行に置き、独立した行であることが、

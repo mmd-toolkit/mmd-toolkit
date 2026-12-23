@@ -5262,12 +5262,11 @@ pie pair and in the recorded gitGraph pair (see
 and the formatter drops it there. It drops a U+3000 and a form feed at the end
 of the last line of text too, since mermaid.js removes the whitespace at the
 ends of the whole text from the description; at the end of another line of text
-a form feed stays as written, since rule 1 gives a form for spaces and tabs
-only. The lines of a description in a `subgraph`, a `flow`, or the `global`
-body, which mermaid.js reads as the name of a node or as the text that decides
-the members of a later flow, with the columns of its later lines, stay as
-written, with the spaces and tabs at their ends except at the end of the last
-line of text (see
+a form feed stays as written. The lines of a description in a `subgraph`, a
+`flow`, or the `global` body, which mermaid.js reads as the name of a node or as
+the text that decides the members of a later flow, with the columns of its later
+lines, stay as written, with the spaces and tabs at their ends except at the end
+of the last line of text (see
 [Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
 [test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
@@ -7307,6 +7306,14 @@ A title of a pie chart or of a C4 diagram that holds a U+2028 beside a directive
 and is kept as written here is kept because, in some of the versions that count,
 a space or a line break in place of the character draws another figure or is
 rejected.
+
+A Venn diagram keeps such a title too: `title`, a space, one or two U+2028, a
+space, and `%%{x}%%%% c`, with `set A` on the next line, stay as written. The
+pinned mermaid.js removes `%% c` after the U+2028 as a comment line, with its
+line break, and reads the next line as the title, `set A`, while with a space or
+nothing in place of the U+2028 the title is `%% c`.
+
+[test: venn: ls-title-directive-comment-kept]
 
 | Follows the title                                                                       | Langium types but a treeView | treeView   | quadrant chart | the other types |
 | --------------------------------------------------------------------------------------- | ---------------------------- | ---------- | -------------- | --------------- |

@@ -1330,7 +1330,9 @@ ends after it). Dropping it there removes an invisible line-separator character
 before a directive with no title text for it to separate. A gap that holds one
 is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are, and so is the text that holds one.
+are, and so is the text that holds one. The pinned mermaid.js draws a U+2028
+between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`
+is drawn wider than `quadrant-1 a b`.
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and
