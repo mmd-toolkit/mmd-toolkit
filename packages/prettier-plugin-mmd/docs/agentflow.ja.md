@@ -1412,8 +1412,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 閉じ括弧は自分の行に、頂点より 1 段深く置きます。
 コメントに `;` があるときは、ラベルを引用符で囲まず、
 コメントの前の文字も同じに空白 1 つにして印字し、
-`;` の後の空白とタブは残ります。
-`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;`、その空白 2 つ、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+`;` の後の空白とタブは落とします。
+`A[x  %% c;` と空白 2 つ、改行、`]` は、`A[x %% c;` と、
 1 段深い `]` と印字します。
 そのようなコメントの改行の後もラベルが続くときは、直前の空白 2 つが残ります。
 詳しくは [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)
@@ -1997,20 +1998,17 @@ agentflow-beta TB
 [fixture: comments/repeated-separators-before-comment]
 [fixture: comments/comment-looking-values] [fixture: comments/comments-align]
 
-独立したコメントを近隣の文に揃え、著者の全文と末尾空白を保ちます。
+独立したコメントを近隣の文に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-ただし、文の後ろのコメントは、
-`;` を含む場合にだけ末尾の空白とタブを落とします（`A %% c;  ` は `A %% c;`
-と印字します）。
-文の後ろのコメントが `;` を含むとき、末尾の空白とタブは行末にあり、
-Prettier は取り除きます。
-コメントとそのセミコロンを残して、末尾の空白とタブを取り除く形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+コメントのテキストは保ちますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行末の空白とタブは落とします（`A %% c;  ` は `A %% c;` と印字します）。
+ただし、`%%` の後が空白だけのときは残します。
 
 [fixture: comments/comments-align] [fixture: comments/comment-trailing]
-[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 [fixture: comments/trailing-comment-semicolon-trailing-whitespace]
 [fixture: comments/trailing-comment-semicolon-trailing-whitespace-statements]
 [fixture: comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
@@ -2752,8 +2750,8 @@ agentflow-beta TB
 空の説明で分かれた空白だけのstyleを保ちます。
 最初のstyleの追加空白は先頭の値なので保ちます。
 名前の末尾は名前と見出しに従います。
-ラベルが続くときのラベルコメントの前の空白、文字列、データ、コメント、
-ディレクティブ、値の後続行の空白も保ちます。
+ラベルが続くときのラベルコメントの前の空白、文字列、データ、ディレクティブ、
+値の後続行の空白も保ち、コメントは [Comments](#comments) に従います。
 禁止されるclass/コールバック/titleの空白は拒否のままで、
 サイズ保護が削除に優先します。
 引用符付きの頂点ラベルに `before`、コメントに見える行、`after` がある、
@@ -3092,7 +3090,8 @@ agentflow-beta TB
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
 EOFまで続くディレクティブと値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
-nullのstyleに必要な空白とコメントの文字は改行の前に保ちます。
+null の style に必要な空白は改行の前に保ち、
+コメントの文字は [Comments](#comments) に従います。
 EOF では、`style A` の後の空白 2 つを保ちます。
 空白を除いた `style A` は、
 対象にする版の mermaid.js のすべてが拒否するためです。

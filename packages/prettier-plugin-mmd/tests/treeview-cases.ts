@@ -1328,7 +1328,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/line-terminators-and-unicode/prefixed-name-line-separator-directive-comment-own-line",
     input: "treeView-beta\n├── a\n├── b \u2028 %%{x}%%  %% c  \n\n└── c\n",
-    output: "treeView-beta\n├── a\n├── b\n%%{x}%% %% c  \n\n└── c\n",
+    output: "treeView-beta\n├── a\n├── b\n%%{x}%% %% c\n\n└── c\n",
     options: {},
   },
   {

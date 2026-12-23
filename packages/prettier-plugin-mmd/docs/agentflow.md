@@ -1320,11 +1320,12 @@ touching. A bare label is printed in quotes (see
 and the closing bracket stands on a line of its own, one level deeper than the
 vertex. Where the comment holds a `;`, the label is not quoted, the characters
 before the comment are printed as one space in the same way, and the spaces and
-tabs after the `;` stay: `A[x  %% c;` and two spaces, a line break, and `]`
-print `A[x %% c;`, the two spaces, and `]` one level deeper. Where the label
-goes on after the line break of such a comment, both spaces before it stay.
-Tildes remain content. Shape spellings, entities and HTML remain authored. For
-example, `&amp;` is not printed `&` (see
+tabs after the `;` are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): `A[x  %% c;` and two
+spaces, a line break, and `]` print `A[x %% c;` and `]` one level deeper. Where
+the label goes on after the line break of such a comment, both spaces before it
+stay. Tildes remain content. Shape spellings, entities and HTML remain authored.
+For example, `&amp;` is not printed `&` (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
@@ -1874,17 +1875,14 @@ comments/comment-looking-values] [fixture: comments/comments-align]
 Align standalone comments with neighbouring statements.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. Retain the author's complete text,
-including trailing spaces, except that the spaces and tabs at the end of a
-comment after a statement are dropped where the comment holds a `;` (`A %% c;  `
-is printed `A %% c;`) and stay where it holds none. The final spaces and tabs of
-a trailing comment that contains `;` stand at the line end, where Prettier
-removes them, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives their removal while the comment and its semicolon remain.
+Prettier prints the lines inside a block. Retain the comment text except for
+spaces and tabs at the end of its line, which are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) unless only
+whitespace follows `%%` (`A %% c;  ` is printed `A %% c;`).
 
 [fixture: comments/comments-align] [fixture: comments/comment-trailing]
 [fixture:
-comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 [fixture: comments/trailing-comment-semicolon-trailing-whitespace] [fixture:
 comments/trailing-comment-semicolon-trailing-whitespace-statements] [fixture:
 comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
@@ -2571,12 +2569,12 @@ including the last style after commas (including escaped classDef commas),
 directives, ignored semicolons and split empty-description groups. Extra
 first-style whitespace is leading value text and stays. Name endings follow
 Names and headings. The padding before a label comment that the label goes on
-after, strings, data, comments, directives and later value columns stay.
-Forbidden class/callback/title padding remains rejected; the size guard
-overrides trimming. For the quoted vertex label with `before`, a comment-looking
-line, and `after` at the 50000-unit boundary, `A` stays at column zero: every
-version of mermaid.js that counts drops the comment-looking line from the label
-when two spaces precede `A` (see
+after, strings, data, directives and later value columns stay; comments follow
+[Comments](#comments). Forbidden class/callback/title padding remains rejected;
+the size guard overrides trimming. For the quoted vertex label with `before`, a
+comment-looking line, and `after` at the 50000-unit boundary, `A` stays at
+column zero: every version of mermaid.js that counts drops the comment-looking
+line from the label when two spaces precede `A` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: trailing-whitespace/trailing-comment] [fixture:
@@ -2895,9 +2893,9 @@ Reuse [Blank lines](./flowchart.md#blank-lines) and
 header-only input, end with one configured newline. Preserve EOF-reaching
 directive/value endings and size-retained endings, since adding a value
 character or crossing the size branch changes the reading. Whitespace required
-for an empty style and comment text stay before the newline. At EOF, `style A`
-with two trailing spaces stays, since every version of mermaid.js that counts
-rejects `style A` without them (see
+for an empty style stays before the newline; comment text follows
+[Comments](#comments). At EOF, `style A` with two trailing spaces stays, since
+every version of mermaid.js that counts rejects `style A` without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An open directive with trailing exterior whitespace uses the shared
 final-whitespace handling; an open directive ending at EOF gains no value
