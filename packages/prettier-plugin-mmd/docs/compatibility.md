@@ -7279,9 +7279,10 @@ the space changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The description of a task of a user journey loses the spaces and tabs before its
 first colon (`Make tea : 5: Me` is printed `Make tea: 5: Me`), except in a
-section whose descriptions are padded to line the colons up, and stays as
-written where a character that is no space or tab stands among them (`Make tea`,
-a no-break space, `: 5: Me`). The first colon follows step 3 of
+section whose descriptions are padded, where the colons are put in one column
+(see [Task data](./journey.md#task-data)), and stays as written where a
+character that is no space or tab stands among them (`Make tea`, a no-break
+space, `: 5: Me`). The first colon follows step 3 of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): all ten counted task
 colons in the examples of mermaid.js touch the text before them, as the key
 colon touches `a` in Prettier's `x = { a: 1 };`. Where spaces or tabs stand
@@ -7327,13 +7328,13 @@ board (not the id of a column or of a card, which the figure depends on), for
 the date format and the axis format of a Gantt chart, for the `accDescription`
 of a C4 diagram, for the last event of a line of a timeline and the space that a
 period and an event before a colon gain, for the description of a task of a user
-journey, except that a task whose description holds a directive stays as written
-(see [Task data](./journey.md#task-data)), and for the second description of a
-state alias. Trailing directives after a shape, an icon, or a class of a
-[mindmap](./mindmap.md#directives) node print with one space where spaces or
-tabs preceded them and keep touching where none did, and so do those of
-[kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape or
-a data block, and of the icon lines and the class lines.
+journey, except that a task whose description ends with a directive stays as
+written (see [Task data](./journey.md#task-data)), and for the second
+description of a state alias. Trailing directives after a shape, an icon, or a
+class of a [mindmap](./mindmap.md#directives) node print with one space where
+spaces or tabs preceded them and keep touching where none did, and so do those
+of [kanban](./kanban.md#trailing-whitespace) columns and cards that have a shape
+or a data block, and of the icon lines and the class lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
@@ -7471,7 +7472,7 @@ that a statement follows directly or after which the text ends.
 | `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 |                                |                                 |                        |                                    |                          |                          | base |
 | Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn                     | C4                       |
-| ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
+| ---                            | ---                             | ---                    | ---                                | ---                      | ---                      |
 | `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
 | `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written               | as written               |
 | `T %%{x}%%\u00a0`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -8401,7 +8402,7 @@ journey/task-data/description-blank-dropped] [fixture:
 journey/task-data/description-blank-dropped-per-section] [fixture:
 journey/task-data/description-blank-directive-kept] [fixture:
 journey/task-data/description-blank-over-lines-kept] [fixture:
-journey/task-data/description-padding-space-tab-kept] [fixture:
+journey/task-data/description-padding-space-tab-aligned] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
 timeline/titles-and-sections/title-blank-kept] [fixture:
 sequence/title/text-padding-dropped] [fixture:
@@ -19063,15 +19064,13 @@ lines by the whitespace on them, so formatting keeps them as they are written.
 See [Task data](./journey.md#task-data) and
 [Titles and sections](./journey.md#titles-and-sections).
 
-- The whitespace at the ends of the name of a `section`, and between the text of
-  a task description and its colon in a section whose descriptions are padded.
-  The whitespace at the ends of a section name, as in `section  S` with two
-  spaces, stays as written because removing it changes the drawing in every
-  version that counts, and the padding that aligns task colons, as in
-  `Make tea  : 5`, stays as written (see
+- The whitespace at the ends of the name of a `section`. The whitespace at the
+  ends of a section name, as in `section  S` with two spaces, stays as written
+  because removing it changes the drawing in every version that counts (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  The whitespace before the colon of a description in a section without padding
-  is left out, as are the spaces and tabs at the ends of a `title` (see
+  The whitespace before the colon of a task description is lined up, left out,
+  or kept as written as [Task data](./journey.md#task-data) says, and the spaces
+  and tabs at the ends of a `title` are left out (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
   spaces and tabs between a keyword and what it takes, as Prettier prints
@@ -19079,7 +19078,7 @@ See [Task data](./journey.md#task-data) and
   space before it.
 
   [fixture: journey/titles-and-sections/title-trailing-dropped-section-kept]
-  [fixture: journey/task-data/description-padding-kept]
+  [fixture: journey/task-data/description-padding-aligned]
 
 - The whitespace before a `#` after a `section`: it is part of the name, while
   after the data of a task it is not. After a `title` that has text before the
