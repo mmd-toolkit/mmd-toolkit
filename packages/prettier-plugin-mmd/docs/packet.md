@@ -233,10 +233,11 @@ packet
 ### Block colons
 
 Print `0-15: "Source Port"`, `16: "Flag"` and `+3: "Payload"`: zero ordinary
-spaces before the colon, one after it, without column alignment. Each line adds
-a block, so the colon is not the colon of a key, and it can be read as a mark
-that stands between the range and its label. The examples in the documentation
-of mermaid.js decide the whitespace before it (step 3 of
+spaces before the colon, one after it, without column alignment (see
+[Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)).
+Each line adds a block, so the colon is not the colon of a key, and it can be
+read as a mark that stands between the range and its label. The examples in the
+documentation of mermaid.js decide the whitespace before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
 examples that write a space after the colon, 29 write no space before it and
 none writes one (counted as under
@@ -250,6 +251,8 @@ before `:` stays, since some of the versions of mermaid.js that count reject
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/block-colons/colon-compact]
+
+[fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
 
@@ -402,10 +405,7 @@ take a value from the next physical line, even across blank/comment/directive
 gaps. Keep empty final assignments and frontmatter fallback; protected
 trivia/hidden boundaries take precedence. Where only directives follow the text
 of a title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the final directive stand at the end of the line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
@@ -450,10 +450,7 @@ spaces and tabs at the line end, so an empty value ends at the colon. Braces
 after the colon are line text. Never join a next-line value; hidden suffixes and
 protected groups keep their gaps. Where only directives follow the text of the
 value, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
-[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
-and
+before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs after the final directive stand at the end of the line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.

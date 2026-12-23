@@ -1147,7 +1147,10 @@ tabs beside another mark between two things (Prettier prints `x = a+b` as
 or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
 exact dash/dot counts, including counts beyond the Db cap. Below the cap,
 shortening or lengthening an arrow changes the drawing with the layout `dagre`
-(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
+(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened
+either: printed as `A --> B`, the form that the examples write,
+`A ----------------> B` draws another figure with that layout (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow has only sequence `-->`, failure `--x`, and reference `-.-`, with
 their extensions. Reference length counts dots. A following x may be vertex
 text; no unsupported arrow family is introduced.
@@ -1338,6 +1341,9 @@ tabs after the `;` are dropped under
 spaces, a line break, and `]` print `A[x %% c;` and `]` one level deeper. Where
 the label goes on after the line break of such a comment, both spaces before it
 stay. Tildes remain content. Shape spellings, entities and HTML remain authored.
+A shape written with brackets is not written as a data block, since
+`A@{ shape: circle, label: "x" }` draws another figure than `A(("x"))` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 For example, `&amp;` is not printed `&` (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
@@ -1367,6 +1373,7 @@ label of a vertex] [test: agentflow: every whitespace character of the
 specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that
 ends the label of a vertex or of an edge] [fixture: labels/entity-kept]
+[fixture: labels/string-closing-touches]
 
 The padding inside the brackets of a flow/connector heading title follows
 [Subgraph header](./flowchart.md#subgraph-header): drop it, including `[ T ]`,
@@ -1518,12 +1525,16 @@ inside] [test: data blocks: agentflow one line with no-break spaces at the ends]
 
 For a block whose opener is immediately followed by a newline, move all body
 lines by the same number of ASCII spaces so the shallowest text is one level
-inside the statement, including in a `flow` body. Nested YAML keeps its relative
-indentation; a separate `}` aligns with the statement, and a closer after text
-moves with that line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the depth of that separate closing `}` when the block opens on the
-statement's line: the closing line stands at the level of the opening line, as
-Prettier prints the closing line of a block.
+inside the statement, including in a `flow` body.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it there, as
+Prettier prints the lines inside a block, and the lines move by the same number,
+since YAML reads the nesting from the indentation of the lines against one
+another. Nested YAML keeps its relative indentation; a separate `}` aligns with
+the statement, and a closer after text moves with that line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
+that separate closing `}` when the block opens on the statement's line: the
+closing line stands at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: metadata-blocks/zero-and-shallow] [fixture:
 metadata-blocks/deep-nested-yaml] [fixture: metadata-blocks/closing-after-text]

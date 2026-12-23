@@ -1664,6 +1664,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [class](./compatibility.ja.md#同じに描かれる色)                                | `classDiagram\nclass A\nclass B:::c\nA --> B\nclassDef c fill:#DEADBE,stroke:#ABCDEF\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\nclass A\nclass B:::c\nA --> B\nclassDef c fill:#deadbe,stroke:#abcdef\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [class](./class.ja.md#複数行の値)                                              | `classDiagram\naccDescr {\nx  \n\n  \ny  \n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `classDiagram\naccDescr {\nx  \n\n  \ny\n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [class](./class.ja.md#複数行の値)                                              | `classDiagram\naccDescr {\nx\t\ny\t\n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `classDiagram\naccDescr {\nx\t\ny\n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#複数行の値)                                              | ``classDiagram\nclass `a\n  b`\nclass `a\nb`\n``                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | ``classDiagram\nclass `a\nb`\nclass `a\nb`\n``                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も違って描く                                                                                                                     |
 | [class](./class.ja.md#メンバーの行)                                            | `classDiagram\n  class A {\n    +\tm()\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `classDiagram\n  class A {\n    +m()\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [class](./compatibility.ja.md#説明ブロックの行末の空白)                        | `classDiagram\naccDescr {\nx  \n  \ny  \n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `classDiagram\naccDescr {\nx\n\ny\n}\nclass A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [class](./compatibility.ja.md#スタイルの末尾の空白)                            | `classDiagram\nclass A\nstyle A fill:red\u00a0\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `classDiagram\nclass A\nstyle A fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -5015,6 +5016,19 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [state](./state.ja.md#行区切り文字)                                            | `stateDiagram-v2\nA\nstyle A fill:red,\u2029:b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `stateDiagram-v2\n  A\n  style A fill: red, : b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [state](./printed-form.ja.md#4-どの決まりも形を決めない所)                     | `stateDiagram-v2\n  accDescr {first\nsecond}\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `stateDiagram-v2\n  accDescr {\n    first\n    second\n  }\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [xychart](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nxychart-beta\ntitle "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  "\nx-axis [a, b]\nbar [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"fontFamily": "arial; white-space: pre"}}%%\nxychart-beta\n  title " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu "\n  x-axis [a, b]\n  bar [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [agentflow](./agentflow.ja.md#arrows)                                          | `agentflow-beta TB\n  A ----------------> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `agentflow-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 12.0.0、12.3.0                          | 12.0.0、12.3.0 は既定の配置では同じに描き、`dagre` では違って描く                                                                      |
+| [agentflow](./agentflow.ja.md#labels)                                          | `agentflow-beta TB\n  A(("x"))\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `agentflow-beta TB\n  A@{ shape: circle, label: "x" }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0、12.3.0                          | 12.0.0、12.3.0 は違って描く（`dagre` でも）                                                                                            |
+| [use case](./usecase.ja.md#arrows)                                             | `usecase-beta\n  A -- "word" ---- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `usecase-beta\n  A -- "word" -- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 12.0.0、12.3.0                          | 12.0.0、12.3.0 は既定の配置では同じに描き、`dagre` では違って描く                                                                      |
+| [use case](./usecase.ja.md#line-terminators)                                   | `usecase-beta\n  json A @{\u2028"x":1}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 12.0.0、12.3.0                          | どの版も拒否する                                                                                                                       |
+| [use case](./usecase.ja.md#line-terminators)                                   | `usecase-beta\n  json A @{\u2029"x":1}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 12.0.0、12.3.0                          | どの版も拒否する                                                                                                                       |
+| [use case](./usecase.ja.md#line-terminators)                                   | `usecase-beta\n  json A @{"x":1\u2028}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | -                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 12.0.0、12.3.0                          | どの版も拒否する                                                                                                                       |
+| [eventmodeling](./eventmodeling.ja.md#data-boundaries)                         | `eventmodeling\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\taccDescr: D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `eventmodeling\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n} accDescr: D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 11.15.0、11.17.2、12.0.0、12.3.0        | 11.15.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                          |
+| [Venn](./venn.ja.md#line-rule-and-kept-lines)                                  | `venn-beta\n  set A[style:#x]; text A t\n    text u\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `venn-beta\n  set A[style:#x]\n    text A t\n    text u\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.13.0、11.17.2、12.0.0、12.3.0        | どの版も、テキストは描き、比べたテキストは拒否する                                                                                     |
+| [ER](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                    | `erDiagram\n  A\u2028%% c\nBar {}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `erDiagram\n  A\u2028%% c\n  Bar {}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は同じに描き、ほかは違って描く                                                                                                  |
+| [flowchart](./compatibility.ja.md#説明ブロックの字下げ)                        | `flowchart TD\n  accDescr {%% c\n    Text\n  }\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `flowchart TD\n  accDescr {\n    %% c\n    Text\n  }\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
+| [class](./compatibility.ja.md#説明ブロックの字下げ)                            | `classDiagram\n  accDescr {%% c\n    Text\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `classDiagram\n  accDescr {\n    %% c\n    Text\n  }\n  class A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
+| [pie](./compatibility.ja.md#説明ブロックの字下げ)                              | `pie\n  accDescr {%% c\n    Text\n  }\n  "a": 1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `pie\n  accDescr {\n    %% c\n    Text\n  }\n  "a": 1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
+| [gitGraph](./compatibility.ja.md#説明ブロックの字下げ)                         | `gitGraph\n  accDescr {%% c\n    Text\n  }\n  commit\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `gitGraph\n  accDescr {\n    %% c\n    Text\n  }\n  commit\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [xychart](./printed-form.ja.md#4-どの決まりも形を決めない所)                   | `xychart-beta\n  accDescr {first\nsecond}\n  line [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `xychart-beta\n  accDescr {\n    first\n    second\n  }\n  line [1, 2]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 はどちらも描き終えず、ほかの版は同じに描く                                                                              |
 
 ## mermaid.js と違って読む入力
@@ -5123,6 +5137,9 @@ flowchart、agentflow、kanban では、
 flowchart、agentflow、kanban、sequence の対象となる複数行のデータブロックと、
 usecase の JSON の表は、本文の全行を一定数の半角空白だけ動かします。
 行どうしの字下げの差と末尾空白を保ち、単独行の `}` は文の段に揃えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+本文は文の 1 段内側に置きます。
+Prettier がブロックの中の行を 1 段深く印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
@@ -7428,10 +7445,6 @@ pie 図を書かれたままにするのは、
 空白とタブの連続は空白 1 つにします。
 最後のディレクティブの後の空白とタブは、
 ほかの行末の空白とタブと同じように除くので、その有無で印字は変わりません。
-ただし、行のディレクティブのどれかに改行、`;`、U+2028、
-U+2029 があるときを除きます（詳しくは
-[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
-を参照）。
 `title T  %%{x}%%  %%{y}%%` も `title T  %%{x}%%  %%{y}%%  ` も
 `title T %%{x}%% %%{y}%%` と印字し、
 `title T%%{x}%%%%{y}%%  ` は `title T%%{x}%%%%{y}%%` と印字し、
@@ -7852,7 +7865,7 @@ quadrant 図で `title`、空白、U+2028、空白、
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 コメントを描画のタイトルにしないため、印字した形は、
 その代わりに改行を印字します。
-末尾の行が `%%{init: {a;b}}%%%% c` のときは、U+2028 を書かれたまま残します。
+テキストの末尾が `%%{init: {a;b}}%%%% c` のときも、同じく改行を印字します。
 
 [test: quadrant title: a U+2028 before a directive containing a semicolon and a touching comment]
 [test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces]
@@ -8571,14 +8584,6 @@ mermaid.js はタイトルを読む前にディレクティブを取り除き、
 ディレクティブの脇にはブロックコメントの脇と同じ空白 1 つを与え、
 行末には空白もタブも残しません。
 Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字します。
-改行を含み、テキストを終えるディレクティブは、
-後に空白が続くときだけテキストの一部になり、
-そのときだけテキストを書かれたままにします。
-`title A  b  %%{init: {`、改行、`}}%%` は `title A b %%{init: {`、改行、
-`}}%%` と印字し、`}}%%` の後に空白が続くときは、
-テキスト全体を書かれたままにします。
-Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くときも続かないときも、
-前の形でテキストを印字します。
 
 [fixture: gantt/titles-and-sections/title-angle-text-gap-kept]
 [fixture: gantt/titles-and-sections/title-angle-text-blanks-gap-one-space]
@@ -8611,18 +8616,18 @@ Venn 図のタイトルと ishikawa 図のリテラルは、空白が続くと�
 [fixture: sequence/title/title-leading-directive-gap-one-space]
 [fixture: sequence/title/title-leading-directive-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
-[fixture: gantt/titles-and-sections/title-ending-line-break-directive-blanks-kept]
+[fixture: gantt/titles-and-sections/title-ending-line-break-directive-blanks-dropped]
 [fixture: journey/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
-[fixture: journey/titles-and-sections/title-ending-line-break-directive-blanks-kept]
+[fixture: journey/titles-and-sections/title-ending-line-break-directive-blanks-dropped]
 [fixture: timeline/titles-and-sections/title-unclosed-ending-directive-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-ending-line-break-directive-runs-collapsed]
-[fixture: timeline/titles-and-sections/title-ending-line-break-directive-blanks-kept]
+[fixture: timeline/titles-and-sections/title-ending-line-break-directive-blanks-dropped]
 [fixture: sequence/title/title-ending-line-break-directive-runs-collapsed]
-[fixture: sequence/title/title-ending-line-break-directive-blanks-kept]
+[fixture: sequence/title/title-ending-line-break-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/title-ending-line-break-directive-runs-collapsed]
-[fixture: c4/title-and-accdescription/title-ending-line-break-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/title-ending-line-break-directive-blanks-dropped]
 [fixture: c4/title-and-accdescription/description-ending-line-break-directive-runs-collapsed]
-[fixture: c4/title-and-accdescription/description-ending-line-break-directive-blanks-kept]
+[fixture: c4/title-and-accdescription/description-ending-line-break-directive-blanks-dropped]
 [test: Gantt title with a U+2028 in its text and a directive at its end, no blanks after the directive]
 [test: Gantt title with a U+2028 in its text and a directive at its end, two spaces after the directive]
 [test: journey title with a U+2028 in its text and a directive at its end, no blanks after the directive]
@@ -8689,27 +8694,14 @@ usecase 以外の、ここに挙げた図種では、この連なりの中の U+
 ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
 usecase 以外の、ここに挙げた図種では、U+2028 か U+2029 が切るディレクティブは、
 行のどこにあっても、行を書かれたままにします。
-usecase 以外の、ここに挙げた図種では、中に改行か `;` があるディレクティブは、
-行のどのディレクティブも U+2028 や U+2029 に切られていないとき、
-後ろに空白かタブをはさんで別のディレクティブが続くなら、
-行を書かれたままにします。
-続かないときは、最後のディレクティブの後に空白もタブもないときに限って、
-上のとおりに印字し、
-あるときは書かれたままにします（詳しくは
+改行、`;`、または `}%%` が閉じる U+2028 か U+2029 を持つディレクティブは、
+切られてはおらず、
+ほかのディレクティブと同じに数えます（詳しくは
 [改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
 を参照）。
-`title T`、U+00A0、`%%{init: {a;b}}%%` は `title T %%{init: {a;b}}%%` と印字し、
-ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
-U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、`%%{x`、U+2028、
-`y}%%` のように、それに切られていません。
-usecase 以外の、ここに挙げた図種では、行に切られたディレクティブも、
-改行か `;` を含むディレクティブもないとき、そのディレクティブは、
-切られたものと同じく、行を書かれたままにします。
-ただし、行の最後のディレクティブか、それに接するディレクティブで、
-後ろに空白もタブもないときは、普通のディレクティブです。
-`title T`、空白 2 つ、そのディレクティブは `title T %%{x`、U+2028、
-`y}%%` と印字し、ディレクティブの後に空白が 2 つ続く同じ行は、
-そのまま印字します。
+`title T`、U+00A0、`%%{init: {a;b}}%%`、空白 2 つは、
+`title T %%{init: {a;b}}%%` と印字します。
+
 usecase の図では、最後のディレクティブが U+2028 か U+2029 に切られているとき、
 ディレクティブの前の連なりを書かれたままにし、
 最後のディレクティブの後の空白とタブは除きます。
@@ -8727,13 +8719,6 @@ usecase 以外の、ここに挙げた図種で、
 空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
-Wardley の図と railroad の図では、ディレクティブの中に `;` があり、
-行のどのディレクティブも U+2028 や U+2029 に切られていないとき、代わりに、行を、
-そのディレクティブが行のどこにあっても、ディレクティブの前と間の連なりが何でも、
-書かれたままにします。
-ただし、U+2028 か U+2029 で終わる、ディレクティブの前の連なりは、
-上で述べたとおりに印字します。
-`title T`、U+00A0、`%%{init: {a;b}}%%` は、そのまま印字します。
 
 ここに挙げた図種は、この段落が印字を変えるものです。
 記録した対では、mermaid.js は、これらの図種の行のテキストを、
@@ -9050,11 +9035,6 @@ mermaid.js はタイトルを読む前にディレクティブを除くので、
 `title %%{x}%%%%{y}%%A  b` は `title %%{x}%% %%{y}%% A b` と印字します。
 ディレクティブは、キーワードとテキストの間のブロックコメントで、Prettier は、
 2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
-テキストの前のディレクティブの中に、改行を含むディレクティブがあるタイトルは、
-書かれたままにします。
-タイトルを終える、改行を含むディレクティブは、前にディレクティブがないとき、
-そうしません。
-ただし、その後に空白が続くときは別で、ディレクティブがテキストの一部になります。
 タイトルの中の空白とタブの連なりは、ディレクティブが接していても、
 空白で隔てられていても、空白 1 つにして印字します。
 テキストの後に `%%` が続くとき（`title A  b  %% c` は `title A b %% c`
@@ -9105,20 +9085,20 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: timeline/titles-and-sections/title-directives-gap-without-text-kept]
 [fixture: timeline/titles-and-sections/title-percent-text-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
-[fixture: gantt/titles-and-sections/title-directives-gap-line-break-kept]
+[fixture: gantt/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
-[fixture: journey/titles-and-sections/title-directives-gap-line-break-kept]
+[fixture: journey/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture: journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-empty-line-kept]
-[fixture: timeline/titles-and-sections/title-directives-gap-line-break-kept]
+[fixture: timeline/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-runs-collapsed]
-[fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-kept]
+[fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-dropped]
 [fixture: journey/titles-and-sections/title-directive-lines-end-runs-collapsed]
-[fixture: journey/titles-and-sections/title-directive-lines-end-blanks-kept]
+[fixture: journey/titles-and-sections/title-directive-lines-end-blanks-dropped]
 [fixture: timeline/titles-and-sections/title-directive-lines-end-runs-collapsed]
-[fixture: timeline/titles-and-sections/title-directive-lines-end-blanks-kept]
+[fixture: timeline/titles-and-sections/title-directive-lines-end-blanks-dropped]
 [test: gantt title: a no-break space between two directives]
 [test: gantt title: U+2028 in the text after directives that whitespace separates]
 [test: gantt title: U+2029 in the text after directives that whitespace separates]
@@ -9192,72 +9172,13 @@ timeline の event、state の説明、Gantt 図のタスクの名前は、
 
 ### 改行かセミコロンを含むディレクティブ
 
-改行、`;`、U+2028、U+2029 を含むディレクティブは、
-行のディレクティブの前後の空白の印字を変えます。
-最後のディレクティブの後ろの空白とタブは除き、
-その後ろに続くかどうかにかかわらず行は同じに印字しますが（上を参照）、
-行のディレクティブのどれかがこれらを含むときはそうなりません。
-そのときの各テキストの印字は次の表のとおりです。
-`T` はテキストを、`\n` はディレクティブの中の改行を、
-`\u2028` はその中の U+2028 を表します（U+2029 でも印字は同じです）。
-列は書かれた形で、
-最初の 3 つはディレクティブの前に空白 2 つがあって後ろに何もなく、
-次の 4 つはディレクティブの前後に空白 2 つがあり、
-次の 3 つはディレクティブがテキストの前にあり、
-次の 4 つはディレクティブの後に `%% c` があり、
-間に空白 2 つがあるものと接するものです。
-最後の 2 つは、ディレクティブがテキストの前にあり、間に空白がないものです。
-「ディレクティブがないときと同じ」は、
-これらを含まないディレクティブ（`%%{x}%%`）の同じ形の印字で、
-上の節のとおりです。
-「後ろの空白を除く」は、書かれた行から末尾の空白とタブを除いたものです。
-「拒否」は mermaid.js が拒否するテキストです。
-ダッシュは、この表に載せていない形です。
-欄がディレクティブとテキストの間に空白 1 つを置くところと、
-行末に空白を置かないところは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
-Prettier は `/* c */  x = 1;  ` を `/* c */ x = 1;` と印字します。
-ディレクティブだけのテキストは、`T` とディレクティブの前の空白がない形です。
-
-| テキスト                                                                                                                                                      | `T  %%{init: {\n}}%%`          | `T  %%{init: {a;b}}%%`         | `T  %%{init: {\u2028}}%%`      | `T  %%{init: {\n}}%%  `        | `T  %%{init: {a;b}}%%  `       | `T  %%{init: {a;\nb}}%%  `     | `T  %%{init: {\u2028}}%%  `    | `%%{init: {\n}}%%  T  `        | `%%{init: {a;b}}%%  T  `       | `%%{init: {a;\nb}}%%  T  `     | `T  %%{init: {\n}}%%  %% c  `  | `T  %%{init: {a;b}}%%  %% c  ` | `T  %%{init: {\n}}%%%% c`      | `T  %%{init: {a;b}}%%%% c`     | `%%{init: {a;b}}%%T  `         | `%%{init: {a;\nb}}%%T  `       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ | ------------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`、`accTitle:`、`accDescr:` | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| Wardley map と railroad diagram の `title`                                                                                                                    | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 書かれたまま                   | `%%{init: {a;b}}%% T`          | `%%{init: {a;\nb}}%% T`        |
-| Wardley map と railroad diagram の `accTitle:` と `accDescr:`                                                                                                 | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   |
-| quadrant chart の `title`                                                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | 後ろの空白を除く               | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | `%%{init: {a;\nb}}%%T`         |
-| quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント                | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| Gantt chart、user journey、timeline、sequence diagram の `title`、Gantt chart の日付の書式と軸の書式                                                          | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 後ろの空白を除く               | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   |
-| Venn diagram の `title`                                                                                                                                       | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| C4 diagram の `title` と `accDescription`                                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| mindmap の形の後ろのノードのテキストで、ディレクティブだけのもの                                                                                              | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 拒否                           | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 拒否                           | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | `%%{init: {a;b}}%% %% c`       | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| use case diagram の `accTitle:` と `accDescr:`                                                                                                                | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | –                              | –                              | –                              | –                              | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| ishikawa diagram と treeView のノードのテキスト                                                                                                               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | –                              | –                              | –                              | –                              | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| mindmap の形のないノードのテキスト                                                                                                                            | 書かれたまま                   | 書かれたまま                   | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   |
-| kanban のカードのテキスト                                                                                                                                     | 書かれたまま                   | 書かれたまま                   | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 拒否                           | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| state の別名の 2 つ目の説明                                                                                                                                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   |
-| kanban のカードと mindmap の素のノードで、ディレクティブだけのもの                                                                                            | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-| user journey のタスクの説明（最初のコロンの前のテキスト）                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | –                              | –                              | –                              | –                              | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-
-改行、`;`、U+2028、U+2029 を含むディレクティブは、
-行のどのディレクティブでもよく、
-その後ろの空白の代わりにタブがあってもかまいません。
-`T  %%{y}%%  D  `、`T  D  %%{y}%%  `、
-`T  D` とタブは 4 番目と 5 番目の列のとおりに、
-`T  %%{y}%%  D` は 1 番目と 2 番目の列のとおりに印字します。
-表のテキストのうち、use case diagram の `accTitle:` と `accDescr:` の行、
-ishikawa diagram と treeView と mindmap の形の後ろのノードのテキスト、
-kanban のカードのテキスト、user journey のタスクの説明、
-ディレクティブだけのテキストは除きます。
-
-mindmap の形のないノードのテキストは、拒否されない列のどれでも、
-ディレクティブの前後の空白も含めて、書かれたまま残ります。
-対象にする版の一部は、折り返すほど長いノードのテキストを、
-最後のディレクティブの後の空白とタブがあるときとないときで違って描きます。
-それらがあるときは、ディレクティブの前が空白 2 つのときと 1 つのときも、
-違って描きます。
-最後のディレクティブの後にタブがあるときとないときで違って描く版は、
-それより多くあります（詳しくは
-[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+改行、`;`、または `}%%` が閉じる U+2028 か U+2029 を持つディレクティブは、
+行の末尾のディレクティブの印字を何も変えません。
+mermaid.js はテキストを読む前にディレクティブを丸ごと取り除くので（詳しくは
+[ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
+を参照）、それらのディレクティブの間と後ろに空白とタブしかないときは、
+そのディレクティブを `%%{x}%%` に置き換えたときと同じに印字します。
+`title T  %%{init: {a;b}}%%  ` は `title T %%{init: {a;b}}%%` と印字します。
 
 [test: the title of a pie chart with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a pie chart with a directive that holds a line break or a semicolon]
@@ -9341,28 +9262,6 @@ mindmap の形のないノードのテキストは、拒否されない列のど
 [test: a card of a kanban board and a node of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in each group]
 
-U+2028 か U+2029 を持ち、`}%%` が閉じるディレクティブは、持たないものと同じく、
-mermaid.js が丸ごと取り除きます（詳しくは
-[ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
-を参照）。
-`%%{x`、U+2028、`y}%%` がその例です。
-use case 図の `accTitle:` と `accDescr:` の行と、
-ishikawa と treeView の節点のテキストでは、持たないものと同じに印字します。
-行は、そのディレクティブを `%%{x}%%` に置き換えた同じ行と同じに印字し、
-ディレクティブは書かれたまま残すので、2 回目の整形は 1 回目の印字を変えません。
-`accTitle: T`、タブ、`%%{x`、U+2029、`y}%%`、空白 2 つは、`accTitle: T`、タブ、
-`%%{x}%%`、空白 2 つを `accTitle: T %%{x}%%` と印字するのと同じに、
-`accTitle: T %%{x`、U+2029、`y}%%` と印字します。
-U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除かれません。
-mermaid.js の読み方は、次の段落にあります。
-その行の印字は、use case 図については、
-[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
-を参照してください。
-ishikawa と treeView については、
-[ishikawa の Trailing whitespace](./ishikawa.ja.md#trailing-whitespace) と、
-[treeView の Trailing whitespace](./treeview.ja.md#trailing-whitespace)
-を参照してください。
-
 [test: usecase accTitle: a tab before a closed directive that holds a U+2029, two spaces after it]
 [test: usecase accTitle: U+00A0 before a closed directive that holds a U+2028, a tab after it]
 [test: usecase accDescr: a tab before a closed directive that holds a U+2029, two spaces after it]
@@ -9381,6 +9280,34 @@ ishikawa と treeView については、
 [test: ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it]
 [test: treeView node: two spaces before a closed directive that holds a U+2029, a tab, an ordinary directive, two spaces after it]
 [test: treeview: a directive that holds U+2028 is no directive over lines]
+
+U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除かれません。
+そのようなディレクティブのあるテキストの印字は、次の表のとおりです。
+`T` はテキストを、`\u2028` は U+2028 を表します（U+2029 でも印字は同じです）。
+「ディレクティブがないときと同じ」は、`%%{x}%%` の同じ形の印字です。
+「後ろの空白を除く」は、書かれた行から末尾の空白とタブを除いたものです。
+「拒否」は mermaid.js が拒否するテキストです。
+ダッシュは、この表に載せていない形です。
+ディレクティブだけのテキストは、`T` とディレクティブの前の空白がない形です。
+
+| テキスト                                                                                                                                                      | `T  %%{init: {\u2028}}%%`      | `T  %%{init: {\u2028}}%%  `    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`、`accTitle:`、`accDescr:` | 書かれたまま                   | 書かれたまま                   |
+| Wardley map と railroad diagram の `title`                                                                                                                    | 書かれたまま                   | 書かれたまま                   |
+| Wardley map と railroad diagram の `accTitle:` と `accDescr:`                                                                                                 | 書かれたまま                   | 書かれたまま                   |
+| quadrant chart の `title`                                                                                                                                     | 書かれたまま                   | 後ろの空白を除く               |
+| quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント                | 書かれたまま                   | 後ろの空白を除く               |
+| Gantt chart、user journey、timeline、sequence diagram の `title`、Gantt chart の日付の書式と軸の書式                                                          | 書かれたまま                   | 後ろの空白を除く               |
+| Venn diagram の `title`                                                                                                                                       | 書かれたまま                   | 書かれたまま                   |
+| C4 diagram の `title` と `accDescription`                                                                                                                     | 書かれたまま                   | 書かれたまま                   |
+| mindmap の形の後ろのノードのテキストで、ディレクティブだけのもの                                                                                              | 拒否                           | 拒否                           |
+| use case diagram の `accTitle:` と `accDescr:`                                                                                                                | 書かれたまま                   | –                              |
+| ishikawa diagram と treeView のノードのテキスト                                                                                                               | 書かれたまま                   | –                              |
+| mindmap の形のないノードのテキスト                                                                                                                            | 拒否                           | 拒否                           |
+| kanban のカードのテキスト                                                                                                                                     | 拒否                           | 拒否                           |
+| state の別名の 2 つ目の説明                                                                                                                                   | 書かれたまま                   | 書かれたまま                   |
+| kanban のカードと mindmap の素のノードで、ディレクティブだけのもの                                                                                            | 拒否                           | 拒否                           |
+| user journey のタスクの説明（最初のコロンの前のテキスト）                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
 
 U+2028 か U+2029 がディレクティブの引数の中にあるとき、
 mermaid.js はそこで引数を終え、その後ろの空白までで、`}%%` が続かなければ、
@@ -9417,6 +9344,17 @@ use case、pie、gitGraph の図の `accTitle:` の行について、
 [test: the accTitle: of a sequence diagram with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a use case diagram with a directive that holds a line break or a semicolon]
 [test: the text of a treeView node with a directive that holds a line break or a semicolon]
+
+mindmap の形のないノードのテキストは、ディレクティブの前後の空白も含めて、
+書かれたまま残ります（詳しくは
+[ノードのテキスト](./mindmap.ja.md#ノードのテキスト) を参照）。
+対象にする版の一部は、折り返すほど長いノードのテキストを、
+最後のディレクティブの後の空白とタブがあるときとないときで違って描きます。
+それらがあるときは、ディレクティブの前が空白 2 つのときと 1 つのときも、
+違って描きます。
+最後のディレクティブの後にタブがあるときとないときで違って描く版は、
+それより多くあります（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 ## 同じに描かれるテキスト中の空白の連なり
 
@@ -10194,8 +10132,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   EBNF の特殊シーケンスです。
   そこでは `accDescr: a  b;c  d` を変えません。
   flowchart、swimlane、agentflow の `accDescr:` の行では、
-  テキストの後のディレクティブの中の `;` も、テキストの連なりを残します。
-  `accDescr: a  b %%{x;y}%%` は変えません。
+  ディレクティブの中の `;` は、これに当たりません。
+  `accDescr: a  b %%{x;y}%%` は `accDescr: a b %%{x;y}%%` と印字します。
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
   [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
@@ -10211,9 +10149,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
   [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-kept]
-  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-kept]
-  [fixture: agentflow/accessibility/directive-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
 
 - [wardley のセミコロン](./wardley.ja.md#セミコロン)か
   [railroad のセミコロン](./railroad.ja.md#セミコロン)
@@ -12182,27 +12120,25 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 この宣言がある図でも表のとおりに印字します。
 ブラウザがその先頭の空白を落とすからです。
 
-| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram の `title`、flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| sequence diagram の `title`、use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                                                                  | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | 書かれたまま             |
-| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
-| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
-| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
-| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | `%%{init: {a;b}}%%+x  y` |
-| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
+| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b`   | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b`    | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | --------------- | ---------------------- | ----------------------- | ----------------------- | ------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、quadrant chart の `title`、flowchart、agentflow diagram、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| sequence diagram と Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| participant の `as` の後の名前                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
+| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| requirement 図の `text:`、`type:`、`docRef:` のフィールド                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
+| flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま    | `%%{x}%%%%{y}%%A  b`   | 書かれたまま            | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`     | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | 書かれたまま        | `%%{x}%% +x  y` | 書かれたまま           | `%%{x}%% %%{y}%% +x  y` | 書かれたまま            | 書かれたまま             |
+| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
 
 [test: runs after a directive at the start of the text of a pie chart]
 [test: runs after a directive at the start of the text of a radar chart]
@@ -12494,23 +12430,15 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 | テキスト                                                                                                                                                                                                               | 列                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
-| quadrant chart、Gantt chart、user journey、timeline、sequence diagram の `title`、quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                          | 改行を含むディレクティブ                               |
-| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram の `accDescr:` の行                                                                           | ノーブレークスペース、U+2028                           |
-| Wardley map と railroad diagram の `accDescr:` の行                                                                                                                                                                    | ノーブレークスペース、U+2028、`;` を含むディレクティブ |
+| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行                                            | ノーブレークスペース、U+2028                           |
 | use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
 | ishikawa diagram の `accDescr:` の行                                                                                                                                                                                   | U+2028 のほかのすべての列                              |
-| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行か `;` を含むディレクティブ      |
+| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行を含むディレクティブ             |
 | mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
 
 [test: the title of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
-
-[test: the title of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a Gantt chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the label of a quadrant of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
-
-[test: the title of a sequence diagram that starts with a directive that holds a line break, and the same text without the directive]
 
 [test: the accDescr line of a pie chart that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
@@ -12538,9 +12466,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 
 [test: the title of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
 
-[test: the title of a user journey that starts with a directive that holds a line break, and the same text without the directive]
-[test: the title of a timeline that starts with a directive that holds a line break, and the same text without the directive]
-
 [test: the accDescr line of a gitGraph that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a gitGraph that starts with a directive and a U+2028, and the same text without the directive]
 
@@ -12562,8 +12487,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of a Wardley map that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a Wardley map that starts with a directive and a U+2028, and the same text without the directive]
 
-[test: the accDescr line of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-
 [test: the accDescr line of a treeView that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a treeView that starts with a directive and a U+2028, and the same text without the directive]
 
@@ -12573,7 +12496,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of a railroad diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
 
-[test: the accDescr line of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the accDescr line of an agentflow diagram that starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive]
 [test: the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive]
@@ -12594,9 +12516,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the link text of a Wardley map that starts with a directive and a tab, and the same text without the directive]
 
 [test: the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
-[test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
-[test: the right label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 
 sequence diagram、C4 diagram、
 Venn diagram の `title` を始めるディレクティブの後ろのノーブレークスペースは、
@@ -12647,11 +12566,12 @@ Wardley map と railroad diagram の `title` では、`;` を含み、
 テキストの先頭にあるディレクティブの後ろに、何も書かれていなくても、
 空白かタブが書かれていても、空白を 1 つ置いて印字します。
 この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-ノーブレークスペースか U+2028 が書かれたときは、空白 1 つを印字します。
+ノーブレークスペースが書かれたときは、空白 1 つを印字し、
+U+2028 は書かれたまま残します。
 `%%{init: {a;b}}%%A  b` と、
 ディレクティブと `A  b` の間に空白 2 つかタブを置いた同じテキストは、
 どれも `%%{init: {a;b}}%% A b` と印字し、
-ノーブレークスペースか U+2028 を置いたテキストも同じです。
+ノーブレークスペースを置いたテキストも同じです。
 ディレクティブは、キーワードとテキストの間にあるブロックコメントです。
 Prettier は、2 つのものの間にあるブロックコメントの両側に、
 空白を 1 つずつ印字します。
@@ -18288,6 +18208,8 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 取るものの前のキーワードの後（`Note` と `right of Bob`、
 `create` と `participant Carol`、`autonumber` と `3`）でも、
 改行は空白 1 つにし、その空白を規則 1 が与えるのは、空白とタブについてです。
+規則 1 から 3 はそこの改行に形を与えず、
+[文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: sequence/multi-line-statements/joined]
 [fixture: sequence/multi-line-statements/more-lines-joined]
@@ -18475,6 +18397,10 @@ agentflow の `global` の本文は、
 その 5 つの図種は、`{` の後の `%% c` を説明のテキストとして読み、
 コメントとは読まないので、その文字は説明の一部で、mermaid.js は、
 それがあると説明を違って描くからです。
+agentflow 図の外では、mermaid.js がその行で説明のテキストとして読む `%% c` は、
+その行に残します。
+独立した行に置くとコメントになり、mermaid.js が取り除くためです（詳しくは、
+[対象にする版で描いた記録](#対象にする版で描いた記録)を参照してください）。
 mermaid.js は、説明を読む前にディレクティブを除き、
 残る空白を開始波括弧と一緒に読みます。
 開始行のディレクティブの後の空白は、ディレクティブにも説明にも属さないので、
@@ -19483,6 +19409,8 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   timeline で対象にするどの版でも両方の形が同じに描かれたので、
   値はキーワードにつなげます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  規則 1 から 3 はその改行に形を与えず、
+  [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
   [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]
   [fixture: timeline/titles-and-sections/title-hash-at-line-start-joined]
@@ -19907,6 +19835,10 @@ mermaid.js がこう読む行は、ソースの何行にもまたがります。
 整形は、その行の空白と改行を、最初の行から終わりまで、その上にある文ごと、
 書かれたまま残します。
 文の間の空白は整形せず、コメント行の後の行も字下げしません。
+その空白は、mermaid.js が 1 行として読むものの内側にあります。
+ER 図で、`A`、U+2028、`%% c` の後の `Bar {}` を、字下げすると、
+対象にする版の一部で、別の図になります（詳しくは、
+[対象にする版で描いた記録](#対象にする版で描いた記録)を参照してください）。
 これはすべての文、ブロックの開始行、ヘッダーに共通の 1 つの規則で、
 例外は次のとおりです。
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
@@ -22492,7 +22424,7 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 [fixture: railroad/source-order/peg-duplicates]
 [fixture: railroad/title/ir-trim]
 
-通常の IR 複合呼出しは、文法の階層を示すため、常に引数を入れ子の行にします。
+通常の IR 複合呼出しは、常に引数を入れ子の行にします。
 `printWidth` や元の空白による改行には依存しません。
 値は分割せず、末尾コンマは加えません。
 通常の `terminal`、`nonterminal`、`special` は引用値とコンパクトにまとめます。

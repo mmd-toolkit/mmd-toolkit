@@ -223,7 +223,6 @@ function layoutKanbanText(
           source,
           start,
           line.range[1],
-          "removed",
           "oneSpace",
           wordEdits,
         )
@@ -232,14 +231,7 @@ function layoutKanbanText(
       // column and its decorations keep as written (docs/kanban.md, Final
       // newline).
       return line.depth === 2
-        ? keptWithDirectiveEnd(
-            source,
-            start,
-            line.range[1],
-            "ends",
-            "kept",
-            wordEdits,
-          )
+        ? keptWithDirectiveEnd(source, start, line.range[1], "kept", wordEdits)
         : keptWithEdits(source, start, line.range[1], wordEdits)
     }
     return {
@@ -252,7 +244,7 @@ function layoutKanbanText(
   const written = source.text.slice(...cssClass.range)
   const text = joinDecorationWords(written)
   if (text === written) {
-    return keptWithDirectiveEnd(source, start, line.range[1], "ends", "kept")
+    return keptWithDirectiveEnd(source, start, line.range[1])
   }
   // A class of spaces and tabs only is printed as one space: the grammar
   // rejects an empty class (docs/kanban.md, Icons and classes).
