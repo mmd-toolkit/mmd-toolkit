@@ -702,13 +702,13 @@ but keeps the whitespace around the `:` in the Db; the figure is the same (see
 
 [fixture: whitespace-between-tokens/style-colon-spaced]
 
-A `style` statement whose styles after the first hold no `:` keeps the
-whitespace around its commas (`style A fill:rgb(1,2,3)` and `style A fill:a,b,c`
-are printed as they are, apart from the space after the `:`): the oldest version
-of mermaid.js that counts has no `style` statement in a state diagram and reads
-such a line as states and the description of one (`a,b,c` is the description of
-the state `fill`), which it draws as it is, so a space after a comma changes the
-text; it rejects a line with a second `:` (see
+A `style` statement whose styles hold no second `:` keeps the whitespace around
+its commas (`style A fill:rgb(1,2,3)`, `style A fill:a,b,c`, and
+`style A fill,stroke:red` are printed as they are, apart from the space after
+the `:`): the oldest version of mermaid.js that counts has no `style` statement
+in a state diagram and reads such a line as states and the description of one
+(`a,b,c` is the description of the state `fill`), which it draws as it is, so a
+space after a comma changes the text; it rejects a line with a second `:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `,` that a string holds is no exception: `style A content:"a , b"` is printed
 `style A content: "a , b"`, and the other versions that count draw it the same
@@ -939,19 +939,23 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, `style A fill:url( a,b )` and `classDef k fill:url( a,b )` keep the
-whitespace at the ends of their parentheses, and a `%%` after the style, which
-is part of the last style, or a directive inside the parentheses is read as in
-any other style. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this form for spaces and tabs beside a `,`: Prettier prints a `,` of a CSS
-declaration inside `url(` and inside a comment as written (`url(a ,  b)` and
-`url(a,b)` stay), and a `,` in `rgb(` with none before it and one space after
-it. The form with one space after the `,` is no other way of writing `url(a,b)`
-in a `style`: 10.9.8 reads the line as states and the description of one, which
-it draws as it is, so `style A fill:url(a,b)` draws differently from
-`style A fill:url(a, b)` and from `style A fill:url( a,b )` there; the other
-versions that count draw each pair the same, and so does every version that
-counts for a `classDef` (see
+other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
+without the spaces and tabs at the ends of its parentheses,
+`style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
+`style A fill:url( a,b ),stroke:red` is printed
+`style A fill: url(a,b), stroke: red` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
+and a `%%` after the style, which is part of the last style, or a directive
+inside the parentheses is read as in any other style.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
+`url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
+a `,` in `rgb(` with none before it and one space after it. The form with one
+space after the `,` is no other way of writing `url(a,b)` in a `style`: 10.9.8
+reads the line as states and the description of one, which it draws as it is, so
+`style A fill:url(a,b)` draws differently from `style A fill:url(a, b)` and from
+`style A fill:url( a,b )` there; the other versions that count draw each pair
+the same, and so does every version that counts for a `classDef` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/style-comma-in-url-or-comment-kept]
@@ -1961,11 +1965,10 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
 
-A `style` statement whose styles after the first hold no `:` keeps its colors as
-written (`style A fill:#ABC` is printed `style A fill: #ABC`), because the
-oldest version of mermaid.js that counts draws the line as text, as a
-description of a state (see
-[Whitespace between tokens](#whitespace-between-tokens) and
+A `style` statement whose styles hold no second `:` keeps its colors as written
+(`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest
+version of mermaid.js that counts draws the line as text, as a description of a
+state (see [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 the `classDef` statement follows the color rule above.
 

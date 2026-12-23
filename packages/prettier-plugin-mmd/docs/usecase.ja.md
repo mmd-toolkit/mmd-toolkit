@@ -1374,6 +1374,8 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
 Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
 書かれたまま印字します。
+括弧のすぐ内側の空白とタブは取り除きます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: classes-and-styles/declaration-order-and-repetition]
