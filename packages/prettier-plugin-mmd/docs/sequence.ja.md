@@ -382,8 +382,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: whitespace-between-tokens/details-wrap-prefix-one-space]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、そのまま残します。
-ただし、[行区切り](#行区切り)が空白とタブと同じに印字する所は除きます。
+ディレクティブのない隙間の U+2028 と U+2029 は、空白 1 つに印字します。
+ただし、[行区切り](#行区切り)が残す所は除きます。
 
 [fixture: whitespace-between-tokens/block-text-beside-directive]
 [test: U+2028 between a block keyword and its text]
@@ -701,10 +701,20 @@ mermaid.js は名前を読む前にディレクティブを除きます。
 `participant B@{x}   %%{init: {}}%%   %% c` がその例です。
 コメントがなく、行がディレクティブで終わる場合は通常の隙間で、
 `participant E@{z} %%{init: {}}%%` と印字します。
-行の最後の単位の後のディレクティブは、前に空白かタブが書かれていれば、
+行の最後の単位の後のディレクティブは、前に空白が書かれていれば（空白、タブ、
+U+2028 と U+2029 以外の空白文字）、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) により、
 その前を空白 1 つにします。
 Prettier が `x = a;   /*c*/` を `x = a; /*c*/` と印字する形です。
+Prettier は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、
+U+1680、U+202F、U+205F、U+2000 から U+200A のすべても、
+`x = a;` と `/*c*/` の間では、
+JavaScript のどのパーサーでも空白 1 つに印字します（スタイルシートの言語は、
+その多くを拒否します）。
+印字した文を、対象の版はすべて同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 これらの文字か改行を含むブロックは、上のとおりに印字します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -724,6 +734,48 @@ Prettier が `x = a;   /*c*/` を `x = a; /*c*/` と印字する形です。
 [test: data blocks: sequence name block with a no-break space before a comment]
 [test: data blocks: sequence name block with an ideographic space before a comment]
 [test: data blocks: sequence name block with a form feed before a comment]
+[test: sequence: the data block of a participant, a no-break space, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+3000, and a directive that ends the line]
+[test: sequence: the data block of a participant, a form feed, and a directive that ends the line]
+[test: sequence: the data block of a participant, a vertical tab, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+FEFF, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2002, and a directive that ends the line]
+[test: sequence: the data block of a participant, two no-break spaces, and a directive that ends the line]
+[test: sequence: the data block of a participant, a space and a no-break space, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2000, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2001, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2003, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2004, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2005, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2006, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2007, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2008, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+2009, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+200A, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+1680, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+202F, and a directive that ends the line]
+[test: sequence: the data block of a participant, U+205F, and a directive that ends the line]
+[test: sequence: the text of a message, a no-break space, and a directive that ends the line]
+[test: sequence: the text of a message, U+3000, and a directive that ends the line]
+[test: sequence: the text of a message, a form feed, and a directive that ends the line]
+[test: sequence: the text of a message, a vertical tab, and a directive that ends the line]
+[test: sequence: the text of a message, U+FEFF, and a directive that ends the line]
+[test: sequence: the text of a message, U+2002, and a directive that ends the line]
+[test: sequence: the text of a message, two no-break spaces, and a directive that ends the line]
+[test: sequence: the text of a message, a space and a no-break space, and a directive that ends the line]
+[test: sequence: the text of a message, U+2000, and a directive that ends the line]
+[test: sequence: the text of a message, U+2001, and a directive that ends the line]
+[test: sequence: the text of a message, U+2003, and a directive that ends the line]
+[test: sequence: the text of a message, U+2004, and a directive that ends the line]
+[test: sequence: the text of a message, U+2005, and a directive that ends the line]
+[test: sequence: the text of a message, U+2006, and a directive that ends the line]
+[test: sequence: the text of a message, U+2007, and a directive that ends the line]
+[test: sequence: the text of a message, U+2008, and a directive that ends the line]
+[test: sequence: the text of a message, U+2009, and a directive that ends the line]
+[test: sequence: the text of a message, U+200A, and a directive that ends the line]
+[test: sequence: the text of a message, U+1680, and a directive that ends the line]
+[test: sequence: the text of a message, U+202F, and a directive that ends the line]
+[test: sequence: the text of a message, U+205F, and a directive that ends the line]
 
 行に単独の `)` のように、mermaid.js が何も読まない行は残し、
 周りの文と同じ段に置きます。
@@ -1045,7 +1097,12 @@ mermaid.js は、`A ->> + %% c` と次の行の `B: a` を拒否するからで�
 [fixture: arrow-spacing/touching-over-line-breaks-joined]
 [fixture: arrow-spacing/touching-with-comment-line-kept]
 
-1 行の隙間の中の U+2028 と U+2029 は、隣の空白とともにそのまま残します。
+1 行の隙間の中で語の前にある U+2028 と U+2029 は、
+空白とタブの隙間と同じに印字します（[行区切り](#行区切り)）。
+`+` は対象に接するので、`+`、U+2028、`B` は `+B` に、`Note over A ,`、U+2028、
+` B` は `Note over A, B` に印字します。
+`()` の隣にあるものと、注の `,` の前にあるものは、
+隣の空白とともにそのまま残します。
 
 [test: U+2028 between a `+` and an id] [test: U+2029 between a `-` and an id]
 [test: U+2028 between an id and `()`] [test: U+2029 between `()` and an id]
@@ -2092,15 +2149,20 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
 - 文の 2 つの部分の間（すべての図種）。
   U+2028 か U+2029 を含み、その隣は空白、タブ、
-  行を終わらせない空白だけの隙間は、後ろの部分が印字される形で `[`、`]`、`(`、
-  `)`、`|`、`"`、`:` のどれかで始まるとき、空白とタブの隙間と同じに印字し、
+  行を終わらせない空白だけの隙間は、後ろの部分が印字される形で記号（`[`、`]`、
+  `(`、`)`、`|`、`"`、`:`）か語（ASCII の英字、ASCII の数字、`_`、
+  空白でない U+007F より後の文字）で始まるとき、空白とタブの隙間と同じに印字し、
   その文字は残しません（flowchart の `A["x"`、U+2028、`]` は `A[x]` に、
-  sequence の `A ->> B`、U+2028、`: x` は `A ->> B: x` に印字します）。
+  sequence の `A ->> B`、U+2028、`: x` は `A ->> B: x` に、`flowchart`、U+2028、
+  `LR` は `flowchart LR` に印字します）。
   mermaid.js はこの位置の文字を空白と同じに読み、
   書かれた文を受け付ける対象の版はすべて、
   印字した文を同じに描くからです（選べるレイアウトのどれでも）。
   文字の隣が何もなくても、空白、タブ、no-break space、U+3000、
   ほかの空白文字でも同じです。
+  詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照してください。
   flowchart の `click` で、U+2028 か U+2029 の後にツールチップがあり、
   その文字の隣に空白、タブ、ほかの空白があるものは、
   12 より前の版が書かれた形を拒否し、印字した形を描くので、
@@ -2118,9 +2180,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   のすべての規則で空白として読まれるわけではないからです（`class A`、U+2028、
   ` direction LR` は 1 つの名前で、`class A`、改行、
   ` direction LR` は文と方向になります）。
-  語の前、`{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
-  空白に替えると、対象の版すべてで描きが変わり、
-  requirement では一部の版で変わります）、隙間にディレクティブがある所、
+  `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、空白に替えると、
+  対象の版すべてで描きが変わり、requirement では一部の版で変わります）、
+  記号でも語でもないほかの文字の前、隙間にディレクティブがある所、
   行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。
@@ -2138,10 +2200,24 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
   書かれたまま残します。
   `direction` が隙間より前にあるときと、
-  ほかの U+2028 か U+2029 より後ろにあるときは、
+  ほかの U+2028 か U+2029 より後ろにあるときは、記号の前の隙間を、
   ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、
   `: x` は `A : direction TB : x` に印字します）。
-  行の規則が `;` を無視する行でも、記号の前の隙間を書かれたまま残します。
+  ER はアクセシビリティの行と属性のコメントを、
+  requirement はアクセシビリティの行を、方向の行より先に読むので、
+  そこの記号の前の隙間はほかと同じに印字します。
+  flowchart は、そのようなテキストを含み、方向の文でない行を、
+  丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
+  語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
+  方向の行があるどの行でも、書かれたまま残します。
+  方向の行は、`direction`、空白、その図種の方向の値の並びです。
+  語の中にある場合と、ディレクティブが `direction` を分ける場合も含みます。
+  `class A`、U+2028、` direction LR` と、flowchart の `A[`、U+2028、
+  ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
+  C4 の `title`、U+2028、` direction LR` は、空白に替えると、
+  対象のどの版も拒否します。
+  行の規則が `;` を無視する行でも、
+  記号の前の隙間と語の前の隙間を書かれたまま残します。
   書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
   どちらかで無視する場合です。
   `class style`、U+2028、`["a:#f;b"]` は、
@@ -2154,11 +2230,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
-  ER はアクセシビリティの行と属性のコメントを、
-  requirement はアクセシビリティの行を、方向の行より先に読むので、
-  そこの隙間はほかと同じに印字します。
-  flowchart は、そのようなテキストを含み、方向の文でない行を、
-  丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   state の `classDef` 文は、class の `classDef` 文と `style` 文、
   block の `style` 文と同じに、書かれたまま残します。
   空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
@@ -2177,6 +2248,28 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   語で始まるスタイルの前にある文字を残します。
   詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
 
+  テキストの語と語の間の隙間は、書かれたまま残します。
+  どのテキストがあり、なぜ隙間を残すかは、
+  図種ごとの文書にあります（例:
+  [Gantt の行区切り](./gantt.ja.md#行区切り文字)）。
+  文のキーワードとそのテキストの間は、語の前の隙間なので印字します。
+  ただし、sequence と C4 のタイトルでは、書かれたまま残します。
+  XY チャートのタイトルと軸のタイトルはこのテキストではなく、
+  その語の前の隙間は印字します。
+  state では、語の前の隙間は書かれたまま残し、記号の前の隙間は印字します。
+  timeline で、方向のあるヘッダーの行にある文は、書かれたまま残します。
+  方向を読まない版が、
+  その文のテキストを期間のテキストとして描くからです（`timeline TD title`、
+  U+2028、`T` は、空白に替えると 10.9.8 と 11.7.0 で描きが変わります）。
+  sequence の participant と actor の最後の語 `as` も、
+  書かれたまま残します（`participant A`、U+2028、`as` は、
+  空白に替えると 10.9.8 と 11.7.0 で描きが変わります）。
+
+  [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
+  [test: U+2028 before a class name with a direction that a directive splits stays]
+  [test: U+2028 before a word that starts like direction in a class diagram]
+  [test: U+2028 before a word that starts like direction in a flowchart]
+  [test: U+2028 before a word that starts like direction in a C4 accTitle line]
   [test: U+2028 before the colon of a C4 accTitle line with a direction past another separator]
   [test: U+2028 before the bracket of a class label with a direction that an ignored semicolon splits stays]
   [test: U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays]
@@ -2227,7 +2320,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2029 before a brace of an accDescr block of a requirement diagram stays]
   [test: U+2028 before a word after a class name stays]
   [test: U+2028 before the data block of a participant of a sequence diagram stays]
-  [test: U+2028 between the flow word and the name of an agentflow stays]
+  [test: U+2028 between the flow word and the name of an agentflow]
   [test: a tab before U+2028 before the bracket of a flowchart label]
   [test: a no-break space before U+2028 before the bracket of a flowchart label]
   [test: U+3000 before U+2028 before the bracket of a flowchart label]
@@ -2274,6 +2367,56 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the colon in a classDef line of a state stays]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
   [test: U+2029 before the colon in a classDef line of a block diagram stays]
+  [test: flowchart: U+2028 between the header and its direction]
+  [test: sequence: U+2028 between the title word and its text]
+  [test: c4: U+2028 between the title word and its text]
+  [test: flowchart: U+2028 between an arrow and an id]
+  [test: flowchart: U+2028 between a keyword and an id]
+  [test: agentflow: U+2028 between the flow word and its id]
+  [test: block: U+2028 between an arrow and an id]
+  [test: c4: U+2028 between the colon of an accTitle line and its text]
+  [test: class: U+2028 between the class word and a name]
+  [test: er: U+2028 between the colon of an accDescr line and its text]
+  [test: gantt: U+2028 between the title word and its text]
+  [test: journey: U+2028 between the title word and its text]
+  [test: quadrant: U+2028 between the title word and its text]
+  [test: requirement: U+2028 between the colon of an accTitle line and its text]
+  [test: sequence: U+2028 between the actor word and an id]
+  [test: swimlane: U+2028 between the subgraph word and its id]
+  [test: timeline: U+2028 between the title word and its text]
+  [test: flowchart: U+2029 between an arrow and an id]
+  [test: flowchart: U+2028 with a space before it between an arrow and an id]
+  [test: flowchart: U+2028 with a space after it between an arrow and an id]
+  [test: flowchart: U+2028 with a tab on each side between an arrow and an id]
+  [test: flowchart: U+2028 and a no-break space between an arrow and an id]
+  [test: flowchart: two U+2028 between an arrow and an id]
+  [test: flowchart: U+2028 before an id that starts with a digit]
+  [test: flowchart: U+2028 before an id that starts with an underscore]
+  [test: flowchart: U+2028 before an id that starts with a letter that is no ASCII letter]
+  [test: flowchart: U+2028 before an id that starts with a Japanese character]
+  [test: sequence: U+2028 before an as that has an alias after it]
+  [test: sequence: U+2028 after an as]
+  [test: flowchart: U+2028 before a word, with a directive in the gap]
+  [test: flowchart: U+2028 before the word that follows a directive]
+  [test: class: U+2028 before the brace of an accDescr block]
+  [test: block: U+2028 in a classDef line, before a declaration]
+  [test: class: U+2028 on a line that holds direction]
+  [test: flowchart: U+2028 before a text that holds direction]
+  [test: er: U+2028 on a line that holds direction]
+  [test: requirement: U+2028 before the brace of a requirement]
+  [test: requirement: U+2028 on a line that holds direction]
+  [test: c4: U+2028 before a title that holds direction]
+  [test: state: U+2028 before a string that holds direction]
+  [test: state: U+2028 before a word]
+  [test: state: U+2028 between an arrow and an id]
+  [test: gantt: U+2028 between two words of a title]
+  [test: sequence: U+2028 between two words of the text of a message]
+  [test: timeline: U+2028 between two words of a title]
+  [test: timeline: U+2028 in a title on the line of the header]
+  [test: timeline: U+2028 between the direction and a title on the line of the header]
+  [test: sequence: U+2028 before an as that ends a participant]
+  [test: sequence: U+2028 before an as that ends an actor]
+  [test: timeline: U+2028 before the word of a style line, where the line rule cuts the rule]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

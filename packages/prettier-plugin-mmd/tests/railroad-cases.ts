@@ -777,13 +777,13 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/comments/abnf-semicolon-unclosed-directive-before-separator-ls",
     input: 'railroad-abnf-beta\n; %%{x\u2028%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x\u2028%% c\n\nr=("x");',
+    output: 'railroad-abnf-beta\n  ; %%{x\u2028%% c\n\nr=("x");\n',
     options: {},
   },
   {
     name: "railroad/comments/abnf-semicolon-unclosed-directive-before-separator-ps",
     input: 'railroad-abnf-beta\n; %%{x\u2029%% c\n\nr=("x");',
-    output: 'railroad-abnf-beta\n  ; %%{x\u2029%% c\n\nr=("x");',
+    output: 'railroad-abnf-beta\n  ; %%{x\u2029%% c\n\nr=("x");\n',
     options: {},
   },
   {

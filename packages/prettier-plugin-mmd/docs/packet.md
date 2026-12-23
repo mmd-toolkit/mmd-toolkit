@@ -201,11 +201,14 @@ relative length read together. The plus is a prefix operator, and
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) writes no space after
 it, as Prettier prints `x = + 3;` as `x = +3;`; a directive written between the
 plus and the count does not make it two things. Keep the count digits as
-written. A directive between the `+` and the count is placed as under
-[Directives](./flowchart.md#directives), so it touches both. Hidden forms retain
-their contact and consumed LF. For `+%%{!count}%% 3:"Hidden plus"`, the space
-after the hidden form stays, since some of the versions of mermaid.js that count
-reject `+%%{!count}%%3:"Hidden plus"` (see
+written. A large number such as `9007199254740993` is already in the form that
+[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
+zero at its start and no separator, so its digits stay. A directive between the
+`+` and the count is placed as under [Directives](./flowchart.md#directives), so
+it touches both. Hidden forms retain their contact and consumed LF. For
+`+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
+some of the versions of mermaid.js that count reject
+`+%%{!count}%%3:"Hidden plus"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/relative-plus/plus-tight] [fixture:
@@ -1122,10 +1125,10 @@ Output (escaped): `"packet\n  0: \"Physical\"\n"`.
 
 End ordinary accepted files with one configured newline for a predictable file
 ending, including header-only inputs, common lines, empty blocks, comments and
-closed hidden forms. Remove ordinary terminal blank runs. Keep EOF-reaching
-global endings, hidden closing padding and required prefix/consumed-LF
-boundaries. A final LF can change raw C4 detection while keeping the specified
-packet reading.
+closed hidden forms. Remove ordinary terminal blank runs. Keep hidden closing
+padding and required prefix/consumed-LF boundaries. A directive that is not
+closed gains the final line break too. A final LF can change raw C4 detection
+while keeping the specified packet reading.
 
 [corpus fixture: packet/spec-packet-c4580507]
 

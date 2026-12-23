@@ -634,7 +634,9 @@ Print labelled lines as `a:R <-[label]-> L:b`: the single dashes, whole
 bracketed label and markers form one visual unit. Remove the ordinary exterior
 gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
-[Label content](#label-content)): `a:R -[ Label ]- L:b` is printed
+[Label content](#label-content)), as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 Preserve the rest of the label range, including empty quoted content and runs of
 spaces and tabs. A label with a comment or a directive stays as written, and so
@@ -783,9 +785,9 @@ splits a line, none of the other items applies to it:
   at the end of the line. A `;` in the text before the first directive is part
   of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
-  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
-  space, as Prettier prints `x = 1;   /* c */   ` as `x = 1; /* c */`: a
-  directive is a mark of the kind of a block comment.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
@@ -4750,8 +4752,9 @@ final statements and comments. Remove ordinary terminal blank runs for a
 predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
-empty lines at the end. EOF-reaching global directives and hidden closing
-padding keep their shared boundary behavior; a closed hidden form can gain LF.
+empty lines at the end. One line break ends the text after a directive that is
+not closed too. Hidden closing padding keeps its shared boundary behavior; a
+closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 

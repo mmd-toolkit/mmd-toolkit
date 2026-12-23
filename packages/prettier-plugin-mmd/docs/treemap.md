@@ -319,8 +319,14 @@ before a `.` at the start (`1.50` is `1.5`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 Every other source span stays as written: a sign and a `.` at the end stay;
 separators stay; underscores, a second dot, a zero at the start of the integer
-part, and more than 15 digits stay. Do not reprint its numeric value. Mermaid
-reads `1_000` as 1; other spellings can round, become NaN, overflow or
+part, and more than 15 digits stay. A large number such as `9007199254740993` is
+already in the form that [rule 3](./printed-form.md#3-a-spelling) gives the
+digits of a number, with no zero at its start and no separator, so its digits
+stay. Do not reprint its numeric value. mermaid.js does not read a second dot
+and the digits after it; dropping them would take a mistake out of the text
+before its author saw it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Mermaid reads `1_000` as 1; other spellings can round, become NaN, overflow or
 underflow. A spelling whose value is NaN or overflows stays because every
 version that counts rejects `NaN` and `Infinity` as a value (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
@@ -499,7 +505,11 @@ treemap
 A U+2028 or U+2029 before a comment line ends the line of the `classDef`, as a
 line feed does: the comment goes to a line of its own, and its comment line, a
 directive, and the style that follows stand one level inside the `classDef`,
-whether or not whitespace is written before the style.
+whether or not whitespace is written before the style. An editor can show such a
+separator as a wider gap, as a mark, or as nothing, so that the comment line
+would seem to be part of the line of the `classDef`; printed with the line break
+that mermaid.js reads there, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test:
 treemap/style-gaps/class-definition-line-separator-directive-comment-class-on-next-line]
@@ -2114,9 +2124,9 @@ End ordinary accepted text with one configured newline, including empty bodies,
 rows, common statements, closed blocks and comments. This follows the shared
 file boundary choice. Prettier ends a file with one line break and no blank line
 before it, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that final line break. Value tails remain owned text; an unfinished Root
-directive reaching EOF and a protected body ending keep their source ending. A
-rejected unused indentation run is never repaired.
+that final line break. Value tails remain owned text, and a protected body
+ending keeps its source ending. An unfinished Root directive reaching EOF gains
+the final line break too. A rejected unused indentation run is never repaired.
 
 A final standalone comment line aligns with the last statement. The final
 comment follows the row Lines inside a block of

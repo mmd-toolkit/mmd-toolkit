@@ -4106,7 +4106,7 @@ prints a comment line between two lines of the same depth inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line at the start or the end of a pipeline at the level of its
 children, as Prettier prints the lines inside a block; multiline interiors and
-EOF-reaching unfinished endings remain written. The interior of a directive
+the content of unfinished directives remain written. The interior of a directive
 stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
@@ -4545,9 +4545,9 @@ after the last statement in JavaScript, CSS, and YAML, and
 [radar](./radar.md#final-newline), [pie](./pie.md#final-newline), and
 [gitgraph](./gitgraph.md#final-newline) end a text with one newline. Header-only
 bodies, comments and closed hidden forms follow the same consistent file ending.
-EOF-reaching global endings, retained-prefix boundaries, protected text and
-required hidden closer padding take precedence; label padding is value text
-rather than an extra final blank.
+Retained-prefix boundaries, protected text and required hidden closer padding
+take precedence; label padding is value text rather than an extra final blank. A
+directive that is not closed gains the final line break too.
 
 [corpus fixture: wardley/header-only]
 

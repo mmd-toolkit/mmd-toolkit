@@ -1381,9 +1381,9 @@ U+2028, U+2029, U+0085, U+180E, and U+200B are no whitespace here. The
 whitespace after that character is dropped, on the line of a statement too:
 U+0009 to U+000D (the tab, the line breaks, the vertical tab, and the form
 feed), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and
-U+FEFF, and with them the empty lines; one line break ends the text; nothing is
-added only where the text ends right after the character and it is no U+2028 or
-U+2029. Terminal literal padding is left out under Trailing whitespace.
+U+FEFF, and with them the empty lines; one line break ends the text, also where
+the text ended right after that character. Terminal literal padding is left out
+under Trailing whitespace.
 
 [fixture: ishikawa/final-newline/final-comment] [corpus fixture:
 ishikawa/directive-open-root-eof] [fixture:
