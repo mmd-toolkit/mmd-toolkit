@@ -16848,10 +16848,12 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 を参照）、`;` とその文字はテキストの一部なので、
 `;` の後ろにテキストがある行と同じに印字し、
 空白とタブの連なりは空白 1 つにします。
-timeline、Gantt、user journey の各図の `title` と、
-ishikawa 図の `title` がそれに当たり、
+timeline 図と Gantt 図の `title` と、ishikawa 図の `title` がそれに当たり、
 timeline 図の `title a   b style:#x  ;` と no-break space は、
 `title a b style:#x ;` と no-break space と印字します。
+user journey 図の `title` もその文字を残します。
+この図では `#` がコメントを始めるので、`;` の前の空白は残り、
+同じ行は `title a b style:#x  ;` とその文字になります。
 user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレクティブ、
 コメントのいずれかのときは、ほかのタイトルと同じに印字します。
 `title a   b style:#x  ;` は `title a b style:#x;` と、
@@ -16895,19 +16897,14 @@ pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
 `;` の後ろの U+2028 や U+2029 は、
 規則が読む行を終わらせます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
-そのためその文字は、前の `;` とともにその位置に残ります。
-`title`、`accTitle:`、`accDescr:` の行は、その前のテキストを、
+その文字がなくても、行を終わらせる `;` は変わりません。
+`title`、`accTitle:`、`accDescr:` の行は、`;` の前のテキストを、
 `;` の後ろに何もないときと同じに印字します。
-pie 図のタイトル `a   b style:#x  ;` と U+2028 は、
-`title a b style:#x;` と U+2028 と印字します。
-C4、use case、timeline、Gantt、
-user journey の各図の `accTitle:` と `accDescr:` の行は、
-`;` がないときと同じく、
-行末の U+2028 や U+2029 を印字しません（詳しくは
-[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）。
-C4 図の `accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;`
+`;` がないときに行末のその文字を印字しない行は、ここでも印字しません。
+pie 図のタイトル `a   b style:#x  ;` と U+2028 は `title a b style:#x;`
 と印字します。
-ほかの行は、`;` の両側の空白も含めて書かれたままです。
+timeline 図と Gantt 図の `title` はその文字を残し、行は書かれたままです。
+ほかにも、`;` がないときにその文字を残す行は、書かれたままです。
 `;` と U+2028 の間の U+200B はテキストの文字で、空白ではないので、
 `;` はテキストを終わらせず、`;` と U+200B は前の空白とともに残ります。
 C4 図の `accDescr: a   b style:#x  ;` と U+200B と U+2028 は
@@ -16930,8 +16927,8 @@ U+200B の後ろに空白 1 つで置きます。
 [test: a directive inside the text, an ignored semicolon, and a directive at the end of a line]
 [test: a directive before an ignored semicolon at the end of a line]
 [test: a directive before an ignored semicolon and a directive after it at the end of a line]
-[test: U+2028 after an ignored semicolon at the end of a line, in a type that keeps it]
-[test: U+2029 after an ignored semicolon at the end of a line, in a type that keeps it]
+[test: U+2028 after an ignored semicolon at the end of a line, in a text line]
+[test: U+2029 after an ignored semicolon at the end of a line, in a text line]
 [test: U+2028 after an ignored semicolon at the end of an accessibility line]
 [test: U+2029 after an ignored semicolon at the end of an accessibility line]
 [test: spaces beside U+2028 after an ignored semicolon at the end of an accessibility line]

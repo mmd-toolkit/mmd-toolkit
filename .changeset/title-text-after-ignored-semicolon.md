@@ -3,6 +3,6 @@
 ---
 
 Print titles, accessibility lines, and other texts that hold a `;` which
-mermaid.js ignores in the same way as the same text without that `;`: a run of
-spaces is printed as one space where it is in a text without the `;`, and text
-after the `;` is no longer kept as written.
+mermaid.js ignores as the same text without that `;`, also where text follows
+the `;`. For example, `title a   b style:#x;   c` in a pie chart, which was kept
+as written, is printed `title a b style:#x; c`.

@@ -2241,13 +2241,16 @@ accessibility text and the whitespace beside `;` stay as written (see
 [Kept lines](#kept-lines)). An accessibility statement that stands alone on its
 line is printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, also where
-its value holds a `;`. A statement written over several lines is joined also
-when it holds a `;` that separates statements: on a line that holds no other
-`;`, the printer puts the statements on lines of their own, so only the
-statement itself is joined.
+its value holds a `;`. A directive before or after it on its line is no other
+statement. A statement written over several lines is joined also when it holds a
+`;` that separates statements: on a line that holds no other `;`, the printer
+puts the statements on lines of their own, so only the statement itself is
+joined.
 
 [fixture: accessibility/semicolon-value-kept] [fixture:
-accessibility/neighbour-semicolon-kept]
+accessibility/neighbour-semicolon-kept] [test: a directive after an ignored
+semicolon in an accessibility line of a graph diagram] [test: a directive before
+a description of a graph diagram that holds a semicolon]
 
 A `;` alone does not prevent joining.
 

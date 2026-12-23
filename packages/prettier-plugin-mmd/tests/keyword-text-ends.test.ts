@@ -6158,19 +6158,17 @@ describe.each([
 /**
  * A U+2028 or U+2029 after a `;` that the line rule ignores ends the line that
  * the rule reads, and the text before it is printed as without the `;`. The
- * `accTitle:` and `accDescr:` lines of a timeline, a Gantt chart, and a user
- * journey leave the character out at their end, as they do without the `;`
- * The `title` of a
- * timeline and a Gantt chart keeps the character at its end, and the line stays
- * as written (docs/compatibility.md, Lines that hold a `;`).
+ * character at the end of the line is left out, as it is without the `;`. The
+ * `title` of a timeline and a Gantt chart keeps it, and the line stays as
+ * written (docs/compatibility.md, Lines that hold a `;`).
  */
 const semicolonLineSeparatorRows = [
   {
-    name: "U+2028 after an ignored semicolon at the end of a line, in a type that keeps it",
+    name: "U+2028 after an ignored semicolon at the end of a line, in a text line",
     separator: "\u2028",
   },
   {
-    name: "U+2029 after an ignored semicolon at the end of a line, in a type that keeps it",
+    name: "U+2029 after an ignored semicolon at the end of a line, in a text line",
     separator: "\u2029",
   },
 ]
@@ -6183,16 +6181,13 @@ describe.each(
   "the text lines of $type with an ignored semicolon and a line separator",
   ({ type, header, indent, body, keywords }) => {
     describe.each(keywords)("%s", (keyword) => {
-      it.each(semicolonLineSeparatorRows)("keeps $name", async (row) => {
+      it.each(semicolonLineSeparatorRows)("prints $name", async (row) => {
         const words = keyword === "accTitle:" ? "a   b" : "a b"
-        const trimmed =
-          keyword !== "title" &&
-          ["a timeline", "a Gantt chart", "a user journey"].includes(type)
         const keptTitle =
           keyword === "title" && ["a timeline", "a Gantt chart"].includes(type)
         const printed = keptTitle
           ? `${keyword} a   b style:#x  ;${row.separator}`
-          : `${keyword} ${words} style:#x;${trimmed ? "" : row.separator}`
+          : `${keyword} ${words} style:#x;`
         await expectKept(
           `${[header, `${keyword} a   b style:#x  ;${row.separator}`, ...body].join("\n")}\n`,
           `${[header, `${indent}${printed}`, ...body.map((l) => `  ${l}`)].join(
@@ -6203,3 +6198,24 @@ describe.each(
     })
   },
 )
+
+describe.each([
+  { type: "a flowchart", header: "flowchart LR" },
+  { type: "a swimlane", header: "swimlane-beta" },
+  { type: "an agentflow", header: "agentflow-beta TB" },
+])("an accessibility line of $type beside a directive", ({ header }) => {
+  it.each([
+    [
+      "a directive after an ignored semicolon in an accessibility line of a graph diagram",
+      "accDescr: a  b  style:#x;  %%{x}%%",
+      "accDescr: a b style:#x; %%{x}%%",
+    ],
+    [
+      "a directive before a description of a graph diagram that holds a semicolon",
+      "%%{x}%% accDescr: a  b;c  d",
+      "%%{x}%% accDescr: a b;c d",
+    ],
+  ])("prints %s", async (_name, written, printed) => {
+    await expectKept(`${header}\n${written}\n`, `${header}\n  ${printed}\n`)
+  })
+})

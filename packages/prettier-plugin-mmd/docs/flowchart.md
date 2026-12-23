@@ -2683,13 +2683,16 @@ whitespace beside its `;` stay as written. An accessibility statement that
 stands alone on its line is printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, also where
 its value holds a `;` (`accDescr: a  b;c  d` is printed `accDescr: a b;c d`). A
+directive before or after the statement on its line is no other statement. A
 statement written over several lines is kept as written when joining its lines,
 with one space or with nothing, could change which `;` the line rule ignores;
 any other statement over several lines is joined as usual, also when it holds a
 `;`.
 
 [fixture: accessibility-lines/semicolon-value-kept] [fixture:
-accessibility-lines/neighbour-semicolon-kept]
+accessibility-lines/neighbour-semicolon-kept] [test: a directive after an
+ignored semicolon in an accessibility line of a graph diagram] [test: a
+directive before a description of a graph diagram that holds a semicolon]
 
 A `;` alone does not prevent joining, because
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a key colon no

@@ -16867,18 +16867,21 @@ and `%%{y}%%` is printed `a b style:#x; %%{y}%%`, and with the no-break space at
 the end of its line it is printed `a b style:#x;`, as it is with a space there.
 Where the text keeps such a character at its end (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)),
-as the `title` of a timeline, a Gantt chart, a user journey, and an ishikawa
-diagram does, the `;` and the character are part of the text, and the line is
-printed as one with text after the `;` is, a run of spaces and tabs as one
-space: `title a   b style:#x  ;` followed by a no-break space is printed
-`title a b style:#x ;` followed by it in a timeline. In the title of a user
-journey, where spaces and tabs, directives, or a comment follow the `;`, the
-line is printed as the other titles are: `title a   b style:#x  ;` is printed
-`title a b style:#x;`, `title a   b style:#x  ;  %%{x}%%` is printed
-`title a b style:#x; %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
-`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
-`title a b style:#x;%% c`, `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%`
-is printed `title a b style:#x; %%{init: {"a": "b;c"}}%%`,
+as the `title` of a timeline, a Gantt chart, and an ishikawa diagram does, the
+`;` and the character are part of the text, and the line is printed as one with
+text after the `;` is, a run of spaces and tabs as one space:
+`title a   b style:#x  ;` followed by a no-break space is printed
+`title a b style:#x ;` followed by it in a timeline. The `title` of a user
+journey keeps the character too, and a `#` starts a comment there, so the spaces
+before the `;` stay: the same line is printed `title a b style:#x  ;` followed
+by it. In the title of a user journey, where spaces and tabs, directives, or a
+comment follow the `;`, the line is printed as the other titles are:
+`title a   b style:#x  ;` is printed `title a b style:#x;`,
+`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
+`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
+`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`,
+`title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
+`title a b style:#x; %%{init: {"a": "b;c"}}%%`,
 `title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
@@ -16903,17 +16906,14 @@ nothing follows the `;`, and a directive that stands between the text and the
 `a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
 is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
 last directive. A U+2028 or U+2029 after the `;` ends the line that the rule
-reads (see [A line that a `;` ends](#a-line-that-a--ends)), so it stays where it
-is, with the `;` before it. The `title`, `accTitle:`, and `accDescr:` lines
-print the text before it as they do where nothing follows the `;`: a pie title
-`a   b style:#x  ;` followed by U+2028 is printed `title a b style:#x;` followed
-by the U+2028. The `accTitle:` and `accDescr:` lines of a C4, use case,
-timeline, Gantt, and user journey diagram leave out a U+2028 or U+2029 at their
-end, as they do without the `;` (see
-[Accessibility lines](./c4.md#accessibility-lines)):
-`accTitle: a   b style:#x  ;` followed by U+2028 is printed
-`accTitle: a   b style:#x;` in a C4 diagram. Any other line stays as written,
-with the whitespace on both sides of the `;`. A U+200B between the `;` and the
+reads (see [A line that a `;` ends](#a-line-that-a--ends)), and the `;` stays
+the one that ends it without the character. The `title`, `accTitle:`, and
+`accDescr:` lines print the text before the `;` as they do where nothing follows
+it, and they leave the character out at the end of the line where they leave it
+out without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is
+printed `title a b style:#x;`. The `title` of a timeline and a Gantt chart keeps
+the character, and the line stays as written. Any other line that keeps the
+character without the `;` stays as written too. A U+200B between the `;` and the
 U+2028 is a character of the text and no whitespace, so the `;` does not end the
 text, and the `;` and the U+200B stay, with the whitespace before them:
 `accDescr: a   b style:#x  ;`, U+200B, and U+2028 is printed
@@ -16940,17 +16940,16 @@ a line] [test: a directive inside the text, an ignored semicolon, and a
 directive at the end of a line] [test: a directive before an ignored semicolon
 at the end of a line] [test: a directive before an ignored semicolon and a
 directive after it at the end of a line] [test: U+2028 after an ignored
-semicolon at the end of a line, in a type that keeps it] [test: U+2029 after an
-ignored semicolon at the end of a line, in a type that keeps it] [test: U+2028
-after an ignored semicolon at the end of an accessibility line] [test: U+2029
-after an ignored semicolon at the end of an accessibility line] [test: spaces
-beside U+2028 after an ignored semicolon at the end of an accessibility line]
-[test: a directive and U+2028 after an ignored semicolon at the end of an
-accessibility line] [test: U+2028 and a directive after an ignored semicolon at
-the end of an accessibility line] [test: a directive before an ignored semicolon
-and U+2028 at the end of an accessibility line] [test: a directive inside the
-text, an ignored semicolon, and U+2028 at the end of an accessibility line]
-[fixture:
+semicolon at the end of a line, in a text line] [test: U+2029 after an ignored
+semicolon at the end of a line, in a text line] [test: U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: U+2029 after an ignored
+semicolon at the end of an accessibility line] [test: spaces beside U+2028 after
+an ignored semicolon at the end of an accessibility line] [test: a directive and
+U+2028 after an ignored semicolon at the end of an accessibility line] [test:
+U+2028 and a directive after an ignored semicolon at the end of an accessibility
+line] [test: a directive before an ignored semicolon and U+2028 at the end of an
+accessibility line] [test: a directive inside the text, an ignored semicolon,
+and U+2028 at the end of an accessibility line] [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-before-spaces-kept]
 [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-after-spaces-kept]

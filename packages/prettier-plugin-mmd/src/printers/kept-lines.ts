@@ -10,6 +10,7 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   diagramBodiesWithSeparatingSemicolons,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangeEndingAt,
   findDirectiveRangesBetween,
   findTokensBetween,
@@ -565,10 +566,34 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
 const commonStatementsBySource = new WeakMap<Source, readonly Node[]>()
 
 /**
+ * Whether no statement stands in `[start, end)` of a line: it holds only
+ * whitespace, `;`, and closed directives. A directive is no statement, since
+ * mermaid.js removes it before it reads the line.
+ */
+export function holdsNoStatement(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let at = start
+  while (at < end) {
+    const character = source.text[at]
+    const directive =
+      character === "%"
+        ? findClosedDirectiveRangeStartingAt(source, at)
+        : undefined
+    if (directive !== undefined) at = directive[1]
+    else if (character === ";" || isWhitespace(character)) at++
+    else return false
+  }
+  return true
+}
+
+/**
  * Whether the `;` at `offset` stands at the end of a `title`, `accTitle`, or
- * `accDescr` statement: nothing but whitespace and `;` lies between the
- * statement and it on its line. No printer drops a `;` there or prints another
- * statement on that line, so the `;` asks for nothing but its own place
+ * `accDescr` statement: no other statement lies between the statement and it on
+ * its line. The text of the statement ends before it, so the printer of the
+ * text leaves out the whitespace of the line as without the `;`
  * (docs/compatibility.md, Lines that hold a `;`).
  */
 function endsCommonStatement(source: Source, offset: number): boolean {
@@ -584,12 +609,11 @@ function endsCommonStatement(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
   return statements.some((statement) => {
     const [start, end] = statement.range
-    if (start >= offset || lineStartOf(source, start) !== line) return false
-    for (let at = end; at < offset; at++) {
-      const character = source.text[at]
-      if (character !== ";" && !isWhitespace(character)) return false
-    }
-    return true
+    return (
+      start < offset &&
+      lineStartOf(source, start) === line &&
+      holdsNoStatement(source, end, offset)
+    )
   })
 }
 

@@ -27,7 +27,12 @@ import {
   walk,
 } from "./layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { holdsJoiningRegion, lineStartOf } from "./kept-lines.ts"
+import {
+  holdsJoiningRegion,
+  holdsNoStatement,
+  lineEndOf,
+  lineStartOf,
+} from "./kept-lines.ts"
 import {
   accessibilityRules,
   endOfJoinedStyle,
@@ -554,22 +559,18 @@ function layoutGraphEmptyDescriptionBlock(
 
 /**
  * Whether no other statement stands on the line of the text from `start` to
- * `end`: only whitespace precedes it there, and only whitespace and `;` follow
- * it. A `;` inside such a statement separates nothing.
+ * `end` (see `holdsNoStatement`). A `;` inside such a statement separates
+ * nothing.
  */
 function standsAloneOnItsLine(
   source: Source,
   start: number,
   end: number,
 ): boolean {
-  const before = source.text.slice(lineStartOf(source, start), start)
-  if (before.trim() !== "") return false
-  for (let at = end; at < source.text.length; at++) {
-    const character = source.text[at]
-    if (character === "\n" || character === "\r") break
-    if (character !== ";" && !isWhitespace(character)) return false
-  }
-  return true
+  return (
+    holdsNoStatement(source, lineStartOf(source, start), start) &&
+    holdsNoStatement(source, end, lineEndOf(source, end))
+  )
 }
 
 /** Existing graph line and trivia exceptions precede accessibility spacing. */

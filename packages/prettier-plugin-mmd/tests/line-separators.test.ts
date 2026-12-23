@@ -243,12 +243,12 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "ignored semicolon trailing blanks: pie/ls",
     'pie\naccDescr: style fill:#f00 "A":1 ; \u2028\n',
-    'pie\n  accDescr: style fill:#f00 "A":1; \u2028\n',
+    'pie\n  accDescr: style fill:#f00 "A":1;\n',
   ],
   [
     "ignored semicolon trailing blanks: pie/ps",
     'pie\naccDescr: style fill:#f00 "A":1 ; \u2029\n',
-    'pie\n  accDescr: style fill:#f00 "A":1; \u2029\n',
+    'pie\n  accDescr: style fill:#f00 "A":1;\n',
   ],
   [
     "ignored semicolon trailing blanks: treeview/ls",
@@ -18992,7 +18992,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "runs before the `;` that the line rule ignores and U+2028 after it, in a title of an architecture diagram",
     "title a   b   style:#x;\u2028",
-    "title a b style:#x;\u2028",
+    "title a b style:#x;",
   ],
   [
     "text after the `;` that the line rule ignores after classDef in a title, of an architecture diagram",
@@ -28249,7 +28249,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "runs before the `;` that the line rule ignores and U+2028 after it, in a title of a radar chart",
     "title a   b   style:#x;\u2028",
-    "title a b style:#x;\u2028",
+    "title a b style:#x;",
   ],
   [
     "text after the `;` that the line rule ignores after classDef in a title, of a radar chart",
