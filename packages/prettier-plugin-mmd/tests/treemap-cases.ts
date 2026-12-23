@@ -42,7 +42,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-touch",
     input: 'treemap\ntitle \u2028 %%{x}%%  %% c  \n\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c  \n\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%%%% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -489,26 +489,26 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2028 %%{x}%%  %% c  \n\n classDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-line-separator-directive-comment-row-as-style",
     input: 'treemap\nclassDef zz \u2028 %%{x}%%  %% c  \n\n"A": 1\n',
-    output: 'treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    "A": 1\n',
+    output: 'treemap\n  classDef zz\n    %%{x}%% %% c\n\n    "A": 1\n',
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-after-row-line-separator-directive-comment-row-as-style",
     input: 'treemap\n"A": 1\nclassDef zz \u2028 %%{x}%%  %% c  \n\n  "B": 2\n',
     output:
-      'treemap\n  "A": 1\n  classDef zz\n    %%{x}%% %% c  \n\n    "B": 2\n',
+      'treemap\n  "A": 1\n  classDef zz\n    %%{x}%% %% c\n\n    "B": 2\n',
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-line-separator-comment-class-on-next-line",
     input: "treemap\nclassDef zz \u2028 %% c  \n\n classDef yy color:red\n",
-    output: "treemap\n  classDef zz\n    %% c  \n\n    classDef yy color:red\n",
+    output: "treemap\n  classDef zz\n    %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
@@ -516,7 +516,7 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2028 %%{x}%%  %% c  \n classDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n    classDef yy color:red\n",
     options: {},
   },
   {
@@ -524,14 +524,14 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2028 %%{x}%%  %% c  \n\nclassDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-line-feed-directive-comment-class-on-next-line",
     input: "treemap\nclassDef zz\n %%{x}%%  %% c  \n\n classDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
@@ -539,26 +539,26 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2029 %%{x}%%  %% c  \n\n classDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-paragraph-separator-directive-comment-row-as-style",
     input: 'treemap\nclassDef zz \u2029 %%{x}%%  %% c  \n\n"A": 1\n',
-    output: 'treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    "A": 1\n',
+    output: 'treemap\n  classDef zz\n    %%{x}%% %% c\n\n    "A": 1\n',
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-paragraph-separator-after-row-directive-comment-row-as-style",
     input: 'treemap\n"A": 1\nclassDef zz \u2029 %%{x}%%  %% c  \n\n  "B": 2\n',
     output:
-      'treemap\n  "A": 1\n  classDef zz\n    %%{x}%% %% c  \n\n    "B": 2\n',
+      'treemap\n  "A": 1\n  classDef zz\n    %%{x}%% %% c\n\n    "B": 2\n',
     options: {},
   },
   {
     name: "treemap/style-gaps/class-definition-paragraph-separator-comment-class-on-next-line",
     input: "treemap\nclassDef zz \u2029 %% c  \n\n classDef yy color:red\n",
-    output: "treemap\n  classDef zz\n    %% c  \n\n    classDef yy color:red\n",
+    output: "treemap\n  classDef zz\n    %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
@@ -566,7 +566,7 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2029 %%{x}%%  %% c  \n classDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n    classDef yy color:red\n",
     options: {},
   },
   {
@@ -574,7 +574,7 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       "treemap\nclassDef zz \u2029 %%{x}%%  %% c  \n\nclassDef yy color:red\n",
     output:
-      "treemap\n  classDef zz\n    %%{x}%% %% c  \n\n    classDef yy color:red\n",
+      "treemap\n  classDef zz\n    %%{x}%% %% c\n\n    classDef yy color:red\n",
     options: {},
   },
   {
