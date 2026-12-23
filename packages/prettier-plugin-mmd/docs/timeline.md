@@ -1700,9 +1700,11 @@ block, or after a period stays on the line. Where whitespace was written, it
 becomes one space, except after a period.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-preceding text stays touching. After a period, the whitespace before the `#` is
-part of the period, and stays as it is (see
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. After a period, the whitespace
+before the `#` is part of the period, and stays as it is (see
 [Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -1736,7 +1738,7 @@ Output
 timeline
   a # c
   b  #d
-  e# f
+  e # f
 ```
 
 Input

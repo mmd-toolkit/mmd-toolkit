@@ -33,6 +33,7 @@ import {
 import type { C4Unit } from "./c4-layout.ts"
 import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
+import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
 
 /** Prints C4's braced statement tree with the shared block machinery. */
@@ -204,6 +205,10 @@ function blockRules(
       [
         ...findCommentEndEdits(source, range),
         ...findC4DirectiveEndEdits(source, range),
+        ...findTouchingCommentSpaces(source, range[0]).map((edit) => ({
+          range: edit.range,
+          replacement: edit.text,
+        })),
       ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
     keptClosingJoin: "",

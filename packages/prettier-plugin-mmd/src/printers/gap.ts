@@ -3,6 +3,7 @@ import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
+  isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -913,7 +914,8 @@ function toRun(
   let firstPrinted: Part | undefined, printed: Part | undefined
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
-    const space = spacePending || part.spaceBefore
+    const space =
+      spacePending || part.spaceBefore || isTouchingComment(source, part.item)
     const beforeComment =
       dropsSeparatorsBeforeComments &&
       parts
@@ -992,6 +994,62 @@ function toRun(
         source.text.slice(printed.item.range[0], printed.item.range[1]),
       ),
   }
+}
+
+/**
+ * The diagram types that print one space before a comment that touches what
+ * stands before it. The others keep such a comment as written.
+ */
+const commentSpacedBodies: ReadonlySet<string> = new Set([
+  "C4Diagram",
+  "ClassDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "IshikawaDiagram",
+  "KanbanDiagram",
+  "MindmapDiagram",
+  "RequirementDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+])
+
+/**
+ * Whether the item is a comment that touches what stands before it on its
+ * line, in a diagram that prints a space there: a comment after something on
+ * its line has one space before it (docs/printed-form.md, The whitespace
+ * beside a mark).
+ */
+function isTouchingComment(source: Source, item: GapItem): boolean {
+  return (
+    item.type === "Comment" &&
+    commentSpacedBodies.has(source.root.body.type) &&
+    !isFirstOnItsLine(source, item.range[0]) &&
+    !isWhitespace(source.text[item.range[0] - 1]) &&
+    !belongsToDirective(source, item.range[0])
+  )
+}
+
+/**
+ * Whether a comment that starts at `offset` belongs to a directive before it:
+ * one that holds a U+2028 or a U+2029 and holds `offset` or ends there, or one
+ * that is not closed on the same line. Such a comment stays as written, since it
+ * can be the closing mark of the directive (`%%{init: {` U+2028 `}}%%`) or text
+ * of the shape that the directive stands in.
+ */
+function belongsToDirective(source: Source, offset: number): boolean {
+  const { directives } = source.root
+  const next = findFirstIndex(directives, (item) => item.range[1] >= offset)
+  const holder = directives[next]
+  if (holder !== undefined && holder.range[0] < offset) {
+    const text = source.text.slice(...holder.range)
+    if (text.includes("\u2028") || text.includes("\u2029")) return true
+  }
+  const before = directives[next - 1]
+  return (
+    before !== undefined &&
+    !before.closed &&
+    !source.text.slice(before.range[1], offset).includes("\n")
+  )
 }
 
 /**

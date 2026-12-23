@@ -134,13 +134,13 @@ export const gitgraphCases: readonly GitgraphCase[] = [
   {
     name: "gitgraph/title-and-common-values/acctitle-ls-comment-then-blank-line-moved",
     input: "gitGraph\naccTitle: T\u2028%%{x}%%%% c\n\ncommit\n",
-    output: "gitGraph\n  accTitle: T\n  %%{x}%%%% c\n\n  commit\n",
+    output: "gitGraph\n  accTitle: T\n  %%{x}%% %% c\n\n  commit\n",
     options: {},
   },
   {
     name: "gitgraph/title-and-common-values/acctitle-ls-comment-then-unclosed-directive-line-moved",
     input: "gitGraph\naccTitle: T\u2028%%{x}%%%% c\n%%{y\ncommit\n",
-    output: "gitGraph\n  accTitle: T\n  %%{x}%%%% c\n  %%{y\ncommit\n",
+    output: "gitGraph\n  accTitle: T\n  %%{x}%% %% c\n  %%{y\ncommit\n",
     options: {},
   },
   {
@@ -183,13 +183,13 @@ export const gitgraphCases: readonly GitgraphCase[] = [
   {
     name: "gitgraph/title-and-common-values/accdescr-ls-comment-then-blank-line-moved",
     input: "gitGraph\naccDescr: D\u2028%%{x}%%%% c\n\ncommit\n",
-    output: "gitGraph\n  accDescr: D\n  %%{x}%%%% c\n\n  commit\n",
+    output: "gitGraph\n  accDescr: D\n  %%{x}%% %% c\n\n  commit\n",
     options: {},
   },
   {
     name: "gitgraph/title-and-common-values/accdescr-ls-comment-then-unclosed-directive-line-moved",
     input: "gitGraph\naccDescr: D\u2028%%{x}%%%% c\n%%{y\ncommit\n",
-    output: "gitGraph\n  accDescr: D\n  %%{x}%%%% c\n  %%{y\ncommit\n",
+    output: "gitGraph\n  accDescr: D\n  %%{x}%% %% c\n  %%{y\ncommit\n",
     options: {},
   },
   {

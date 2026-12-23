@@ -764,7 +764,9 @@ spaces and tabs before it becomes one space.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-A comment that touches what precedes it stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/after-the-header] [fixture:
 comments/after-the-header-touching] [fixture: comments/after-a-shape] [fixture:
@@ -818,7 +820,7 @@ Output
 mindmap
   root
     a[x] %% c
-    b[y]%% d
+    b[y] %% d
     c((z)) %%  e
 ```
 
@@ -886,8 +888,8 @@ tab after the last directive does so in more of them, and the others draw the
 forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
-not changed.
+A comment that touches the last directive has one space before it too:
+`a[t] %%{x}%%%% c` prints `a[t] %%{x}%% %% c`.
 
 [fixture: shapes/directives-end-blanks-dropped] [fixture:
 decorations/directives-end-blanks-dropped] [fixture: directives/kept] [fixture:

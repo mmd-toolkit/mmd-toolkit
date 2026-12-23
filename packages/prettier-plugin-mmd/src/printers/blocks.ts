@@ -1,4 +1,5 @@
 import type { Doc, ParserOptions } from "prettier"
+import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import { builders, utils } from "prettier/doc"
 import type { Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
@@ -180,6 +181,12 @@ export interface BlockRules<Statement extends Positioned> {
     end: number,
     terminal: boolean,
   ) => Doc | undefined
+  /**
+   * Whether a comment that touches the last statement of a kept stretch gets
+   * a space also where the rest of the line stays as written for a U+2028 or a
+   * U+2029 (docs/kanban.md, Comments).
+   */
+  readonly spacesCommentsBeforeSeparators?: boolean
   /** The edits of a gap that `keptGapEnd` keeps, in order; none if absent. */
   readonly keptGapEdits?: (range: Range) => readonly TextEdit[]
   /**
@@ -1449,13 +1456,21 @@ export function printBlock<Statement extends Positioned>(
             rules.omittedRanges,
             rules.relocatedWhitespace,
           ))
+    // A comment that stays as written with the rest of the line still has one
+    // space before it.
+    const commentSpace =
+      rules.spacesCommentsBeforeSeparators === true &&
+      keptInlineGapEnd(position, stretch.end) > position &&
+      findTouchingCommentSpaces(source, position).length > 0
+        ? " "
+        : ""
     // The spaces and tabs after the printed end of the last statement are not
     // printed, so the statement ends the line, with the whitespace that it
     // takes (the one after the `:` of a task, say).
     const endsTheLine =
       position === stretch.end || [...written].every(isSpaceOrTab)
     return {
-      doc: [...parts, trailing],
+      doc: [...parts, commentSpace, trailing],
       blankBefore: false,
       endsWithWhitespace:
         (endsTheLine &&

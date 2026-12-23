@@ -787,7 +787,9 @@ Prettier がブロックの中の行を印字する形です。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-直前の部分に接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/after-the-header]
 [fixture: comments/after-the-header-touching] [fixture: comments/after-a-shape]
@@ -842,7 +844,7 @@ mindmap
 mindmap
   root
     a[x] %% c
-    b[y]%% d
+    b[y] %% d
     c((z)) %%  e
 ```
 
@@ -922,8 +924,8 @@ U+2029 があるときも、書かれたまま残ります。
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
-最後のディレクティブに接するコメントは接したままです。
-`a[t] %%{x}%%%% c` は変えません。
+最後のディレクティブに接するコメントも、前に空白を 1 つ置きます。
+`a[t] %%{x}%%%% c` は `a[t] %%{x}%% %% c` になります。
 
 [fixture: shapes/directives-end-blanks-dropped]
 [fixture: decorations/directives-end-blanks-dropped] [fixture: directives/kept]

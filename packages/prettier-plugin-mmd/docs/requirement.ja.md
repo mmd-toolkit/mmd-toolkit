@@ -2117,7 +2117,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-前のテキストに接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-whitespace-run] [fixture: comments/after-opening-brace]
@@ -2194,9 +2196,9 @@ text: "t"%c
 requirementDiagram
   requirement r {
     risk: low %c
-    verifymethod: test#c
+    verifymethod: test #c
     id: "1" #c
-    text: "t"%c
+    text: "t" %c
   }
 ```
 

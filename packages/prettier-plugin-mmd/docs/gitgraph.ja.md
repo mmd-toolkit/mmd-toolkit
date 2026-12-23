@@ -839,7 +839,9 @@ gitGraph
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -874,7 +876,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```

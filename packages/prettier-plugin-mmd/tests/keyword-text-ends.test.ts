@@ -2671,15 +2671,20 @@ describe.each(
       input: input.replace("title {title}", "accTitle: {title}"),
       output: output.replace("title {title}", "accTitle: {title}"),
     })),
-)("the accTitle line of $name with a comment", ({ input, output }) => {
+)("the accTitle line of $name with a comment", ({ name, input, output }) => {
   it.each(
-    titleDirectiveCases.filter(({ name }) =>
-      accessibilityCommentRows.includes(name),
+    titleDirectiveCases.filter((row) =>
+      accessibilityCommentRows.includes(row.name),
     ),
   )("prints $name", async (row) => {
+    const printed = withoutSpacesAndTabsAtTheEnd(row.written)
     await expectKept(
       input.replace("{title}", row.written),
-      output.replace("{title}", withoutSpacesAndTabsAtTheEnd(row.written)),
+      output.replace(
+        "{title}",
+        // A gitGraph prints a space before a comment that touches a directive.
+        name === "a gitGraph" ? printed.replace("%%%% c", "%% %% c") : printed,
+      ),
     )
   })
 })
@@ -3651,7 +3656,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3668,7 +3673,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T  %%{x}%% %% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -3685,7 +3690,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -3702,7 +3707,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3719,7 +3724,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -3736,7 +3741,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T  ",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T  ",
     ],
   ],
@@ -4411,7 +4416,14 @@ const directiveHoldingKinds: readonly (readonly [
     "mindmap\n  root\n    a[t] {line}\n",
     "mindmap\n  root\n    a[t] {line}\n",
     "",
-    ["%%{x}%%", "%%{x}%%", "%%{x}%%", "%%{x}%% %% c", "%%{x}%%%% c", "%%{x}%%"],
+    [
+      "%%{x}%%",
+      "%%{x}%%",
+      "%%{x}%%",
+      "%%{x}%% %% c",
+      "%%{x}%% %% c",
+      "%%{x}%%",
+    ],
   ],
   [
     "the accTitle: of a use case diagram with a directive that holds a line break or a semicolon",
@@ -4528,7 +4540,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%%  T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%%T",
     ],
   ],
@@ -5330,12 +5342,21 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     })()
                   // Where the comment stands after spaces, the types of the last
                   // group but a C4 diagram print one space before it where the
-                  // text ends after the line (docs/compatibility.md).
+                  // text ends after the line (docs/compatibility.md). A
+                  // timeline prints it before a touching comment too.
                   const oneSpace =
-                    !touching && type.group === "other" && !isC4 && row.oneSpace
-                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : written}\n${tail
+                    (!touching || type.name === "a timeline") &&
+                    type.group === "other" &&
+                    !isC4 &&
+                    row.oneSpace
+                  const printedTail = tail
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
-                    .replace("{S}", type.printedStatement)}`
+                    .replace("{S}", type.printedStatement)
+                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : written}\n${
+                    type.name === "a timeline" && row.oneSpace
+                      ? printedTail.replace("%%%% d", "%% %% d")
+                      : printedTail
+                  }`
                 }
                 const output = await formatMermaid(input)
                 expect(output).toBe(expected)

@@ -1048,8 +1048,10 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Keep marks and contents;
-spaces and tabs at the end of a comment line are dropped under
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Keep marks and contents; spaces
+and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
 whitespace follows `%%`. Native comments end at CR/LF, with LS/PS as content.
 Shared comment-region joins retain interior columns, aligning only the first

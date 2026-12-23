@@ -2052,8 +2052,10 @@ whose value is a keyword or a string, and after a name or a class that is a
 string stays on the line. Where whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-preceding text stays touching.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-whitespace-run] [fixture: comments/after-opening-brace]
@@ -2129,9 +2131,9 @@ Output
 requirementDiagram
   requirement r {
     risk: low %c
-    verifymethod: test#c
+    verifymethod: test #c
     id: "1" #c
-    text: "t"%c
+    text: "t" %c
   }
 ```
 

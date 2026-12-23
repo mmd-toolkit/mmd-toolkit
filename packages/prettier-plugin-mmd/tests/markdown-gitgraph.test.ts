@@ -116,9 +116,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "gitgraph Markdown: final-comment",
     input: "```mermaid\ngitGraph\ncommit%% final  \n```\n",
-    output: "```mermaid\ngitGraph\n  commit%% final\n```\n",
+    output: "```mermaid\ngitGraph\n  commit %% final\n```\n",
     payloadInput: "gitGraph\ncommit%% final  ",
-    payloadOutput: "gitGraph\n  commit%% final\n",
+    payloadOutput: "gitGraph\n  commit %% final\n",
     options: {},
     hostTrims: true,
   },
