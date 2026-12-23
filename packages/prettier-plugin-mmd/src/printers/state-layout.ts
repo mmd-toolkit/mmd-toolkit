@@ -33,6 +33,7 @@ import {
   collectAtoms,
   collectValueNodes,
   descriptionBraceRules,
+  emptyBracesRule,
   expectToken,
   expectValue,
   findAccDescrBlockClosing,
@@ -166,7 +167,7 @@ export function findBodyBraces(
  * Whether a statement is printed with its body as a block: the body holds a
  * statement, or a comment or a directive between braces on different
  * lines. An empty body, with nothing but whitespace between its braces, is
- * printed as `{ }` on the line of the statement (see `isEmptyBody`), and a
+ * printed as `{}` on the line of the statement (see `isEmptyBody`), and a
  * body without statements on one line keeps its comments and directives on
  * that line (docs/state.md, Composite states).
  */
@@ -183,8 +184,8 @@ export function hasBodyBlock(
 
 /**
  * Whether a statement has an empty body: nothing but whitespace and line
- * breaks between its braces. Every empty body is printed as `{ }`, with one
- * space, as in a class diagram (docs/state.md, Composite states).
+ * breaks between its braces. Every empty body is printed as `{}`
+ * (docs/state.md, Composite states).
  */
 export function isEmptyBody(
   source: Source,
@@ -1176,7 +1177,11 @@ function statementRules(
       if (statement.body !== null) {
         const { opening, closing } = findBodyBraces(source, statement)
         rules.set(opening.range[0], "space")
-        if (isEmptyBody(source, statement)) rules.set(closing.range[0], "space")
+        const inside =
+          statement.body.length === 0
+            ? emptyBracesRule(source, opening, closing)
+            : undefined
+        if (inside !== undefined) rules.set(closing.range[0], inside)
       }
       break
     }
@@ -1184,7 +1189,11 @@ function statementRules(
       if (statement.body !== null) {
         const { opening, closing } = findBodyBraces(source, statement)
         rules.set(opening.range[0], "space")
-        if (isEmptyBody(source, statement)) rules.set(closing.range[0], "space")
+        const inside =
+          statement.body.length === 0
+            ? emptyBracesRule(source, opening, closing)
+            : undefined
+        if (inside !== undefined) rules.set(closing.range[0], inside)
       }
       break
     case "StatePseudostateDefinitionStatement": {

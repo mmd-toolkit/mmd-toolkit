@@ -52,10 +52,11 @@ function isShallowCloser(rows: readonly string[], closing: number): boolean {
 /**
  * Whether `after` is the block `before` of one line with the spaces and tabs
  * at the ends of its inside replaced by one space each: `@{ ` and ` }` around
- * the same inside, which holds something other than spaces and tabs. The
- * formatter leaves a block as written that touches another block, which this
- * function cannot tell from the text alone, and one of a diagram type that is
- * not padded.
+ * the same inside, which holds something other than spaces and tabs, or, for a
+ * block of nothing but spaces and tabs, `@{}`, and `@{ }` in a sequence
+ * diagram. The formatter leaves a block as written that touches another block,
+ * which this function cannot tell from the text alone, and one of a diagram
+ * type that is not padded.
  */
 function isPaddedOneLine(before: string, after: string): boolean {
   if (!before.startsWith("@{") || !before.endsWith("}")) return false
@@ -80,7 +81,7 @@ function isPaddedOneLine(before: string, after: string): boolean {
     end--
   return start < end
     ? after === `@{ ${inside.slice(start, end)} }`
-    : after === "@{ }"
+    : after === "@{}" || after === "@{ }"
 }
 
 /** The offset of the first character at or after `from` that is not a space or a tab. */

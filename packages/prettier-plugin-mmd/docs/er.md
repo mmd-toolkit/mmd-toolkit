@@ -129,8 +129,10 @@ The name, the alias, and the classes before the `{` are formatted as in
 [fixture: attribute-blocks/alias-and-classes]
 
 An empty block, with nothing but whitespace between its braces, is printed as
-`{ }` on the line of the entity, however it is written: `{}`, `{   }`, and
+`{}` on the line of the entity, however it is written: `{ }`, `{   }`, and
 braces on different lines all declare the entity without attributes.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`.
 
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space] [corpus fixture:
@@ -149,7 +151,7 @@ to the `{` stays as written, see
 [Multi-line statements](#multi-line-statements)), what follows the `{` on its
 line stays as written in a nonempty block, and the attributes after it and the
 `}` stand as those of any entity. An empty block over several lines ends the
-line with ` { }`, whatever stands after the `{` (spaces, a tab, a U+2028) or
+line with ` {}`, whatever stands after the `{` (spaces, a tab, a U+2028) or
 between the braces, but not where the `}` and the rest of the closing line would
 join the line of the `{` and be read otherwise, so that its lines stay apart.
 The line rule of mermaid.js (see
@@ -163,7 +165,7 @@ ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B { }`. Where the lines stay apart and only spaces, tabs, and line
+`A["x;~y"] B {}`. Where the lines stay apart and only spaces, tabs, and line
 feeds stand between the braces, the statement is printed as written up to and
 including the `{`, then one line break and the `}` at the indentation of the
 entity: whitespace after a `{` that ends its line and empty lines between the
@@ -332,9 +334,13 @@ a no-break space and a comment line] [test: an attribute block over several
 lines of an entity after a statement, before a name that is a no-break space and
 a comment line]
 
-A block without attributes that holds a directive on the line of its braces
-keeps the directive there, as written, and a block that holds a comment line or
-a directive on a line of its own is printed as a block.
+A block without attributes that holds only directives on the line of its braces
+keeps them there, with no space inside the braces, as a description block on one
+line that holds only directives has none: `A { %%{init: {}}%% }` is printed
+`A {%%{init: {}}%%}` (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+A block that holds a comment line or a directive on a line of its own is printed
+as a block.
 
 [fixture: attribute-blocks/empty-with-directive-kept] [fixture:
 attribute-blocks/empty-with-comment-line-over-lines] [fixture:
@@ -1090,7 +1096,7 @@ stay as written is printed as a block, as in
 with the whitespace between their units formatted as usual where it does not
 decide how mermaid.js reads the line, what follows the `{` on its line stays as
 written in a nonempty block, and the attributes and the `}` stand as those of
-any entity, so that `1A {`, a line break, and `}` become `1A { }`.
+any entity, so that `1A {`, a line break, and `}` become `1A {}`.
 
 [fixture: attribute-blocks/written-line-number-name] [fixture:
 attribute-blocks/written-line-tilde-line] [fixture:
@@ -3911,7 +3917,7 @@ the statement, unless the `}` stands on a line that holds the start of a comment
 line after U+2028 or U+2029: the block then stays as written with that line, as
 it does where the `}` stands on any line that stays as written (see
 [Attribute blocks](#attribute-blocks)). Where its lines can join, an empty block
-over several lines is printed `{ }` at the end of that line, whatever stands
+over several lines is printed `{}` at the end of that line, whatever stands
 after the `{` (spaces, a tab, a U+2028), as any other empty block is; an empty
 block on one line stays as written with its line. An empty block written on one
 line, on a line that a comment region after U+2028 or U+2029 joins with the

@@ -3084,12 +3084,16 @@ label and its type) and the figure.
 
 [test: data blocks: flowchart one line with no-break spaces at the ends]
 
-A block that holds nothing but spaces and tabs, or nothing, is printed `@{ }`:
+A block that holds nothing but spaces and tabs, or nothing, is printed `@{}`:
 mermaid.js reads an empty flow mapping, so the Db and the figure are the same
-for `A@{}`, `A@{   }`, and `A@{ }`. In a sequence diagram `@{}` is rejected, and
-`@{   }` is accepted.
+for `A@{}`, `A@{   }`, and `A@{ }`, and
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`. A sequence
+diagram rejects `@{}` and accepts `@{   }`, so there the block is printed
+`@{ }`.
 
-[fixture: data-blocks/one-line-space-only-padded]
+[fixture: data-blocks/one-line-space-only-padded] [fixture:
+sequence/multi-line-values/data-one-line-space-only]
 
 The block stays as written
 
@@ -3515,7 +3519,7 @@ node line wherever the author wrote them shallower than it.
 A block without body text, whose lines are empty or hold spaces only, has no
 shallowest text line, so there is no distance to move its lines by, and it stays
 as written. mermaid.js rejects such a block over several lines, while it accepts
-the block `@{ }` on one line. A block on one line is therefore not printed for
+the block `@{}` on one line. A block on one line is therefore not printed for
 it: mermaid.js would draw a figure from a text that it rejects.
 
 [fixture: usecase/json-tables/empty-body-kept] [fixture:

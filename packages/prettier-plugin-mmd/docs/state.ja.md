@@ -163,8 +163,10 @@ stateDiagram-v2
   }
 ```
 
-括弧の間に空白しかない空の本体は、どう書かれていても、
-class 図と同じく `{ }` と印字します。
+括弧の間に空白しかない空の本体は、どう書かれていても、`{}` と印字します。
+Prettier が `x = { }` を `x = {}` と印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+何もない波括弧の中に空白を置きません。
 
 [fixture: composite-states/empty-unified]
 [fixture: composite-states/empty-unified-lines]
@@ -186,10 +188,10 @@ state "d" as E {}
 
 ```mmd
 stateDiagram-v2
-  state A { }
-  state B { }
-  state C { }
-  state "d" as E { }
+  state A {}
+  state B {}
+  state C {}
+  state "d" as E {}
 ```
 
 `{` の直前の `%%` は、`{` まで書かれたまま残します。
@@ -228,8 +230,11 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: composite-states/state-keyword-alone]
 [corpus fixture: state/lex-state-keyword-alone]
 
-ディレクティブだけの本体は、
-`{` の行に書かれていればその行に残します（`state X { %%{init: {}}%% }`）。
+ディレクティブだけの本体は、`{` の行に書かれていればその行に残し、
+波括弧の中に空白を置きません。
+1 行の、ディレクティブだけを持つ説明ブロックと同じです。
+`state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 
 [fixture: composite-states/empty-body-directive-and-comment]

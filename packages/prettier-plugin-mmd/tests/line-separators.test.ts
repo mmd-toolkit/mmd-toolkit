@@ -3165,17 +3165,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with an indented closing brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n    }\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with an empty line before its closing brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block on one line after a comment line after U+2028 inside the name of an ER entity",
@@ -3190,7 +3190,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a comment line after U+2028 and a space",
     "erDiagram\nA\u2028%% c\n {\n}\n",
-    "erDiagram\n  A\u2028%% c\n { }\n",
+    "erDiagram\n  A\u2028%% c\n {}\n",
   ],
   [
     "a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name",
@@ -3230,17 +3230,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block with spaces after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {  \n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with a tab after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\t\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\u2028\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an attribute block of an entity that follows another entity on the line, after a comment line after U+2028",
@@ -3260,12 +3260,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block of an entity that follows another entity on the line, after a comment line after U+2028",
     "erDiagram\nA\u2028%% c\nBar Zed {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed { }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
   ],
   [
     "an empty attribute block of an entity after a statement on its line, after a comment line after U+2028 and a space",
     "erDiagram\nX A\u2028%% c\n {\n}\n",
-    "erDiagram\n  X A\u2028%% c\n { }\n",
+    "erDiagram\n  X A\u2028%% c\n {}\n",
   ],
   [
     "an attribute and a closing brace with other indentation of an entity that follows another entity on the line, after a comment line after U+2028",
@@ -3460,27 +3460,27 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2029",
     'erDiagram\n"Z"\u2029 {\n}\n',
-    'erDiagram\n  "Z"\u2029 { }\n',
+    'erDiagram\n  "Z"\u2029 {}\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2028 in a subgraph",
     'erDiagram\nsubgraph S\n"Z"\u2028 {\n}\nend\n',
-    'erDiagram\n  subgraph S\n    "Z"\u2028 { }\n  end\n',
+    'erDiagram\n  subgraph S\n    "Z"\u2028 {}\n  end\n',
   ],
   [
     "an empty attribute block with an empty line before its closing brace after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\u2028\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block on one line after a name in quotes and U+2028",
@@ -3490,22 +3490,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after U+2028 and class",
     "erDiagram\n\u2028class A a B {\n}\n",
-    "erDiagram\n  \u2028class A a B { }\n",
+    "erDiagram\n  \u2028class A a B {}\n",
   ],
   [
     "an empty attribute block over several lines after a semicolon that the line rule ignores and U+2028",
     'erDiagram\n"style:#x" ;\u2028 A {\n}\n',
-    'erDiagram\n  "style:#x"; \u2028 A { }\n',
+    'erDiagram\n  "style:#x"; \u2028 A {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a semicolon that the line rule ignores",
     'erDiagram\nX "style:#x"; A {\u2028\n}\n',
-    'erDiagram\n  X "style:#x"; A { }\n',
+    'erDiagram\n  X "style:#x"; A {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after the ER entity 1 that touches a letter",
     "erDiagram\n1A {\u2028\n}\n",
-    "erDiagram\n  1A { }\n",
+    "erDiagram\n  1A {}\n",
   ],
   [
     "an attribute block over several lines after a name in quotes and U+2028",
@@ -3590,7 +3590,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "two spaces before the opening brace of an empty attribute block of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   { }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed   {}\n",
   ],
   [
     "a tab before the opening brace of an entity that follows a name that a comment line cuts",
@@ -3770,7 +3770,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines of an entity after a statement that starts with U+2028 and a comment line",
     "erDiagram\nX \u2028%% c\nA {\n}\n",
-    "erDiagram\n  X \u2028%% c\nA { }\n",
+    "erDiagram\n  X \u2028%% c\nA {}\n",
   ],
   [
     "an attribute block over several lines of an entity after the end of an ER subgraph and U+2028",
@@ -3780,7 +3780,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines of an entity after the end of an ER subgraph and U+2028",
     "erDiagram\nsubgraph S\nend\u2028A {\n}\n",
-    "erDiagram\n  subgraph S\n  end\u2028A { }\n",
+    "erDiagram\n  subgraph S\n  end\u2028A {}\n",
   ],
   [
     "an attribute block of an entity after the end of an ER subgraph and U+2028, and a comment line after U+2028 after its closing brace",
@@ -3830,7 +3830,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an ER statement attached to a class name after U+00A0, and a comment line after U+2028 and an empty attribute block over several lines",
     "erDiagram\n\u00a0class A \nX \u2028%% c\nB {\n}\n",
-    "erDiagram\n  \u00a0class A \nX \u2028%% c\nB { }\n",
+    "erDiagram\n  \u00a0class A \nX \u2028%% c\nB {}\n",
   ],
   [
     "an ER statement attached to a class name after U+2028, and a comment line after U+2028 and a statement",
@@ -11252,7 +11252,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: db-metadata-comment-ls",
       "kanban\n S@{}%% c\u2028   A\n",
-      "kanban\n  S@{ }%% c\u2028   A\n",
+      "kanban\n  S@{}%% c\u2028   A\n",
     ],
     [
       "kanban: shape-comment-ps",

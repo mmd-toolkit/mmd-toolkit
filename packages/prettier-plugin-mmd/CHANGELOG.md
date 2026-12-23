@@ -1167,6 +1167,10 @@
   and `A@{   }` become `A@{ }`. mermaid.js reads an empty mapping for `@{}`,
   `@{   }`, and `@{ }` alike and draws the same figure.
 
+  > **NOTE:**\
+  > Overturned in the next release: a data block that holds nothing is printed
+  > `@{}` in `flowchart`, `agentflow`, and `kanban`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a label of spaces and tabs only as one space in `flowchart` and
   `agentflow`: `A[   ]` becomes `A[ ]`.
 

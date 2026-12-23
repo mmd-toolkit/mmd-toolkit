@@ -26,11 +26,16 @@ describe("data blocks' permitted uniform margins", () => {
     {
       name: "an inline block of spaces and tabs only",
       before: "@{ \t  }",
-      after: "@{ }",
+      after: "@{}",
     },
     {
-      name: "an inline block of nothing",
-      before: "@{}",
+      name: "an inline block of one space",
+      before: "@{ }",
+      after: "@{}",
+    },
+    {
+      name: "an inline block of spaces that a sequence diagram keeps one of",
+      before: "@{   }",
       after: "@{ }",
     },
     {

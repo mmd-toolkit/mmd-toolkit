@@ -498,6 +498,22 @@ export function layoutDescriptionBlock(
 }
 
 /**
+ * The rule of the `}` of braces that hold no statement: nothing stands inside
+ * braces that hold nothing, and no space inside braces that hold only
+ * directives, as `{/*c*\/}` is printed (docs/printed-form.md, rule 1); undefined
+ * where they hold a comment.
+ */
+export function emptyBracesRule(
+  source: Source,
+  opening: Token,
+  closing: Token,
+): GapRule | undefined {
+  const inside = findTriviaBetween(source, opening.range[1], closing.range[0])
+  if (!inside.every((item) => item.type === "Directive")) return undefined
+  return inside.length === 0 ? "none" : "braced-directives"
+}
+
+/**
  * The rules of the braces of a description block. The keyword and the `{` are
  * apart in ordinary whitespace. A directive is the same kind of mark as a
  * block comment, so braces on one line that hold directives and no text are

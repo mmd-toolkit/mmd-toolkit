@@ -17525,7 +17525,7 @@ In an ER diagram, an entity on such a line that holds an attribute block over
 several lines is printed as a block, and the whitespace between the units of the
 line is formatted as usual (see [Attribute blocks](./er.md#attribute-blocks)):
 `"style:#x" ;`, U+2028, ` A {`, a line break, and `}` become `"style:#x"; `,
-U+2028, ` A { }`, and with an attribute between the braces the line ends with
+U+2028, ` A {}`, and with an attribute between the braces the line ends with
 ` A {`. The semicolon and U+2028 or U+2029 stay where the line rule reads them,
 but ordinary spacing beside the other marks leaves those positions unchanged.
 Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), for spaces and
@@ -17582,7 +17582,7 @@ as it is.
 An ER entity on such a line that holds an attribute block over several lines is
 printed as a block (see [Attribute blocks](./er.md#attribute-blocks)):
 `%%{wrap foo`, a line break, `A {`, a line break, and `}` become `%%{wrap foo`,
-a line break, and `A { }`.
+a line break, and `A {}`.
 
 [fixture: er/attribute-blocks/written-line-unclosed-directive]
 
@@ -18404,7 +18404,7 @@ statements of the line stay together on it, with the whitespace between their
 units formatted as usual where it does not decide how mermaid.js reads the line,
 what follows the `{` on its line stays as written in a nonempty block, and the
 attributes after it and the `}` stand as those of any entity, so that `1A {`, a
-line break, and `}` become `1A { }`.
+line break, and `}` become `1A {}`.
 
 [fixture: er/attribute-blocks/written-line-number-name] [fixture:
 er/attribute-blocks/written-line-tilde-line] [test: an empty attribute block

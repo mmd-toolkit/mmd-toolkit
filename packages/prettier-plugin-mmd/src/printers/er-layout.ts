@@ -30,6 +30,7 @@ import {
 import {
   collectAtoms,
   collectValueNodes,
+  emptyBracesRule,
   expectToken,
   expectValue,
   keepFirstGapLineTails,
@@ -154,7 +155,7 @@ export function hasAttributeBlock(
 
 /**
  * Whether an entity statement has an empty attribute block over several lines
- * that stays over them. The `{ }` that it is otherwise printed as puts the `}`
+ * that stays over them. The `{}` that it is otherwise printed as puts the `}`
  * and what follows it on the closing line on the line of the `{`, and the
  * joined line is not read as the two lines were:
  *
@@ -211,7 +212,7 @@ export function isBlockAfterJoinedLine(
 /**
  * Whether an entity statement has an empty attribute block: nothing but
  * whitespace and line breaks between its braces. Every empty block is
- * printed as `{ }`, with one space (docs/er.md, Attribute blocks).
+ * printed as `{}` (docs/er.md, Attribute blocks).
  */
 export function isEmptyAttributeBlock(
   source: Source,
@@ -768,9 +769,11 @@ function statementRules(
         // a line (see `hasAttributeBlock`).
         const { opening, closing } = findAttributeBraces(source, statement)
         rules.set(opening.range[0], "space")
-        if (isEmptyAttributeBlock(source, statement)) {
-          rules.set(closing.range[0], "space")
-        }
+        const inside =
+          statement.attributes.length === 0
+            ? emptyBracesRule(source, opening, closing)
+            : undefined
+        if (inside !== undefined) rules.set(closing.range[0], inside)
       }
       return rules
     }

@@ -161,7 +161,9 @@ stateDiagram-v2
 ```
 
 An empty body, with nothing but whitespace between its braces, is printed as
-`{ }`, however it is written, as in a class diagram.
+`{}`, however it is written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`.
 
 [fixture: composite-states/empty-unified] [fixture:
 composite-states/empty-unified-lines]
@@ -183,10 +185,10 @@ Output
 
 ```mmd
 stateDiagram-v2
-  state A { }
-  state B { }
-  state C { }
-  state "d" as E { }
+  state A {}
+  state B {}
+  state C {}
+  state "d" as E {}
 ```
 
 A `%%` right before a `{` is kept as written up to the `{`, since joining it to
@@ -224,8 +226,12 @@ as Prettier prints every line inside a block at one level, whatever it holds.
 state/lex-state-keyword-alone]
 
 A body with nothing but a directive stays on the line of its `{` when it is
-written there, as in `state X { %%{init: {}}%% }`; a comment stands on a line of
-its own, so a body with only a comment is printed as a body.
+written there, with no space inside the braces, as a description block on one
+line that holds only directives has none: `state X { %%{init: {}}%% }` is
+printed `state X {%%{init: {}}%%}` (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+A comment stands on a line of its own, so a body with only a comment is printed
+as a body.
 
 [fixture: composite-states/empty-body-directive-and-comment]
 

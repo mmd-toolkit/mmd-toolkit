@@ -285,7 +285,7 @@ function printedErEnd(source: Source, statement: ErStatement): number {
  * Prints an entity statement with its attribute block: the line of the
  * entity with its `{`, the attributes one level deeper, one on each line, and
  * the `}` (docs/er.md, Attribute blocks). An empty block over several lines,
- * which `hasAttributeBlock` takes for a block, is printed as `{ }` after the
+ * which `hasAttributeBlock` takes for a block, is printed as `{}` after the
  * line up to the `{`, whatever stands between the braces, as every empty block
  * is, also where its line stays as written, unless its lines stay over several
  * lines (`keepsEmptyBlockLines`, which `printEr` asks first; docs/er.md,
@@ -307,7 +307,7 @@ function printAttributeBlock(
     depth,
   )
   if (isEmptyAttributeBlock(source, statement)) {
-    return [opened, " ", closing.value]
+    return [opened, closing.value]
   }
   const block = printBlock<ErAttribute | ErIgnoredText>(
     narrowPath(path, statement.type).map(print, "attributes"),
