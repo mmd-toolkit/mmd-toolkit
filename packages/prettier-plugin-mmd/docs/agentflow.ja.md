@@ -3055,7 +3055,10 @@ YAML は、ほかの場所の YAML と同じく、Prettier の YAML 整形で整
 危険な文字は、読みを保つため残します。
 詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
 を参照してください。
-区切り行とその空白、不正なYAML、字下げされた区切り、HTMLタグの開始、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+不正なYAML、字下げされた区切り、HTMLタグの開始、
 整形で区切りが現れる場合を保ちます。
 YAMLにはsignificantIndentationWidthの共通の最小幅1を使います。
 tabWidthが0でも同じで、agentflow本文も同じ最小幅を使います。

@@ -2087,7 +2087,7 @@ YAML formatter where that is safe (see
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
-frontmatter-yaml/closing-delimiter-whitespace-kept] [fixture:
+frontmatter-yaml/closing-delimiter-whitespace] [fixture:
 frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/less-than-before-other-formatted] [fixture:
 frontmatter-yaml/comment-after-frontmatter-before-header]

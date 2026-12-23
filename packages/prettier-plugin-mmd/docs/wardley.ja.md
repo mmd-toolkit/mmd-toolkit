@@ -3618,7 +3618,10 @@ Prettier が整形するどのファイルの YAML も同じです。
 `title: 'Map'` は `title: "Map"` に、
 `config: {wardley: {width: 600}}` は `config: { wardley: { width: 600 } }`
 に印字します。
-不正な YAML、字下げした囲みの区切り、区切りの余白、HTML の危険、
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
+不正な YAML、字下げした囲みの区切り、HTML の危険、
 整形で囲みの区切りを作る本文は書かれたまま保ちます。
 [フロントマター](./compatibility.ja.md#フロントマター)は、
 HTML の危険の理由（mermaid.js は HTML タグの中の `="..."` を、

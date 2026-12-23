@@ -2228,7 +2228,7 @@ flowchart と同じです。
 [corpus fixture: state/div-html-tag-starts-in-frontmatter-description]
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
 
 入力

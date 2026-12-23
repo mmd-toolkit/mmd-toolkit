@@ -5421,13 +5421,19 @@ Prettier の YAML 整形で整形します。
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-`---` の行は、行末の空白とタブも含めて、書かれたまま残します。
+`---` の行は、行末の空白とタブを除いて印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
+Prettier も Markdown と CSS のフロントマターをこう印字します。
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 Prettier が YAML として読めないときと、`---` の行が字下げされているときは、
 YAML を書かれたまま残します。
-`---` の行は書かれたまま残すので、
+`---` の行の字下げは残すので、
 字下げされた `---` の行の間で本文だけが 1 桁目にあると、崩れて見えるからです。
 整形した YAML の行に `---` の行があって、
 フロントマターを途中で終わらせるときも、書かれたまま残します。

@@ -1575,14 +1575,15 @@ kanban
 
 The YAML between the `---` lines is formatted by Prettier's YAML formatter, as
 Prettier does for YAML anywhere
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `---`
-lines are kept as written (see [Frontmatter](./compatibility.md#frontmatter)). A
-frontmatter that is not valid YAML, one whose `---` lines are indented, one that
-holds a `<` which may start an HTML tag, and one whose formatted YAML would hold
-a `---` line stay as written. Whitespace after the closing `---` stays too. A
-comment or a directive between the frontmatter and the header stays, at the
-first column; the board after it is formatted as usual. YAML formatting does not
-reach a data block; only its eligible margins move (see
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. A frontmatter
+that is not valid YAML, one whose `---` lines are indented, one that holds a `<`
+which may start an HTML tag, and one whose formatted YAML would hold a `---`
+line stay as written. A comment or a directive between the frontmatter and the
+header stays, at the first column; the board after it is formatted as usual.
+YAML formatting does not reach a data block; only its eligible margins move (see
 [Data blocks](#data-blocks)).
 
 [fixture: frontmatter-yaml/formatted] [fixture:
@@ -1590,9 +1591,8 @@ frontmatter-yaml/frontmatter-malformed] [fixture:
 frontmatter-yaml/frontmatter-indented-kept] [fixture:
 frontmatter-yaml/frontmatter-html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [test: kanban:
-closing-delimiter-whitespace-kept] [fixture:
-frontmatter-yaml/comment-and-directive] [fixture:
-frontmatter-yaml/comment-and-directive-indented]
+closing-delimiter-whitespace] [fixture: frontmatter-yaml/comment-and-directive]
+[fixture: frontmatter-yaml/comment-and-directive-indented]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/kanban/frontmatter-yaml/formatted-input.mmd)):

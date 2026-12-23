@@ -162,8 +162,8 @@ function withLineFeeds(text: string): string {
 }
 
 /**
- * How the frontmatter changed from `before` to `after`, or null when it is
- * as written or as Prettier's YAML formatter prints its body with the chosen
+ * How the frontmatter changed from `before` to `after`, or null when its body
+ * is as written or as Prettier's YAML formatter prints it with the chosen
  * options and at least one indentation character per level, which is what
  * the printer does where that is safe (docs/compatibility.md, Frontmatter).
  * Prettier keeps the value of the YAML, so the values mermaid.js derives
@@ -180,10 +180,7 @@ export async function describeFrontmatterChange(
   if (written === null || printed === null) {
     return written === printed ? null : "the frontmatter appears or goes"
   }
-  if (
-    withLineFeeds(before.slice(...written.range)) ===
-    withLineFeeds(after.slice(...printed.range))
-  ) {
+  if (withLineFeeds(written.value) === withLineFeeds(printed.value)) {
     return null
   }
   const formatted = await prettier.format(written.value, {

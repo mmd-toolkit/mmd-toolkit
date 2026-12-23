@@ -1282,8 +1282,10 @@ ishikawa
 
 ### Frontmatter YAML
 
-Shared guarded Prettier YAML formatting formats safe configuration while
-retaining delimiters and closing padding.
+Shared guarded Prettier YAML formatting formats safe configuration. The `---`
+lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-yaml] [fixture:
 ishikawa/frontmatter-yaml/frontmatter-width-config] [fixture:

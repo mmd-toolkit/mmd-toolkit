@@ -3015,15 +3015,17 @@ railroad-peg-beta
 ### Frontmatter yaml
 
 Only safe real leading frontmatter uses the shared guarded YAML formatter. It
-chooses the YAML that Prettier prints while preserving embedded effects.
-Malformed YAML, indented fences, closer padding, HTML-quote hazards, fences that
-formatting would create in the body and retained-prefix YAML stay written. An
-indented fence, a fence line that formatting would create, and an HTML-quote
-hazard stay written for the reasons under
-[Frontmatter](./compatibility.md#frontmatter). The YAML that is formatted is
-printed as Prettier prints YAML, with `key: value` for the colon of a key (rule
-1). YAML nesting and block scalars use the shared positive minimum at tabWidth
-zero. Native hidden YAML is opaque and never enters this path.
+chooses the YAML that Prettier prints while preserving embedded effects. The
+`---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. Malformed
+YAML, indented fences, HTML-quote hazards, fences that formatting would create
+in the body and retained-prefix YAML stay written. An indented fence, a fence
+line that formatting would create, and an HTML-quote hazard stay written for the
+reasons under [Frontmatter](./compatibility.md#frontmatter). The YAML that is
+formatted is printed as Prettier prints YAML, with `key: value` for the colon of
+a key (rule 1). YAML nesting and block scalars use the shared positive minimum
+at tabWidth zero. Native hidden YAML is opaque and never enters this path.
 
 [fixture: railroad/frontmatter-yaml/abnf-padding]
 

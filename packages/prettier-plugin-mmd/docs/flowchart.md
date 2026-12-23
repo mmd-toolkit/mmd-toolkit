@@ -5142,14 +5142,19 @@ as YAML is the formatter's job.
 
 [fixture: frontmatter-yaml/compat-unknown-config-formatted]
 
-The `---` lines are kept as written, with the spaces and tabs at the end of
-each.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS.
 
-[fixture: frontmatter-yaml/closing-delimiter-whitespace-kept]
+[fixture: frontmatter-yaml/closing-delimiter-whitespace] [fixture:
+frontmatter-yaml/padded-indented-delimiters] [fixture:
+frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
+frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
+frontmatter-yaml/padded-delimiters-before-kept-text]
 
 The YAML is kept as written when Prettier cannot read it, and when the `---`
-lines are indented: the `---` lines are kept as written, and a body at the first
-column between indented `---` lines would look broken. It is also kept as
+lines are indented: the `---` lines keep their indentation, and a body at the
+first column between indented `---` lines would look broken. It is also kept as
 written when a line of the formatted YAML is a `---` line, which would end the
 frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
 `---` and `!!map` on two lines. It is also kept as written when it contains a
