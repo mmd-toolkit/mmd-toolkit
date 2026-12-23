@@ -2060,9 +2060,10 @@ spaces and tabs on each side of each part, including beside the text.
 arrow-spacing/directive-in-text-between-arrows]
 
 A label between `|` touches the arrow and its `|`, and an edge id touches its
-`@` and the arrow. The examples in the documentation of the pinned mermaid.js
-write both touching the arrow and never apart from it, so
-[rule 3](./printed-form.md#3-a-spelling) gives that form for spaces and tabs.
+`@` and the arrow. Apart from the arrow, such a label or id would read as a
+thing of its own, while mermaid.js reads each as a part of that arrow, so
+touching, the text reads better (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
 arrow-spacing/edge-id-with-labels] [fixture:

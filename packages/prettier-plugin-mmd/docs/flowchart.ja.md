@@ -2149,9 +2149,12 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
-固定した版の mermaid.js の文書の例は、どちらも矢印に接して書き、
-離して書くことがないので、[規則 3](./printed-form.ja.md#3-綴り) により、
-空白とタブは入れません。
+矢印から離すと、ラベルや id は別のものに読めますが、
+mermaid.js はどちらもその矢印の一部として読むので、
+接している方が読みやすくなります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds]
 [fixture: arrow-spacing/edge-id-with-labels]
