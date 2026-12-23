@@ -7196,18 +7196,21 @@ diagram type. The table gives what each group of diagram types prints after
 a tab, and `as written` stands for the written title). The Langium types are a
 pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph,
 a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, and a
-railroad diagram; every type of a group prints the form of its column. A pie
-chart is left out of the rows marked `but a pie chart`, and the `accDescr:` line
-of a pie chart and of a gitGraph out of the rows of the second table marked
-likewise: the form that they keep is stated with the pie rules. The nine rows
-`T\u2028`, `T  \u2028`, `T\u2029`, `T\u2028  `, `\u2028%%{x}%%`,
-`\u2029%%{x}%%`, `T\u2028%%{x}%%`, `T %%{x}%%\u2028  `, and `T %%{x}%%\u2029  `
-are for a title that a statement follows directly or after which the text ends.
+railroad diagram; the forms marked (c) omit the written line-end spaces and tabs
+where `%%` starts a comment, under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Where `%%` is value
+text, its written line-end spaces and tabs remain in the shown form. A pie chart
+is left out of the rows marked `but a pie chart`, and the `accDescr:` line of a
+pie chart and of a gitGraph out of the rows of the second table marked likewise:
+the form that they keep is stated with the pie rules. The nine rows `T\u2028`,
+`T  \u2028`, `T\u2029`, `T\u2028  `, `\u2028%%{x}%%`, `\u2029%%{x}%%`,
+`T\u2028%%{x}%%`, `T %%{x}%%\u2028  `, and `T %%{x}%%\u2029  ` are for a title
+that a statement follows directly or after which the text ends.
 
 | Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn                     | C4                       |
 | ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | ------------------------ | ------------------------ |
 | `T  %%{x}%%  `                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
-| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c  `              | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written               | as written               |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)            | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | as written               | as written               |
 | `T %%{x}%%\u00a0`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T %%{x}%%\u3000`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T %%{x}%%\u2003`              | as written                      | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -7223,8 +7226,8 @@ are for a title that a statement follows directly or after which the text ends.
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\t%%{x}%%\t`                 | `T %%{x}%%`                     | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
 | `T\u00a0%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
-| `T  %% c  `                    | `T %% c  `                      | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
-| `T %%{x}%% %% c  `             | as written                      | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
+| `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
 | `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
 | `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
@@ -7236,8 +7239,8 @@ are for a title that a statement follows directly or after which the text ends.
 | `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
-| `%%{x}%%  %% c  `              | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
-| `%%{x}%%  %%{y}%%  %% c  `     | as written                      | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c  ` | `%%{x}%% %%{y}%% %% c  ` |
+| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)    | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c  ` | `%%{x}%% %%{y}%% %% c  ` |
 | `T %% c %%{x}%%`               | as written                      | as written             | as written                         | as written               | as written               |
 | `T %%{x}%%\u00a0%% c`          | as written                      | as written             | as written                         | as written               | as written               |
 | `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`        | as written             | as written                         | as written               | as written               |
@@ -7247,11 +7250,11 @@ are for a title that a statement follows directly or after which the text ends.
 | `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
-| `  %% c  `                     | `%% c  `                        | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
+| `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written               | as written               |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| a space and `%%{x}%%  %% c  `  | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
-| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
+| a space and `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
 | `T\u2003%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
@@ -7278,8 +7281,8 @@ are for a title that a statement follows directly or after which the text ends.
 | `\u000cT`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
 | `T\u000c`                      | `T`                             | `T`                    | as written                         | as written               | as written               |
 | `\u00a0%%{x}%%%% c`            | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | as written                         | as written               | as written               |
-| `\u00a0%%{x}%%  %% c  `        | as written                      | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | as written               | as written               |
-| `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
+| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | as written               | as written               |
+| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
 | `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 
@@ -7297,9 +7300,10 @@ ending after it] [test: a radar chart: a U+2028 before a directive that is the
 whole title, with the text ending after it] [test: a radar chart: a U+2029
 before a directive that is the whole title, with the text ending after it]
 
-In the Langium types, a `%%` after the text of a title starts a comment, and the
-text of the comment, the runs of whitespace inside it included, stays as written
-(`title T %% c  %%{x}%%` keeps the two spaces after `c`):
+Where a `%%` after the text of a title starts a comment in the Langium types,
+the text of the comment, the runs of whitespace inside it included, stays as
+written apart from spaces and tabs at the end of a line (`title T %% c  %%{x}%%`
+keeps the two spaces after `c`):
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written.
 
@@ -7333,48 +7337,49 @@ leaves out the character and the spaces, a Gantt chart, a user journey, a
 timeline, a sequence diagram, a Venn diagram, and a C4 diagram leave out the
 spaces and keep the character, and the Langium types keep both.
 
-A title of `%%` text only (`  %% c  `) is printed `%% c  ` by the Langium types,
-which keep the spaces after the comment that they read there, and `%% c` by the
-other types; a no-break space before the `%%` is left out by the Langium types
-and a quadrant chart and stays in the other types.
+A title of `%%` text only (`  %% c  `) is printed `%% c` where `%%` starts a
+comment; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs at the end of a comment line. A no-break space before the `%%`
+is left out by the Langium types and a quadrant chart and stays in the other
+types.
 
 A title of directives and `%%` text only (`%%{x}%%  %% c  `, and the same with
 two directives) is printed `%%{x}%%%% c` in a quadrant chart, a Gantt chart, a
-user journey, a timeline, and a sequence diagram, as `%%{x}%% %% c  ` in a Venn
-diagram and a C4 diagram, which keep the spaces after the comment, and stays as
-written in the other types: the forms are drawn the same in every version that
-counts (see
+user journey, a timeline, and a sequence diagram, as `%%{x}%%  %% c` by the
+Langium types where `%%` starts a comment, and as `%%{x}%% %% c  ` in a Venn
+diagram and a C4 diagram, which keep the spaces after the comment: the forms are
+drawn the same in every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Where the `%%` touches the directive, spaces and tabs before the directive of
 such a title (` %%{x}%%%% c`) are left out by every type; with spaces between
-the directive and the `%%` (`%%{x}%%  %% c `), the Langium types keep the title
-as written, a Venn diagram and a C4 diagram print `%%{x}%% %% c `, and the other
-types print `%%{x}%%%% c`. A U+2028 or a U+2029 before the directive of such a
-title (`title`, a space, a U+2028, a space, and `%%{x}%%%% c`), with the comment
-touching the directive or with spaces between them, keeps the title as written
-or moves the directive and the comment to a line of their own, by what follows
-the title: the table below gives it for the lines after the title that its first
-column names, with the Langium types but a treeView, a treeView, a quadrant
-chart, and the other types (a Gantt chart, a user journey, a timeline, a
-sequence diagram, a Venn diagram, and a C4 diagram) as columns. `moved` prints
-the text as if the U+2028 were a line break after `title`: `title`, the U+2028,
-and `%%{x}%%%% c` are printed `title` and `%%{x}%%%% c` on the next line (a
-treeView prints the directive at the first column, as it prints a line of a
-directive there), with one space between the directive and the comment where
-spaces stood there, and the lines after it printed as usual. A row without a
-statement is followed by the end of the text. When a Gantt chart ends after a
-`title` line with U+2028 before a directive and a comment, the separator
-supplies the text required after the first whitespace character. Moving the
-directive and comment to another line leaves a bare `title`, which mermaid.js
-rejects, so the separator, directive, and comment stay on the title line. The
-table is for one title line and for the lines after it that its first column
-writes. The title line is `title`, a space, one U+2028 or U+2029, a space or
-nothing, a directive that holds no line break, no `;`, no U+2028, and no U+2029,
-and a comment that holds no `;`, written `%%{x}%%%% c` or `%%{x}%%  %% c  `, and
-nothing else. A title of a directive without a comment is outside this table:
-the first table above states its rows `\u2028%%{x}%%` and `\u2029%%{x}%%`, where
-a statement follows the title directly or the text ends after it, and no other
-form of it that holds a U+2028 or a U+2029.
+the directive and the `%%` (`%%{x}%%  %% c `), the Langium types print
+`%%{x}%%  %% c` where `%%` starts a comment, a Venn diagram and a C4 diagram
+print `%%{x}%% %% c `, and the remaining types print `%%{x}%%%% c`. A U+2028 or
+a U+2029 before the directive of such a title (`title`, a space, a U+2028, a
+space, and `%%{x}%%%% c`), with the comment touching the directive or with
+spaces between them, keeps the title as written or moves the directive and the
+comment to a line of their own, by what follows the title: the table below gives
+it for the lines after the title that its first column names, with the Langium
+types but a treeView, a treeView, a quadrant chart, and the other types (a Gantt
+chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
+diagram) as columns. `moved` prints the text as if the U+2028 were a line break
+after `title`: `title`, the U+2028, and `%%{x}%%%% c` are printed `title` and
+`%%{x}%%%% c` on the next line (a treeView prints the directive at the first
+column, as it prints a line of a directive there), with one space between the
+directive and the comment where spaces stood there, and the lines after it
+printed as usual. A row without a statement is followed by the end of the text.
+When a Gantt chart ends after a `title` line with U+2028 before a directive and
+a comment, the separator supplies the text required after the first whitespace
+character. Moving the directive and comment to another line leaves a bare
+`title`, which mermaid.js rejects, so the separator, directive, and comment stay
+on the title line. The table is for one title line and for the lines after it
+that its first column writes. The title line is `title`, a space, one U+2028 or
+U+2029, a space or nothing, a directive that holds no line break, no `;`, no
+U+2028, and no U+2029, and a comment that holds no `;`, written `%%{x}%%%% c` or
+`%%{x}%%  %% c  `, and nothing else. A title of a directive without a comment is
+outside this table: the first table above states its rows `\u2028%%{x}%%` and
+`\u2029%%{x}%%`, where a statement follows the title directly or the text ends
+after it, and no other form of it that holds a U+2028 or a U+2029.
 
 [test: pie title with U+2028 before its only directive and a statement after it]
 [test: pie title with U+2029 before its only directive and a statement after it]
@@ -7614,19 +7619,20 @@ form feed or a no-break space before a directive and a comment that make the
 whole title]
 
 A `%% c` at the end of a title with whitespace after it (`T  %%{x}%%  %% c  `)
-is printed `T %%{x}%% %% c  ` by the Langium types, `T  %%{x}%%  %% c` by a
-quadrant chart, a Gantt chart, a user journey, a timeline, and a sequence
-diagram, and as written by a Venn diagram and a C4 diagram (the second row of
-the first table). The quadrant chart, the Gantt chart, the user journey, the
+is printed `T %%{x}%% %% c` by the Langium types where `%%` starts a comment,
+`T  %%{x}%%  %% c` by a quadrant chart, a Gantt chart, a user journey, a
+timeline, and a sequence diagram, and as written by a Venn diagram and a C4
+diagram (the second row of the first table). The Langium types that read `%% c`
+as a comment, the quadrant chart, the Gantt chart, the user journey, the
 timeline, and the sequence diagram leave it out.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
 the end of a line, and the exception for the spaces and tabs at the end of a
-title covers the change. The Langium types, a Venn diagram, and a C4 diagram
-keep it as written. The runs before the directive and before the `%% c` stay in
-the types that read the `%% c` as text of the title (a quadrant chart, a Gantt
-chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
-diagram). The Db of the pinned version holds them. The Langium types print one
-space before each, as rule 1 gives it for spaces and tabs.
+title covers the change. A Venn diagram and a C4 diagram keep it as written. The
+runs before the directive and before the `%% c` stay in the types that read the
+`%% c` as text of the title (a quadrant chart, a Gantt chart, a user journey, a
+timeline, a sequence diagram, a Venn diagram, and a C4 diagram). The Db of the
+pinned version holds them. The Langium types print one space before each, as
+rule 1 gives it for spaces and tabs.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -7736,13 +7742,19 @@ At the start, a quadrant chart, a Gantt chart, a user journey, a timeline, a
 sequence diagram, and a C4 diagram leave out every such character, a U+2028 and
 a U+2029 included (`\u2028T` and `\u2029T` in the table); a U+2028 or a U+2029
 that a directive follows stays. The `accTitle:` line of a pie chart and of a
-gitGraph stays as written in the rows with a comment that stands after the text
-or after a directive, after two directives, or after a tab
-(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
-no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
-U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since some of
-the versions that count read the `%%` and what follows as part of the title and
-draw other text for the form of the column (see the pie and gitGraph row of
+gitGraph stays as written apart from spaces and tabs at the end of the comment
+in the rows with a comment that stands after the text or after a directive,
+after two directives, or after a tab (`T  %%{x}%%  %% c  `, `T`, a no-break
+space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
+`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
+form feed, or U+FEFF, `%% c`), since some of the versions that count read the
+`%%` and what follows as part of the title and draw other text for the form of
+the column (see the pie and gitGraph row of (`T  %%{x}%%  %% c  `, `T`, a
+no-break space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
+`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
+form feed, or U+FEFF, `%% c`), since some of the versions that count read the
+`%%` and what follows as part of the title and draw other text for the form of
+the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
@@ -7765,7 +7777,7 @@ an accDescr: line]
 | Written after `accTitle: ` or `accDescr: ` | Langium types                                                        | quadrant, Gantt, journey, timeline, sequence, C4    |
 | ------------------------------------------ | -------------------------------------------------------------------- | --------------------------------------------------- |
 | `T  %%{x}%%  `                             | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
-| `T  %%{x}%%  %% c  `                       | `T %%{x}%% %% c  `                                                   | `T  %%{x}%%  %% c`                                  |
+| `T  %%{x}%%  %% c  `                       | `T %%{x}%% %% c` (c)                                                 | `T  %%{x}%%  %% c`                                  |
 | `T %%{x}%%\u00a0`                          | as written                                                           | `T %%{x}%%`                                         |
 | `T %%{x}%%\u3000`                          | as written                                                           | `T %%{x}%%`                                         |
 | `T %%{x}%%\u2003`                          | as written                                                           | `T %%{x}%%`                                         |
@@ -7781,8 +7793,8 @@ an accDescr: line]
 | `T\u2003%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\t%%{x}%%\t`                             | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\u00a0%% c`                              | `T %% c` but the `accDescr:` of a pie chart and of a gitGraph        | as written                                          |
-| `T  %% c  `                                | `T %% c  `                                                           | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
-| `T %%{x}%% %% c  `                         | as written                                                           | `T %%{x}%% %% c`                                    |
+| `T  %% c  `                                | `T %% c` (c)                                                         | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
+| `T %%{x}%% %% c  `                         | `T %%{x}%% %% c` (c)                                                 | `T %%{x}%% %% c`                                    |
 | `T\u00a0%%{x}%%%% c`                       | `T %%{x}%%%% c` but the `accDescr:` of a pie chart and of a gitGraph | as written                                          |
 | `T %%{x}%%\u2028  `                        | as written                                                           | `T %%{x}%%`                                         |
 | `T %%{x}%%\u2029  `                        | as written                                                           | `T %%{x}%%`                                         |
@@ -7799,7 +7811,7 @@ an accDescr: line]
 | `T\u2028`                                  | `T`                                                                  | `T`                                                 |
 | `T  \u2028`                                | `T`                                                                  | `T`                                                 |
 | `T\u2029`                                  | `T`                                                                  | `T`                                                 |
-| `%%{x}%%  %% c  `                          | as written                                                           | `%%{x}%%%% c`                                       |
+| `%%{x}%%  %% c  `                          | `%%{x}%%  %% c` (c)                                                  | `%%{x}%%%% c`                                       |
 | `%%{x}%%\u00a0%% c`                        | as written                                                           | `%%{x}%%%% c`                                       |
 | `%%{x}%%\u3000%% c`                        | as written                                                           | `%%{x}%%%% c`                                       |
 | `%%{x}%%\u2003%% c`                        | as written                                                           | `%%{x}%%%% c`                                       |
@@ -8795,9 +8807,9 @@ without `T` and the spaces before the directive.
 
 | Texts                                                                                                                                                                                         | `T  %%{init: {\n}}%%` | `T  %%{init: {a;b}}%%` | `T  %%{init: {\u2028}}%%` | `T  %%{init: {\n}}%%  ` | `T  %%{init: {a;b}}%%  ` | `T  %%{init: {a;\nb}}%%  ` | `T  %%{init: {\u2028}}%%  ` | `%%{init: {\n}}%%  T  `  | `%%{init: {a;b}}%%  T  ` | `%%{init: {a;\nb}}%%  T  ` | `T  %%{init: {\n}}%%  %% c  ` | `T  %%{init: {a;b}}%%  %% c  ` | `T  %%{init: {\n}}%%%% c` | `T  %%{init: {a;b}}%%%% c` | `%%{init: {a;b}}%%T  ` | `%%{init: {a;\nb}}%%T  ` |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------- | ------------------------- | ----------------------- | ------------------------ | -------------------------- | --------------------------- | ------------------------ | ------------------------ | -------------------------- | ----------------------------- | ------------------------------ | ------------------------- | -------------------------- | ---------------------- | ------------------------ |
-| the `title`, `accTitle:`, and `accDescr:` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram | as without it         | as without it          | as written                | as written              | as written               | as written                 | as written                  | as without it            | as without it            | as without it              | as written                    | as written                     | as without it             | as without it              | as without it          | as without it            |
-| the `title` of a Wardley map and of a railroad diagram                                                                                                                                        | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | `%%{init: {a;b}}%% T`    | `%%{init: {a;\nb}}%% T`    | as written                    | as written                     | as without it             | as written                 | `%%{init: {a;b}}%% T`  | `%%{init: {a;\nb}}%% T`  |
-| the `accTitle:` and `accDescr:` of a Wardley map and of a railroad diagram                                                                                                                    | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | as without it            | as without it              | as written                    | as written                     | as without it             | as written                 | as without it          | as without it            |
+| the `title`, `accTitle:`, and `accDescr:` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram | as without it         | as without it          | as written                | as written              | as written               | as written                 | as written                  | as without it            | as without it            | as without it              | spaces after it left out      | spaces after it left out       | as without it             | as without it              | as without it          | as without it            |
+| the `title` of a Wardley map and of a railroad diagram                                                                                                                                        | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | `%%{init: {a;b}}%% T`    | `%%{init: {a;\nb}}%% T`    | spaces after it left out      | spaces after it left out       | as without it             | as written                 | `%%{init: {a;b}}%% T`  | `%%{init: {a;\nb}}%% T`  |
+| the `accTitle:` and `accDescr:` of a Wardley map and of a railroad diagram                                                                                                                    | as without it         | as written             | as written                | as written              | as written               | as written                 | as written                  | as without it            | as written               | as written                 | spaces after it left out      | spaces after it left out       | as without it             | as written                 | as written             | as written               |
 | the `title` of a quadrant chart                                                                                                                                                               | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | spaces after it left out    | spaces after it left out | as without it            | spaces after it left out   | as without it                 | as without it                  | as without it             | as without it              | as without it          | `%%{init: {a;\nb}}%%T`   |
 | the `accTitle:` and `accDescr:` of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram; the last event of a line of a timeline                  | as without it         | as without it          | as written                | as without it           | as without it            | as without it              | spaces after it left out    | as without it            | as without it            | as without it              | as without it                 | as without it                  | as without it             | as without it              | as without it          | as without it            |
 | the `title` of a Gantt chart, a user journey, a timeline, and a sequence diagram; the date format and the axis format of a Gantt chart                                                        | as without it         | as without it          | as written                | as written              | as without it            | as written                 | spaces after it left out    | as written               | as without it            | as written                 | as written                    | as without it                  | as without it             | as without it              | as without it          | as written               |
@@ -15447,9 +15459,25 @@ block holds, or would not be read as the block is:
   keeps its block form because changing it to an empty colon form changes the
   accessible text in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  A block that holds only a directive stays a block, and the formatter prints
-  `accDescr {%%{init: {}}%% }` as `accDescr { %%{init: {}}%%}`; a directive on a
-  line of its own keeps its lines.
+  A block that holds only directives stays a block. Where no line break stands
+  inside its braces outside the directives, it has no space inside them:
+  `accDescr { %%{init: {}}%% }` is printed `accDescr {%%{init: {}}%%}`, and
+  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a
+  directive is the same kind of mark as a block comment (`/* c */`), and
+  Prettier prints `x = {  /* c */  };` as `x = {/* c */};` and
+  `x = a/* c *//* d */+b;` as `x = a /* c */ /* d */ + b;`. A comment or a
+  statement after the `}` does not change this form. The whitespace beside the
+  directives that is neither spaces nor tabs, such as a no-break space, is left
+  out as well: mermaid.js reads the description without the whitespace at its
+  ends, and such a block holds no text for it to surround. A line break inside a
+  directive changes nothing of this: `accDescr { %%{x:`, a line break, and
+  `1}%% }` is printed without the two spaces. Whitespace that holds a U+2028 or
+  a U+2029 stays as written, and in a diagram type other than state only it
+  does: `accDescr {`, a U+2028, and `%%{init: {}}%% }` keeps the U+2028 and
+  leaves out the space before the `}`. A state diagram keeps such a line as
+  written as a whole, that space too (see
+  [Line separators](./state.md#line-separators)).
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
@@ -15457,7 +15485,38 @@ flowchart/db-acc-descr-empty-replaces]
 [fixture: flowchart/accessibility-lines/empty-block-tight] [fixture:
 flowchart/accessibility-lines/empty-block-spaced] [fixture:
 flowchart/accessibility-lines/empty-block-directive-kept] [fixture:
-flowchart/accessibility-lines/empty-block-directive-line-kept]
+flowchart/accessibility-lines/empty-block-directive-line-kept] [fixture:
+flowchart/accessibility-lines/empty-block-directive-space-before-removed]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-space-after-removed]
+[fixture: flowchart/accessibility-lines/empty-block-two-directives-one-space]
+[fixture:
+flowchart/accessibility-lines/empty-block-touching-directives-one-space]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
+[fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+[fixture:
+flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
+[fixture: state/multi-line-values/empty-description-directive-then-comment]
+[test: graph accessibility: flowchart directive-block-unicode-spaces] [test:
+graph accessibility: flowchart directive-block-line-separator] [test: graph
+accessibility: flowchart directive-block-line-separator-before] [test: graph
+accessibility: flowchart directive-block-line-separator-between] [test: graph
+accessibility: flowchart directive-block-at-text-end] [fixture:
+architecture/description-blocks/empty-block-directive-braces] [fixture:
+block/empty-description-blocks/empty-block-directive-braces] [fixture:
+cynefin/description-blocks/empty-block-directive-braces] [fixture:
+gitgraph/title-and-common-values/empty-block-directive-braces] [fixture:
+info/description-blocks/empty-block-directive-braces] [fixture:
+packet/description-blocks/empty-block-directive-braces] [fixture:
+quadrant/empty-description-blocks/empty-block-directive-braces] [fixture:
+radar/description-blocks/empty-block-directive-braces] [fixture:
+railroad/description-blocks/empty-block-directive-braces] [fixture:
+sequence/multi-line-values/empty-block-directive-braces] [fixture:
+treemap/description-blocks/empty-block-directive-braces] [fixture:
+wardley/accessibility/empty-block-directive-braces] [fixture:
+xychart/empty-description-blocks/empty-block-directive-braces]
 
 - The block is not closed. In a flowchart, an unclosed `accDescr {a` stays as
   written because converting it to `accDescr: a` changes the accessible text in
@@ -22209,10 +22268,12 @@ railroad/quotes/peg-empty-and-text] [fixture: railroad/repeats/abnf-spellings]
 railroad/special-sequences/ebnf-content] [fixture:
 railroad/multiline-values/peg-columns] [fixture: railroad/predicates/peg-nested]
 
-Comment forms and contents remain written: all four dialects have `%%`, IR has C
-comments, EBNF has C and ISO comments, ABNF has semicolon line comments and PEG
-has hash line comments. LS/PS remain native line-comment content. The text of a
-comment stays as written, since mermaid.js does not read it (see
+Comment forms remain written: all four dialects have `%%`, IR has C comments,
+EBNF has C and ISO comments, ABNF has semicolon line comments and PEG has hash
+line comments. LS/PS remain native line-comment content. The text of a comment
+stays as written apart from the spaces and tabs that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes at the end of
+a line; a `%%` with only whitespace after it keeps that whitespace (see
 [Comments](./railroad.md#comments)). A bare ABNF `;` is punctuation; its
 terminator must meet LF or EOF immediately. Every rule's required visible `;`
 stays attached where safe. Ordinary IR rules retain semicolons inside values

@@ -894,8 +894,11 @@ the text, is printed as `accDescr {` with no `}`, as in
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
 comment and directive lines one level deeper than the line that opens the
 description block, and its closing `}` at the opening line's level, as Prettier
-prints the lines inside a block and its closing line.
+prints the lines inside a block and its closing line. A block on one line that
+holds only directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
+[fixture: xychart/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside] [fixture:
@@ -1152,7 +1155,7 @@ comments/comment-line-before-the-header] [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text] [fixture:
 comments/comment-lines-and-empty-lines] [fixture: comments/bare-percent-comment]
 [fixture:
-comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.

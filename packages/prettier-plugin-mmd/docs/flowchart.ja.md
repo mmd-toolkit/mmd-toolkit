@@ -4052,12 +4052,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/before-header] [fixture: comments/before-end]
 [fixture: comments/at-end-of-text]
 
-コメントのテキストは、末尾の空白も含めて書かれたまま残します。
+コメントのテキストは書かれたまま残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行末の空白とタブは落とします。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
-mermaid.js は読みません。
 ほかに文字のないコメント行は、`%% ` を保ちます。
 対象にする版の mermaid.js のすべてが、`%%` を名前が `%%` の頂点として読み、
 別の図を描くためです。
@@ -4068,7 +4069,9 @@ mermaid.js は読みません。
 [fixture: comments/trailing-whitespace-kept]
 [fixture: comments/leading-whitespace-kept]
 [fixture: comments/statement-text-kept] [fixture: comments/directive-text-kept]
-[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
+[fixture:
+multi-line-values/accdescr-block-comment-line-spaces-in-subgraph]
 
 入力
 ([comments/indented-input.mmd](../tests/fixtures/flowchart/comments/indented-input.mmd)):

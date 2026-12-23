@@ -875,8 +875,11 @@ defines. A directive that touches both braces of such a block stays touching
 them. It stands on a line of its own, also after the header and after another
 statement, where the grammar takes it: mermaid.js reads it as nothing wherever
 it stands, and the grammar takes it where a statement starts and after the last
-unit of a statement.
+unit of a statement. A block on one line that holds only directives has no space
+inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
+[fixture: quadrant/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:
 empty-description-blocks/blank-lines-inside] [fixture:
@@ -1150,7 +1153,7 @@ comments/comment-line-before-the-header] [fixture: comments/comment-line-only]
 [fixture: comments/comment-mark-in-an-accessibility-text] [fixture:
 comments/comment-lines-and-empty-lines] [fixture: comments/bare-percent-comment]
 [fixture:
-comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
+comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on the line of the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for

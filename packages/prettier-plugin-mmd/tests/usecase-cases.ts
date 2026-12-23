@@ -154,7 +154,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: terminal-comment-tab",
     id: "usecase/comments/terminal-comment-tab",
     input: "usecase-beta\nTask\n%% tail\t",
-    output: "usecase-beta\n  Task\n  %% tail\t\n",
+    output: "usecase-beta\n  Task\n  %% tail\n",
     options: {},
   },
   {
@@ -903,7 +903,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028 and a comment at the end of the text after the text of an accTitle line",
     id: "usecase/line-terminators/acctitle-u2028-comment-at-end",
     input: "usecase-beta\nactor B\naccTitle  :   Title   \u2028 %% c  ",
-    output: "usecase-beta\n  actor B\n  accTitle: Title\n  %% c  \n",
+    output: "usecase-beta\n  actor B\n  accTitle: Title\n  %% c\n",
     options: {},
   },
   {

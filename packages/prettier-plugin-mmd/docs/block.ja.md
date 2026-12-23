@@ -2113,7 +2113,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 この閉じ行の段を与えます。
 規則 1 は、これらの独立した注釈類にも、1 段内側の段を与えます。
 Db が字下げを持たない、ブロックの中の行だからです。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: block/empty-description-blocks/empty-block-directive-braces]
 [fixture: empty-description-blocks/trivia-continuations]
 
 ヘッダーの後でも、2 つのノードの間でも、自分の行に置きます。

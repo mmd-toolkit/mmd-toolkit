@@ -1567,8 +1567,10 @@ written columns apart from the eligible first-row margin, including empty or
 whitespace-only edge lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block. The
-whitespace after the id on the header line is dropped; after a comment or
-directive on that line it stays as written.
+whitespace after the id on the header line is dropped; after a directive on that
+line it stays as written. Spaces and tabs at the end of a comment on that line
+are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+except where only whitespace follows `%%`.
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-kept] [fixture:
@@ -2092,7 +2094,9 @@ revisions: state empty-description-nbsp]
 
 Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. Unclosed blocks stay open.
+defines. Unclosed blocks stay open. A block on one line that holds only
+directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: multi-line-values/empty-description-trivia-kept] [corpus fixture:
 state/lex-acc-descr-block-unclosed]

@@ -1479,7 +1479,7 @@ Prettier prints the lines inside a block.
 [fixture: comments/kept] [corpus fixture:
 sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 [fixture: comments/block-edges-kept] [fixture: comments/text-whitespace-kept]
-[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-kept]
+[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on its line. A comment that touches stays
 touching. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one

@@ -75,8 +75,12 @@ export interface Atom {
  * gap before the label of a shape or of a link in a graph, which touches the
  * bracket or the bar before it, as Prettier prints a comment after an opening
  * bracket (docs/flowchart.md, Directives).
+ * `"braced-directives"` is the gap of braces that hold directives and nothing
+ * else: no space inside the braces, and one between the directives, as beside
+ * a block comment (docs/printed-form.md, rule 1).
  */
-export type GapRule = "space" | "none" | "single" | "after"
+export type GapRule =
+  "space" | "none" | "single" | "after" | "braced-directives"
 
 /**
  * How a line break in a gap that holds nothing but whitespace is printed:
@@ -573,7 +577,9 @@ interface StatementLine extends Line {
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
   if (rule === "space" || rule === "single") return " "
-  if (rule === "none" || rule === "after") return ""
+  if (rule === "none" || rule === "after" || rule === "braced-directives") {
+    return ""
+  }
   return next.start > previous.end ? " " : ""
 }
 
