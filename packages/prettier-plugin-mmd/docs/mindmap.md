@@ -1055,7 +1055,8 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept.
+A comment line between the frontmatter and the header is kept, as Prettier
+removes no comment of a text that it formats.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

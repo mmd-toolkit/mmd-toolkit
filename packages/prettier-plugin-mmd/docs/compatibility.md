@@ -5515,7 +5515,9 @@ same figure: the pixels were the same with the class put on a node (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A character that CSS does not read as whitespace stays, and so do the form feeds
 beside it where no `;` ends the line (see
-[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)).
+[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)), as
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written.
 
 [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -20240,7 +20242,9 @@ Quotes, empty-looking forms, apparent accessibility/style/data statements and
 inline percent text remain literals. Internal directive gaps and joined
 physical-line continuation columns stay written, including every trailing
 whitespace character other than a space or a tab, such as a no-break space, on
-ordinary and kept lines; the spaces and tabs at the end of a literal are dropped
+ordinary and kept lines, as
+[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
+is printed as written; the spaces and tabs at the end of a literal are dropped
 (see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces
 and tabs inside a literal is printed as one space, except in a literal in which
 text stands before a directive and anything but spaces, tabs, and directives

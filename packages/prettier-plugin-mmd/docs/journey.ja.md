@@ -1435,6 +1435,7 @@ Prettier が読めない YAML は書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
+Prettier は整形するテキストのコメントを消さないので、
 フロントマターとヘッダーの間のコメント行は残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
