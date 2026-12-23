@@ -318,10 +318,14 @@ in YAML, as written, and leaves out only the whitespace at the end of the line,
 as at the end of every line. A whitespace character inside the text that is no
 space or tab stays too, as Prettier keeps a U+2028 inside a block comment of
 JavaScript and CSS and inside a comment of YAML, and a comment mark with no text
-after it stays alone, as Prettier prints a `//` with nothing after it.
+after it stays alone, as Prettier prints a `//` with nothing after it. Where a
+diagram type has more than one form of comment, as an EBNF railroad diagram has
+`%% c` and `(* c *)`, each stays in the form it was written in, as Prettier
+keeps `// c` and `/* c */` in JavaScript.
 
 [test: cynefin/comments/comment-ls-native-content] [fixture:
-mindmap/comments/bare-and-brace-lines]
+mindmap/comments/bare-and-brace-lines] [fixture:
+railroad/comments/ebnf-positions]
 
 The lines between two `---` lines in the body of a diagram, which mermaid.js
 leaves out without reading them as YAML (see [Hidden yaml](./pie.md#hidden-yaml)

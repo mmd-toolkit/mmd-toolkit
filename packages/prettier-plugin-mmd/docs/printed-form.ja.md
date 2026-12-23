@@ -356,9 +356,13 @@ Prettier は、JavaScript と CSS のブロックコメントの中と、
 YAML のコメントの中の U+2028 を残す。
 後に本文がないコメントの印は、印だけを印字する。
 Prettier も、後に何もない `//` をそう印字する。
+コメントの書き方が 2 つ以上ある図種（EBNF の railroad 図の `%% c` と
+`(* c *)`）では、それぞれを書かれたままの書き方で残す。
+Prettier も、JavaScript の `// c` と `/* c */` をそのまま残す。
 
 [test: cynefin/comments/comment-ls-native-content] [fixture:
-mindmap/comments/bare-and-brace-lines]
+mindmap/comments/bare-and-brace-lines] [fixture:
+railroad/comments/ebnf-positions]
 
 図の本文の中で 2 つの `---` の行にはさまれ、
 mermaid.js が YAML として読まずに捨てる行（円グラフの
