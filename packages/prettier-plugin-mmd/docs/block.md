@@ -532,7 +532,7 @@ directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
 ` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
 gap is printed as one space (see [Line separators](#line-separators)). Where a
 line break follows a directive after a `,`, the whitespace before it stays as
-written and the next line stands one level deeper: `(right, %%{x}%%` and a line
+written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
 break stay. A run of spaces or tabs before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
