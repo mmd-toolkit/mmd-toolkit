@@ -139,8 +139,9 @@ export function c4KeptGapEnd(
 
 /**
  * The edits that leave out the spaces and tabs after the directives of a kept
- * gap that end their lines. mermaid.js needs whitespace after the last comment
- * of the gap: where no line of whitespace and no indentation of a directive
+ * gap that end their lines. Where a statement follows the gap, mermaid.js needs
+ * whitespace after the last comment of the gap: where no line of whitespace, no
+ * indentation of a directive, and no space between two directives on a line
  * gives it, the first directive after that comment keeps what follows it
  * (docs/c4.md, Trailing whitespace).
  */
@@ -151,19 +152,29 @@ export function findC4DirectiveEndEdits(
   const trivia = [...findTriviaBetween(source, start, end)]
   const lastComment = trivia.findLast((item) => item.type === "Comment")
   const needed = lastComment?.range[1] ?? start
-  let hasWhitespace = source.text
-    .slice(needed, end)
-    .split("\n")
-    .slice(1, -1)
-    .some((line) => line !== "" && line.trim() === "")
+  const tokens = source.root.tokens.filter(
+    (token) => token.type !== "Directive",
+  )
+  const next = tokens[findFirstIndex(tokens, (token) => token.range[0] >= end)]
+  let hasWhitespace =
+    next === undefined ||
+    source.text[next.range[0]] === "}" ||
+    source.text
+      .slice(needed, end)
+      .split("\n")
+      .slice(1, -1)
+      .some((line) => line !== "" && line.trim() === "")
   const edits: TextEdit[] = []
   for (const item of trivia) {
     if (item.type !== "Directive") continue
     let after = item.range[1]
     while (source.text[after] === " " || source.text[after] === "\t") after++
-    const endsLine = after > item.range[1] && source.text[after] === "\n"
+    const endsLine =
+      after > item.range[1] &&
+      (after === source.text.length || source.text[after] === "\n")
     if (endsLine) edits.push({ range: [item.range[1], after], replacement: "" })
     if (item.range[0] < needed) continue
+    if (after > item.range[1] && !endsLine) hasWhitespace = true
     const line = source.text.slice(
       lineStartOf(source, item.range[0]),
       item.range[0],
