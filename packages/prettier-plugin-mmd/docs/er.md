@@ -2228,45 +2228,56 @@ er/lex-acc-title-line-feed-after-colon] [fixture:
 multi-line-statements/acc-colon-and-brace-joined]
 
 Later text lines of an ordinary `accDescr { ... }` block stand one level inside
-its statement, replacing only ASCII spaces and tabs immediately after LF.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. The description setter
-drops that indentation; line breaks and directive interiors stay written (see
+the line that holds the `{`, replacing only ASCII spaces and tabs immediately
+after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+level: mermaid.js reads these lines without their indentation, so they are lines
+inside a block, one level deeper than the line that opens it. The description
+setter drops that indentation; directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
-which states the level and why replacing the indentation keeps the Db). Keep
-line breaks and interior blank lines, and the whitespace at the end of each line
-of text except the last one (the Db of the pinned version holds it: `x`, two
-spaces, a line break, and `y` give another accDescr than `x`, a line break, and
-`y`); a line of whitespace only becomes an empty line. Rule 1 keeps the line
-breaks between the lines of text. The formatter keeps a run of empty lines and
-the empty lines at the start and the end of the block as written. The whitespace
-at the end of the last line of text is dropped where the closer stands on a line
-of its own, and is printed as one space where the closer follows it on that
-line, since extra spaces before the closer add no information and look
-accidental. Inside a subgraph, mermaid.js also reads the text of such a block,
-without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines. What the node holds stays as written: the indentation of the
-later lines of text, a line of whitespace only and a run of empty lines among
-the lines of text, and the indentation of a directive line among them, which
-stays in the node when mermaid.js removes the directive. The formatter keeps the
-first line of text, comment lines, and directive lines at the start or the end
-of the block where they are written. It keeps the empty lines at the start and
-the end. It keeps a line of whitespace only at the start as written and prints
-one at the end as an empty line. The whitespace at the end of the last line of
-text is dropped, or printed as one space before a closer on that line, as above.
+which states the level and why replacing the indentation keeps the Db). Print
+the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. The spaces and tabs at the end of each line of text are dropped outside
+a `subgraph` (the Db of the pinned version holds them: `x`, two spaces, a line
+break, and `y` give another accDescr than `x`, a line break, and `y`, which is
+an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines). A line of whitespace only becomes an empty line. Rule 1 keeps the line
+breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, except where the node of a subgraph holds them, as said
+below, and none stands at the start or at the end of the block, as Prettier
+prints the statements of a function body. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line, since extra
+spaces before the closer add no information and look accidental. Inside a
+subgraph, mermaid.js also reads the text of such a block, without the whitespace
+at its ends, as a node of the subgraph, with the columns of its later lines.
+What the node holds stays as written: the indentation of the later lines of
+text, a line of whitespace only and a run of empty lines among the lines of
+text, and the indentation of a directive line among them, which stays in the
+node when mermaid.js removes the directive. The first line of text, the comment
+lines, and the directive lines at the start and at the end of the block are no
+part of the node, so they stand one level inside the block, as every line inside
+a block does ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level, as above), and the empty lines and the lines of whitespace only at
+the start and at the end of the block are dropped. A comment line among the
+lines of text stands there too, since mermaid.js removes it with its
+indentation. The whitespace at the end of the last line of text is dropped, or
+printed as one space before a closer on that line, as above.
 
-[fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
-er/accessibility-statements/blank-line-run-kept] [fixture:
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-dropped] [fixture:
+er/accessibility-statements/blank-line-run-collapsed] [fixture:
 er/accessibility-statements/blank-line-run-in-subgraph-kept] [fixture:
-er/accessibility-statements/first-line-in-subgraph-kept] [fixture:
-er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-kept] [fixture:
-er/accessibility-statements/comment-lines-in-subgraph-kept] [fixture:
-er/accessibility-statements/directive-line-in-subgraph-kept] [fixture:
-er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-kept]
+er/accessibility-statements/first-line-in-subgraph-aligned] [fixture:
+er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-dropped]
+[fixture: er/accessibility-statements/comment-lines-in-subgraph-aligned]
+[fixture: er/accessibility-statements/directive-line-in-subgraph-kept] [fixture:
+er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-aligned]
 [fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
 [fixture:
-er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-kept]
+er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-dropped]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines] [corpus
 fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines] [corpus fixture:
 er/lex-subgraph-nodes-acc-descr-block-comment-line] [corpus fixture:
@@ -2285,24 +2296,25 @@ A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
 which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
-any other directive line of the block, as above. The formatter keeps it where it
-is written, also at the start or the end of the block.
+any other directive line of the block, as above. At the start of the block it
+stands one level inside the block, and among the lines of text it stays as
+written.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
 accessibility-statements/unclosed-directive-line-before-the-closer-kept]
 [fixture:
-accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-kept]
+accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture:
 accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 
-A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -2328,16 +2340,17 @@ and usecase.
 
 [test: accessibility revisions: er empty-description-nbsp]
 
-Blocks with comments or directives keep their line breaks and complete contents,
-while ordinary standalone trivia aligns inside the block.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Ordinary standalone trivia aligns inside the block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level inside the block, as lines inside a block whose indentation the
 Db does not hold, also in a block without text, as
 [flowchart](./flowchart.md#multi-line-values) does. Its `}` stands at the level
-of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the closer that level where the opening `{` stands on the statement's
-line, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive keeps its contents and line breaks.
+of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block. A block that holds a directive keeps its contents.
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus
@@ -2506,16 +2519,16 @@ accTitle: direction BT
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops the other whitespace at the end of the last line of text,
 such as a no-break space; at the end of another line of text, a no-break space
 and a U+3000 change the accessible text, so they stay as written.
@@ -2529,6 +2542,20 @@ accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
 whitespace-before-line-separators-kept]
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: accessibility-statements/brace-on-a-later-line] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-only] [fixture:
+accessibility-statements/brace-on-a-later-line-directive-only] [fixture:
+accessibility-statements/brace-on-a-later-line-comment-inside-only] [fixture:
+accessibility-statements/brace-on-the-next-line] [fixture:
+accessibility-statements/brace-after-a-directive]
 
 ### Comments
 
@@ -4023,8 +4050,11 @@ erDiagram
 
 ### Line separators
 
-Whitespace that holds U+2028 or U+2029 is kept as written between tokens, and so
-is a name that holds one: in an ER diagram they are characters of a name, except
+Whitespace that holds U+2028 or U+2029 is kept as written between tokens, but
+before the `:` of an `accTitle` or `accDescr` line and before the comment of an
+attribute, where it is printed as spaces and tabs are, except where
+[Line separators](./sequence.md#line-separators) keeps it. A name that holds one
+is kept as written too: in an ER diagram they are characters of a name, except
 where a rule reads whitespace itself. A U+2028 inside the name of an entity of
 an ER diagram stays as written: leaving it out changes the drawing in every
 version that counts (see
@@ -4035,10 +4065,14 @@ Replacing it with a space changes the drawing in some of the versions that count
 The characters are invisible, so the examples are written as strings, in which
 `\u2028` is U+2028 and `\n` is a line break.
 
-[test: U+2028 inside an entity name] [test: U+2029 inside a role name] [test:
-U+2028 before the colon of a role] [test: U+2028 between direction and its
-value] [test: U+2028 in the text after a direction] [test: U+2028 inside an
-attribute name] [test: ER: a U+2028 inside the name of an entity]
+[test: U+2028 before the comment of an ER attribute that has no key] [test:
+U+2028 before the comment of an ER attribute] [test: U+2028 before the colon of
+an accTitle line of an ER diagram with direction and a value] [test: U+2028
+before the comment of an ER attribute that holds direction and a value] [test:
+U+2028 inside an entity name] [test: U+2029 inside a role name] [test: U+2028
+before the colon of a role] [test: U+2028 between direction and its value]
+[test: U+2028 in the text after a direction] [test: U+2028 inside an attribute
+name] [test: ER: a U+2028 inside the name of an entity]
 
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as

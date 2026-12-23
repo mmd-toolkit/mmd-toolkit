@@ -374,12 +374,15 @@ whitespace-between-tokens/alias-wrap-prefix-mixed-run-spaced] [fixture:
 whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
 whitespace-between-tokens/details-wrap-prefix-one-space]
 
-A directive in the gap is placed as under [Directives](#directives), and a
-U+2028 or U+2029 stays where it is.
+A directive in the gap is placed as under [Directives](#directives). A U+2028 or
+U+2029 in a gap with no directive stays where it is, except where
+[Line separators](#line-separators) prints it as spaces and tabs are.
 
 [fixture: whitespace-between-tokens/block-text-beside-directive] [test: U+2028
 between a block keyword and its text] [test: U+2029 between a wrap prefix and
-its text]
+its text] [test: U+2028 before the bracket that starts the text of a block of a
+sequence diagram] [test: U+2029 before the string that starts the text of a box
+of a sequence diagram]
 
 The `,` between the ids of a note over two participants touches the id before it
 and has one space after it, as in `Note over A, B`: `note over A , B` is printed
@@ -2030,14 +2033,175 @@ characters as escapes too (see
   U+2028 between an accDescr block and an option whose comment ends in `#;`,
   which goes to a line of its own]
 
-- Between two parts of a statement, in every diagram type: the whitespace
-  between them stays as written when it holds a U+2028 or U+2029, since the
-  character is not whitespace to every rule of mermaid.js (`class A`, U+2028,
-  and ` direction LR` is one name, while `class A`, a line break, and
-  ` direction LR` is a statement and a direction).
+- Between two parts of a statement, in every diagram type: a gap that holds a
+  U+2028 or U+2029, with spaces, tabs, or other whitespace that ends no line
+  beside it, is printed as the gap of spaces and tabs is where the part after it
+  starts with `[`, `]`, `(`, `)`, `|`, `"`, or `:` as the printer prints it
+  (`A["x"`, U+2028, and `]` in a flowchart is printed `A[x]`, and `A ->> B`,
+  U+2028, and `: x` in a sequence diagram is printed `A ->> B: x`). mermaid.js
+  reads the character there as it reads a space, and every version that counts
+  that accepts the written text draws the printed text the same, in each layout
+  it can select, whether none, a space, a tab, a no-break space, U+3000, or
+  another whitespace character stands beside the character. A flowchart `click`
+  with a tooltip after a U+2028 or U+2029 that has spaces, tabs, or other
+  whitespace beside it is rejected as written by the versions before 12, which
+  draw the printed form, so those versions give no reason to keep the written
+  form; with nothing beside the character they accept the written form and draw
+  it the same as the printed form. The character is invisible in an editor, and
+  shows as no space or as a line break, so that two parts look joined or a line
+  looks broken, while the spaces read as the gap that they are, which is the
+  form that reads better where no rule gives one (see
+  [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  Elsewhere the gap stays as written, since the character is not whitespace to
+  every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
+  while `class A`, a line break, and ` direction LR` is a statement and a
+  direction): before a word, before a `{` (`accDescr`, U+2028, and
+  `{ direction RL }` is drawn differently with a space in every version that
+  counts in a class diagram, and in some of them in a requirement diagram),
+  where a directive stands in the gap, and where the line rule that ignores a
+  `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z`
+  in a timeline is drawn differently with a space in every version that counts
+  that accepts it; see [Semicolons](./flowchart.md#semicolons)). A gap before a
+  mark stays as written too where, in a C4, class, or state diagram,
+  `direction`, whitespace, and a direction value of the diagram type follow the
+  gap with no other U+2028 or U+2029 between, also inside words and where a
+  directive splits `direction`. The direction line takes the whole line from the
+  last U+2028 or U+2029 before `direction`, so a space in place of the character
+  gives it the text before the gap too: a C4 `accTitle`, U+2028, and
+  `: direction LR` is then rejected, and `class A`, U+2028, and
+  `["x direction LR"]`, and `state`, U+2028, and `"direction LR" as A`, are
+  drawn differently. The gap stays as written also in the body of a class
+  namespace, before the quoted name of a `state` statement in a composite state,
+  and where an earlier direction line wins, as in `A : direction TB`, U+2028,
+  and `: direction LR`. Where `direction` stands before the gap or past another
+  U+2028 or U+2029, the gap is printed as any other: `A : direction TB`, U+2028,
+  and `: x` in a state diagram is printed `A : direction TB : x`. A gap before a
+  mark stays as written on a line where the line rule ignores a `;` too, as the
+  line is written or with a space in place of each U+2028 and U+2029:
+  `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with a
+  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. A U+2028 or
+  U+2029 before the first part of a line stands between no two parts, and this
+  item does not print it. A state diagram keeps a whole line, its gaps before
+  marks too, where one of its U+2028 and U+2029 does not stand after a token of
+  the line and before a `"`, a `[`, a `:`, or a `:::`, those inside an empty
+  description block aside, which is printed `{}`: `A`, U+2028, `: a`, U+2028,
+  and ` b` stays (see [Line separators](./state.md#line-separators)). ER
+  diagrams read their accessibility lines and attribute comments, and
+  requirement diagrams their accessibility lines, before the direction line, so
+  the gaps there are printed as any other. A flowchart keeps as a whole a line
+  that holds such a text and is not a direction statement (see
+  [Indentation](./flowchart.md#indentation)). The `classDef` statement of a
+  state diagram stays as written, like the `classDef` and `style` statements of
+  a class diagram and the `style` statement of a block diagram: a space in place
+  of the character draws another figure in every version that counts that
+  accepts both forms, and for the block diagram in 10.9.8 and 11.7.0 (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The `classDef` statement of a block diagram stays as written too. So do the
+  gaps of a statement, a member, a padding, or a line that the section of its
+  form keeps as written, as before the `(` of a central connection of a sequence
+  diagram (see [Arrow spacing](#arrow-spacing)), before the `)` of the
+  directions of a block arrow (see [Shapes](./block.md#shapes)), and before a
+  `:` that follows a `,` in a `style`, `classDef`, or `linkStyle` statement of a
+  flowchart, swimlane, or agentflow diagram. A `style` statement of a state
+  diagram keeps the character where it stands inside a style, before the first
+  style, and before a style that starts with a word (see
+  [Line separators](./state.md#line-separators)).
 
-  [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
-  an id] [test: U+2028 between an id and `as`]
+  [test: U+2028 before the colon of a C4 accTitle line with a direction past
+  another separator] [test: U+2028 before the bracket of a class label with a
+  direction that an ignored semicolon splits stays] [test: U+2028 before the
+  colon of a C4 accTitle line with a direction that an ignored semicolon splits
+  stays] [test: U+2028 before the bracket of a class label with a direction that
+  a classDef semicolon splits stays] [test: U+2028 before the bracket of a class
+  label whose semicolon the line rule would then ignore stays] [test: U+2028
+  before the colon of a sequence message on a line with an ignored semicolon
+  stays] [test: U+2028 before a mark and U+2028 before a word on a line of a
+  state stays] [test: U+2029 before the colon in a classDef line of a block
+  diagram stays] [test: U+2028 between an id and `()`] [test: U+2028 before the
+  closing parenthesis of the directions of a block arrow stays] [test: U+2028
+  before a style that starts with a colon in a flowchart style stays] [test:
+  U+2028 before a style that starts with a colon in a flowchart classDef stays]
+  [test: U+2028 before a style that starts with a colon in a flowchart linkStyle
+  stays] [test: U+2028 before a style that starts with a colon in a swimlane
+  style stays] [test: U+2028 before a style that starts with a colon in an
+  agentflow classDef stays] [test: state multiline Unicode interior] [test:
+  U+2028 before the bracket of a class label with a direction in a namespace
+  stays] [test: U+2028 before the string of a state statement with a direction
+  in a composite state stays] [test: U+2028 before the colon of a state after a
+  direction line that wins stays] [test: U+2028 before the string of a flowchart
+  accTitle line with a direction stays] [test: U+2028 before the colon of a C4
+  accTitle line with a direction stays] [test: U+2028 before the bracket of a
+  class label with a direction stays] [test: U+2028 before the colon of a line
+  of a state after its direction line] [test: U+2028 before the colon of an
+  accTitle line of an ER diagram with direction and a value] [test: U+2028
+  before the colon of an accTitle line of a requirement diagram with direction
+  and a value] [test: U+2028 before the comment of an ER attribute that holds
+  direction and a value] [test: U+2028 between an id and an arrow] [test: U+2029
+  between an arrow and an id] [test: U+2028 between an id and `as`] [test:
+  U+2028 between the closing quote and the bracket of a flowchart label] [test:
+  U+2028 before the `:::` of a class] [test: U+2028 before the string of a Gantt
+  click statement] [test: U+2028 before the second colon of a task] [test:
+  U+2028 before the string of the title of a quadrant chart] [test: U+2028
+  before the string of an accTitle line of a requirement diagram] [test: U+2028
+  before the bracket of a plot] [test: U+2028 between an id and its shape]
+  [test: U+2028 before the colon of an accTitle line of a C4 diagram] [test:
+  U+2028 before the comment of an ER attribute] [test: U+2028 before the colon
+  of a message of a sequence diagram] [test: U+2028 before the bracket of a
+  state statement] [test: U+2028 before the second colon of an event of a
+  timeline] [test: agentflow: U+2028 inside the brackets of a flow title] [test:
+  flowchart: U+2029 between the callback and the tooltip of a click without
+  call] [test: U+2028 after the string of a flowchart click statement with a
+  string over lines] [test: U+2028 before a style rule of a timeline stays,
+  since the line rule cuts the rule at it] [test: U+2028 before a brace of an
+  accDescr block of a class diagram stays] [test: U+2029 before a brace of an
+  accDescr block of a requirement diagram stays] [test: U+2028 before a word
+  after a class name stays] [test: U+2028 before the data block of a participant
+  of a sequence diagram stays] [test: U+2028 between the flow word and the name
+  of an agentflow stays] [test: a tab before U+2028 before the bracket of a
+  flowchart label] [test: a no-break space before U+2028 before the bracket of a
+  flowchart label] [test: U+3000 before U+2028 before the bracket of a flowchart
+  label] [test: a vertical tab before U+2028 before the bracket of a flowchart
+  label] [test: a form feed before U+2028 before the bracket of a flowchart
+  label] [test: U+FEFF before U+2028 before the bracket of a flowchart label]
+  [test: U+2002 before U+2028 before the bracket of a flowchart label] [test: a
+  tab after U+2028 before the bracket of a flowchart label] [test: a no-break
+  space after U+2028 before the bracket of a flowchart label] [test: U+3000
+  after U+2028 before the bracket of a flowchart label] [test: a vertical tab
+  after U+2028 before the bracket of a flowchart label] [test: a form feed after
+  U+2028 before the bracket of a flowchart label] [test: U+FEFF after U+2028
+  before the bracket of a flowchart label] [test: U+2002 after U+2028 before the
+  bracket of a flowchart label] [test: a tab before U+2028 before the colon of a
+  message of a sequence diagram] [test: a no-break space before U+2028 before
+  the colon of a message of a sequence diagram] [test: U+3000 before U+2028
+  before the colon of a message of a sequence diagram] [test: a vertical tab
+  before U+2028 before the colon of a message of a sequence diagram] [test: a
+  form feed before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF before U+2028 before the colon of a message of a sequence
+  diagram] [test: U+2002 before U+2028 before the colon of a message of a
+  sequence diagram] [test: a tab after U+2028 before the colon of a message of a
+  sequence diagram] [test: a no-break space after U+2028 before the colon of a
+  message of a sequence diagram] [test: U+3000 after U+2028 before the colon of
+  a message of a sequence diagram] [test: a vertical tab after U+2028 before the
+  colon of a message of a sequence diagram] [test: a form feed after U+2028
+  before the colon of a message of a sequence diagram] [test: U+FEFF after
+  U+2028 before the colon of a message of a sequence diagram] [test: U+2002
+  after U+2028 before the colon of a message of a sequence diagram] [test:
+  U+2029 between an id and its shape of a block diagram] [test: U+2029 before
+  the bar of the label of a flowchart edge] [test: U+2029 before the colon of a
+  width of a block diagram] [test: U+2029 before the colon of an item of a
+  requirement] [test: U+2028 before the tooltip of a click] [test: tabs beside
+  U+2028 before the tooltip of a click] [test: no-break spaces beside U+2028
+  before the tooltip of a click] [test: U+2028 and a space between an id and its
+  shape of a block diagram] [test: U+2028 and a space before the bar of the
+  label of a flowchart edge] [test: U+2028 and spaces between the parentheses of
+  a blank flowchart callback] [test: U+2029 and a space before the bracket of a
+  flowchart label] [test: U+2029 and a space before the colon of a message of a
+  sequence diagram] [test: a tab beside U+2029 before the tooltip of a click]
+  [test: no-break spaces beside U+2029 before the tooltip of a click] [test:
+  U+3000 beside U+2028 before the tooltip of a click] [test: U+2028 before the
+  colon in a classDef line of a state stays] [test: U+2029 before the colon in a
+  classDef line of a class diagram stays] [test: U+2029 before the colon in a
+  classDef line of a block diagram stays]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so
@@ -2312,10 +2476,11 @@ printed `{}` too.
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment line
-inside the block aligns with the description text, as Prettier prints a comment
-line at the level of the lines around it.
+Print the lines of an `accDescr` block as
+[Description block indentation](./compatibility.md#description-block-indentation)
+defines. Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a
+comment line inside the block aligns with the description text, as Prettier
+prints a comment line at the level of the lines around it.
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2325,32 +2490,43 @@ every version that counts would read the comment as part of the description (see
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
-Align the lines of an `accDescr { ... }` body one step inside its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block. mermaid.js discards the indentation after a line feed from the
-description. Mermaid.js records spaces at the end of an internal description
-line as part of the description in the Db, and those spaces stay as written.
+Align the lines of an `accDescr { ... }` body one step inside the line that
+holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. A block that holds no text,
+only comments and directives, has no empty line at its start or at its end
+either. A separate `}` stands at the level of the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the opening line, as Prettier prints the
+closing line of a block. mermaid.js discards the indentation after a line feed
+from the description. Mermaid.js records spaces at the end of an internal
+description line as part of the description in the Db, and the formatter drops
+them, as
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines.
+
+[fixture: multi-line-values/blank-line-run-collapsed] [fixture:
+multi-line-values/no-text-blank-lines-at-the-ends-dropped]
 
 [corpus fixture: sequence/db-acc-descr-block-blank-lines]
 
 [fixture: multi-line-values/description-and-data-indented] [fixture:
 multi-line-values/accdescr-block-closing-brace-after-text] [fixture:
-multi-line-values/accdescr-block-blank-and-comment-lines-kept] [fixture:
-multi-line-values/data-block-in-block-indented]
+multi-line-values/accdescr-block-blank-lines-at-the-ends-dropped-comment-aligned]
+[fixture: multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
-comment lines stand one level deeper than the `accDescr`.
+comment lines stand one level deeper than the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level deeper than the line that opens the block, as Prettier prints
-comment lines inside a block. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+comment lines inside a block. A separate `}` stands at the level of the line
+that holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the opening line, as
+Prettier prints the closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-comment-only] [fixture:
 multi-line-values/accdescr-block-without-text-kept]
@@ -2358,12 +2534,13 @@ multi-line-values/accdescr-block-without-text-kept]
 A description block that the text ends, as in `accDescr {` with no `}` after it,
 is accepted by mermaid.js (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context)),
-and its body lines stand one level inside the statement as in a closed block; no
-`}` is added. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this level: mermaid.js reads these lines without their indentation, so they are
-lines inside a block, one level deeper than the line that opens it. An
-unfinished description block receives no `}` because closing it changes the
-accessible text, even when its body contains text.
+and its body lines stand one level inside the line that holds the `{` as in a
+closed block; no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. An unfinished description
+block receives no `}` because closing it changes the accessible text, even when
+its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]
@@ -2482,16 +2659,16 @@ sequenceDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-It stays also beside a `;` that the line rule ignores, beside a directive that
-closes on the line, at the end of the text on the line of the `{`, and before a
-U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
-at the end of the last line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them (see
+The spaces and tabs at the end of a line of text are dropped, as the row The end
+of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+since the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the Db of the pinned version holds them at the end of a line, the change
+is an exception of the kind that
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+defines. The spaces and tabs before a `;` that the line rule ignores, before a
+directive that closes on the line, and before a U+2028 or a U+2029, which does
+not end a line of the text, are not at the end of a line and stay as written.
 The formatter drops other whitespace at the end of the last line of text, such
 as a no-break space; at the end of another line of text, a no-break space and a
 U+3000 change the accessible text, so they stay as written.
@@ -2505,6 +2682,19 @@ multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
 sequence whitespace-before-line-separators-kept]
+
+A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
+a directive, stands one level deeper than the statement. The lines between the
+braces stand one level deeper than the `{`, and the closing `}` stands at the
+level of the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this, as Prettier prints the closing line of a block at the level of the
+line that opens it.
+
+[fixture: multi-line-values/brace-on-a-later-line] [fixture:
+multi-line-values/brace-on-a-later-line-unclosed] [fixture:
+multi-line-values/brace-on-a-later-line-comment-only] [fixture:
+multi-line-values/brace-on-the-next-line] [fixture:
+multi-line-values/brace-after-a-directive]
 
 ## Kept as written
 
