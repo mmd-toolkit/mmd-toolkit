@@ -6767,17 +6767,22 @@ Prettier は CSS の `rgb( 1 , 2 )` を `rgb(1, 2)` と、
 `url( a,b )` を `url(a,b)` と印字します。
 CSS は `url(` の括弧の両端の空白を読まないので、指すものは変わりません。
 文字列やコメントの中と、バックスラッシュの後ろの空白は、値の一部なので残します。
-state 図の `style` で、2 つ目以降のスタイルに `:` がない行では、空白を残します。
+state 図の `style` で、スタイルに 2 つ目の `:` がない行では、空白を残します。
 10.9.8 はこの行を状態とその説明として読み、説明をそのまま描くためです。
-後ろのスタイルに `:` がある行は 10.9.8 が拒否するので、空白を取り除きます。
+同じスタイルか後ろのスタイルに 2 つ目の `:` がある行は、10.9.8 が拒否するので、
+空白を取り除きます。
 `style A fill:rgb( 1, 2, 3 ),stroke:red` は
-`style A fill: rgb(1, 2, 3), stroke: red` と印字します。
+`style A fill: rgb(1, 2, 3), stroke: red` と、
+`style A fill:url( http://e.com/a )` は `style A fill: url(http://e.com/a)`
+と印字します。
 
 [fixture: block/styles/style-parenthesis-padding-dropped]
 [fixture: treemap/styles/class-def-parenthesis-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-parenthesis-padding-kept]
 [fixture: state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
 スタイルが改行か U+2028・U+2029 を含む場合、
@@ -13206,7 +13211,7 @@ class 図の `classDef` は、例が数えていても、色を書かれたま�
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
 `classDef k fill:#FFF` と `classDef k fill:#fff` でテキストが異なるためです。
-state 図の `style` も、最初のスタイルの後のスタイルに `:` がない所では、
+state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 色を書かれたまま残します。
 対象にする版の一部は、そこに `style` 文を持たず、`style A fill:#FFF` を、
 状態 `style` と `A`、および状態 `fill` の説明 `#FFF` として描くので、
@@ -19923,7 +19928,7 @@ flowchart、class、state でも、そのような行で、コンマが色に直
 空白かタブを挟んで続くときは、色を小文字に印字します。
 ただし、[同じに描かれる色](#同じに描かれる色)が書かれたまま残す色は別です。
 class 図の `classDef` と、
-2 つ目以降のスタイルに `:` がない state 図の `style` です。
+スタイルに 2 つ目の `:` がない state 図の `style` です。
 class 図の `classDef k fill:#FFF,stroke:#ABC` と、
 state 図の `style A fill:#F00,x` は、色を書かれたまま残します。
 

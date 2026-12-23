@@ -124,8 +124,8 @@ interface StyleReading {
   readonly joinsFormFeeds: boolean
   /**
    * The printer leaves out the spaces and tabs just inside a parenthesis, so
-   * they are no margin: everywhere but in a `style` of a state diagram where no
-   * style after the first holds a `:`.
+   * they are no margin: everywhere but in a `style` of a state diagram whose
+   * styles hold no second `:`.
    */
   readonly dropsParenthesisPadding: boolean
   /**
@@ -218,6 +218,12 @@ function isCssWhitespace(character: string | undefined): boolean {
     character === "\r" ||
     character === "\f"
   )
+}
+
+/** Whether the styles hold a second `:`, which 10.9.8 rejects in a `style` of a state diagram. */
+function holdsSecondColon(styles: readonly unknown[]): boolean {
+  const text = styles.map(String).join(",")
+  return text.indexOf(":") !== text.lastIndexOf(":")
 }
 
 /** The text without the CSS whitespace at its start. */
@@ -501,9 +507,7 @@ export function styleDbForFormattingComparison(
         dropsParenthesisPadding:
           diagramType !== "stateDiagram" ||
           path.at(-2) === "classDefs" ||
-          // A later style with a `:` is one that 10.9.8 rejects.
-          (writtenList?.slice(1).some((style) => String(style).includes(":")) ??
-            false),
+          holdsSecondColon(writtenList ?? []),
         dropsEveryWhitespaceAtEnd:
           diagramType === "agentflow" &&
           key === "styles" &&

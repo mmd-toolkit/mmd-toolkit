@@ -6652,17 +6652,21 @@ as Prettier prints `rgb( 1 , 2 )` in CSS as `rgb(1, 2)` and `url( a,b )` as
 `url(a,b)`. CSS does not read the whitespace at the ends of the parentheses of
 `url(`, so it names the same resource. Inside a string or a comment, and after a
 backslash, the whitespace is part of the value and stays. In a `style` of a
-state diagram where no style after the first holds a `:`, the whitespace stays:
-10.9.8 reads the line as states and the description of one, which it draws as it
-is. Where a later style holds a `:`, 10.9.8 rejects the line, and the whitespace
-is left out: `style A fill:rgb( 1, 2, 3 ),stroke:red` is printed
-`style A fill: rgb(1, 2, 3), stroke: red`.
+state diagram whose styles hold no second `:`, the whitespace stays: 10.9.8
+reads the line as states and the description of one, which it draws as it is. A
+line with a second `:`, in the same style or in a later one, 10.9.8 rejects, and
+the whitespace is left out: `style A fill:rgb( 1, 2, 3 ),stroke:red` is printed
+`style A fill: rgb(1, 2, 3), stroke: red`, and
+`style A fill:url( http://e.com/a )` is printed
+`style A fill: url(http://e.com/a)`.
 
 [fixture: block/styles/style-parenthesis-padding-dropped] [fixture:
 treemap/styles/class-def-parenthesis-padding-dropped] [fixture:
 state/whitespace-between-tokens/style-parenthesis-padding-kept] [fixture:
 state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-two-colons-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-url-padding-dropped]
+[fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 The styles of a statement stay as written where a style holds a line break or a
 U+2028 or U+2029, where a directive stands inside the statement, before the end
@@ -13317,11 +13321,11 @@ none in upper case or in both; `classDef zz color:#ABC` is printed
 although the examples count it: a version that counts has no `classDef` there
 and draws its words as the text of classes, so `classDef k fill:#FFF` and
 `classDef k fill:#fff` are drawn with different text. The `style` of a state
-diagram keeps its colors too where no style after the first holds a `:`: some of
-the versions that count have no `style` statement there and draw
-`style A fill:#FFF` as the states `style` and `A` and the description `#FFF` of
-the state `fill`, so `#FFF` and `#fff` are drawn with different text; a line
-with a second `:` they reject, and its colors are printed in lower case (see
+diagram keeps its colors too where its styles hold no second `:`: some of the
+versions that count have no `style` statement there and draw `style A fill:#FFF`
+as the states `style` and `A` and the description `#FFF` of the state `fill`, so
+`#FFF` and `#fff` are drawn with different text; a line with a second `:` they
+reject, and its colors are printed in lower case (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
@@ -19993,8 +19997,8 @@ diagram, and a state diagram as well, where the comma follows the color at once
 or after a space or a tab, but for the colors that
 [Colors that are drawn the same](#colors-that-are-drawn-the-same) keeps as
 written: the `classDef` of a class diagram and the `style` of a state diagram
-where no style after the first holds a `:`. `classDef k fill:#FFF,stroke:#ABC`
-in a class diagram and `style A fill:#F00,x` in a state diagram keep the color.
+whose styles hold no second `:`. `classDef k fill:#FFF,stroke:#ABC` in a class
+diagram and `style A fill:#F00,x` in a state diagram keep the color.
 
 [test: a color before a comma in a style statement that a comment line after
 U+2028 joins in a flowchart is printed in lower case] [test: a color before a
