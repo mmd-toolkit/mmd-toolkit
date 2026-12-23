@@ -363,8 +363,7 @@ Prettier が CSS の `font-family: Foo   Bar;` を `font-family: Foo Bar;`
 [fixture: whitespace-between-tokens/name-parts-spaced-once]
 [fixture: whitespace-between-tokens/name-parts-keyword-kept]
 
-クラス名と名前空間名の `.` は、
-横に U+2028 と U+2029 以外の空白が書かれていても両側に接して印字し、
+クラス名と名前空間名の `.` は、横にどの空白が書かれていても両側に接して印字し、
 横のディレクティブも両側に接します。
 `class A . B` は `class A.B`、``class A . `b c` `` は ``class A.`b c` ``、
 `class A . %%{init: {}}%% B` は `class A.%%{init: {}}%%B` と印字します。
@@ -377,7 +376,12 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`.` の横の U+2028 と U+2029 は書かれたまま保ちます。
+ディレクティブのない隙間では、`.` の横の U+2028 と U+2029 も取り除きます。
+[行区切り](./sequence.ja.md#行区切り)は、
+記号でも語の始まりでもない文字の前のものを残しますが、`.` の前と、
+`.` の後の逆引用符の前では残しません。
+どちらも名前の一部だからです。
+残すのは、語の前のものが残る行だけです。
 
 [fixture: whitespace-between-tokens/dot-touching-kept]
 [fixture: whitespace-between-tokens/dot-spaced]
@@ -386,6 +390,9 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 [test: class name dots: a no-break space beside a dot]
 [test: U+2028 before the `.` of a class name]
 [test: U+2029 after the `.` of a class name]
+[test: U+2028 between the `.` of a class name and a backquoted name]
+[test: U+2029 before the `.` of a namespace name]
+[test: U+2028 after the `.` of a class name on a line that the line rule reads by its separators]
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。

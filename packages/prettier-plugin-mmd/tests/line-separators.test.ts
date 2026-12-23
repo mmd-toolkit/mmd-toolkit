@@ -9019,12 +9019,27 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before the `.` of a class name",
     "classDiagram\nclass A\u2028.B\n",
-    "classDiagram\n  class A\u2028.B\n",
+    "classDiagram\n  class A.B\n",
   ],
   [
     "U+2029 after the `.` of a class name",
     "classDiagram\nclass A.\u2029B\n",
-    "classDiagram\n  class A.\u2029B\n",
+    "classDiagram\n  class A.B\n",
+  ],
+  [
+    "U+2028 between the `.` of a class name and a backquoted name",
+    "classDiagram\nclass A.\u2028`b c`\n",
+    "classDiagram\n  class A.`b c`\n",
+  ],
+  [
+    "U+2029 before the `.` of a namespace name",
+    "classDiagram\nnamespace N \u2029.M {\nclass X\n}\n",
+    "classDiagram\n  namespace N.M {\n    class X\n  }\n",
+  ],
+  [
+    "U+2028 after the `.` of a class name on a line that the line rule reads by its separators",
+    'classDiagram\nclass style.\u2028B["x:#y;"]\n',
+    'classDiagram\n  class style.\u2028B["x:#y;"]\n',
   ],
   [
     "U+2028 before the `:::` of a class",
