@@ -2378,6 +2378,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 空行の形は、共通の節に従います。
 詳しくは [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 を参照してください。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: accessibility-statements/empty-blocks]
 [fixture: accessibility-statements/empty-block-with-directive-or-comment-line]

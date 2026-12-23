@@ -2092,7 +2092,9 @@ revisions: state empty-description-nbsp]
 
 Print the lines of an `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. Unclosed blocks stay open.
+defines. Unclosed blocks stay open. A block on one line that holds only
+directives has no space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: multi-line-values/empty-description-trivia-kept] [corpus fixture:
 state/lex-acc-descr-block-unclosed]

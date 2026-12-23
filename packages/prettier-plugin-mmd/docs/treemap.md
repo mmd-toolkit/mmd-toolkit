@@ -1527,9 +1527,12 @@ comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). The first `}` still closes the block. A block that was not written
 indented is printed at the start of its line, with its body one step inside it
-(see [Title](#title)).
+(see [Title](#title)). A block on one line that holds only directives has no
+space inside its braces (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
-[fixture: treemap/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+[fixture: treemap/description-blocks/empty-block-directive-braces] [fixture:
+treemap/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 treemap/description-blocks/brace-on-a-later-line] [fixture:
 treemap/description-blocks/brace-on-a-later-line-comment-only] [fixture:
 treemap/description-blocks/directive-before-the-brace]

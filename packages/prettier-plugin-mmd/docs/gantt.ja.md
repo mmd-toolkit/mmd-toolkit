@@ -1635,6 +1635,9 @@ Prettier が、ブロックの中の行を開始行より 1 段深く印字す�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
+1 行で書かれた、ディレクティブだけを持つブロックは、
+波括弧の内側に空白を置きません（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
