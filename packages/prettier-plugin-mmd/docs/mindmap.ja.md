@@ -235,6 +235,8 @@ mermaid.js はその空白を Db に残しますが、
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 どちらも、語の間の空白とタブの連なりは空白 1 つにします。
 空白 2 つの `:::big  red` は `:::big red` と印字します。
+ディレクティブで始まる行では、語の間の連なりも両端の空白とタブも残します。
+（[ディレクティブ](#ディレクティブ)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 空白の連なりがあっても同じに描かれるテキストの 2 語の間に、空白 1 つを与えます。
 Prettier が Markdown の段落の `A   B` を `A B` と印字するのと同じです。
@@ -248,6 +250,7 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
 
 [fixture: decorations/word-runs-joined]
+[fixture: decorations/whitespace-kept-after-leading-directive]
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 

@@ -234,7 +234,9 @@ draws the same node, except where the CSS of the diagram can read the value of a
 `class` attribute (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A run of spaces and tabs between two words of either is printed as one space:
-`:::big  red` with two spaces is printed `:::big red`.
+`:::big  red` with two spaces is printed `:::big red`. A line that starts with a
+directive keeps the runs and the spaces and tabs at the ends, as
+[Directives](#directives) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between two words of a text that is drawn the same with a run of spaces between
 them, as Prettier prints `A   B` in a paragraph of Markdown as `A B`. An icon of
@@ -246,6 +248,7 @@ tabs (see
 A class of nothing but spaces and tabs is printed `:::` and one space.
 
 [fixture: decorations/word-runs-joined] [fixture:
+decorations/whitespace-kept-after-leading-directive] [fixture:
 decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
 
