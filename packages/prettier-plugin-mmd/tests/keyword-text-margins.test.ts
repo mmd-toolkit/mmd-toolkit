@@ -56,6 +56,12 @@ const restored: readonly DbPair[] = [
     after: { tasks: [{ task: "Make tea", score: 5 }] },
   },
   {
+    name: "the whitespace before the colon of a task of a user journey set to another width",
+    diagramType: "journey",
+    before: { tasks: [{ task: "Make tea ", score: 5 }] },
+    after: { tasks: [{ task: "Make tea    ", score: 5 }] },
+  },
+  {
     name: "a period of a timeline that keeps the whitespace at its end",
     diagramType: "timeline",
     before: { tasks: [{ task: "2002   ", events: ["a"] }] },
@@ -179,12 +185,6 @@ const kept: readonly DbPair[] = [
     diagramType: "timeline",
     before: { tasks: [{ task: "2004 ", events: ["a"] }] },
     after: { tasks: [{ task: "2004  ", events: ["a"] }] },
-  },
-  {
-    name: "the whitespace before the colon of a task of a user journey narrowed",
-    diagramType: "journey",
-    before: { tasks: [{ task: "Make tea   ", score: 5 }] },
-    after: { tasks: [{ task: "Make tea ", score: 5 }] },
   },
   {
     name: "the whitespace at the start of a task of a user journey",

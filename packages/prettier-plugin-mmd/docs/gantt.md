@@ -405,10 +405,10 @@ task-data/colon-touching-task-after-hash-ended-statement] [fixture:
 task-data/colon-touching-task-after-statement-with-directive-moved] [test:
 U+2028 before the colon of a task] [test: U+00A0 before the colon of a task]
 
-Where a name of a section has padding before its colon (more than one whitespace
-character, or a tab), the printer puts the colons of the section one space after
-its longest name, whether the colons were in one column or not, a form decided
-under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+Where a name of a section has padding before its colon (more than one space, or
+a tab), the printer puts the colons of the section one space after its longest
+name, whether the colons were in one column or not, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
 column is the narrowest that leaves one space after every name, and whitespace
 beyond it carries nothing, so it does not stay; the author can add a longer name

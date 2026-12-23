@@ -358,20 +358,59 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 そのため `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
-コロンをそろえる空白は残します。
-節のどれかの説明が、コロンの前に 2 つ以上の空白かタブを持つ節は、
-その節のタスクをすべて書かれたままにします（最初の `section` より前のタスクは、
-それで 1 つの節です）。
-空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）、
-ディレクティブを含む説明、複数行にわたるタスクも、書かれたままにします。
+
+節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
+Gantt 図と同じく、コロンの桁をそろえます。
+これは[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与える形です。
+詳しくは [桁をそろえるための余白](./printed-form.ja.md#桁をそろえるための余白)
+を参照してください。
+もとの桁がそろっていたかどうかにかかわらず、コロンを、
+節の最長の名前の後に空白 1 つを置いた桁にそろえます。
+節同士が桁を共有するのは、
+Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクのデータ)）。
+1 つの桁を共有する名前の幅がどれも同じなら（task が 1 つの節の名前がそうです）、
+コロンは名前に付けます。
+最初の `section` より前のタスクは、それで 1 つの節です。
+複数行にわたるタスク（U+2028 か U+2029 で行が分かれるものも含む）、
+行の中で前にディレクティブがあるタスク、説明がディレクティブで終わるタスク、
+説明が `title` か `section` のタスクは、桁の対象にしません。
+`title` と `section` は、後ろに空白を足すと、その文になるためです。
+桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
+名前にタブを含む節は、桁をそろえません。
+Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
+こうした節で、桁の対象にするタスクのどれかに余白があれば、
+桁の対象にするタスクはすべて、コロンの前の空白を書かれたままにします。
+
+桁の対象にしないタスクは、コロンの前の空白が余白なら、書かれたままにします。
+空白 1 つは除きます。
+桁の対象にするタスクのどれにも余白がない節でも、空白 1 つは除きます。
+ただし、ディレクティブを含む説明と、
+空白とタブ以外の空白文字で終わる説明（`A\u3000 : 5` の U+3000）の後では、
+残します。
+
+`white-space` を宣言する journey では、CSS が空白を描くことがあるので、
+節に余白があってもなくても、どのタスクもコロンの前の空白を書かれたままにします。
 
 [fixture: task-data/description-blank-dropped]
 [fixture: task-data/description-blank-dropped-per-section]
 [fixture: task-data/description-blank-directive-kept]
 [fixture: task-data/description-blank-over-lines-kept]
 [fixture: task-data/colon-touches-description]
-[fixture: task-data/description-padding-kept]
-[fixture: task-data/description-padding-space-tab-kept]
+[fixture: task-data/description-padding-aligned]
+[fixture: task-data/description-padding-space-tab-aligned]
+[fixture: task-data/column-shared-across-sections]
+[fixture: task-data/column-one-width-touching]
+[fixture: task-data/column-keyword-name-kept]
+[fixture: task-data/column-directive-before-task-kept]
+[fixture: task-data/column-directive-in-name-aligned]
+[fixture: task-data/column-directive-at-description-end-kept]
+[fixture: task-data/column-over-lines-kept]
+[test: the description of a task of a user journey with a directive that
+holds a line break or a semicolon] [fixture: task-data/column-tab-in-name-kept]
+[fixture: task-data/column-white-space-kept]
+[fixture: task-data/column-too-wide-kept]
+[fixture: task-data/column-left-out-task-padding]
+[fixture: task-data/colon-white-space-one-space-kept]
 
 説明には、引用符、タグ、`%`、キーワードを含められます。
 
@@ -502,7 +541,7 @@ journey
 ```
 
 入力
-([task-data/description-padding-kept-input.mmd](../tests/fixtures/journey/task-data/description-padding-kept-input.mmd)):
+([task-data/description-padding-aligned-input.mmd](../tests/fixtures/journey/task-data/description-padding-aligned-input.mmd)):
 
 ```mmd
 journey
@@ -512,13 +551,13 @@ Do work          : 1: Me, Cat
 ```
 
 出力
-([task-data/description-padding-kept-output.mmd](../tests/fixtures/journey/task-data/description-padding-kept-output.mmd)):
+([task-data/description-padding-aligned-output.mmd](../tests/fixtures/journey/task-data/description-padding-aligned-output.mmd)):
 
 ```mmd
 journey
-  Make tea        : 5: Me
-  Go upstairs      : 3: Me
-  Do work          : 1: Me, Cat
+  Make tea    : 5: Me
+  Go upstairs : 3: Me
+  Do work     : 1: Me, Cat
 ```
 
 ### 無視されるデータ
