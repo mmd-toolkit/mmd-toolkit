@@ -614,6 +614,9 @@ U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   at the end of the line. A `;` in the text before the first directive is part
   of the text and changes nothing here: `title T;  %%{x}%%  %%{y}%%` is printed
   `title T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
 
   [fixture: title/title-semicolon-in-the-text-then-directives]
 
