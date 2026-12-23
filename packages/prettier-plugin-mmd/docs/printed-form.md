@@ -728,7 +728,10 @@ whose form reads worse than another form that draws the same. It does not reach
 a tree written with indentation, which rule 3 prints with indentation: not every
 such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
-name in quotes or an annotation on a line of its own.
+name in quotes or an annotation on a line of its own. It does not reach a
+diagram that only decorations, and no branch of the tree, write with box-drawing
+characters either: there is no structure for the characters to show, so rule 3
+prints it with indentation (see [Decorations](./treeview.md#decorations)).
 
 The symbols of the cardinalities of a relationship of an ER diagram are another
 exception. Each cardinality is printed as the symbol of its side, so that the
