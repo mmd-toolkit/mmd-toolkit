@@ -105,6 +105,7 @@ export interface ItemRun {
 
 /** An item that mermaid.js reads as not there. */
 export interface AbsentItem {
+  readonly range: readonly [number, number]
   readonly doc: Doc
   /** Whether it is a `;`, which stands against what comes before it. */
   readonly isSemicolon: boolean
@@ -953,6 +954,7 @@ function toRun(
     separators,
     absentItems: parts.every(isAbsentItem)
       ? parts.map((part) => ({
+          range: part.item.range,
           doc: printItem(source, part.item),
           isSemicolon: part.item.type === "IgnoredSemicolon",
         }))
@@ -1041,9 +1043,10 @@ export function printAbsentItems(
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
+  if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
+    return printBracedDirectives(source, start, end, items)
   const written = source.text.slice(start, end)
-  const holdsLineSeparator =
-    written.includes("\u2028") || written.includes("\u2029")
+  const holdsLineSeparator = includesLineSeparator(written)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return replaceEndOfLine(written)
@@ -1059,11 +1062,41 @@ export function printAbsentItems(
     if (apart && !spaced && !item.isSemicolon) {
       doc.push(" ")
       spaced = true
-    } else if (rule === "braced-directives" && doc.length > 0) doc.push(" ")
+    }
     doc.push(item.doc)
   }
   if (apart && !spaced && !place.atLineEnd) doc.push(" ")
   return doc
+}
+
+/**
+ * The directives of braces that hold nothing else: no space inside the braces
+ * and one between two directives. Whitespace that holds a U+2028 or a U+2029
+ * stays as written.
+ */
+function printBracedDirectives(
+  source: Source,
+  start: number,
+  end: number,
+  items: readonly AbsentItem[],
+): Doc {
+  const doc: Doc[] = []
+  let previousEnd = start
+  for (const item of items) {
+    const before = source.text.slice(previousEnd, item.range[0])
+    if (includesLineSeparator(before)) doc.push(before)
+    else if (doc.length > 0) doc.push(" ")
+    doc.push(item.doc)
+    previousEnd = item.range[1]
+  }
+  const after = source.text.slice(previousEnd, end)
+  if (includesLineSeparator(after)) doc.push(after)
+  return doc
+}
+
+/** Whether a text holds a U+2028 or a U+2029. */
+function includesLineSeparator(text: string): boolean {
+  return text.includes("\u2028") || text.includes("\u2029")
 }
 
 /**

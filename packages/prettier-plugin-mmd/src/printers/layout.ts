@@ -525,20 +525,31 @@ export function descriptionBraceRules(
     (token) => token.range[0] >= brace.range[1],
   )
   // The tree of some diagram types holds a text between the braces, which is
-  // empty or of whitespace where the braces hold no other.
+  // empty or of whitespace where the braces hold no other. The braces are on one
+  // line where no line break stands outside the directives.
   let holdsDirective = false
+  let previousEnd = brace.range[1]
+  let holdsLineBreak = false
   while (
     tokens[index]?.type === "Directive" ||
     tokens[index]?.value.trim() === ""
   ) {
-    holdsDirective ||= tokens[index].type === "Directive"
+    const token = tokens[index]
+    if (token.type === "Directive") {
+      holdsDirective = true
+      holdsLineBreak ||= source.text
+        .slice(previousEnd, token.range[0])
+        .includes("\n")
+      previousEnd = token.range[1]
+    }
     index++
   }
   const next = tokens[index]
   if (
     holdsDirective &&
+    !holdsLineBreak &&
     next?.value === "}" &&
-    !source.text.slice(brace.range[1], next.range[0]).includes("\n")
+    !source.text.slice(previousEnd, next.range[0]).includes("\n")
   )
     rules.set(next.range[0], "braced-directives")
   return rules

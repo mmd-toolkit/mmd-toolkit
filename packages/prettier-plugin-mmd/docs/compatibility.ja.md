@@ -14771,7 +14771,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
   を参照してください。
   ディレクティブだけを持つブロックはブロックのままです。
-  1 行で書かれていれば、波括弧の内側に空白を置きません。
+  波括弧の内側の、ディレクティブの外に改行がなければ、内側に空白を置きません。
   `accDescr { %%{init: {}}%% }` は `accDescr {%%{init: {}}%%}` に、
   `accDescr {%%{x}%%%%{y}%%}` は `accDescr {%%{x}%% %%{y}%%}` に印字します。
   どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
@@ -14782,7 +14782,11 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   ディレクティブの横の、空白とタブ以外の空白文字（改行なし空白など）も省きます。
   mermaid.js は説明を両端の空白を除いて読み、このようなブロックには、
   空白が囲むテキストがありません。
-  U+2028 か U+2029 のある隙間は書かれたまま残します。
+  ディレクティブの中の改行は、この形を変えません。
+  `accDescr { %%{x:`、改行、`1}%% }` は、2 つの空白を落として印字します。
+  U+2028 か U+2029 を含む空白は書かれたまま残し、残すのはその空白だけです。
+  `accDescr {`、U+2028、`%%{init: {}}%% }` は、U+2028 を残し、
+  `}` の前の空白を落とします。
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps]
 [corpus fixture: flowchart/db-acc-descr-empty-replaces]
@@ -14798,10 +14802,12 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
 [fixture: flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
-[fixture: flowchart/accessibility-lines/empty-block-directive-with-line-break-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
 [fixture: state/multi-line-values/empty-description-directive-then-comment]
 [test: graph accessibility: flowchart directive-block-unicode-spaces]
 [test: graph accessibility: flowchart directive-block-line-separator]
+[test: graph accessibility: flowchart directive-block-line-separator-before]
+[test: graph accessibility: flowchart directive-block-line-separator-between]
 [test: graph accessibility: flowchart directive-block-at-text-end]
 [fixture: architecture/description-blocks/empty-block-directive-braces]
 [fixture: block/empty-description-blocks/empty-block-directive-braces]

@@ -14942,10 +14942,10 @@ block holds, or would not be read as the block is:
   keeps its block form because changing it to an empty colon form changes the
   accessible text in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  A block that holds only directives stays a block. Written on one line, it has
-  no space inside its braces: `accDescr { %%{init: {}}%% }` is printed
-  `accDescr {%%{init: {}}%%}`, and `accDescr {%%{x}%%%%{y}%%}` is printed
-  `accDescr {%%{x}%% %%{y}%%}`.
+  A block that holds only directives stays a block. Where no line break stands
+  inside its braces outside the directives, it has no space inside them:
+  `accDescr { %%{init: {}}%% }` is printed `accDescr {%%{init: {}}%%}`, and
+  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}`.
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a
   directive is the same kind of mark as a block comment (`/* c */`), and
   Prettier prints `x = {  /* c */  };` as `x = {/* c */};` and
@@ -14953,8 +14953,11 @@ block holds, or would not be read as the block is:
   statement after the `}` does not change this form. The whitespace beside the
   directives that is neither spaces nor tabs, such as a no-break space, is left
   out as well: mermaid.js reads the description without the whitespace at its
-  ends, and such a block holds no text for it to surround. A gap that holds a
-  U+2028 or a U+2029 stays as written.
+  ends, and such a block holds no text for it to surround. A line break inside a
+  directive changes nothing of this: `accDescr { %%{x:`, a line break, and
+  `1}%% }` is printed without the two spaces. Whitespace that holds a U+2028 or
+  a U+2029 stays as written, and only it does: `accDescr {`, a U+2028, and
+  `%%{init: {}}%% }` keeps the U+2028 and leaves out the space before the `}`.
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
@@ -14974,10 +14977,12 @@ flowchart/accessibility-lines/empty-block-touching-directives-one-space]
 [fixture:
 flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
 [fixture:
-flowchart/accessibility-lines/empty-block-directive-with-line-break-kept]
+flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
 [fixture: state/multi-line-values/empty-description-directive-then-comment]
 [test: graph accessibility: flowchart directive-block-unicode-spaces] [test:
 graph accessibility: flowchart directive-block-line-separator] [test: graph
+accessibility: flowchart directive-block-line-separator-before] [test: graph
+accessibility: flowchart directive-block-line-separator-between] [test: graph
 accessibility: flowchart directive-block-at-text-end] [fixture:
 architecture/description-blocks/empty-block-directive-braces] [fixture:
 block/empty-description-blocks/empty-block-directive-braces] [fixture:
