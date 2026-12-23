@@ -1100,16 +1100,10 @@ a mark, or as nothing, so that a reader does not see where the comment ends.
 Printed with a line break, the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 mermaid.js reads a line break there where it accepts the text with the
-separator. Where the first node follows on the line of a comment with an odd
-number of diagram comments since the header, or a later statement follows on the
-line of a comment with an even number of them, not zero, since the statement
-before, mermaid.js rejects the text with the separator and accepts the line
-break that is printed (known divergence
-[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)).
-Where only spaces and tabs stand between the separator and the next line feed, a
-statement follows, and the number of diagram comments since the statement before
-is odd, mermaid.js rejects the text with the separator and the printed text
-alike (the same divergence). In a node text, a shape text, and an icon, they are
+separator. mermaid.js rejects some of the texts with a comment or a blank line
+there, as written or as printed; the known divergence
+[`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md)
+defines which. In a node text, a shape text, and an icon, U+2028 and U+2029 are
 characters of the text and stay. A U+2028 inside the text of a node of a mindmap
 stays as written: leaving it out changes the drawing, and replacing it with a
 space changes the name of the text in the accessibility tree, in every version
