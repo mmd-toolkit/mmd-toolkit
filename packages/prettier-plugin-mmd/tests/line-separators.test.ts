@@ -5573,7 +5573,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement: U+2028 and a directive that is not closed at the end of the text after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c\u2028 %%{x',
-    'requirementDiagram\n  style r fill: red\n  "r":::c %%{x',
+    'requirementDiagram\n  style r fill: red\n  "r":::c %%{x\n',
   ],
   [
     "requirement: U+2028 and a comment before an ignored semicolon after the string of a style statement",
@@ -19096,7 +19096,7 @@ describe("the directives that end the title or the value of an accessibility lin
   it("architecture title: U+2029 before an unclosed directive at the end of the text", async () => {
     await expectKept(
       "architecture-beta\ntitle T\u2029%%{x}",
-      "architecture-beta\n  title T %%{x}",
+      "architecture-beta\n  title T %%{x}\n",
     )
   })
   it.each(architectureDirectiveEndExamples)(
@@ -42126,7 +42126,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "requirement: a hash comment line, U+2028, and a directive that is not closed",
     "requirementDiagram\n# c\u2028%%{x",
-    "requirementDiagram\n  # c\u2028%%{x",
+    "requirementDiagram\n  # c\u2028%%{x\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it",
@@ -43348,7 +43348,7 @@ describe("the whitespace before a comment after a title or an accDescr line", ()
  * (docs/kanban.md, Final newline).
  */
 const openDirectiveTails: readonly (readonly [string, string, string])[] = [
-  ["an open directive with nothing after it", "", ""],
+  ["an open directive with nothing after it", "", "\n"],
   ["an open directive followed by two spaces", "  ", "\n"],
   ["an open directive followed by a tab", "\t", "\n"],
   ["an open directive followed by a no-break space", "\u00a0", "\n"],
@@ -43365,9 +43365,9 @@ const openDirectiveTails: readonly (readonly [string, string, string])[] = [
   ["an open directive followed by U+2029", "\u2029", "\u2029\n"],
   ["an open directive followed by a space and U+2028", " \u2028", " \u2028\n"],
   ["an open directive followed by U+2028 and a space", "\u2028 ", "\u2028\n"],
-  ["an open directive followed by U+0085", "\u0085", "\u0085"],
-  ["an open directive followed by U+200B", "\u200b", "\u200b"],
-  ["an open directive followed by U+180E", "\u180e", "\u180e"],
+  ["an open directive followed by U+0085", "\u0085", "\u0085\n"],
+  ["an open directive followed by U+200B", "\u200b", "\u200b\n"],
+  ["an open directive followed by U+180E", "\u180e", "\u180e\n"],
   ["an open directive followed by U+2003", "\u2003", "\n"],
   ["an open directive followed by U+1680", "\u1680", "\n"],
   ["an open directive followed by U+2000", "\u2000", "\n"],
@@ -43385,7 +43385,7 @@ const kanbanStatementOpenDirectiveTails: readonly (readonly [
   [
     "an open directive on the line of a column and with nothing after it",
     "",
-    "",
+    "\n",
   ],
   [
     "an open directive on the line of a column and followed by two spaces",
@@ -43465,17 +43465,17 @@ const kanbanStatementOpenDirectiveTails: readonly (readonly [
   [
     "an open directive on the line of a column and followed by U+0085",
     "\u0085",
-    "\u0085",
+    "\u0085\n",
   ],
   [
     "an open directive on the line of a column and followed by U+180E",
     "\u180e",
-    "\u180e",
+    "\u180e\n",
   ],
   [
     "an open directive on the line of a column and followed by U+200B",
     "\u200b",
-    "\u200b",
+    "\u200b\n",
   ],
 ]
 
@@ -44197,7 +44197,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "an open directive on the line of a card with nothing after it",
     "kanban\n  S\n    A[x] %%{unfinished",
-    "kanban\n  S\n    A[x] %%{unfinished",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
   ],
   [
     "an open directive on the line of a card followed by two spaces",
@@ -44282,7 +44282,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "an open directive on the line of a card followed by U+0085",
     "kanban\n  S\n    A[x] %%{unfinished\u0085",
-    "kanban\n  S\n    A[x] %%{unfinished\u0085",
+    "kanban\n  S\n    A[x] %%{unfinished\u0085\n",
   ],
   [
     "an open directive on the line of a card followed by U+0085 and two spaces",
@@ -50025,12 +50025,12 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: an open directive of a card with nothing after it",
     "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
-    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
   ],
   [
     "kanban class line: an open directive of a card with nothing after it",
     "kanban\n  S\n    A\n    :::c %%{unfinished",
-    "kanban\n  S\n    A\n    :::c %%{unfinished",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
   ],
   [
     "kanban icon line: an open directive of a card followed by a line break and U+3000",
@@ -50065,7 +50065,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: an open directive of a card followed by U+0085",
     "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085",
-    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085\n",
   ],
   [
     "kanban icon line: an open directive of a card followed by U+0085 and two spaces",
@@ -50095,7 +50095,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: an open directive of a card followed by U+0085",
     "kanban\n  S\n    A\n    :::c %%{unfinished\u0085",
-    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085\n",
   ],
   [
     "kanban class line: an open directive of a card followed by U+0085 and two spaces",

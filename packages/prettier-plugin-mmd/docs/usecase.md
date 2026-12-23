@@ -1928,7 +1928,7 @@ separate JSON id/`@`/brace boundaries.
 json-tables/json-prefix-id-at-multiline-directive]
 
 Native `@{`, unquoted words and arrows stay atomic. EOF-reaching directives keep
-their ending and semicolon stops keep their place; quoted native keys/scalars
+their content and semicolon stops keep their place; quoted native keys/scalars
 may contain directive fragments.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
@@ -2223,8 +2223,8 @@ usecase-beta
 Reuse the [shared file ending](./c4.md#final-newline): ordinary accepted input
 ends with exactly one configured newline, including header-only input, bare
 comments and empty accessibility lines. Padding kept by each value's rule stays
-before it; accessibility exterior whitespace is trimmed by its rule. An
-EOF-reaching directive gains no character inside its value.
+before it; accessibility exterior whitespace is trimmed by its rule. The final
+line break follows an EOF-reaching directive too.
 
 [test: usecase: terminal-comment-tab] [test: usecase: terminal-a11y-tab]
 

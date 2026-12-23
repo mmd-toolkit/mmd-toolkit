@@ -3398,8 +3398,8 @@ Prettier は通常の JavaScript、CSS、YAML、Markdown の末尾に、
 空行を置かず改行を 1 つ印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 通常の railroad 本文にも同じ末尾を与えます。
-EOF まで達する `Root` ディレクティブ、必要な隠れた形の余白、
-保護された末尾と前置部分は共有の例外に従います。
+必要な隠れた形の余白と、保護された末尾と前置部分は共有の例外に従い、
+閉じていないディレクティブの後にも、最後の改行を足します。
 ABNF の終端後に空白は加えません。
 
 [fixture: railroad/final-newline/abnf-empty]

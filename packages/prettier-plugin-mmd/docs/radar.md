@@ -3741,7 +3741,7 @@ under [Directives](./flowchart.md#directives). When formatting splits units that
 were on the same line, a directive in their gap moves with the following unit:
 its right boundary stays touching or separated, while its left contact is
 broken. Ordinary standalone starts use one body step; multiline interiors and
-EOF-reaching unfinished endings remain written.
+the content of unfinished directives remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -4231,8 +4231,9 @@ Drop ordinary terminal blank lines for a consistent file ending.
 ends a file with one newline and no empty line before it, and
 [pie](./pie.md#final-newline), [packet](./packet.md#final-newline), and
 [kanban](./kanban.md#final-newline) end the text with one line break and drop
-the empty lines before it. Preserve EOF-reaching global-directive endings and
-required hidden/prefix boundaries instead of appending text inside them.
+the empty lines before it. Preserve required hidden/prefix boundaries instead of
+appending text inside them. A directive that is not closed gains the final line
+break too.
 
 [fixture: radar/final-newline/final-comment]
 

@@ -823,8 +823,8 @@ pie
 
 Reuse [global directive opacity](./flowchart.md#directives): common removal
 supplies no separator, and semicolon selection reads source segments. Keep
-directives in their authored gaps, including multiline contents and EOF-reaching
-endings. Within a printed line, place a directive as under
+directives in their authored gaps, including multiline and EOF-reaching
+contents. Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
 right boundary stays touching or separated, while its left contact is broken. A
@@ -1194,11 +1194,11 @@ host.
 Reuse the [shared file ending](./c4.md#final-newline) for a predictable
 terminator: ordinary accepted files end with one configured newline.
 Header-only, sections, closed blocks, empty common values, bare/triple-percent
-comments and closed hidden forms use this path. Keep EOF-reaching global
-directives and hidden closing padding; a closed hidden token may consume the
-appended LF and satisfy EOL at EOF. Ordinary terminal blank runs disappear,
-while protected hidden/preheader boundaries stay. A final LF may change raw C4
-detection without changing the specified pie reading.
+comments and closed hidden forms use this path. Keep hidden closing padding; a
+closed hidden token may consume the appended LF and satisfy EOL at EOF. A
+directive that is not closed gains the final line break too. Ordinary terminal
+blank runs disappear, while protected hidden/preheader boundaries stay. A final
+LF may change raw C4 detection without changing the specified pie reading.
 
 [fixture: pie/final-newline/final-newline] [fixture:
 pie/final-newline/final-bare] [fixture: pie/final-newline/final-global-open]

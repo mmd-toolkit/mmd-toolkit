@@ -274,17 +274,6 @@ export function withLeading(run: ItemRun | null, doc: Doc): Doc {
   return [run.doc, run.spaceAfter ? " " : "", doc]
 }
 
-/**
- * Whether the text ends inside something that mermaid.js reads to the end of
- * the text, so that a line break added after it would become part of it: a
- * directive that is not closed (see `endsInsideOpenDirective`), or a string
- * that is not closed (see `findOpenString`). Diagram-specific EOF values
- * are supplied by `BlockRules.endsInsideValue`.
- */
-export function endsInsideOpenText(source: Source): boolean {
-  return endsInsideOpenDirective(source) || findOpenString(source) !== null
-}
-
 // The tree does not change while printing. Find its open string once rather
 // than walking the whole diagram again for every statement's printed end.
 const openStringsBySource = new WeakMap<Source, StringLiteral | null>()
@@ -311,19 +300,4 @@ export function findOpenString(source: Source): StringLiteral | null {
   const first = open.at(0) ?? null
   openStringsBySource.set(source, first)
   return first
-}
-
-/**
- * Whether the text ends inside a directive that is not closed: its range,
- * which leaves out the whitespace at its end (ast.md, Comments, directives,
- * and frontmatter), ends at the end of the text. mermaid.js reads such a
- * directive to the end of the text, so a line break added after it would
- * become part of it. Whether a directive is closed is in its record in
- * `Root.directives`, not in its token.
- */
-export function endsInsideOpenDirective(source: Source): boolean {
-  const last = source.root.directives.at(-1)
-  return (
-    last !== undefined && !last.closed && last.range[1] === source.text.length
-  )
 }

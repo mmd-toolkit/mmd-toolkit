@@ -1991,10 +1991,11 @@ directives/label-starting-apart-directive-touching-kept] [fixture:
 directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-kept]
 
-Keep unclosed EOF endings and semicolons that stop a directive. Name text,
-first-style whitespace and the padding before a label comment that the label
-goes on after override generic gap collapse. Token-internal directives remain
-specified failures; formatting never repairs accepted text or data placements.
+Keep the content of a directive that is not closed, and the semicolons that stop
+a directive. Name text, first-style whitespace and the padding before a label
+comment that the label goes on after override generic gap collapse.
+Token-internal directives remain specified failures; formatting never repairs
+accepted text or data placements.
 
 [fixture: directives/directive-eof]
 
@@ -2915,16 +2916,16 @@ agentflow-beta TB
 
 Reuse [Blank lines](./flowchart.md#blank-lines) and
 [Directives](./flowchart.md#directives): ordinary accepted files, including
-header-only input, end with one configured newline. Preserve EOF-reaching
-directive/value endings and size-retained endings, since adding a value
-character or crossing the size branch changes the reading. Whitespace required
-for an empty style stays before the newline; comment text follows
-[Comments](#comments). At EOF, `style A` with two trailing spaces stays, since
-every version of mermaid.js that counts rejects `style A` without them (see
+header-only input, end with one configured newline. Preserve EOF-reaching value
+endings and size-retained endings, since adding a value character or crossing
+the size branch changes the reading. Whitespace required for an empty style
+stays before the newline; comment text follows [Comments](#comments). At EOF,
+`style A` with two trailing spaces stays, since every version of mermaid.js that
+counts rejects `style A` without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An open directive with trailing exterior whitespace uses the shared
-final-whitespace handling; an open directive ending at EOF gains no value
-character.
+One line break ends the text after a directive that is not closed too, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, also where
+the text ended right after the directive.
 
 [fixture: final-newline/final-comment] [fixture:
 final-newline/final-open-description] [fixture:

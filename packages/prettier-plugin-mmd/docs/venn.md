@@ -1544,9 +1544,10 @@ Ordinary accepted input ends with one configured newline for the shared file
 convention, including a header-only body. Prettier ends ordinary text with one
 line break and no final blank line in JavaScript, CSS, YAML, and Markdown;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary Venn
-input the same ending. Protected comment gaps and unclosed directives reaching
-EOF retain their written endings; terminal value spaces remain. Markdown
-supplies fence/container indentation around these same Venn rules.
+input the same ending. Protected comment gaps retain their written endings, and
+terminal value spaces remain. An unclosed directive reaching EOF gains the final
+line break too. Markdown supplies fence/container indentation around these same
+Venn rules.
 
 [fixture: venn/final-newline/bounded-argument-eof] [fixture:
 venn/final-newline/comment-gap-eof] [corpus fixture: venn/db-style-string-eof]

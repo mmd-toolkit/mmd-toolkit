@@ -4735,8 +4735,9 @@ final statements and comments. Remove ordinary terminal blank runs for a
 predictable file ending.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
 ends a file with one line ending, adding it where it is missing and dropping the
-empty lines at the end. EOF-reaching global directives and hidden closing
-padding keep their shared boundary behavior; a closed hidden form can gain LF.
+empty lines at the end. One line break ends the text after a directive that is
+not closed too. Hidden closing padding keeps its shared boundary behavior; a
+closed hidden form can gain LF.
 
 [fixture: architecture/final-newline/ending-comment]
 

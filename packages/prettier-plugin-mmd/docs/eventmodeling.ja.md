@@ -1757,7 +1757,7 @@ eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]
 
-内容、順序、複数行の内部、値の中の位置、未完 EOF の終端を保ちます。
+内容、順序、複数行の内部、値の中の位置、未完のディレクティブの中身を保ちます。
 独立した開始は所属本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブの行を周りの行と同じ段に置きます。
@@ -1788,7 +1788,7 @@ eventmodeling/global-directives/description-block-end-line-with-unclosed-directi
 [fixture:
 eventmodeling/global-directives/directive-creates-comment-mark-keep-source]
 
-[fixture: eventmodeling/global-directives/unfinished-free-text-eof-unchanged]
+[fixture: eventmodeling/global-directives/unfinished-free-text-eof]
 
 [fixture:
 eventmodeling/global-directives/standalone-directive-before-normal-frame]
@@ -2251,10 +2251,9 @@ mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
 を参照してください。
 末尾の LF はすでに読む文字です。
-必要な隠れた形・data の閉じの空白、保護原文、
-EOF に達する未完ディレクティブは字句上の終端を保ちます。
-共有の末尾方針に揃えつつ、ディレクティブ内容への LF 追加や、
-ブロック終端トークンの先読みの変更を避けます。
+必要な隠れた形・data の閉じの空白と保護原文は字句上の終端を保ち、
+閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
+共有の末尾方針に揃えつつ、ブロック終端トークンの先読みの変更を避けます。
 
 [fixture: eventmodeling/final-newline/final-common-line-newline]
 [fixture: eventmodeling/final-newline/final-blank-run-removed]

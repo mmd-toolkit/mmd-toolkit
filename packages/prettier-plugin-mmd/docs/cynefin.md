@@ -1002,10 +1002,10 @@ between items. Ordinary standalone directives stand at the depth of their
 surrounding body, including the additional body level between domain items.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. Multiline interiors and unfinished EOF
-endings remain written. Reordering directives or editing their JSON can change
-the text that common removal joins; native hidden directives remain separate
-forms.
+Prettier prints the lines inside a block. Multiline interiors and the content of
+an unfinished directive remain written. Reordering directives or editing their
+JSON can change the text that common removal joins; native hidden directives
+remain separate forms.
 
 [fixture: cynefin/global-directives/header-to-body] [fixture:
 cynefin/global-directives/directive-star-interior-kept]
@@ -1451,8 +1451,9 @@ domains, final comments and closed hidden forms. Remove ordinary terminal blanks
 for a consistent file ending. Prettier ends ordinary text with one line break
 and no terminal blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary
-accepted files the same ending. Unfinished global directives, retained-prefix
-boundaries, required hidden padding and protected endings take precedence.
+accepted files the same ending. Retained-prefix boundaries, required hidden
+padding and protected endings take precedence. One line break ends the text
+after a directive that is not closed too.
 
 [fixture: cynefin/final-newline/final-newline-domain]
 
