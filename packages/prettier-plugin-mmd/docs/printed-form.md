@@ -1082,6 +1082,38 @@ Until it does, the document of the diagram type says what it prints.
     line of its `{`, which mermaid.js removes as a comment once it stands on a
     line of its own (see
     [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+- A keyword that no example of the documentation writes is printed as its
+  grammar spells it, in lower case, with a capital at the start of each later
+  word of a compound name: `TODAYMARKER off` is `todayMarker off`, and so are
+  `includes`, `inclusiveEndDates`, `scale`, and `hide empty description`. Every
+  version that counts draws the written and the printed form the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The other keywords of these diagram types stand in this case, so a keyword in
+  another one reads as if it were a name or meant something more.
+- A direction written as `<` or `^` in the header of an agentflow diagram, whose
+  word no example of an agentflow header writes, is printed as the word, as rule
+  3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
+  `agentflow-beta RL`, and `^` is `BT`. Every version that counts draws the two
+  forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  A word says the direction, where a symbol alone looks like a mark that was
+  left unfinished.
+- A commit message of a gitGraph written as a bare string is printed after
+  `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
+  accepts the bare string draws the two forms the same, and the oldest rejects
+  some bare strings that it accepts after `msg:` (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The keyword says what the string is, where a bare string can be read as an id
+  or a tag.
+- An arrow marker of an architecture diagram is written `<` on the left of the
+  line and `>` on the right: `a:B >--< T:b` is `a:B <--> T:b`, and `a:R >-- L:b`
+  is `a:R <-- L:b`. mermaid.js reads either character on either side as the head
+  at that end, and the examples of the documentation write a head only on the
+  right, as `>`, which rule 3 gives there. Every version that counts that has
+  architecture diagrams draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  Each head then points at the service at whose end it is drawn, where `>` on
+  the left points along the line toward the other one.
 
 ## The versions of mermaid.js that count
 
