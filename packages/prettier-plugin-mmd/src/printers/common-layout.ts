@@ -1,5 +1,6 @@
 import type {
   Node,
+  Range,
   CynefinTitleStatement,
   CynefinAccTitleStatement,
   CynefinAccDescrStatement,
@@ -199,6 +200,21 @@ export function valueHoldsTrivia(source: Source, value: Node): boolean {
 }
 
 /**
+ * Whether the value at `range` ends its line and nothing but whitespace
+ * follows its last `;`, which the line rule ignores. A U+2028 or U+2029 in
+ * that whitespace is left out, as where no `;` stands. Before anything else on
+ * the line it stays: the line rule reads the text up to it as the line, which
+ * ends with the `;`.
+ */
+function endsLineAfterSemicolon(source: Source, [start, end]: Range): boolean {
+  const next = source.text[end]
+  return (
+    (next === undefined || next === "\n" || next === "\r") &&
+    source.ignoredSemicolons.has(commonValueTextEnd(source, start, end) - 1)
+  )
+}
+
+/**
  * The end of the value of a common line without its trailing whitespace: where
  * the printed text of the line ends, and where the whitespace that follows it,
  * a U+2028 or U+2029 included, is a gap.
@@ -299,12 +315,16 @@ export function layoutCommonLine(
   // where nothing does, and the text is printed as it is in the second case, so
   // that the line is printed the same with and without the whitespace at its end
   // (docs/compatibility.md, Lines that hold a `;`).
+  const isTailBlank =
+    value !== null && endsLineAfterSemicolon(source, value.range)
+      ? isWhitespace
+      : isInlineWhitespace
   const tail =
     value === null ||
     valueReachesComment ||
     (statement.textAfter?.length ?? 0) > 0
       ? null
-      : findSemicolonTail(source, value.range, isInlineWhitespace)
+      : findSemicolonTail(source, value.range, isTailBlank)
   const textHasTrivia =
     tail === null
       ? hasTrivia
@@ -392,7 +412,7 @@ export function layoutCommonLine(
     replaceInAtoms(
       source,
       atoms,
-      semicolonTailEdits(source, tail.semicolon, tail.end, isInlineWhitespace),
+      semicolonTailEdits(source, tail.semicolon, tail.end, isTailBlank),
     )
   // A text that stays as written for a directive in it has one space on each
   // side of the directives that start it, as the texts of the other diagram
