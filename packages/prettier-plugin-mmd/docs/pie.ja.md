@@ -819,7 +819,8 @@ pie
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 `title`、`accTitle:`、`accDescr:` の行のテキストに接する `%%` は、
-接したまま残します。10.9.8 が空白を置いた形を違って描くためです。
+接したまま残します。
+10.9.8 が空白を置いた形を違って描くためです。
 
 [fixture: pie/comments/touching-after-keyword-line-kept]
 

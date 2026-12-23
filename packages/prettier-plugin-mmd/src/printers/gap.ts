@@ -1116,7 +1116,8 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     statement.type === "QuadrantQuadrantStatement" ||
     statement.type === "QuadrantAxisStatement" ||
     statement.type === "XychartTitleStatement" ||
-    // The parser rejects a space after the block of a quadrant chart.
+    // A space between the block of a quadrant chart and a comment is rejected
+    // (the known divergence comment-takes-character).
     statement.type === "QuadrantAccDescrBlockStatement" ||
     // Those versions read the number of `autonumber`, and, before a `#`, the
     // title of a sequence diagram and a title or a section of a journey,

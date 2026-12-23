@@ -1236,8 +1236,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
 ただし、象限のラベルの後、軸のラベルの後、
 `accDescr` ブロックの後は接したまま残します。
+ブロックの後では、
+コメントの前の空白が拒否されるからです（既知の差異 `comment-takes-character`）。
 また mermaid.js は、1 文字の単位に接した `%%` を、
-その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+その文字と一緒に読みます（同じ差異）。
 `x-axis L%% c` は拒否され、`quadrant-1 a b%% c` のテキストは `a` です。
 
 [fixture: comments/comment-after-a-statement-spaced]
