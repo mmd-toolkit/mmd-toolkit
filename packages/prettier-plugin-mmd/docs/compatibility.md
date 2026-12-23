@@ -7749,11 +7749,6 @@ space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
 `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
 form feed, or U+FEFF, `%% c`), since some of the versions that count read the
 `%%` and what follows as part of the title and draw other text for the form of
-the column (see the pie and gitGraph row of (`T  %%{x}%%  %% c  `, `T`, a
-no-break space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
-`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
-form feed, or U+FEFF, `%% c`), since some of the versions that count read the
-`%%` and what follows as part of the title and draw other text for the form of
 the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
