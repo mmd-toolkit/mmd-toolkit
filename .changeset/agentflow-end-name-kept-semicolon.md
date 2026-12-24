@@ -2,7 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep the `;` after an `agentflow` flow or connector name that ends with `end` or
-`global` where an earlier `;` stays on the line:
-`A[style:#x]; flow Front end; %% c` was printed without it, as text that
-mermaid.js rejects.
+Keep the `;` after an `agentflow` flow or connector name where an earlier `;`
+stays on the line and mermaid.js would reject the text without it:
+`A[style:#x]; flow Front x; %%{y}%%` was printed without it.

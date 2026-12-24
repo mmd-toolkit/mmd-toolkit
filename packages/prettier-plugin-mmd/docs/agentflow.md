@@ -512,6 +512,24 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+The `;` that the line rule ignores after a name stays, whatever the name ends
+with, where mermaid.js reads before it on its line a `;` that the printer keeps:
+without it the line rule would ignore that one, and mermaid.js would reject the
+text. Every such `;` after the name stays, and a `;` of a directive is none that
+mermaid.js reads. It is printed against the name, and the whitespace after it as
+after any `;`: `A[style:#x]; flow Front end ; %% c` is printed
+`A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
+printed as written.
+
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
+[fixture:
+names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
+[fixture:
+names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
+[fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
+[fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+
 A name that ends with the keyword `end` or `global` takes the whitespace after
 it, also before a comment: `flow Front end %% c` is printed
 `flow Front end%% c`. A `;` that the printer drops after such a name, and the
@@ -524,12 +542,9 @@ comment follows it, or because a directive does, stays against the name:
 `connector Front end ; %% style:#x;` is printed
 `connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%` is
 printed `connector Front end; %%{x}%%`, also where the directive is not closed.
-A `;` at the end of the text is dropped with the whitespace before it. The `;`
-that the line rule ignores also stays where a `;` that the printer keeps comes
-before it on the line: without it the line rule would ignore that one, and
-mermaid.js would reject the text. `A[style:#x]; flow Front end ; %% c` is
-printed `A[style:#x]; flow Front end;%% c`. A keyword is a keyword where a unit
-of the name starts, by the lexical rules that agentflow reuses from flowchart
+A `;` at the end of the text is dropped with the whitespace before it. A keyword
+is a keyword where a unit of the name starts, by the lexical rules that
+agentflow reuses from flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
 whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
@@ -547,9 +562,6 @@ part of the name, which this changes like any other name:
 a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
 forms.
 
-[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
-[fixture:
-names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-name] [fixture:

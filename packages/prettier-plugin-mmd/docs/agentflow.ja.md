@@ -561,6 +561,23 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
+mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
+落とすと行の規則が手前の `;` を無視するようになり、
+mermaid.js がテキストを拒否するためです。
+名前の後のそのような `;` はすべて残します。
+ディレクティブの中の `;` は mermaid.js が読むものではありません。
+名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
+`A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
+と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
+
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
+[fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
+[fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
+[fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。
 `flow Front end %% c` は `flow Front end%% c` と印字します。
@@ -577,12 +594,6 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `connector Front end ; %%{x}%%` は `connector Front end; %%{x}%%` と印字し、
 ディレクティブが閉じていなくても同じです。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
-行の中で手前にプリンタが残す `;` があるときも、
-行の規則が無視する `;` は残します。
-落とすと行の規則が手前の `;` を無視するようになり、
-mermaid.js がテキストを拒否するためです。
-`A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end;%% c`
-と印字します。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
 規則は flowchart の規則 10〜12、16、17、20、21 で、
@@ -607,9 +618,6 @@ id の連なりの中（`Front-end`、`Front9end`、
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
-[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
-[fixture:
-names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-name]
