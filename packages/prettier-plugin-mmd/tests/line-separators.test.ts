@@ -9638,6 +9638,36 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\u2028: b\u2028c\n",
   ],
   [
+    "U+2028 before a colon in a comment after the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b %% c\u2028: d\n",
+    "stateDiagram-v2\n  A: b %% c\u2028: d\n",
+  ],
+  [
+    "U+2028 before a colon in a directive in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b %%{x\u2028: y}%%\n",
+    "stateDiagram-v2\n  A: b %%{x\u2028: y}%%\n",
+  ],
+  [
+    "U+2028 before a word in a directive in the text of a state keeps the U+2028 before its colon",
+    "stateDiagram-v2\nA\u2028: b %%{x\u2028y}%%\n",
+    "stateDiagram-v2\n  A\u2028: b %%{x\u2028y}%%\n",
+  ],
+  [
+    "U+2028 before a bracket in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b\u2028[x]\n",
+    "stateDiagram-v2\n  A: b\u2028[x]\n",
+  ],
+  [
+    "U+2028 before a quote in the text of a state stays",
+    'stateDiagram-v2\nA\u2028: b\u2028"x"\n',
+    'stateDiagram-v2\n  A: b\u2028"x"\n',
+  ],
+  [
+    "U+2029 before a colon in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b\u2029: c\n",
+    "stateDiagram-v2\n  A: b\u2029: c\n",
+  ],
+  [
     "U+2028 before the colon of a state with a word that ends in direction",
     "stateDiagram-v2\nA\u2028: redirection\n",
     "stateDiagram-v2\n  A: redirection\n",
