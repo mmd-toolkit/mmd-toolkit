@@ -2024,15 +2024,14 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 `accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
 後ろに空白を 1 つ置きます。
 そこで変えるのはテキストまでの隙間だけです。
-title と `accDescr:` の行は、行末の空白とタブを除きます。
+title とアクセシビリティの行は、行末の空白とタブを除きます。
 mermaid.js の描画は同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を置きません。
 `title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` と印字します。
-`accTitle:` の行は残します。
-`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T` と印字します。
 
 [fixture: title/title-directives-apart-then-text-space-added]
-[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-dropped]
 
 `title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

@@ -7402,9 +7402,9 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
-| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
-| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
-| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -7413,14 +7413,14 @@ that a statement follows directly or after which the text ends.
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
-| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
-| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
@@ -7431,7 +7431,7 @@ that a statement follows directly or after which the text ends.
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
-| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `\u00a0%%{x}%%`                 | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
@@ -7481,9 +7481,9 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
-| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
-| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
-| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -7492,14 +7492,14 @@ that a statement follows directly or after which the text ends.
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
-| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
-| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
@@ -7510,7 +7510,7 @@ that a statement follows directly or after which the text ends.
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
-| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `\u00a0%%{x}%%`                 | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
@@ -7573,11 +7573,13 @@ written, as Prettier prints `//    spaced   text` as written.
 [fixture: radar/title/title-comment-text-as-written]
 
 A title of directives only (`%%{x}%%  `, a directive and a tab, two directives
-and spaces) stays as written in every type but a quadrant chart, which leaves
-out the spaces and tabs after the last directive. In a Gantt chart, a user
-journey, a sequence diagram, and a C4 diagram, and in a Venn diagram where a
-statement follows the title, every version that counts rejects the title without
-the whitespace after the directive (see
+and spaces) has the spaces and tabs after the last directive left out by the
+Langium types and a quadrant chart, under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), and stays as written
+in the other types. In a Gantt chart, a user journey, a sequence diagram, and a
+C4 diagram, and in a Venn diagram where a statement follows the title, every
+version that counts rejects the title without the whitespace after the directive
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a timeline, every version that counts draws another figure without the
 whitespace at the end for `title %%{x}%%` with two spaces or a tab and for
@@ -7597,8 +7599,8 @@ after the directive, but for a U+2028 and a U+2029, which stay
 (`\u00a0%%{x}%% T` is printed `%%{x}%% T`, and `\u2028%%{x}%% T` is not
 changed). With spaces after the directive (`\u00a0%%{x}%%  `), a quadrant chart
 leaves out the character and the spaces, a Gantt chart, a user journey, a
-timeline, a sequence diagram, a Venn diagram, and a C4 diagram leave out the
-spaces and keep the character, and the Langium types keep both.
+timeline, a sequence diagram, a Venn diagram, a C4 diagram, and the Langium
+types leave out the spaces and keep the character.
 
 A title of `%%` text only (`  %% c  `) is printed `%% c` where `%%` starts a
 comment; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
@@ -8045,10 +8047,10 @@ an accDescr: line]
 | `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                           | `%%{x}%% T %%{y}%% U`                               |
-| `%%{x}%%  T  `                             | `%%{x}%% T  ` (`accTitle:`), `%%{x}%% T` (`accDescr:`)               | `%%{x}%% T`                                         |
-| `T %%{x}%% U  `                            | as written                                                           | `T %%{x}%% U`                                       |
-| `T %%{x}%%\u00a0U  `                       | as written                                                           | `T %%{x}%%\u00a0U`                                  |
-| `T %%{x}%%  U  %%{y}%%  `                  | as written                                                           | `T %%{x}%%  U %%{y}%%`                              |
+| `%%{x}%%  T  `                             | `%%{x}%% T`                                                          | `%%{x}%% T`                                         |
+| `T %%{x}%% U  `                            | `T %%{x}%% U`                                                        | `T %%{x}%% U`                                       |
+| `T %%{x}%%\u00a0U  `                       | `T %%{x}%%\u00a0U`                                                   | `T %%{x}%%\u00a0U`                                  |
+| `T %%{x}%%  U  %%{y}%%  `                  | `T %%{x}%%  U  %%{y}%%`                                              | `T %%{x}%%  U %%{y}%%`                              |
 | `T\u00a0%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\u3000%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\u2003%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
@@ -8057,8 +8059,8 @@ an accDescr: line]
 | `T  %% c  `                                | `T %% c` (c)                                                         | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
 | `T %%{x}%% %% c  `                         | `T %%{x}%% %% c` (c)                                                 | `T %%{x}%% %% c`                                    |
 | `T\u00a0%%{x}%%%% c`                       | `T %%{x}%%%% c` but the `accDescr:` of a pie chart and of a gitGraph | as written                                          |
-| `T %%{x}%%\u2028  `                        | as written                                                           | `T %%{x}%%`                                         |
-| `T %%{x}%%\u2029  `                        | as written                                                           | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2028  `                        | `T %%{x}%%\u2028`                                                    | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2029  `                        | `T %%{x}%%\u2029`                                                    | `T %%{x}%%`                                         |
 | `T\u2028%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T  %%{x}%%  %%{y}%%  `                    | `T %%{x}%% %%{y}%%`                                                  | `T %%{x}%% %%{y}%%`                                 |
 | `T  %%{x}%%  %%{y}%%`                      | `T %%{x}%% %%{y}%%`                                                  | `T %%{x}%% %%{y}%%`                                 |

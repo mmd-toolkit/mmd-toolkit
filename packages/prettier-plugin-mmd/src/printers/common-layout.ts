@@ -60,6 +60,7 @@ import {
   findDescriptionOpening,
   layoutDescriptionBlock,
   replaceInAtoms,
+  isLineBreak,
 } from "./layout.ts"
 import {
   accessibilityRules,
@@ -256,6 +257,13 @@ export function relocatedWhitespaceStart(
   }
 }
 
+/** Whether only spaces and tabs stand between `offset` and the line's end. */
+function endsLine(source: Source, offset: number): boolean {
+  let position = offset
+  while (isSpaceOrTab(source.text.charAt(position))) position++
+  return position === source.text.length || isLineBreak(source.text[position])
+}
+
 /**
  * Shared compact line forms never read the next physical line (docs/pie.md,
  * Accessibility lines; docs/gitgraph.md, Title and common values).
@@ -384,6 +392,12 @@ export function layoutCommonLine(
     source.ignoredSemicolons.has(valueEnd)
   )
     valueEnd = commonValueTextEnd(source, value.range[0], valueEnd)
+  // The spaces and tabs at the end of a line are left out, also after a text
+  // that stays as written (docs/compatibility.md, Texts after a keyword that
+  // are drawn the same).
+  if (holdsTrivia && endsLine(source, valueEnd))
+    while (valueStart < valueEnd && isSpaceOrTab(source.text[valueEnd - 1]))
+      valueEnd--
   const printedValue =
     valueStart < valueEnd
       ? { ...value!, range: [valueStart, valueEnd] as [number, number] }
@@ -477,7 +491,13 @@ export function layoutCommonLine(
     ),
   }
   // Null values can still contain common directives outside their range.
-  const textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  let textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  if (endsLine(source, textEnd))
+    while (
+      delimiter.range[1] < textEnd &&
+      isSpaceOrTab(source.text[textEnd - 1])
+    )
+      textEnd--
   if (
     printedValue === null &&
     delimiter.range[1] < textEnd &&
