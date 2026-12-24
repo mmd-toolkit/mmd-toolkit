@@ -364,9 +364,9 @@ function dropsSeparatorAt(source: Source, offset: number): boolean {
  * gap drops before a comment unless a directive follows it, its line is kept,
  * or a `;` that the line rule ignores and that stays follows the comment (see
  * `toRun`). A `;` that is an empty statement of a `flow` or a `global` is
- * printed as a statement. `dropsSeparatorAt` reads the gap for that answer, which the
- * decision of the space before the comment cannot ask of the gap that it is a
- * part of.
+ * printed as a statement. `dropsSeparatorAt` reads the gap for that answer,
+ * which the decision of the space before the comment cannot ask of the gap that
+ * it is a part of.
  */
 export function dropsSemicolonBeforeComment(
   source: Source,
