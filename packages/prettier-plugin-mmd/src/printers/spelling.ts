@@ -9,7 +9,10 @@ import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
-import { hasSubgraphWithoutOuterLink } from "./flowchart-clusters.ts"
+import {
+  directionsKeptAsTD,
+  hasSubgraphWithoutOuterLink,
+} from "./flowchart-clusters.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import { joinsNextLine } from "./kept-lines.ts"
@@ -324,6 +327,7 @@ function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
     }
@@ -341,6 +345,44 @@ function respellingsOf(source: Source): SourceRespellings {
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/**
+ * Records `TB` for the `TD` of a direction statement of a flowchart, a
+ * swimlane diagram, and an agentflow diagram, except where some versions that
+ * count draw the two differently (docs/flowchart.md, Direction).
+ */
+function findDirectionStatementRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const statements = findNodes(
+    source.root,
+    (node) =>
+      node.type === "FlowchartDirectionStatement" ||
+      node.type === "AgentflowDirectionStatement",
+  )
+  if (statements.length === 0) return
+  const kept = directionsKeptAsTD(source)
+  for (const statement of statements) {
+    if (
+      (statement.type !== "FlowchartDirectionStatement" &&
+        statement.type !== "AgentflowDirectionStatement") ||
+      statement.direction !== "TD" ||
+      kept.has(statement.range[0])
+    )
+      continue
+    // The value is the first token `TD` after the text that mermaid.js does
+    // not read before the statement, which can be `TD` itself.
+    let token = findStructuralToken(
+      source,
+      statement.textBefore?.range[1] ?? statement.range[0],
+    )
+    while (token !== undefined && token.value !== "TD")
+      token = findStructuralToken(source, token.range[1])
+    if (token !== undefined && token.range[1] <= statement.range[1])
+      found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
 }
 
 /**

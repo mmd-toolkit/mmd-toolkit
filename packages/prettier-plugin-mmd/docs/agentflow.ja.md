@@ -2253,22 +2253,22 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
+`direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
 外とつながらない `flow` の中に、何段目であっても、
 自分の `direction` の文がなく、メンバーがあり、
-外とつながらない `flow` があるとき、
-外側の `flow` の `TD` は `TB` と印字しません。
+外とつながらない `flow` があるとき、外側の `flow` の `TD` は残します。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
 
-[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-linked-to-its-id]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-語、方向の値、前後の無視される文字と、書かれた改行を保ちます。
+語、`TD` 以外の方向の値、前後の無視される文字と、書かれた改行を保ちます。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
@@ -2346,15 +2346,15 @@ style の前置きがある方向文でこの字下げを取り除いた形は�
 
 入力（エスケープ表記）: `"agentflow-beta TB\nflow F\ndirection TD\nA\nend"`。
 
-[fixture: direction/direction-td-change-unsafe]
+[fixture: direction/direction-td-printed-tb]
 
 出力
-([direction/direction-td-change-unsafe-output.mmd](../tests/fixtures/agentflow/direction/direction-td-change-unsafe-output.mmd)):
+([direction/direction-td-printed-tb-output.mmd](../tests/fixtures/agentflow/direction/direction-td-printed-tb-output.mmd)):
 
 ```mmd
 agentflow-beta TB
   flow F
-    direction TD
+    direction TB
     A
   end
 ```

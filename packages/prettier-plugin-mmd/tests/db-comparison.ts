@@ -11,6 +11,10 @@ import {
   colorFormDiagramTypes,
 } from "./color-case-differences.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
+import {
+  directionStatementDbForFormattingComparison,
+  directionStatementDiagramTypes,
+} from "./direction-statement-differences.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
 import {
   labelTypeDbForFormattingComparison,
@@ -210,6 +214,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#styles-that-are-drawn-the-same",
       styleEndSeparatorDbForFormattingComparison(before, compared),
+    )
+  if (directionStatementDiagramTypes.has(type))
+    restored(
+      "compatibility.md#the-direction-of-a-header",
+      directionStatementDbForFormattingComparison(before, compared),
     )
   if (clickCallDiagramTypes.has(type))
     restored(

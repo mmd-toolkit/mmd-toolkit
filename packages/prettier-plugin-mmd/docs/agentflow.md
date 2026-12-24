@@ -2098,28 +2098,30 @@ use the count of Unicode characters.
 ### Direction
 
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
-[Indentation](./flowchart.md#indentation) exception for the same reasons. Where
-a `flow` that no link joins to the outside holds, at any depth, a `flow` that
-has no `direction` statement of its own, has a member, and that no link joins to
-the outside, the `TD` of the outer one is not printed `TB`, since some of the
-versions and layouts that count lay the inner one out differently with `TD` than
-with `TB`. A link joins a `flow` to the outside as
-[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
-a link between the id of a `flow` and a node inside it.
+[Indentation](./flowchart.md#indentation) exception for the same reasons: the
+`TD` of a `direction` statement is printed `TB`, also at the top level. Where a
+`flow` that no link joins to the outside holds, at any depth, a `flow` that has
+no `direction` statement of its own, has a member, and that no link joins to the
+outside, the `TD` of the outer one stays, since some of the versions and layouts
+that count lay the inner one out differently with `TD` than with `TB`. A link
+joins a `flow` to the outside as [Direction](./flowchart.md#direction) says of a
+subgraph, and, as there, so does a link between the id of a `flow` and a node
+inside it.
 
-[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-linked-to-its-id]
 
 Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep the written keyword, direction value, ignored text before and after it, and
-authored line breaks. Mermaid chooses a direction by its ordered direction
-alternatives and the last matching occurrence within that alternative;
-formatting does not replace that choice with the last direction-looking word.
-Normalize only ordinary gaps. `direction` is a keyword before the value it
-takes. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-for spaces and tabs between them. The spaces and tabs at the end of the line,
-after the ignored text, are removed, since
+Keep the written keyword, a direction value other than `TD`, ignored text before
+and after it, and authored line breaks. Mermaid chooses a direction by its
+ordered direction alternatives and the last matching occurrence within that
+alternative; formatting does not replace that choice with the last
+direction-looking word. Normalize only ordinary gaps. `direction` is a keyword
+before the value it takes.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
+spaces and tabs between them. The spaces and tabs at the end of the line, after
+the ignored text, are removed, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`:
 `direction LR %% d;  ` is printed `direction LR %% d;`.
@@ -2184,15 +2186,15 @@ direction/style-description-direction-split]
 
 Input (escaped): `"agentflow-beta TB\nflow F\ndirection TD\nA\nend"`.
 
-[fixture: direction/direction-td-change-unsafe]
+[fixture: direction/direction-td-printed-tb]
 
 Output
-([direction/direction-td-change-unsafe-output.mmd](../tests/fixtures/agentflow/direction/direction-td-change-unsafe-output.mmd)):
+([direction/direction-td-printed-tb-output.mmd](../tests/fixtures/agentflow/direction/direction-td-printed-tb-output.mmd)):
 
 ```mmd
 agentflow-beta TB
   flow F
-    direction TD
+    direction TB
     A
   end
 ```
