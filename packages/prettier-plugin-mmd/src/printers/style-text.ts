@@ -554,6 +554,20 @@ function styleWordWhitespace(
   }
 }
 
+/**
+ * Whether only characters that mermaid.js trims from the end of an ER style
+ * follow `offset` in the style that ends at `end`: an ER diagram takes each
+ * style without the whitespace at its ends, also a no-break space, another
+ * wide space, U+2028, and U+2029 (docs/er.md, Colors).
+ */
+function isTrimmedToEnd(source: Source, offset: number, end: number): boolean {
+  if (source.root.body.type !== "ErDiagram") return false
+  let position = nextStyleRead(source, offset, end)
+  while (position < end && source.text[position].trim() === "")
+    position = nextStyleRead(source, position + 1, end)
+  return position >= end || source.text[position] === ","
+}
+
 /** The next character of a style, without removed regions or dropped whitespace. */
 function nextStyleRead(source: Source, offset: number, end: number): number {
   let position = skipRemoved(source, offset)
@@ -631,7 +645,8 @@ export function styleColorEdits(
           ":,(".includes(before)) &&
         (after === undefined ||
           styleWordWhitespace(source, after) === "boundary" ||
-          ",)!".includes(after))
+          ",)!".includes(after) ||
+          isTrimmedToEnd(source, digitsEnd, end))
       ) {
         // Edit only the written digits: a directive between them stays whole.
         for (const digit of digitPositions) {

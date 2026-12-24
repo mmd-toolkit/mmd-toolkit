@@ -34,7 +34,10 @@ import {
   mindmapDbForFormattingComparison,
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
-import { stateDbForFormattingComparison } from "./state-note-margins.ts"
+import {
+  stateDbForFormattingComparison,
+  stateNotePositionDbForFormattingComparison,
+} from "./state-note-margins.ts"
 import {
   styleDbForFormattingComparison,
   styleDiagramTypes,
@@ -180,6 +183,11 @@ function restoreDifferences(
         beforeSource,
         afterSource,
       ),
+    )
+  if (type === "stateDiagram")
+    restored(
+      "state.md#keyword-case",
+      stateNotePositionDbForFormattingComparison(before, compared),
     )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.
