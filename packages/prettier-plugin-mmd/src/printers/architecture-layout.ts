@@ -171,5 +171,5 @@ export function layoutArchitectureStatement(
     findRespellings(source).get(titleRange[0]) === undefined
   )
     trimBracketedText(source, atoms, titleRange)
-  return protectHiddenGaps({ ...layout, atoms }, hidden)
+  return protectHiddenGaps(source, { ...layout, atoms }, hidden)
 }

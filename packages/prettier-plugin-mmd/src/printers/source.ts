@@ -1,4 +1,11 @@
-import type { Comment, Directive, Range, Root, Token } from "@mmd-toolkit/ast"
+import type {
+  Comment,
+  Directive,
+  Node,
+  Range,
+  Root,
+  Token,
+} from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 
 /**
@@ -695,6 +702,79 @@ export function trimLineEndsAfterWordArguments(
     }
   }
   return copied === 0 ? undefined : result + text.slice(copied)
+}
+
+/**
+ * The types of the title and accessibility lines of the diagram types that the
+ * Langium grammar reads.
+ */
+const langiumLineTypes: ReadonlySet<string> = new Set([
+  // The accessibility lines of an event modeling diagram stay as written
+  // (docs/eventmodeling.md, Accessibility lines).
+  "EventmodelingTitleStatement",
+  ...[
+    "Architecture",
+    "Cynefin",
+    "Gitgraph",
+    "Info",
+    "Packet",
+    "Pie",
+    "Radar",
+    "Railroad",
+    "Treemap",
+    "Treeview",
+    "Wardley",
+  ].flatMap((diagram) =>
+    ["Title", "AccTitle", "AccDescr"].map(
+      (line) => `${diagram}${line}Statement`,
+    ),
+  ),
+])
+
+/**
+ * The text without the spaces and tabs at the end of each title or
+ * accessibility line that holds a directive, in the diagram types of the
+ * Langium grammar (of an event modeling diagram, a title line only), or
+ * undefined where there is none. No drawing shows them. The line is read
+ * without them before it is printed, so that it is printed the same with and
+ * without them: the tree keeps a directive that ends such a line inside the
+ * statement only where something follows it (docs/compatibility.md, Texts after
+ * a keyword that are drawn the same).
+ */
+export function trimLineEndsAfterDirectives(
+  text: string,
+  root: Root,
+): string | undefined {
+  const directiveEnds = new Map(
+    root.directives.map(({ range }) => [range[0], range[1]]),
+  )
+  const removed: Range[] = []
+  traverseNodes(root, {
+    enterNode(node) {
+      if (!langiumLineTypes.has(node.type)) return
+      let end = node.range[0]
+      let holdsDirective = false
+      while (end < text.length && text[end] !== "\n" && text[end] !== "\r") {
+        const directiveEnd = directiveEnds.get(end)
+        holdsDirective ||= directiveEnd !== undefined
+        end = directiveEnd ?? end + 1
+      }
+      let start = end
+      while (text[start - 1] === " " || text[start - 1] === "\t") start--
+      if (holdsDirective && start < end) removed.push([start, end])
+    },
+    leaveNode() {
+      // Nothing to do on the way up.
+    },
+  })
+  if (removed.length === 0) return undefined
+  let result = ""
+  let copied = 0
+  for (const [start, end] of removed) {
+    result += text.slice(copied, start)
+    copied = end
+  }
+  return result + text.slice(copied)
 }
 
 /**
@@ -1626,6 +1706,53 @@ export function findClosedDirectiveRangeEndingAt(
   return source.root.directives.find(
     (directive) => directive.closed && directive.range[1] === offset,
   )?.range
+}
+
+const hiddenFormsBySource = new WeakMap<Source, readonly Node[]>()
+
+/**
+ * The hidden forms that have the shape of a directive (`%%{!x}%%`,
+ * `%%{}%%`), which are always closed: nodes of the tree, not directives.
+ */
+function findHiddenForms(source: Source): readonly Node[] {
+  const found = hiddenFormsBySource.get(source)
+  if (found !== undefined) return found
+  const forms: Node[] = []
+  traverseNodes(source.root.body, {
+    enterNode: (node) => {
+      if (isHiddenForm(node)) forms.push(node)
+    },
+    leaveNode: () => {
+      // A form has no child, so nothing is read on the way back.
+    },
+  })
+  hiddenFormsBySource.set(source, forms)
+  return forms
+}
+
+/** Whether the node is a hidden form that has the shape of a directive. */
+export function isHiddenForm(node: Node): boolean {
+  return "kind" in node && node.kind === "directive"
+}
+
+/** The hidden form of a directive's shape that starts at `offset`, if any. */
+export function findHiddenFormStartingAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const forms = findHiddenForms(source)
+  const form = forms[findFirstIndex(forms, ({ range }) => range[0] >= offset)]
+  return form?.range[0] === offset ? form : undefined
+}
+
+/** The hidden form of a directive's shape that ends at `offset`, if any. */
+export function findHiddenFormEndingAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const forms = findHiddenForms(source)
+  const form = forms[findFirstIndex(forms, ({ range }) => range[1] >= offset)]
+  return form?.range[1] === offset ? form : undefined
 }
 
 /** The directive that ends at `offset`, if there is one. */

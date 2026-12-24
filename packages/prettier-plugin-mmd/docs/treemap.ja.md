@@ -2224,8 +2224,7 @@ Prettier の YAML 整形を使います。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-字下げした囲みの区切り、不正 YAML、HTML 引用符の危険や、
-整形で囲みの区切りになる本文は原文を保ちます。
+不正 YAML、HTML 引用符の危険や、整形で囲みの区切りになる本文は原文を保ちます。
 フロントマター行 `title: "<a b=\"c\">"` を保つのは、
 対象にする版の mermaid.js はすべて、`title: '<a b="c">'` を拒否するためです。
 詳しくは
@@ -2242,7 +2241,7 @@ YAML の入れ子と複数行のスカラー値は、`tabWidth` 0 でも空白 1
 
 [fixture: treemap/frontmatter-yaml/zero]
 
-[fixture: treemap/frontmatter-yaml/indent-guard]
+[fixture: treemap/frontmatter-yaml/indented-delimiters]
 
 [fixture: treemap/frontmatter-yaml/html-guard]
 

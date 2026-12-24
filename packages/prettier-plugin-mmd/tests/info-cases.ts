@@ -83,7 +83,7 @@ export const infoCases: readonly InfoCase[] = [
   {
     name: "info/line-terminators-and-unicode/eol-cr-hidden",
     input: "info\raccDescr {D}%%{}%% \rtitle Topic\r",
-    output: "info\n  accDescr { D }%%{}%% \n  title Topic\n",
+    output: "info\n  accDescr { D } %%{}%% \n  title Topic\n",
     options: {},
   },
   {

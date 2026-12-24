@@ -14,6 +14,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { readGap } from "./gap.ts"
 import {
+  lineEndOf,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -41,6 +42,7 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
+  spaceDirectivesEndingText,
   accessibilityRules,
   collectTextEndEdits,
   trimTextAfterKeyword,
@@ -49,6 +51,7 @@ import {
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
+  isAtLineEnd,
   findDirectiveEndingAt,
   findStructuralToken,
   findTriviaBetween,
@@ -256,6 +259,11 @@ function layoutTimelineStatementUnits(
     undefined,
     "both",
   )
+  if (
+    statement.type === "TimelineTitleStatement" &&
+    isAtLineEnd(source, textEnd)
+  )
+    spaceDirectivesEndingText(source, atoms, statement.value.range[0], textEnd)
   const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
@@ -427,6 +435,16 @@ function layoutEvents(
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
   trimEventEnds(source, atoms, lineEnds)
+  // Each of these events ends a printed line, inside the statement too. The
+  // directives after the range of the statement are printed by the block.
+  for (const event of lineEnds) {
+    spaceDirectivesEndingText(
+      source,
+      atoms,
+      event.range[0],
+      Math.min(lineEndOf(source, event.range[0]), statement.range[1]),
+    )
+  }
   return {
     atoms: atoms.map((atom) =>
       alignedColons.has(atom.start) ? { ...atom, statementPadding } : atom,

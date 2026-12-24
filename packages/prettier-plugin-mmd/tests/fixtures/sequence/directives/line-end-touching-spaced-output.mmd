@@ -1,0 +1,17 @@
+sequenceDiagram %%{x}%%
+  autonumber%%{x}%%
+  box Aqua %%{x}%%
+    participant A %%{x}%%
+  end %%{x}%%
+  loop y %%{x}%%
+    A ->> B: m %%{x}%%
+    B ->> A: n
+  end %%{x}%%
+  alt a %%{x}%%
+    A ->> B: x %%{x}%%
+  else b %%{x}%%
+    A ->> B: x %%{x}%%%%{x}%%
+  end
+  rect rgb(0, 0, 255) %%{x}%%
+    Note over A: n %%{x}%%
+  end %%{x}%%

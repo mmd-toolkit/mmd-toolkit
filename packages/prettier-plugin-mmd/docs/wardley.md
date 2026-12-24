@@ -2655,15 +2655,15 @@ holds a `;` follows, in a title of a Wardley map]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there. A title and an `accDescr:` line leave out the spaces and
-tabs at the end of the line, which mermaid.js draws the same, since
+the text change there. A title and an accessibility line leave out the spaces
+and tabs at the end of the line, which mermaid.js draws the same, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
 the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
-`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
-`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+`title %%{x}%% %%{y}%% T`. `accTitle: %%{x}%%  T  ` is printed
+`accTitle: %%{x}%% T`.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
-accessibility/acctitle-directive-before-text-end-blanks-kept]
+accessibility/acctitle-directive-before-text-end-blanks-dropped]
 
 [test: the accTitle: of a Wardley map with a directive that holds a line break
 or a semicolon] [test: the accDescr: of a Wardley map with a directive that
@@ -4060,7 +4060,7 @@ Output
 
 ```mmd
 wardley-beta
-  component Spare [0.3, 0.6]%%{!end}%%
+  component Spare [0.3, 0.6] %%{!end}%%
 
   component After [0.4, 0.7]
 ```
@@ -4400,17 +4400,16 @@ formats: `title: 'Map'` is printed `title: "Map"`, and
 spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Malformed
-YAML, indented fences, HTML hazards and bodies whose formatting would create a
-fence remain written. [Frontmatter](./compatibility.md#frontmatter) gives the
-reason for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag
-before it reads the YAML) and for a body that would create a fence (`--- !!map`
-after `%YAML 1.2`, which is accepted and rejected once it is split); the
-indented fences stay as written. YAML uses the shared positive indentation
-minimum at tabWidth zero. Its indentation carries block scalars and nested
-values: at zero width a block scalar is rejected and a diagram is drawn
-differently where a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-keep the prefix, laid out as
+YAML, HTML hazards and bodies whose formatting would create a fence remain
+written. [Frontmatter](./compatibility.md#frontmatter) gives the reason for the
+HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it reads
+the YAML) and for a body that would create a fence (`--- !!map` after
+`%YAML 1.2`, which is accepted and rejected once it is split). YAML uses the
+shared positive indentation minimum at tabWidth zero. Its indentation carries
+block scalars and nested values: at zero width a block scalar is rejected and a
+diagram is drawn differently where a nested `config` value is no longer nested
+(see [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is
+present, keep the prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, passed trivia, second-scan
 forms and real/retained order. The shared keepsPrefix rule prevents ignored YAML
@@ -4426,7 +4425,7 @@ drawing.
 
 [fixture: wardley/frontmatter-yaml/prefix-secondscan]
 
-[fixture: wardley/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: wardley/frontmatter-yaml/frontmatter-indented]
 
 [fixture: wardley/frontmatter-yaml/frontmatter-scalar-minimum]
 
