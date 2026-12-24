@@ -3313,15 +3313,15 @@ flowchart LR
 ```
 
 For an eligible multiline block, move every body line by the same number of
-ASCII spaces until the shallowest line with text stands one level inside its
-statement. This preserves relative indentation, including nested YAML, and can
-move lines inward or outward.
+ASCII spaces until the shallowest line with text stands one level inside the
+line that opens the block. This preserves relative indentation, including nested
+YAML, and can move lines inward or outward.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the shallowest
 line there, as Prettier prints the lines inside a block, and the lines move by
 the same number, since YAML reads the nesting from the indentation of the lines
-against one another. A `}` alone on its line aligns with the statement, and a
-`}` after the text of the block is printed on a line of its own too, without the
-spaces and tabs before it.
+against one another. A `}` alone on its line aligns with the line that opens the
+block, and a `}` after the text of the block is printed on a line of its own
+too, without the spaces and tabs before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the

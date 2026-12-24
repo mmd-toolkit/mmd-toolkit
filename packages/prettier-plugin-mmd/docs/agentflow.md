@@ -1526,13 +1526,13 @@ inside] [test: data blocks: agentflow one line with no-break spaces at the ends]
 
 For a block whose opener is immediately followed by a newline, move all body
 lines by the same number of ASCII spaces so the shallowest text is one level
-inside the statement, including in a `flow` body.
+inside the line that opens the block, including in a `flow` body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it there, as
 Prettier prints the lines inside a block, and the lines move by the same number,
 since YAML reads the nesting from the indentation of the lines against one
 another. Nested YAML keeps its relative indentation; a separate `}` aligns with
-the statement, and a `}` after the text of the block is printed on a line of its
-own, as [Data blocks](./flowchart.md#data-blocks) says.
+the line that opens the block, and a `}` after the text of the block is printed
+on a line of its own, as [Data blocks](./flowchart.md#data-blocks) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
