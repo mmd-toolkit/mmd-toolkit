@@ -42,6 +42,7 @@ import {
   touchesKeywordWithDash,
   layoutAttribute,
   layoutBlockOpening,
+  opensJoinedLine,
   layoutErStatement,
   layoutSubgraphOpening,
 } from "./er-layout.ts"
@@ -55,6 +56,7 @@ import {
   findTokenStartingAt,
   findTriviaAt,
   isSpaceOrTab,
+  isLineSeparator,
   isWhitespace,
   skipRemoved,
 } from "./source.ts"
@@ -327,8 +329,32 @@ function printAttributeBlock(
     },
     attributeBlockRules(source),
   )
+  // An attribute on the line of its `{` stands after one space, as Prettier
+  // prints the inside of braces on one line, also where the source has none,
+  // directly or after directives, unless a joining region keeps that line
+  // (docs/er.md, Attribute blocks). Whitespace after the directives gives the
+  // space by itself, but a U+2028 or a U+2029 there stays where it stands and
+  // gives none before the directives.
+  let content = opening.range[1]
+  while (skipRemoved(source, content) > content)
+    content = skipRemoved(source, content)
+  let contentEnd = content
+  while (
+    contentEnd < closing.range[0] &&
+    isWhitespace(source.text.charAt(contentEnd))
+  )
+    contentEnd++
+  const run = source.text.slice(content, contentEnd)
+  const separatesAfterDirectives =
+    content > opening.range[1] &&
+    !run.includes("\n") &&
+    [...run].some(isLineSeparator)
+  const touchesBrace =
+    block.continuesOpeningLine &&
+    (!isWhitespace(source.text.charAt(content)) || separatesAfterDirectives) &&
+    !opensJoinedLine(source, statement, opening)
   return printClosedBlock(
-    openingLine(opened, block, false),
+    openingLine(touchesBrace ? [opened, " "] : opened, block, false),
     block,
     closing.value,
     depth,

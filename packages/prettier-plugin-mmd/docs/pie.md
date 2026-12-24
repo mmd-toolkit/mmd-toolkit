@@ -776,7 +776,7 @@ Output
 
 ```mmd
 pie
-  "Hidden":%%{}%%
+  "Hidden": %%{}%%
 7
 ```
 

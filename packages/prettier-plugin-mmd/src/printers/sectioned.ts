@@ -212,6 +212,7 @@ function statementBlockRules<Statement extends Node>(
 ): BlockRules<Statement> {
   return {
     kept: diagram.keptLines(source),
+    lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,

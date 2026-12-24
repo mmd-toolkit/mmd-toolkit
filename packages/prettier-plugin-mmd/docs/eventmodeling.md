@@ -910,6 +910,15 @@ restored from the Db of the written text
 `tests/eventmodeling-data-margins.ts`). When the pinned mermaid.js is updated,
 draw both texts of each case again before the exception stays.
 
+A directive that touches the closing `}` of a data block leaves a line break
+after the `}` in the value, and the value has none with the one space that
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+puts before the directive. The renderer reads the body no further than the `}`,
+and every version that counts draws both forms the same. The same function
+restores this difference.
+
+[fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
+
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 
 Input (escaped):

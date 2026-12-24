@@ -2434,6 +2434,16 @@ directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
+A directive after the last unit of a printed line is printed with one space
+before it, also where it touches that unit, except at the places that
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+names: `A->>B: m%%{x}%%` is printed `A ->> B: m %%{x}%%`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space, as
+Prettier prints a block comment that follows something on its line with one
+space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
+
+[fixture: directives/line-end-touching-spaced]
+
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
 break its left contact.

@@ -168,7 +168,10 @@ function printSubgraph(
       end: endKeyword.range[0],
       isTopLevel: false,
     },
-    flowchartBlockRules(source, options),
+    {
+      ...flowchartBlockRules(source, options),
+      openingStatement: subgraph,
+    },
   )
   const headerDoc = printAtoms(
     source,
@@ -230,6 +233,7 @@ function flowchartBlockRules(
 ): BlockRules<FlowchartStatement> {
   return {
     kept: findFlowchartKeptLines(source),
+    lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(

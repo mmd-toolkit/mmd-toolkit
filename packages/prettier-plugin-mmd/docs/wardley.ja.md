@@ -3274,7 +3274,7 @@ pipeline の開始記号と子文にも可視 LF を保ちます。
 
 ```mmd
 wardley-beta
-  component Spare [0.3, 0.6]%%{!end}%%
+  component Spare [0.3, 0.6] %%{!end}%%
 
   component After [0.4, 0.7]
 ```
