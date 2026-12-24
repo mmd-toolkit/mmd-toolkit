@@ -8082,13 +8082,13 @@ text is its value, and where no such line follows, mermaid.js rejects it in all
 of them but a sequence diagram. The formatter puts that next line on the line of
 the keyword, after the directives (see
 [Line breaks after a directive](#line-breaks-after-a-directive)), and where an
-empty line or a comment line stands between the two, it keeps the lines apart
-and prints the value one level deeper. In a C4 diagram, that value of an
-`accTitle:` line is the title of the diagram. A line of a directive and a `%%`
-with no other text is in the last rows of the table: the types of the last
-column print `%%{x}%%%% c`, and the Langium types keep the line as written, the
-written and the printed forms being drawn the same in every version that counts
-in the recorded quadrant and radar pairs (see
+empty line, a comment line, or a line of directives stands between the two, it
+keeps the lines apart and prints the value one level deeper. In a C4 diagram,
+that value of an `accTitle:` line is the title of the diagram. A line of a
+directive and a `%%` with no other text is in the last rows of the table: the
+types of the last column print `%%{x}%%%% c`, and the Langium types keep the
+line as written, the written and the printed forms being drawn the same in every
+version that counts in the recorded quadrant and radar pairs (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In the recorded pairs, the Db of the pinned version and the drawing are the same
 with and without a no-break space at the start or at the end of the value of the
@@ -8134,6 +8134,8 @@ quadrant/titles-and-accessibility-statements/accessibility-directives-only-value
 c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
 [fixture:
 sequence/colons/accessibility-directives-only-value-after-comment-line]
+[fixture:
+sequence/colons/accessibility-directives-only-value-after-directive-or-empty-line]
 [fixture: sequence/colons/accessibility-directives-only-at-the-end] [corpus
 fixture: quadrant/db-grid-ideographic-acc-title] [corpus fixture:
 quadrant/db-grid-ideographic-acc-descr] [corpus fixture:

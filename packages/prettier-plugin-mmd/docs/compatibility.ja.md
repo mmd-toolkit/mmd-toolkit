@@ -8252,7 +8252,8 @@ Gantt、user journey、timeline、quadrant、sequence、C4 では、
 整形器はその次の行を、ディレクティブの後で、キーワードの行に置きます。
 詳しくは [ディレクティブの後の改行](#ディレクティブの後の改行)
 を参照してください。
-2 つの間に空行かコメント行があるときは、行を分けたまま、値を 1 段深く置きます。
+2 つの間に空行、コメント行、ディレクティブだけの行のどれかがあるときは、
+行を分けたまま、値を 1 段深く置きます。
 C4 では、`accTitle:` の行のその値が図の title になります。
 ディレクティブと `%%` だけで、ほかのテキストのない行は、表の最後の行にあります。
 最後の列の型は `%%{x}%%%% c` と印字し、Langium の型は書かれたままにします。
@@ -8299,6 +8300,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [fixture: sequence/colons/accessibility-directives-only-value-on-next-line]
 [fixture: c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
 [fixture: sequence/colons/accessibility-directives-only-value-after-comment-line]
+[fixture: sequence/colons/accessibility-directives-only-value-after-directive-or-empty-line]
 [fixture: sequence/colons/accessibility-directives-only-at-the-end]
 [corpus fixture: quadrant/db-grid-ideographic-acc-title]
 [corpus fixture: quadrant/db-grid-ideographic-acc-descr]
