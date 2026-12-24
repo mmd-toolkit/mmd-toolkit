@@ -12061,6 +12061,41 @@ describe("each whitespace character that is no space or tab after a directive th
   })
 })
 
+describe("an open directive with nothing after the `:` of its name", () => {
+  // docs/compatibility.md, A line that a directive that is not closed joins.
+  it("a colon and no argument followed by U+2028 in a flowchart", async () => {
+    await expectKept(
+      "flowchart TD\n  A%%{init:\u2028",
+      "flowchart TD\n  A%%{init:\n",
+    )
+  })
+
+  it("a spaced colon and no argument followed by U+2029 in a flowchart", async () => {
+    await expectKept(
+      "flowchart TD\n  A%%{init :\u2029",
+      "flowchart TD\n  A%%{init :\n",
+    )
+  })
+
+  it("a colon and no argument followed by a no-break space on a kanban column", async () => {
+    await expectKept("kanban\n  S %%{init:\u00a0", "kanban\n  S %%{init:\n")
+  })
+
+  it("a colon and no argument followed by U+3000 on a kanban card", async () => {
+    await expectKept(
+      "kanban\n  S\n    A %%{init:\u3000",
+      "kanban\n  S\n    A %%{init:\n",
+    )
+  })
+
+  it("a spaced colon and no argument followed by a form feed on a kanban card", async () => {
+    await expectKept(
+      "kanban\n  S\n    A[x] %%{init :\u000c",
+      "kanban\n  S\n    A[x] %%{init :\n",
+    )
+  })
+})
+
 describe("kanban whitespace and line boundaries", () => {
   it.each(
     kanbanExamples.map(([title, input, expected, options]) => ({

@@ -653,13 +653,13 @@ export function readArgument(directive: Directive): string {
 /**
  * Whether the whitespace after a directive that is not closed, U+2028 and
  * U+2029 included, is no part of an argument: the argument is a word, which
- * starts with a word character, or nothing follows the name (common.md, Where a
- * directive is).
+ * starts with a word character, or no argument follows the name, with or
+ * without its `:` (common.md, Where a directive is).
  */
 function takesAllWhitespace(directive: Directive): boolean {
-  const rest = directive.value.trimStart().slice(directive.name.length)
-  if (directive.name !== "" && rest.trim() === "") return true
-  return isWordCharacter(readArgument(directive)[0])
+  const argument = readArgument(directive)
+  if (directive.name !== "" && argument === "") return true
+  return isWordCharacter(argument[0])
 }
 
 /**
