@@ -2062,6 +2062,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end;\u2029 C; end\n",
     "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B; end; C;\n  end\n",
   ],
+  [
+    "U+2028 in a directive whose lines start with `*`",
+    "flowchart LR\n%%{x\u2028 * a\n * b\n}%%\nA\n",
+    "flowchart LR\n  %%{x\u2028 * a\n * b\n}%%\n  A\n",
+  ],
 ]
 
 /**

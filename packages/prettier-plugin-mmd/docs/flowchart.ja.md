@@ -4457,18 +4457,19 @@ Db も描画も同じです。
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-ディレクティブの 2 行目以降がどれも空白の後に `*` で始まるときは、
+ディレクティブの 2 行目以降がどれも空白かタブの後に `*` で始まるときは、
 ブロックコメントの閉じる行と同じく `}%%` だけの行もそう数えて、
 規則 1 は形を与えません。
 JavaScript はこの行を揃え、CSS は書かれたまま印字するためです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が、
 データブロックの形を与えます（[データブロック](#データブロック)を参照）。
-行を同じ数の空白だけ動かし、
-最も浅い行が `%%{` を持つ行の 1 段内側に立つようにして、
-行どうしの深さの差は保ちます。
-`}%%` だけの行はその行の段に立ち、テキストの後の `}%%` は、
+行をまとめて動かし、最も浅い行が、
+印字した `%%{` の行の 1 段内側に立つようにして、行どうしの深さの差は保ちます。
+どの行にも共通する先頭の空白とタブをその段に置き換え、
+それより先にあるものは後に続けます。
+`}%%` だけの行は `%%{` の行の段に立ち、テキストの後の `}%%` は、
 その行と一緒に動きます。
-`useTabs` では 1 段はタブで、最も浅い行より深い分の空白はタブの後に置きます。
+1 段は `tabWidth` 個の空白で、`useTabs` ではタブです。
 mermaid.js はこの行から値を読みません。
 JSON は文字列の外に `*` を持たず、文字列の中に改行を持たないので、
 この行を持つ引数は読めず、`*` の前の空白は読まれるものの一部ではありません。
@@ -4485,27 +4486,55 @@ flowchart では、対象にする版のすべてが、動かしたディレク�
 [fixture: directives/directive-star-interior-after-argument-moved]
 [fixture: directives/directive-star-interior-in-statement-moved]
 [fixture: directives/directive-star-interior-zero-width-moved]
-[fixture: directives/directive-star-interior-use-tabs-moved] [fixture:
-directives/directive-star-interior-in-multiline-string-moved]
+[fixture: directives/directive-star-interior-use-tabs-moved]
+[fixture: directives/directive-star-interior-tab-margin-moved]
+[fixture: directives/directive-star-interior-tab-indented-moved]
+[fixture: directives/directive-star-interior-tab-closer-moved]
 
-ほかの理由で書かれたまま残す行の中でも、この行は動かします。
-mermaid.js は行を読む前にディレクティブを取り除くためです。
+段は、`%%{` の行がどこにあっても、印字したその行の段です。
+複数行の値の後に続く行、見出しの後、別のディレクティブの `}%%` の後、
+独自の桁に立つ行でも同じです。
+
+[fixture: directives/directive-star-interior-in-multiline-string-moved]
+[fixture: directives/directive-star-interior-after-multiline-label-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-header-moved]
+[fixture: info/global-directives/directive-star-interior-after-title-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-commit-moved]
+[fixture:
+cynefin/global-directives/directive-star-interior-in-deeper-line-moved]
+[fixture: timeline/directives/directive-star-interior-in-event-column-moved]
+[fixture: treemap/directives/directive-star-interior-under-class-def-moved]
+[fixture: treemap/directives/directive-star-interior-before-description-moved]
+[fixture:
+treeview/directives/directive-star-interior-in-description-block-moved]
+[fixture: journey/directives/directive-star-interior-before-closing-brace-moved]
+[fixture:
+eventmodeling/global-directives/directive-star-interior-after-frame-name-moved]
+[fixture: mindmap/directives/directive-star-interior-before-node-moved]
+[fixture: sequence/directives/directive-star-interior-after-closer-moved]
+
+Gantt のタスクや journey のタスクで節のコロンを揃えるとき、
+このディレクティブが複数行に広げる名前の幅は、印字した `}%%` の行の幅です。
+
+[fixture: gantt/directives/directive-star-interior-in-name-aligned]
 
 [fixture: directives/directive-star-interior-in-style-line-moved]
 [fixture: directives/directive-star-interior-in-kept-line-moved]
 
-2 行目以降（`}%%` だけの行を除く）の 1 つでも、空白と `*` 以外で始まるときは、
-行の桁を保ちます。
-移動は空白を数えますが、タブは空白ではなく、
-どの行も `*` で始まるのでない内部の形は、規則 1 が与えます。
+2 行目以降（`}%%` だけの行を除く）の 1 つでも、空白、タブ、
+`*` 以外で始まるときは、行の桁を保ちます。
+どの行も `*` で始まるのでない内部の形は、規則 1 が与えるためです。
 `}%%` で閉じないときも、桁を保ちます。
 U+2028 か U+2029 が引数を終え、その後にテキストが続くときは閉じません。
+U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保ちます。
+そこから始まるテキストが、動かずに残るためです。
 
-[fixture: directives/directive-star-interior-tab-kept]
 [fixture: directives/directive-star-interior-empty-line-kept]
 [fixture: directives/directive-interior-not-all-stars-kept]
 
 [fixture: directives/directive-star-interior-unclosed-kept]
+[test: U+2028 in a directive whose lines start with `*`]
+[test: moves a line of a directive with the U+2029 before its closer]
 
 ディレクティブの中身は書かれたまま残します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -4513,9 +4542,6 @@ U+2028 か U+2029 が引数を終え、その後にテキストが続くとき�
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
-ただし、2 行目以降が `*` で始まるディレクティブは例外で、
-その行の先頭の空白が変わります。
-詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]

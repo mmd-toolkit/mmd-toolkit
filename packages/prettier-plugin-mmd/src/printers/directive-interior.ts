@@ -1,97 +1,90 @@
 import type { Range } from "@mmd-toolkit/ast"
-import type { Doc } from "prettier"
-import { builders, utils } from "prettier/doc"
-import { minOf } from "./collections.ts"
+import type { Doc, ParserOptions } from "prettier"
+import { doc as prettierDoc } from "prettier"
+import type { MermaidAst } from "../parser.ts"
 import { walk } from "./layout.ts"
+import { significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { isSpaceOrTab } from "./source.ts"
 
-const { align, dedentToRoot, indent, literalline, markAsRoot } = builders
-const { mapDoc, replaceEndOfLine } = utils
+const { mapDoc, replaceEndOfLine, willBreak } = prettierDoc.utils
+const { printDocToString } = prettierDoc.printer
 
 /**
- * A moved directive whose lines are placed from the indentation that Prettier
- * has at its `%%{`, until `placeDirectives` gives it the indentation of a line
- * that a printer writes as text.
+ * The lines of a directive whose interior has no form of rule 1: the text
+ * after the `%%{` on its line, the lines after it without the spaces and tabs
+ * that all of them that start with `*` share, and the `}%%` alone on its line
+ * where there is one (docs/flowchart.md, Directives).
  */
-type MovedDirective = Doc & { readonly isMovedDirective?: boolean }
+export interface StarDirective {
+  readonly first: string
+  readonly rows: readonly string[]
+  readonly closer: string | undefined
+}
 
 /**
- * A directive as printed. Its lines keep their source columns, except where
- * every line after the first starts with spaces and `*`, which rule 1 gives no
- * form (docs/flowchart.md, Directives): those lines move by one number of
- * spaces, so that the shallowest stands one level inside the line that holds
- * the `%%{`, and a `}%%` alone on its line stands at the level of that line,
- * as the lines of a data block and their `}` do. mermaid.js reads the argument
- * of a directive as JSON, whose strings hold no line break, so the whitespace
- * that starts a line is part of no value.
+ * The lines of the directive `text` where the printer moves them: every line
+ * after the first starts with spaces, tabs, and `*`, a `}%%` alone aside,
+ * which rule 1 gives no form. A directive stays as written where another line
+ * stands among them, where no `}%%` closes it, and where U+2028 or U+2029
+ * stands anywhere but before that `}%%`: the line that it starts would stay.
  *
- * A directive stays as written where a line after the first, a `}%%` alone
- * aside, starts with anything but spaces and a `*`, and where it has no
- * closing `}%%`, as where U+2028 or U+2029 ends its argument with more text
- * after it. A `}%%` alone counts as a line that starts with `*`, as the closing
- * line of a block comment does where Prettier aligns its lines.
+ * mermaid.js reads the argument of a directive as JSON, whose strings hold no
+ * line break, so the whitespace that starts a line is part of no value.
  */
-export function printDirective(text: string): Doc {
-  return printStarDirective(text) ?? replaceEndOfLine(text)
-}
-
-/** The moved form of a directive, or undefined where it stays as written. */
-function printStarDirective(text: string): Doc | undefined {
+export function readStarDirective(text: string): StarDirective | undefined {
   if (!text.endsWith("}%%")) return undefined
-  const rows = text.split("\n")
-  if (rows.length < 2) return undefined
-  const last = rows[rows.length - 1].slice(0, -"}%%".length)
-  const closesAlone = [...last].every((character) => character === " ")
-  const body = rows.slice(1, closesAlone ? -1 : undefined)
-  if (!closesAlone) body[body.length - 1] = last
-  const margins: number[] = []
-  for (const row of body) {
-    let margin = 0
-    while (row[margin] === " ") margin++
-    if (row[margin] !== "*") return undefined
-    margins.push(margin)
+  if (separatesLines(text)) return undefined
+  const lines = text.split("\n")
+  if (lines.length < 2) return undefined
+  const last = lines[lines.length - 1]
+  const closesAlone = countMargin(last) === last.length - "}%%".length
+  const body = lines.slice(1, closesAlone ? -1 : undefined)
+  const margins = body.map((line) => line.slice(0, countMargin(line)))
+  if (body.some((line, index) => line[margins[index].length] !== "*"))
+    return undefined
+  const shared = sharedStart(margins)
+  return {
+    first: lines[0],
+    rows: body.map((line) => line.slice(shared)),
+    closer: closesAlone ? "}%%" : undefined,
   }
-  // With no line but a `}%%` alone, nothing sets a depth and only it moves.
-  const shallowest = body.length === 0 ? 0 : minOf(margins)
-  // Literal lines inside two marks of the indentation, so that the spaces and
-  // tabs at the end of a line stay: the first mark is the level of the line
-  // that holds the `%%{`, the second one level inside it.
-  const lines: Doc[] = body.map((row, index) => [
-    literalline,
-    " ".repeat(margins[index] - shallowest),
-    row.slice(margins[index]),
-  ])
-  if (!closesAlone) lines.push("}%%")
-  const moved = markAsRoot([
-    rows[0],
-    indent(markAsRoot(lines)),
-    closesAlone ? [literalline, "}%%"] : "",
-  ])
-  return Object.assign(moved, { isMovedDirective: true as const })
 }
 
 /**
- * Places the moved directives of the line `doc` where the printer of the
- * diagram type writes the indentation of the line as text, which Prettier does
- * not count: `written` is the whole indentation of the line, from the first
- * column, and `extra` what stands after the indentation that Prettier gives.
+ * Whether U+2028 or U+2029 in the directive `text` has anything but its closing
+ * `}%%` after it, spaces and tabs aside.
  */
-export function placeDirectives(
-  doc: Doc,
-  written: string | undefined,
-  extra: string | undefined,
-): Doc {
-  if (written === undefined && extra === undefined) return doc
-  return mapDoc(doc, (part: MovedDirective) => {
-    if (typeof part === "string" || Array.isArray(part)) return part
-    if (!part.isMovedDirective) return part
-    return written === undefined
-      ? align(extra!, part)
-      : dedentToRoot(align(written, part))
-  })
+function separatesLines(text: string): boolean {
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] !== "\u2028" && text[index] !== "\u2029") continue
+    let next = index + 1
+    while (isSpaceOrTab(text[next])) next++
+    if (next !== text.length - "}%%".length) return true
+  }
+  return false
 }
 
-const rangesBySource = new WeakMap<Source, readonly Range[]>()
+/** The number of spaces and tabs that start `line`. */
+function countMargin(line: string): number {
+  let end = 0
+  while (isSpaceOrTab(line[end])) end++
+  return end
+}
+
+/** The length of the start that every one of `margins` has. */
+function sharedStart(margins: readonly string[]): number {
+  // With no line but a `}%%` alone, nothing sets a depth and only it moves.
+  if (margins.length === 0) return 0
+  for (let length = 0; ; length++) {
+    const character = margins[0][length]
+    if (
+      character === undefined ||
+      !margins.every((margin) => margin[length] === character)
+    )
+      return length
+  }
+}
 
 /**
  * The ranges of the directives of the tree, in source order: the root's
@@ -100,8 +93,6 @@ const rangesBySource = new WeakMap<Source, readonly Range[]>()
  * among them.
  */
 function directiveRangesOf(source: Source): readonly Range[] {
-  const cached = rangesBySource.get(source)
-  if (cached !== undefined) return cached
   const ranges: Range[] = source.root.directives.map(
     (directive) => directive.range,
   )
@@ -113,61 +104,73 @@ function directiveRangesOf(source: Source): readonly Range[] {
     )
       ranges.push(node.range)
   })
-  ranges.sort((a, b) => a[0] - b[0])
-  rangesBySource.set(source, ranges)
-  return ranges
+  return ranges.sort((a, b) => a[0] - b[0])
 }
 
 /**
- * Prints `text`, what is printed for the source from `start` to `end`, with
- * its line breaks as they are, except for the directives of that stretch,
- * which `printDirective` prints.
+ * Places the lines of the directives that `readStarDirective` reads: the
+ * shallowest stands one level inside the line that holds the `%%{`, each keeps
+ * its depth beside the others, and a `}%%` alone on its line stands at the
+ * level of that line, as the lines of a data block and their `}` do.
+ *
+ * The level is read from the printed text, since a line stands where the
+ * printer of the diagram type, a kept line, or the alignment before it put it.
+ * `doc` is therefore printed here, only where a directive can move.
  */
-export function printWrittenText(
+export function placeDirectiveLines(
+  doc: Doc,
   source: Source,
-  start: number,
-  end: number,
-  text: string,
+  options: ParserOptions<MermaidAst>,
 ): Doc {
-  const parts: Doc[] = []
-  let printed = 0
-  for (const range of directiveRangesOf(source)) {
-    if (range[0] < start || end < range[1]) continue
-    const directive = source.text.slice(range[0], range[1])
-    const at = text.indexOf(directive, printed)
-    if (at === -1) continue
-    const moved = printStarDirective(directive)
-    if (moved === undefined) continue
-    const before = text.slice(0, at)
-    const lineStart = before.lastIndexOf("\n") + 1
-    parts.push(
-      replaceEndOfLine(text.slice(printed, at)),
-      // After a line break of the text, the line of the `%%{` keeps its
-      // written indentation, which starts at the first column.
-      lineStart === 0 ? moved : atWrittenColumn(before.slice(lineStart), moved),
-    )
-    printed = at + directive.length
+  // Only the ones that move are looked for, so that one inside a hidden form
+  // that stays is found too.
+  const moving = directiveRangesOf(source).flatMap((range) => {
+    const text = source.text.slice(range[0], range[1])
+    const directive = readStarDirective(text)
+    return directive === undefined ? [] : [{ text, directive }]
+  })
+  if (moving.length === 0) return doc
+  const printed = printDocToString(breakGroups(doc), {
+    ...options,
+    endOfLine: "lf",
+  }).formatted
+  const unit = significantIndentationOf(options, 1)
+  let placed = ""
+  let offset = 0
+  // The frontmatter holds no directive, but its text can hold the same
+  // characters.
+  if (source.root.frontmatter !== null) {
+    const closing = printed.indexOf("\n---", "---".length)
+    offset = closing + "\n---".length
+    placed = printed.slice(0, offset)
   }
-  parts.push(replaceEndOfLine(text.slice(printed)))
-  return parts.length === 1 ? parts[0] : parts
-}
-
-/** The moved directive on a line of a text that keeps its written columns. */
-function atWrittenColumn(line: string, moved: Doc): Doc {
-  let end = 0
-  while (line[end] === " " || line[end] === "\t") end++
-  return dedentToRoot(align(line.slice(0, end), keepDirectivesPlaced(moved)))
+  for (const { text, directive } of moving) {
+    const at = printed.indexOf(text, offset)
+    if (at === -1) continue
+    placed += printed.slice(offset, at)
+    offset = at + text.length
+    const line = placed.slice(placed.lastIndexOf("\n") + 1)
+    const level = line.slice(0, countMargin(line))
+    const rows = directive.rows.map((row) => level + unit + row)
+    const lines = [directive.first, ...rows]
+    if (directive.closer !== undefined) lines.push(level + directive.closer)
+    placed += lines.join("\n")
+  }
+  return replaceEndOfLine(placed + printed.slice(offset))
 }
 
 /**
- * The line `doc` with its moved directives left at the indentation that
- * Prettier has at them, for a line that `placeDirectives` is not to move: one
- * that Prettier indents itself, beside the text that the line break writes.
+ * Marks the groups that hold a line break as broken, which Prettier does to the
+ * document it prints and `printDocToString` does not.
  */
-export function keepDirectivesPlaced(doc: Doc): Doc {
-  return mapDoc(doc, (part: MovedDirective) =>
-    typeof part !== "string" && !Array.isArray(part) && part.isMovedDirective
-      ? Object.assign({}, part, { isMovedDirective: false })
+function breakGroups(doc: Doc): Doc {
+  return mapDoc(doc, (part) =>
+    typeof part !== "string" &&
+    !Array.isArray(part) &&
+    part.type === "group" &&
+    part.expandedStates === undefined &&
+    willBreak(part.contents)
+      ? { ...part, break: true }
       : part,
   )
 }

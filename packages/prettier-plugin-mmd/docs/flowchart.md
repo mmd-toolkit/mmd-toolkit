@@ -4231,21 +4231,22 @@ the first directive: `A[style:#x] --> B ;%%{init: {}}%% --> C` is printed
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-Where every line of a directive after its first starts with spaces and then `*`,
-a `}%%` alone on its line counting as such a line, as the closing line of a
-block comment does, rule 1 gives no form, since JavaScript aligns such lines and
-CSS prints them as written, and
+Where every line of a directive after its first starts with spaces or tabs and
+then `*`, a `}%%` alone on its line counting as such a line, as the closing line
+of a block comment does, rule 1 gives no form, since JavaScript aligns such
+lines and CSS prints them as written, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the form that a data block has (see [Data blocks](#data-blocks)): the lines move
-by one number of spaces, so that the shallowest stands one level inside the line
-that holds the `%%{`, and keep their depth relative to each other. A `}%%` alone
-on its line stands at the level of that line, and one that follows text moves
-with its line. With `useTabs` a level is a tab, and the spaces beyond the
-shallowest line follow the tabs. mermaid.js reads no value from such lines: JSON
-has no `*` outside a string and no line break inside one, so it cannot read an
-argument that holds them, and the whitespace before a `*` is part of nothing
-that it reads. In a flowchart, every version that counts draws the moved
-directive as the written one (see
+together, so that the shallowest stands one level inside the line that holds the
+`%%{`, as that line is printed, and keep their depth relative to each other: the
+spaces and tabs that they all start with give way to that level, and what stands
+beyond them follows it. A `}%%` alone on its line stands at the level of the
+line of the `%%{`, and one that follows text moves with its line. A level is
+`tabWidth` spaces, or with `useTabs` a tab. mermaid.js reads no value from such
+lines: JSON has no `*` outside a string and no line break inside one, so it
+cannot read an argument that holds them, and the whitespace before a `*` is part
+of nothing that it reads. In a flowchart, every version that counts draws the
+moved directive as the written one (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: directives/directive-star-interior-moved] [fixture:
@@ -4256,32 +4257,64 @@ directives/directive-star-interior-after-argument-moved] [fixture:
 directives/directive-star-interior-in-statement-moved] [fixture:
 directives/directive-star-interior-zero-width-moved] [fixture:
 directives/directive-star-interior-use-tabs-moved] [fixture:
-directives/directive-star-interior-in-multiline-string-moved]
+directives/directive-star-interior-tab-margin-moved] [fixture:
+directives/directive-star-interior-tab-indented-moved] [fixture:
+directives/directive-star-interior-tab-closer-moved]
 
-The lines move also in a line that is otherwise kept as written, since
-mermaid.js removes a directive before it reads the line.
+The level is that of the printed line of the `%%{`, wherever that line stands: a
+line that goes on after a value written over lines, after the header, or after
+the `}%%` of another directive, and a line in a column of its own.
+
+[fixture: directives/directive-star-interior-in-multiline-string-moved]
+[fixture: directives/directive-star-interior-after-multiline-label-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-header-moved]
+[fixture: info/global-directives/directive-star-interior-after-title-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-commit-moved]
+[fixture:
+cynefin/global-directives/directive-star-interior-in-deeper-line-moved]
+[fixture: timeline/directives/directive-star-interior-in-event-column-moved]
+[fixture: treemap/directives/directive-star-interior-under-class-def-moved]
+[fixture: treemap/directives/directive-star-interior-before-description-moved]
+[fixture:
+treeview/directives/directive-star-interior-in-description-block-moved]
+[fixture: journey/directives/directive-star-interior-before-closing-brace-moved]
+[fixture:
+eventmodeling/global-directives/directive-star-interior-after-frame-name-moved]
+[fixture: mindmap/directives/directive-star-interior-before-node-moved]
+[fixture: sequence/directives/directive-star-interior-after-closer-moved]
+
+Where a Gantt task or a journey task has the colons of its section lined up, the
+width of a name that such a directive spreads over lines is that of the line of
+its `}%%` as it is printed.
+
+[fixture: gantt/directives/directive-star-interior-in-name-aligned]
 
 [fixture: directives/directive-star-interior-in-style-line-moved] [fixture:
-directives/directive-star-interior-in-kept-line-moved]
+directives/directive-star-interior-in-kept-line-moved] [fixture:
+state/directives/directive-star-interior-in-style-line-moved] [fixture:
+sequence/directives/directive-star-interior-in-kept-message-moved] [fixture:
+directives/directive-star-interior-in-kept-description-block-moved] [fixture:
+gantt/directives/directive-star-interior-in-task-data-moved] [fixture:
+class/directives/directive-star-interior-in-style-line-moved]
 
 A directive keeps the columns of its lines where one of them after the first, a
-`}%%` alone aside, starts with anything but spaces and `*`: the move counts
-spaces, which a tab is not, and rule 1 gives the form of an interior that does
-not hold `*` on every line. It also keeps them where no `}%%` closes it, as
-where U+2028 or U+2029 ends its argument with more text after it.
+`}%%` alone aside, starts with anything but spaces, tabs, and `*`, since rule 1
+gives the form of an interior that does not hold `*` on every line. It also
+keeps them where no `}%%` closes it, as where U+2028 or U+2029 ends its argument
+with more text after it, and where U+2028 or U+2029 stands anywhere but before
+that `}%%`, since the text that it starts would stay behind.
 
-[fixture: directives/directive-star-interior-tab-kept] [fixture:
-directives/directive-star-interior-empty-line-kept] [fixture:
+[fixture: directives/directive-star-interior-empty-line-kept] [fixture:
 directives/directive-interior-not-all-stars-kept] [fixture:
-directives/directive-star-interior-unclosed-kept]
+directives/directive-star-interior-unclosed-kept] [test: U+2028 in a directive
+whose lines start with `*`] [test: moves a line of a directive with the U+2029
+before its closer]
 
 The content of a directive is kept as written. The interior of a directive stays
 as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. A directive whose lines after the first
-start with `*` is the exception: the spaces at the start of those lines change,
-as [Directives](#directives) says.
+closing mark included, starts with `*`.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
 directives/content-kept]

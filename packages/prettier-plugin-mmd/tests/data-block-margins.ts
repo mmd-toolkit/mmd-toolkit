@@ -195,32 +195,43 @@ function withoutHeadPadding(block: string): string {
 
 /**
  * Whether `after` is the directive `before` with the lines after its first
- * moved by one number of spaces: each starts with spaces and then `*` and
- * keeps its text, and a `}%%` alone on its line has only spaces before it,
- * however many. With `useTabs` the printed lines start with the tabs of their
- * level, as many on each, before the spaces.
+ * placed at one level: each starts with spaces or tabs and then `*` and keeps
+ * its text and what it has beyond the start that they all share, after a level
+ * that is the same on each. A `}%%` alone on its line has only spaces and tabs
+ * before it, however many.
  */
-function isDirectiveMove(before: string, after: string): boolean {
+export function isDirectiveMove(before: string, after: string): boolean {
   const rowsBefore = before.split("\n")
   const rowsAfter = after.split("\n")
   if (rowsBefore.length !== rowsAfter.length || rowsBefore[0] !== rowsAfter[0])
     return false
-  let shift: number | undefined, level: number | undefined
+  const rows: { margin: string; printed: string }[] = []
   for (let index = 1; index < rowsBefore.length; index++) {
-    let tabs = 0
-    while (rowsAfter[index][tabs] === "\t") tabs++
-    const printedRow = rowsAfter[index].slice(tabs)
-    const written = rowsBefore[index].slice(leadingSpaces(rowsBefore[index]))
-    if (written !== printedRow.slice(leadingSpaces(printedRow))) return false
+    const margin = marginOf(rowsBefore[index])
+    const written = rowsBefore[index].slice(margin.length)
+    const printed = marginOf(rowsAfter[index])
+    if (written !== rowsAfter[index].slice(printed.length)) return false
     if (index === rowsBefore.length - 1 && written === "}%%") continue
     if (!written.startsWith("*")) return false
-    const rowShift =
-      leadingSpaces(printedRow) - leadingSpaces(rowsBefore[index])
-    shift ??= rowShift
-    level ??= tabs
-    if (rowShift !== shift || tabs !== level) return false
+    rows.push({ margin, printed })
   }
-  return true
+  let shared = rows.at(0)?.margin ?? ""
+  for (const { margin } of rows)
+    while (!margin.startsWith(shared)) shared = shared.slice(0, -1)
+  const levels = rows.map(({ margin, printed }) => {
+    const beyond = margin.slice(shared.length)
+    return printed.endsWith(beyond)
+      ? printed.slice(0, printed.length - beyond.length)
+      : undefined
+  })
+  return levels.every((level) => level !== undefined && level === levels[0])
+}
+
+/** The spaces and tabs that start `line`. */
+function marginOf(line: string): string {
+  let end = 0
+  while (line[end] === " " || line[end] === "\t") end++
+  return line.slice(0, end)
 }
 
 /**

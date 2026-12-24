@@ -3,6 +3,7 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
+import { placeDirectiveLines } from "./printers/directive-interior.ts"
 import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
 
@@ -93,7 +94,11 @@ export const mermaidPrinter: Printer<MermaidAst> = {
       )
     }
     if (isPathOfType(path, "FormattedDocument")) {
-      return path.call(print, "root")
+      return placeDirectiveLines(
+        path.call(print, "root"),
+        document.source,
+        options,
+      )
     }
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
