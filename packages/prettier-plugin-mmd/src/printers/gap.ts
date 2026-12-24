@@ -8,6 +8,7 @@ import type {
 import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
+import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import {
   isBraceReadWithComment,
   isDroppedSemicolon,
@@ -702,7 +703,10 @@ export function readGapElement(
   }
   const token = findTokenStartingAt(source, offset)
   if (token?.value === ";") {
-    return printedIgnoredSemicolonsOf(source).has(offset)
+    // A `;` that moved blocks leave behind is dropped as an ignored one is,
+    // also before a directive.
+    return printedIgnoredSemicolonsOf(source).has(offset) ||
+      isLeftByMovedBlocks(source, offset)
       ? {
           element: {
             kind: "item",
