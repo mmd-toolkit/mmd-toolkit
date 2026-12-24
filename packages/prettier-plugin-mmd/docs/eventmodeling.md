@@ -735,13 +735,15 @@ tf 01 evt Alpha { 	 x  }
 ### Data blocks
 
 For ordinary data and note blocks written as `{` immediately followed by LF and
-closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
-spaces (U+0020) where the conditions below permit it. The body of a `data` block
-that a frame reads is the value that the Db holds for the frame, with the
-indentation of each line, but where the conditions below permit it, mermaid.js
-draws the same in every version that counts in the recorded pairs that change
-the margin of both lines of a JSON body and of both lines of a plain-text body
-(see
+closed by LF followed by `}`, move the nonblank body lines together where the
+conditions below permit it, so that the shallowest stands `tabWidth` ASCII
+spaces (U+0020) in and each keeps its depth beside the others: the nesting of a
+JSON value or of a list stays visible, and bodies that differ only in one margin
+on every line print alike. The body of a `data` block that a frame reads is the
+value that the Db holds for the frame, with the indentation of each line, but
+where the conditions below permit it, mermaid.js draws the same in every version
+that counts in the recorded pairs that change the margin of both lines of a JSON
+body and of both lines of a plain-text body (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
 level deeper than the line that opens the block. The body of a note, and of a
@@ -749,7 +751,7 @@ level deeper than the line that opens the block. The body of a note, and of a
 nothing of it, so rule 1 puts it at the same depth, as
 [pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
 [cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-The formatter aligns the body of a `data` block that a frame reads, a change of
+The formatter moves the body of a `data` block that a frame reads, a change of
 the Db of the kind that the exception below defines, and keeps the body of a
 note or of a `data` block that no frame reads as written where the rules below
 keep a body. Use `2 * tabWidth` spaces when an ordinary header continuation
@@ -767,8 +769,8 @@ version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). A body of one line, and a
 body none of whose later lines has a margin, is kept as written. This does not
-parse the body into data fields or format it as JSON or code; authored
-indentation differences are not preserved.
+parse the body into data fields or format it as JSON or code; the differences of
+depth between its lines stay as written.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -902,7 +904,7 @@ Output
 ```mmd
 eventmodeling
 data AddItem01 {
-  sku: 'SHIRT-M'
+    sku: 'SHIRT-M'
   quantity: 2
 }
 ```
@@ -917,7 +919,7 @@ Output
 eventmodeling
 data D {
   sku: 'SHIRT-M'
-  quantity: 2
+    quantity: 2
   price: 10
 }
 ```

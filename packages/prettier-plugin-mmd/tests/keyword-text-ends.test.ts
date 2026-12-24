@@ -3680,7 +3680,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3731,7 +3731,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3748,7 +3748,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3765,7 +3765,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4440,7 +4440,14 @@ const directiveHoldingKinds: readonly (readonly [
     "mindmap\n  root\n    a[t] {line}\n",
     "mindmap\n  root\n    a[t] {line}\n",
     "",
-    ["%%{x}%%", "%%{x}%%", "%%{x}%%", "%%{x}%% %% c", "%%{x}%%%% c", "%%{x}%%"],
+    [
+      "%%{x}%%",
+      "%%{x}%%",
+      "%%{x}%%",
+      "%%{x}%% %% c",
+      "%%{x}%% %% c",
+      "%%{x}%%",
+    ],
   ],
   [
     "the accTitle: of a use case diagram with a directive that holds a line break or a semicolon",
@@ -4574,7 +4581,7 @@ const directiveHoldingKinds: readonly (readonly [
       "%%{x}%%",
       "%%{x}%%",
       "%%{x}%%  %% c  ",
-      "%%{x}%%%% c",
+      "%%{x}%% %% c",
       "%%{x}%%",
     ],
   ],
@@ -5359,17 +5366,26 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     })()
                   // Where the comment stands after spaces, the types of the last
                   // group but a C4 diagram print one space before it where the
-                  // text ends after the line (docs/compatibility.md).
+                  // text ends after the line (docs/compatibility.md). A
+                  // timeline prints it before a touching comment too.
                   const oneSpace =
-                    !touching && type.group === "other" && !isC4 && row.oneSpace
+                    (!touching || type.name === "a timeline") &&
+                    type.group === "other" &&
+                    !isC4 &&
+                    row.oneSpace
                   // The Langium types leave out the blanks at the end of the line.
                   const kept =
                     type.group === "langium" || type.group === "treeView"
                       ? withoutSpacesAndTabsAtTheEnd(written)
                       : written
-                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : kept}\n${tail
+                  const printedTail = tail
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
-                    .replace("{S}", type.printedStatement)}`
+                    .replace("{S}", type.printedStatement)
+                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : kept}\n${
+                    type.name === "a timeline" && row.oneSpace
+                      ? printedTail.replace("%%%% d", "%% %% d")
+                      : printedTail
+                  }`
                 }
                 const output = await formatMermaid(input)
                 expect(output).toBe(expected)
