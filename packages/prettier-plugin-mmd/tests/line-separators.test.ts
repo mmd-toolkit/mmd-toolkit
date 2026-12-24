@@ -216,6 +216,21 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
   [
+    "ER the color before a no-break space at the end of a style is printed in lower case",
+    "erDiagram\nA\nstyle A fill:#F00\u00a0\n",
+    "erDiagram\n  A\n  style A fill: #f00\u00a0\n",
+  ],
+  [
+    "ER the color before a U+3000 and a comma is printed in lower case",
+    "erDiagram\nA\nstyle A fill:#F00\u3000,stroke:#ABC\n",
+    "erDiagram\n  A\n  style A fill: #f00\u3000, stroke: #abc\n",
+  ],
+  [
+    "ER a color before a no-break space and more text stays as written",
+    "erDiagram\nA\nstyle A fill:#F00\u00a0ab\n",
+    "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
+  ],
+  [
     "state: U+2028 and a line break before a last comment line",
     "stateDiagram-v2\nA\u2028\n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",
@@ -1650,12 +1665,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `classDef` line with a `;`, U+2028, and a `;`",
     "flowchart LR\n    classDef   c   fill:#f96;\u2028 ;\nA\n",
-    "flowchart LR\n  classDef   c   fill:#f96;\u2028 ;\n  A\n",
+    "flowchart LR\n  classDef   c   fill:#f96\u2028 ;\n  A\n",
   ],
   [
     "a `style` line with a `;`, U+2029, and a `;`",
     "flowchart LR\nA\n    style   A   fill:#f96;\u2029 ;\nB\n",
-    "flowchart LR\n  A\n  style   A   fill:#f96;\u2029 ;\n  B\n",
+    "flowchart LR\n  A\n  style   A   fill:#f96\u2029 ;\n  B\n",
   ],
   [
     "U+2029 between the graph keyword and its direction",
@@ -2980,12 +2995,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comment line after U+2028 and a comma at the start of the next line in a style",
     "erDiagram\nA\nstyle A fill:#F00,stroke:#ABC\u2028%% c\n,x:1\n",
-    "erDiagram\n  A\n  style A fill:#f00,stroke:#ABC\u2028%% c\n,x:1\n",
+    "erDiagram\n  A\n  style A fill:#f00,stroke:#abc\u2028%% c\n,x:1\n",
   ],
   [
     "a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n",
   ],
   [
     "the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped",
@@ -3000,7 +3015,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition",
     "erDiagram\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "erDiagram\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
+    "erDiagram\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
     "a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
@@ -3010,7 +3025,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\nx\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\n  x\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n  x\n",
   ],
   [
     "a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written",
@@ -3105,7 +3120,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon that the line rule ignores on the line after a comment line after U+2028 in a style, where a comma starts the line",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "a run of spaces after a comma at the end of a line of a class definition that whitespace and a line break join stays as written",
@@ -3995,22 +4010,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC ;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc ;\n",
   ],
   [
     "a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;;\n",
   ],
   [
     "a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC; ;\n",
   ],
   [
     "a color before a semicolon that touches it in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
     "a color before a semicolon after whitespace in a class definition that whitespace and a line break join",
@@ -4048,14 +4063,14 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00, stroke:#ABC;\n",
   ],
   [
-    "a no-break space before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "a no-break space before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u00a0,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u00a0,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u00a0,stroke:#ABC;\n",
   ],
   [
-    "U+3000 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+3000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u3000,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u3000,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u3000,stroke:#ABC;\n",
   ],
   [
     "a color before a comma in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case",
@@ -4310,107 +4325,107 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u00a0;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u00a0;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u00a0;\n",
   ],
   [
     "U+1680 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u1680;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u1680;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u1680;\n",
   ],
   [
     "U+2000 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2000;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2000;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2000;\n",
   ],
   [
     "U+2001 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2001;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2001;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2001;\n",
   ],
   [
     "U+2002 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2002;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2002;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2002;\n",
   ],
   [
     "U+2003 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2003;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2003;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2003;\n",
   ],
   [
     "U+2004 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2004;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2004;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2004;\n",
   ],
   [
     "U+2005 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2005;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2005;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2005;\n",
   ],
   [
     "U+2006 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2006;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2006;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2006;\n",
   ],
   [
     "U+2007 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2007;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2007;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2007;\n",
   ],
   [
     "U+2008 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2008;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2008;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2008;\n",
   ],
   [
     "U+2009 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2009;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u2009;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u2009;\n",
   ],
   [
     "U+200A between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u200a;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u200a;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u200a;\n",
   ],
   [
     "U+202F between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u202f;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u202f;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u202f;\n",
   ],
   [
     "U+205F between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u205f;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u205f;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u205f;\n",
   ],
   [
     "U+3000 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u3000;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\u3000;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\u3000;\n",
   ],
   [
     "U+FEFF between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\ufeff;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#DEF\ufeff;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#abc,stroke:#def\ufeff;\n",
   ],
   [
     "U+2028 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2028;\n",
-    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#DEF\u2028;\n",
+    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#def\u2028;\n",
   ],
   [
     "U+2029 between a color and the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
     "erDiagram\nA\nclassDef c \nfill:#ABC,stroke:#DEF\u2029;\n",
-    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#DEF\u2029;\n",
+    "erDiagram\n  A\n  classDef c fill:#abc,stroke:#def\u2029;\n",
   ],
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\u00a0;\n",
   ],
   [
     "a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\t;\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\t;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\t;\n",
   ],
   [
     "a tab before a comma in a class definition that whitespace and a line break join is printed as one space",
@@ -4418,9 +4433,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00 ,stroke:#ABC;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2028 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c fill:#F00\u2028,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c fill:#f00\u2028,stroke:#ABC;\n",
   ],
   [
     "a color before a comma after a tab in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case",
@@ -4680,7 +4695,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#F00\u2028%% c\n,stroke:#abc\n  B\n",
+    "erDiagram\n  A\n  classDef c fill:#f00\u2028%% c\n,stroke:#abc\n  B\n",
   ],
   [
     "a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case",
@@ -4703,79 +4718,79 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  classDef c \n    fill:#f00 ,stroke:#ABC;\n",
   ],
   [
-    "U+1680 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+1680 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u1680,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u1680,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u1680,stroke:#ABC;\n",
   ],
   [
-    "U+2000 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2000,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2000,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2000,stroke:#ABC;\n",
   ],
   [
-    "U+2001 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2001 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2001,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2001,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2001,stroke:#ABC;\n",
   ],
   [
-    "U+2002 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2002 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2002,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2002,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2002,stroke:#ABC;\n",
   ],
   [
-    "U+2003 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2003 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2003,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2003,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2003,stroke:#ABC;\n",
   ],
   [
-    "U+2004 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2004 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2004,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2004,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2004,stroke:#ABC;\n",
   ],
   [
-    "U+2005 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2005 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2005,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2005,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2005,stroke:#ABC;\n",
   ],
   [
-    "U+2006 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2006 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2006,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2006,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2006,stroke:#ABC;\n",
   ],
   [
-    "U+2007 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2007 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2007,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2007,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2007,stroke:#ABC;\n",
   ],
   [
-    "U+2008 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2008 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2008,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2008,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2008,stroke:#ABC;\n",
   ],
   [
-    "U+2009 before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+2009 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u2009,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u2009,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u2009,stroke:#ABC;\n",
   ],
   [
-    "U+200A before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+200A before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u200a,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u200a,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u200a,stroke:#ABC;\n",
   ],
   [
-    "U+202F before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+202F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u202f,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u202f,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u202f,stroke:#ABC;\n",
   ],
   [
-    "U+205F before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+205F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\u205f,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\u205f,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\u205f,stroke:#ABC;\n",
   ],
   [
-    "U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, with the color",
+    "U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case",
     "erDiagram\nA\nclassDef c \nfill:#F00\ufeff,stroke:#ABC;\n",
-    "erDiagram\n  A\n  classDef c \n    fill:#F00\ufeff,stroke:#ABC;\n",
+    "erDiagram\n  A\n  classDef c \n    fill:#f00\ufeff,stroke:#ABC;\n",
   ],
   [
     "a vertical tab after a comma in a class definition that whitespace and a line break join is printed as one space",
@@ -11873,7 +11888,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: selected-terminal-separator",
       "kanban\n R[x]%% style:#fill;\u2029",
-      "kanban\n  R[x] %% style:#fill;\u2029\n",
+      "kanban\n  R[x] %% style:#fill;\n",
     ],
     [
       "kanban: comment-line-then-directive-item",
@@ -13631,12 +13646,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u00a0%%{y}%%  ",
-    "title T  %%{x}%%\u00a0%%{y}%%  ",
+    "title T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+3000 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u3000%%{y}%%  ",
-    "title T  %%{x}%%\u3000%%{y}%%  ",
+    "title T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+2028 before two directives that touch and end a title of an architecture diagram",
@@ -13681,12 +13696,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2028%%{y}%%  ",
-    "title T  %%{x}%%\u2028%%{y}%%  ",
+    "title T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2029%%{y}%%  ",
-    "title T  %%{x}%%\u2029%%{y}%%  ",
+    "title T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a space, a tab, and a no-break space after the last directive of a title of an architecture diagram",
@@ -13721,7 +13736,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of a title of an architecture diagram, spaces around it",
     "title T  %%{x}%%  ;  ",
-    "title T  %%{x}%%  ;  ",
+    "title T  %%{x}%%  ;",
   ],
   [
     "a semicolon before the directive of a title of an architecture diagram, a tab after it",
@@ -13806,7 +13821,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accTitle line of an architecture diagram, spaces around it",
     "accTitle: T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "U+2028 before the last directive, a space and a tab after it, in an accDescr line of an architecture diagram",
@@ -13871,7 +13886,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accDescr line of an architecture diagram, spaces around it",
     "accDescr: T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "U+000B before the directive that ends a title of an architecture diagram",
@@ -14551,7 +14566,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon after the last directive of an architecture diagram",
     "accTitle : T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accTitle line with a space, a tab, and a no-break space after the last directive of an architecture diagram",
@@ -14606,7 +14621,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon after the last directive of an architecture diagram",
     "accDescr : T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accDescr line with a space, a tab, and a no-break space after the last directive of an architecture diagram",
@@ -14971,7 +14986,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u000b%%{y}%%  ",
-    "title T  %%{x}%%\u000b%%{y}%%  ",
+    "title T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000B after the last directive and spaces of a title of an architecture diagram",
@@ -14981,7 +14996,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\f%%{y}%%  ",
-    "title T  %%{x}%%\f%%{y}%%  ",
+    "title T  %%{x}%%\f%%{y}%%",
   ],
   [
     "U+000C after the last directive and spaces of a title of an architecture diagram",
@@ -14996,7 +15011,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u1680%%{y}%%  ",
-    "title T  %%{x}%%\u1680%%{y}%%  ",
+    "title T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+1680 after the last directive and spaces of a title of an architecture diagram",
@@ -15006,7 +15021,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2000%%{y}%%  ",
-    "title T  %%{x}%%\u2000%%{y}%%  ",
+    "title T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2000 after the last directive and spaces of a title of an architecture diagram",
@@ -15016,7 +15031,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2001%%{y}%%  ",
-    "title T  %%{x}%%\u2001%%{y}%%  ",
+    "title T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2001 after the last directive and spaces of a title of an architecture diagram",
@@ -15026,7 +15041,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2002%%{y}%%  ",
-    "title T  %%{x}%%\u2002%%{y}%%  ",
+    "title T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2002 after the last directive and spaces of a title of an architecture diagram",
@@ -15036,7 +15051,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2003%%{y}%%  ",
-    "title T  %%{x}%%\u2003%%{y}%%  ",
+    "title T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2003 after the last directive and spaces of a title of an architecture diagram",
@@ -15046,7 +15061,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2004%%{y}%%  ",
-    "title T  %%{x}%%\u2004%%{y}%%  ",
+    "title T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2004 after the last directive and spaces of a title of an architecture diagram",
@@ -15056,7 +15071,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2005%%{y}%%  ",
-    "title T  %%{x}%%\u2005%%{y}%%  ",
+    "title T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2005 after the last directive and spaces of a title of an architecture diagram",
@@ -15066,7 +15081,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2006%%{y}%%  ",
-    "title T  %%{x}%%\u2006%%{y}%%  ",
+    "title T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2006 after the last directive and spaces of a title of an architecture diagram",
@@ -15076,7 +15091,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2007%%{y}%%  ",
-    "title T  %%{x}%%\u2007%%{y}%%  ",
+    "title T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2007 after the last directive and spaces of a title of an architecture diagram",
@@ -15086,7 +15101,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2008%%{y}%%  ",
-    "title T  %%{x}%%\u2008%%{y}%%  ",
+    "title T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2008 after the last directive and spaces of a title of an architecture diagram",
@@ -15096,7 +15111,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u2009%%{y}%%  ",
-    "title T  %%{x}%%\u2009%%{y}%%  ",
+    "title T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+2009 after the last directive and spaces of a title of an architecture diagram",
@@ -15106,7 +15121,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u200a%%{y}%%  ",
-    "title T  %%{x}%%\u200a%%{y}%%  ",
+    "title T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+200A after the last directive and spaces of a title of an architecture diagram",
@@ -15116,7 +15131,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u202f%%{y}%%  ",
-    "title T  %%{x}%%\u202f%%{y}%%  ",
+    "title T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+202F after the last directive and spaces of a title of an architecture diagram",
@@ -15126,7 +15141,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\u205f%%{y}%%  ",
-    "title T  %%{x}%%\u205f%%{y}%%  ",
+    "title T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+205F after the last directive and spaces of a title of an architecture diagram",
@@ -15141,7 +15156,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in a title of an architecture diagram",
     "title T  %%{x}%%\ufeff%%{y}%%  ",
-    "title T  %%{x}%%\ufeff%%{y}%%  ",
+    "title T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+FEFF after the last directive and spaces of a title of an architecture diagram",
@@ -15246,7 +15261,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000B after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u000b  ",
-    "accDescr: T  %%{x}%%  \u000b  ",
+    "accDescr: T  %%{x}%%  \u000b",
   ],
   [
     "U+000C before the directive that ends an accTitle line of an architecture diagram",
@@ -15266,12 +15281,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000C after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \f  ",
-    "accDescr: T  %%{x}%%  \f  ",
+    "accDescr: T  %%{x}%%  \f",
   ],
   [
     "a no-break space after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u00a0  ",
-    "accDescr: T  %%{x}%%  \u00a0  ",
+    "accDescr: T  %%{x}%%  \u00a0",
   ],
   [
     "U+1680 before the directive that ends an accTitle line of an architecture diagram",
@@ -15291,7 +15306,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u1680  ",
-    "accDescr: T  %%{x}%%  \u1680  ",
+    "accDescr: T  %%{x}%%  \u1680",
   ],
   [
     "U+2000 before the directive that ends an accTitle line of an architecture diagram",
@@ -15311,7 +15326,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2000  ",
-    "accDescr: T  %%{x}%%  \u2000  ",
+    "accDescr: T  %%{x}%%  \u2000",
   ],
   [
     "U+2001 before the directive that ends an accTitle line of an architecture diagram",
@@ -15331,7 +15346,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2001  ",
-    "accDescr: T  %%{x}%%  \u2001  ",
+    "accDescr: T  %%{x}%%  \u2001",
   ],
   [
     "U+2002 before the directive that ends an accTitle line of an architecture diagram",
@@ -15351,7 +15366,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2002  ",
-    "accDescr: T  %%{x}%%  \u2002  ",
+    "accDescr: T  %%{x}%%  \u2002",
   ],
   [
     "U+2003 before the directive that ends an accTitle line of an architecture diagram",
@@ -15371,7 +15386,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2003  ",
-    "accDescr: T  %%{x}%%  \u2003  ",
+    "accDescr: T  %%{x}%%  \u2003",
   ],
   [
     "U+2004 before the directive that ends an accTitle line of an architecture diagram",
@@ -15391,7 +15406,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2004  ",
-    "accDescr: T  %%{x}%%  \u2004  ",
+    "accDescr: T  %%{x}%%  \u2004",
   ],
   [
     "U+2005 before the directive that ends an accTitle line of an architecture diagram",
@@ -15411,7 +15426,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2005  ",
-    "accDescr: T  %%{x}%%  \u2005  ",
+    "accDescr: T  %%{x}%%  \u2005",
   ],
   [
     "U+2006 before the directive that ends an accTitle line of an architecture diagram",
@@ -15431,7 +15446,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2006  ",
-    "accDescr: T  %%{x}%%  \u2006  ",
+    "accDescr: T  %%{x}%%  \u2006",
   ],
   [
     "U+2007 before the directive that ends an accTitle line of an architecture diagram",
@@ -15451,7 +15466,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2007  ",
-    "accDescr: T  %%{x}%%  \u2007  ",
+    "accDescr: T  %%{x}%%  \u2007",
   ],
   [
     "U+2008 before the directive that ends an accTitle line of an architecture diagram",
@@ -15471,7 +15486,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2008  ",
-    "accDescr: T  %%{x}%%  \u2008  ",
+    "accDescr: T  %%{x}%%  \u2008",
   ],
   [
     "U+2009 before the directive that ends an accTitle line of an architecture diagram",
@@ -15491,7 +15506,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u2009  ",
-    "accDescr: T  %%{x}%%  \u2009  ",
+    "accDescr: T  %%{x}%%  \u2009",
   ],
   [
     "U+200A before the directive that ends an accTitle line of an architecture diagram",
@@ -15511,7 +15526,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+200A after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u200a  ",
-    "accDescr: T  %%{x}%%  \u200a  ",
+    "accDescr: T  %%{x}%%  \u200a",
   ],
   [
     "U+202F before the directive that ends an accTitle line of an architecture diagram",
@@ -15531,7 +15546,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+202F after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u202f  ",
-    "accDescr: T  %%{x}%%  \u202f  ",
+    "accDescr: T  %%{x}%%  \u202f",
   ],
   [
     "U+205F before the directive that ends an accTitle line of an architecture diagram",
@@ -15551,12 +15566,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+205F after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u205f  ",
-    "accDescr: T  %%{x}%%  \u205f  ",
+    "accDescr: T  %%{x}%%  \u205f",
   ],
   [
     "U+3000 after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \u3000  ",
-    "accDescr: T  %%{x}%%  \u3000  ",
+    "accDescr: T  %%{x}%%  \u3000",
   ],
   [
     "U+FEFF before the directive that ends an accTitle line of an architecture diagram",
@@ -15576,7 +15591,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF after the last directive and spaces of an accDescr line, spaces after it, of an architecture diagram",
     "accDescr: T  %%{x}%%  \ufeff  ",
-    "accDescr: T  %%{x}%%  \ufeff  ",
+    "accDescr: T  %%{x}%%  \ufeff",
   ],
   [
     "a no-break space after the last directive of an accTitle line, a comment touching it, of an architecture diagram",
@@ -16431,7 +16446,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000C between two directives that end an accTitle line of an architecture diagram",
@@ -16441,7 +16456,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\f%%{y}%%",
   ],
   [
     "a no-break space between two directives that end an accTitle line of an architecture diagram",
@@ -16451,7 +16466,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+1680 between two directives that end an accTitle line of an architecture diagram",
@@ -16461,7 +16476,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+2000 between two directives that end an accTitle line of an architecture diagram",
@@ -16471,7 +16486,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2001 between two directives that end an accTitle line of an architecture diagram",
@@ -16481,7 +16496,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2002 between two directives that end an accTitle line of an architecture diagram",
@@ -16491,7 +16506,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2003 between two directives that end an accTitle line of an architecture diagram",
@@ -16501,7 +16516,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2004 between two directives that end an accTitle line of an architecture diagram",
@@ -16511,7 +16526,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2005 between two directives that end an accTitle line of an architecture diagram",
@@ -16521,7 +16536,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2006 between two directives that end an accTitle line of an architecture diagram",
@@ -16531,7 +16546,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2007 between two directives that end an accTitle line of an architecture diagram",
@@ -16541,7 +16556,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2008 between two directives that end an accTitle line of an architecture diagram",
@@ -16551,7 +16566,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2009 between two directives that end an accTitle line of an architecture diagram",
@@ -16561,7 +16576,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+200A between two directives that end an accTitle line of an architecture diagram",
@@ -16571,7 +16586,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+202F between two directives that end an accTitle line of an architecture diagram",
@@ -16581,7 +16596,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+205F between two directives that end an accTitle line of an architecture diagram",
@@ -16591,7 +16606,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+3000 between two directives that end an accTitle line of an architecture diagram",
@@ -16601,7 +16616,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+FEFF between two directives that end an accTitle line of an architecture diagram",
@@ -16611,7 +16626,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
-    "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
+    "accDescr: T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+2028 between two directives that end an accTitle line of an architecture diagram",
@@ -16621,7 +16636,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives that end an accTitle line of an architecture diagram",
@@ -16631,7 +16646,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2029 between two directives, spaces after the last, in an accDescr line of an architecture diagram",
     "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a no-break space between two directives, a comment touching the last, in an accTitle line of an architecture diagram",
@@ -16671,7 +16686,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of a title of an architecture diagram",
     "title A\u2028B  %%{x}%%  ",
-    "title A\u2028B  %%{x}%%  ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2028 inside the text of an accTitle line of an architecture diagram",
@@ -16681,12 +16696,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of an accTitle line of an architecture diagram",
     "accTitle: A\u2028B  %%{x}%%  ",
-    "accTitle: A\u2028B  %%{x}%%  ",
+    "accTitle: A\u2028B %%{x}%%",
   ],
   [
     "spaces after the directive after a U+2029 inside the text of a title of an architecture diagram",
     "title TA\u2029B  %%{x}%%  ",
-    "title TA\u2029B  %%{x}%%  ",
+    "title TA\u2029B %%{x}%%",
   ],
   [
     "spaces between two directives after a U+2028 inside the text of a title of an architecture diagram",
@@ -16696,7 +16711,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a tab after the directive after a U+2028 inside the text of a title of an architecture diagram",
     "title TA\u2028B  %%{x}%%\t",
-    "title TA\u2028B  %%{x}%%\t",
+    "title TA\u2028B %%{x}%%",
   ],
   [
     "a run before two directives that touch after a U+2028 inside the text of a title of an architecture diagram",
@@ -17316,12 +17331,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of a title of directives only of an architecture diagram",
     "title %%{x}%%  ",
-    "title %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "spaces on both sides of the directive of a title of directives only of an architecture diagram",
     "title  %%{x}%%  ",
-    "title  %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "two directives that spaces separate, a title of directives only of an architecture diagram",
@@ -17356,7 +17371,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of an accDescr line of directives only of an architecture diagram",
     "accDescr: %%{x}%%  ",
-    "accDescr: %%{x}%%  ",
+    "accDescr: %%{x}%%",
   ],
   [
     "U+000B between a semicolon that the line rule ignores and a second semicolon, a directive after them, in an accDescr line of an architecture diagram",
@@ -17461,7 +17476,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accTitle line of an architecture diagram",
     "accTitle: A\u2029B  %%{x}%%  ",
-    "accTitle: A\u2029B  %%{x}%%  ",
+    "accTitle: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accTitle line of an architecture diagram",
@@ -17481,7 +17496,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accDescr line of an architecture diagram",
     "accDescr: A\u2029B  %%{x}%%  ",
-    "accDescr: A\u2029B  %%{x}%%  ",
+    "accDescr: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accDescr line of an architecture diagram",
@@ -18076,12 +18091,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the text, spaces before the directive, one space after the last directive, in a title of an architecture diagram",
     "title A\u2028B  %%{x}%% ",
-    "title A\u2028B  %%{x}%% ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a tab after the last directive, in a title of an architecture diagram",
     "title A\u2028B  %%{x}%%\t",
-    "title A\u2028B  %%{x}%%\t",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a no-break space after the last directive, in a title of an architecture diagram",
@@ -18136,22 +18151,22 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, in an accTitle line of an architecture diagram",
     "accTitle: %%{x}%%  ",
-    "accTitle: %%{x}%%  ",
+    "accTitle: %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab before the first directive, in a title of an architecture diagram",
     "title\t%%{x}%%  ",
-    "title\t%%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, one space after the last directive, in a title of an architecture diagram",
     "title %%{x}%% ",
-    "title %%{x}%% ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab after the last directive, in a title of an architecture diagram",
     "title %%{x}%%\t",
-    "title %%{x}%%\t",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a no-break space after the last directive, in a title of an architecture diagram",
@@ -18171,77 +18186,77 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the first directive holds a line break inside, in a title of an architecture diagram",
     "title %%{x\ny}%%  ",
-    "title %%{x\ny}%%  ",
+    "title %%{x\ny}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a `;` inside, in a title of an architecture diagram",
     "title %%{x;y}%%  ",
-    "title %%{x;y}%%  ",
+    "title %%{x;y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a U+2028 inside, in a title of an architecture diagram",
     "title %%{x\u2028y}%%  ",
-    "title %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive touching the first, in a title of an architecture diagram",
     "title %%{x}%%%%{y}%%  ",
-    "title %%{x}%%%%{y}%%  ",
+    "title %%{x}%%%%{y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive after a space, in a title of an architecture diagram",
     "title %%{x}%% %%{y}%%  ",
-    "title %%{x}%% %%{y}%%  ",
+    "title %%{x}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accTitle line of an architecture diagram",
     "accTitle: T %%{x}%% U  %%{y}%%  ",
-    "accTitle: T %%{x}%% U  %%{y}%%  ",
+    "accTitle: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accDescr line of an architecture diagram",
     "accDescr: T %%{x}%% U  %%{y}%%  ",
-    "accDescr: T %%{x}%% U  %%{y}%%  ",
+    "accDescr: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space before the first directive, in a title of an architecture diagram",
     "title T %%{x}%% U %%{y}%%  ",
-    "title T %%{x}%% U %%{y}%%  ",
+    "title T %%{x}%% U %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab before the first directive, in a title of an architecture diagram",
     "title T %%{x}%% U\t%%{y}%%  ",
-    "title T %%{x}%% U\t%%{y}%%  ",
+    "title T %%{x}%% U\t%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space before the first directive, in a title of an architecture diagram",
     "title T %%{x}%% U\u00a0%%{y}%%  ",
-    "title T %%{x}%% U\u00a0%%{y}%%  ",
+    "title T %%{x}%% U\u00a0%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2028 before the first directive, in a title of an architecture diagram",
     "title T %%{x}%% U\u2028%%{y}%%  ",
-    "title T %%{x}%% U\u2028%%{y}%%  ",
+    "title T %%{x}%% U\u2028%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2029 before the first directive, in a title of an architecture diagram",
     "title T %%{x}%% U\u2029%%{y}%%  ",
-    "title T %%{x}%% U\u2029%%{y}%%  ",
+    "title T %%{x}%% U\u2029%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space after the last directive, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{y}%% ",
-    "title T %%{x}%% U  %%{y}%% ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab after the last directive, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{y}%%\t",
-    "title T %%{x}%% U  %%{y}%%\t",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space after the last directive, in a title of an architecture diagram",
@@ -18261,27 +18276,27 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a line break inside, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{x\ny}%%  ",
-    "title T %%{x}%% U  %%{x\ny}%%  ",
+    "title T %%{x}%% U  %%{x\ny}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a `;` inside, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{x;y}%%  ",
-    "title T %%{x}%% U  %%{x;y}%%  ",
+    "title T %%{x}%% U  %%{x;y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a U+2028 inside, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{x\u2028y}%%  ",
-    "title T %%{x}%% U  %%{x\u2028y}%%  ",
+    "title T %%{x}%% U  %%{x\u2028y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive touching the first, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive after a space, in a title of an architecture diagram",
     "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a comment touching the last directive, in a title of an architecture diagram",
@@ -18291,7 +18306,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, a value of directives only, in a title of an architecture diagram",
     "title %%{y}%%  ",
-    "title %%{y}%%  ",
+    "title %%{y}%%",
   ],
   [
     "a `;` in the text, spaces before the directive, one space before the first directive, in a title of an architecture diagram",
@@ -18441,17 +18456,17 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, one space after the last directive, in a title of an architecture diagram",
     "title T  %%{x}%%  ;  %%{y}%% ",
-    "title T  %%{x}%%  ;  %%{y}%% ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a run of spaces after the last directive, in a title of an architecture diagram",
     "title T  %%{x}%%  ;  %%{y}%%  ",
-    "title T  %%{x}%%  ;  %%{y}%%  ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a tab after the last directive, in a title of an architecture diagram",
     "title T  %%{x}%%  ;  %%{y}%%\t",
-    "title T  %%{x}%%  ;  %%{y}%%\t",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a no-break space after the last directive, in a title of an architecture diagram",
@@ -18686,7 +18701,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, no comment, in a title of an architecture diagram",
     "title T\u2028%%{x}%%;  ",
-    "title T\u2028%%{x}%%;  ",
+    "title T\u2028%%{x}%%;",
   ],
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of an architecture diagram",
@@ -18766,7 +18781,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, no comment, in a title of an architecture diagram",
     "title T\u2028%%{x}%%  ;  %%{y}%%  ",
-    "title T\u2028%%{x}%%  ;  %%{y}%%  ",
+    "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of an architecture diagram",
@@ -18786,7 +18801,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, no comment, in a title of an architecture diagram",
     "title T %%{x}%%\u2028  ",
-    "title T %%{x}%%\u2028  ",
+    "title T %%{x}%%\u2028",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, one space between the two directives, in a title of an architecture diagram",
@@ -18811,7 +18826,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, no comment, in a title of an architecture diagram",
     "title T %%{x}%%\u2028%%{y}%%  ",
-    "title T %%{x}%%\u2028%%{y}%%  ",
+    "title T %%{x}%%\u2028%%{y}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -19211,7 +19226,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the directive of a title of directives only, spaces before and after it, of an architecture diagram",
     "title  %%{x\u2028y}%%  ",
-    "title  %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a directive that starts the text of a title, two spaces and a text after it, spaces at the end, of an architecture diagram",
@@ -19276,7 +19291,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accTitle line, two spaces and a text after it, spaces at the end, of an architecture diagram",
     "accTitle: %%{x}%%  T  ",
-    "accTitle: %%{x}%% T  ",
+    "accTitle: %%{x}%% T",
   ],
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of an architecture diagram",
@@ -20107,32 +20122,32 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  \n",
-    "architecture-beta\n  title %%{x}%%  \n",
+    "architecture-beta\n  title %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle: %%{x}%%  \n",
-    "architecture-beta\n  accTitle: %%{x}%%  \n",
+    "architecture-beta\n  accTitle: %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accDescr line of an architecture diagram",
     "architecture-beta\naccDescr: %%{x}%%  \n",
-    "architecture-beta\n  accDescr: %%{x}%%  \n",
+    "architecture-beta\n  accDescr: %%{x}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle T %%{x}%% U  %%{y}%%  \n",
-    "architecture-beta\n  title T %%{x}%% U  %%{y}%%  \n",
+    "architecture-beta\n  title T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle: T %%{x}%% U  %%{y}%%  \n",
-    "architecture-beta\n  accTitle: T %%{x}%% U  %%{y}%%  \n",
+    "architecture-beta\n  accTitle: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accDescr line of an architecture diagram",
     "architecture-beta\naccDescr: T %%{x}%% U  %%{y}%%  \n",
-    "architecture-beta\n  accDescr: T %%{x}%% U  %%{y}%%  \n",
+    "architecture-beta\n  accDescr: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces before the directive, the text ends, in a title of an architecture diagram",
@@ -22908,12 +22923,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u00a0%%{y}%%  ",
-    "title T  %%{x}%%\u00a0%%{y}%%  ",
+    "title T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+3000 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u3000%%{y}%%  ",
-    "title T  %%{x}%%\u3000%%{y}%%  ",
+    "title T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+2028 before two directives that touch and end a title of a radar chart",
@@ -22958,12 +22973,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2028%%{y}%%  ",
-    "title T  %%{x}%%\u2028%%{y}%%  ",
+    "title T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2029%%{y}%%  ",
-    "title T  %%{x}%%\u2029%%{y}%%  ",
+    "title T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a space, a tab, and a no-break space after the last directive of a title of a radar chart",
@@ -22998,7 +23013,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of a title of a radar chart, spaces around it",
     "title T  %%{x}%%  ;  ",
-    "title T  %%{x}%%  ;  ",
+    "title T  %%{x}%%  ;",
   ],
   [
     "a semicolon before the directive of a title of a radar chart, a tab after it",
@@ -23083,7 +23098,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accTitle line of a radar chart, spaces around it",
     "accTitle: T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "U+2028 before the last directive, a space and a tab after it, in an accDescr line of a radar chart",
@@ -23148,7 +23163,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accDescr line of a radar chart, spaces around it",
     "accDescr: T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "U+000B before the directive that ends a title of a radar chart",
@@ -23828,7 +23843,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon after the last directive of a radar chart",
     "accTitle : T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accTitle line with a space, a tab, and a no-break space after the last directive of a radar chart",
@@ -23883,7 +23898,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon after the last directive of a radar chart",
     "accDescr : T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accDescr line with a space, a tab, and a no-break space after the last directive of a radar chart",
@@ -24248,7 +24263,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u000b%%{y}%%  ",
-    "title T  %%{x}%%\u000b%%{y}%%  ",
+    "title T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000B after the last directive and spaces of a title of a radar chart",
@@ -24258,7 +24273,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\f%%{y}%%  ",
-    "title T  %%{x}%%\f%%{y}%%  ",
+    "title T  %%{x}%%\f%%{y}%%",
   ],
   [
     "U+000C after the last directive and spaces of a title of a radar chart",
@@ -24273,7 +24288,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u1680%%{y}%%  ",
-    "title T  %%{x}%%\u1680%%{y}%%  ",
+    "title T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+1680 after the last directive and spaces of a title of a radar chart",
@@ -24283,7 +24298,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2000%%{y}%%  ",
-    "title T  %%{x}%%\u2000%%{y}%%  ",
+    "title T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2000 after the last directive and spaces of a title of a radar chart",
@@ -24293,7 +24308,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2001%%{y}%%  ",
-    "title T  %%{x}%%\u2001%%{y}%%  ",
+    "title T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2001 after the last directive and spaces of a title of a radar chart",
@@ -24303,7 +24318,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2002%%{y}%%  ",
-    "title T  %%{x}%%\u2002%%{y}%%  ",
+    "title T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2002 after the last directive and spaces of a title of a radar chart",
@@ -24313,7 +24328,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2003%%{y}%%  ",
-    "title T  %%{x}%%\u2003%%{y}%%  ",
+    "title T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2003 after the last directive and spaces of a title of a radar chart",
@@ -24323,7 +24338,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2004%%{y}%%  ",
-    "title T  %%{x}%%\u2004%%{y}%%  ",
+    "title T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2004 after the last directive and spaces of a title of a radar chart",
@@ -24333,7 +24348,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2005%%{y}%%  ",
-    "title T  %%{x}%%\u2005%%{y}%%  ",
+    "title T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2005 after the last directive and spaces of a title of a radar chart",
@@ -24343,7 +24358,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2006%%{y}%%  ",
-    "title T  %%{x}%%\u2006%%{y}%%  ",
+    "title T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2006 after the last directive and spaces of a title of a radar chart",
@@ -24353,7 +24368,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2007%%{y}%%  ",
-    "title T  %%{x}%%\u2007%%{y}%%  ",
+    "title T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2007 after the last directive and spaces of a title of a radar chart",
@@ -24363,7 +24378,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2008%%{y}%%  ",
-    "title T  %%{x}%%\u2008%%{y}%%  ",
+    "title T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2008 after the last directive and spaces of a title of a radar chart",
@@ -24373,7 +24388,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u2009%%{y}%%  ",
-    "title T  %%{x}%%\u2009%%{y}%%  ",
+    "title T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+2009 after the last directive and spaces of a title of a radar chart",
@@ -24383,7 +24398,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u200a%%{y}%%  ",
-    "title T  %%{x}%%\u200a%%{y}%%  ",
+    "title T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+200A after the last directive and spaces of a title of a radar chart",
@@ -24393,7 +24408,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u202f%%{y}%%  ",
-    "title T  %%{x}%%\u202f%%{y}%%  ",
+    "title T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+202F after the last directive and spaces of a title of a radar chart",
@@ -24403,7 +24418,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\u205f%%{y}%%  ",
-    "title T  %%{x}%%\u205f%%{y}%%  ",
+    "title T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+205F after the last directive and spaces of a title of a radar chart",
@@ -24418,7 +24433,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in a title of a radar chart",
     "title T  %%{x}%%\ufeff%%{y}%%  ",
-    "title T  %%{x}%%\ufeff%%{y}%%  ",
+    "title T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+FEFF after the last directive and spaces of a title of a radar chart",
@@ -24523,7 +24538,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000B after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u000b  ",
-    "accDescr: T  %%{x}%%  \u000b  ",
+    "accDescr: T  %%{x}%%  \u000b",
   ],
   [
     "U+000C before the directive that ends an accTitle line of a radar chart",
@@ -24543,12 +24558,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000C after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \f  ",
-    "accDescr: T  %%{x}%%  \f  ",
+    "accDescr: T  %%{x}%%  \f",
   ],
   [
     "a no-break space after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u00a0  ",
-    "accDescr: T  %%{x}%%  \u00a0  ",
+    "accDescr: T  %%{x}%%  \u00a0",
   ],
   [
     "U+1680 before the directive that ends an accTitle line of a radar chart",
@@ -24568,7 +24583,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u1680  ",
-    "accDescr: T  %%{x}%%  \u1680  ",
+    "accDescr: T  %%{x}%%  \u1680",
   ],
   [
     "U+2000 before the directive that ends an accTitle line of a radar chart",
@@ -24588,7 +24603,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2000  ",
-    "accDescr: T  %%{x}%%  \u2000  ",
+    "accDescr: T  %%{x}%%  \u2000",
   ],
   [
     "U+2001 before the directive that ends an accTitle line of a radar chart",
@@ -24608,7 +24623,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2001  ",
-    "accDescr: T  %%{x}%%  \u2001  ",
+    "accDescr: T  %%{x}%%  \u2001",
   ],
   [
     "U+2002 before the directive that ends an accTitle line of a radar chart",
@@ -24628,7 +24643,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2002  ",
-    "accDescr: T  %%{x}%%  \u2002  ",
+    "accDescr: T  %%{x}%%  \u2002",
   ],
   [
     "U+2003 before the directive that ends an accTitle line of a radar chart",
@@ -24648,7 +24663,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2003  ",
-    "accDescr: T  %%{x}%%  \u2003  ",
+    "accDescr: T  %%{x}%%  \u2003",
   ],
   [
     "U+2004 before the directive that ends an accTitle line of a radar chart",
@@ -24668,7 +24683,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2004  ",
-    "accDescr: T  %%{x}%%  \u2004  ",
+    "accDescr: T  %%{x}%%  \u2004",
   ],
   [
     "U+2005 before the directive that ends an accTitle line of a radar chart",
@@ -24688,7 +24703,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2005  ",
-    "accDescr: T  %%{x}%%  \u2005  ",
+    "accDescr: T  %%{x}%%  \u2005",
   ],
   [
     "U+2006 before the directive that ends an accTitle line of a radar chart",
@@ -24708,7 +24723,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2006  ",
-    "accDescr: T  %%{x}%%  \u2006  ",
+    "accDescr: T  %%{x}%%  \u2006",
   ],
   [
     "U+2007 before the directive that ends an accTitle line of a radar chart",
@@ -24728,7 +24743,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2007  ",
-    "accDescr: T  %%{x}%%  \u2007  ",
+    "accDescr: T  %%{x}%%  \u2007",
   ],
   [
     "U+2008 before the directive that ends an accTitle line of a radar chart",
@@ -24748,7 +24763,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2008  ",
-    "accDescr: T  %%{x}%%  \u2008  ",
+    "accDescr: T  %%{x}%%  \u2008",
   ],
   [
     "U+2009 before the directive that ends an accTitle line of a radar chart",
@@ -24768,7 +24783,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u2009  ",
-    "accDescr: T  %%{x}%%  \u2009  ",
+    "accDescr: T  %%{x}%%  \u2009",
   ],
   [
     "U+200A before the directive that ends an accTitle line of a radar chart",
@@ -24788,7 +24803,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+200A after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u200a  ",
-    "accDescr: T  %%{x}%%  \u200a  ",
+    "accDescr: T  %%{x}%%  \u200a",
   ],
   [
     "U+202F before the directive that ends an accTitle line of a radar chart",
@@ -24808,7 +24823,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+202F after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u202f  ",
-    "accDescr: T  %%{x}%%  \u202f  ",
+    "accDescr: T  %%{x}%%  \u202f",
   ],
   [
     "U+205F before the directive that ends an accTitle line of a radar chart",
@@ -24828,12 +24843,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+205F after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u205f  ",
-    "accDescr: T  %%{x}%%  \u205f  ",
+    "accDescr: T  %%{x}%%  \u205f",
   ],
   [
     "U+3000 after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \u3000  ",
-    "accDescr: T  %%{x}%%  \u3000  ",
+    "accDescr: T  %%{x}%%  \u3000",
   ],
   [
     "U+FEFF before the directive that ends an accTitle line of a radar chart",
@@ -24853,7 +24868,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF after the last directive and spaces of an accDescr line, spaces after it, of a radar chart",
     "accDescr: T  %%{x}%%  \ufeff  ",
-    "accDescr: T  %%{x}%%  \ufeff  ",
+    "accDescr: T  %%{x}%%  \ufeff",
   ],
   [
     "a no-break space after the last directive of an accTitle line, a comment touching it, of a radar chart",
@@ -25708,7 +25723,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000C between two directives that end an accTitle line of a radar chart",
@@ -25718,7 +25733,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\f%%{y}%%",
   ],
   [
     "a no-break space between two directives that end an accTitle line of a radar chart",
@@ -25728,7 +25743,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+1680 between two directives that end an accTitle line of a radar chart",
@@ -25738,7 +25753,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+2000 between two directives that end an accTitle line of a radar chart",
@@ -25748,7 +25763,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2001 between two directives that end an accTitle line of a radar chart",
@@ -25758,7 +25773,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2002 between two directives that end an accTitle line of a radar chart",
@@ -25768,7 +25783,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2003 between two directives that end an accTitle line of a radar chart",
@@ -25778,7 +25793,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2004 between two directives that end an accTitle line of a radar chart",
@@ -25788,7 +25803,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2005 between two directives that end an accTitle line of a radar chart",
@@ -25798,7 +25813,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2006 between two directives that end an accTitle line of a radar chart",
@@ -25808,7 +25823,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2007 between two directives that end an accTitle line of a radar chart",
@@ -25818,7 +25833,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2008 between two directives that end an accTitle line of a radar chart",
@@ -25828,7 +25843,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2009 between two directives that end an accTitle line of a radar chart",
@@ -25838,7 +25853,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+200A between two directives that end an accTitle line of a radar chart",
@@ -25848,7 +25863,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+202F between two directives that end an accTitle line of a radar chart",
@@ -25858,7 +25873,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+205F between two directives that end an accTitle line of a radar chart",
@@ -25868,7 +25883,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+3000 between two directives that end an accTitle line of a radar chart",
@@ -25878,7 +25893,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+FEFF between two directives that end an accTitle line of a radar chart",
@@ -25888,7 +25903,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
-    "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
+    "accDescr: T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+2028 between two directives that end an accTitle line of a radar chart",
@@ -25898,7 +25913,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives that end an accTitle line of a radar chart",
@@ -25908,7 +25923,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2029 between two directives, spaces after the last, in an accDescr line of a radar chart",
     "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a no-break space between two directives, a comment touching the last, in an accTitle line of a radar chart",
@@ -25948,7 +25963,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of a title of a radar chart",
     "title A\u2028B  %%{x}%%  ",
-    "title A\u2028B  %%{x}%%  ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2028 inside the text of an accTitle line of a radar chart",
@@ -25958,12 +25973,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of an accTitle line of a radar chart",
     "accTitle: A\u2028B  %%{x}%%  ",
-    "accTitle: A\u2028B  %%{x}%%  ",
+    "accTitle: A\u2028B %%{x}%%",
   ],
   [
     "spaces after the directive after a U+2029 inside the text of a title of a radar chart",
     "title TA\u2029B  %%{x}%%  ",
-    "title TA\u2029B  %%{x}%%  ",
+    "title TA\u2029B %%{x}%%",
   ],
   [
     "spaces between two directives after a U+2028 inside the text of a title of a radar chart",
@@ -25973,7 +25988,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a tab after the directive after a U+2028 inside the text of a title of a radar chart",
     "title TA\u2028B  %%{x}%%\t",
-    "title TA\u2028B  %%{x}%%\t",
+    "title TA\u2028B %%{x}%%",
   ],
   [
     "a run before two directives that touch after a U+2028 inside the text of a title of a radar chart",
@@ -26593,12 +26608,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of a title of directives only of a radar chart",
     "title %%{x}%%  ",
-    "title %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "spaces on both sides of the directive of a title of directives only of a radar chart",
     "title  %%{x}%%  ",
-    "title  %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "two directives that spaces separate, a title of directives only of a radar chart",
@@ -26633,7 +26648,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of an accDescr line of directives only of a radar chart",
     "accDescr: %%{x}%%  ",
-    "accDescr: %%{x}%%  ",
+    "accDescr: %%{x}%%",
   ],
   [
     "U+000B between a semicolon that the line rule ignores and a second semicolon, a directive after them, in an accDescr line of a radar chart",
@@ -26738,7 +26753,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accTitle line of a radar chart",
     "accTitle: A\u2029B  %%{x}%%  ",
-    "accTitle: A\u2029B  %%{x}%%  ",
+    "accTitle: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accTitle line of a radar chart",
@@ -26758,7 +26773,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accDescr line of a radar chart",
     "accDescr: A\u2029B  %%{x}%%  ",
-    "accDescr: A\u2029B  %%{x}%%  ",
+    "accDescr: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accDescr line of a radar chart",
@@ -27353,12 +27368,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the text, spaces before the directive, one space after the last directive, in a title of a radar chart",
     "title A\u2028B  %%{x}%% ",
-    "title A\u2028B  %%{x}%% ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a tab after the last directive, in a title of a radar chart",
     "title A\u2028B  %%{x}%%\t",
-    "title A\u2028B  %%{x}%%\t",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a no-break space after the last directive, in a title of a radar chart",
@@ -27413,22 +27428,22 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, in an accTitle line of a radar chart",
     "accTitle: %%{x}%%  ",
-    "accTitle: %%{x}%%  ",
+    "accTitle: %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab before the first directive, in a title of a radar chart",
     "title\t%%{x}%%  ",
-    "title\t%%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, one space after the last directive, in a title of a radar chart",
     "title %%{x}%% ",
-    "title %%{x}%% ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab after the last directive, in a title of a radar chart",
     "title %%{x}%%\t",
-    "title %%{x}%%\t",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a no-break space after the last directive, in a title of a radar chart",
@@ -27448,77 +27463,77 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the first directive holds a line break inside, in a title of a radar chart",
     "title %%{x\ny}%%  ",
-    "title %%{x\ny}%%  ",
+    "title %%{x\ny}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a `;` inside, in a title of a radar chart",
     "title %%{x;y}%%  ",
-    "title %%{x;y}%%  ",
+    "title %%{x;y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a U+2028 inside, in a title of a radar chart",
     "title %%{x\u2028y}%%  ",
-    "title %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive touching the first, in a title of a radar chart",
     "title %%{x}%%%%{y}%%  ",
-    "title %%{x}%%%%{y}%%  ",
+    "title %%{x}%%%%{y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive after a space, in a title of a radar chart",
     "title %%{x}%% %%{y}%%  ",
-    "title %%{x}%% %%{y}%%  ",
+    "title %%{x}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in a title of a radar chart",
     "title T %%{x}%% U  %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accTitle line of a radar chart",
     "accTitle: T %%{x}%% U  %%{y}%%  ",
-    "accTitle: T %%{x}%% U  %%{y}%%  ",
+    "accTitle: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accDescr line of a radar chart",
     "accDescr: T %%{x}%% U  %%{y}%%  ",
-    "accDescr: T %%{x}%% U  %%{y}%%  ",
+    "accDescr: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space before the first directive, in a title of a radar chart",
     "title T %%{x}%% U %%{y}%%  ",
-    "title T %%{x}%% U %%{y}%%  ",
+    "title T %%{x}%% U %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab before the first directive, in a title of a radar chart",
     "title T %%{x}%% U\t%%{y}%%  ",
-    "title T %%{x}%% U\t%%{y}%%  ",
+    "title T %%{x}%% U\t%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space before the first directive, in a title of a radar chart",
     "title T %%{x}%% U\u00a0%%{y}%%  ",
-    "title T %%{x}%% U\u00a0%%{y}%%  ",
+    "title T %%{x}%% U\u00a0%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2028 before the first directive, in a title of a radar chart",
     "title T %%{x}%% U\u2028%%{y}%%  ",
-    "title T %%{x}%% U\u2028%%{y}%%  ",
+    "title T %%{x}%% U\u2028%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2029 before the first directive, in a title of a radar chart",
     "title T %%{x}%% U\u2029%%{y}%%  ",
-    "title T %%{x}%% U\u2029%%{y}%%  ",
+    "title T %%{x}%% U\u2029%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space after the last directive, in a title of a radar chart",
     "title T %%{x}%% U  %%{y}%% ",
-    "title T %%{x}%% U  %%{y}%% ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab after the last directive, in a title of a radar chart",
     "title T %%{x}%% U  %%{y}%%\t",
-    "title T %%{x}%% U  %%{y}%%\t",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space after the last directive, in a title of a radar chart",
@@ -27538,27 +27553,27 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a line break inside, in a title of a radar chart",
     "title T %%{x}%% U  %%{x\ny}%%  ",
-    "title T %%{x}%% U  %%{x\ny}%%  ",
+    "title T %%{x}%% U  %%{x\ny}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a `;` inside, in a title of a radar chart",
     "title T %%{x}%% U  %%{x;y}%%  ",
-    "title T %%{x}%% U  %%{x;y}%%  ",
+    "title T %%{x}%% U  %%{x;y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a U+2028 inside, in a title of a radar chart",
     "title T %%{x}%% U  %%{x\u2028y}%%  ",
-    "title T %%{x}%% U  %%{x\u2028y}%%  ",
+    "title T %%{x}%% U  %%{x\u2028y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive touching the first, in a title of a radar chart",
     "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive after a space, in a title of a radar chart",
     "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a comment touching the last directive, in a title of a radar chart",
@@ -27568,7 +27583,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, a value of directives only, in a title of a radar chart",
     "title %%{y}%%  ",
-    "title %%{y}%%  ",
+    "title %%{y}%%",
   ],
   [
     "a `;` in the text, spaces before the directive, one space before the first directive, in a title of a radar chart",
@@ -27718,17 +27733,17 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, one space after the last directive, in a title of a radar chart",
     "title T  %%{x}%%  ;  %%{y}%% ",
-    "title T  %%{x}%%  ;  %%{y}%% ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a run of spaces after the last directive, in a title of a radar chart",
     "title T  %%{x}%%  ;  %%{y}%%  ",
-    "title T  %%{x}%%  ;  %%{y}%%  ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a tab after the last directive, in a title of a radar chart",
     "title T  %%{x}%%  ;  %%{y}%%\t",
-    "title T  %%{x}%%  ;  %%{y}%%\t",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a no-break space after the last directive, in a title of a radar chart",
@@ -27963,7 +27978,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, no comment, in a title of a radar chart",
     "title T\u2028%%{x}%%;  ",
-    "title T\u2028%%{x}%%;  ",
+    "title T\u2028%%{x}%%;",
   ],
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a radar chart",
@@ -28043,7 +28058,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, no comment, in a title of a radar chart",
     "title T\u2028%%{x}%%  ;  %%{y}%%  ",
-    "title T\u2028%%{x}%%  ;  %%{y}%%  ",
+    "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a radar chart",
@@ -28063,7 +28078,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, no comment, in a title of a radar chart",
     "title T %%{x}%%\u2028  ",
-    "title T %%{x}%%\u2028  ",
+    "title T %%{x}%%\u2028",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, one space between the two directives, in a title of a radar chart",
@@ -28088,7 +28103,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, no comment, in a title of a radar chart",
     "title T %%{x}%%\u2028%%{y}%%  ",
-    "title T %%{x}%%\u2028%%{y}%%  ",
+    "title T %%{x}%%\u2028%%{y}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -28488,7 +28503,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the directive of a title of directives only, spaces before and after it, of a radar chart",
     "title  %%{x\u2028y}%%  ",
-    "title  %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a directive that starts the text of a title, two spaces and a text after it, spaces at the end, of a radar chart",
@@ -28553,7 +28568,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accTitle line, two spaces and a text after it, spaces at the end, of a radar chart",
     "accTitle: %%{x}%%  T  ",
-    "accTitle: %%{x}%% T  ",
+    "accTitle: %%{x}%% T",
   ],
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of a radar chart",
@@ -29357,32 +29372,32 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  \n",
-    "radar-beta\n  title %%{x}%%  \n",
+    "radar-beta\n  title %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: %%{x}%%  \n",
-    "radar-beta\n  accTitle: %%{x}%%  \n",
+    "radar-beta\n  accTitle: %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: %%{x}%%  \n",
-    "radar-beta\n  accDescr: %%{x}%%  \n",
+    "radar-beta\n  accDescr: %%{x}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in a title of a radar chart",
     "radar-beta\ntitle T %%{x}%% U  %%{y}%%  \n",
-    "radar-beta\n  title T %%{x}%% U  %%{y}%%  \n",
+    "radar-beta\n  title T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T %%{x}%% U  %%{y}%%  \n",
-    "radar-beta\n  accTitle: T %%{x}%% U  %%{y}%%  \n",
+    "radar-beta\n  accTitle: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T %%{x}%% U  %%{y}%%  \n",
-    "radar-beta\n  accDescr: T %%{x}%% U  %%{y}%%  \n",
+    "radar-beta\n  accDescr: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces before the directive, the text ends, in a title of a radar chart",
@@ -31752,12 +31767,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u00a0%%{y}%%  ",
-    "title T  %%{x}%%\u00a0%%{y}%%  ",
+    "title T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+3000 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u3000%%{y}%%  ",
-    "title T  %%{x}%%\u3000%%{y}%%  ",
+    "title T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+2028 before two directives that touch and end a title of a Wardley map",
@@ -31802,12 +31817,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2028%%{y}%%  ",
-    "title T  %%{x}%%\u2028%%{y}%%  ",
+    "title T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2029%%{y}%%  ",
-    "title T  %%{x}%%\u2029%%{y}%%  ",
+    "title T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a space, a tab, and a no-break space after the last directive of a title of a Wardley map",
@@ -31842,7 +31857,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of a title of a Wardley map, spaces around it",
     "title T  %%{x}%%  ;  ",
-    "title T  %%{x}%%  ;  ",
+    "title T  %%{x}%%  ;",
   ],
   [
     "a semicolon before the directive of a title of a Wardley map, a tab after it",
@@ -31927,7 +31942,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accTitle line of a Wardley map, spaces around it",
     "accTitle: T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "U+2028 before the last directive, a space and a tab after it, in an accDescr line of a Wardley map",
@@ -31992,7 +32007,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon after the last directive of an accDescr line of a Wardley map, spaces around it",
     "accDescr: T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "U+000B before the directive that ends a title of a Wardley map",
@@ -32637,7 +32652,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon after the last directive of a Wardley map",
     "accTitle : T  %%{x}%%  ;  ",
-    "accTitle: T  %%{x}%%  ;  ",
+    "accTitle: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accTitle line with a space, a tab, and a no-break space after the last directive of a Wardley map",
@@ -32692,7 +32707,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon after the last directive of a Wardley map",
     "accDescr : T  %%{x}%%  ;  ",
-    "accDescr: T  %%{x}%%  ;  ",
+    "accDescr: T  %%{x}%%  ;",
   ],
   [
     "the gap before the colon of an accDescr line with a space, a tab, and a no-break space after the last directive of a Wardley map",
@@ -33062,7 +33077,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u000b%%{y}%%  ",
-    "title T  %%{x}%%\u000b%%{y}%%  ",
+    "title T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000B after the last directive and spaces of a title of a Wardley map",
@@ -33072,7 +33087,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\f%%{y}%%  ",
-    "title T  %%{x}%%\f%%{y}%%  ",
+    "title T  %%{x}%%\f%%{y}%%",
   ],
   [
     "U+000C after the last directive and spaces of a title of a Wardley map",
@@ -33087,7 +33102,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u1680%%{y}%%  ",
-    "title T  %%{x}%%\u1680%%{y}%%  ",
+    "title T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+1680 after the last directive and spaces of a title of a Wardley map",
@@ -33097,7 +33112,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2000%%{y}%%  ",
-    "title T  %%{x}%%\u2000%%{y}%%  ",
+    "title T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2000 after the last directive and spaces of a title of a Wardley map",
@@ -33107,7 +33122,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2001%%{y}%%  ",
-    "title T  %%{x}%%\u2001%%{y}%%  ",
+    "title T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2001 after the last directive and spaces of a title of a Wardley map",
@@ -33117,7 +33132,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2002%%{y}%%  ",
-    "title T  %%{x}%%\u2002%%{y}%%  ",
+    "title T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2002 after the last directive and spaces of a title of a Wardley map",
@@ -33127,7 +33142,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2003%%{y}%%  ",
-    "title T  %%{x}%%\u2003%%{y}%%  ",
+    "title T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2003 after the last directive and spaces of a title of a Wardley map",
@@ -33137,7 +33152,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2004%%{y}%%  ",
-    "title T  %%{x}%%\u2004%%{y}%%  ",
+    "title T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2004 after the last directive and spaces of a title of a Wardley map",
@@ -33147,7 +33162,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2005%%{y}%%  ",
-    "title T  %%{x}%%\u2005%%{y}%%  ",
+    "title T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2005 after the last directive and spaces of a title of a Wardley map",
@@ -33157,7 +33172,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2006%%{y}%%  ",
-    "title T  %%{x}%%\u2006%%{y}%%  ",
+    "title T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2006 after the last directive and spaces of a title of a Wardley map",
@@ -33167,7 +33182,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2007%%{y}%%  ",
-    "title T  %%{x}%%\u2007%%{y}%%  ",
+    "title T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2007 after the last directive and spaces of a title of a Wardley map",
@@ -33177,7 +33192,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2008%%{y}%%  ",
-    "title T  %%{x}%%\u2008%%{y}%%  ",
+    "title T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2008 after the last directive and spaces of a title of a Wardley map",
@@ -33187,7 +33202,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u2009%%{y}%%  ",
-    "title T  %%{x}%%\u2009%%{y}%%  ",
+    "title T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+2009 after the last directive and spaces of a title of a Wardley map",
@@ -33197,7 +33212,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u200a%%{y}%%  ",
-    "title T  %%{x}%%\u200a%%{y}%%  ",
+    "title T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+200A after the last directive and spaces of a title of a Wardley map",
@@ -33207,7 +33222,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u202f%%{y}%%  ",
-    "title T  %%{x}%%\u202f%%{y}%%  ",
+    "title T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+202F after the last directive and spaces of a title of a Wardley map",
@@ -33217,7 +33232,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\u205f%%{y}%%  ",
-    "title T  %%{x}%%\u205f%%{y}%%  ",
+    "title T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+205F after the last directive and spaces of a title of a Wardley map",
@@ -33232,7 +33247,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in a title of a Wardley map",
     "title T  %%{x}%%\ufeff%%{y}%%  ",
-    "title T  %%{x}%%\ufeff%%{y}%%  ",
+    "title T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+FEFF after the last directive and spaces of a title of a Wardley map",
@@ -33337,7 +33352,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000B after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u000b  ",
-    "accDescr: T  %%{x}%%  \u000b  ",
+    "accDescr: T  %%{x}%%  \u000b",
   ],
   [
     "U+000C before the directive that ends an accTitle line of a Wardley map",
@@ -33357,12 +33372,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000C after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \f  ",
-    "accDescr: T  %%{x}%%  \f  ",
+    "accDescr: T  %%{x}%%  \f",
   ],
   [
     "a no-break space after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u00a0  ",
-    "accDescr: T  %%{x}%%  \u00a0  ",
+    "accDescr: T  %%{x}%%  \u00a0",
   ],
   [
     "U+1680 before the directive that ends an accTitle line of a Wardley map",
@@ -33382,7 +33397,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u1680  ",
-    "accDescr: T  %%{x}%%  \u1680  ",
+    "accDescr: T  %%{x}%%  \u1680",
   ],
   [
     "U+2000 before the directive that ends an accTitle line of a Wardley map",
@@ -33402,7 +33417,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2000  ",
-    "accDescr: T  %%{x}%%  \u2000  ",
+    "accDescr: T  %%{x}%%  \u2000",
   ],
   [
     "U+2001 before the directive that ends an accTitle line of a Wardley map",
@@ -33422,7 +33437,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2001  ",
-    "accDescr: T  %%{x}%%  \u2001  ",
+    "accDescr: T  %%{x}%%  \u2001",
   ],
   [
     "U+2002 before the directive that ends an accTitle line of a Wardley map",
@@ -33442,7 +33457,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2002  ",
-    "accDescr: T  %%{x}%%  \u2002  ",
+    "accDescr: T  %%{x}%%  \u2002",
   ],
   [
     "U+2003 before the directive that ends an accTitle line of a Wardley map",
@@ -33462,7 +33477,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2003  ",
-    "accDescr: T  %%{x}%%  \u2003  ",
+    "accDescr: T  %%{x}%%  \u2003",
   ],
   [
     "U+2004 before the directive that ends an accTitle line of a Wardley map",
@@ -33482,7 +33497,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2004  ",
-    "accDescr: T  %%{x}%%  \u2004  ",
+    "accDescr: T  %%{x}%%  \u2004",
   ],
   [
     "U+2005 before the directive that ends an accTitle line of a Wardley map",
@@ -33502,7 +33517,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2005  ",
-    "accDescr: T  %%{x}%%  \u2005  ",
+    "accDescr: T  %%{x}%%  \u2005",
   ],
   [
     "U+2006 before the directive that ends an accTitle line of a Wardley map",
@@ -33522,7 +33537,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2006  ",
-    "accDescr: T  %%{x}%%  \u2006  ",
+    "accDescr: T  %%{x}%%  \u2006",
   ],
   [
     "U+2007 before the directive that ends an accTitle line of a Wardley map",
@@ -33542,7 +33557,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2007  ",
-    "accDescr: T  %%{x}%%  \u2007  ",
+    "accDescr: T  %%{x}%%  \u2007",
   ],
   [
     "U+2008 before the directive that ends an accTitle line of a Wardley map",
@@ -33562,7 +33577,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2008  ",
-    "accDescr: T  %%{x}%%  \u2008  ",
+    "accDescr: T  %%{x}%%  \u2008",
   ],
   [
     "U+2009 before the directive that ends an accTitle line of a Wardley map",
@@ -33582,7 +33597,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u2009  ",
-    "accDescr: T  %%{x}%%  \u2009  ",
+    "accDescr: T  %%{x}%%  \u2009",
   ],
   [
     "U+200A before the directive that ends an accTitle line of a Wardley map",
@@ -33602,7 +33617,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+200A after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u200a  ",
-    "accDescr: T  %%{x}%%  \u200a  ",
+    "accDescr: T  %%{x}%%  \u200a",
   ],
   [
     "U+202F before the directive that ends an accTitle line of a Wardley map",
@@ -33622,7 +33637,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+202F after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u202f  ",
-    "accDescr: T  %%{x}%%  \u202f  ",
+    "accDescr: T  %%{x}%%  \u202f",
   ],
   [
     "U+205F before the directive that ends an accTitle line of a Wardley map",
@@ -33642,12 +33657,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+205F after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u205f  ",
-    "accDescr: T  %%{x}%%  \u205f  ",
+    "accDescr: T  %%{x}%%  \u205f",
   ],
   [
     "U+3000 after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \u3000  ",
-    "accDescr: T  %%{x}%%  \u3000  ",
+    "accDescr: T  %%{x}%%  \u3000",
   ],
   [
     "U+FEFF before the directive that ends an accTitle line of a Wardley map",
@@ -33667,7 +33682,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF after the last directive and spaces of an accDescr line, spaces after it, of a Wardley map",
     "accDescr: T  %%{x}%%  \ufeff  ",
-    "accDescr: T  %%{x}%%  \ufeff  ",
+    "accDescr: T  %%{x}%%  \ufeff",
   ],
   [
     "a no-break space after the last directive of an accTitle line, a comment touching it, of a Wardley map",
@@ -34337,7 +34352,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000B between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u000b%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u000b%%{y}%%",
   ],
   [
     "U+000C between two directives that end an accTitle line of a Wardley map",
@@ -34347,7 +34362,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+000C between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\f%%{y}%%",
   ],
   [
     "a no-break space between two directives that end an accTitle line of a Wardley map",
@@ -34357,7 +34372,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a no-break space between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u00a0%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "U+1680 between two directives that end an accTitle line of a Wardley map",
@@ -34367,7 +34382,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+1680 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u1680%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u1680%%{y}%%",
   ],
   [
     "U+2000 between two directives that end an accTitle line of a Wardley map",
@@ -34377,7 +34392,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2000 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2000%%{y}%%",
   ],
   [
     "U+2001 between two directives that end an accTitle line of a Wardley map",
@@ -34387,7 +34402,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2001 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2001%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2001%%{y}%%",
   ],
   [
     "U+2002 between two directives that end an accTitle line of a Wardley map",
@@ -34397,7 +34412,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2002 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2002%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2002%%{y}%%",
   ],
   [
     "U+2003 between two directives that end an accTitle line of a Wardley map",
@@ -34407,7 +34422,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2003 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2003%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2003%%{y}%%",
   ],
   [
     "U+2004 between two directives that end an accTitle line of a Wardley map",
@@ -34417,7 +34432,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2004 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2004%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2004%%{y}%%",
   ],
   [
     "U+2005 between two directives that end an accTitle line of a Wardley map",
@@ -34427,7 +34442,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2005 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2005%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2005%%{y}%%",
   ],
   [
     "U+2006 between two directives that end an accTitle line of a Wardley map",
@@ -34437,7 +34452,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2006 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2006%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2006%%{y}%%",
   ],
   [
     "U+2007 between two directives that end an accTitle line of a Wardley map",
@@ -34447,7 +34462,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2007 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2007%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2007%%{y}%%",
   ],
   [
     "U+2008 between two directives that end an accTitle line of a Wardley map",
@@ -34457,7 +34472,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2008 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2008%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2008%%{y}%%",
   ],
   [
     "U+2009 between two directives that end an accTitle line of a Wardley map",
@@ -34467,7 +34482,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2009 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2009%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2009%%{y}%%",
   ],
   [
     "U+200A between two directives that end an accTitle line of a Wardley map",
@@ -34477,7 +34492,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+200A between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u200a%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u200a%%{y}%%",
   ],
   [
     "U+202F between two directives that end an accTitle line of a Wardley map",
@@ -34487,7 +34502,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+202F between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u202f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u202f%%{y}%%",
   ],
   [
     "U+205F between two directives that end an accTitle line of a Wardley map",
@@ -34497,7 +34512,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+205F between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u205f%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u205f%%{y}%%",
   ],
   [
     "U+3000 between two directives that end an accTitle line of a Wardley map",
@@ -34507,7 +34522,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u3000%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u3000%%{y}%%",
   ],
   [
     "U+FEFF between two directives that end an accTitle line of a Wardley map",
@@ -34517,7 +34532,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+FEFF between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
-    "accDescr: T  %%{x}%%\ufeff%%{y}%%  ",
+    "accDescr: T  %%{x}%%\ufeff%%{y}%%",
   ],
   [
     "U+2028 between two directives that end an accTitle line of a Wardley map",
@@ -34527,7 +34542,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2028%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2028%%{y}%%",
   ],
   [
     "U+2029 between two directives that end an accTitle line of a Wardley map",
@@ -34537,7 +34552,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2029 between two directives, spaces after the last, in an accDescr line of a Wardley map",
     "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
-    "accDescr: T  %%{x}%%\u2029%%{y}%%  ",
+    "accDescr: T  %%{x}%%\u2029%%{y}%%",
   ],
   [
     "a no-break space between two directives, a comment touching the last, in an accTitle line of a Wardley map",
@@ -34577,7 +34592,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of a title of a Wardley map",
     "title A\u2028B  %%{x}%%  ",
-    "title A\u2028B  %%{x}%%  ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2028 inside the text of an accTitle line of a Wardley map",
@@ -34587,12 +34602,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2028 inside the text of an accTitle line of a Wardley map",
     "accTitle: A\u2028B  %%{x}%%  ",
-    "accTitle: A\u2028B  %%{x}%%  ",
+    "accTitle: A\u2028B %%{x}%%",
   ],
   [
     "spaces after the directive after a U+2029 inside the text of a title of a Wardley map",
     "title TA\u2029B  %%{x}%%  ",
-    "title TA\u2029B  %%{x}%%  ",
+    "title TA\u2029B %%{x}%%",
   ],
   [
     "spaces between two directives after a U+2028 inside the text of a title of a Wardley map",
@@ -34602,7 +34617,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a tab after the directive after a U+2028 inside the text of a title of a Wardley map",
     "title TA\u2028B  %%{x}%%\t",
-    "title TA\u2028B  %%{x}%%\t",
+    "title TA\u2028B %%{x}%%",
   ],
   [
     "a run before two directives that touch after a U+2028 inside the text of a title of a Wardley map",
@@ -35282,12 +35297,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of a title of directives only of a Wardley map",
     "title %%{x}%%  ",
-    "title %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "spaces on both sides of the directive of a title of directives only of a Wardley map",
     "title  %%{x}%%  ",
-    "title  %%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "two directives that spaces separate, a title of directives only of a Wardley map",
@@ -35322,7 +35337,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive of an accDescr line of directives only of a Wardley map",
     "accDescr: %%{x}%%  ",
-    "accDescr: %%{x}%%  ",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces between two directives after a U+2028 inside the text of an accTitle line of a Wardley map",
@@ -35332,7 +35347,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accTitle line of a Wardley map",
     "accTitle: A\u2029B  %%{x}%%  ",
-    "accTitle: A\u2029B  %%{x}%%  ",
+    "accTitle: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accTitle line of a Wardley map",
@@ -35352,7 +35367,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "spaces after the directive after a U+2029 inside the text of an accDescr line of a Wardley map",
     "accDescr: A\u2029B  %%{x}%%  ",
-    "accDescr: A\u2029B  %%{x}%%  ",
+    "accDescr: A\u2029B %%{x}%%",
   ],
   [
     "a run before the directive after a U+2029 inside the text of an accDescr line of a Wardley map",
@@ -36262,12 +36277,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the text, spaces before the directive, one space after the last directive, in a title of a Wardley map",
     "title A\u2028B  %%{x}%% ",
-    "title A\u2028B  %%{x}%% ",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a tab after the last directive, in a title of a Wardley map",
     "title A\u2028B  %%{x}%%\t",
-    "title A\u2028B  %%{x}%%\t",
+    "title A\u2028B %%{x}%%",
   ],
   [
     "a U+2028 inside the text, spaces before the directive, a no-break space after the last directive, in a title of a Wardley map",
@@ -36322,22 +36337,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, in an accTitle line of a Wardley map",
     "accTitle: %%{x}%%  ",
-    "accTitle: %%{x}%%  ",
+    "accTitle: %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab before the first directive, in a title of a Wardley map",
     "title\t%%{x}%%  ",
-    "title\t%%{x}%%  ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, one space after the last directive, in a title of a Wardley map",
     "title %%{x}%% ",
-    "title %%{x}%% ",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a tab after the last directive, in a title of a Wardley map",
     "title %%{x}%%\t",
-    "title %%{x}%%\t",
+    "title %%{x}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a no-break space after the last directive, in a title of a Wardley map",
@@ -36357,77 +36372,77 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the first directive holds a line break inside, in a title of a Wardley map",
     "title %%{x\ny}%%  ",
-    "title %%{x\ny}%%  ",
+    "title %%{x\ny}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a `;` inside, in a title of a Wardley map",
     "title %%{x;y}%%  ",
-    "title %%{x;y}%%  ",
+    "title %%{x;y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, the first directive holds a U+2028 inside, in a title of a Wardley map",
     "title %%{x\u2028y}%%  ",
-    "title %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive touching the first, in a title of a Wardley map",
     "title %%{x}%%%%{y}%%  ",
-    "title %%{x}%%%%{y}%%  ",
+    "title %%{x}%%%%{y}%%",
   ],
   [
     "a value of directives only, spaces after the directive, a second directive after a space, in a title of a Wardley map",
     "title %%{x}%% %%{y}%%  ",
-    "title %%{x}%% %%{y}%%  ",
+    "title %%{x}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in a title of a Wardley map",
     "title T %%{x}%% U  %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accTitle line of a Wardley map",
     "accTitle: T %%{x}%% U  %%{y}%%  ",
-    "accTitle: T %%{x}%% U  %%{y}%%  ",
+    "accTitle: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, in an accDescr line of a Wardley map",
     "accDescr: T %%{x}%% U  %%{y}%%  ",
-    "accDescr: T %%{x}%% U  %%{y}%%  ",
+    "accDescr: T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space before the first directive, in a title of a Wardley map",
     "title T %%{x}%% U %%{y}%%  ",
-    "title T %%{x}%% U %%{y}%%  ",
+    "title T %%{x}%% U %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab before the first directive, in a title of a Wardley map",
     "title T %%{x}%% U\t%%{y}%%  ",
-    "title T %%{x}%% U\t%%{y}%%  ",
+    "title T %%{x}%% U\t%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space before the first directive, in a title of a Wardley map",
     "title T %%{x}%% U\u00a0%%{y}%%  ",
-    "title T %%{x}%% U\u00a0%%{y}%%  ",
+    "title T %%{x}%% U\u00a0%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2028 before the first directive, in a title of a Wardley map",
     "title T %%{x}%% U\u2028%%{y}%%  ",
-    "title T %%{x}%% U\u2028%%{y}%%  ",
+    "title T %%{x}%% U\u2028%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, U+2029 before the first directive, in a title of a Wardley map",
     "title T %%{x}%% U\u2029%%{y}%%  ",
-    "title T %%{x}%% U\u2029%%{y}%%  ",
+    "title T %%{x}%% U\u2029%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, one space after the last directive, in a title of a Wardley map",
     "title T %%{x}%% U  %%{y}%% ",
-    "title T %%{x}%% U  %%{y}%% ",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a tab after the last directive, in a title of a Wardley map",
     "title T %%{x}%% U  %%{y}%%\t",
-    "title T %%{x}%% U  %%{y}%%\t",
+    "title T %%{x}%% U  %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a no-break space after the last directive, in a title of a Wardley map",
@@ -36447,27 +36462,27 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a line break inside, in a title of a Wardley map",
     "title T %%{x}%% U  %%{x\ny}%%  ",
-    "title T %%{x}%% U  %%{x\ny}%%  ",
+    "title T %%{x}%% U  %%{x\ny}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a `;` inside, in a title of a Wardley map",
     "title T %%{x}%% U  %%{x;y}%%  ",
-    "title T %%{x}%% U  %%{x;y}%%  ",
+    "title T %%{x}%% U  %%{x;y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the first directive holds a U+2028 inside, in a title of a Wardley map",
     "title T %%{x}%% U  %%{x\u2028y}%%  ",
-    "title T %%{x}%% U  %%{x\u2028y}%%  ",
+    "title T %%{x}%% U  %%{x\u2028y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive touching the first, in a title of a Wardley map",
     "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%%%%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%%%%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a second directive after a space, in a title of a Wardley map",
     "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
-    "title T %%{x}%% U  %%{y}%% %%{y}%%  ",
+    "title T %%{x}%% U  %%{y}%% %%{y}%%",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, a comment touching the last directive, in a title of a Wardley map",
@@ -36477,7 +36492,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive inside the text, spaces before and after the last directive, a value of directives only, in a title of a Wardley map",
     "title %%{y}%%  ",
-    "title %%{y}%%  ",
+    "title %%{y}%%",
   ],
   [
     "a `;` and no directive, in a title of a Wardley map",
@@ -36767,17 +36782,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, one space after the last directive, in a title of a Wardley map",
     "title T  %%{x}%%  ;  %%{y}%% ",
-    "title T  %%{x}%%  ;  %%{y}%% ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a run of spaces after the last directive, in a title of a Wardley map",
     "title T  %%{x}%%  ;  %%{y}%%  ",
-    "title T  %%{x}%%  ;  %%{y}%%  ",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a tab after the last directive, in a title of a Wardley map",
     "title T  %%{x}%%  ;  %%{y}%%\t",
-    "title T  %%{x}%%  ;  %%{y}%%\t",
+    "title T  %%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, spaces around it, a no-break space after the last directive, in a title of a Wardley map",
@@ -37062,7 +37077,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, no comment, in a title of a Wardley map",
     "title T\u2028%%{x}%%;  ",
-    "title T\u2028%%{x}%%;  ",
+    "title T\u2028%%{x}%%;",
   ],
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a Wardley map",
@@ -37142,7 +37157,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, no comment, in a title of a Wardley map",
     "title T\u2028%%{x}%%  ;  %%{y}%%  ",
-    "title T\u2028%%{x}%%  ;  %%{y}%%  ",
+    "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a Wardley map",
@@ -37162,7 +37177,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 after the last directive that spaces and a comment follow, no comment, in a title of a Wardley map",
     "title T %%{x}%%\u2028  ",
-    "title T %%{x}%%\u2028  ",
+    "title T %%{x}%%\u2028",
   ],
   [
     "a U+2028 between two directives, spaces and a comment after the last one, one space between the two directives, in a title of a Wardley map",
@@ -37187,7 +37202,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 between two directives, spaces and a comment after the last one, no comment, in a title of a Wardley map",
     "title T %%{x}%%\u2028%%{y}%%  ",
-    "title T %%{x}%%\u2028%%{y}%%  ",
+    "title T %%{x}%%\u2028%%{y}%%",
   ],
   [
     "a `;` and no directive, a U+2028 and a space stand before the text, in a title of a Wardley map",
@@ -37627,7 +37642,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 inside the directive of a title of directives only, spaces before and after it, of a Wardley map",
     "title  %%{x\u2028y}%%  ",
-    "title  %%{x\u2028y}%%  ",
+    "title %%{x\u2028y}%%",
   ],
   [
     "a directive that starts the text of a title, two spaces and a text after it, spaces at the end, of a Wardley map",
@@ -37692,7 +37707,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive that starts the text of an accTitle line, two spaces and a text after it, spaces at the end, of a Wardley map",
     "accTitle: %%{x}%%  T  ",
-    "accTitle: %%{x}%% T  ",
+    "accTitle: %%{x}%% T",
   ],
   [
     "a directive that starts the text of an accDescr line, two spaces and a text after it, spaces at the end, of a Wardley map",
@@ -38471,32 +38486,32 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a value of directives only, spaces after the directive, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  \n",
-    "wardley-beta\n  title %%{x}%%  \n",
+    "wardley-beta\n  title %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle: %%{x}%%  \n",
-    "wardley-beta\n  accTitle: %%{x}%%  \n",
+    "wardley-beta\n  accTitle: %%{x}%%\n",
   ],
   [
     "a value of directives only, spaces after the directive, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr: %%{x}%%  \n",
-    "wardley-beta\n  accDescr: %%{x}%%  \n",
+    "wardley-beta\n  accDescr: %%{x}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle T %%{x}%% U  %%{y}%%  \n",
-    "wardley-beta\n  title T %%{x}%% U  %%{y}%%  \n",
+    "wardley-beta\n  title T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle: T %%{x}%% U  %%{y}%%  \n",
-    "wardley-beta\n  accTitle: T %%{x}%% U  %%{y}%%  \n",
+    "wardley-beta\n  accTitle: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a directive inside the text, spaces before and after the last directive, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr: T %%{x}%% U  %%{y}%%  \n",
-    "wardley-beta\n  accDescr: T %%{x}%% U  %%{y}%%  \n",
+    "wardley-beta\n  accDescr: T %%{x}%% U  %%{y}%%\n",
   ],
   [
     "a `;` and no directive, the text ends, in a title of a Wardley map",
@@ -41455,32 +41470,32 @@ describe("style semicolons", () => {
     [
       "ER a style of an entity with attributes keeps the U+2028 before a comment at the end of the text",
       "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028%% c\n",
-      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#f00\u2028%% c\n",
     ],
     [
       "ER a style of an entity with attributes prints two spaces between the U+2028 and a comment on its line as one space",
       "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028  %% c\n",
-      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028 %% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#f00\u2028 %% c\n",
     ],
     [
       "ER a style of an entity with attributes prints a tab between the U+2028 and a comment on its line as one space",
       "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028\t%% c\n",
-      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028 %% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#f00\u2028 %% c\n",
     ],
     [
       "ER a style of an entity with attributes keeps U+2029 before a comment and a comment line",
       "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2029%% c\n%% d\n",
-      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2029%% c\n  %% d\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#f00\u2029%% c\n  %% d\n",
     ],
     [
       "ER a style of a quoted entity with attributes keeps the U+2028 before a comment at the end of the text",
       'erDiagram\n"A" {\nint x\n}\nstyle A fill:#F00\u2028%% c\n',
-      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#f00\u2028%% c\n",
     ],
     [
       "ER a style that lists an entity with attributes keeps the U+2028 before a comment at the end of the text",
       "erDiagram\nA {\nint x\n}\nB\nstyle B,A fill:#F00\u2028%% c\n",
-      "erDiagram\n  A {\n    int x\n  }\n  B\n  style B, A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  B\n  style B, A fill:#f00\u2028%% c\n",
     ],
     [
       "ER a classDef of an entity with attributes drops the U+2028 before a comment at the end of the text",
@@ -41600,22 +41615,22 @@ describe("style semicolons", () => {
     [
       "style semicolons: class before U+2028",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2028\n",
-      "classDiagram\n  class A\n  style A fill:#f00;\u2028\n",
+      "classDiagram\n  class A\n  style A fill:#f00\u2028\n",
     ],
     [
       "style semicolons: class before U+2029",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2029\n",
-      "classDiagram\n  class A\n  style A fill:#f00;\u2029\n",
+      "classDiagram\n  class A\n  style A fill:#f00\u2029\n",
     ],
     [
       "style semicolons: state before U+2028",
       "stateDiagram-v2\nstyle A fill:#f00;\u2028\n",
-      "stateDiagram-v2\n  style A fill:#f00;\u2028\n",
+      "stateDiagram-v2\n  style A fill:#f00\u2028\n",
     ],
     [
       "style semicolons: state before U+2029",
       "stateDiagram-v2\nstyle A fill:#f00;\u2029\n",
-      "stateDiagram-v2\n  style A fill:#f00;\u2029\n",
+      "stateDiagram-v2\n  style A fill:#f00\u2029\n",
     ],
     [
       "style semicolons: er before U+2028",
@@ -41640,12 +41655,27 @@ describe("style semicolons", () => {
     [
       "style semicolons: block before U+2028",
       "block\nA\nstyle A fill:#f00;\u2028\n",
-      "block\n  A\n  style A fill:#f00;\u2028\n",
+      "block\n  A\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: block before U+2029",
       "block\nA\nstyle A fill:#f00;\u2029\n",
-      "block\n  A\n  style A fill:#f00;\u2029\n",
+      "block\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: block before U+2028 and a directive",
+      "block\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "block\n  A\n  style A fill: #f00 %%{x}%%\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028\n",
+      "agentflow-beta\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028 and a directive",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "agentflow-beta\n  A\n  style A fill: #f00 %%{x}%%\n",
     ],
     [
       "style semicolons: venn before U+2028",
@@ -41855,7 +41885,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%%{x}%%\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#ABC\u2028%%{x}%%\n  B\n",
+      "erDiagram\n  A\n  style A fill:red, stroke:#abc\u2028%%{x}%%\n  B\n",
     ],
   ])("%s", async (_title, input, expected) => {
     const output = await format(input)
@@ -43222,7 +43252,7 @@ describe("a text that ends with a directive after whitespace that no fixture fil
 /**
  * Each example is a title in one of the diagram types of the table above, with
  * whitespace other than a space or a tab between two directives or after the
- * last one: the line stays as written, with the spaces and tabs after it
+ * last one: the line stays as written but for the spaces and tabs at its end
  * (docs/compatibility.md, Texts after a keyword that are drawn the same).
  */
 const textEndDirectiveKeptExamples: readonly (readonly [
@@ -43233,112 +43263,112 @@ const textEndDirectiveKeptExamples: readonly (readonly [
   [
     "radar title: U+00A0 between two directives, and a space after the last",
     "radar-beta\ntitle T %%{x}%%\u00a0%%{y}%% \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
   ],
   [
     "radar title: U+00A0 and a space after the last directive",
     "radar-beta\ntitle T %%{x}%%\u00a0 \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\u00a0 \n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\u00a0\n  axis a, b\n  curve c{1, 2}\n",
   ],
   [
     "architecture title: U+00A0 between two directives, and a space after the last",
     "architecture-beta\ntitle T %%{x}%%\u00a0%%{y}%% \nservice a(server)[A]\n",
-    "architecture-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  service a(server)[A]\n",
+    "architecture-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  service a(server)[A]\n",
   ],
   [
     "architecture title: U+00A0 and a space after the last directive",
     "architecture-beta\ntitle T %%{x}%%\u00a0 \nservice a(server)[A]\n",
-    "architecture-beta\n  title T %%{x}%%\u00a0 \n  service a(server)[A]\n",
+    "architecture-beta\n  title T %%{x}%%\u00a0\n  service a(server)[A]\n",
   ],
   [
     "wardley title: U+00A0 between two directives, and a space after the last",
     "wardley-beta\ntitle T %%{x}%%\u00a0%%{y}%% \ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  component A [0.5, 0.5]\n",
   ],
   [
     "wardley title: U+00A0 and a space after the last directive",
     "wardley-beta\ntitle T %%{x}%%\u00a0 \ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T %%{x}%%\u00a0 \n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{x}%%\u00a0\n  component A [0.5, 0.5]\n",
   ],
   [
     "pie title: U+00A0 between two directives, and a space after the last",
     'pie\ntitle T %%{x}%%\u00a0%%{y}%% \n"A": 1\n',
-    'pie\n  title T %%{x}%%\u00a0%%{y}%% \n  "A": 1\n',
+    'pie\n  title T %%{x}%%\u00a0%%{y}%%\n  "A": 1\n',
   ],
   [
     "pie title: U+00A0 and a space after the last directive",
     'pie\ntitle T %%{x}%%\u00a0 \n"A": 1\n',
-    'pie\n  title T %%{x}%%\u00a0 \n  "A": 1\n',
+    'pie\n  title T %%{x}%%\u00a0\n  "A": 1\n',
   ],
   [
     "info title: U+00A0 between two directives, and a space after the last",
     "info\ntitle T %%{x}%%\u00a0%%{y}%% \n",
-    "info\n  title T %%{x}%%\u00a0%%{y}%% \n",
+    "info\n  title T %%{x}%%\u00a0%%{y}%%\n",
   ],
   [
     "info title: U+00A0 and a space after the last directive",
     "info\ntitle T %%{x}%%\u00a0 \n",
-    "info\n  title T %%{x}%%\u00a0 \n",
+    "info\n  title T %%{x}%%\u00a0\n",
   ],
   [
     "packet title: U+00A0 between two directives, and a space after the last",
     'packet-beta\ntitle T %%{x}%%\u00a0%%{y}%% \n0-7: "x"\n',
-    'packet-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  0-7: "x"\n',
+    'packet-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  0-7: "x"\n',
   ],
   [
     "packet title: U+00A0 and a space after the last directive",
     'packet-beta\ntitle T %%{x}%%\u00a0 \n0-7: "x"\n',
-    'packet-beta\n  title T %%{x}%%\u00a0 \n  0-7: "x"\n',
+    'packet-beta\n  title T %%{x}%%\u00a0\n  0-7: "x"\n',
   ],
   [
     "gitGraph title: U+00A0 between two directives, and a space after the last",
     "gitGraph\ntitle T %%{x}%%\u00a0%%{y}%% \ncommit\n",
-    "gitGraph\n  title T %%{x}%%\u00a0%%{y}%% \n  commit\n",
+    "gitGraph\n  title T %%{x}%%\u00a0%%{y}%%\n  commit\n",
   ],
   [
     "gitGraph title: U+00A0 and a space after the last directive",
     "gitGraph\ntitle T %%{x}%%\u00a0 \ncommit\n",
-    "gitGraph\n  title T %%{x}%%\u00a0 \n  commit\n",
+    "gitGraph\n  title T %%{x}%%\u00a0\n  commit\n",
   ],
   [
     "treemap title: U+00A0 between two directives, and a space after the last",
     'treemap\ntitle T %%{x}%%\u00a0%%{y}%% \n"A": 1\n',
-    'treemap\ntitle T %%{x}%%\u00a0%%{y}%% \n  "A": 1\n',
+    'treemap\ntitle T %%{x}%%\u00a0%%{y}%%\n  "A": 1\n',
   ],
   [
     "treemap title: U+00A0 and a space after the last directive",
     'treemap\ntitle T %%{x}%%\u00a0 \n"A": 1\n',
-    'treemap\ntitle T %%{x}%%\u00a0 \n  "A": 1\n',
+    'treemap\ntitle T %%{x}%%\u00a0\n  "A": 1\n',
   ],
   [
     "treeView title: U+00A0 between two directives, and a space after the last",
     'treeView-beta\ntitle T %%{x}%%\u00a0%%{y}%% \n"R"\n',
-    'treeView-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  "R"\n',
+    'treeView-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  "R"\n',
   ],
   [
     "treeView title: U+00A0 and a space after the last directive",
     'treeView-beta\ntitle T %%{x}%%\u00a0 \n"R"\n',
-    'treeView-beta\n  title T %%{x}%%\u00a0 \n  "R"\n',
+    'treeView-beta\n  title T %%{x}%%\u00a0\n  "R"\n',
   ],
   [
     "cynefin title: U+00A0 between two directives, and a space after the last",
     "cynefin-beta\ntitle T %%{x}%%\u00a0%%{y}%% \n",
-    "cynefin-beta\n  title T %%{x}%%\u00a0%%{y}%% \n",
+    "cynefin-beta\n  title T %%{x}%%\u00a0%%{y}%%\n",
   ],
   [
     "cynefin title: U+00A0 and a space after the last directive",
     "cynefin-beta\ntitle T %%{x}%%\u00a0 \n",
-    "cynefin-beta\n  title T %%{x}%%\u00a0 \n",
+    "cynefin-beta\n  title T %%{x}%%\u00a0\n",
   ],
   [
     "railroad title: U+00A0 between two directives, and a space after the last",
     'railroad-abnf-beta\ntitle T %%{x}%%\u00a0%%{y}%% \nr = "a";\n',
-    'railroad-abnf-beta\n  title T %%{x}%%\u00a0%%{y}%% \n  r = "a";\n',
+    'railroad-abnf-beta\n  title T %%{x}%%\u00a0%%{y}%%\n  r = "a";\n',
   ],
   [
     "railroad title: U+00A0 and a space after the last directive",
     'railroad-abnf-beta\ntitle T %%{x}%%\u00a0 \nr = "a";\n',
-    'railroad-abnf-beta\n  title T %%{x}%%\u00a0 \n  r = "a";\n',
+    'railroad-abnf-beta\n  title T %%{x}%%\u00a0\n  r = "a";\n',
   ],
 ]
 
@@ -43477,7 +43507,7 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: a directive that holds a U+2029 after two spaces, with two spaces after it",
       "radar-beta\ntitle T  %%{init: {\u2029}}%%  \naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\u2029}}%%  \n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "radar title: a directive that holds a line break after U+00A0, with two spaces after it",
@@ -44177,7 +44207,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final line of %% alone, two empty lines, and a space in a kanban board",
       "kanban\n S\n%%\n\n ",
-      "kanban\n  S\n%%\n\n \n",
+      "kanban\n  S\n  %%\n",
     ],
     [
       "a final line of %% alone and U+2029 in a kanban board",
@@ -44210,9 +44240,24 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
       'C4Context\n  Person(a, "A")\n  %% c\n',
     ],
     [
+      "a final line of %% alone and a line of a no-break space in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u00a0",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+3000 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u3000",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+2028 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u2028",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
       "a final line of %% alone, two empty lines, and a space in an ishikawa diagram",
       "ishikawa\nR\n  A\n%%\n\n ",
-      "ishikawa\n  R\n    A\n    %%\n\n \n",
+      "ishikawa\n  R\n    A\n    %%\n",
     ],
     [
       "a final line of %% alone and U+2028 in an ishikawa diagram",
@@ -44247,7 +44292,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a last line of one space after a line break in a kanban board",
       "kanban\n  S[x] %% c\n \n",
-      "kanban\n  S[x] %% c\n \n",
+      "kanban\n  S[x] %% c\n",
     ],
     [
       "a final comment with text and empty lines in a kanban board",
@@ -44347,7 +44392,7 @@ const kanbanGapAfterCommentExamples: readonly (readonly [
   [
     "a comment after a shape and empty lines at the end of a kanban board",
     "kanban\n  S\n    A[x] %% c\n\n\n",
-    "kanban\n  S\n    A[x] %% c\n\n\n",
+    "kanban\n  S\n    A[x] %% c\n",
   ],
   [
     "a comment after a data block that holds an icon and empty lines in a kanban board",
@@ -44988,27 +45033,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a statement, an empty line, and a last line of one space in a kanban board",
     "kanban\n  S[x] %% c\n\n ",
-    "kanban\n  S[x] %% c\n\n \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, two empty lines, and a last line of two spaces in a kanban board",
     "kanban\n  S[x] %% c\n\n\n  ",
-    "kanban\n  S[x] %% c\n\n\n  \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2028",
-    "kanban\n  S[x] %% c\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2029 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2029",
-    "kanban\n  S[x] %% c\n\u2029\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, an empty line, and a last line of a U+2028 in a kanban board",
     "kanban\n  S[x] %% c\n\n\u2028",
-    "kanban\n  S[x] %% c\n\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a C4 diagram",
@@ -45053,7 +45098,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a card and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S\n    A[y] %% c\n\u2028",
-    "kanban\n  S\n    A[y] %% c\n\u2028\n",
+    "kanban\n  S\n    A[y] %% c\n",
   ],
   [
     "a last line of one space without a line break after a line of %% alone in a kanban board",
@@ -45063,27 +45108,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of one space after a line break, after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \n",
-    "kanban\n  S\n%%\n \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029",
-    "kanban\n  S\n%%\n\u2029\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a space and a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \u2028",
-    "kanban\n  S\n%%\n \u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 and a space after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029 ",
-    "kanban\n  S\n%%\n\u2029 \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n \u2028",
-    "kanban\n  S[x] %% c\n \u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a C4 diagram",
@@ -45093,7 +45138,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2028",
-    "kanban\n  S\n%%\n\u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of one space without a line break in a C4 diagram",
@@ -45118,22 +45163,22 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment on the header line and a last line of one space after a line break in a kanban board",
     "kanban %% c\n \n",
-    "kanban %% c\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line, an empty line, and a last line of one space in a kanban board",
     "kanban %% c\n\n ",
-    "kanban %% c\n\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2028 without a line break in a kanban board",
     "kanban %% c\n\u2028",
-    "kanban %% c\n\u2028\n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2029 without a line break in a kanban board",
     "kanban %% c\n\u2029",
-    "kanban %% c\n\u2029\n",
+    "kanban %% c\n",
   ],
 ]
 
@@ -45332,7 +45377,7 @@ const kanbanGapAfterDecorationExamples: readonly (readonly [
   [
     "a comment after the icon line of a card and empty lines at the end of a kanban board",
     "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
-    "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
+    "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
   ],
   [
     "a comment after the class line of a card and empty lines in a kanban board",
@@ -45602,45 +45647,45 @@ describe("the whitespace between a directive and the comment on a line of a dire
 /**
  * The places that the clauses of the last line that holds a U+2028 or a U+2029
  * name (docs/kanban.md and docs/c4.md, Final newline): after the comment of
- * these the last line stays, with a line break added where none follows, and
- * after the others it is left out.
+ * the C4 places marked `kept` the last line stays, with a line break added where
+ * none follows, and in a kanban board and after the other places it is left out.
  */
 const lastLineWithASeparatorPlaces = [
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a statement in a kanban board",
     base: "kanban\n  S[x] %% c\n",
     printed: "kanban\n  S[x] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card in a kanban board",
     base: "kanban\n  S\n    A[y] %% c\n",
     printed: "kanban\n  S\n    A[y] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card with a data block in a kanban board",
     base: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
     printed: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an icon line in a kanban board",
     base: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
     printed: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on the header line of a kanban board",
     base: "kanban %% c\n",
     printed: "kanban %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final line of %% alone in a kanban board",
     base: "kanban\n  S\n%%\n",
-    printed: "kanban\n  S\n%%\n",
-    kept: true,
+    printed: "kanban\n  S\n  %%\n",
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an element call in a C4 diagram",
@@ -46502,7 +46547,52 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of an ishikawa diagram",
     "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and two spaces in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a tab in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a no-break space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u00a0A b\n    R\n",
+  ],
+  [
+    "runs after a directive and U+2028 in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u2028A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u2028A  b\n    R\n",
+  ],
+  [
+    "runs after a directive and nothing in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a line break at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {\n}}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a `;` at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {a;b}}%% A b\n    R\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of a use case diagram",
@@ -46686,6 +46776,11 @@ const withoutTheDirectiveAtTheStartExamples: readonly (readonly [
     "the title of a Gantt chart without the directive at its start",
     "gantt\ntitle  A  b\n",
     "gantt\n  title A b\n",
+  ],
+  [
+    "the accDescr line of an ishikawa diagram without the directive at its start",
+    "ishikawa\naccDescr:  A  b\n  R\n",
+    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the text of an ishikawa literal without the directive at its start",
@@ -47021,69 +47116,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "agentflow-beta TB\n  accDescr: %%{x}%%\u2028A b\n  A\n",
     "agentflow-beta TB\naccDescr: \u2028A  b\nA\n",
     "agentflow-beta TB\n  accDescr: A b\n  A\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%  A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a tab, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\tA  b\n    R\n",
-    "ishikawa\naccDescr: \tA  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a no-break space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\u00a0A  b\n    R\n",
-    "ishikawa\naccDescr: \u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: \u00a0A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and nothing, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives with a space between them, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {\n}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {a;b}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive",
@@ -49949,4 +49981,31 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
       await expectKept(text, text)
     },
   )
+})
+
+describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {
+  it.each([
+    [
+      "U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2029 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2029int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2029int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "a space and U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%% \u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%% \u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2028 and a tab after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028\tint a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028\tint a } subgraph S accDescr {}\n  end\n",
+    ],
+  ])("puts one space after the `{`: %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })

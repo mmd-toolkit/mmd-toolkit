@@ -1142,6 +1142,15 @@ title の本文と末尾テキストは、下で述べる空白とタブを除�
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
+ディレクティブを持つ `title` の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に空白を置かず、
+eventmodeling は title を描かないからです。
+後ろに空白が 2 つある `eventmodeling title T %%{init: {}}%%` は、
+その空白なしで印字します。
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped]
+[fixture: eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 空白を 1 つ足す所が 1 つあります。
 `title` のテキストか、
 `accDescr:` のコロンの後のテキストの先頭のディレクティブで、

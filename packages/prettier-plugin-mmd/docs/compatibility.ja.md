@@ -222,7 +222,6 @@ railroad、swimlane、agentflow、use case。
 | [agentflow](./agentflow.ja.md#single-space-gaps)                                                  | `class`、`click`、`linkStyle` の文のコンマの一覧 `class A,B c`                                                                                                                                                                                                                       | `class A, B c`                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 が、空白のある形を拒否する                                                                           | [fixture: agentflow/single-space-gaps/comma-lists-without-space-kept] [fixture: agentflow/vertices-and-lists/class-list-holes-between-and-at-ends]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [agentflow](./agentflow.ja.md#arrows)                                                             | `A["x"]--a@--> B`                                                                                                                                                                                                                                                                    | `A["x"] --a@--> B`                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 は形状が異なり、12.3.0 は Db の辺の文字と id も変える                                                | [fixture: agentflow/arrows/edge-id-arrow-like-kept-attached]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [agentflow](./agentflow.ja.md#arrows)                                                             | `A@{ shape: rect }%%{init: {}}%%e1@--> B`                                                                                                                                                                                                                                            | `A@{ shape: rect } %%{init: {}}%% e1@--> B`                                        | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/arrows/edge-id-after-data-block-directive]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [agentflow](./agentflow.ja.md#labels)                                                             | `A[ /x/ ]`                                                                                                                                                                                                                                                                           | `A[/x/]`                                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 は頂点の文字が異なり、12.3.0 は Db の頂点の型も変える                                                | [fixture: agentflow/labels/slash-label-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.ja.md#vertices-and-lists)                                                 | `A&B`                                                                                                                                                                                                                                                                                | `A & B`                                                                            | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 は頂点の文字が異なり、12.3.0 は Db の `A&B` を `A` と `B` に分ける                                   | [fixture: agentflow/vertices-and-lists/ampersand-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.ja.md#vertices-and-lists)                                                 | コンマを含む頂点のID `A,B --> C,D`                                                                                                                                                                                                                                                   | `A, B --> C, D`                                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 が、空白のある形を拒否する                                                                           | [fixture: agentflow/vertices-and-lists/comma-vertex-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [agentflow](./agentflow.ja.md#vertices-and-lists)                                                 | コンマを含むスタイルの対象 `style A,B fill: red`                                                                                                                                                                                                                                     | `style A, B fill: red`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 が、頂点 `A,B` ではなく頂点 `A,` を描く                                                              | [fixture: agentflow/vertices-and-lists/comma-style-target]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -255,7 +254,7 @@ railroad、swimlane、agentflow、use case。
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                 | `connector click A ["T"]`                                                                                                                                                                                                                                                            | `connector click A["T"]`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く。`dagre` でも同じ                                                           | [fixture: agentflow/names-and-headings/name-click-exit-connector]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                 | `flow click A @{ x: 1 }`、`connector click A @{ x: 1 }`                                                                                                                                                                                                                              | `flow click A@{ x: 1 }`、`connector click A@{ x: 1 }`                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する。`dagre` でも同じ                                                             | [fixture: agentflow/names-and-headings/name-click-exit-before-data-tab] [fixture: agentflow/names-and-headings/name-click-exit-connector]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [agentflow](./agentflow.ja.md#single-space-gaps)                                                  | `handDrawn` の見た目の `linkStyle 0 fill: none,stroke: #f00` と `linkStyle default color: red,stroke: #f00`                                                                                                                                                                          | `,` の後に空白を置いた形                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形で違う SVG を描く                                                                        | [fixture: agentflow/single-space-gaps/link-style-stroke-after-comma-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| [agentflow](./agentflow.ja.md#labels)                                                             | `E[ x@ y ]`、`F(( x@ ))`、`G -->\| x@ \| H`                                                                                                                                                                                                                                          | ラベルの両端の空白を除いた同じ形                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/labels/labels-leading-at-sign]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [agentflow](./agentflow.ja.md#labels)                                                             | `G -->\| x@ \| H`                                                                                                                                                                                                                                                                    | ラベルの両端の空白を除いた同じ形                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/labels/labels-leading-at-sign]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [agentflow](./agentflow.ja.md#edge-labels)                                                        | パイプの間が空白だけのラベルの `A -->\| \| B`                                                                                                                                                                                                                                        | ラベルを 2 つの矢印の間に置いた形                                                  | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/edge-labels/blank-pipe-label-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [agentflow](./agentflow.ja.md#kept-lines)                                                         | `call;B`                                                                                                                                                                                                                                                                             | `call` と `B` を別々の行に置いた形                                                 | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                               | [fixture: agentflow/kept-lines/word-separator-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [agentflow](./agentflow.ja.md#kept-lines)                                                         | `A --> direction; TB` と `accTitle ; :`                                                                                                                                                                                                                                              | `;` を改行にした形                                                                 | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く。`dagre` でも同じ                                                           | [fixture: agentflow/kept-lines/word-separator-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -940,6 +939,7 @@ railroad、swimlane、agentflow、use case。
 | [ER](./er.ja.md#スタイル文の末尾のセミコロン)                                                     | テキストの末尾の `style A fill:red %%{wrap foo;` と `classDef c fill:red %%{wrap foo;`                                                                                                                                                                                               | `;` を除き、文の終わりにある値がディレクティブのところで終わる形                   | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方の形を拒否する                                             | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [ER](./er.ja.md#スタイル文の末尾のセミコロン)                                                     | `B` の行の前の `style A fill:red%%{wrap foo;` と `classDef c fill:red%%{wrap foo;`（`fill:#f00` の形も）                                                                                                                                                                             | `;` を除き、次の行が文に乗る形                                                     | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く。10.9.8 は両方の形を拒否する                                           | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [ER](./er.ja.md#スタイル文の末尾のセミコロン)                                                     | ディレクティブの前に空白を置かない、`B` と `C` の 2 行の前と `B \|\|--\|\| A : r` の行の前の `style A fill:red%%{wrap;`、`B \|\|--\|\| A : r` の行の前の `classDef c fill:red%%{wrap;`、`class A c` の後の `B` と `C` の 2 行の前の `classDef c fill:red%%{wrap;`                    | `;` を除き、次の語の後に続くものが文に乗る形                                       | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描くか、拒否する。10.9.8 は両方の形を拒否する                               | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]                                                                                                                                                                               |
+| [ER](./er.ja.md#スタイル文の末尾のセミコロン)                                                     | `style A fill:blue %%{init: {}}%%;`、`;` の前のディレクティブの前に空白があるスタイル文                                                                                                                                                                                              | `style A fill: blue %%{init: {}}%%`                                                | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 11.7.0 から 12.3.0 が、`;` のない形を別の図に描く                                                                                 | [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [kanban](./kanban.ja.md#ラベル)                                                                   | `S[ ]`                                                                                                                                                                                                                                                                               | `S[]`                                                                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                              | [fixture: kanban/labels/whitespace-only-forms]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [kanban](./kanban.ja.md#ラベル)                                                                   | 長いラベルの角括弧の内側の空白かタブ                                                                                                                                                                                                                                                 | それらのないラベル                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 が、それらのない形を違う形に描く                                                      | [fixture: kanban/labels/padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [kanban](./kanban.ja.md#ラベル)                                                                   | `""` と書いたカード                                                                                                                                                                                                                                                                  | 引用符のないカード                                                                 | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                            | [fixture: kanban/labels/bare-empty-spellings]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -7650,6 +7650,15 @@ user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
 changes with one space in place of a form feed before a comment after the text
 of a title]
 
+eventmodeling 図も、ディレクティブを持つ `title` の行では、
+行末の空白とタブを落とします。
+`accTitle:` と `accDescr:` の行のものは、
+書かれたまま残します（詳しくは [Title](./eventmodeling.ja.md#title) と
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) を参照）。
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped]
+[fixture: eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 改行しない空白、U+3000、U+2003、U+2028、U+2029 は空白でもタブでもなく、
 ディレクティブや `%%` のテキストを含むタイトルは、
 図の種類によって同じには印字されません。
@@ -7684,9 +7693,9 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
-| `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%  U  %%{y}%%  `      | 書かれたまま                    | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7695,14 +7704,14 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  `                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%\t`                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  %%{y}%%  `           | 書かれたまま                    | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%\u2029  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T%% c`                        | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
@@ -7713,13 +7722,13 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `\u00a0%%{x}%%  `              | 書かれたまま                    | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `%%{x}%%`                       | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| 空白 1 つと `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| 空白 1 つと `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7750,7 +7759,7 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`    | `\u00a0%%{x}%%  %% c`    |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`           | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 |                                |                                 |                        |                                    |                          |                          | base |
 | 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn                     | C4                       |
 | ---                            | ---                             | ---                    | ---                                | ---                      | ---                      |
@@ -7763,9 +7772,9 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                    | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                    | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
-| `T %%{x}%% U  `                | 書かれたまま                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%\u00a0U  `           | 書かれたまま                    | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%  U  %%{y}%%  `      | 書かれたまま                    | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま             | 書かれたまま             |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7774,14 +7783,14 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま             | 書かれたまま             |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  `                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%\t`                    | 書かれたまま                    | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `%%{x}%%  %%{y}%%  `           | 書かれたまま                    | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
-| `T %%{x}%%\u2029  `            | 書かれたまま                    | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `T%% c`                        | 書かれたまま                    | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
@@ -7792,13 +7801,13 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
-| `\u00a0%%{x}%%  `              | 書かれたまま                    | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `%%{x}%%`                       | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| 空白 1 つと `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| 空白 1 つと `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c`（pie 図を除く）        | 書かれたまま           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
@@ -7829,7 +7838,7 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | 書かれたまま             | 書かれたまま             |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`           | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 
 [test: Langium types: a U+2028 between the text and a directive that ends a title, in each type]
 [test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
@@ -7853,8 +7862,9 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [fixture: radar/title/title-comment-text-as-written]
 
 ディレクティブだけのタイトル（`%%{x}%%  `、ディレクティブとタブ、
-ディレクティブ 2 つと空白）は、quadrant 以外のどの型でも書かれたままです。
-quadrant は、最後のディレクティブの後の空白とタブを除きます。
+ディレクティブ 2 つと空白）は、Langium の型と quadrant では、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+最後のディレクティブの後の空白とタブを除き、ほかの型では書かれたままです。
 Gantt、user journey、sequence、C4 と、タイトルの後に文がある Venn では、
 対象にするどの版も、ディレクティブの後の空白を除いたタイトルを拒否します。
 詳しくは
@@ -7882,7 +7892,8 @@ U+2028 と U+2029 を残して、
 `%%{x}%% T` と印字し、`\u2028%%{x}%% T` は変えません）。
 ディレクティブの後にも空白があるとき（`\u00a0%%{x}%%  `）は、
 quadrant は文字も空白も除き、Gantt、user journey、timeline、sequence、Venn、
-C4 は空白を除いて文字を残し、Langium の型は両方を残します。
+C4 は空白を除いて文字を残します。
+Langium の型は、空白がない行と同じに印字するので、文字も除きます。
 
 `%%` のテキストだけのタイトル（`  %% c  `）は、`%%` がコメントを始める場合は、
 `%% c` と印字します。
@@ -8334,10 +8345,10 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `%%{x}%%\u00a0T %%{y}%%`                        | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`                  | 書かれたまま                                               | `%%{x}%% T %%{y}%%`                               |
 | `%%{x}%%\u00a0T %%{y}%% U`                      | 書かれたまま                                               | `%%{x}%% T %%{y}%% U`                             |
-| `%%{x}%%  T  `                                  | `%%{x}%% T  `（`accTitle:`）、`%%{x}%% T`（`accDescr:`）   | `%%{x}%% T`                                       |
-| `T %%{x}%% U  `                                 | 書かれたまま                                               | `T %%{x}%% U`                                     |
-| `T %%{x}%%\u00a0U  `                            | 書かれたまま                                               | `T %%{x}%%\u00a0U`                                |
-| `T %%{x}%%  U  %%{y}%%  `                       | 書かれたまま                                               | `T %%{x}%%  U %%{y}%%`                            |
+| `%%{x}%%  T  `                                  | `%%{x}%% T`                                                | `%%{x}%% T`                                       |
+| `T %%{x}%% U  `                                 | `T %%{x}%% U`                                              | `T %%{x}%% U`                                     |
+| `T %%{x}%%\u00a0U  `                            | `T %%{x}%%\u00a0U`                                         | `T %%{x}%%\u00a0U`                                |
+| `T %%{x}%%  U  %%{y}%%  `                       | `T %%{x}%%  U  %%{y}%%`                                    | `T %%{x}%%  U %%{y}%%`                            |
 | `T\u00a0%%{x}%%`                                | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
 | `T\u3000%%{x}%%`                                | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
 | `T\u2003%%{x}%%`                                | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
@@ -8346,8 +8357,8 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `T  %% c  `                                     | `T %% c` (c)                                               | `T  %% c`（`accTitle:`）、`T %% c`（`accDescr:`） |
 | `T %%{x}%% %% c  `                              | `T %%{x}%% %% c` (c)                                       | `T %%{x}%% %% c`                                  |
 | `T\u00a0%%{x}%%%% c`                            | `T %%{x}%%%% c`（pie 図と gitGraph の `accDescr:` を除く） | 書かれたまま                                      |
-| `T %%{x}%%\u2028  `                             | 書かれたまま                                               | `T %%{x}%%`                                       |
-| `T %%{x}%%\u2029  `                             | 書かれたまま                                               | `T %%{x}%%`                                       |
+| `T %%{x}%%\u2028  `                             | `T %%{x}%%\u2028`                                          | `T %%{x}%%`                                       |
+| `T %%{x}%%\u2029  `                             | `T %%{x}%%\u2029`                                          | `T %%{x}%%`                                       |
 | `T\u2028%%{x}%%`                                | `T %%{x}%%`                                                | `T %%{x}%%`                                       |
 | `T  %%{x}%%  %%{y}%%  `                         | `T %%{x}%% %%{y}%%`                                        | `T %%{x}%% %%{y}%%`                               |
 | `T  %%{x}%%  %%{y}%%`                           | `T %%{x}%% %%{y}%%`                                        | `T %%{x}%% %%{y}%%`                               |
@@ -8548,7 +8559,7 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a statement]
 [test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group]
 [test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, with spaces around the comment, in each group]
-[test: an accessibility line of directives only stays as written in each type of the Langium grammar]
+[test: an accessibility line of directives only loses the blanks at its end in each type of the Langium grammar]
 [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-percent-gap-kept]
 [test: U+2003 before a directive that is not closed in a title, at the end of the text]
@@ -12313,7 +12324,8 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 | Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
 | sequence diagram と Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
 | ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
@@ -12374,6 +12386,15 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: runs after a directive at the start of the accDescr line of a C4 diagram]
 [test: runs after a directive at the start of the accDescr line of an agentflow diagram]
 [test: runs after a directive at the start of the accDescr line of an ishikawa diagram]
+[test: runs after a directive and two spaces in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a tab in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a no-break space in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and U+2028 in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and nothing in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram]
+[test: runs after a directive with a line break at the start of the accDescr line of an ishikawa diagram]
+[test: runs after a directive with a `;` at the start of the accDescr line of an ishikawa diagram]
 [test: runs after a directive at the start of the accDescr line of a use case diagram]
 [test: runs after a directive at the start of a message of a sequence diagram]
 [test: runs after a directive at the start of a note of a sequence diagram]
@@ -12619,7 +12640,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 | pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
 | pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行                                            | ノーブレークスペース、U+2028                           |
 | use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
-| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                   | U+2028 のほかのすべての列                              |
 | Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行を含むディレクティブ             |
 | mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
 
@@ -12684,15 +12704,7 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
 
 [test: the accDescr line of an agentflow diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: the accDescr line of an ishikawa diagram without the directive at its start]
 
 [test: the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a use case diagram that starts with a directive and a U+2028, and the same text without the directive]
@@ -13762,11 +13774,12 @@ U+3000、垂直タブ、ER 図と requirement 図以外では、CSS が空白と
 ただし、文の終わりで整形ツールがその文字を除くときは、
 色が印字したテキストの終わりになるので、最初の整形で小文字にします。
 2 回目の整形で変わらないようにするためです。
-ER 図で、色がこの理由で残るのは、色の後ろにスタイルのテキストが続く所だけです。
+ER 図の描画は各スタイルから JavaScript が切り落とす空白を落とし、色は効きます。
+そのため、色と `,` の間やスタイルのテキストの終わりまでの間が、
+そのような文字だけなら、コメント領域、改行、行の規則が無視する `;` があっても、
+色を小文字で印字します。
+色が残るのは、色の後ろにスタイルのテキストが続く所だけです。
 そこでは `;` かその文字が色に接します。
-スタイルのテキストが、色と U+00A0、U+2028、U+2029 の後ろで終わるときは、
-間にコメント領域、改行、行の規則が無視する `;` があっても、
-整形ツールは色を書かれたまま印字します。
 
 [fixture: er/colors/color-words-as-read]
 [fixture: er/colors/color-word-over-ignored-semicolon]
@@ -14236,10 +14249,9 @@ Venn のラベルの 2 対も、空白やタブの連なりで Db が異なり�
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 use case 図の 3 対と agentflow 図の 2 対は、スタイルの空白で Db が異なります。
 C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異なります。
-印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲、
+印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲と、
 `;` や隠れた YAML ブロックの `---` が接する、
-cynefin 図と radar 図の見出しのコロン、
-`%%` を含むリンクのラベルを書き換えません。
+cynefin 図と radar 図の見出しのコロンを書き換えません。
 両端が同じに書かれた範囲で、その間に隠れた YAML ブロックがないものは、
 隠れた YAML ブロックが後ろに続くときも、位置だけの形で印字します。
 固定している mermaid.js の版を上げるときは、例を数え直し、
@@ -17742,10 +17754,12 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
-文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合に、
+文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合と、
+スタイルと互いに接するディレクティブだけがある場合に、
 終端の `;` の単位も削除します。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
@@ -17769,7 +17783,7 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 ほかのスタイルのセミコロンは、削除で描画が変わる形で残します。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
-[fixture: er/semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/style-text-terminators]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/style-text-kept]
@@ -17982,6 +17996,19 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   最後の `;` が別の `;` になります。
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
+
+  `style` 文か `classDef` 文を終わらせ、U+2028 か U+2029 が直後に続く `;` は、
+  行末の場合と同じく落とします。
+  mermaid.js は行を読む前にその `;` を除くので、行は、
+  `;` のない同じ行と同じに印字します。
+  文字の後にコメントの行が続くときと、
+  落とすと規則が別の `;` を無視するようになるときは、`;` を残します。
+
+  [test: a `classDef` line with a `;`, U+2028, and a `;`]
+  [test: a `style` line with a `;`, U+2029, and a `;`]
+  [test: style semicolons: agentflow before U+2028]
+  [test: style semicolons: agentflow before U+2028 and a directive]
+  [test: style semicolons: block before U+2028 and a directive]
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
@@ -21159,8 +21186,10 @@ mermaid.js は拒否します（既知の差異
 YAML 整形は、保護条件付きのフロントマターだけです。
 `%%` だけの行の後と、見出しの行、形かデータブロックで終わる行、
 カードのアイコンの行（`::icon(fa) %% c`）を終えるコメントの後の、
-空行とコメントの隙間は、末尾も含め、
+空行とコメントの隙間は、
 `blank-line-after-header-or-comments` のもとで全体を保ちます。
+ボードの末尾では、空白でないものを持つ最後の行までを保ちます。
+詳しくは [末尾の改行](./kanban.ja.md#末尾の改行) を参照してください。
 テキストのあるコメントだけの行の後と、裸の id の行と、
 カードのクラスの行（`:::cls %% c`）の `%%` のテキストの後では、
 空行の連なりは 1 行になり、ボードの末尾には残りません。
@@ -21415,18 +21444,15 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 
 引用符、空に見える形、アクセシビリティやスタイルやデータの文に見えるもの、
 インラインのパーセントのテキストは値として保ちます。
-内部のディレクティブの隙間と、結合した物理行の継続列は保ちます。
-普通の行でも保持する行でも、値の末尾のうち、空白とタブ以外の空白文字は、
-改行しない空白のように全て保ちます。
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
-書かれたまま印字するからです。
-値の末尾の空白とタブは落とします。
+結合した物理行の継続列は保ちます。
+値の中の、空白とタブ以外の空白文字（改行しない空白など）は、
+[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)として、
+書かれたまま印字します。
+値の末尾にあるものは、末尾の空白とタブと同じく落とします。
 詳しくは [Trailing whitespace](./ishikawa.ja.md#trailing-whitespace)
 を参照してください。
-値の中の空白とタブの連なりは空白 1 つに印字します。
-ただし、ディレクティブの前にテキストがあり、
-その後に空白とタブとディレクティブ以外が続くテキストでは、
-すべての連なりを書かれたままにします。
+値の中の空白とタブの連なりは、ディレクティブの隣でも空白 1 つに印字します。
+ただし、ディレクティブを含むリテラルを書かれたまま残すときは別です。
 詳しくは [Inline directives](./ishikawa.ja.md#inline-directives)
 を参照してください。
 ほかの文字は書かれたままです。
@@ -21442,7 +21468,7 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 図コメントの Unicode 終端は、次の節点の深さの字下げに数える文字です。
 共通コメント領域は、飲み込む接尾部と結合を保ちます。
 図コメントの後の区切りも含め、普通の空行の連続は 1 つにします。
-最後の `%%` だけの行の後の末尾の隙間は全体を保ちます。
+最後の `%%` だけの行の後の空行は落とします。
 受理した差異は仕様の木を使い、失敗は修復しません。
 生の拒否には生の Db はありません。
 ガード付きフロントマター、設定の CR と LF への変換、EOF のディレクティブ、

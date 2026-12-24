@@ -197,7 +197,6 @@ drawing shows that no version that counts needs the form.
 | [agentflow](./agentflow.md#single-space-gaps)                                                         | `class A,B c`, a comma list of a `class`, `click`, or `linkStyle` statement                                                                                                                                                                                                                                                  | `class A, B c`                                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the form with a space                                                                                           | [fixture: agentflow/single-space-gaps/comma-lists-without-space-kept] [fixture: agentflow/vertices-and-lists/class-list-holes-between-and-at-ends]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [agentflow](./agentflow.md#arrows)                                                                    | `A["x"]--a@--> B`                                                                                                                                                                                                                                                                                                            | `A["x"] --a@--> B`                                                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw different geometry; 12.3.0 changes edge text and id in the Db                                                     | [fixture: agentflow/arrows/edge-id-arrow-like-kept-attached]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [agentflow](./agentflow.md#arrows)                                                                    | `A@{ shape: rect }%%{init: {}}%%e1@--> B`                                                                                                                                                                                                                                                                                    | `A@{ shape: rect } %%{init: {}}%% e1@--> B`                                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/arrows/edge-id-after-data-block-directive]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [agentflow](./agentflow.md#labels)                                                                    | `A[ /x/ ]`                                                                                                                                                                                                                                                                                                                   | `A[/x/]`                                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw different vertex text; 12.3.0 changes its type in the Db                                                          | [fixture: agentflow/labels/slash-label-padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.md#vertices-and-lists)                                                        | `A&B`                                                                                                                                                                                                                                                                                                                        | `A & B`                                                                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw different vertex text; 12.3.0 splits `A&B` into `A` and `B` in the Db                                             | [fixture: agentflow/vertices-and-lists/ampersand-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.md#vertices-and-lists)                                                        | `A,B --> C,D`, a vertex id with a comma                                                                                                                                                                                                                                                                                      | `A, B --> C, D`                                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the form with a space                                                                                           | [fixture: agentflow/vertices-and-lists/comma-vertex-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [agentflow](./agentflow.md#vertices-and-lists)                                                        | `style A,B fill: red`, a style target with a comma                                                                                                                                                                                                                                                                           | `style A, B fill: red`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw the vertex `A,` instead of `A,B`                                                                                  | [fixture: agentflow/vertices-and-lists/comma-style-target]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -230,7 +229,7 @@ drawing shows that no version that counts needs the form.
 | [agentflow](./agentflow.md#names-and-headings)                                                        | `connector click A ["T"]`                                                                                                                                                                                                                                                                                                    | `connector click A["T"]`                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw the other form differently; also with `dagre`                                                                     | [fixture: agentflow/names-and-headings/name-click-exit-connector]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [agentflow](./agentflow.md#names-and-headings)                                                        | `flow click A @{ x: 1 }`, `connector click A @{ x: 1 }`                                                                                                                                                                                                                                                                      | `flow click A@{ x: 1 }`, `connector click A@{ x: 1 }`                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the other form; also with `dagre`                                                                               | [fixture: agentflow/names-and-headings/name-click-exit-before-data-tab] [fixture: agentflow/names-and-headings/name-click-exit-connector]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [agentflow](./agentflow.md#single-space-gaps)                                                         | `linkStyle 0 fill: none,stroke: #f00` and `linkStyle default color: red,stroke: #f00`, with the `handDrawn` look                                                                                                                                                                                                             | a space after the `,`                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 draw different SVG                                                                                                     | [fixture: agentflow/single-space-gaps/link-style-stroke-after-comma-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| [agentflow](./agentflow.md#labels)                                                                    | `E[ x@ y ]`, `F(( x@ ))`, and `G -->\| x@ \| H`                                                                                                                                                                                                                                                                              | the same without the spaces at the ends of the labels                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/labels/labels-leading-at-sign]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [agentflow](./agentflow.md#labels)                                                                    | `G -->\| x@ \| H`                                                                                                                                                                                                                                                                                                            | the same without the spaces at the ends of the labels                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/labels/labels-leading-at-sign]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [agentflow](./agentflow.md#edge-labels)                                                               | `A -->\| \| B`, a label of blanks only between pipes                                                                                                                                                                                                                                                                         | the label between two arrows                                                                                            | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/edge-labels/blank-pipe-label-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [agentflow](./agentflow.md#kept-lines)                                                                | `call;B`                                                                                                                                                                                                                                                                                                                     | `call` and `B` on lines of their own                                                                                    | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/kept-lines/word-separator-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [agentflow](./agentflow.md#kept-lines)                                                                | `A --> direction; TB` and `accTitle ; :`                                                                                                                                                                                                                                                                                     | a line break in place of the `;`                                                                                        | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 12.0.0 and 12.3.0 draw the other form differently; also with `dagre`                                                                     | [fixture: agentflow/kept-lines/word-separator-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -915,6 +914,7 @@ drawing shows that no version that counts needs the form.
 | [ER](./er.md#semicolons-at-the-end-of-a-style-statement)                                              | `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;` at the end of the text                                                                                                                                                                                                                                | the `;` removed, so that the value that the statement ends with ends at the directive                                   | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 rejects both forms                                                                                 | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-style-at-end-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-class-def-at-end-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [ER](./er.md#semicolons-at-the-end-of-a-style-statement)                                              | `style A fill:red%%{wrap foo;` and `classDef c fill:red%%{wrap foo;`, also with `fill:#f00`, before the line `B`                                                                                                                                                                                                             | the `;` removed, so that the next line goes on the statement                                                            | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently; 10.9.8 rejects both forms                                                                       | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-argument-before-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [ER](./er.md#semicolons-at-the-end-of-a-style-statement)                                              | `style A fill:red%%{wrap;` before the lines `B` and `C` and before the line `B \|\|--\|\| A : r`, `classDef c fill:red%%{wrap;` before the line `B \|\|--\|\| A : r`, and `classDef c fill:red%%{wrap;` before the lines `B` and `C` after `class A c`, each with no whitespace before the directive                         | the `;` removed, so that what follows the next word goes on the statement                                               | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently or reject it; 10.9.8 rejects both forms                                                          | [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-text-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-style-before-words-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-class-def-before-words-kept] [fixture: er/semicolons-at-the-end-of-a-style-statement/unclosed-directive-touching-no-argument-attached-class-def-before-text-kept]                                                                                                                                                                               |
+| [ER](./er.md#semicolons-at-the-end-of-a-style-statement)                                              | `style A fill:blue %%{init: {}}%%;`, a style statement with whitespace before a directive that stands before its `;`                                                                                                                                                                                                         | `style A fill: blue %%{init: {}}%%`                                                                                     | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 11.7.0 to 12.3.0 draw another figure without the `;`                                                                                                                | [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [kanban](./kanban.md#labels)                                                                          | `S[ ]`                                                                                                                                                                                                                                                                                                                       | `S[]`                                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                 | [fixture: kanban/labels/whitespace-only-forms]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [kanban](./kanban.md#labels)                                                                          | spaces or tabs inside the brackets of a long label                                                                                                                                                                                                                                                                           | the label without them                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form without them differently                                                                | [fixture: kanban/labels/padding-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [kanban](./kanban.md#labels)                                                                          | a card written `""`                                                                                                                                                                                                                                                                                                          | the card without the quotes                                                                                             | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                      | [fixture: kanban/labels/bare-empty-spellings]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -7493,6 +7493,14 @@ user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
 changes with one space in place of a form feed before a comment after the text
 of a title]
 
+An eventmodeling diagram leaves out the spaces and tabs at the end of a `title`
+line that holds a directive too, and keeps those of an `accTitle:` and an
+`accDescr:` line as written (see [Title](./eventmodeling.md#title) and
+[Accessibility lines](./eventmodeling.md#accessibility-lines)).
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
+eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 A no-break space, U+3000, U+2003, U+2028, and U+2029 are no spaces or tabs, and
 a title that holds a directive or `%%` text is not printed alike by every
 diagram type. The table gives what each group of diagram types prints after
@@ -7524,9 +7532,9 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
-| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
-| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
-| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -7535,14 +7543,14 @@ that a statement follows directly or after which the text ends.
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
-| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
-| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
@@ -7553,13 +7561,13 @@ that a statement follows directly or after which the text ends.
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
-| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `%%{x}%%`                       | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written               | as written               |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| a space and `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| a space and `%%{x}%%  %% c  `  | `%%{x}%%  %% c`                 | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
@@ -7590,7 +7598,7 @@ that a statement follows directly or after which the text ends.
 | `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`    | `\u00a0%%{x}%%  %% c`    |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`           | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 |                                |                                 |                        |                                    |                          |                          | base |
 | Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn                     | C4                       |
 | ---                            | ---                             | ---                    | ---                                | ---                      | ---                      |
@@ -7603,9 +7611,9 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%\u00a0T %%{y}%%\u00a0` | as written                      | `%%{x}%% T %%{y}%%`    | as written                         | as written               | as written               |
 | `%%{x}%%\u00a0T %%{y}%% U`     | as written                      | `%%{x}%% T %%{y}%% U`  | as written                         | as written               | as written               |
 | `%%{x}%%  T  `                 | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T  `            | `%%{x}%% T  `            |
-| `T %%{x}%% U  `                | as written                      | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
-| `T %%{x}%%\u00a0U  `           | as written                      | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
-| `T %%{x}%%  U  %%{y}%%  `      | as written                      | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                   | `T %%{x}%% U`          | `T %%{x}%% U`                      | as written               | as written               |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`              | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | as written               | as written               |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`         | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | as written               | as written               |
 | `T\u00a0%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u3000%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T\u2003%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
@@ -7614,14 +7622,14 @@ that a statement follows directly or after which the text ends.
 | `T  %% c  `                    | `T %% c` (c)                    | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)            | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | as written               | as written               |
 | `T\u00a0%%{x}%%%% c`           | `T %%{x}%%%% c` but a pie chart | as written             | as written                         | as written               | as written               |
-| `%%{x}%%  `                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%\t`                    | as written                      | `%%{x}%%`              | as written                         | as written               | as written               |
-| `%%{x}%%  %%{y}%%  `           | as written                      | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
+| `%%{x}%%  `                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%\t`                    | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`              | `%%{x}%% %%{y}%%`      | as written                         | as written               | as written               |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`             | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
 | `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`               | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`        | `T%%{x}%%%%{y}%%`        |
-| `T %%{x}%%\u2028  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
-| `T %%{x}%%\u2029  `            | as written                      | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`               | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written               | as written               |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`               | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written               | as written               |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                     | `T %%{x}%%`            | as written                         | as written               | as written               |
 | `T%% c`                        | as written                      | as written             | as written                         | as written               | as written               |
 | `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
@@ -7632,13 +7640,13 @@ that a statement follows directly or after which the text ends.
 | `T\t%% c`                      | `T %% c`                        | `T %% c`               | `T %% c`                           | `T %% c`                 | `T %% c`                 |
 | ` %%{x}%% T`                   | `%%{x}%% T`                     | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
 | `\u00a0%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
-| `\u00a0%%{x}%%  `              | as written                      | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u00a0%%{x}%%  `              | `%%{x}%%`                       | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
 | `\u3000%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `\u2003%%{x}%%`                | `%%{x}%%`                       | `%%{x}%%`              | as written                         | as written               | as written               |
 | `  %% c  `                     | `%% c` (c)                      | `%% c`                 | `%% c`                             | `%% c`                   | `%% c`                   |
 | `\u00a0%% c`                   | `%% c`                          | `%% c`                 | as written                         | as written               | as written               |
 | ` %%{x}%%%% c`                 | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| a space and `%%{x}%%  %% c  `  | ` %%{x}%%  %% c` (c)            | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
+| a space and `%%{x}%%  %% c  `  | `%%{x}%%  %% c`                 | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c  `         | `%%{x}%% %% c  `         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`               | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
 | `T\u3000%% c`                  | `T %% c` but a pie chart        | as written             | as written                         | as written               | as written               |
@@ -7669,7 +7677,7 @@ that a statement follows directly or after which the text ends.
 | `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)       | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | as written               | as written               |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)             | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c `          | `%%{x}%% %% c `          |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`            | `%%{x}%%%% c`            |
-| `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
+| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`           | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 
 [test: Langium types: a U+2028 between the text and a directive that ends a
 title, in each type] [test: a radar chart: a U+2028 between the text and a
@@ -7695,11 +7703,13 @@ written, as Prettier prints `//    spaced   text` as written.
 [fixture: radar/title/title-comment-text-as-written]
 
 A title of directives only (`%%{x}%%  `, a directive and a tab, two directives
-and spaces) stays as written in every type but a quadrant chart, which leaves
-out the spaces and tabs after the last directive. In a Gantt chart, a user
-journey, a sequence diagram, and a C4 diagram, and in a Venn diagram where a
-statement follows the title, every version that counts rejects the title without
-the whitespace after the directive (see
+and spaces) has the spaces and tabs after the last directive left out by the
+Langium types and a quadrant chart, under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), and stays as written
+in the other types. In a Gantt chart, a user journey, a sequence diagram, and a
+C4 diagram, and in a Venn diagram where a statement follows the title, every
+version that counts rejects the title without the whitespace after the directive
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a timeline, every version that counts draws another figure without the
 whitespace at the end for `title %%{x}%%` with two spaces or a tab and for
@@ -7720,7 +7730,8 @@ after the directive, but for a U+2028 and a U+2029, which stay
 changed). With spaces after the directive (`\u00a0%%{x}%%  `), a quadrant chart
 leaves out the character and the spaces, a Gantt chart, a user journey, a
 timeline, a sequence diagram, a Venn diagram, and a C4 diagram leave out the
-spaces and keep the character, and the Langium types keep both.
+spaces and keep the character, and the Langium types print the line as without
+the spaces, which leaves out the character too.
 
 A title of `%%` text only (`  %% c  `) is printed `%% c` where `%%` starts a
 comment; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
@@ -8171,10 +8182,10 @@ an accDescr: line]
 | `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                           | `%%{x}%% T %%{y}%%`                                 |
 | `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                           | `%%{x}%% T %%{y}%% U`                               |
-| `%%{x}%%  T  `                             | `%%{x}%% T  ` (`accTitle:`), `%%{x}%% T` (`accDescr:`)               | `%%{x}%% T`                                         |
-| `T %%{x}%% U  `                            | as written                                                           | `T %%{x}%% U`                                       |
-| `T %%{x}%%\u00a0U  `                       | as written                                                           | `T %%{x}%%\u00a0U`                                  |
-| `T %%{x}%%  U  %%{y}%%  `                  | as written                                                           | `T %%{x}%%  U %%{y}%%`                              |
+| `%%{x}%%  T  `                             | `%%{x}%% T`                                                          | `%%{x}%% T`                                         |
+| `T %%{x}%% U  `                            | `T %%{x}%% U`                                                        | `T %%{x}%% U`                                       |
+| `T %%{x}%%\u00a0U  `                       | `T %%{x}%%\u00a0U`                                                   | `T %%{x}%%\u00a0U`                                  |
+| `T %%{x}%%  U  %%{y}%%  `                  | `T %%{x}%%  U  %%{y}%%`                                              | `T %%{x}%%  U %%{y}%%`                              |
 | `T\u00a0%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\u3000%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T\u2003%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
@@ -8183,8 +8194,8 @@ an accDescr: line]
 | `T  %% c  `                                | `T %% c` (c)                                                         | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
 | `T %%{x}%% %% c  `                         | `T %%{x}%% %% c` (c)                                                 | `T %%{x}%% %% c`                                    |
 | `T\u00a0%%{x}%%%% c`                       | `T %%{x}%%%% c` but the `accDescr:` of a pie chart and of a gitGraph | as written                                          |
-| `T %%{x}%%\u2028  `                        | as written                                                           | `T %%{x}%%`                                         |
-| `T %%{x}%%\u2029  `                        | as written                                                           | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2028  `                        | `T %%{x}%%\u2028`                                                    | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2029  `                        | `T %%{x}%%\u2029`                                                    | `T %%{x}%%`                                         |
 | `T\u2028%%{x}%%`                           | `T %%{x}%%`                                                          | `T %%{x}%%`                                         |
 | `T  %%{x}%%  %%{y}%%  `                    | `T %%{x}%% %%{y}%%`                                                  | `T %%{x}%% %%{y}%%`                                 |
 | `T  %%{x}%%  %%{y}%%`                      | `T %%{x}%% %%{y}%%`                                                  | `T %%{x}%% %%{y}%%`                                 |
@@ -8393,7 +8404,7 @@ is no space or tab before the directive of a title of a directive and a comment
 only, in each group] [test: a whitespace character that is no space or tab
 before the directive of a title of a directive and a comment only, with spaces
 around the comment, in each group] [test: an accessibility line of directives
-only stays as written in each type of the Langium grammar] [fixture:
+only loses the blanks at its end in each type of the Langium grammar] [fixture:
 pie/accessibility-lines/acc-title-percent-gap-kept] [fixture:
 gitgraph/title-and-common-values/acc-title-percent-gap-kept] [test: U+2003
 before a directive that is not closed in a title, at the end of the text] [test:
@@ -12331,7 +12342,8 @@ at their start.
 | the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the `accDescr:` line of a use case diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
 | the `title` of a sequence diagram and of a Venn diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `title` and the `accDescription` of a C4 diagram                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the `accDescr:` line of an ishikawa diagram; the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the link text of a Wardley map                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | as written              | `%%{init: {a;b}}%% A b`  |
 | the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | as written              | as written              | as written               |
@@ -12392,94 +12404,105 @@ quadrant chart] [test: runs after a directive at the start of the accDescr line
 of an XY chart] [test: runs after a directive at the start of the accDescr line
 of a C4 diagram] [test: runs after a directive at the start of the accDescr line
 of an agentflow diagram] [test: runs after a directive at the start of the
-accDescr line of an ishikawa diagram] [test: runs after a directive at the start
-of the accDescr line of a use case diagram] [test: runs after a directive at the
-start of a message of a sequence diagram] [test: runs after a directive at the
-start of a note of a sequence diagram] [test: runs after a directive at the
-start of the label of a loop of a sequence diagram] [test: runs after a
-directive at the start of the label of an alt and an else of a sequence diagram]
-[test: runs after a directive at the start of the label of an opt of a sequence
-diagram] [test: runs after a directive at the start of the label of a par and an
-and of a sequence diagram] [test: runs after a directive at the start of the
-label of a critical of a sequence diagram] [test: runs after a directive at the
-start of the label of an option of a sequence diagram] [test: runs after a
-directive at the start of the label of a break of a sequence diagram] [test:
-runs after a directive at the start of the label of a rect of a sequence
-diagram] [test: runs after a directive at the start of the label of a box of a
-sequence diagram] [test: runs after a directive at the start of the name after
-as of a participant of a sequence diagram] [test: runs after a directive at the
-start of the text field of a requirement diagram] [test: runs after a directive
-at the start of the type field of a requirement diagram] [test: runs after a
-directive at the start of the docRef field of a requirement diagram] [test: runs
-after a directive at the start of the link text of a Wardley map] [test: runs
-after a directive at the start of the label of a quadrant of a quadrant chart]
-[test: runs after a directive at the start of the label of an axis of a quadrant
-chart] [test: runs after a directive at the start of the right label of an axis
-of a quadrant chart] [test: runs after a directive at the start of a member of a
-class diagram] [test: runs after a directive at the start of a member line of a
-class diagram] [test: runs after a directive at the start of the title of a
-subgraph of a flowchart] [test: runs after a directive at the start of the label
-of a relation of a class diagram] [test: two spaces after a directive at the
-start of the text of a pie chart] [test: a tab after a directive at the start of
-the text of a pie chart] [test: a no-break space after a directive at the start
-of the text of a pie chart] [test: a U+2028 after a directive at the start of
-the text of a pie chart] [test: a U+2029 after a directive at the start of the
-text of a pie chart] [test: no whitespace after a directive at the start of the
-text of a pie chart] [test: two directives with a space between them at the
-start of the text of a pie chart] [test: two directives that touch at the start
-of the text of a pie chart] [test: a directive that holds a line break at the
-start of the text of a pie chart] [test: a directive that holds a semicolon at
-the start of the text of a pie chart] [test: two spaces after a directive at the
-start of the text of a Wardley map] [test: a tab after a directive at the start
-of the text of a Wardley map] [test: a no-break space after a directive at the
-start of the text of a Wardley map] [test: a U+2028 after a directive at the
-start of the text of a Wardley map] [test: a U+2029 after a directive at the
-start of the text of a Wardley map] [test: no whitespace after a directive at
-the start of the text of a Wardley map] [test: two directives with a space
-between them at the start of the text of a Wardley map] [test: two directives
-that touch at the start of the text of a Wardley map] [test: a directive that
-holds a line break at the start of the text of a Wardley map] [test: a directive
-that holds a semicolon at the start of the text of a Wardley map] [test: two
-spaces after a directive at the start of the text of a quadrant chart] [test: a
-tab after a directive at the start of the text of a quadrant chart] [test: a
-no-break space after a directive at the start of the text of a quadrant chart]
-[test: a U+2028 after a directive at the start of the text of a quadrant chart]
-[test: a U+2029 after a directive at the start of the text of a quadrant chart]
-[test: no whitespace after a directive at the start of the text of a quadrant
+accDescr line of an ishikawa diagram] [test: runs after a directive and two
+spaces in the accDescr line of an ishikawa diagram] [test: runs after a
+directive and a tab in the accDescr line of an ishikawa diagram] [test: runs
+after a directive and a no-break space in the accDescr line of an ishikawa
+diagram] [test: runs after a directive and U+2028 in the accDescr line of an
+ishikawa diagram] [test: runs after a directive and nothing in the accDescr line
+of an ishikawa diagram] [test: runs after a directive and a second directive
+after a space in the accDescr line of an ishikawa diagram] [test: runs after a
+directive and a second directive that touches it in the accDescr line of an
+ishikawa diagram] [test: runs after a directive with a line break at the start
+of the accDescr line of an ishikawa diagram] [test: runs after a directive with
+a `;` at the start of the accDescr line of an ishikawa diagram] [test: runs
+after a directive at the start of the accDescr line of a use case diagram]
+[test: runs after a directive at the start of a message of a sequence diagram]
+[test: runs after a directive at the start of a note of a sequence diagram]
+[test: runs after a directive at the start of the label of a loop of a sequence
+diagram] [test: runs after a directive at the start of the label of an alt and
+an else of a sequence diagram] [test: runs after a directive at the start of the
+label of an opt of a sequence diagram] [test: runs after a directive at the
+start of the label of a par and an and of a sequence diagram] [test: runs after
+a directive at the start of the label of a critical of a sequence diagram]
+[test: runs after a directive at the start of the label of an option of a
+sequence diagram] [test: runs after a directive at the start of the label of a
+break of a sequence diagram] [test: runs after a directive at the start of the
+label of a rect of a sequence diagram] [test: runs after a directive at the
+start of the label of a box of a sequence diagram] [test: runs after a directive
+at the start of the name after as of a participant of a sequence diagram] [test:
+runs after a directive at the start of the text field of a requirement diagram]
+[test: runs after a directive at the start of the type field of a requirement
+diagram] [test: runs after a directive at the start of the docRef field of a
+requirement diagram] [test: runs after a directive at the start of the link text
+of a Wardley map] [test: runs after a directive at the start of the label of a
+quadrant of a quadrant chart] [test: runs after a directive at the start of the
+label of an axis of a quadrant chart] [test: runs after a directive at the start
+of the right label of an axis of a quadrant chart] [test: runs after a directive
+at the start of a member of a class diagram] [test: runs after a directive at
+the start of a member line of a class diagram] [test: runs after a directive at
+the start of the title of a subgraph of a flowchart] [test: runs after a
+directive at the start of the label of a relation of a class diagram] [test: two
+spaces after a directive at the start of the text of a pie chart] [test: a tab
+after a directive at the start of the text of a pie chart] [test: a no-break
+space after a directive at the start of the text of a pie chart] [test: a U+2028
+after a directive at the start of the text of a pie chart] [test: a U+2029 after
+a directive at the start of the text of a pie chart] [test: no whitespace after
+a directive at the start of the text of a pie chart] [test: two directives with
+a space between them at the start of the text of a pie chart] [test: two
+directives that touch at the start of the text of a pie chart] [test: a
+directive that holds a line break at the start of the text of a pie chart]
+[test: a directive that holds a semicolon at the start of the text of a pie
+chart] [test: two spaces after a directive at the start of the text of a Wardley
+map] [test: a tab after a directive at the start of the text of a Wardley map]
+[test: a no-break space after a directive at the start of the text of a Wardley
+map] [test: a U+2028 after a directive at the start of the text of a Wardley
+map] [test: a U+2029 after a directive at the start of the text of a Wardley
+map] [test: no whitespace after a directive at the start of the text of a
+Wardley map] [test: two directives with a space between them at the start of the
+text of a Wardley map] [test: two directives that touch at the start of the text
+of a Wardley map] [test: a directive that holds a line break at the start of the
+text of a Wardley map] [test: a directive that holds a semicolon at the start of
+the text of a Wardley map] [test: two spaces after a directive at the start of
+the text of a quadrant chart] [test: a tab after a directive at the start of the
+text of a quadrant chart] [test: a no-break space after a directive at the start
+of the text of a quadrant chart] [test: a U+2028 after a directive at the start
+of the text of a quadrant chart] [test: a U+2029 after a directive at the start
+of the text of a quadrant chart] [test: no whitespace after a directive at the
+start of the text of a quadrant chart] [test: two directives with a space
+between them at the start of the text of a quadrant chart] [test: two directives
+that touch at the start of the text of a quadrant chart] [test: a directive that
+holds a line break at the start of the text of a quadrant chart] [test: a
+directive that holds a semicolon at the start of the text of a quadrant chart]
+[test: two spaces after a directive at the start of the text of a Gantt chart]
+[test: a tab after a directive at the start of the text of a Gantt chart] [test:
+a no-break space after a directive at the start of the text of a Gantt chart]
+[test: a U+2028 after a directive at the start of the text of a Gantt chart]
+[test: a U+2029 after a directive at the start of the text of a Gantt chart]
+[test: no whitespace after a directive at the start of the text of a Gantt
 chart] [test: two directives with a space between them at the start of the text
-of a quadrant chart] [test: two directives that touch at the start of the text
-of a quadrant chart] [test: a directive that holds a line break at the start of
-the text of a quadrant chart] [test: a directive that holds a semicolon at the
-start of the text of a quadrant chart] [test: two spaces after a directive at
-the start of the text of a Gantt chart] [test: a tab after a directive at the
-start of the text of a Gantt chart] [test: a no-break space after a directive at
-the start of the text of a Gantt chart] [test: a U+2028 after a directive at the
-start of the text of a Gantt chart] [test: a U+2029 after a directive at the
-start of the text of a Gantt chart] [test: no whitespace after a directive at
-the start of the text of a Gantt chart] [test: two directives with a space
-between them at the start of the text of a Gantt chart] [test: two directives
-that touch at the start of the text of a Gantt chart] [test: a directive that
-holds a line break at the start of the text of a Gantt chart] [test: a directive
-that holds a semicolon at the start of the text of a Gantt chart] [test: two
-spaces after a directive at the start of the text of a sequence diagram] [test:
-a tab after a directive at the start of the text of a sequence diagram] [test: a
-no-break space after a directive at the start of the text of a sequence diagram]
-[test: a U+2028 after a directive at the start of the text of a sequence
-diagram] [test: a U+2029 after a directive at the start of the text of a
-sequence diagram] [test: no whitespace after a directive at the start of the
-text of a sequence diagram] [test: two directives with a space between them at
-the start of the text of a sequence diagram] [test: two directives that touch at
-the start of the text of a sequence diagram] [test: a directive that holds a
-line break at the start of the text of a sequence diagram] [test: a directive
-that holds a semicolon at the start of the text of a sequence diagram] [test:
-two spaces after a directive at the start of the text of a Venn diagram] [test:
-a tab after a directive at the start of the text of a Venn diagram] [test: a
-no-break space after a directive at the start of the text of a Venn diagram]
-[test: a U+2028 after a directive at the start of the text of a Venn diagram]
-[test: a U+2029 after a directive at the start of the text of a Venn diagram]
-[test: no whitespace after a directive at the start of the text of a Venn
-diagram] [test: two directives with a space between them at the start of the
-text of a Venn diagram] [test: two directives that touch at the start of the
+of a Gantt chart] [test: two directives that touch at the start of the text of a
+Gantt chart] [test: a directive that holds a line break at the start of the text
+of a Gantt chart] [test: a directive that holds a semicolon at the start of the
+text of a Gantt chart] [test: two spaces after a directive at the start of the
+text of a sequence diagram] [test: a tab after a directive at the start of the
+text of a sequence diagram] [test: a no-break space after a directive at the
+start of the text of a sequence diagram] [test: a U+2028 after a directive at
+the start of the text of a sequence diagram] [test: a U+2029 after a directive
+at the start of the text of a sequence diagram] [test: no whitespace after a
+directive at the start of the text of a sequence diagram] [test: two directives
+with a space between them at the start of the text of a sequence diagram] [test:
+two directives that touch at the start of the text of a sequence diagram] [test:
+a directive that holds a line break at the start of the text of a sequence
+diagram] [test: a directive that holds a semicolon at the start of the text of a
+sequence diagram] [test: two spaces after a directive at the start of the text
+of a Venn diagram] [test: a tab after a directive at the start of the text of a
+Venn diagram] [test: a no-break space after a directive at the start of the text
+of a Venn diagram] [test: a U+2028 after a directive at the start of the text of
+a Venn diagram] [test: a U+2029 after a directive at the start of the text of a
+Venn diagram] [test: no whitespace after a directive at the start of the text of
+a Venn diagram] [test: two directives with a space between them at the start of
+the text of a Venn diagram] [test: two directives that touch at the start of the
 text of a Venn diagram] [test: a directive that holds a line break at the start
 of the text of a Venn diagram] [test: a directive that holds a semicolon at the
 start of the text of a Venn diagram] [test: two spaces after a directive at the
@@ -12669,7 +12692,6 @@ inside the text, and the line of the text without the directive does not.
 | the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of a flowchart and an agentflow diagram | a U+2028                                                        |
 | the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                                                      | a no-break space; a U+2028                                      |
 | the `accDescr:` line of a use case diagram                                                                                                                                                                                                                       | a no-break space; a U+2028; a directive that holds a line break |
-| the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                      | every column but a U+2028                                       |
 | the link text of a Wardley map                                                                                                                                                                                                                                   | two spaces; a tab; a directive that holds a line break          |
 | the text of a mindmap node                                                                                                                                                                                                                                       | a tab; a no-break space; a U+2028                               |
 
@@ -12739,32 +12761,17 @@ same text without the directive]
 
 [test: the accDescr line of an agentflow diagram that starts with a directive
 and a U+2028, and the same text without the directive] [test: the accDescr line
-of an ishikawa diagram that starts with a directive and a space, and the same
-text without the directive] [test: the accDescr line of an ishikawa diagram that
-starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and
-a tab, and the same text without the directive] [test: the accDescr line of an
-ishikawa diagram that starts with a directive and a no-break space, and the same
-text without the directive] [test: the accDescr line of an ishikawa diagram that
-starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with two directives
-with a space between them, and the same text without the directive] [test: the
-accDescr line of an ishikawa diagram that starts with two directives that touch,
-and the same text without the directive] [test: the accDescr line of an ishikawa
-diagram that starts with a directive that holds a line break, and the same text
-without the directive] [test: the accDescr line of an ishikawa diagram that
-starts with a directive that holds a semicolon, and the same text without the
+of an ishikawa diagram without the directive at its start] [test: the accDescr
+line of a use case diagram that starts with a directive and a no-break space,
+and the same text without the directive] [test: the accDescr line of a use case
+diagram that starts with a directive and a U+2028, and the same text without the
 directive] [test: the accDescr line of a use case diagram that starts with a
-directive and a no-break space, and the same text without the directive] [test:
-the accDescr line of a use case diagram that starts with a directive and a
-U+2028, and the same text without the directive] [test: the accDescr line of a
-use case diagram that starts with a directive that holds a line break, and the
-same text without the directive] [test: the link text of a Wardley map that
-starts with a directive and two spaces, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and a tab,
-and the same text without the directive] [test: the link text of a Wardley map
-that starts with a directive that holds a line break, and the same text without
-the directive]
+directive that holds a line break, and the same text without the directive]
+[test: the link text of a Wardley map that starts with a directive and two
+spaces, and the same text without the directive] [test: the link text of a
+Wardley map that starts with a directive and a tab, and the same text without
+the directive] [test: the link text of a Wardley map that starts with a
+directive that holds a line break, and the same text without the directive]
 
 A no-break space after the directive that starts the `title` of a sequence
 diagram, a C4 diagram, or a Venn diagram stays as written, as it does at the
@@ -13733,11 +13740,12 @@ form feed, the three that CSS reads as whitespace) makes it a word that the
 character touches, and the color stays, except where the printer removes that
 character at the end of the statement: the color then ends the printed text and
 is printed in lower case at once, so that a second formatting changes nothing.
-In an ER diagram the color stays for that reason only where more text of the
-style follows it: a `;` or the character then touches the color. Where the text
-of the style ends after a color and a U+00A0, a U+2028, or a U+2029 (with a
-comment region, a line break, and a `;` that the line rule ignores between
-them), the formatter prints the color as written.
+The renderer of an ER diagram trims each style of the whitespace that JavaScript
+trims, and the color takes effect, so there a color that only such characters
+separate from a `,` or from the end of the text of the style is printed in lower
+case, also with a comment region, a line break, and a `;` that the line rule
+ignores between them. It stays only where more text of the style follows it: a
+`;` or the character then touches the color.
 
 [fixture: er/colors/color-words-as-read] [fixture:
 er/colors/color-word-over-ignored-semicolon] [fixture:
@@ -14176,13 +14184,12 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram that has a hidden YAML block between its ends, the
+range of a packet diagram that has a hidden YAML block between its ends, or the
 colon of a cynefin or radar header that a `;` or the `---` of a hidden YAML
-block touches, or the label of a link with a `%%` in it. A range whose ends are
-written the same and that has no hidden YAML block between them is printed as
-the position alone, also where a hidden YAML block follows it. When the pinned
-mermaid.js is updated, the examples are counted again and each kind is compared
-again.
+block touches. A range whose ends are written the same and that has no hidden
+YAML block between them is printed as the position alone, also where a hidden
+YAML block follows it. When the pinned mermaid.js is updated, the examples are
+counted again and each kind is compared again.
 
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
@@ -17724,9 +17731,12 @@ venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
-trivia separates it from the last style.
+trivia separates it from the last style, or only directives that touch the style
+and each other.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+[fixture:
+er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 
 A treemap `classDef` statement with a style drops its terminating `;` unit on
 the same condition, with or without a `#`.
@@ -17750,7 +17760,7 @@ drawing.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
-er/semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
+er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture:
 state/semicolons-at-the-end-of-a-style-statement/style-text-terminators]
 [fixture:
@@ -17990,6 +18000,17 @@ written only where an item below says so. That is the case on a line that holds
   is another one.
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
+
+  A `;` that ends a `style` or `classDef` statement right before the U+2028 or
+  U+2029 is dropped, as at the end of a line: mermaid.js removes it before it
+  reads the line, so the line is printed as the same line without the `;` is.
+  The `;` stays where a comment line follows the character, or where the rule
+  would then ignore another `;`.
+
+  [test: a `classDef` line with a `;`, U+2028, and a `;`] [test: a `style` line
+  with a `;`, U+2029, and a `;`] [test: style semicolons: agentflow before
+  U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
+  [test: style semicolons: block before U+2028 and a directive]
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
 it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
@@ -21133,12 +21154,14 @@ and the spaces at the ends of a block on one line in
 adjacent blocks and intervening directives; YAML formatting applies only to
 guarded frontmatter. Complete blank/comment gaps after a line of `%%` alone and
 after a comment that ends the header line, a line that ends in a shape or in a
-data block, or the icon line of a card (`::icon(fa) %% c`), terminal gaps
-included, stay as written under `blank-line-after-header-or-comments`; after a
-comment with text on a line of its own, and after the `%%` text on the line of a
-bare id or on the class line of a card (`:::cls %% c`), a run of empty lines
-becomes one, and none stays at the end of the board. A raw rejection has no raw
-Db; the corpus checks the specified reading.
+data block, or the icon line of a card (`::icon(fa) %% c`), stay as written
+under `blank-line-after-header-or-comments`, and at the end of the board only up
+to their last line that holds more than whitespace (see
+[Final newline](./kanban.md#final-newline)); after a comment with text on a line
+of its own, and after the `%%` text on the line of a bare id or on the class
+line of a card (`:::cls %% c`), a run of empty lines becomes one, and none stays
+at the end of the board. A raw rejection has no raw Db; the corpus checks the
+specified reading.
 
 [fixture: kanban/data-blocks/adjacent] [fixture:
 kanban/data-blocks/data-adjacent-directive] [fixture:
@@ -21358,16 +21381,14 @@ normalized depths, as Prettier prints `if (a) {\nx();\n}` as
 ishikawa/indentation/indent-clamped] [fixture: ishikawa/indentation/indent-zero]
 
 Quotes, empty-looking forms, apparent accessibility/style/data statements and
-inline percent text remain literals. Internal directive gaps and joined
-physical-line continuation columns stay written, including every trailing
-whitespace character other than a space or a tab, such as a no-break space, on
-ordinary and kept lines, as
+inline percent text remain literals. Joined physical-line continuation columns
+stay written. A whitespace character other than a space or a tab inside a value,
+such as a no-break space, is printed as written, as
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written; the spaces and tabs at the end of a literal are dropped
+is; one at the end of a literal is left out, as the spaces and tabs there are
 (see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces
-and tabs inside a literal is printed as one space, except in a literal in which
-text stands before a directive and anything but spaces, tabs, and directives
-follows it, where every run of the literal stays as written (see
+and tabs inside a literal is printed as one space, beside a directive too,
+except where a literal that holds a directive stays as written (see
 [Inline directives](./ishikawa.md#inline-directives)); every other character of
 the value is what was written. Every semicolon stays, with whole crossing
 literals and trivia protected by the shared kept-stretch path.
@@ -21381,9 +21402,9 @@ ishikawa/line-rule-and-kept-lines/line-rule-kept]
 Diagram-comment Unicode endings remain characters counted toward the following
 node's depth indentation; common comment regions instead keep their swallowed
 suffixes and joins. Ordinary blank runs collapse to one, including the
-separating blank after diagram comments, while the complete terminal gap after a
-final line of `%%` alone stays written. Accepted divergences use their specified
-tree, and failures are not repaired; raw rejection supplies no raw Db. Guarded
+separating blank after diagram comments, and the empty lines after a final line
+of `%%` alone are dropped. Accepted divergences use their specified tree, and
+failures are not repaired; raw rejection supplies no raw Db. Guarded
 frontmatter, configured CR/LF conversion, EOF directives and Markdown host
 handling use shared paths.
 
