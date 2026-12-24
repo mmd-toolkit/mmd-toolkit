@@ -12324,7 +12324,8 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 | Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | use case diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
 | sequence diagram と Venn diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行、C4 diagram の `title` と `accDescription`                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| ishikawa diagram の `accDescr:` の行、mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
+| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
 | ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま    | 書かれたまま           | 書かれたまま            | 書かれたまま            | 書かれたまま             |
@@ -12385,6 +12386,15 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: runs after a directive at the start of the accDescr line of a C4 diagram]
 [test: runs after a directive at the start of the accDescr line of an agentflow diagram]
 [test: runs after a directive at the start of the accDescr line of an ishikawa diagram]
+[test: runs after a directive and two spaces in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a tab in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a no-break space in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and U+2028 in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and nothing in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram]
+[test: runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram]
+[test: runs after a directive with a line break at the start of the accDescr line of an ishikawa diagram]
+[test: runs after a directive with a `;` at the start of the accDescr line of an ishikawa diagram]
 [test: runs after a directive at the start of the accDescr line of a use case diagram]
 [test: runs after a directive at the start of a message of a sequence diagram]
 [test: runs after a directive at the start of a note of a sequence diagram]
@@ -12630,7 +12640,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 | pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
 | pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行                                            | ノーブレークスペース、U+2028                           |
 | use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
-| ishikawa diagram の `accDescr:` の行                                                                                                                                                                                   | U+2028 のほかのすべての列                              |
 | Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行を含むディレクティブ             |
 | mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
 
@@ -12695,15 +12704,7 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of a railroad diagram that starts with a directive and a U+2028, and the same text without the directive]
 
 [test: the accDescr line of an agentflow diagram that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a tab, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and a no-break space, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive and nothing, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with two directives with a space between them, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive]
-[test: the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: the accDescr line of an ishikawa diagram without the directive at its start]
 
 [test: the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a use case diagram that starts with a directive and a U+2028, and the same text without the directive]
@@ -21443,18 +21444,15 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 
 引用符、空に見える形、アクセシビリティやスタイルやデータの文に見えるもの、
 インラインのパーセントのテキストは値として保ちます。
-内部のディレクティブの隙間と、結合した物理行の継続列は保ちます。
-普通の行でも保持する行でも、値の末尾のうち、空白とタブ以外の空白文字は、
-改行しない空白のように全て保ちます。
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
-書かれたまま印字するからです。
-値の末尾の空白とタブは落とします。
+結合した物理行の継続列は保ちます。
+値の中の、空白とタブ以外の空白文字（改行しない空白など）は、
+[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)として、
+書かれたまま印字します。
+値の末尾にあるものは、末尾の空白とタブと同じく落とします。
 詳しくは [Trailing whitespace](./ishikawa.ja.md#trailing-whitespace)
 を参照してください。
-値の中の空白とタブの連なりは空白 1 つに印字します。
-ただし、ディレクティブの前にテキストがあり、
-その後に空白とタブとディレクティブ以外が続くテキストでは、
-すべての連なりを書かれたままにします。
+値の中の空白とタブの連なりは、ディレクティブの隣でも空白 1 つに印字します。
+ただし、ディレクティブを含むリテラルを書かれたまま残すときは別です。
 詳しくは [Inline directives](./ishikawa.ja.md#inline-directives)
 を参照してください。
 ほかの文字は書かれたままです。
