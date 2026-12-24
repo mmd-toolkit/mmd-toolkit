@@ -1494,6 +1494,11 @@ it gives for these symbols.
 [fixture: relationship-spacing/symbols-on-the-other-side] [corpus fixture:
 er/lex-many-space-before-parenthesis]
 
+The other units of a relationship with `u` are printed as their symbols, as in
+any other relationship: `A many(0)--u-B : x` is printed `A }o--u-B : x`.
+
+[fixture: relationship-spacing/md-parent-other-units]
+
 A relationship with a directive between its units keeps the words that were
 written.
 

@@ -1459,6 +1459,11 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/symbols-on-the-other-side]
 [corpus fixture: er/lex-many-space-before-parenthesis]
 
+`u` のある関係でも、ほかの単位は、ほかの関係と同じく記号で印字します。
+`A many(0)--u-B : x` は `A }o--u-B : x` になります。
+
+[fixture: relationship-spacing/md-parent-other-units]
+
 単位の間にディレクティブがある関係は、書かれた語を保ちます。
 
 [fixture: relationship-spacing/directive-between-word-units-kept]

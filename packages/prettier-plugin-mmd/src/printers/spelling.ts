@@ -492,10 +492,12 @@ function findRelationshipRespellings(
       lineSymbols[relationship.line],
       rightCardinalitySymbols[relationship.rightCardinality],
     ]
-    if (units.length !== 3 || symbols.includes(undefined as never)) continue
+    if (units.length !== 3) continue
     units.forEach((unit, index) => {
-      if (source.text.slice(...unit.range) !== symbols[index]) {
-        found.set(unit.range[0], { end: unit.range[1], text: symbols[index] })
+      const symbol = symbols[index]
+      // `u`, the cardinality `md-parent`, has no symbol and stays as written.
+      if (symbol !== undefined && source.text.slice(...unit.range) !== symbol) {
+        found.set(unit.range[0], { end: unit.range[1], text: symbol })
       }
     })
   }
