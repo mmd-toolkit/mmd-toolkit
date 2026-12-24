@@ -59,14 +59,17 @@ before the directive, which does not end the line, and one before the comment
 `radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
 `radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
 or tabs stand on both sides of the colon, one space stays:
-`radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`.
+`radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
+right after the colon stands against the directive before it:
+`radar-beta %%{x}%% :%%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`.
 
 [fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
 radar/header/colon-between-touching-directives-dropped] [fixture:
 radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
-radar/header/colon-spaced-both-sides-before-directive]
+radar/header/colon-spaced-both-sides-before-directive] [fixture:
+radar/header/colon-dropped-before-hidden-form-touching]
 
 [fixture: radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:

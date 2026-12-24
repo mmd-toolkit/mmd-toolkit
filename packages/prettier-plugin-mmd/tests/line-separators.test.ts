@@ -6264,6 +6264,46 @@ const timelineLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% that a directive and a space separate from a U+2028",
+    "timeline\nA\u2028%%{y}%% %%%%{x}%%\nB\n",
+    "timeline\n  A\u2028%%{y}%% %%%%{x}%%\n  B\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that starts a title",
+    "timeline\ntitle\u2028%%%%{x}%%\n",
+    "timeline\n  title\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that starts a description block",
+    "timeline\naccDescr {\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: %%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that follows a brace in a text",
+    "timeline\naccDescr {a {\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: a {\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 on the line after accTitle",
+    "timeline\naccTitle:\n\u2028%%%%{x}%%\n",
+    "timeline\n  accTitle: %%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% in a description block that is printed on one line",
+    "timeline\naccDescr {A\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: A\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% that follows a U+2028",
+    "timeline\nA\u2028%%%%{x}%%\nB\n",
+    "timeline\n  A\u2028%%%%{x}%%\n  B\n",
+  ],
+  [
+    "a directive after %% that follows a U+2029",
+    "timeline\nA\u2029%%%%{x}%%\nB\n",
+    "timeline\n  A\u2029%%%%{x}%%\n  B\n",
+  ],
+  [
     "U+2028 inside a description line",
     "timeline\naccDescr {\n  a\u2028   b\n c\n}\n",
     "timeline\n  accDescr {\n    a\u2028   b\n    c\n  }\n",
