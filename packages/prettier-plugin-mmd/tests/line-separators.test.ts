@@ -48506,7 +48506,7 @@ describe("title and composite-head boundaries beside hidden forms", () => {
     [
       "quadrant title: a U+2028 before a directive containing a semicolon and a touching comment",
       "quadrantChart\ntitle \u2028 %%{init: {a;b}}%%%% c\n",
-      "quadrantChart\n  title\n  %%{init: {a;b}}%%%% c\n",
+      "quadrantChart\n  title\n  %%{init: {a;b}}%% %% c\n",
     ],
     [
       "pie title: a directive before a U+2028 and a directive with a touching comment",
