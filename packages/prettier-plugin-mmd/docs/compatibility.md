@@ -14131,7 +14131,7 @@ the keywords below in the case shown, and every other keyword as written.
 - Gantt chart: `axisFormat`, `dateFormat`, `excludes`, `friday`, `monday`,
   `section`, `tickInterval`, `title`, `weekday`, `weekend`.
 - User journey: `section`, `title`.
-- Mindmap: `::icon(`.
+- Kanban and mindmap: `::icon(`.
 - Quadrant chart: `quadrant-1`, `quadrant-2`, `quadrant-3`, `quadrant-4`,
   `title`, `x-axis`, `y-axis`.
 - Requirement diagram: `analysis`, `class`, `contains`, `copies`,
@@ -14157,8 +14157,8 @@ keywords are never written in another case.
 
 [fixture: gantt/keyword-case/keywords-one-form] [fixture:
 gantt/weekday-and-weekend/day-case-one-form] [fixture:
-journey/keyword-case/keywords-one-form] [fixture:
-mindmap/keyword-case/icon-keyword] [fixture:
+journey/keyword-case/keywords-one-form] [fixture: kanban/keyword-case/icon-case]
+[fixture: mindmap/keyword-case/icon-keyword] [fixture:
 quadrant/keyword-case/statement-keywords-one-form] [fixture:
 quadrant/keyword-case/quadrant-3-4-one-form] [fixture:
 requirement/keyword-case/keywords-one-form] [fixture:

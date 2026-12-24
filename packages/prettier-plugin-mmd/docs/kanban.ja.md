@@ -518,9 +518,11 @@ Prettier が JavaScript の `if (a) {\nf();\n}` で、
 [fixture: icons-and-classes/db-decoration-icon-section]
 [fixture: icons-and-classes/gram-decoration-then-child]
 
-飾りのテキストは書かれたまま残します。
-マーカーの大文字小文字（`::ICON(y)`）と、
-最初の後の 2 つめのアイコンやクラスです。
+飾りのテキストは書かれたまま残し、
+最初の後の 2 つめのアイコンやクラスも残します。
+マーカーは小文字で印字します。
+詳しくは、
+[キーワードの大文字小文字](#キーワードの大文字小文字)を参照してください。
 アイコンとクラスの両端の空白とタブは落とし、
 語の間の空白とタブの連なりは空白 1 つにします。
 `::icon( x )` は `::icon(x)`、`::: hot ` は `:::hot`、
@@ -1723,14 +1725,18 @@ kanban
 ボードは小文字の `kanban` で検出されます。
 `KANBAN`
 は拒否されます（[整形しない場合](../README.ja.md#整形しない場合)を参照）。
-アイコンのマーカーはどの大文字小文字でも読まれ、
-印字は書かれた大文字小文字を残します（`::ICON(x)`、`::Icon(y)`）。
+`::icon(` は小文字で印字します。
+マインドマップが印字する形で、mermaid.js の文書の例の書き方です。
+詳しくは、
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+を参照してください。
 ほかの図種で文になる単語、`title`、`accTitle`、`accDescr`、`style`、`classDef`、
 `columns`、`space`、`end` と、C4 の単語（`C4Container`）は、
 ここでは普通のノードのテキストで、書かれたまま印字します。
 大文字小文字は何も変えません。
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
+[fixture: keyword-case/icon-case-padding-dropped]
 [fixture: keyword-case/lower-case-header]
 [fixture: keyword-case/keywords-ordinary]
 [fixture: keyword-case/lex-c4-c4container-id]
@@ -1753,8 +1759,8 @@ kanban
 kanban
   S
     A
-    ::ICON(x)
-    ::Icon(y)
+    ::icon(x)
+    ::icon(y)
 ```
 
 ### フロントマターの YAML
