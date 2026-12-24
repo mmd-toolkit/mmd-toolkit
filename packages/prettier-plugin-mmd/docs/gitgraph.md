@@ -856,14 +856,19 @@ gitGraph %% header
 
 Keep global directive content and order. Swapping two global `init` directives
 that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone starting indentation becomes one body
-step. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
-of a standalone directive line inside the diagram body, as Prettier prints the
-lines inside a block. Preserve directives inside strings, word/colon boundaries
-and EOF-reaching unclosed forms. Their opaque text and independent configuration
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `gitGraph%%{wrap}%% commit`, `%%{wrap}%%` is printed on a line between
+`gitGraph` and `commit`. A directive that is not closed, or that stands with a
+comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone starting
+indentation becomes one body step.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
+inside a block. Preserve directives inside strings, word/colon boundaries and
+EOF-reaching unclosed forms. Their opaque text and independent configuration
 effect must not be reconstructed. Atomic cuts remain specified failures.
 
 [fixture: gitgraph/global-directives/header-to-body]

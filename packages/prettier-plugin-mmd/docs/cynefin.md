@@ -1011,12 +1011,17 @@ written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
 closing mark included, starts with `*`. Within a printed line, place a directive
-as under [Directives](./flowchart.md#directives). When formatting splits units
-that were on the same line, a directive in their gap moves with the following
-unit: its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone lines align with their body, including item depth
-between items. Ordinary standalone directives stand at the depth of their
-surrounding body, including the additional body level between domain items.
+as under [Directives](./flowchart.md#directives). A closed directive that stands
+on one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `cynefin-beta %%{wrap}%% clear`, `%%{wrap}%%` is printed on a line between
+`cynefin-beta` and `clear`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone lines align
+with their body, including item depth between items. Ordinary standalone
+directives stand at the depth of their surrounding body, including the
+additional body level between domain items.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Multiline interiors and the content of

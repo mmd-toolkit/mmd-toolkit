@@ -4067,21 +4067,25 @@ wardley-beta
 Keep Root directive source, order and ownership. Swapping two `init` directives
 that set the same option changes the drawing. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives):
-`component%%{wrap}%%Glued` is printed `component %%{wrap}%% Glued`. When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone directives align with
-their body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-depth of a standalone directive line inside the diagram body, as Prettier prints
-the lines inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
-between two pipeline children of the same depth at their level, as Prettier
-prints a comment line between two lines of the same depth inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line at the start or the end of a pipeline at the level of its
-children, as Prettier prints the lines inside a block; multiline interiors and
-the content of unfinished directives remain written. The interior of a directive
-stays as written under
+`component%%{wrap}%%Glued` is printed `component %%{wrap}%% Glued`. A closed
+directive that stands on one line between the header and a statement, or between
+two statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `wardley-beta%%{wrap}%%size[8,9]`, `%%{wrap}%%` is printed on a line between
+`wardley-beta` and `size [8, 9]`. A directive that is not closed, or that stands
+with a comment, moves with the following unit: its right boundary stays touching
+or separated, while its left contact is broken. Ordinary standalone directives
+align with their body.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
+inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
+a directive line between two pipeline children of the same depth at their level,
+as Prettier prints a comment line between two lines of the same depth inside a
+block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line at the start or the end of a pipeline at the level of
+its children, as Prettier prints the lines inside a block; multiline interiors
+and the content of unfinished directives remain written. The interior of a
+directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,

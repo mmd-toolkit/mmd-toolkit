@@ -1229,6 +1229,8 @@ AGENTS.md の 4 にある決め方で決めた形である。
   規則 1 は形を与えない。
   Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
   CSS では前の文の後に印字する。
+  整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
+  radar、railroad、Wardley の図ではこの形を印字します。
 - agentflow 図の `class` 文と、Gantt 図の `includes` と `excludes` の一覧では、
   空の項目をそのコンマごと落とす。
   `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。

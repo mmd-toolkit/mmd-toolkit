@@ -1700,13 +1700,14 @@ eventmodeling/frontmatter-extra-whitespace-line-boundary]
 ### Global directives
 
 Use the shared directive placement: on the same printed line place a directive
-as under [Directives](./flowchart.md#directives). When statements, clauses or
-items split into lines, attach an intervening directive to the following unit,
-retaining its right-side contact or separation; where the written directive
-touches the preceding name, leaving it there makes it look like part of that
-name. Where a space separates the directive from the preceding name, or the
-directive follows a `}`, the directive moves with the following unit, retaining
-its right-side contact or separation.
+as under [Directives](./flowchart.md#directives). A closed directive that stands
+on one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `tf 01 evt Alpha %%{wrap}%% rf 02 cmd Beta`, `%%{wrap}%%` is printed on a
+line between `tf 01 evt Alpha` and `rf 02 cmd Beta`. A directive that is not
+closed, or that stands with a comment, moves with the following unit: its right
+boundary stays touching or separated, while its left contact is broken.
 
 [fixture:
 eventmodeling/global-directives/directive-follows-split-next-statement]
