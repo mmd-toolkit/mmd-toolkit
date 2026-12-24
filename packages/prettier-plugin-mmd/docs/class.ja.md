@@ -1905,7 +1905,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: member-bodies/comment-only-over-lines-kept]
 
 文の後のコメントはその行に残します。
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1942,7 +1944,7 @@ classDiagram
   %% a comment line
   class A
   A --> B %% after a relation
-  A --> C%%touching
+  A --> C %%touching
   class B {
     %% in a body
     +x
@@ -3070,6 +3072,8 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/mark-run-one-space]
