@@ -371,7 +371,11 @@ stateDiagram
 その中には、`<<choice>>`、`<<fork>>`、`<<join>>` と印字する `<<CHOICE>>`、
 `<<FORK>>`、`<<JOIN>>`、`accTitle:`、`accDescr:` と印字する `ACCTITLE:`、
 `ACCDESCR:` と、`AS`、`END`、`DIRECTION TB` があります。
-ノートの位置、`LEFT OF` と `RIGHT OF` は書かれたまま残します。
+右側のノートの位置 `RIGHT OF` は、例が書くとおりの `right of` と印字します。
+mermaid.js は、位置が書かれたまま `left of` のノートだけを左に描き、
+ほかのノートはすべて右に描きます。
+位置は書かれた綴りのまま持つので、整形後の文章の Db はそこだけ違いますが、
+描画は変わりません。
 `LEFT OF` は残します。
 `state "x" AS y` の後では、対象にする版の mermaid.js のすべてが、
 `note LEFT OF y: left` と `note left of y: left` の形状を違って描くからです。
@@ -381,6 +385,7 @@ stateDiagram
 
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
+[fixture: keyword-case/note-right-of-one-form]
 
 入力（エスケープ表記）:
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -395,7 +400,7 @@ stateDiagram-v2
   state "x" as y
   direction TB
   note LEFT OF y : left
-  note RIGHT OF y : right
+  note right of y : right
   note left of y
     body
   end note
@@ -878,7 +883,7 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`LEFT OF` のようなノートの位置は、
+左側のノートの位置 `LEFT OF` は、
 大文字小文字を変えると対象にするどの版でも図が変わるため、書かれたまま残します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -3149,7 +3154,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 を参照してください。
 `left of` は、大文字小文字を変えると図が変わるので残します。
 詳しくは [Keyword case](#keyword-case) を参照してください。
-`right of` は書かれたままです。
 `stateDiagram` と `stateDiagram-v2` は、
 大文字小文字を変えた形を mermaid.js が拒否するので残します。
 

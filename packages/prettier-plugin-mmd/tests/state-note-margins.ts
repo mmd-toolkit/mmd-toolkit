@@ -103,6 +103,35 @@ export function stateDbForFormattingComparison(
   }
 }
 
+/**
+ * Restores the case in which `right of` was written: mermaid.js holds the
+ * position of a note as written, and the formatter prints `right of` in lower
+ * case (docs/state.md, Keyword case).
+ */
+export function stateNotePositionDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+): DbSummary | null {
+  if (!Array.isArray(before?.notes) || !Array.isArray(after?.notes))
+    return after
+  const beforeDbNotes: readonly JsonValue[] = before.notes
+  const afterDbNotes: readonly JsonValue[] = after.notes
+  return {
+    ...after,
+    notes: afterDbNotes.map((note, index) => {
+      const written = objectOf(beforeDbNotes[index])?.position
+      const current = objectOf(note)
+      if (
+        current?.position !== "right of" ||
+        typeof written !== "string" ||
+        written.toLowerCase() !== "right of"
+      )
+        return note
+      return { ...current, position: written }
+    }),
+  }
+}
+
 /** A trimmed first-row margin needs no Db allowance; every later byte stays. */
 function onlyFirstRowMarginChanged(before: string, after: string): boolean {
   const beforeEnd = before.indexOf("\n")

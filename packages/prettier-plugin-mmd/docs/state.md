@@ -361,14 +361,18 @@ The keywords of the table under
 are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `<<JOIN>>`, which are printed `<<choice>>`, `<<fork>>`, and `<<join>>`,
 `ACCTITLE:` and `ACCDESCR:`, which are printed `accTitle:` and `accDescr:`,
-`AS`, `END`, and `DIRECTION TB`. The position of a note, `LEFT OF` and
-`RIGHT OF`, stays as written. `LEFT OF` stays: after `state "x" AS y`, every
-version of mermaid.js that counts draws different geometry for
-`note left of y: left` than for `note LEFT OF y: left` (see
+`AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
+right, is printed `right of`, as the examples write it: mermaid.js draws a note
+on the left only where its position is `left of` as written, and every other
+note on the right. It holds the position as written, so the Db of the formatted
+text differs there, and the drawing does not. `LEFT OF` stays: after
+`state "x" AS y`, every version of mermaid.js that counts draws different
+geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
-keyword-case/accessibility-alias-direction-one-form]
+keyword-case/accessibility-alias-direction-one-form] [fixture:
+keyword-case/note-right-of-one-form]
 
 Input (escaped):
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -383,7 +387,7 @@ stateDiagram-v2
   state "x" as y
   direction TB
   note LEFT OF y : left
-  note RIGHT OF y : right
+  note right of y : right
   note left of y
     body
   end note
@@ -807,9 +811,9 @@ not list keeps the case in which it is written (`STYLE` and `CLASSDEF`).
 printed as the grammar spells them, in lower case (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 `STYLE` and `CLASSDEF` are read by mermaid.js with a rule of its own (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
-of a note, such as `LEFT OF`, stays as written because changing its case changes
-the drawing in every version that counts (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)). `LEFT OF`, the
+position of a note on the left, stays as written because changing its case
+changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
@@ -2904,8 +2908,8 @@ count (see
 that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `left of` stays because changing its case changes the drawing (see
-[Keyword case](#keyword-case)); `right of` stays as written; `stateDiagram` and
-`stateDiagram-v2` stay because mermaid.js rejects the changed case.
+[Keyword case](#keyword-case)); `stateDiagram` and `stateDiagram-v2` stay
+because mermaid.js rejects the changed case.
 
 [fixture: keyword-case/keywords-kept]
 

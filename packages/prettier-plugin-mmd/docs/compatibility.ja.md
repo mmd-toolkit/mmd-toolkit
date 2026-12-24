@@ -14057,7 +14057,8 @@ cynefin 図と radar 図の見出しのコロン、
   `link`、`links`、`loop`、`Note`、`of`、`opt`、`option`、`over`、`par`、
   `participant`、`rect`、`right`。
 - 状態遷移図: `<<choice>>`、`<<fork>>`、`<<join>>`、`accDescr`、`accTitle`、
-  `as`、`class`、`direction`、`end`、`LR`、`note`、`state`、`TB`。
+  `as`、`class`、`direction`、`end`、`LR`、`note`、`state`、`TB` と、
+  右側のノートの `right` と `of`。
 - タイムライン: `section`、`title`。
 - ユースケース図: `extend`、`include`。
 - Venn 図: `set`、`text`、`title`、`union`。
@@ -14101,9 +14102,8 @@ cynefin 図と radar 図の見出しのコロン、
 次のものは、大文字小文字を変えると対象にするどの版でも描画が変わるため、
 残します。
 ブロック図が id として読む `COLUMNS` と `SPACE`、
-状態遷移図のノートの `LEFT` と `OF`（`RIGHT` は書かれたまま残します）、
-ER 図の属性のキー `PK` と `FK`、Gantt 図のタグ `done` と `crit`、
-XY チャートの `horizontal` です。
+状態遷移図の左側のノートの `LEFT` と `OF`、ER 図の属性のキー `PK` と `FK`、
+Gantt 図のタグ `done` と `crit`、XY チャートの `horizontal` です。
 Gantt 図のタスクの `after` は、対象にするどの版も `AFTER` を拒否するため、
 残します。
 treeView は `ICON(…)` を名前の一部として読み、対象にする版の一部が、

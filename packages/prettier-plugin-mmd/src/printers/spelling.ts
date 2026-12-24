@@ -341,6 +341,9 @@ function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    if (source.root.diagramType === "stateDiagram") {
+      findRightOfRespellings(source, map)
+    }
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
@@ -478,6 +481,32 @@ function isTouchedAfter(source: Source, offset: number): boolean {
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Records the respelling of the position of a note on the right, `RIGHT OF` as
+ * `right of`. mermaid.js compares the position of a note with `left of` as
+ * written and draws every other one on the right, so another case of `left of`
+ * stays (docs/state.md, Keyword case).
+ */
+function findRightOfRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const tokens = source.root.tokens
+  for (const [index, token] of tokens.entries()) {
+    if (token.type !== "Keyword" || token.value.toLowerCase() !== "right") {
+      continue
+    }
+    const next = tokens[index + 1]
+    if (next?.type !== "Keyword" || next.value.toLowerCase() !== "of") continue
+    for (const keyword of [token, next]) {
+      const text = keyword.value.toLowerCase()
+      if (keyword.value !== text) {
+        found.set(keyword.range[0], { text, end: keyword.range[1] })
+      }
+    }
+  }
 }
 
 /**

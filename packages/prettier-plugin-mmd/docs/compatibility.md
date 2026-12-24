@@ -14011,7 +14011,8 @@ the keywords below in the case shown, and every other keyword as written.
   `link`, `links`, `loop`, `Note`, `of`, `opt`, `option`, `over`, `par`,
   `participant`, `rect`, `right`.
 - State diagram: `<<choice>>`, `<<fork>>`, `<<join>>`, `accDescr`, `accTitle`,
-  `as`, `class`, `direction`, `end`, `LR`, `note`, `state`, `TB`.
+  `as`, `class`, `direction`, `end`, `LR`, `note`, `state`, `TB`, and the
+  `right` and the `of` of a note on the right.
 - Timeline: `section`, `title`.
 - Usecase diagram: `extend`, `include`.
 - Venn diagram: `set`, `text`, `title`, `union`.
@@ -14052,12 +14053,12 @@ examples do not use and the grammar does not decide, one that the examples use
 in no case twice as often as in another, and one whose other case changes the
 drawing. These stay because changing their case changes the drawing in every
 version that counts: `COLUMNS` and `SPACE` in a block diagram, which reads them
-as ids; the `LEFT` and the `OF` of a note in a state diagram, where `RIGHT`
-stays as written; the keys `PK` and `FK` of an attribute in an ER diagram; the
-tags `done` and `crit` in a Gantt chart; and `horizontal` in an xychart. The
-`after` of a task in a Gantt chart stays because every version that counts
-rejects `AFTER`. A treeView reads `ICON(…)` as part of a name and keeps it
-because some of the versions that count reject the changed form with `icon` (see
+as ids; the `LEFT` and the `OF` of a note on the left in a state diagram; the
+keys `PK` and `FK` of an attribute in an ER diagram; the tags `done` and `crit`
+in a Gantt chart; and `horizontal` in an xychart. The `after` of a task in a
+Gantt chart stays because every version that counts rejects `AFTER`. A treeView
+reads `ICON(…)` as part of a name and keeps it because some of the versions that
+count reject the changed form with `icon` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 An ER diagram keeps `direction`, its value, `subgraph`, and `end` as written
 too: some versions that count have no direction line and read `direction tb` as
