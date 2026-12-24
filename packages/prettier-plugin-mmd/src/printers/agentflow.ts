@@ -20,7 +20,7 @@ import {
   agentflowDropsSeparatorsBeforeComments,
   agentflowStatements,
   classifyAgentflowStatement,
-  findNamePrintedEnd,
+  findHeadingNameEnd,
   isDroppedAtTopLevel,
   layoutStatement,
   layoutContainerHeader,
@@ -305,7 +305,7 @@ function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
   switch (statement.type) {
     case "AgentflowConnectorStatement":
       return statement.title === null && statement.data.length === 0
-        ? findNamePrintedEnd(source, statement.name)
+        ? findHeadingNameEnd(source, statement.name)
         : statement.range[1]
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":
@@ -343,7 +343,7 @@ function findContainerHeaderEnd(
   // Agentflow end/global take ASCII spaces and tabs only, never LF. Names
   // with erased click/empty parts keep their entire span and continuation
   // columns (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
-  return findNamePrintedEnd(source, container.name)
+  return findHeadingNameEnd(source, container.name)
 }
 
 /**

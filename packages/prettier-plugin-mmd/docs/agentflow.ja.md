@@ -325,16 +325,14 @@ mermaid.js がそこの空白を trim するからです。
 [fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-名前をディレクティブかコメントが終わらせるときは、その後ろに書かれた空白を、
-[ディレクティブ](#directives)と同じく保ちます。
-隙間の中にディレクティブがあれば、その後ろに空白があるかどうかを保ち、
+名前を終わらせるディレクティブや、
+名前とタイトルやデータブロックの間のディレクティブは、
+[ディレクティブ](#directives)と同じように置きます。
+その前後のそれぞれに空白が書かれているかを保ち、
 書かれていればその空白は 1 つにします。
-ディレクティブの前の空白は、`[` がディレクティブから離れているあいだは、
-名前がディレクティブまで続くので、
-書かれたまま残します（`flow F   %%{init: {}}%% [T]` は変わりません）。
-`[` がディレクティブに接していると、名前はディレクティブの前で終わり、
-タイトルは名前に接するので、ディレクティブの前の空白は落とします。
-`flow H   %%{init: {}}%%[T]` は `flow H%%{init: {}}%%[T]` になります。
+mermaid.js が名前を読む前にディレクティブを取り除き、名前を trim するからです。
+`flow F   %%{init: {}}%% [T]` は `flow F %%{init: {}}%% ["T"]` に、
+`flow H   %%{init: {}}%%[T]` は `flow H %%{init: {}}%%["T"]` になります。
 
 [fixture: names-and-headings/name-heading-title-beside-directive]
 [fixture: names-and-headings/name-heading-title-gap-run-beside-directive]
@@ -405,15 +403,23 @@ Prettier は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 その文字の前の空白は、名前の内側に残ります。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
-行の規則が無視する `;` が末尾にあるときは、その前後の空白とともに落とします。
-ディレクティブのない名前と同じです。
+単語の間にディレクティブを持つ名前は、
+末尾のディレクティブの手前まで書かれたまま残します。
+末尾のディレクティブは、単位の後のディレクティブと同じように置きます。
+前に空白が書かれていれば最初のものの前を空白 1 つにし、
+書かれていなければ接したままにします。
+最後のものの後の空白は、落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブを除くからです。
+`flow F   %%{init: {}}%%` の後に空白が 2 つ続くときは、
+`flow F %%{init: {}}%%` に印字します。
+そのような名前の末尾にある、行の規則が無視する `;` は、
+ディレクティブのない名前と同じく、その前後の空白とともに落とします。
 `accDescr {style:#x} flow F #%%{init: {}}%%;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `flow F #%%{init: {}}%%` に印字します。
 `;` の後に空白がないときと同じです。
-末尾のディレクティブも、その空白がないときと同じ形で並べ、その前の空白は、
-ほかの名前の末尾と同じく落とします。
 `flow F%% style:#x %%{init: {}}%%;` の後に空白が 2 つ続くときは、
-`flow F%% style:#x%%{init: {}}%%` に印字します。
+`flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
@@ -422,7 +428,7 @@ Prettier は、
 [fixture: containers/end-name-not-greedy]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
-[fixture: names-and-headings/name-directive-trailing-kept]
+[fixture: names-and-headings/name-directive-trailing-dropped]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
@@ -442,13 +448,13 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;  %% c` は、コメントの前を空白 1 つにして、
 `flow Front fin %%{init: {}}%% %% c` に印字します。
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
-`flow Front fin%%{init: {}}%%` に印字します。
+`flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
 空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
 `flow Front fin %%{init: {}}%% ; ;  %% c` は、
-`flow Front fin%%{init: {}}%%` と、次の行の `; %% c` に印字します。
+`flow Front fin %%{init: {}}%%` と、次の行の `; %% c` に印字します。
 最上位では、印字はこの文を落とします。
 そのため、
 `connector C fin %%{init: {}}%% ; ;  %% c` は
@@ -457,8 +463,6 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も、
 それを落とします。
-ディレクティブの前の最後の語が `end` か `global` の名前は、その空白を残します。
-`;` があってもなくても、そのキーワードが空白を取るからです（下を参照）。
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
@@ -596,7 +600,7 @@ connector の見出しのときも同じです。
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
 `accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
-`flow F%%{init: {}}%%;;` と印字します。
+`flow F %%{init: {}}%%;;` と印字します。
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture: names-and-headings/heading-nonentity-gap-before-directive-and-kept-semicolons]

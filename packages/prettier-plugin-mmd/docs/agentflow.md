@@ -300,15 +300,12 @@ another figure (see
 names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
-A directive or a comment that ends the name keeps the whitespace written after
-it, as under [Directives](#directives), and a directive inside the gap keeps
-whether whitespace was written after it: that whitespace becomes one space. The
-whitespace before the directive stays as written while the `[` is apart from the
-directive, since the name then runs through the directive
-(`flow F   %%{init: {}}%% [T]` is not changed). When the `[` touches the
-directive, the name ends before the directive and the title touches the name, so
-the whitespace before the directive is dropped (`flow H   %%{init: {}}%%[T]` is
-printed `flow H%%{init: {}}%%[T]`).
+A directive that ends the name, or stands between the name and its title or data
+block, is placed as under [Directives](#directives): whether whitespace was
+written on each side of it is kept, and that whitespace becomes one space, since
+mermaid.js removes the directive before it reads the name and trims the name.
+`flow F   %%{init: {}}%% [T]` is printed `flow F %%{init: {}}%% ["T"]`, and
+`flow H   %%{init: {}}%%[T]` is printed `flow H %%{init: {}}%%["T"]`.
 
 [fixture: names-and-headings/name-heading-title-beside-directive] [fixture:
 names-and-headings/name-heading-title-gap-run-beside-directive] [test:
@@ -370,15 +367,19 @@ the spaces after one go, and the spaces before it stay. Spaces and tabs after a
 final U+2028 or U+2029 end the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them; spaces
 before either name character remain inside the name. A name that holds a
-directive stays as written up to its end, but a `;` that the line rule ignores
-at its end, with the whitespace around it, goes with it, as it does from a name
-without a directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by
-two spaces is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it
-is without the whitespace after the `;`. The directives at its end then stand as
-they do without that whitespace: the whitespace before them is dropped, as at
-the end of any name, so `flow F%% style:#x %%{init: {}}%%;` followed by two
-spaces is printed `flow F%% style:#x%%{init: {}}%%`, and so is the same text
-with a tab, or a space before the `;`, after the `;`.
+directive between its words stays as written up to the directives at its end.
+Those stand as directives after a unit do: with one space before the first where
+whitespace was written before it, and touching where none was, and the
+whitespace after the last is dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
+at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
+printed `flow F %%{init: {}}%%`. A `;` that the line rule ignores at the end of
+such a name goes with the whitespace around it, as it does from a name without a
+directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by two spaces
+is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it is without
+the whitespace after the `;`, and `flow F%% style:#x %%{init: {}}%%;` followed
+by two spaces is printed `flow F%% style:#x %%{init: {}}%%`, and so is the same
+text with a tab, or a space before the `;`, after the `;`.
 
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
 U+2029 and spaces at the end of a connector name] [fixture:
@@ -386,7 +387,7 @@ trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
 names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
-names-and-headings/name-directive-trailing-kept] [fixture:
+names-and-headings/name-directive-trailing-dropped] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
@@ -413,18 +414,16 @@ the name only because the `;` ends it, and trims: the name is printed as the
 text without the `;` is. So `flow Front fin %%{init: {}}%% ;  %% c` is printed
 `flow Front fin %%{init: {}}%% %% c`, with the one space before a comment, and
 `flow Front fin %%{init: {}}%% ;` followed by a line break or by a statement is
-printed `flow Front fin%%{init: {}}%%`, the directive at the end of the name
+printed `flow Front fin %%{init: {}}%%`, the directive at the end of the name
 standing as it does above. A second `;` is a statement of its own in the body of
 a `flow` or a `global`, an empty statement, which stands on a line of its own
 with what follows it on its line (see [Semicolons](#semicolons)):
 `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
-`flow Front fin%%{init: {}}%%`, and `; %% c` on the next line. At the top level
+`flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
 `connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have): the
-[Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too. A name
-whose last word before the directive is `end` or `global` keeps that whitespace,
-which the keyword takes with or without the `;` (see below).
+[Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too.
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
@@ -574,7 +573,7 @@ Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
 as `a;`, so `accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
-`accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F%%{init: {}}%%;;`.
+`accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F %%{init: {}}%%;;`.
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture:

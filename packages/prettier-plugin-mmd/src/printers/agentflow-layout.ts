@@ -111,8 +111,8 @@ export function layoutContainerHeader(
   let nameStart = name.range[0]
   let nameEnd = name.range[1]
   const rules = new Map<number, GapRule>()
-  // The directives that end a name from which the printer drops a `;` and the
-  // whitespace around it (see below); they are no text of the name atom.
+  // The directives that end a name; they are no text of the name atom, so
+  // that they stand as directives after a unit do (see below).
   let endingDirectives: readonly Atom[] = []
   // Only an ordinary single-fragment heading shares flowchart's heading
   // rules. Erased click/empty forms and their context-exit gaps are Name text
@@ -136,20 +136,24 @@ export function layoutContainerHeader(
     // The data block of a heading without a title touches the name, whose
     // trailing whitespace mermaid.js trims, as the `[` of a title does; the
     // end of a heading with neither is trimmed the same way, since the flow
-    // is the same flow with or without it. A name that holds a directive or a
-    // comment is kept as written (docs/agentflow.md, Names and headings).
+    // is the same flow with or without it. The directives that end the name
+    // stand as directives after a unit do (docs/agentflow.md, Names and
+    // headings).
     const holdsNoTrivia =
       findTriviaBetween(source, name.range[0], name.range[1]).length === 0
-    const touchesData =
-      node.title === null && node.data.length > 0 && holdsNoTrivia
-    if (node.title !== null || touchesData) {
+    if (node.title !== null || node.data.length > 0) {
       if (holdsNoTrivia) {
         nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
-        // A name with trivia keeps its authored gap before the last item;
-        // only its written trailing padding is exterior to that item.
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        endingDirectives = findEndingDirectives(source, nameStart, nameEnd)
+        nameEnd = findTextEndBefore(
+          source,
+          nameStart,
+          nameEnd,
+          endingDirectives,
+        )
       }
     } else if (holdsNoTrivia) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
@@ -181,13 +185,21 @@ export function layoutContainerHeader(
     } else if (node.title === null && node.data.length === 0) {
       // A name that holds a directive or a comment keeps its text as written,
       // but a `;` that the printer drops is no text of the name, nor are the
-      // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`).
+      // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`), and
+      // neither are the directives at its end.
       const before = readNameBeforeDroppedSemicolon(source, name, nameStart)
       if (before !== undefined) {
         nameEnd = before.end
         endingDirectives = before.endingDirectives
-        const first = endingDirectives.at(0)
-        if (first !== undefined) rules.set(first.start, "none")
+      } else {
+        const headingEnd = findHeadingNameEnd(source, name)
+        endingDirectives = findEndingDirectives(source, nameStart, headingEnd)
+        nameEnd = findTextEndBefore(
+          source,
+          nameStart,
+          headingEnd,
+          endingDirectives,
+        )
       }
     }
     // A whitespace-only name still needs its written character.
@@ -195,32 +207,22 @@ export function layoutContainerHeader(
       nameStart = name.range[0]
       nameEnd = name.range[1]
     }
-    if (touchesData) rules.set(node.data[0].range[0], "none")
-    if (node.title !== null) {
-      // The `[` of the title touches the name, as in a flowchart, unless a
-      // directive or comment ends the name: the whitespace after it is kept
-      // as under Directives.
-      const lastTrivia = findTriviaBetween(source, name.range[0], nameEnd).at(
-        -1,
+    if (node.title !== null || node.data.length > 0) {
+      // The `[` of a title and the `@{` of a data block touch the name, as in
+      // a flowchart. A directive or a comment between them keeps the
+      // whitespace around it (docs/agentflow.md, Directives).
+      touchUnlessTrivia(
+        source,
+        nameEnd,
+        findSuffixStart(source, node, name),
+        rules,
       )
-      if (lastTrivia?.range[1] !== nameEnd) {
-        rules.set(
-          expectToken(
-            findStructuralToken(source, name.range[1]),
-            "the heading title opener",
-          ).range[0],
-          "none",
-        )
-      }
     }
   } else if (name.parts.length > 1) {
     const suffixStart =
-      node.title === null
-        ? node.data[0]?.range[0]
-        : expectToken(
-            findStructuralToken(source, name.range[1]),
-            "the heading title opener",
-          ).range[0]
+      node.title === null && node.data.length === 0
+        ? undefined
+        : findSuffixStart(source, node, name)
     nameEnd = suffixStart ?? findNamePrintedEnd(source, name)
     // A click-context exit is outside the last Name fragment. Preserve its
     // exact character before a title/data suffix, including a physical LF;
@@ -234,7 +236,7 @@ export function layoutContainerHeader(
       findTriviaBetween(source, name.range[0], name.range[1]).length === 0
     ) {
       nameEnd = findNameTextEnd(source, nameStart, suffixStart)
-      rules.set(suffixStart, "none")
+      touchUnlessTrivia(source, nameEnd, suffixStart, rules)
     }
   }
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
@@ -261,6 +263,59 @@ export function layoutContainerHeader(
         atom.start >= name.range[1],
     ),
   }
+}
+
+/** Where the title or the first data block of a heading starts. */
+function findSuffixStart(
+  source: Source,
+  node: AgentflowFlowStatement | AgentflowConnectorStatement,
+  name: AgentflowName,
+): number {
+  return node.title === null
+    ? node.data[0].range[0]
+    : expectToken(
+        findStructuralToken(source, name.range[1]),
+        "the heading title opener",
+      ).range[0]
+}
+
+/**
+ * Lets the suffix at `suffixStart` touch the name that ends at `nameEnd`, where
+ * no directive or comment stands between them.
+ */
+function touchUnlessTrivia(
+  source: Source,
+  nameEnd: number,
+  suffixStart: number,
+  rules: Map<number, GapRule>,
+): void {
+  if (findTriviaBetween(source, nameEnd, suffixStart).length === 0)
+    rules.set(suffixStart, "none")
+}
+
+/**
+ * Where a heading that ends with its name is printed to. Spaces and tabs
+ * beside a directive at the end of the name are no text that stays with the
+ * name: the directive stands as one after a unit does. They stay with a name
+ * that ends like an entity before a `;`, which would join it without them
+ * (docs/agentflow.md, Names and headings).
+ */
+export function findHeadingNameEnd(
+  source: Source,
+  name: AgentflowName,
+): number {
+  const end = findNamePrintedEnd(source, name)
+  let textEnd = end
+  while (isSpaceOrTab(source.text[textEnd - 1])) textEnd--
+  const besideDirective =
+    findTriviaBetween(source, end, end + 1).at(0)?.type === "Directive" ||
+    findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
+      textEnd
+  if (!besideDirective) return end
+  return source.text[skipDirectivesAt(source, end)] === ";" &&
+    endsEntityName(source, textEnd)
+    ? end
+    : textEnd
 }
 
 /**
@@ -338,11 +393,7 @@ function readNameBeforeDroppedSemicolon(
     ? trimSpacesAndTabsBefore(source, nameStart, written - 1)
     : written
   const endingDirectives = findEndingDirectives(source, nameStart, end)
-  const first = endingDirectives.at(0)
-  const textEnd =
-    first === undefined
-      ? end
-      : trimSpacesAndTabsBefore(source, nameStart, first.start)
+  const textEnd = findTextEndBefore(source, nameStart, end, endingDirectives)
   if (!ignoredAtEnd) {
     if (endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
       return undefined
@@ -467,6 +518,21 @@ function skipDirectivesAt(source: Source, offset: number): number {
 }
 
 /**
+ * Where the text from `start` ends before `directives`, which end it at `end`.
+ */
+function findTextEndBefore(
+  source: Source,
+  start: number,
+  end: number,
+  directives: readonly Atom[],
+): number {
+  const first = directives.at(0)
+  return first === undefined
+    ? end
+    : trimSpacesAndTabsBefore(source, start, first.start)
+}
+
+/**
  * The directives that end the text from `start` to `end` as atoms: a run of
  * directives with only spaces and tabs between them, the last of which ends at
  * `end`; none where the text does not end in a directive.
@@ -498,10 +564,7 @@ function findEndingDirectives(
  * final LF already preserves a written LF exit (diagrams/agentflow.md, Names,
  * strings, and click text; docs/agentflow.md, Names and headings).
  */
-export function findNamePrintedEnd(
-  source: Source,
-  name: AgentflowName,
-): number {
+function findNamePrintedEnd(source: Source, name: AgentflowName): number {
   if (!endsWithClickFragment(source, name)) {
     const beforeComment = findCommentAfterDroppedSemicolon(source, name)
     if (beforeComment !== undefined) return beforeComment
