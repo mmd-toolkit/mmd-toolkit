@@ -92,6 +92,11 @@ export type LineBreakRule = "kept" | "joined"
 /** The atoms of a statement in source order, and the rules for their gaps. */
 export interface AtomLayout {
   /**
+   * The starts of the atoms that start a line of their own, also where the
+   * source has no line break before them.
+   */
+  readonly breaksBefore?: ReadonlySet<number>
+  /**
    * Structural forms replaced by the caller's planned drawing, never values.
    * They are disjoint and in source order: `readGap` searches them (see its
    * `omitted` option).
@@ -409,7 +414,10 @@ export function printAtoms(
           )
         }
         current.push(spaceFor(layout.rules.get(atom.start), previous, atom))
-      } else if (gap.breaksLine) {
+      } else if (
+        gap.breaksLine ||
+        layout.breaksBefore?.has(atom.start) === true
+      ) {
         let gapOffset = previous.end
         const braces = layout.descriptionBraces
         if (braces !== undefined && atom.start === braces.opening)
@@ -423,7 +431,13 @@ export function printAtoms(
           (braces.closing === undefined || atom.start <= braces.closing)
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
         const blankLimit = layout.blankLineLimits?.get(atom.start)
-        const stretches = gap.lines.length + 1
+        // A directive before the `}` on its line stands on a line of its own,
+        // as a line of the block, and the `}` on the line after it. Its line
+        // takes the empty lines of a line of the block, not those before the
+        // `}`.
+        const followsDirective =
+          atom.start === braces?.closing && gap.leading !== null
+        const stretches = gap.lines.length + (followsDirective ? 2 : 1)
         if (gap.trailing !== null) {
           current = [withTrailing(current, gap.trailing)]
           currentEndsWithWhitespace = gap.trailing.endsWithWhitespace
@@ -471,8 +485,23 @@ export function printAtoms(
         }
         if (atom.start === braces?.closing && openingIndentation !== undefined)
           lineIndentation = openingIndentation
+        if (followsDirective) {
+          const triviaIndentation = alignedIndentation ?? indentation.trivia
+          breakCurrentLine(
+            gap.blankAfter && limit !== 0,
+            false,
+            insideBraces && triviaIndentation !== undefined
+              ? triviaIndentation + unit
+              : triviaIndentation,
+            insideBraces,
+          )
+          // Nothing follows the directive on its line, so it takes no space
+          // after it.
+          current = [gap.leading.doc]
+          currentEndsWithWhitespace = gap.leading.endsWithWhitespace
+        }
         breakCurrentLine(
-          gap.blankAfter && limit !== 0,
+          !followsDirective && gap.blankAfter && limit !== 0,
           atom.start === braces?.closing && openingOutdented !== undefined
             ? openingOutdented
             : layout.outdented.has(atom.start),
@@ -487,7 +516,8 @@ export function printAtoms(
               limit,
             )
           : undefined
-        if (gap.leading !== null) current = [withLeading(gap.leading, "")]
+        if (!followsDirective && gap.leading !== null)
+          current = [withLeading(gap.leading, "")]
       } else if (gap.trailing !== null || gap.leading !== null) {
         // mermaid.js removes a directive and a `;` that the line rule ignores
         // from the text, so the gap follows its ordinary rule as if they were
