@@ -17838,17 +17838,22 @@ the argument is free text that takes the `}` and the text after it up to the
 next U+2028 or U+2029, or else the rest of the text, and the block is not
 closed: flowchart, swimlane, agentflow, sequence, state, and xychart read it as
 a block with an empty description, treeView reads `accDescr {` as the name of a
-node, and the other diagram types reject it. The formatter keeps every line of
-the block after the opening line as written where the `}` goes on the line of
-the directive. There too, the whitespace that the directive takes after a word
-argument at the end of a line is left out. Where the directive takes the `}`, it
-prints the line of the directive at the level of the statement, and agentflow
-keeps the block as written.
+node, and the other diagram types reject it. Where the `}` goes on the line of
+the directive, the lines of the block are printed as the lines of any block, the
+line of the directive among them, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one level deeper
+than the statement, as Prettier prints the lines inside a block; what goes on
+that line stays as written. Where another statement follows the `}` on that
+line, every line of the block after the opening line is kept as written. There
+too, the whitespace that the directive takes after a word argument at the end of
+a line is left out. Where the directive takes the `}`, it prints the line of the
+directive at the level of the statement, and agentflow keeps the block as
+written.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture:
 flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]

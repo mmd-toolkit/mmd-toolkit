@@ -3702,10 +3702,10 @@ a line `%%{x`, a line `b`, and a line `}`, the name of the directive is `x`, its
 argument is `b`, and the `}` goes on the line of the directive with the
 indentation before it. The line of the directive itself is printed as any other
 directive line of the block, as above. Inside a subgraph it stands where the
-other lines of its kind do: at the start of the block it stands one level inside
-the block, and among the lines of text it stays as written. Where the closer
-goes on the line of the directive, it also keeps every line of the block after
-the opening line as written, at the top level and inside a subgraph.
+other lines of its kind do: at the start and at the end of the block it stands
+one level inside the block, and among the lines of text it stays as written.
+Where the closer goes on the line of the directive, that line is at the end of
+the block.
 
 [fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
@@ -3716,7 +3716,7 @@ the opening line as written, at the top level and inside a subgraph.
 [fixture:
 multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
 [fixture:
-multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]
+multi-line-values/accdescr-block-subgraph-unclosed-directive-line-before-the-closer-aligned]
 [fixture:
 multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture:

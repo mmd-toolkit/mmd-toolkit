@@ -2342,15 +2342,16 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ブロックの頭と終わりでは 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
 ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。

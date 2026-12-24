@@ -17809,14 +17809,19 @@ ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 flowchart、swimlane、agentflow、sequence、state、xychart は、
 説明が空のブロックとして読み、
 treeView は `accDescr {` をノードの名前として読み、ほかの図種は拒否します。
-整形器は、`}` がディレクティブの行に乗るときは、
-開く行より後のブロックの行をすべて書かれたまま残します。
+`}` がディレクティブの行に乗るとき、ブロックの行は、ディレクティブの行も含めて、
+ほかのブロックの行と同じく印字し、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により文より 1 段深く置きます。
+Prettier がブロック内の各行をその深さに置くためです。
+その行に乗るものは書かれたまま残します。
+その行の `}` の後に別の文が続くときは、
+開く行より後の行をすべて書かれたまま残します。
 ディレクティブが `}` を取り込むときは、ディレクティブの行を文の段に印字し、
 agentflow はブロックを書かれたまま残します。
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
 [fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]

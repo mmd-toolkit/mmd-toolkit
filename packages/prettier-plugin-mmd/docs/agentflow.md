@@ -2373,19 +2373,19 @@ directive that is not closed is read and printed as in
 [Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
 it goes on its line and stays as written, the line of the directive is printed
 as any other directive line of the block, and in a flow it stands where the
-other lines of its kind do: at the start of the block one level inside the
-block, and among the lines of text as written. In a global body, the text of
-such a block decides the members of a later flow (a text `X` leaves the node `X`
-out of a later flow that holds it). The formatter keeps the columns of its later
-lines and the empty lines among them as written, and aligns its first line of
-text and drops the empty lines at its start and at its end, which the text of
-the members does not hold.
+other lines of its kind do: at the start and at the end of the block one level
+inside the block, and among the lines of text as written. In a global body, the
+text of such a block decides the members of a later flow (a text `X` leaves the
+node `X` out of a later flow that holds it). The formatter keeps the columns of
+its later lines and the empty lines among them as written, and aligns its first
+line of text and drops the empty lines at its start and at its end, which the
+text of the members does not hold.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
 accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
 accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
-accessibility/flow-description-unclosed-directive-line-kept] [fixture:
-accessibility/global-description-blank-lines-kept] [fixture:
+accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/global-description-blank-lines-kept] [fixture:
 accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
 accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
 accessibility/flow-description-comment-line-between-text-lines-is-text]

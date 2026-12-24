@@ -3897,11 +3897,9 @@ Prettier が関数本体の文の頭と終わりに空行を印字しない形�
 ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
 subgraph の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
-書かれたまま残します。
-また、閉じ括弧がディレクティブの行に乗るときは、
-トップレベルでも subgraph の中でも、
-開く行より後のブロックの行をすべて書かれたまま残します。
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
+閉じ括弧が乗るディレクティブの行は、ブロックの終わりの行です。
 
 [fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
@@ -3911,7 +3909,7 @@ subgraph の中では、その行はほかの同じ種類の行と同じ所に�
 multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
-[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-before-the-closer-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture: multi-line-values/accdescr-block-unclosed-directive-free-text-argument]
 [corpus fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines]

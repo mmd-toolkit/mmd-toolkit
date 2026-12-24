@@ -2314,20 +2314,21 @@ A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
 which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
-any other directive line of the block, as above. At the start of the block it
-stands one level inside the block, and among the lines of text it stays as
-written, but for the whitespace at the end of its line after a word argument.
+any other directive line of the block, as above. At the start and at the end of
+the block it stands one level inside the block, and among the lines of text it
+stays as written, but for the whitespace at the end of its line after a word
+argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 A separate `}` stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it

@@ -2551,7 +2551,7 @@ flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく�
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
 flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、テキストの行の間では、
 書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
@@ -2562,7 +2562,7 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/global-description-membership-kept]
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
-[fixture: accessibility/flow-description-unclosed-directive-line-kept]
+[fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility/global-description-blank-lines-kept]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
