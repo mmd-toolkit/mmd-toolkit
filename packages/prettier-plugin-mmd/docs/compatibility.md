@@ -10133,7 +10133,7 @@ These stay as written:
   runs in these. The label of a block of a block diagram and the title of a
   subgraph of a flowchart and of a flow of an agentflow diagram, which
   mermaid.js can draw as HTML, keep them where they hold a `<pre>`, a
-  `<textarea>`, or a tag that holds `white-space`. So does the icon text of a
+  `<textarea>`, or a tag and a `style` attribute. So does the icon text of a
   service of an architecture diagram, and the text of a message and of a note
   and the name after `as` of a sequence diagram where it holds a `$$…$$`
   formula, which mermaid.js draws as HTML too; these keep them also where they
@@ -10143,14 +10143,17 @@ These stay as written:
   `<` that ASCII letters follow, its name, written in either case. Some version
   that counts draws another figure than for one space for a run inside a `<pre>`
   of a label, of an icon text, or of a text with a formula, and beside a `<br/>`
-  in a title of an architecture diagram. Another tag keeps no run: the figure
-  was the same with a run and with one space in a `<b>`, an `<i>`, a `<code>`,
-  and a `<p>` in each of these texts, and beside a `<br/>` in a block label and
-  in a title of a subgraph or of a flow. In every other text a `<` is a
-  character like any other and keeps no run: the figure was the same with a run
-  and with one space beside it in every version that counts for the type, in the
-  class of a `class` statement of a block diagram and the color of a `rect` too,
-  where the SVG differs only in the whitespace inside the value of an attribute.
+  in a title of an architecture diagram. A `style` attribute can declare
+  `white-space`, also after an attribute whose value holds a `>` and with a CSS
+  escape in the name of the property, so the formatter keeps the runs without
+  reading the declarations. Another tag keeps no run: the figure was the same
+  with a run and with one space in a `<b>`, an `<i>`, a `<code>`, and a `<p>` in
+  each of these texts, and beside a `<br/>` in a block label and in a title of a
+  subgraph or of a flow. In every other text a `<` is a character like any other
+  and keeps no run: the figure was the same with a run and with one space beside
+  it in every version that counts for the type, in the class of a `class`
+  statement of a block diagram and the color of a `rect` too, where the SVG
+  differs only in the whitespace inside the value of an attribute.
 
   [fixture: architecture/text-icons/icon-text-tag-runs-kept] [fixture:
   architecture/label-content/group-title-tag-runs-kept] [fixture:
@@ -10159,6 +10162,9 @@ These stay as written:
   agentflow/containers/flow-title-tag-runs-kept] [fixture:
   block/shapes/label-textarea-tag-runs-kept] [fixture:
   block/shapes/label-white-space-tag-runs-kept] [fixture:
+  block/shapes/label-style-after-angle-bracket-tag-runs-kept] [fixture:
+  block/shapes/label-escaped-style-property-tag-runs-kept] [fixture:
+  block/shapes/label-style-attribute-tag-runs-kept] [fixture:
   block/shapes/label-bold-tag-runs-collapsed] [fixture:
   block/shapes/label-line-break-tag-runs-collapsed] [fixture:
   architecture/label-content/group-title-pre-tag-runs-collapsed] [fixture:

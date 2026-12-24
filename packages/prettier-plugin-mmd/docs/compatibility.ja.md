@@ -10198,7 +10198,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   一部のタグがあると連なりを残します。
   mermaid.js が HTML として描くことがある、block 図のブロックのラベルと、
   flowchart の subgraph のタイトルと agentflow 図のフローのタイトルは、`<pre>`、
-  `<textarea>`、`white-space` を含むタグがあるとき残します。
+  `<textarea>` があるときと、タグと `style` 属性があるとき残します。
   architecture 図のサービスのアイコンのテキストと、
   `$$…$$` の数式を持つ（mermaid.js が HTML として描く） sequence
   図のメッセージとノートのテキストと `as` の後の名前も同じで、
@@ -10211,6 +10211,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ラベル、アイコンのテキスト、数式を持つテキストの `<pre>` の中の連なりと、
   architecture 図のタイトルの `<br/>` の横の連なりは、対象にする版のどれかで、
   空白 1 つとは別の図を描きます。
+  `style` 属性は、値に `>` を持つ属性の後でも、
+  プロパティの名前を CSS のエスケープで書いても、
+  `white-space` を宣言できるので、整形器は宣言を読まずに連なりを残します。
   ほかのタグは連なりを残しません。
   これらのテキストの `<b>`、`<i>`、`<code>`、`<p>` の中と、
   ブロックのラベルと subgraph やフローのタイトルの `<br/>` の横では、
@@ -10228,6 +10231,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/flow-title-tag-runs-kept]
   [fixture: block/shapes/label-textarea-tag-runs-kept]
   [fixture: block/shapes/label-white-space-tag-runs-kept]
+  [fixture: block/shapes/label-style-after-angle-bracket-tag-runs-kept]
+  [fixture: block/shapes/label-escaped-style-property-tag-runs-kept]
+  [fixture: block/shapes/label-style-attribute-tag-runs-kept]
   [fixture: block/shapes/label-bold-tag-runs-collapsed]
   [fixture: block/shapes/label-line-break-tag-runs-collapsed]
   [fixture: architecture/label-content/group-title-pre-tag-runs-collapsed]
