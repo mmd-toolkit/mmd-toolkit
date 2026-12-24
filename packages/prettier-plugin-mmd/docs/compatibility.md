@@ -9306,14 +9306,15 @@ the exceptions below, the types of the attributes of an ER diagram, the texts of
 a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
 `as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
 defined below), the labels, technologies, types, and descriptions among the
-arguments of a C4 diagram, the items of a Cynefin diagram, the literals of an
-ishikawa diagram, the labels of the fields of a packet diagram that are written
-with a single position or with a range whose two ends are the same and that has
-only whitespace and the `-` between them (`0-0`, which is printed as the
-position alone), the labels of the `set` and `union` statements of a Venn
-diagram, the links of a Wardley map, the names of a treemap, and the strings and
-special sequences of a railroad diagram. A string of spaces and tabs only is
-printed as one space: `["   "]` is printed `[" "]`.
+arguments of a C4 diagram, the items and the labels of the transitions of a
+Cynefin diagram, the tags of a gitGraph, the literals of an ishikawa diagram,
+the labels of the fields of a packet diagram that are written with a single
+position or with a range whose two ends are the same and that has only
+whitespace and the `-` between them (`0-0`, which is printed as the position
+alone), the labels of the `set` and `union` statements of a Venn diagram, the
+links of a Wardley map, the names of a treemap, and the strings and special
+sequences of a railroad diagram. A string of spaces and tabs only is printed as
+one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -9806,12 +9807,6 @@ These stay as written:
   [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
 
   [fixture: gantt/titles-and-sections/title-blank-kept]
-
-- The label of a transition of a Cynefin diagram (see
-  [Strings](./cynefin.md#strings)).
-
-  [fixture: cynefin/strings/transition-label-spaces-kept] [fixture:
-  cynefin/strings/transition-label-tabs-kept]
 
 - A text over several lines, and a text with a comment or the text of a `%%`, a
   directive, or a U+2028 or U+2029 in it, whose lines and marks mermaid.js reads

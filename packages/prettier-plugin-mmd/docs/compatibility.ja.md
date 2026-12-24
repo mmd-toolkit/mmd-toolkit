@@ -9403,8 +9403,8 @@ architecture 図のグループとサービスのラベルとアイコンのテ�
 ER 図の属性の型、sequence 図のテキスト（メッセージ、ノート、ブロック、box、
 `as` の後の説明。mermaid.js が折り返すものの、タブだけの連なりは、
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
-type、description、Cynefin 図の項目、ishikawa 図のリテラル、packet 図の、
-位置を 1 つだけ書いたフィールドと、
+type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
+ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
 Wardley マップのリンク、treemap の名前、
@@ -9886,11 +9886,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   （[同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)）。
 
   [fixture: gantt/titles-and-sections/title-blank-kept]
-
-- Cynefin 図の遷移のラベル（[Strings](./cynefin.ja.md#strings) を参照）。
-
-  [fixture: cynefin/strings/transition-label-spaces-kept]
-  [fixture: cynefin/strings/transition-label-tabs-kept]
 
 - 複数行のテキストと、コメントか `%%` のテキスト、ディレクティブ、
   U+2028 か U+2029 を含むテキスト。
