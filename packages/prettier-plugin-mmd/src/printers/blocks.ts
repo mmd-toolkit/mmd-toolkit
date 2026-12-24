@@ -308,10 +308,10 @@ export interface BlockRules<Statement extends Positioned> {
    * (diagrams/class.md, The statement context), so with indentation the text
    * would be rejected. After
    * a comment that takes the line breaks after it (see
-   * `keepsWhitespaceLineAfterComment`), it keeps the indentation as written:
-   * the whitespace that a removed directive leaves is a line of only
-   * whitespace, which ends what the comment takes, so the line may not gain
-   * or lose its indentation.
+   * `keepsWhitespaceLineAfterComment`), a line written without indentation
+   * keeps none: the whitespace that a removed directive leaves is a line of
+   * only whitespace, which ends what the comment takes, so the line may not
+   * gain or lose it.
    */
   readonly keepsDirectiveLinesUnindented: boolean
   /**
@@ -634,8 +634,8 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The indentation that a line of only directives keeps instead of the one
    * of the block, or undefined (see `BlockRules.keepsDirectiveLinesUnindented`):
-   * none after a line of only `%%`, and as written after a comment that takes
-   * the line breaks after it.
+   * none after a line of only `%%`, and none after a comment that takes the
+   * line breaks after it where the line has none.
    */
   function keptIndentation(
     afterMarker: boolean,
@@ -643,7 +643,9 @@ export function printBlock<Statement extends Positioned>(
     written: string,
   ): string | undefined {
     if (afterMarker) return ""
-    return rules.keepsDirectiveLinesUnindented && afterTakingComment
+    return rules.keepsDirectiveLinesUnindented &&
+      afterTakingComment &&
+      written === ""
       ? written
       : undefined
   }
