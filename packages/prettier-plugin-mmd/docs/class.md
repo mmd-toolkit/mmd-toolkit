@@ -1537,6 +1537,16 @@ generic spelling, classifier-related tails, and the runs between their words.
 
 [fixture: member-lines/return-type-runs-kept]
 
+A space or tab between the return type of a method and the `$` or `*` after it
+stays: 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw `+get() int $` differently from
+`+get() int$` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A method without a return type has no such gap: `+run() $` is printed `+run()$`,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a mark that
+modifies the one thing beside it touching that thing.
+
+[fixture: member-lines/method-return-type-classifier-gap-kept]
+
 The space before the comma in the parameters `a ,  b` stays, since every version
 of mermaid.js that counts draws different parameter text and geometry for `a, b`
 (see

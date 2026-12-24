@@ -1729,6 +1729,19 @@ mermaid.js は `<inter   face>` を HTML のタグとして読み、
 
 [fixture: member-lines/return-type-runs-kept]
 
+メソッドの戻り値の型と、その後ろの `$` や `*` の間の空白とタブは残します。
+11.7.0、11.17.2、12.0.0、12.3.0 は、
+`+get() int $` を `+get() int$` と違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+戻り値の型がないメソッドにはこの空白がなく、
+`+run() $` は `+run()$` と印字します。
+[決まり 1](./printed-form.ja.md#1-記号の横の空白) は、
+横の 1 つのものだけを修飾する記号を、そのものに接して置きます。
+
+[fixture: member-lines/method-return-type-classifier-gap-kept]
+
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
 引数のテキストと図形の形状を違って描くからです。
