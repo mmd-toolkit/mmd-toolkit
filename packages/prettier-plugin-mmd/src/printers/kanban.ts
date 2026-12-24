@@ -17,6 +17,7 @@ import {
   findCommentEndInLine,
   placeLeadingDirectives,
 } from "./indentation-lines.ts"
+import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt } from "./source.ts"
 
@@ -165,6 +166,9 @@ function lineBlockRules(
     // A class of whitespace only is printed as one space (kanban-layout.ts).
     endsWithPrintedSpace: ({ cssClass }) =>
       cssClass !== null && source.text.slice(...cssClass.range).trim() === "",
+    spacesCommentsBeforeSeparators: true,
+    writtenReplacements: (line) =>
+      findTouchingCommentSpaces(source, line.range[1]),
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
@@ -178,5 +182,10 @@ function lineBlockRules(
       findCommentEndInLine(source, offset) ?? offset,
     keptGapEnd: (start, end, beforeStatement) =>
       findKeptGapEnd(source, start, end, beforeStatement),
+    keptGapEdits: ([start]) =>
+      findTouchingCommentSpaces(source, start).map(({ range, text }) => ({
+        range,
+        replacement: text,
+      })),
   }
 }
