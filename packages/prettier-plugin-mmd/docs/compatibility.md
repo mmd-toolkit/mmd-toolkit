@@ -11887,9 +11887,9 @@ These stay as written:
   quadrant/titles-and-accessibility-statements/text-inner-whitespace-kept]
 
 - The arguments of a C4 statement that are not a label, a technology, a type, or
-  a description (the sprite, the tags, the link), and a named attribute at
-  another place than its own, which mermaid.js reads in a way that depends on
-  the place (see [Argument forms](./c4.md#argument-forms)). A run in one of
+  a description (the sprite, the tags, the link), and a named attribute other
+  than `$label`, `$techn`, `$type`, and `$descr`, or one of these at the place
+  of an alias (see [Argument forms](./c4.md#argument-forms)). A run in one of
   these values stays as written.
 
   [fixture: c4/named-attributes/named-text-places-runs-collapsed] [fixture:
@@ -16070,9 +16070,9 @@ mindmap/shapes/markdown-string] [fixture: kanban/quotes/labels-without-quotes]
 [fixture: kanban/quotes/labels-that-need-quotes]
 
 In a C4 diagram the alias of an element or a boundary, and the two ends of a
-relationship and of `UpdateRelStyle`, are printed without quotes where they are
-ASCII letters, digits, `_`, `-`, and `.`, with spaces between them, and a `,`
-follows them right away; the label, the technology, the type, and the
+relationship and of `UpdateRelStyle`, are printed without quotes where a `,`
+follows them right away and the text without quotes is read the same, as
+[Quotes](./c4.md#quotes) says; the label, the technology, the type, and the
 description of an element are printed in quotes. An argument without quotes runs
 to the next `,`, and mermaid.js reads a string only after ASCII spaces, so an
 alias that a space, a tab, a line break, or another string follows, and the last
@@ -20839,14 +20839,21 @@ c4/accessibility-lines/acc-colon-comment]
 
 A comment that ends the line of a call, of the header, of the opening line of a
 boundary, of the `}` that closes one, or of the `}` of an `accDescr {` block
-retains its complete following gap, including whitespace-only recovery lines and
-the terminal gap; after a comment on a line of its own, and after the `%%` text
-of a `title`, `accTitle:`, `accDescr:`, or `accDescription` line, the gap is the
-ordinary one. Before a following statement, a whitespace-only recovery line
-after a comment on a call, on the header, on the opening line of a boundary, or
-on the `}` that closes a boundary stays: the comment takes the line break, and
-every version that counts rejects the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
+retains its following gap, including whitespace-only recovery lines; after a
+comment on a line of its own, and after the `%%` text of a `title`, `accTitle:`,
+`accDescr:`, or `accDescription` line, the gap is the ordinary one. So is a gap
+that holds only lines of indented directives, one of only spaces, tabs, and line
+breaks at the end of the diagram, and one after the `}` of an `accDescr {` block
+with a text: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) then
+prints a line empty, or leaves it out before a closing brace and at the end, and
+every version that counts draws the same. Where a level has no width
+(`tabWidth: 0` without `useTabs`), the block has no indentation to give, and a
+gap with lines of directives stays as written there, since mermaid.js rejects a
+line of a directive without indentation. Before a following statement, a
+whitespace-only recovery line after a comment on a call, on the header, on the
+opening line of a boundary, or on the `}` that closes a boundary stays: the
+comment takes the line break, and every version that counts rejects the form
+that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
@@ -20860,10 +20867,13 @@ that stretch keep whether they hold whitespace, a run becoming one space, and
 the rest of the segment follows the ordinary rules of this diagram. Indentation
 and exterior trailing whitespace remain printer whitespace.
 
-[fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
-[fixture: c4/blank-lines/comment-blank-after] [fixture:
-c4/final-newline/comment-eof-gap] [fixture:
-c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
+[fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
+c4/indentation/zero-width-directive-after-call-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-opening-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-closing-comment] [fixture:
+c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery] [fixture:
+c4/blank-lines/comment-blank-after] [fixture: c4/final-newline/comment-eof-gap]
+[fixture: c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
 c4/line-rule-and-semicolons/semicolon-suffix-spacing] [fixture:
 c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments]
 

@@ -11850,8 +11850,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: quadrant/titles-and-accessibility-statements/text-inner-whitespace-kept]
 
 - C4 の文の引数のうち、label、technology、type、description でないもの（sprite、
-  tags、リンク）と、本来の位置にない名前付き属性。
-  mermaid.js の読み方は、その場所によって変わります。
+  tags、リンク）と、`$label`、`$techn`、`$type`、`$descr` 以外の名前付き属性、
+  別名の位置にあるこれら 4 つの名前付き属性。
   （[引数の形](./c4.ja.md#引数の形)を参照してください）。
   これらの値の中の連なりは、書かれたまま残します。
 
@@ -16074,8 +16074,8 @@ markdown 文字列でなくなるため、
 [fixture: kanban/quotes/labels-that-need-quotes]
 
 C4 図では、要素や境界の alias と、関係や `UpdateRelStyle` の両端は、
-ASCII の英字、数字、`_`、`-`、`.` と、それらの間の空白からなり、
-直後に `,` が続く場合に、引用符なしで印字します。
+直後に `,` が続き、引用符を外しても同じに読まれる場合に、
+引用符なしで印字します（[Quotes](./c4.ja.md#quotes)）。
 label、technology、type、要素の description は、引用符で囲んで印字します。
 引用符のない引数は次の `,` まで続き、
 mermaid.js は ASCII の空白の後でだけ文字列を読むため、空白、タブ、改行、
@@ -20852,10 +20852,19 @@ Prettier がブロック内の各行をその深さに置くためです。
 
 呼び出しの行、見出しの行、境界を開く行、境界を閉じる `}` の行、
 `accDescr {` ブロックの `}` の行を終えるコメントの後は、
-復帰用の空白行と末尾の隙間も含めて全体を保ちます。
+復帰用の空白行も含めて全体を保ちます。
 単独のコメントの後と、`title`、`accTitle:`、`accDescr:`、
 `accDescription` の行を終える `%%` のテキストの後の隙間は、
 通常の空行と同じに扱います。
+字下げしたディレクティブの行だけがある隙間も同じです。
+図の末尾の空白、タブ、改行だけの隙間と、
+中身のある `accDescr {` ブロックの `}` の後の隙間も同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、行は空にするか、
+閉じ括弧の前と末尾では落とし、対象にするどの版も同じに描きます。
+1 段の幅がないとき（`useTabs` なしの `tabWidth: 0`）は、
+ブロックに与える字下げがないので、
+ディレクティブの行がある隙間は書かれたまま残します。
+mermaid.js が、字下げのないディレクティブの行を拒否するためです。
 後に文が続く場合、呼び出し、見出し、境界を開く行、
 境界を閉じる `}` の行のコメントの後では、空白だけの行を保ちます。
 コメントが改行を取るため、
@@ -20877,6 +20886,10 @@ Prettier がブロック内の各行をその深さに置くためです。
 範囲の外は、この図種の通常の規則に従います。
 字下げと値の外の末尾空白は印字処理が整えます。
 
+[fixture: c4/indentation/zero-width-directive-after-header-comment]
+[fixture: c4/indentation/zero-width-directive-after-call-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-opening-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-closing-comment]
 [fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
 [fixture: c4/blank-lines/comment-blank-after]
 [fixture: c4/final-newline/comment-eof-gap]
