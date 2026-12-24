@@ -118,6 +118,9 @@ level of the class, as Prettier prints the lines inside a block, and a comment
 before the closing `}` on a line of its own.
 
 [fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
+member-bodies/comment-and-directives-before-closing-brace] [fixture:
+member-bodies/directive-only-before-closing-brace] [fixture:
+member-bodies/one-line-body-directive-before-closing-brace] [fixture:
 member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
 

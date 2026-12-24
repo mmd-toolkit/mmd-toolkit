@@ -130,6 +130,9 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 Prettier は、閉じる `}` の前のコメントも、行に単独で印字します。
 
 [fixture: member-bodies/directive-before-closing-brace-own-line]
+[fixture: member-bodies/comment-and-directives-before-closing-brace]
+[fixture: member-bodies/directive-only-before-closing-brace]
+[fixture: member-bodies/one-line-body-directive-before-closing-brace]
 [fixture: member-bodies/split]
 [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
