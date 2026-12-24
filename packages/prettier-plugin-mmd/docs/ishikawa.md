@@ -86,28 +86,24 @@ ishikawa
 
 Indentation is AST depth times one configured step: the header has depth zero,
 the root depth one, and each child one greater than its parent. This holds where
-the written indentation shows the tree by nesting alone: each node is deeper
-than the nearest node before it that is less deep, up to the root, and a root on
-the line of the header has the whitespace between the header and its text as its
-indentation. Such an indentation reproduces the same ordered tree without
-importing written widths.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these depths:
-the header opens a block with no closing line, as the key of a YAML mapping
-does, and so does each node that has children, so each line stands one level
-deeper than the line that opens its block, as Prettier prints the lines of a
-nested mapping in YAML.
+11.13.0 reads the same tree from the written whitespace: that version takes the
+level of a node from how far right of the root it stands, one column at least,
+with the whitespace between the header and its text as the column of a root on
+the line of the header. Such an indentation is written again by depth without
+moving a node. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+these depths: the header opens a block with no closing line, as the key of a
+YAML mapping does, and so does each node that has children, so each line stands
+one level deeper than the line that opens its block, as Prettier prints the
+lines of a nested mapping in YAML.
 
 [fixture: ishikawa/indentation/indent-flatten-unsafe] [fixture:
 ishikawa/indentation/indent-sibling-causes] [fixture:
+ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-zero-unclamped-unsafe]
 
-Where it does not, the nodes keep the whitespace written before them, and a root
-on the line of the header stays there: a cause that is clamped to the root, a
-cause at the column of the root, or of the whitespace after the header, a cause
-not deeper than the nearest node before it that it follows, and a root deeper
-than its causes. The specification reads them as children of the root, while
-some of the versions that count draw the text printed by depth differently from
-the written text, and the others draw both the same (see
+Where it reads another tree, the nodes keep the whitespace written before them,
+and a root on the line of the header stays there: printed by depth, 11.13.0
+would draw the diagram differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every
@@ -119,7 +115,6 @@ version that counts rejects such a root, so the indentation decides no drawing
 ishikawa/indentation/indent-clamped] [fixture:
 ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-relative-zero] [fixture:
-ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-tabs-irregular-kept] [fixture:
 ishikawa/root-indentation/root-deeper] [fixture:
 ishikawa/root-indentation/root-zero-alternative] [fixture:
@@ -177,10 +172,8 @@ R
 
 An ordinary header-line root moves whole to its own depth-one line, including
 glued punctuation, fallback suffixes, percent text and semicolons, where the
-written indentation shows the tree by nesting alone (see
-[Indentation](#indentation)); where a cause is not deeper than the whitespace
-between the header and the root, the root stays on the line of the header and
-the causes keep their indentation.
+nodes are printed by depth (see [Indentation](#indentation)); where they keep
+their indentation, the root stays on the line of the header.
 
 [fixture: ishikawa/root-on-header-line/header-root-irregular-kept] [fixture:
 ishikawa/root-on-header-line/header-root-directive-irregular-kept]
@@ -220,9 +213,9 @@ ishikawa
 ### Root indentation
 
 An ordinary root stands one configured positive step below the header where the
-written indentation shows the tree by nesting alone, as when it is shallower
-than all causes or has none. A root deeper than its causes keeps the whitespace
-written before it, and so do the causes (see [Indentation](#indentation)).
+nodes are printed by depth, as when it is shallower than all causes or has none.
+Where the nodes keep their indentation, the root keeps the whitespace written
+before it too (see [Indentation](#indentation)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
 header opens a block with no closing line, and the root, a line inside it,
 stands one level deeper, as Prettier prints the lines inside a block.

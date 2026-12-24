@@ -52,10 +52,10 @@ statements and standalone comments/directives one configured step below the
 header, as Prettier prints the lines inside a block. `tabWidth: 0` gives zero
 spaces; `useTabs` gives one tab even at width zero, because info columns have no
 grammatical meaning. Value continuation columns, hidden interiors/closers and
-retained prefixes follow their preservation rules. YAML uses the shared positive
-minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
-a block scalar whose text line is not indented is rejected, as in `---`,
-`title: |`, `T`, `---`, and `info`.
+the hidden forms of a retained prefix follow their preservation rules. YAML uses
+the shared positive minimum. The reason is the one of
+[Frontmatter](./compatibility.md#frontmatter): a block scalar whose text line is
+not indented is rejected, as in `---`, `title: |`, `T`, `---`, and `info`.
 
 [fixture: info/indentation/indent-default]
 
@@ -577,7 +577,7 @@ and continuation columns. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Retained prefixes and protected segments override alignment.
+starts with `*`. Protected segments override alignment.
 
 [fixture: info/comments/comments-align] [fixture:
 info/comments/directive-star-interior-kept]
@@ -732,10 +732,10 @@ document/body edge blanks. Prettier prints at most one blank line between
 statements and none at the start or end of a text or block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary ASCII
 blank lines the same limits. Apply this around comments too. Values, directives,
-hidden interiors, common-region joins and retained prefixes keep their breaks,
-since these can affect source roles. After a hidden form consumes LF, keep one
-spare LF only when a following statement needs it: removing it between
-statements is rejected in some of the versions that count (see
+hidden interiors and common-region joins keep their breaks, since these can
+affect source roles. After a hidden form consumes LF, keep one spare LF only
+when a following statement needs it: removing it between statements is rejected
+in some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 At the document end use one configured final newline; directly after the header
 remove blank lines, since the header needs no EOL before its first statement.
@@ -856,17 +856,18 @@ info
 
 ### Retained prefix
 
-Keep the complete prefix whenever textBeforeHeader holds a hidden form,
-including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order (the interior of a directive stays as written, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives): every version
-that counts that accepts the written text rejects removing the leading LF from a
-hidden YAML block whose body is `x: [` (see
+Keep the prefix whenever textBeforeHeader holds a hidden form, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed bare-line trivia,
+second-scan forms and real/hidden order (the interior of a directive stays as
+written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives):
+every version that counts that accepts the written text rejects removing the
+leading LF from a hidden YAML block whose body is `x: [` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-but a prefix containing only a directive is also kept complete. Real frontmatter
-supplies YAML properties to mermaid.js and a following hidden YAML block does
-not, so the blocks keep their order. If the hidden block contains configuration,
-swapping the blocks would enable previously ignored settings. Passed
+but a prefix containing only a directive is also kept. Real frontmatter supplies
+YAML properties to mermaid.js and a following hidden YAML block does not, so the
+blocks keep their order. If the hidden block contains configuration, swapping
+the blocks would enable previously ignored settings. Passed
 percent-brace/unclosed lines remain shared Comments without duplicate printing.
 A prefix containing only ordinary passed comments uses the shared root path.
 
@@ -874,7 +875,7 @@ A prefix containing only ordinary passed comments uses the shared root path.
 
 [fixture: info/retained-prefix/prefix-malformed-yaml-kept]
 
-[fixture: info/retained-prefix/prefix-comment-columns-kept]
+[fixture: info/retained-prefix/prefix-comment-column-one]
 
 [fixture: info/retained-prefix/prefix-second-scan-kept]
 

@@ -583,16 +583,16 @@ lexer would read part of the text as a unit of its own: a keyword (`title`,
 digit, or `_` follows it) or an orientation (`vertical`, `horizontal`) that
 starts the text or follows a digit, a `_`, or a `-`, in any case. So `"line"`
 and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
-title of a bar stays as written, since the examples write none, and so does a
+title of a bar is printed in quotes as the title of a line is (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
-writes as it is. The quotes of a bar title written in quotes stay: it then has
-the form of the title of a line, and the lines of the plots read alike. Any
-other string and a markdown string are printed as written: their quotes, their
-text, the line breaks inside them, and the runs of spaces and tabs inside them
-stay. The title of a chart is the exception: a run of spaces and tabs inside it,
-in a string or in a markdown string, is printed as one space, as in the `title`
-of other diagram types, unless the title is one of the texts that
+writes as it is, stay as written. Any other string and a markdown string are
+printed as written: their quotes, their text, the line breaks inside them, and
+the runs of spaces and tabs inside them stay. The title of a chart is the
+exception: a run of spaces and tabs inside it, in a string or in a markdown
+string, is printed as one space, as in the `title` of other diagram types,
+unless the title is one of the texts that
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps as written: then the whole title stays as written. The text of the title
 is what stands between its quotes. A directive inside the quotes keeps the title

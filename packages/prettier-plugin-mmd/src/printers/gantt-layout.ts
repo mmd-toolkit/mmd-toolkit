@@ -419,8 +419,9 @@ function taskRules(
       rules.set(atom.start, afterComma ? "space" : "none")
       afterComma = false
     } else {
-      // The `:` and the `,` units of the data.
-      rules.set(atom.start, "none")
+      // The `:` and the `,` units of the data. A `,` after a `,` follows an
+      // empty item, which keeps the space after the first of the two.
+      rules.set(atom.start, afterComma ? "space" : "none")
       afterComma = source.text[atom.start] === ","
       if (!colonSeen) {
         colonSeen = true
