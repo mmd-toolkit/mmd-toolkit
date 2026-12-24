@@ -16,7 +16,7 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
-import { keptWithDirectiveEnd, keptWithEdits } from "./statement-rules.ts"
+import { keptWithDirectiveEnd } from "./statement-rules.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   isPlainLine,
@@ -228,12 +228,16 @@ function layoutKanbanText(
           wordEdits,
         )
       }
-      // A directive that is not closed takes the rest of the text, which a
-      // column and its decorations keep as written (docs/kanban.md, Final
+      // A directive that is not closed takes the rest of the text: its
+      // spaces and tabs at the end of the line go (docs/kanban.md, Final
       // newline).
-      return line.depth === 2
-        ? keptWithDirectiveEnd(source, start, line.range[1], "kept", wordEdits)
-        : keptWithEdits(source, start, line.range[1], wordEdits)
+      return keptWithDirectiveEnd(
+        source,
+        start,
+        line.range[1],
+        "kept",
+        wordEdits,
+      )
     }
     return {
       atoms: [{ start, end: line.range[1], doc: printed }],
