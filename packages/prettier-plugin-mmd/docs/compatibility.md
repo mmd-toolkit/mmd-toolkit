@@ -14165,8 +14165,8 @@ the keywords below in the case shown, and every other keyword as written.
   `weekend`.
 - User journey: `section`, `title`.
 - Kanban and mindmap: `::icon(`.
-- Quadrant chart: `accDescr`, `accTitle`, `quadrant-1`, `quadrant-2`,
-  `quadrant-3`, `quadrant-4`, `title`, `x-axis`, `y-axis`.
+- Quadrant chart: `accDescr`, `accTitle`, `classDef`, `quadrant-1`,
+  `quadrant-2`, `quadrant-3`, `quadrant-4`, `title`, `x-axis`, `y-axis`.
 - Requirement diagram: `analysis`, `class`, `contains`, `copies`,
   `demonstration`, `derives`, `designConstraint`, `direction`, `docRef`,
   `element`, `functionalRequirement`, `high`, `id`, `inspection`,
@@ -14288,8 +14288,8 @@ requirement/styles-and-classes/keyword-case-semicolon-line-kept] [fixture:
 requirement/styles-and-classes/keyword-case-space-before-semicolon-kept]
 [fixture: state/keyword-case/classdef-semicolon-line-kept] [fixture:
 venn/keyword-case-and-order/style-semicolon-line-kept] [fixture:
-quadrant/styles/class-definition-keyword-case-kept] [fixture:
-quadrant/styles/class-definition-semicolons-case-kept]
+quadrant/styles/class-definition-keyword-case-one-form] [fixture:
+quadrant/styles/class-definition-semicolons-case-one-form]
 
 In the body of an ER subgraph, lowercasing `CLASS` to `class` changes the
 drawing in some of the versions that count, which is one more reason why those
@@ -14360,8 +14360,11 @@ value of a treemap leaf, in the forms digits, digits with a `.` with or without
 a fraction, and a fraction alone (a leaf with a sign or with a `,` or a `_` in
 it stays as written); the `max`, `min`, `ticks`, and curve values of a radar
 chart; the value of a link of a sankey diagram, not a value in quotes or
-followed by text; and the size after the `:` of a Venn set, not the numbers of a
-`text` or of a style. Of the 300 numbers in these places in the examples, 297
+followed by text; the size after the `:` of a Venn set, not the numbers of a
+`text` or of a style; and the two coordinates of a point of a quadrant chart and
+the number of its `radius` style, where only the zeros at the start are left
+out. The Db holds a coordinate as text, so a change of its spelling changes the
+Db and not the drawing. Of the 300 numbers in these places in the examples, 297
 are in this form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a
 zero at the end of the fraction. No number that the examples write in these
 places has a zero at the start of its integer part, is a negative zero, ends
@@ -14392,15 +14395,15 @@ read
 and the label that shows it is made from that number
 ([the renderer](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts#L178)),
 not from the text that was written. A number stays as written where mermaid.js
-reads it as text (the `text A 1.50` of a Venn diagram, the value of a style, a
-category `007` or `1.50` of the x-axis of an xychart), where it has an exponent
-other than zero (`1e3`), where it is no plain decimal (`abc`, `1_0`, `0x1` as
-the value of a sankey link), and in a diagram type that this section does not
-list, apart from what the paragraph below names: the coordinates of a Wardley
-map have a zero at the end of the fraction in 76 of its 162 decimals, so only
-the zeros at the start of their integer part are left out (`[000.30,01.00]` is
-printed `[0.30, 1.00]`), which the examples do not write. A number of more than
-15 digits stays as written.
+reads it as text (the `text A 1.50` of a Venn diagram, the value of a style but
+the `radius` of a quadrant chart, a category `007` or `1.50` of the x-axis of an
+xychart), where it has an exponent other than zero (`1e3`), where it is no plain
+decimal (`abc`, `1_0`, `0x1` as the value of a sankey link), and in a diagram
+type that this section does not list, apart from what the paragraph below names:
+the coordinates of a Wardley map have a zero at the end of the fraction in 76 of
+its 162 decimals, so only the zeros at the start of their integer part are left
+out (`[000.30,01.00]` is printed `[0.30, 1.00]`), which the examples do not
+write. A number of more than 15 digits stays as written.
 
 [fixture: venn/sizes-and-numbers/text-number-forms] [fixture:
 venn/sizes-and-numbers/text-and-style-numbers-kept] [fixture:
@@ -14411,8 +14414,8 @@ xychart/numbers/category-trailing-zero-kept] [fixture: sankey/values/forms-kept]
 packet/numbers/number-precision]
 
 The formatter prints these spellings as written: a zero at the start of the
-integer part (`007`) in the score of a task of a user journey, in the `radius`
-of a quadrant chart, and in the counts of a railroad ABNF repeat.
+integer part (`007`) in the score of a task of a user journey and in the counts
+of a railroad ABNF repeat.
 
 [fixture: journey/task-data/score-forms-kept] [fixture:
 railroad/repeats/abnf-spellings] [fixture: quadrant/styles/style-colon-padding]
@@ -19918,10 +19921,6 @@ and [Quotes](./quadrant.md#quotes).
   space would make a title.
 
   [fixture: keywords-and-texts/word-after-title-keyword-is-a-point-name]
-
-- The coordinates of a point, which are texts: `0.30` is not `0.3`.
-
-  [fixture: points/coordinates-as-written]
 
 - The arrow of an axis with no second text stays as written because deleting it
   changes the drawing.
