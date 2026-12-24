@@ -1745,8 +1745,13 @@ the drawing (see
 Where the description starts with a no-break space or another whitespace
 character that is no space or tab, or with a second `:`, which leaves it empty,
 what is written after the first `:` stays. Where a declared `white-space`
-reaches the description, the whitespace at both ends is kept as written, since
-mermaid.js then draws it.
+reaches the description, or a `classDef` or a `style` of the diagram names
+`white-space` or `white-space-collapse`, the whitespace at both ends is kept as
+written, since mermaid.js draws it where the declaration reaches the
+description. Where the `:` touches a `#` on a line that the line rule may read,
+what is written after the `:` stays, since a space there changes whether
+mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
+draws `#x`, and with a space `&x;`.
 
 [fixture: aliases/second-description-leading-whitespace] [fixture:
 aliases/second-description-leading-tab] [fixture:
@@ -1755,7 +1760,14 @@ aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-trailing-tab-dropped] [fixture:
 aliases/second-description-second-colon] [fixture:
 aliases/second-description-white-space-kept] [test: a no-break space before the
-second description of a state with an alias]
+second description of a state with an alias] [fixture:
+aliases/second-description-line-rule-colon-kept] [fixture:
+aliases/second-description-white-space-classdef-kept] [fixture:
+aliases/second-description-white-space-collapse-kept] [fixture:
+aliases/second-description-white-space-style-kept] [test: a second description
+of an alias that a directive ends with blanks on a U+2028 line] [test: a second
+description of an alias with blanks around its text and a directive on a U+2028
+line]
 
 A run of spaces inside the second description stays: where
 `flowchart.htmlLabels` is `false`, some of the versions that count draw every

@@ -28,6 +28,7 @@ import {
   lineStartOf,
   printedEndOf,
   spansKeptBreaks,
+  isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -73,6 +74,7 @@ import {
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { readsStyleAsDescription, readStyles } from "./style-text.ts"
+import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
 /**
@@ -756,7 +758,8 @@ function secondDescriptionEdits(
   if (
     contentEnd === colon.range[1] ||
     indexOutsideDirectives(source, ";", colon.range[0]) < contentEnd ||
-    isReachedByWhiteSpace(source, colon.range[1], end)
+    isReachedByWhiteSpace(source, colon.range[1], end) ||
+    declaresWhiteSpaceInStateStyles(source)
   ) {
     return []
   }
@@ -769,13 +772,21 @@ function secondDescriptionEdits(
 /**
  * The edits that print one space between the `:` and the second description at
  * `range`, and around the directives that start it. A text of directives only,
- * one that starts with another whitespace character, and one that starts with a
- * `:` keep what is written after the `:`.
+ * one that starts with another whitespace character, one that starts with a
+ * `:`, and one that touches the `:` where a space would change what the line
+ * rule of mermaid.js reads (see `isInsideStyleRuleStretch`) keep what is written
+ * after the `:`.
  */
 function secondDescriptionStartEdits(source: Source, range: Range): TextEdit[] {
   const textStart = findTextStart(source, range, isSpaceOrTab)
   const first = source.text.charAt(textStart.start)
-  if (textStart.start >= range[1] || first === ":" || isWhitespace(first)) {
+  if (
+    textStart.start >= range[1] ||
+    first === ":" ||
+    isWhitespace(first) ||
+    (textRead(source, range[0], textStart.start) === "" &&
+      isInsideStyleRuleStretch(source, range[0], textStart.start))
+  ) {
     return []
   }
   return textStart.skipsDirective
@@ -795,9 +806,9 @@ export function findStateLineReplacements(
   const [start, end] = statement.range
   const line = source.text.slice(start, lineEndOf(source, start))
   if (!line.includes("\u2028") && !line.includes("\u2029")) return []
-  return secondDescriptionEdits(source, statement, end).map(
-    ({ range, replacement }) => ({ range, text: replacement }),
-  )
+  return secondDescriptionEdits(source, statement, end)
+    .map(({ range, replacement }) => ({ range, text: replacement }))
+    .sort((a, b) => a.range[0] - b.range[0])
 }
 
 /**

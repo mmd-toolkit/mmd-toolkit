@@ -1923,8 +1923,15 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 説明が、ノーブレークスペースなど、
 スペースでもタブでもない空白文字で始まるときと、
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
-宣言した `white-space` が説明に届くときは、mermaid.js が両端の空白を描くので、
-書かれたまま残します。
+宣言した `white-space` が説明に届くときと、
+図の `classDef` か `style` が `white-space` か `white-space-collapse`
+を挙げるときは、両端の空白を書かれたまま残します。
+指定が説明に届くと、mermaid.js がその空白を描くためです。
+行の規則が読みうる行で `:` が `#` に接するときは、
+`:` の後に書かれたものを残します。
+そこに空白を入れると、
+mermaid.js が行末の `;` を無視するかどうかが変わるためです。
+`state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
 [fixture: aliases/second-description-leading-whitespace]
 [fixture: aliases/second-description-leading-tab]
@@ -1934,6 +1941,12 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 [fixture: aliases/second-description-second-colon]
 [fixture: aliases/second-description-white-space-kept]
 [test: a no-break space before the second description of a state with an alias]
+[fixture: aliases/second-description-line-rule-colon-kept]
+[fixture: aliases/second-description-white-space-classdef-kept]
+[fixture: aliases/second-description-white-space-collapse-kept]
+[fixture: aliases/second-description-white-space-style-kept]
+[test: a second description of an alias that a directive ends with blanks on a U+2028 line]
+[test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
 `flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
