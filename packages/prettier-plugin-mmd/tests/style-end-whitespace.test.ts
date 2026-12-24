@@ -96,7 +96,7 @@ const keepsCharactersAfterIgnoredText: readonly Case[] = [
   [
     "a directive after the classDef of a treemap",
     'treemap\nclassDef kk fill:red %%{init: {}}%%@\n"A"\n',
-    'treemap\n  classDef kk fill:red %%{init: {}}%%@\n  "A"\n',
+    'treemap\n  classDef kk fill: red %%{init: {}}%%@\n  "A"\n',
   ],
   [
     "a `;` after the style of a class diagram",
@@ -494,7 +494,7 @@ describe("the whitespace at the end of a style", () => {
         `treemap\nclassDef kk fill:red %%{init: {}}%%${blanks}\n"A"\n`,
       )
       expect(formatted, JSON.stringify(blanks)).toBe(
-        'treemap\n  classDef kk fill:red %%{init: {}}%%\n  "A"\n',
+        'treemap\n  classDef kk fill: red %%{init: {}}%%\n  "A"\n',
       )
       expect(await formatMermaid(formatted), "treemap twice").toBe(formatted)
     }
@@ -535,7 +535,7 @@ describe("the whitespace at the end of a style", () => {
       const written = `treemap\nclassDef kk fill:red${before} %%{init: {}}%%${after}\n"A"\n`
       const formatted = await formatMermaid(written)
       expect(formatted, JSON.stringify([before, after])).toBe(
-        `treemap\n  classDef kk fill:red${before} %%{init: {}}%%${after}\n  "A"\n`,
+        `treemap\n  classDef kk fill: red${before} %%{init: {}}%%${after}\n  "A"\n`,
       )
       expect(await formatMermaid(formatted), "treemap twice").toBe(formatted)
     }
@@ -598,7 +598,7 @@ describe("the whitespace at the end of a style", () => {
       'treemap\nclassDef aa font-family:Arial\f Black,fill:red\f,stroke:blue\f %%{init: {}}%%\n"A"\n'
     const formatted = await formatMermaid(input)
     expect(formatted).toBe(
-      'treemap\n  classDef aa font-family:Arial\f Black,fill:red\f,stroke:blue\f %%{init: {}}%%\n  "A"\n',
+      'treemap\n  classDef aa font-family: Arial\f Black, fill: red\f, stroke: blue\f %%{init: {}}%%\n  "A"\n',
     )
     expect(await formatMermaid(formatted)).toBe(formatted)
     expect(
