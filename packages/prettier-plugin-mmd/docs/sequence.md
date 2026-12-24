@@ -477,9 +477,8 @@ text of a `details` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A run outside the name and the URL of a `link`, such as a run beside the `@` of
 `link A: Docs   @   https://x.y`, and a run outside the strings of the JSON, is
-printed as one space. A text with a `<` stays as written there too, also the
-text of a block. So does a text in a diagram whose frontmatter or directives
-declare
+printed as one space. A text stays as written in a diagram whose frontmatter or
+directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 but for the text of a block and the color of a `rect`, which are printed there
 as in a diagram without the declaration (see
@@ -487,16 +486,17 @@ as in a diagram without the declaration (see
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
-whitespace-between-tokens/html-tag-runs-kept] [fixture:
-whitespace-between-tokens/link-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/links-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/properties-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/link-html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/links-html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/properties-html-tag-runs-collapsed] [fixture:
 whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
 whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
 [fixture:
 whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 [fixture:
@@ -2153,22 +2153,28 @@ characters as escapes too (see
   gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
   `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
   `"direction LR" as A`, are drawn differently. The gap stays as written also in
-  the body of a class namespace, before the quoted name of a `state` statement
-  in a composite state, and where an earlier direction line wins, as in
-  `A : direction TB`, U+2028, and `: direction LR`. Where `direction` stands
-  before the gap or past another U+2028 or U+2029, the gap before a mark is
-  printed as any other: `A : direction TB`, U+2028, and `: x` in a state diagram
-  is printed `A : direction TB : x`. A U+2028 or U+2029 before the first part of
-  a line stands between no two parts, and this item does not print it. A state
-  diagram keeps a whole line, its gaps before marks too, where one of its U+2028
-  and U+2029 does not stand after a token of the line and before a `"`, a `[`, a
-  `:`, or a `:::`, those inside an empty description block aside, which is
-  printed `{}`: `A`, U+2028, `: a`, U+2028, and ` b` stays (see
-  [Line separators](./state.md#line-separators)). ER diagrams read their
-  accessibility lines and attribute comments, and requirement diagrams their
-  accessibility lines, before the direction line, so the gaps before a mark
-  there are printed as any other. A flowchart keeps as a whole a line that holds
-  such a text and is not a direction statement (see
+  the body of a class namespace, and in a class or a C4 diagram where an earlier
+  direction line wins. In a state diagram, a direction line takes the whole line
+  once no U+2028 or U+2029 divides it, and `TB`, `BT`, `RL`, and `LR` are tried
+  in this order, so the gap after a direction line stays where a value that is
+  tried before its value follows: `A : direction LR`, U+2028, and
+  `: direction TB` stays, while `A : direction TB`, U+2028, and `: direction LR`
+  is printed `A : direction TB : direction LR`. In the body of a composite
+  state, the lexer reads `state` before a direction line, so the gap before the
+  quoted name of a `state` statement on a line of its own there is printed as
+  any other. Where `direction` stands before the gap or past another U+2028 or
+  U+2029, the gap before a mark is printed as any other: `A : direction TB`,
+  U+2028, and `: x` in a state diagram is printed `A : direction TB : x`. A
+  U+2028 or U+2029 before the first part of a line stands between no two parts,
+  and this item does not print it. A state diagram keeps a whole line, its gaps
+  before marks too, where one of its U+2028 and U+2029 does not stand after a
+  token of the line and before a `"`, a `[`, a `:`, or a `:::`, those inside an
+  empty description block aside, which is printed `{}`: `A`, U+2028, `: a`,
+  U+2028, and ` b` stays (see [Line separators](./state.md#line-separators)). ER
+  diagrams read their accessibility lines and attribute comments, and
+  requirement diagrams their accessibility lines, before the direction line, so
+  the gaps before a mark there are printed as any other. A flowchart keeps as a
+  whole a line that holds such a text and is not a direction statement (see
   [Indentation](./flowchart.md#indentation)). A gap before a word stays as
   written on every line of a C4, class, ER, flowchart, and requirement diagram
   that holds a direction line, which is `direction`, whitespace, and a direction
@@ -2237,25 +2243,25 @@ characters as escapes too (see
   starts with a colon in an agentflow classDef stays] [test: state multiline
   Unicode interior] [test: U+2028 before the bracket of a class label with a
   direction in a namespace stays] [test: U+2028 before the string of a state
-  statement with a direction in a composite state stays] [test: U+2028 before
-  the colon of a state after a direction line that wins stays] [test: U+2028
-  before the string of a flowchart accTitle line with a direction stays] [test:
-  U+2028 before the colon of a C4 accTitle line with a direction stays] [test:
-  U+2028 before the bracket of a class label with a direction stays] [test:
-  U+2028 before the colon of a line of a state after its direction line] [test:
-  U+2028 before the colon of an accTitle line of an ER diagram with direction
-  and a value] [test: U+2028 before the colon of an accTitle line of a
-  requirement diagram with direction and a value] [test: U+2028 before the
-  comment of an ER attribute that holds direction and a value] [test: U+2028
-  between an id and an arrow] [test: U+2029 between an arrow and an id] [test:
-  U+2028 between an id and `as`] [test: U+2028 between the closing quote and the
-  bracket of a flowchart label] [test: U+2028 before the `:::` of a class]
-  [test: U+2028 before the string of a Gantt click statement] [test: U+2028
-  before the second colon of a task] [test: U+2028 before the string of the
-  title of a quadrant chart] [test: U+2028 before the string of an accTitle line
-  of a requirement diagram] [test: U+2028 before the bracket of a plot] [test:
-  U+2028 between an id and its shape] [test: U+2028 before the colon of an
-  accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
+  statement with a direction in a composite state is a space] [test: U+2028
+  before the colon of a state after a direction line that no later value changes
+  is a space] [test: U+2028 before the string of a flowchart accTitle line with
+  a direction stays] [test: U+2028 before the colon of a C4 accTitle line with a
+  direction stays] [test: U+2028 before the bracket of a class label with a
+  direction stays] [test: U+2028 before the colon of a line of a state after its
+  direction line] [test: U+2028 before the colon of an accTitle line of an ER
+  diagram with direction and a value] [test: U+2028 before the colon of an
+  accTitle line of a requirement diagram with direction and a value] [test:
+  U+2028 before the comment of an ER attribute that holds direction and a value]
+  [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
+  an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
+  quote and the bracket of a flowchart label] [test: U+2028 before the `:::` of
+  a class] [test: U+2028 before the string of a Gantt click statement] [test:
+  U+2028 before the second colon of a task] [test: U+2028 before the string of
+  the title of a quadrant chart] [test: U+2028 before the string of an accTitle
+  line of a requirement diagram] [test: U+2028 before the bracket of a plot]
+  [test: U+2028 between an id and its shape] [test: U+2028 before the colon of
+  an accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
   attribute] [test: U+2028 before the colon of a message of a sequence diagram]
   [test: U+2028 before the bracket of a state statement] [test: U+2028 before
   the second colon of an event of a timeline] [test: agentflow: U+2028 inside

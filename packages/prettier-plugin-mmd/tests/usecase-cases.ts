@@ -581,7 +581,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: crlf-metadata-blank-lines",
     id: "usecase/line-terminators/crlf-metadata-blank-lines",
     input: "usecase-beta\r\nactor Reader@{\r\n\r\n\r\ntype:normal\r\n\r\n}\r\n",
-    output: "usecase-beta\n  actor Reader@{\n\n\n    type: normal\n\n  }\n",
+    output: "usecase-beta\n  actor Reader@{\n    type: normal\n  }\n",
     options: {},
   },
   {

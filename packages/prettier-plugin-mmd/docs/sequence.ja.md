@@ -496,7 +496,6 @@ sequenceDiagram
 を参照）。
 `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
 空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
-ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
@@ -507,15 +506,15 @@ sequenceDiagram
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
-[fixture: whitespace-between-tokens/html-tag-runs-kept]
-[fixture: whitespace-between-tokens/link-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/links-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/properties-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/link-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/links-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
@@ -2211,9 +2210,17 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
   U+2028、`["x direction LR"]` と、`state`、U+2028、
   `"direction LR" as A` は描きが変わります。
-  class の namespace の本体、複合状態の中の `state` 文の引用符で囲んだ名前の前、
-  手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
+  class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
   書かれたまま残します。
+  state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
+  `TB`、`BT`、`RL`、`LR` の順に試されます。
+  そのため、方向の行の後ろの隙間は、
+  その値より先に試される値が後に続くときに残します。
+  `A : direction LR`、U+2028、`: direction TB` は残り、`A : direction TB`、
+  U+2028、`: direction LR` は `A : direction TB : direction LR` に印字します。
+  複合状態の本体では、lexer が方向の行より先に `state` を読むので、
+  そこで行の先頭にある `state` 文の引用符で囲んだ名前の前の隙間は、
+  ほかの隙間と同じに印字します。
   `direction` が隙間より前にあるときと、
   ほかの U+2028 か U+2029 より後ろにあるときは、記号の前の隙間を、
   ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、
@@ -2302,8 +2309,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before a style that starts with a colon in an agentflow classDef stays]
   [test: state multiline Unicode interior]
   [test: U+2028 before the bracket of a class label with a direction in a namespace stays]
-  [test: U+2028 before the string of a state statement with a direction in a composite state stays]
-  [test: U+2028 before the colon of a state after a direction line that wins stays]
+  [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
+  [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
   [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
   [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
   [test: U+2028 before the bracket of a class label with a direction stays]

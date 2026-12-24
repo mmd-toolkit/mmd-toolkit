@@ -828,18 +828,61 @@ agentflow-beta TB
 
 ### Single space gaps
 
-flowchartの [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)
-と異なり、style/classDef/class/linkStyleの後、classの値とinterpolate名、
-tooltipの前の必須の空白1文字の隙間は決して揃えません。
-文法が空白1文字だけを取り、その後の空白は値の文字で、
-トークンを期待する場所に空白が2文字あると拒否されることもあるためです。
-この1文字として使うタブも保ちます。
-ディレクティブを挟む最初のstyleの先頭空白、空のstyleリスト項目、
-classDefのエスケープしたコンマ、順序と反復を保ちます。
+`style`、`classDef`、`class`、`linkStyle`、click の文では、キーワードの後、
+スタイルの前、class の値や interpolate 名の前、
+ツールチップや target の前の隙間に、文法は空白をちょうど 1 文字だけ取り、
+トークンを期待する場所に 2 文字あると拒否されることがあります。
+こうした文の 2 つの語や記号の間の隙間全体がタブのときは、空白 1 つに印字します。
+`class` と `A` の間のタブは `class A c` になります。
+ディレクティブの脇のタブは、そういう隙間ではありません。
+これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+flowchart は同じ隙間に空白を 1 つ印字します。
+数える版はすべて、どちらの文字でも同じ図、同じリンク、
+同じツールチップを描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[fixture: single-space-gaps/classdef-first-tab]
+[fixture: single-space-gaps/tab-gaps-spaced]
+[fixture: single-space-gaps/link-style-tab-gaps-spaced]
+
+その 1 文字の後、`style`、`classDef`、
+`linkStyle` の最初のスタイルの前にある空白は、そのスタイルの文字です。
+そこの空白とタブは落とします。
+`style A  fill:red` は `style A fill: red` になります（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+番号つきの `linkStyle` の最初のスタイルを始める `fill` の前と、
+どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
+数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
+`linkStyle 0  stroke:red` は、
+見た目が `handDrawn` のときに違う図に描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: single-space-gaps/style-first-spaces]
+[fixture: single-space-gaps/linkstyle-first-spaces]
+[fixture: single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
+
+最初のスタイルの前のディレクティブは、
+[flowchart](./flowchart.ja.md#トークンの間の空白)と同じに、
+両側に空白を 1 つ置きます。
+`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill:red`
+になります。
+数える版はすべて、同じ図を描きます。
+これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+`linkStyle` のそういう `fill` や `stroke:` の前では、文は書かれたままにします。
+
+[fixture: single-space-gaps/style-directive-gap]
+[fixture: single-space-gaps/style-directive-before-the-styles-spaced]
+[fixture: single-space-gaps/link-style-directive-before-the-styles-spaced]
+
+空のスタイルリスト項目、classDef のエスケープしたコンマ、
+スタイルの順序と反復は、書かれたまま残します。
 `style` のリスト、`classDef` のリスト、番号付き `linkStyle` のリスト、
 または `linkStyle default` のリストの中で、
 同じ性質を指定する 2 つのスタイルを入れ替えると、図が変わります。
-最初のstyleの空白は、flowchart と同じには揃えません。
 各スタイルの、キーのコロンの前に、空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
@@ -1124,7 +1167,7 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 
 最後のスタイルの終わりより前にディレクティブやコメントがある文、
 空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
-行に保つ `;` がある文は、書かれたままにします。
+行に保つ `;` がある文は、スタイルを書かれたままにします。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
 文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -1180,8 +1223,9 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 [fixture: single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: single-space-gaps/style-colon-after-comma-directive-kept]
 
-linkStyleの後とinterpolate名の前のタブは、
-それぞれ文法が要求する空白1文字なので、両方とも保ちます。
+linkStyleの後とinterpolate名の前のタブは、それぞれ文法が要求する空白1文字で、
+どちらも空白 1 つに印字します（詳しくは [Single space gaps](#single-space-gaps)
+を参照）。
 
 [fixture: single-space-gaps/linkstyle-required-tab]
 [fixture: single-space-gaps/interpolate-required-tab]
@@ -1212,7 +1256,7 @@ linkStyleの後とinterpolate名の前のタブは、
 ```mmd
 agentflow-beta TB
   A
-  class	A	c
+  class A c
 ```
 
 ### Arrows
@@ -1357,8 +1401,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 閉じパイプは自分の行に、
 矢印より 1 段深く置きます（`A -->|x %% c` と `    | B`）。
 コメントに `;` があるときは、その前の文字も同じに空白 1 つにして印字し、
-`;` の後の空白とタブは残ります。
-`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;`、その空白 2 つ、
+頂点のラベルと同じに、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+`;` の後の空白とタブは落とします。
+`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;` と、
 1 段深い `| B` と印字します。
 コメントの改行の後もラベルが続く場合は、コメントの前の空白とタブが残ります。
 
@@ -2163,8 +2208,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: agentflow/directives/directive-star-interior-kept]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
-名前の文字、最初のstyleの空白、
-ラベルが続くラベルコメントの前の空白が一般規則に優先します。
+名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
 受理する文字やデータを修復しません。
 
@@ -2814,7 +2858,8 @@ agentflow-beta TB
 害のない外側とstyle末尾の空白を落とします。
 コンマ、classDefのエスケープしたコンマ、ディレクティブ、無視セミコロン、
 空の説明で分かれた空白だけのstyleを保ちます。
-最初のstyleの追加空白は先頭の値なので保ちます。
+最初のstyleの追加空白は先頭の値の文字で、
+[Single space gaps](#single-space-gaps) のとおりに落とします。
 名前の末尾は名前と見出しに従います。
 ラベルが続くときのラベルコメントの前の空白、文字列、データ、ディレクティブ、
 値の後続行の空白も保ち、コメントは [Comments](#comments) に従います。
@@ -3221,8 +3266,9 @@ agentflow-beta TB
 [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)と、
 [複数行の文](./flowchart.ja.md#複数行の文)のコールバック値の保持を再利用します。
 callの括弧前の空白は名前だからです。
-最初のclick語の後の害のない隙間を整え、
-ID・リスト・値以降と後続行の桁位置を保ちます。
+最初のclick語の後の害のない隙間と、
+隙間全体を占めるタブを整え（詳しくは [Single space gaps](#single-space-gaps)
+を参照）、ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
@@ -3238,10 +3284,12 @@ callback と tooltip が接しているときは、接したままにします�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
-空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
+空の説明・文字列・markdown・callを、各節点と元の隙間で保ちます。
+隙間全体を占めるタブは除きます。
 clickを除くどれも、hrefの両側に置けます。
 コールバック名とtargetの前には前置部分の欄がありません。
-tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は後続文とします。
+tooltip/target前に必須の空白は1文字のままで、そこのタブは空白 1 つに印字し、
+末尾の空の説明は後続文とします。
 消される前置きを保ちます。
 仕様はそれを受理し、`click`を予約語として扱って拒否するflowchartの規則は、
 agentflowには当てません。
@@ -3275,7 +3323,7 @@ click 文の文字列（`href` の後の URL、id の後の文字列、
 [test: agentflow: U+2029 before the string after the id of a click]
 [test: agentflow: U+2029 before the tooltip after the string of a click]
 
-固定のリンクtarget前のタブも保ちます。
+固定のリンクtarget前のタブは、tooltip の前と同じに、空白 1 つに印字します。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。
 
 [fixture: click-statements/target-required-tab]

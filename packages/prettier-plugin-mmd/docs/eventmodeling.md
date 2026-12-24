@@ -462,9 +462,9 @@ touching. A comment after the dot and a hidden form beside the dot keep whether
 whitespace stands before them: Prettier prints `x = a./*d*/b;` as
 `x = a./*d*/ b;`, with the comment touching the dot. A comment keeps whether
 whitespace stands after it. A run of spaces and tabs there is printed as one
-space, and the whitespace after a hidden form stays as written. After a hidden
-consumed LF, a `title` segment gains no new padding, since the padded form is
-rejected (see [Indentation](#indentation)).
+space, also after a hidden form. After a hidden consumed LF, a `title` segment
+gains no new padding, since the padded form is rejected (see
+[Indentation](#indentation)).
 
 [test: eventmodeling/qualified-names/qualified-padded] [test:
 eventmodeling/qualified-names/qualified-form-feed]
@@ -1936,7 +1936,7 @@ closer is rejected (see [Data blocks](#data-blocks)). A later line that another
 rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
-- the line after a hidden form, whose gap stays as written (see
+- the line after a hidden form, whose line break and indentation stay (see
   [Hidden forms](#hidden-forms)), but for a line that starts a GWT item, or a
   GWT clause after the first, which moves to the decided GWT layout;
 - a line inside a directive over several lines (see
