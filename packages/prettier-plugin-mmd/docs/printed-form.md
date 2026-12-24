@@ -1083,6 +1083,18 @@ and where it does not.
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
+- In a C4 diagram, a text written as a positional argument (the description of a
+  node and of a relationship, the arguments of `RelIndex` after the index and
+  the two ends, the sprite, the tags, the link, and the tags at the third place
+  of `Enterprise_Boundary`, `System_Boundary`, and `Container_Boundary`) stands
+  in quotes wherever the label of an element would (see
+  [Quotes](./c4.md#quotes)): `Person(a, "A", "D", sprite,)` is
+  `Person(a, "A", "D", "sprite",)`. Every version that counts draws the two
+  forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The label of an element stands in quotes already, so without quotes on the
+  rest, whether a text of a call has quotes would depend on how it was written;
+  in quotes, every text of a call reads as one kind of thing.
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1114,18 +1126,6 @@ Until it does, the document of the diagram type says what it prints.
   `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
   are the same parts there, and a spelling of their own in this one statement
   would make a reader look for a difference that is not there.
-- In a C4 diagram, a text written as a positional argument that is printed as
-  written today (the description of a node and of a relationship, the arguments
-  of `RelIndex` after the index and the two ends, the sprite, the tags, the
-  link, and the tags at the third place of `Enterprise_Boundary`,
-  `System_Boundary`, and `Container_Boundary`) stands in quotes wherever the
-  label of an element would (see [Quotes](./c4.md#quotes)):
-  `Person(a, "A", "D", sprite,)` is `Person(a, "A", "D", "sprite",)`. Every
-  version that counts draws the two forms the same (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The label of an element stands in quotes already, so without quotes on the
-  rest, whether a text of a call has quotes would depend on how it was written;
-  in quotes, every text of a call reads as one kind of thing.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as

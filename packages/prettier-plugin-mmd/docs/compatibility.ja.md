@@ -16086,9 +16086,10 @@ ASCII の空白以外の空白を挟んで立つテキスト、行の頭にあ�
 同じ行の後ろに `,` がないテキストは、引用符なしのまま残します。
 `,` や `(` の後のタブやほかの空白は空白 1 つに置き換えるので、
 引用符を付けるのを妨げません。
-ノードと関係の description、`RelIndex` のすべての引数、sprite、tags、リンクと、
-`Enterprise_Boundary`、`System_Boundary`、
-`Container_Boundary` の 3 番目の tags は、書かれたまま残します。
+ノードと関係の description、index と両端より後の `RelIndex` の引数、
+sprite、tags、リンクと、`Enterprise_Boundary`、`System_Boundary`、
+`Container_Boundary` の 3 番目の tags は、
+要素のラベルを引用符で囲む所で、引用符で囲みます。
 更新の設定は、例では名前付き属性で書かれるか、まったく書かれないので、
 書かれたまま残します。
 名前付き属性も、どの形でも値が文字列で、キーに引用符が含まれるので、
