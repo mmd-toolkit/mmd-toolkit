@@ -9,6 +9,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -160,11 +161,51 @@ function findLinesOfSubgraphBlocks(
 }
 
 /**
+ * The empty description blocks that stay on the line of the header: those of
+ * the run after the name (see `findBlockRun`), unless they are printed on
+ * lines of their own (see `movesHeaderBlocks`).
+ */
+export function findHeaderBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): FlowchartAccDescrBlockStatement[] {
+  return movesHeaderBlocks(source, subgraph)
+    ? []
+    : findBlockRun(source, subgraph)
+}
+
+/**
+ * Whether the empty description blocks after the name move to lines of their
+ * own: the header, which ends at its first `;`, holds nothing from the end of
+ * the name outside the blocks, so mermaid.js reads the name alone
+ * (docs/flowchart.md, Subgraph header). Whitespace that only a line break
+ * follows does not count.
+ */
+export function movesHeaderBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): boolean {
+  const blocks = findBlockRun(source, subgraph)
+  if (blocks.length === 0) return false
+  // The range of the name runs over the whitespace after it.
+  const { range } = subgraph.name
+  let offset = range[0] + source.text.slice(...range).trimEnd().length
+  let header = ""
+  for (const block of blocks) {
+    header += textRead(source, offset, block.range[0])
+    offset = block.range[1]
+  }
+  // Whitespace that only the line break follows is read as the line break.
+  header += textRead(source, offset, lineEndOf(source, offset)).trimEnd()
+  return header === "" || header.startsWith(";")
+}
+
+/**
  * The empty description blocks that follow the name of a subgraph without a
  * title on its line, one after the other, as far as they are written on the
  * line where the previous one ends.
  */
-export function findHeaderBlocks(
+function findBlockRun(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
 ): FlowchartAccDescrBlockStatement[] {

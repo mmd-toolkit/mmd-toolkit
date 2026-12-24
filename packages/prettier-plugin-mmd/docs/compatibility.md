@@ -16346,8 +16346,8 @@ word of the list that is only a part of a longer word, or stands after a `-`, a
 quotes (see
 [Versions of mermaid.js that count](#versions-of-mermaidjs-that-count) and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A name that a word touches on its line (`subgraph "S"accDescr {}`), a name in
-quotes that a `%%` that starts no directive follows on its line
+A name that a word touches on its line (`subgraph "S"accDescr {} accDescr {}`),
+a name in quotes that a `%%` that starts no directive follows on its line
 (`subgraph "C" %% note`, where a flowchart and a swimlane diagram read `%% note`
 as part of the name, and an agentflow diagram as a comment), and a name of two
 spaces that is an id keep their quotes, and so does a name that ends with

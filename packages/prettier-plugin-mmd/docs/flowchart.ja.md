@@ -4911,10 +4911,21 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
-ブロックは、その後の `;` とディレクティブとともに、
-ヘッダーの行に書かれたまま残します。
-名前の後やブロックの後に空白が続くときは、subgraph の id は生成されたものです。
-その位置は、最初のブロックの前、ブロックの間、`;` の前、ディレクティブの前です。
+ヘッダーの行が、名前の末尾から最初の `;` までに、
+ブロックを除いて空白を持たないときは、名前だけが読まれるので、
+[1 行に 1 文](#1-行に-1-文)が文を印字するのと同じく、
+ブロックをそれぞれ独立した行に印字します。
+`subgraph "S"accDescr {}` は、`subgraph S` と、
+次の行の `accDescr {}` になります。
+ここでも、改行だけが後に続く空白は数えません。
+
+[fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own]
+[fixture: subgraph-header/blocks-touching-name-swimlane]
+
+そのような空白が名前やブロックの後に続くとき、つまり最初のブロックの前、
+ブロックの間、`;` の前、ディレクティブの前にあるときは、
+subgraph の id は生成されたものになり、ブロックは、
+その後の `;` とディレクティブとともに、ヘッダーの行に書かれたまま残します。
 ブロックを、その後のディレクティブとともに、`;` なしで独立した行に置くと、
 その id はタイトルが挙げる id になり、
 後ろの `click U` がそれにリンクを付けます。
@@ -4987,9 +4998,6 @@ flowchart LR
 subgraph "S"accDescr {} accDescr {}
 A
 end
-subgraph "T"accDescr {}
-B
-end
 subgraph "U"accDescr {} ;
 C
 end
@@ -5006,9 +5014,6 @@ click U href "https://example.com"
 flowchart LR
   subgraph "S"accDescr {} accDescr {}
     A
-  end
-  subgraph "T"accDescr {}
-    B
   end
   subgraph "U"accDescr {} ;
     C
@@ -5237,7 +5242,7 @@ mermaid.js はどちらの形も同じ名前として読みます。
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-同じ行で語が接する名前（`subgraph "S"accDescr {}`）は、
+同じ行で語が接する名前（`subgraph "S"accDescr {} accDescr {}`）は、
 引用符なしのテキストがその語を取り込んでしまうため、引用符を保ちます。
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
 そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
