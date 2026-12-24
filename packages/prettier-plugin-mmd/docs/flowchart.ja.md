@@ -881,7 +881,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: swimlane classDef with a class on a node, U+2028 at the end of the text]
   [test: style semicolons: swimlane classDef with a class on a node, U+2029 at the end of the text]
 
-U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 

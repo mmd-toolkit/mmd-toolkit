@@ -17631,6 +17631,16 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
+  `style` 文か `classDef` 文を終わらせ、U+2028 か U+2029 が直後に続く `;` は、
+  行末の場合と同じく落とします。
+  mermaid.js は行を読む前にその `;` を除くので、文字は残り、
+  文章は同じに読まれます。
+  文字の後にコメントの行が続くときと、
+  落とすと規則が別の `;` を無視するようになるときは、`;` を残します。
+
+  [test: a `classDef` line with a `;`, U+2028, and a `;`]
+  [test: a `style` line with a `;`, U+2029, and a `;`]
+
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
 [flowchart 図](./flowchart.ja.md#セミコロン)と

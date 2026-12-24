@@ -2635,9 +2635,11 @@ mermaid.js は値の文字として読むか、拒否します。
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [test: style semicolons: class before U+2028]
 [test: style semicolons: class before U+2029]

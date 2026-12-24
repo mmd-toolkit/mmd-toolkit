@@ -19,6 +19,7 @@ import {
   isAtLineEnd,
   isCssWhitespace,
   isSeparatorGapReadAsSpaces,
+  isLineSeparator,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -540,6 +541,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
     const line = lineStartOf(source, offset)
+    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -551,6 +553,32 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/**
+ * Whether the `;` at `offset`, one that the line rule ignores, ends a `style`
+ * or `classDef` statement right before a U+2028 or U+2029 and is left out of
+ * its line: mermaid.js removes it before it reads the line, and takes no other
+ * `;` in its place (docs/compatibility.md, A line that a `;` ends). Before a
+ * comment line the `;` stays: mermaid.js removes such a line with the
+ * character before it, so the line is read as written with its `;`.
+ */
+export function isDroppedBeforeSeparator(
+  source: Source,
+  offset: number,
+): boolean {
+  let after = offset + 1
+  while (isSpaceOrTab(source.text[after])) after++
+  return (
+    isLineSeparator(source.text[after]) &&
+    !source.root.comments.some(
+      (comment) =>
+        comment.range[0] > after &&
+        source.text.slice(after, comment.range[0]).trim() === "",
+    ) &&
+    endsStyleStatement(source, offset) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /** The `title` and accessibility statements of each source. */
