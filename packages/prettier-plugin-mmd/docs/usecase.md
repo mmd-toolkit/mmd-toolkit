@@ -910,8 +910,8 @@ tight target/`@{`, no gap before a property colon, one after it, comma-space on
 one line and one space inside inline braces that hold a property.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
 braces that hold nothing, as Prettier prints `x = { }` as `x = {}`, so a block
-with nothing in it is printed `@{}`, and a block that holds only directives has
-no space inside its braces either.
+that holds nothing but spaces and tabs, or nothing, is printed `@{}`, and a
+block that holds only directives has no space inside its braces either.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the gaps of a property that has a value: none before the colon of a key
 and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
