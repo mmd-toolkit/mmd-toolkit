@@ -503,6 +503,10 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 名前の中にタブがあるセクションも、そのままにします。
 タブはエディターの次のタブ位置まで進むので、
 Prettier が数えるどの幅でもコロンをそろえられないからです。
+動くディレクティブの行の先頭のタブは、プリンターが置き換えるので、
+これに含めません（[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照）。
+
+[fixture: directives/directive-star-interior-tab-in-name-aligned]
 
 [fixture: task-data/colon-column-tab-in-name-kept]
 [fixture: task-data/colon-column-single-space-kept]
@@ -512,12 +516,17 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-white-space-comment-aligned]
 
 名前の中のディレクティブは、改行を含むことがあります。
-その中の行は書かれたまま印字するので、そのようなタスクのコロンは、
-コロンのある行の上で、ほかのタスクと同じ列に置きます。
-名前の幅は、その行の頭から数え、タスクの 1 行目の字下げの分を引きます。
+そのようなタスクのコロンは、名前の最後の行の上で、
+ほかのタスクと同じ列に置きます。
+名前の幅は、印字したその行の幅から、
+タスクの 1 行目の字下げの分を引いたものです。
+その行は、ディレクティブの行を動かすか残すかした後の行です。
+詳しくは、[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照してください。
 コロンを動かさない節では、この形の名前がコロンに接していれば、
 ほかの名前と同じく空白を 1 つ入れます。
 
+[fixture: directives/directive-star-interior-in-name-before-text-aligned]
+[fixture: directives/directive-star-interior-two-in-name-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-touching-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-padded-aligned]
@@ -584,9 +593,10 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 タスクはそろえます。
 行頭から始まるタスクの桁そろえの空白は、その行の最初の `:` より前にあり、
 規則が読むのは、その後ろの空白だけだからです。
-名前と、同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅は、
+名前の幅は印字した幅です。
+コロンをテキスト上でそろえるので、名前の中のディレクティブも幅に数えます。
+同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅は、
 書かれたままの幅です。
-コロンをテキスト上でそろえるので、名前の中のディレクティブも幅に数え、
 データの後の `%%` のテキストやディレクティブも `printWidth` に数えます。
 プラグインが数えるのは、図の行だけです。
 リストや引用の中の Markdown のコードブロックでは、
@@ -1736,6 +1746,9 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 その文より 1 段深くそろえます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
@@ -2120,8 +2133,9 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したままにします。
-文に接するコメントを mermaid.js が別に読むことがあるためです。
+前のものに接するコメントの前にも空白 1 つを置きます。
+ただし、指令に接する `%%{` は接したまま残します。
+前に空白を置くと mermaid.js が拒否するためです。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement]
@@ -2175,7 +2189,7 @@ weekend   friday   % d
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2195,7 +2209,7 @@ click id1 call f()  %% d
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 
@@ -2480,8 +2494,7 @@ U+2028 を空白に置き換えても、消しても、
 `%` で始まるコメント行は U+2028 か U+2029 で終わり、
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
-ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
-なければ空白を置きません。
+ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブとコメントの間に書かれていた空白（空白、タブ、

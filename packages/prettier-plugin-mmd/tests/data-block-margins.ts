@@ -7,8 +7,11 @@ import { leadingSpaces } from "./db-values.ts"
  * own at the column of its statement, in spaces, puts a `}` that follows text
  * on a line of its own, prints a block of one line with one space inside each
  * end, and prints a block of one line that is too long on lines, one entry on
- * each (docs/flowchart.md, Data blocks); every other character stays. A text that is not such a change stays as it is, so
- * that the comparison reports it.
+ * each (docs/flowchart.md, Data blocks); every other character stays. The same
+ * list holds the directives, of which the formatter moves the lines after the
+ * first where all of them start with `*` (docs/flowchart.md, Directives; see
+ * `isDirectiveMove`). A text that is not such a change stays as it is, so that
+ * the comparison reports it.
  */
 export function dataBlockEmbeddedForFormattingComparison(
   before: readonly string[],
@@ -191,6 +194,47 @@ function withoutHeadPadding(block: string): string {
 }
 
 /**
+ * Whether `after` is the directive `before` with the lines after its first
+ * placed at one level: each starts with spaces or tabs and then `*` and keeps
+ * its text and what it has beyond the start that they all share, after a level
+ * that is the same on each. A `}%%` alone on its line has only spaces and tabs
+ * before it, however many.
+ */
+export function isDirectiveMove(before: string, after: string): boolean {
+  const rowsBefore = before.split("\n")
+  const rowsAfter = after.split("\n")
+  if (rowsBefore.length !== rowsAfter.length || rowsBefore[0] !== rowsAfter[0])
+    return false
+  const rows: { margin: string; printed: string }[] = []
+  for (let index = 1; index < rowsBefore.length; index++) {
+    const margin = marginOf(rowsBefore[index])
+    const written = rowsBefore[index].slice(margin.length)
+    const printed = marginOf(rowsAfter[index])
+    if (written !== rowsAfter[index].slice(printed.length)) return false
+    if (index === rowsBefore.length - 1 && written === "}%%") continue
+    if (!written.startsWith("*")) return false
+    rows.push({ margin, printed })
+  }
+  let shared = rows.at(0)?.margin ?? ""
+  for (const { margin } of rows)
+    while (!margin.startsWith(shared)) shared = shared.slice(0, -1)
+  const levels = rows.map(({ margin, printed }) => {
+    const beyond = margin.slice(shared.length)
+    return printed.endsWith(beyond)
+      ? printed.slice(0, printed.length - beyond.length)
+      : undefined
+  })
+  return levels.every((level) => level !== undefined && level === levels[0])
+}
+
+/** The spaces and tabs that start `line`. */
+function marginOf(line: string): string {
+  let end = 0
+  while (line[end] === " " || line[end] === "\t") end++
+  return line.slice(0, end)
+}
+
+/**
  * Whether `after` is `before` with its lines moved by one number of spaces:
  * the same rows, the same first row, the same text in each row that holds
  * text, a blank row as wide as the move leaves it (empty where it leaves none),
@@ -199,6 +243,7 @@ function withoutHeadPadding(block: string): string {
  */
 function isAllowedMove(before: string, after: string): boolean {
   if (before === after) return true
+  if (before.startsWith("%%{")) return isDirectiveMove(before, after)
   const head = withoutHeadPadding(before)
   if (head !== before) return isAllowedMove(head, after)
   if (!before.includes("\n") && !after.includes("\n"))
