@@ -5832,14 +5832,15 @@ directive too, so a character after such a `;` or after a directive is at the
 end of the last style as well: `style A fill:#f00;` followed by a no-break
 space, and `style A fill:red %%{init: {}}%%` followed by one, are kept as
 written in the same statements as above. A space or a tab after such a `;` or
-directive is left out, except where the line stays as written: the line that
-holds one of the characters above in a class diagram, a flowchart, or an
-agentflow diagram, in a treemap where the character follows a `;`, or stands in
-the whitespace at the end of the style before or after a directive, and the line
-that holds another `;` that stays (see
-[Lines that hold a `;`](#lines-that-hold-a-)). Where the character follows a `;`
-in a treemap, the style sheet of the figure has other class rules without it,
-and the pixels are the same (see
+directive is left out, also in a line that stays as written because another `;`
+of it stays, except where the line that holds one of the characters above in a
+class diagram, a flowchart, or an agentflow diagram stays as written, where, in
+a treemap, the character follows a `;`, or stands in the whitespace at the end
+of the style before or after a directive, and in a class diagram where another
+`;` of the line stays (see [Lines that hold a `;`](#lines-that-hold-a-)), since
+mermaid.js keeps the whitespace in the value of the style there and draws it.
+Where the character follows a `;` in a treemap, the style sheet of the figure
+has other class rules without it, and the pixels are the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Spaces and tabs after a retained directive or an ignored final `;` are
 whitespace at the physical end of a line. Outside the lines kept as written,
@@ -5852,12 +5853,13 @@ line stays as written.
 [test: keeps the whitespace after a `;` and after a directive that the line rule
 removes] [test: keeps the whitespace after the character in a line that stays as
 written] [test: keeps the whitespace after the last `;` of a line that holds
-another `;` that stays] [test: keeps a form feed beside a character that CSS
-does not read as whitespace in a line that stays as written] [test: leaves out
-the whitespace after a directive at the end of the classDef of a treemap] [test:
-keeps the whitespace after a directive at the end of the classDef of a treemap
-where a character that CSS does not read as whitespace is among it or before the
-directive]
+another `;` that stays] [test: leaves out the whitespace after the last `;` of a
+flowchart line that holds another `;` that stays] [test: keeps a form feed
+beside a character that CSS does not read as whitespace in a line that stays as
+written] [test: leaves out the whitespace after a directive at the end of the
+classDef of a treemap] [test: keeps the whitespace after a directive at the end
+of the classDef of a treemap where a character that CSS does not read as
+whitespace is among it or before the directive]
 
 A run of spaces, tabs, and form feeds after the last word of a style and before
 a `%%` that starts no directive on the same line is printed as one space in
