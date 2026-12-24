@@ -14660,13 +14660,13 @@ a cynefin diagram]
 
 Apart from the whitespace between directives before it, and the whitespace right
 before a radar colon, a radar colon that is left out changes nothing around it
-where no statement follows on the line, and neither does a cynefin one: the directives and comments beside it are printed as
-on the line that never had the colon. So `radar-beta%%{x}%%:%% c` is printed
-`radar-beta%%{x}%%%% c` and `cynefin-beta%%{x}%%:%% c` is printed
-`cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
-end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
-`radar-beta %%{x}%%%%{y}%%`, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
-`cynefin-beta %%{x}%%%%{y}%%`.
+where no statement follows on the line, and neither does a cynefin one: the
+directives and comments beside it are printed as on the line that never had the
+colon. So `radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%%%% c` and
+`cynefin-beta%%{x}%%:%% c` is printed `cynefin-beta%%{x}%% %% c`, with no space
+before the directive, which does not end the line, and
+`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`, and
+`cynefin-beta%%{x}%%:%%{y}%%` is printed `cynefin-beta %%{x}%%%%{y}%%`.
 
 [fixture: radar/header/colon-before-comment-dropped] [fixture:
 cynefin/header/colon-before-comment-dropped] [fixture:
