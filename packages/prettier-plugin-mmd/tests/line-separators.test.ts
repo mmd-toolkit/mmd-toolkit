@@ -1908,6 +1908,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  subgraph S;\u2029%% c\nA\n  end\n",
   ],
   [
+    "U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart",
+    'flowchart TD\nsubgraph "S"accDescr {};\u2028%%{x}%%\nA\nend\n',
+    "flowchart TD\n  subgraph S\n    accDescr {} %%{x}%%\n    A\n  end\n",
+  ],
+  [
+    "U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart",
+    'flowchart TD\nsubgraph "S"accDescr {};%%{x}%%\u2028\nA\nend\n',
+    "flowchart TD\n  subgraph S\n    accDescr {} %%{x}%%\n    A\n  end\n",
+  ],
+  [
     "U+2028 after `end ;` of a subgraph on a kept line, then a statement, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028C\n",
     "flowchart TD\n  subgraph S; A[x;] --> B; end ; C\n",
