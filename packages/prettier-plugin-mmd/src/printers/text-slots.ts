@@ -188,13 +188,13 @@ export const unreachedTextSlots: TextSlots = {
  */
 export interface KeepingTags {
   readonly names: readonly string[]
-  readonly whiteSpace: boolean
+  readonly styleAttribute: boolean
 }
 
 /** The tags that keep the runs of a label that is drawn as HTML. */
 const labelTags: KeepingTags = {
   names: ["pre", "textarea"],
-  whiteSpace: true,
+  styleAttribute: true,
 }
 
 /**
@@ -203,14 +203,14 @@ const labelTags: KeepingTags = {
  */
 const preformattedTags: KeepingTags = {
   names: ["pre", "textarea", "listing", "xmp", "plaintext"],
-  whiteSpace: true,
+  styleAttribute: true,
 }
 
 /**
  * The tag that keeps the runs beside it in a text that mermaid.js draws as SVG
  * text and breaks at `<br>`.
  */
-const lineBreakTags: KeepingTags = { names: ["br"], whiteSpace: false }
+const lineBreakTags: KeepingTags = { names: ["br"], styleAttribute: false }
 
 type TagSlots = Readonly<Record<string, Readonly<Record<string, KeepingTags>>>>
 

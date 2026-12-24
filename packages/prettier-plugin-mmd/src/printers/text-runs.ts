@@ -798,9 +798,16 @@ function findKeepingTags(
     : undefined
 }
 
-/** Whether the text holds an opening tag that is one of `tags`. */
+/**
+ * Whether the text holds an opening tag that is one of `tags`, or, where
+ * `tags` counts a `style` attribute, an opening tag and such an attribute. The
+ * end of the tag is not looked for, and the declarations are not read: a value
+ * of another attribute may hold a `>`, and a property may be written with a CSS
+ * escape.
+ */
 function holdsKeepingTag(text: string, tags: KeepingTags): boolean {
   const lower = text.toLowerCase()
+  let holdsOpeningTag = false
   for (
     let index = lower.indexOf("<");
     index !== -1;
@@ -810,9 +817,21 @@ function holdsKeepingTag(text: string, tags: KeepingTags): boolean {
     while (isAsciiLetter(lower.charAt(nameEnd))) nameEnd++
     if (nameEnd === index + 1) continue
     if (tags.names.includes(lower.slice(index + 1, nameEnd))) return true
-    const close = lower.indexOf(">", nameEnd)
-    const tag = lower.slice(nameEnd, close === -1 ? lower.length : close)
-    if (tags.whiteSpace && tag.includes("white-space")) return true
+    holdsOpeningTag = true
+  }
+  return holdsOpeningTag && tags.styleAttribute && holdsStyleAttribute(lower)
+}
+
+/** Whether the text in lower case holds `style` that a `=` follows. */
+function holdsStyleAttribute(lower: string): boolean {
+  for (
+    let index = lower.indexOf("style");
+    index !== -1;
+    index = lower.indexOf("style", index + 1)
+  ) {
+    let next = index + "style".length
+    while ([" ", "\t", "\n", "\r", "\f"].includes(lower.charAt(next))) next++
+    if (lower.charAt(next) === "=") return true
   }
   return false
 }
