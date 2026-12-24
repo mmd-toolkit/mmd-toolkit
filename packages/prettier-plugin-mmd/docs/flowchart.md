@@ -4300,11 +4300,12 @@ gantt/directives/directive-star-interior-in-task-data-moved] [fixture:
 class/directives/directive-star-interior-in-style-line-moved]
 
 A directive keeps the columns of its lines where one of them after the first, a
-`}%%` alone aside, starts with anything but spaces, tabs, and `*`, since rule 1
-gives the form of an interior that does not hold `*` on every line. It also
-keeps them where no `}%%` closes it, as where U+2028 or U+2029 ends its argument
-with more text after it, and where U+2028 or U+2029 stands anywhere but before
-that `}%%`, since the text that it starts would stay behind.
+`}%%` alone aside, has no `*` right after its spaces and tabs, as an empty line
+has none, since rule 1 gives the form of an interior that does not hold `*` on
+every line. It also keeps them where no `}%%` closes it, as where U+2028 or
+U+2029 ends its argument with more text after it, and where U+2028 or U+2029
+stands anywhere but before that `}%%`, since the text that it starts would stay
+behind.
 
 [fixture: directives/directive-star-interior-empty-line-kept] [fixture:
 directives/directive-interior-not-all-stars-kept] [fixture:
@@ -4312,7 +4313,7 @@ directives/directive-star-interior-unclosed-kept] [test: U+2028 in a directive
 whose lines start with `*`] [test: moves a line of a directive with the U+2029
 before its closer]
 
-Nothing moves in text that is printed as written as a whole:
+Nothing moves in the following four, which are printed as written:
 
 - the [error pseudo-diagram](./compatibility.md#the-error-pseudo-diagram)
 - the
@@ -4321,6 +4322,13 @@ Nothing moves in text that is printed as written as a whole:
   [default size limit](./eventmodeling.md#default-size-branches)
 - what follows a
   [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+
+The body that a treemap or a treeView keeps as written is not among them: it is
+kept for the indentation of its lines and the characters of its branches, and
+the lines inside a directive are neither, so they move there too.
+
+[fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
+[fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
 
 The same characters in the frontmatter are no directive and stay too, and a
 directive that stays is not taken for one that moves where both read the same.

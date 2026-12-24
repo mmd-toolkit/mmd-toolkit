@@ -4525,8 +4525,9 @@ Gantt の節のコロンを揃えるとき、このディレクティブが複�
 [fixture: directives/directive-star-interior-in-style-line-moved]
 [fixture: directives/directive-star-interior-in-kept-line-moved]
 
-2 行目以降（`}%%` だけの行を除く）の 1 つでも、空白、タブ、
-`*` 以外で始まるときは、行の桁を保ちます。
+2 行目以降（`}%%` だけの行を除く）に、
+空白とタブの直後が `*` でない行が 1 つでもあるときは、行の桁を保ちます。
+空の行もこれに当たります。
 どの行も `*` で始まるのでない内部の形は、規則 1 が与えるためです。
 `}%%` で閉じないときも、桁を保ちます。
 U+2028 か U+2029 が引数を終え、その後にテキストが続くときは閉じません。
@@ -4540,13 +4541,20 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: U+2028 in a directive whose lines start with `*`]
 [test: moves a line of a directive with the U+2029 before its closer]
 
-全体を書かれたまま印字するテキストでは、何も動きません。
-当たるのは次の 4 つで、4 つ目は、その後のテキストです。
+次の 4 つは書かれたまま印字するので、そこでは何も動きません。
+4 つ目は、その後のテキストです。
 
 - [エラーの疑似的な図](./compatibility.ja.md#error-擬似図)
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
 - [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
+
+treemap や treeView が書かれたまま残す本体は、これに含みません。
+本体を残すのは行の字下げと枝の文字のためで、
+ディレクティブの中の行はそのどちらでもないので、そこでも動きます。
+
+[fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
+[fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
 
 フロントマターの中の同じ文字はディレクティブではないので、動きません。
 残すディレクティブを、同じ文字の動くディレクティブと取り違えることもありません。

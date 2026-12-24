@@ -53,9 +53,10 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * than the others get are lined up apart from the sections of that column (see
  * `holdsColonApartFrom`). A section where a printed name holds a tab is left as
  * it is: a tab reaches the next tab stop of the editor, so no width that
- * Prettier counts lines the colons up. The width of a name, and of the rest of
- * the task up to the next statement on its line, is the width as printed, so a
- * directive in the name counts, as the colons are lined up in the text. A
+ * Prettier counts lines the colons up. The width of a name is the width as
+ * printed, so a directive in the name counts, as the colons are lined up in the
+ * text; the width of the rest of the task, up to the next statement on its
+ * line, is the width as written. A
  * directive in a name can hold line breaks: the width of such a name is that of
  * its last printed line, less the indentation that the first line of a task has
  * (see `readColonRow`).

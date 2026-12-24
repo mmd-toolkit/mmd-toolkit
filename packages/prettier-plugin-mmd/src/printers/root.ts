@@ -24,7 +24,9 @@ const { replaceEndOfLine } = utils
 /**
  * A diagram's constraint on the completed layout, before it is applied.
  * The callback defers ordinary layout construction when the source must stay
- * whole, so that the plan also owns that choice.
+ * whole, so that the plan also owns that choice. A plan that chooses the
+ * ordinary layout returns the very document that `print` returned, which tells
+ * it from a kept text.
  */
 export type RootTextPlan = (
   print: () => Doc,
