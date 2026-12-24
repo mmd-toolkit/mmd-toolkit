@@ -792,8 +792,11 @@ tf 01 evt Alpha { 	 x  }
 ### Data blocks
 
 `{` の直後が LF で、LF の直後の `}` で閉じる通常の data と note は、
-次の条件を満たす場合、
-空でない本文行をすべて `tabWidth` 個の ASCII 空白（U+0020）で字下げします。
+次の条件を満たす場合、空でない本文行を一緒にずらし、
+いちばん浅い行を `tabWidth` 個の ASCII 空白（U+0020）で字下げして、
+ほかの行はその行との深さの差を保ちます。
+JSON の値や箇条の入れ子が見えたまま残り、
+全行の余白が同じ数だけ違う本文は同じ形になります。
 フレームが読む `data` ブロックの本文は、Db がそのフレームに持つ値で、
 各行の字下げも含みますが、下の条件が許す所では、mermaid.js は、
 JSON の本文と平文の本文のそれぞれで、両方の行の余白を変えた記録した対を、
@@ -804,15 +807,9 @@ JSON の本文と平文の本文のそれぞれで、両方の行の余白を変
 本文をブロックを開く行より 1 段深く置きます。
 ノートの本文と、フレームが読まない `data` ブロックの本文は、
 Db のどの欄にもなく、mermaid.js はそのどこも描きません。
-そのため、規則 1 は、それを同じ深さに置きます。
-[pie](./pie.ja.md#description-blocks)、
-[radar](./radar.ja.md#description-blocks)、
-[cynefin](./cynefin.ja.md#description-blocks)
-が説明ブロックの行を置くのと同じです。
-整形器は、フレームが読む `data` ブロックの本文を揃えます。
-これは、下の例外が定める種類の Db の変化です。
-また、ノートと、フレームが読まない `data` ブロックの本文は、
-下の決まりが本文を残す所で、書かれたまま残します。
+ブロックの本文を 1 つの決まりで扱えるように、同じ形にします。
+フレームが読む `data` ブロックでは、この移動は Db を変え、
+下の例外が定める種類に当たります。
 通常の見出しの継続行が残る場合は `2 * tabWidth` 個にして、
 本文をその開始行よりさらに 1 段深くします。
 [sequence](./sequence.ja.md#字下げ)と [state](./state.ja.md#字下げ)も、
@@ -830,7 +827,7 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 の、後の行を第 1 列に置く形と 2 つの空白で字下げする形の行を参照してください。
 本文が 1 行のものと、後の行のどれにも余白がない本文は、書かれたまま残します。
 本文をデータ項目に分けて解析したり、JSON やコードとして整形したりはせず、
-原文の字下げの差は保ちません。
+行どうしの深さの差は、書かれたまま保ちます。
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -872,8 +869,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ノートと、フレームが読まない `data` ブロックは何も描かないので、
-この理由はそれらには当たりません（上を参照）。
+ノートと、フレームが読まない `data` ブロックは何も描きませんが、
+ブロックの本文を 1 つの決まりで扱えるように、同じ本文を残します。
 先頭が空行でも、その次の行が第 1 物理行になるわけではありません。
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
@@ -975,7 +972,7 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 ```mmd
 eventmodeling
 data AddItem01 {
-  sku: 'SHIRT-M'
+    sku: 'SHIRT-M'
   quantity: 2
 }
 ```
@@ -990,7 +987,7 @@ data AddItem01 {
 eventmodeling
 data D {
   sku: 'SHIRT-M'
-  quantity: 2
+    quantity: 2
   price: 10
 }
 ```
