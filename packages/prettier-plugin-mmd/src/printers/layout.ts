@@ -7,15 +7,12 @@ import { printAsWritten } from "./lines.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
-  findVerbatimStyleLines,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
-  lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
-  usesVerbatimStyleLines,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -191,26 +188,6 @@ export function spansLinesThatCannotJoin(
     findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
     joiningChangesIgnoredSemicolon(source, start, end)
   )
-}
-
-/**
- * A statement crossing a shared word-protected line keeps its complete source
- * span, so moving its edges cannot alter line-rule selection (docs/railroad.md,
- * Semicolons). The block printer retains same-line siblings.
- */
-export function layoutOnVerbatimStyleLine(
-  source: Source,
-  start: number,
-  end: number,
-): AtomLayout | null {
-  const verbatim = findVerbatimStyleLines(source)
-  for (
-    let line = lineStartOf(source, start);
-    line < end;
-    line = lineEndOf(source, line) + 1
-  )
-    if (verbatim.has(line)) return keptAsWritten(start, end)
-  return null
 }
 
 /** A layout of one atom, the text from `start` to `end` as written. */
@@ -498,6 +475,22 @@ export function layoutDescriptionBlock(
     options.preservesBodyColumns,
     options.keepsFirstLineColumn,
   )
+}
+
+/**
+ * The rule of the `}` of braces that hold no statement: nothing stands inside
+ * braces that hold nothing, and no space inside braces that hold only
+ * directives, as `{/*c*\/}` is printed (docs/printed-form.md, rule 1); undefined
+ * where they hold a comment.
+ */
+export function emptyBracesRule(
+  source: Source,
+  opening: Token,
+  closing: Token,
+): GapRule | undefined {
+  const inside = findTriviaBetween(source, opening.range[1], closing.range[0])
+  if (!inside.every((item) => item.type === "Directive")) return undefined
+  return inside.length === 0 ? "none" : "braced-directives"
 }
 
 /**
@@ -1291,11 +1284,10 @@ export function toAsciiLowerCase(text: string): string {
  *   change. Text that no atom holds stays as written, as the layout left it to
  *   this function.
  * - A statement over several lines whose lines, joined, could change which
- *   `;` the rule ignores (`joiningChangesIgnoredSemicolon`), and the diagrams
- *   that keep complete word lines verbatim (railroad and wardley), keep the
- *   whole text of each segment up to its last kept `;`
- *   (`protectWholePrefixes`). Any other statement over several lines is
- *   formatted like a statement on one line.
+ *   `;` the rule ignores (`joiningChangesIgnoredSemicolon`) keeps the whole
+ *   text of each segment up to its last kept `;` (`protectWholePrefixes`).
+ *   Any other statement over several lines is formatted like a statement on
+ *   one line.
  *
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
@@ -1309,10 +1301,7 @@ export function protectSemicolonPrefixes(
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
 ): Atom[] {
-  if (
-    usesVerbatimStyleLines(source) ||
-    joiningChangesIgnoredSemicolon(source, start, end)
-  ) {
+  if (joiningChangesIgnoredSemicolon(source, start, end)) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []

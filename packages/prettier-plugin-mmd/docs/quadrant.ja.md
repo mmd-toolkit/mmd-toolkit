@@ -563,6 +563,12 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 書かれたまま保ちます。
 2 個目のコロンの後に許される後置部分は解釈しません。
 これらの保護は、コロンの空白整形より優先します。
+2 個目のコロンの保護は、mermaid.js が描くものを保ちます。
+点 `A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored` をコロンが 1
+つのスタイルと同じように整えると、
+図が変わるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: styles/style-extra-colon-kept] [fixture: styles/style-directive-kept]
 [fixture: styles/style-semicolon-protected]

@@ -527,7 +527,11 @@ as written.
 Keep a style's interior as written when it contains trivia, whitespace other
 than ASCII spaces and tabs, a semicolon or a second colon, or lies on a
 protected semicolon line. The allowed suffix after a second colon is not
-interpreted. These guards take precedence over colon spacing.
+interpreted. These guards take precedence over colon spacing. The guard of a
+second colon keeps what mermaid.js draws: the point
+`A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored`, formatted like a
+style with one colon, draws another figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles/style-extra-colon-kept] [fixture: styles/style-directive-kept]
 [fixture: styles/style-semicolon-protected] [fixture:

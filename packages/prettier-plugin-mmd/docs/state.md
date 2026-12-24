@@ -161,7 +161,9 @@ stateDiagram-v2
 ```
 
 An empty body, with nothing but whitespace between its braces, is printed as
-`{ }`, however it is written, as in a class diagram.
+`{}`, however it is written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`.
 
 [fixture: composite-states/empty-unified] [fixture:
 composite-states/empty-unified-lines]
@@ -183,10 +185,10 @@ Output
 
 ```mmd
 stateDiagram-v2
-  state A { }
-  state B { }
-  state C { }
-  state "d" as E { }
+  state A {}
+  state B {}
+  state C {}
+  state "d" as E {}
 ```
 
 A `%%` right before a `{` is kept as written up to the `{`, since joining it to
@@ -224,8 +226,12 @@ as Prettier prints every line inside a block at one level, whatever it holds.
 state/lex-state-keyword-alone]
 
 A body with nothing but a directive stays on the line of its `{` when it is
-written there, as in `state X { %%{init: {}}%% }`; a comment stands on a line of
-its own, so a body with only a comment is printed as a body.
+written there, with no space inside the braces, as a description block on one
+line that holds only directives has none: `state X { %%{init: {}}%% }` is
+printed `state X {%%{init: {}}%%}` (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+A comment stands on a line of its own, so a body with only a comment is printed
+as a body.
 
 [fixture: composite-states/empty-body-directive-and-comment]
 
@@ -1585,7 +1591,11 @@ notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
 A note over lines with no text, as in `note right of A` followed by a line
-`end note`, is accepted with the empty text, and prints its two lines.
+`end note`, is accepted with the empty text, and prints its two lines. On one
+line, the same note is `note right of A : `, which mermaid.js rejects without
+the space at its end, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts no space at the
+end of a line.
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -1974,9 +1984,12 @@ the `classDef` statement follows the color rule above.
 colors/style-read-as-description-kept-v1]
 
 A hexadecimal color immediately followed by a `;` that the line rule does not
-ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
-keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
-rule ignores, whether nothing, a space, or a form feed follows that later `;`:
+ignore keeps its case, since lower-casing it changes the figure in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`classDef k fill: #F9F;` and `classDef k fill:#F9F;;` keep `#F9F`. The `;` may
+stand before a directive and a later `;` that the line rule ignores, whether
+nothing, a space, or a form feed follows that later `;`:
 `classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
@@ -2323,7 +2336,10 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept.
+An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
+`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
+`style A fill: #f00`, the form without them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

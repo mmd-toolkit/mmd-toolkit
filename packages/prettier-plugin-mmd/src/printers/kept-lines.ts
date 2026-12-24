@@ -81,11 +81,6 @@ export interface KeptLines {
 interface SemicolonRules {
   readonly kind: "separators" | "required" | "text"
   readonly grammatical: ReadonlySet<number>
-  /**
-   * Keep `style`/`classDef` word lines before joining can select a required
-   * terminator (docs/railroad.md, Semicolons).
-   */
-  readonly verbatimStyleLines: boolean
 }
 
 const semicolonRulesBySource = new WeakMap<Source, SemicolonRules>()
@@ -111,7 +106,6 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       )
       rules = {
         kind: "required",
-        verbatimStyleLines: true,
         grammatical: new Set([
           ...terminators,
           ...source.root.comments
@@ -143,7 +137,6 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       rules = {
         kind: "text",
         grammatical,
-        verbatimStyleLines: false,
       }
       break
     }
@@ -151,7 +144,6 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       rules = {
         kind: "text",
         grammatical: new Set(),
-        verbatimStyleLines: false,
       }
       break
     default:
@@ -160,7 +152,6 @@ function semicolonRulesOf(source: Source): SemicolonRules {
           ? "separators"
           : "text",
         grammatical: new Set(),
-        verbatimStyleLines: false,
       }
   }
   semicolonRulesBySource.set(source, rules)
@@ -1931,11 +1922,22 @@ export function isInsideStyleRuleStretch(
   start: number,
   end: number,
 ): boolean {
-  // Complete verbatim word lines protect grammatical semicolons. Every
-  // other gap in those diagrams follows its ordinary spacing rule.
-  if (usesVerbatimStyleLines(source)) return false
   return findStyleRuleStretches(source).some(
     ([first, last]) => first < start && end <= last,
+  )
+}
+
+/**
+ * Whether a stretch of the line rule (see `isInsideStyleRuleStretch`) lies in
+ * part between `start` and `end`.
+ */
+export function touchesStyleRuleStretch(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return findStyleRuleStretches(source).some(
+    ([first, last]) => first < end && start < last,
   )
 }
 
@@ -1972,7 +1974,6 @@ export function followsGapsOfStyleRuleStretch(
   source: Source,
   range: Range,
 ): boolean {
-  if (usesVerbatimStyleLines(source)) return false
   const stretch = findSourceStyleRuleStretches(source).find(
     ([first, last]) => first < range[0] && range[1] <= last,
   )
@@ -1993,7 +1994,6 @@ export function followsGapsOfStyleRuleStretch(
  * `offset` when no stretch does.
  */
 export function styleRuleStretchEnd(source: Source, offset: number): number {
-  if (usesVerbatimStyleLines(source)) return offset
   const stretch = findStyleRuleStretches(source).find(
     ([first, last]) => first < offset && offset < last,
   )
@@ -2061,8 +2061,10 @@ function findLastKeptSemicolon(
     const isToken =
       findTokenStartingAt(source, offset)?.value === ";" ||
       commentEndSemicolonsOf(source).has(offset)
+    // A grammatical `;` is printed, so the line rule may still take it.
     if (
       !isToken ||
+      grammaticalSemicolonsOf(source).has(offset) ||
       (keepsSeparators && !isDroppedSemicolon(source, offset, ignored))
     ) {
       return index
@@ -2374,86 +2376,13 @@ function findStyleWord(text: string): number {
   return classDef === -1 ? style : Math.min(style, classDef)
 }
 
-/** Diagrams whose grammatical punctuation needs complete word-line protection. */
-export function usesVerbatimStyleLines(source: Source): boolean {
-  return semicolonRulesOf(source).verbatimStyleLines
-}
-
-/** Verbatim word lines, computed once for protected grammatical punctuation. */
-const verbatimStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * Railroad keeps word lines before joining can select a required terminator.
- * The line is read after global directives are omitted. Keeping complete
- * statements and comments protects native punctuation without predicting which
- * semicolon is selected. A removed directive can join a word across physical
- * lines; all those lines stay together (common.md, Where a directive is;
- * docs/railroad.md, Semicolons).
- */
-export function findVerbatimStyleLines(source: Source): ReadonlySet<number> {
-  const cached = verbatimStyleLinesBySource.get(source)
-  if (cached !== undefined) return cached
-  const lines = new Set<number>()
-  verbatimStyleLinesBySource.set(source, lines)
-  if (!usesVerbatimStyleLines(source)) return lines
-  let lineStart = source.root.body.range[0]
-  let position = lineStart
-  const parts: string[] = []
-
-  /** Retains every source line contributing to this directive-free line. */
-  function finishLine(end: number): void {
-    const line = parts.join("")
-    if (findStyleWord(line) !== -1) {
-      let start = lineStartOf(source, lineStart)
-      while (start <= end) {
-        lines.add(start)
-        const next = source.text.indexOf("\n", start)
-        if (next === -1) break
-        start = next + 1
-      }
-    }
-    parts.length = 0
-    lineStart = end + 1
-  }
-
-  /** Reads authored line boundaries outside the omitted directive ranges. */
-  function append(end: number): void {
-    while (position < end) {
-      const lineFeed = source.text.indexOf("\n", position)
-      if (lineFeed === -1 || lineFeed >= end) break
-      parts.push(source.text.slice(position, lineFeed))
-      finishLine(lineFeed)
-      position = lineFeed + 1
-    }
-    parts.push(source.text.slice(position, end))
-    position = end
-  }
-
-  for (const directive of source.root.directives) {
-    if (directive.range[1] <= position) continue
-    append(directive.range[0])
-    position = directive.range[1]
-    // An unclosed directive also consumes following notation whitespace.
-    if (!directive.closed)
-      while (
-        position < source.text.length &&
-        isWhitespace(source.text[position])
-      )
-        position++
-  }
-  append(source.text.length)
-  finishLine(source.text.length)
-  return lines
-}
-
 /**
  * The colon/hash stretches of the line from `start` to `end`, one for each
  * line-rule segment that has one, used for ordinary gaps. The rule reads a
  * segment without its directives and without the comment regions that
  * mermaid.js removes (see `readSegments`), and a segment ends at a U+2028 or
  * U+2029 that no directive or comment holds (common.md, The `style` and
- * `classDef` lines). Railroad instead keeps complete lines containing the
- * shared words as written (docs/railroad.md, Semicolons).
+ * `classDef` lines).
  */
 export function findPotentialStyleRuleStretches(
   source: Source,
@@ -2602,8 +2531,13 @@ export function joiningChangesIgnoredSemicolon(
     appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
+  // The printer prints the gap of a joined line break, with the spaces and
+  // tabs at the end of the one line and the start of the next, as the joint.
+  const trimmed = segments.map((segment, index) =>
+    trimSegment(segment, index > 0, index < segments.length - 1),
+  )
   return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn([joinSegments(segments, joint)])
+    const together = ignoredSemicolonsIn([joinSegments(trimmed, joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
@@ -2785,6 +2719,22 @@ function cutSegments(
     })
   }
   return cut
+}
+
+/** The segment without its spaces and tabs at the start and at the end. */
+function trimSegment(
+  segment: ReadableSegment,
+  atStart: boolean,
+  atEnd: boolean,
+): ReadableSegment {
+  let from = 0
+  let to = segment.text.length
+  if (atStart) while (from < to && isSpaceOrTab(segment.text[from])) from++
+  if (atEnd) while (from < to && isSpaceOrTab(segment.text[to - 1])) to--
+  return {
+    text: segment.text.slice(from, to),
+    offsets: segment.offsets.slice(from, to),
+  }
 }
 
 /**
