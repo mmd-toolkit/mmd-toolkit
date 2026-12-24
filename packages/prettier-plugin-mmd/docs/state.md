@@ -1332,10 +1332,19 @@ some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The Db and the figure are the same.
 
-[fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
+[fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept] [fixture:
+notes/non-ascii-text-spaced]
 
-Any other start stays as written, and so does a note with an empty text, with a
-comment or a directive, or with a character other than an ASCII one.
+A comment or a directive in the text stays where it is, and the colon is spaced
+in the same way. A note without text keeps the one space after the `:`, since
+mermaid.js rejects the line without it.
+
+[fixture: notes/colon-spaced-before-percent-signs] [fixture:
+notes/empty-text-one-space]
+
+Any other start stays as written, and so does a note with a control character,
+such as the line feed of a directive written over two lines, or with a
+whitespace character other than a space or a tab.
 
 [fixture: notes/colon-and-text-kept]
 
