@@ -683,6 +683,7 @@ railroad、swimlane、agentflow、use case。
 | [cynefin、railroad](./compatibility.ja.md#1-行の説明ブロック)                                     | `accDescr { a%%literal }`                                                                                                                                                                                                                                                            | `accDescr: a%%literal`                                                             | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.16.1、11.17.2、12.0.0、12.3.0 が違うテキストを描く                                                                 | [fixture: cynefin/description-blocks/block-text-with-percent-kept] [fixture: railroad/description-blocks/block-text-with-percent-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                  | `accTitle: Value %%{`。閉じていない `%%{` と、テキストの終わりの `%%{}%%` で、どちらも `%%{` の前に空白 3 つ                                                                                                                                                                         | `accTitle: Value %%{`、`accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ             | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、`%%{` を title の一部として読む                                                                                        | [fixture: pie/accessibility-lines/acc-title-unclosed-empty-directive-gap-kept] [fixture: pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                  | `accDescr { a } %% c`。ブロックの `}` の後のコメント                                                                                                                                                                                                                                 | `accDescr: a %% c`                                                                 | [3](./printed-form.ja.md#3-綴り)                                             | 10.9.8 は、コロンの形の説明に `%% c` を含めて読む                                                                                 | [fixture: pie/description-blocks/block-then-comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [pie](./compatibility.ja.md#行の終わりのディレクティブ)                                           | `accTitle:` か `accDescr:`、改行、`%%%%{x}%%`                                                                                                                                                                                                                                        | 値の行を `%% %%{x}%%` にする                                                       | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8: 次の文を値に読む                                                                                                          | [fixture: pie/accessibility-lines/percent-signs-on-value-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [pie](./pie.ja.md#sections)                                                                       | `"a": 1%%{x}%%` と、次の行の文                                                                                                                                                                                                                                                       | `"a": 1 %%{x}%%`                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、もう一方の形を拒否する                                                                                                 | [fixture: pie/directives-and-semicolons/value-line-end-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [pie](./pie.ja.md#hidden-yaml)                                                                    | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                                                                                                                                                            | 空白を除いた形                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                          | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [pie](./pie.ja.md#hidden-directives)                                                              | 行で文の後にある隠れたディレクティブ、その `}%%` の後の空白、次の行の文                                                                                                                                                                                                              | 空白を除いた形                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                          | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -17089,22 +17090,14 @@ subgraph の id と題の `]` には接したままにし、
 空白がそれ以上のことをする所は、表に挙げています。
 ER の行と `linkStyle` の行が、その所です。
 
-`%%` の直後のディレクティブは、どの図の種類でも、次の場合に接したままにします。
-`%%` を持つテキストの文字が `%%` の前にひとつもない場合と、
-直前の文字との間に U+2028 か U+2029 がある場合です。
-間を見るときは、空白、改行、ディレクティブを飛ばします。
-U+2028 か U+2029 の後で空白を置くと、
-`%%` から mermaid.js が取り除くコメントが始まり、描画から消えます。
-テキストの始まりでは空白を置いても描画は同じですが、
-テキストの前の改行や区切りは、印字が取り除くことがあります。
-どちらも `%%` の前にテキストの文字がない形なので、ひとつの決めにします。
-前にテキストの文字があり、`%%` が本文の一部になる図の種類では、
-空白を置いても描画は同じなので、ディレクティブは空白を取ります。
+`%%` の直後のディレクティブは、`%%` と、U+2028、U+2029、
+`%%` を持つテキストの始まりのいずれかとの間に、空白、改行、
+ディレクティブしかない所では、どの図の種類でも接したままにします。
 
-[fixture: gantt/directives/line-end-percent-signs-in-text-spaced]
-[fixture: flowchart/directives/line-end-percent-signs-in-text-spaced]
-[fixture: gantt/directives/line-end-percent-signs-after-title-line-break-kept]
-[fixture: gantt/directives/line-end-percent-signs-after-block-line-break-kept]
+U+2028 か U+2029 の後で空白を置くと、
+`%%` は mermaid.js が取り除くコメントになり、
+描かれるテキストではその `%%` が描画から消えます。
+
 [test: a directive after %% that follows a U+2028]
 [test: a directive after %% that follows a U+2029]
 [test: a directive after %% that a directive and a space separate from a U+2028]
@@ -17112,6 +17105,29 @@ U+2028 か U+2029 の後で空白を置くと、
 [test: a directive after %% after a U+2028 that starts a description block]
 [test: a directive after %% after a U+2028 that follows a brace in a text]
 [test: a directive after %% after a U+2028 on the line after accTitle]
+
+flowchart と swimlane の行の始まりで空白を置くと、
+数える版のすべてでノード `%%` が消えます。
+
+[fixture: flowchart/directives/line-end-percent-signs-at-line-start-kept]
+[fixture: flowchart/directives/line-end-swimlane-percent-signs-at-line-start-kept]
+
+キーワードの次の行にある、pie の `accTitle:` と `accDescr:` の値に空白を置くと、
+10.9.8 は次の文を値に読み、その文の扇が描かれません。
+
+[fixture: pie/accessibility-lines/percent-signs-on-value-line-kept]
+
+`title %%%%{x}%%` のような、テキストのほかの始まりでも、
+ディレクティブは接したままにします。
+
+[fixture: gantt/directives/line-end-percent-signs-after-title-line-break-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-block-line-break-kept]
+
+`%%` の前にテキストの文字があり、`%%` が本文の一部になる図の種類では、
+空白を置いても描画は同じなので、ディレクティブは空白を取ります。
+
+[fixture: gantt/directives/line-end-percent-signs-in-text-spaced]
+[fixture: flowchart/directives/line-end-percent-signs-in-text-spaced]
 
 複数の行にわたって書く値（説明ブロックやノートのテキスト、文字列、
 呼び出しの引数、ラベル、ブロックの矢印の向き、

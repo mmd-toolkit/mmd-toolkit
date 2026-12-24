@@ -1088,16 +1088,12 @@ const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Whether the directive at `offset` follows a `%%` that has no character of its
- * text before it, or a U+2028 or a U+2029 between it and the character before.
- * Only whitespace, line breaks, separators, and directives are skipped to find
- * that character. After a separator, a space makes the `%%` a comment that
- * mermaid.js removes (diagrams/common.md, Comments and directives). At the start
- * of a text, the space changes no drawing, but the printer may remove what
- * stands before the text, so the directive stays touching as written, and a
- * second format decides the same.
+ * Whether the directive at `offset` follows a `%%` with only whitespace, line
+ * breaks, and directives between the `%%` and a U+2028, a U+2029, or the start
+ * of the text that holds the `%%`. Such a directive stays touching
+ * (docs/compatibility.md, Directives at the end of a line).
  */
-function followsLineStartPercents(source: Source, offset: number): boolean {
+function followsLeadingPercents(source: Source, offset: number): boolean {
   // A `%%` that closes a directive is none of its own.
   if (
     source.text.slice(Math.max(offset - 2, 0), offset) !== "%%" ||
@@ -1113,8 +1109,19 @@ function followsLineStartPercents(source: Source, offset: number): boolean {
     else if (before !== undefined && isWhitespace(before)) position--
     else break
   }
-  const text = findLeafNodeAt(source.root.body, offset - 2)
+  const text = findTextNodeAt(source, offset - 2)
   return text === undefined || position <= text.range[0]
+}
+
+/** The node without children that holds `offset`. */
+function findTextNodeAt(source: Source, offset: number): Node | undefined {
+  // Start from the statement at the offset, found by halving, not from the
+  // first statement of the body. A line of a block that stands after its
+  // statements is in none of them.
+  const statement = findStatementBefore(source.root.body, offset + 1)
+  if (statement === undefined || offset >= statement.range[1])
+    return findLeafNodeAt(source.root.body, offset)
+  return findLeafNodeAt(statement, offset) ?? statement
 }
 
 /** The node without children below `node` that holds `offset`. */
@@ -1140,7 +1147,7 @@ export function takesSpaceAfterRewrittenText(
   return (
     (directiveSpacedBodies.has(type) || directiveSpacedBlockBodies.has(type)) &&
     !source.ignoredSemicolons.has(item.range[0] - 1) &&
-    !followsLineStartPercents(source, item.range[0])
+    !followsLeadingPercents(source, item.range[0])
   )
 }
 
@@ -1159,7 +1166,7 @@ export function takesSpaceAtLineEnd(
   const [offset, end] = item.range
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
-  if (followsLineStartPercents(source, offset)) return false
+  if (followsLeadingPercents(source, offset)) return false
   if (place !== undefined) return !staysTouchingAfter(place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
   // `staysTouching` first: it holds for all but the first of directives that
