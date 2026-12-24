@@ -626,9 +626,14 @@ is printed as written, the whitespace at its start and at its end included:
 every version that counts draws two sections whose names differ by it apart, and
 as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title of spaces and tabs only stays as written, with the `#` that follows it,
-if there is one. For `title` followed by two spaces, a tab, and a space, every
-version of mermaid.js that counts rejects `title` with nothing after it, and for
+The line of a name that stands below `section`, after a comment line, stays as
+written too: whitespace before the name on that line is part of it, so one level
+of indentation would name another section. A comment line written at the start
+of its line before the name stays there, as Prettier prints a comment line of a
+JavaScript object at the indentation of the property after it. A title of spaces
+and tabs only stays as written, with the `#` that follows it, if there is one.
+For `title` followed by two spaces, a tab, and a space, every version of
+mermaid.js that counts rejects `title` with nothing after it, and for
 `title   #b c` it rejects `title #b c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -637,6 +642,7 @@ version of mermaid.js that counts rejects `title` with nothing after it, and for
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/title-blank-before-hash-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/title-white-space-start-blanks-kept] [fixture:

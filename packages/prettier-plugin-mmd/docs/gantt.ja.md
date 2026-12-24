@@ -976,6 +976,12 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `section A` の後の `section  A` は、そのまま残します。
+`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
+その行で名前の前にある空白は名前の一部なので、
+1 段下げると別のセクションの名前になるからです。
+名前の前で行の先頭に書いたコメント行は、そこに残します。
+Prettier が JavaScript のオブジェクトのコメント行を、
+直後のプロパティと同じ字下げで印字するのと同じです。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -985,6 +991,7 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/section-padding-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
@@ -1774,6 +1781,9 @@ click 文では、この改行がリンク先を保ちます。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
 目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+値の前で行の先頭に書いたコメント行も、値と一緒にそこに残します。
+Prettier が JavaScript のオブジェクトのコメント行を、
+直後のプロパティと同じ字下げで印字するのと同じです。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [test: gantt keeps a comment region between a tickInterval and its value]

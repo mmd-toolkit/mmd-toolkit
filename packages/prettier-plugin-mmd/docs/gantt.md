@@ -935,14 +935,20 @@ Where none stands, they are not printed (see
 included: every version that counts draws two sections whose names differ by it
 apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`section  A` after `section A` stays so. A title of spaces and tabs only stays
-as written. Every version that counts rejects `title` with nothing after it (see
+`section  A` after `section A` stays so. The line of a name that stands below
+`section`, after a comment line, stays as written too: whitespace before the
+name on that line is part of it, so one level of indentation would name another
+section. A comment line written at the start of its line before the name stays
+there, as Prettier prints a comment line of a JavaScript object at the
+indentation of the property after it. A title of spaces and tabs only stays as
+written. Every version that counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/value-on-next-line] [fixture:
@@ -1705,7 +1711,9 @@ A `tickInterval` whose value stands on a line after a comment line keeps the
 value at the start of that line, and not one level inside as the value of a
 `weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
 level inside puts before the value turns its ticks into the default ones (see
-[Settings](#settings)).
+[Settings](#settings)). A comment line written at the start of its line before
+the value stays there with it, as Prettier prints a comment line of a JavaScript
+object at the indentation of the property after it.
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
 gantt keeps a comment region between a tickInterval and its value]

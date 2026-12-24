@@ -651,6 +651,12 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
+その行で名前の前にある空白は名前の一部なので、
+1 段下げると別のセクションの名前になるからです。
+名前の前で行の先頭に書いたコメント行は、そこに残します。
+Prettier が JavaScript のオブジェクトのコメント行を、
+直後のプロパティと同じ字下げで印字するのと同じです。
 半角空白とタブだけのタイトルは、後ろに `#` が続くときも、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
@@ -663,6 +669,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/title-blank-before-hash-kept]
 [fixture: titles-and-sections/section-padding-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
