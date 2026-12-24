@@ -1633,6 +1633,9 @@ reason for that column. A text in quotes that spreads over several lines stays
 on its lines: `["first`, a line break, and ` raw"]` draws another figure than
 `["first raw"]`. Preserve first gap-line tails and complete directive interiors;
 block-arrow directions remain as written, except for the whitespace after a `,`.
+A directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/comment-line-before-width-kept] [test: block:
@@ -1894,8 +1897,10 @@ comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A comment line before the `end` of a
 composite block stands at the level of the statements inside it. A `%%` that
 does not start a line is the text of an id, and stays where it is, with the
-statement that it starts (see [Rows](#rows)). The first column reads better than
-the written indentation, for the reasons that
+statement that it starts (see [Rows](#rows)). A comment that touches the
+statement before it on its line, as after `space`, has one space before it, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

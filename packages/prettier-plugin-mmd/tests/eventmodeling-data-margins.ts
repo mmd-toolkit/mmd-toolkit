@@ -1,4 +1,5 @@
 import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
+import { isDirectiveMove } from "./data-block-margins.ts"
 import { leadingSpaces, objectOf } from "./db-values.ts"
 
 /**
@@ -58,6 +59,7 @@ export function eventmodelingEmbeddedForFormattingComparison(
  */
 function isAllowedMarginChange(before: string, after: string): boolean {
   if (before === after) return true
+  if (before.startsWith("%%{")) return isDirectiveMove(before, after)
   // A directive that touches the closing `}` leaves a line break after it in the
   // value, which the one space before the directive takes away.
   if (before === `${after}\n` && after.endsWith("}")) return true

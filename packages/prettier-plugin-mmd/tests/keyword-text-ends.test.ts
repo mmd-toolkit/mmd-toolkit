@@ -2276,13 +2276,35 @@ const titleGroupRepresentatives = titleTypes.filter(({ name }) =>
   ].includes(name),
 )
 
+/**
+ * What a radar chart, a packet diagram, an info diagram, a Wardley map, or a
+ * railroad diagram prints where a comment touches what precedes it at the end of
+ * a line: one space before the comment. `name` names the type.
+ */
+function withSpaceBeforeComment(name: string, printed: string): string {
+  const spaced = [
+    "a radar chart",
+    "a packet diagram",
+    "an info diagram",
+    "a Wardley map",
+    "a railroad diagram",
+    "an architecture diagram",
+  ].some((type) => name.includes(type))
+  return spaced && printed.endsWith("%% c") && /\S%% c$/u.test(printed)
+    ? `${printed.slice(0, -"%% c".length)} %% c`
+    : printed
+}
+
 describe.each(titleGroupRepresentatives)(
   "the title of $name with a directive or a comment",
-  ({ group, input, output }) => {
+  ({ name, group, input, output }) => {
     it.each(titleDirectiveCases)("prints $name", async (row) => {
       await expectKept(
         input.replace("{title}", row.written),
-        output.replace("{title}", printedTitle(row, group)),
+        output.replace(
+          "{title}",
+          withSpaceBeforeComment(name, printedTitle(row, group)),
+        ),
       )
     })
   },
@@ -2634,13 +2656,16 @@ describe.each(accessibilityLines)("the %s line", (line) => {
     ),
   )(
     "of $name with a directive or a comment",
-    ({ isLangium, input, output }) => {
+    ({ name, isLangium, input, output }) => {
       it.each(accessibilityDirectiveCases)("prints $name", async (row) => {
         await expectKept(
           input.replace("{line}", line).replace("{title}", row.written),
           output
             .replace("{line}", line)
-            .replace("{title}", printedLine(row, isLangium, line)),
+            .replace(
+              "{title}",
+              withSpaceBeforeComment(name, printedLine(row, isLangium, line)),
+            ),
         )
       })
     },
@@ -3041,13 +3066,16 @@ describe("a whitespace character that is no space or tab at the start, at the en
 
 describe("a whitespace character that is no space or tab before the first directive of a title of a directive and a comment only", () => {
   it("a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group", async () => {
-    for (const { group, input, output } of titleTypesOfEachGroup) {
+    for (const { name, group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTab) {
         const written = `${character}%%{x}%%%% c`
         const droppedHere = group === "langium" || group === "quadrant"
         await expectKept(
           input.replace("{title}", written),
-          output.replace("{title}", droppedHere ? "%%{x}%%%% c" : written),
+          output.replace(
+            "{title}",
+            droppedHere ? withSpaceBeforeComment(name, "%%{x}%%%% c") : written,
+          ),
         )
       }
     }
@@ -3854,7 +3882,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3871,7 +3899,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3888,7 +3916,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3905,7 +3933,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3922,7 +3950,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3939,7 +3967,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4725,7 +4753,7 @@ const statementAfterTheDirectiveHoldingLine: ReadonlyMap<
  */
 async function expectDirectiveHoldingKind(
   [
-    _name,
+    name,
     row,
     alone,
     input,
@@ -4761,7 +4789,7 @@ async function expectDirectiveHoldingKind(
         input.replace("{line}", written) + statement[0],
         (plainIndex === 2 ? outputAtTheStart : output).replace(
           "{line}",
-          printed,
+          withSpaceBeforeComment(name, printed),
         ) + statement[1],
       )
     }
@@ -5439,15 +5467,11 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     (() => {
                       throw new Error("no tail")
                     })()
-                  // Where the comment stands after spaces, the types of the last
-                  // group but a C4 diagram print one space before it where the
-                  // text ends after the line (docs/compatibility.md). A
-                  // timeline prints it before a touching comment too.
+                  // The types of the last group but a C4 diagram print one space
+                  // before the comment, after spaces or touching, where the text
+                  // ends after the line (docs/compatibility.md).
                   const oneSpace =
-                    (!touching || type.name === "a timeline") &&
-                    type.group === "other" &&
-                    !isC4 &&
-                    row.oneSpace
+                    type.group === "other" && !isC4 && row.oneSpace
                   // The Langium types leave out the blanks at the end of the line.
                   const kept =
                     type.group === "langium" || type.group === "treeView"
@@ -5457,7 +5481,7 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
                     .replace("{S}", type.printedStatement)
                   expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : kept}\n${
-                    type.name === "a timeline" && row.oneSpace
+                    oneSpace
                       ? printedTail.replace("%%%% d", "%% %% d")
                       : printedTail
                   }`

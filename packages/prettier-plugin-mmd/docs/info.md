@@ -126,10 +126,10 @@ each statement its own line, as a
 [packet diagram](./packet.md#statements-one-per-line) prints separate statements
 on separate lines, including an empty title followed by an accessibility line.
 Trivia-bearing values, hidden suffixes and semicolon protection retain their
-source boundaries. `title T%% c` is printed as written. Where only directives
-follow the text of a title, they are printed with one space before each that has
-spaces or tabs before it, and the spaces and tabs after the last one are left
-out (see
+source boundaries. `title T%% c` is printed `title T %% c`. Where only
+directives follow the text of a title, they are printed with one space before
+each that has spaces or tabs before it, and the spaces and tabs after the last
+one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -187,8 +187,8 @@ value. An accessibility line gives the diagram its one accessible title or
 description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints the colon, for spaces and tabs, as the colon of a key: no space before it
 and one before a nonempty value. Empty values end at the colon. This consistent
-compact form preserves interior text and touching comments, except that a run of
-spaces and tabs inside an `accDescr:` text is printed as one space (see
+compact form preserves interior text, except that a run of spaces and tabs
+inside an `accDescr:` text is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the runs inside an `accTitle:` text stay as written. A brace after the
 colon remains line content. Empty values never take the next physical line
@@ -297,7 +297,9 @@ block, as Prettier prints the statements of a function body. The whitespace at
 the end of the last line of text is dropped where the closer stands on a line of
 its own, and is printed as one space where the closer follows it on that line.
 Directives and shared removed comment regions keep their complete source. Quotes
-and backslashes do not protect the first closing brace.
+and backslashes do not protect the first closing brace. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
@@ -569,8 +571,10 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Preserve marks and
-contents; spaces and tabs at the end of a comment line are dropped under
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Preserve marks and contents;
+spaces and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
 with nothing else after it where
 [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
@@ -580,10 +584,11 @@ and continuation columns. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Protected segments override alignment.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Protected segments override alignment.
 
 [fixture: info/comments/comments-align] [fixture:
-info/comments/directive-star-interior-kept]
+info/comments/directive-star-interior-moved]
 
 [fixture: info/comments/comments-inline] [fixture:
 info/comments/inline-gap-run-before-comment]
@@ -637,11 +642,12 @@ EOF-reaching directives. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Do not gather, reformat or delete them: an init directive can
-change configuration even though info’s Db remains empty.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Do not gather, reformat or delete them: an init directive can change
+configuration even though info’s Db remains empty.
 
 [fixture: info/global-directives/global-colon-brace] [fixture:
-info/global-directives/directive-star-interior-kept]
+info/global-directives/directive-star-interior-moved]
 
 [fixture: info/global-directives/global-inside-values]
 
@@ -747,7 +753,9 @@ line break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank
 lines, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 same form here. Elsewhere apply the ordinary blank-line rules after the spare
 LF: collapse a run to one blank line and clear whitespace-only lines. The spare
-LF meets the grammar.
+LF meets the grammar. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between

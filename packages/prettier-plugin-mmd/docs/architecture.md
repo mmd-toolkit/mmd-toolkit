@@ -136,8 +136,9 @@ printed `f(a)[0];`). [Block](./block.md#shapes) and
 (`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
 icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. A directive in such a gap is placed as under
-[Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
-form keeps its contact. A hidden form that stands before the `(` of an icon
+[Directives](./flowchart.md#directives). A gap that holds a hidden form keeps
+its contact. A comment ends its line and has one space before it (see
+[Comments](#comments)). A hidden form that stands before the `(` of an icon
 keeps whether whitespace stands after it: in `service a %%{!x}%% (cloud)[A]`, a
 `(` that touches the hidden form draws the node without its label `A` in every
 version that counts (see
@@ -3987,8 +3988,9 @@ directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. A separate closer aligns with the line that holds the `{`; the
-first closing brace still ends the value.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. A separate closer aligns with the line that holds the `{`; the first
+closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -4004,7 +4006,7 @@ inside its braces (see
 architecture/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
 description-blocks/blank-lines-at-the-end-dropped] [fixture:
-architecture/description-blocks/directive-star-interior-kept]
+architecture/description-blocks/directive-star-interior-moved]
 
 [fixture: architecture/description-blocks/asymmetric] [fixture:
 architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -4103,7 +4105,12 @@ Align ordinary standalone comments one body step in, or column one before the
 header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
-line. A comment that touches stays touching.
+line. A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
+
+[fixture: architecture/comments/comment-attachments]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
@@ -4149,7 +4156,7 @@ Output
 architecture-beta
   service percent "A%%B" [C%%D]
   accDescr { E%%F }
-  title Topic%% inline
+  title Topic %% inline
 ```
 
 ### Global directives
@@ -4159,8 +4166,9 @@ stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Swapping two `init` directives that set the same option changes
-the drawing. Within a printed line, place a directive as under
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Swapping two `init` directives that set the same option changes the
+drawing. Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). A closed directive that stands on one
 line between the header and a statement, or between two statements, is printed
 on a line of its own, as
@@ -4172,7 +4180,7 @@ unit: its right boundary stays touching or separated, while its left contact is
 broken.
 
 [fixture: architecture/global-directives/header-to-body] [fixture:
-architecture/global-directives/directive-star-interior-kept]
+architecture/global-directives/directive-star-interior-moved]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]
@@ -4242,14 +4250,16 @@ both: the line that opens a hidden form stands at the level of the lines around
 it, as every line inside a block does, whatever it holds, and its later lines
 keep their columns, as Prettier keeps the later lines of a block comment as
 written where they do not all, the line of the closing mark included, start with
-`*` (in a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`).
-Keep three-fence matches, separate forms, later qualifying closers and internal
-global cuts. Earlier values retain ownership of hidden-looking text; no native
-gap is invented inside icons or modifiers.
+`*` (in a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A
+directive whose lines all start with `*` is the exception: its lines move as
+[Directives](./flowchart.md#directives) says. Keep three-fence matches, separate
+forms, later qualifying closers and internal global cuts. Earlier values retain
+ownership of hidden-looking text; no native gap is invented inside icons or
+modifiers.
 
 [fixture: architecture/hidden-forms/body-directive]
 
-[fixture: architecture/hidden-forms/body-directive-star-interior-kept]
+[fixture: architecture/hidden-forms/body-directive-star-interior-moved]
 
 [fixture: architecture/hidden-forms/body-yaml]
 
@@ -4446,7 +4456,9 @@ architecture-beta
 ### Trailing whitespace
 
 Remove harmless exterior ASCII padding after the header and completed
-declarations, edges, alignments and description closers.
+declarations, edges, alignments and description closers. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
 tab is printed `a = 1;`). Keep source inside values and continuation lines,

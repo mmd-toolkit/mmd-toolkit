@@ -2322,7 +2322,9 @@ this level, as above), and the empty lines and the lines of whitespace only at
 the start and at the end of the block are dropped. A comment line among the
 lines of text stands there too, since mermaid.js removes it with its
 indentation. The whitespace at the end of the last line of text is dropped, or
-printed as one space before a closer on that line, as above.
+printed as one space before a closer on that line, as above. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says.
 
 The spaces and tabs at the end of a comment line of the block are dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a

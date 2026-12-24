@@ -525,13 +525,14 @@ stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
 
 [fixture: relationship-spacing/over-lines-joined] [fixture:
 relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail] [fixture:
-requirement/relationship-spacing/directive-star-interior-kept]
+requirement/relationship-spacing/directive-star-interior-moved]
 
 A line break stays where joining it changes the drawing in some of the versions
 that count (see
@@ -1574,7 +1575,9 @@ one space where the closer follows it on that line. A separate `}` stands at the
 level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
-closing line of a block.
+closing line of a block. A directive whose lines after the first start with `*`
+is the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]

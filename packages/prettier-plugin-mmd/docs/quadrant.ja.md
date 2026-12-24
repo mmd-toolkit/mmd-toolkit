@@ -1011,6 +1011,9 @@ mermaid.js が複数行にわたって読む文は、
 動かすと mermaid.js がテキストを拒否する所などで、配置を書かれたまま残します。
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
@@ -1261,13 +1264,20 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したまま残します。
+前のものに接するコメントの前にも空白 1 つを置きます。
 mermaid.js は、1 文字の単位に接した `%%` を、
 その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+そのため、象限か軸のラベルが 1 文字の単位で終わるときは、
+`%%` を接したまま残します。
 `x-axis L%% c` は拒否され、`quadrant-1 a b%% c` のテキストは `a` です。
+`quadrant-1 High%% c` は `quadrant-1 High %% c` と印字します。
+英字の連なり、数字の連なり、矢印、文字列は、2 文字以上の単位です。
+`accDescr` ブロックの後の `%%` も接したまま残します。
+そこでは、前に空白を置くと拒否されます。
 
 [fixture: comments/comment-after-a-statement-spaced]
 [fixture: comments/comment-after-a-statement-touching]
+[fixture: comments/comment-after-a-longer-unit-touching]
 [fixture: comments/comment-glued-to-a-one-character-word-kept]
 [fixture: comments/comment-glued-to-a-style-kept]
 [fixture: comments/comment-takes-a-character-kept]

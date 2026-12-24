@@ -138,13 +138,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-u2028-before-directive-touching-comment",
     input: "architecture-beta\naccDescr\u2028%%{x}%%%% c\n{ D }\n",
-    output: "architecture-beta\n  accDescr\n    %%{x}%%%% c\n    { D }\n",
+    output: "architecture-beta\n  accDescr\n    %%{x}%% %% c\n    { D }\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-u2029-before-directive-touching-comment",
     input: "architecture-beta\naccDescr\u2029%%{x}%%%% c\n{ D }\n",
-    output: "architecture-beta\n  accDescr\n    %%{x}%%%% c\n    { D }\n",
+    output: "architecture-beta\n  accDescr\n    %%{x}%% %% c\n    { D }\n",
     options: {},
   },
   {
@@ -162,13 +162,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-space-u2028-before-directive-touching-comment",
     input: "architecture-beta\naccDescr \u2028%%{x}%%%% c\n{ D }\n",
-    output: "architecture-beta\n  accDescr\n    %%{x}%%%% c\n    { D }\n",
+    output: "architecture-beta\n  accDescr\n    %%{x}%% %% c\n    { D }\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-space-u2029-before-directive-touching-comment",
     input: "architecture-beta\naccDescr \u2029%%{x}%%%% c\n{ D }\n",
-    output: "architecture-beta\n  accDescr\n    %%{x}%%%% c\n    { D }\n",
+    output: "architecture-beta\n  accDescr\n    %%{x}%% %% c\n    { D }\n",
     options: {},
   },
   {

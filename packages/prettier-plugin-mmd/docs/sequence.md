@@ -1490,19 +1490,28 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 [fixture: comments/block-edges-kept] [fixture: comments/text-whitespace-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
-A comment after a statement stays on its line. A comment that touches stays
-touching. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space for spaces and tabs before a comment that stands after something on its
-line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
-a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
-the number 5 (see
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too, except after the numbers of
+`autonumber` and a `#` after a `title`, where mermaid.js reads it together with
+what precedes it, and after a line of one character that mermaid.js does not
+read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+for spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
+line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
+space there. The whitespace before a `%%` matters after the numbers of
+`autonumber`: mermaid.js reads `autonumber 5%% c` without the number 5, and
+`autonumber 5 2%% c` without the step 2 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id and the whitespace inside an `accTitle` value
 stay as written, as does whitespace before a `%%` comment after the data block
 of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
-[fixture: comments/mark-run-one-space] [fixture:
+[fixture: comments/ignored-line-touching-comment-kept] [fixture:
+comments/ignored-unit-after-end-touching-comment-kept] [fixture:
+comments/autonumber-step-touching-comment-kept] [fixture:
+comments/autonumber-step-directive-touching-comment-kept] [fixture:
+comments/mark-run-one-space] [fixture:
 comments/mark-touching-kept-after-each-statement] [fixture:
 comments/mark-run-one-space-after-each-statement] [fixture:
 comments/mark-run-kept-after-an-id-and-acctitle] [fixture:
@@ -2399,7 +2408,7 @@ statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
 U+2028 or U+2029, and the text after the character is a line of its own. A
 directive and a comment on that line are printed as on a line after a line feed,
-with one space between them where the source has whitespace there. For spaces
+with one space between them, also where they were written touching. For spaces
 and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:
@@ -2898,5 +2907,6 @@ The case of the keywords that the table under
 does not list stays as written; changing the case of the header keyword
 `sequenceDiagram` is rejected. The space before a comment that spaces or tabs
 preceded is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-as described in [Comments](#comments). A comment that touches stays touching.
-After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+as described in [Comments](#comments), which also gives the space before a
+comment that touches. After `autonumber 5`, whitespace before `%%` also decides
+what mermaid.js reads.

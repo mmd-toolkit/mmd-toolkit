@@ -129,7 +129,7 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
 各文をそれぞれの行へ置きます。
 注釈類を含む値、隠れた後置部分、セミコロン保護では原文の境界を保ちます。
-`title T%% c` は書かれたまま印字します。
+`title T%% c` は `title T %% c` と印字します。
 題のテキストの後にディレクティブだけが続くときは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
@@ -194,7 +194,7 @@ info
 空白とタブについて、コロンの前を詰め、非空値の前に空白 1 つを置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 空値はコロンまでにします。
-この一貫した簡潔な形で、内部の本文と接触するコメントを保ちます。
+この一貫した簡潔な形で、内部の本文を保ちます。
 ただし、`accDescr:` のテキストの中の空白とタブの連なりは、
 空白 1 つで印字します。
 詳しくは
@@ -323,6 +323,9 @@ Prettier が関数本体の文を印字する形です。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 引用符とバックスラッシュは最初の閉じ波括弧を保護しません。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
@@ -614,7 +617,9 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-直前の部分に接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 印と本文を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
@@ -628,10 +633,12 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 保護区間は列合わせより優先します。
 
 [fixture: info/comments/comments-align]
-[fixture: info/comments/directive-star-interior-kept]
+[fixture: info/comments/directive-star-interior-moved]
 
 [fixture: info/comments/comments-inline]
 [fixture: info/comments/inline-gap-run-before-comment]
@@ -691,11 +698,13 @@ EOF に達するディレクティブの中身も保ちます。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 収集、再整形、削除はしません。
 info の Db が空でも `init` は設定を変えうるためです。
 
 [fixture: info/global-directives/global-colon-brace]
-[fixture: info/global-directives/directive-star-interior-kept]
+[fixture: info/global-directives/directive-star-interior-moved]
 
 [fixture: info/global-directives/global-inside-values]
 
@@ -807,6 +816,9 @@ Prettier はブロックの先頭の空行を除き、テキストの終わり�
 それ以外は予備の LF の後に通常の空行の規則を適用し、連続空行を1行、
 空白だけの行を空行にします。
 予備の LF は文法の要件です。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。
