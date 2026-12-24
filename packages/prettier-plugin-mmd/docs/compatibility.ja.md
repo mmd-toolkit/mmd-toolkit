@@ -17089,17 +17089,29 @@ subgraph の id と題の `]` には接したままにし、
 空白がそれ以上のことをする所は、表に挙げています。
 ER の行と `linkStyle` の行が、その所です。
 
-行の先頭の `%%` の直後のディレクティブは、どの図の種類でも接したままにします。
-行は、改行、U+2028、U+2029 の後から始まります。
-`%%` の前に空白とディレクティブだけがある場合も同じです。
-空白を置くと、その行は mermaid.js が取り除くコメントになり、描画が変わります。
-行の途中では、空白を置いても描画は同じなので、ディレクティブは空白を取ります。
+`%%` の直後のディレクティブは、どの図の種類でも、次の場合に接したままにします。
+`%%` を持つテキストの文字が `%%` の前にひとつもない場合と、
+直前の文字との間に U+2028 か U+2029 がある場合です。
+間を見るときは、空白、改行、ディレクティブを飛ばします。
+U+2028 か U+2029 の後で空白を置くと、
+`%%` から mermaid.js が取り除くコメントが始まり、描画から消えます。
+テキストの始まりでは空白を置いても描画は同じですが、
+テキストの前の改行や区切りは、印字が取り除くことがあります。
+どちらも `%%` の前にテキストの文字がない形なので、ひとつの決めにします。
+前にテキストの文字があり、`%%` が本文の一部になる図の種類では、
+空白を置いても描画は同じなので、ディレクティブは空白を取ります。
 
-[fixture: gantt/directives/line-end-percent-signs-at-line-start-kept]
 [fixture: gantt/directives/line-end-percent-signs-in-text-spaced]
 [fixture: flowchart/directives/line-end-percent-signs-in-text-spaced]
+[fixture: gantt/directives/line-end-percent-signs-after-title-line-break-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-block-line-break-kept]
 [test: a directive after %% that follows a U+2028]
 [test: a directive after %% that follows a U+2029]
+[test: a directive after %% that a directive and a space separate from a U+2028]
+[test: a directive after %% after a U+2028 that starts a title]
+[test: a directive after %% after a U+2028 that starts a description block]
+[test: a directive after %% after a U+2028 that follows a brace in a text]
+[test: a directive after %% after a U+2028 on the line after accTitle]
 
 複数の行にわたって書く値（説明ブロックやノートのテキスト、文字列、
 呼び出しの引数、ラベル、ブロックの矢印の向き、

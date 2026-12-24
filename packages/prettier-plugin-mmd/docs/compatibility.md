@@ -16972,17 +16972,27 @@ the end of its last style, which the comparison does not take (see
 [Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)); the ER
 row and the `linkStyle` rows above name the places where the space does more.
 
-A directive right after a `%%` that starts its line stays touching in every
-diagram type. The line starts after a line break, U+2028, or U+2029, also where
-only whitespace and directives stand before the `%%`. With the space, the line
-is a comment that mermaid.js removes, and the drawing changes. In the middle of
-a line the drawing is the same with the space, so the directive takes it.
+A directive right after a `%%` stays touching in every diagram type where no
+character of the text that holds the `%%` stands before it, and where a U+2028
+or a U+2029 does, with only whitespace, line breaks, and directives between
+them. After a U+2028 or a U+2029, a space would make the `%%` start a comment
+that mermaid.js removes, and the drawing would lose it. At the start of a text,
+the drawing is the same with the space, but the printer may remove a line break
+or a separator that stands before the text. Both are forms in which no character
+of the text stands before the `%%`, so they are decided as one. Where a
+character of the text does, in a diagram type where the `%%` is part of the
+text, the drawing is the same with the space, so the directive takes it.
 
-[fixture: gantt/directives/line-end-percent-signs-at-line-start-kept] [fixture:
-gantt/directives/line-end-percent-signs-in-text-spaced] [fixture:
-flowchart/directives/line-end-percent-signs-in-text-spaced] [test: a directive
-after %% that follows a U+2028] [test: a directive after %% that follows a
-U+2029]
+[fixture: gantt/directives/line-end-percent-signs-in-text-spaced] [fixture:
+flowchart/directives/line-end-percent-signs-in-text-spaced] [fixture:
+gantt/directives/line-end-percent-signs-after-title-line-break-kept] [fixture:
+gantt/directives/line-end-percent-signs-after-block-line-break-kept] [test: a
+directive after %% that follows a U+2028] [test: a directive after %% that
+follows a U+2029] [test: a directive after %% that a directive and a space
+separate from a U+2028] [test: a directive after %% after a U+2028 that starts a
+title] [test: a directive after %% after a U+2028 that starts a description
+block] [test: a directive after %% after a U+2028 that follows a brace in a
+text] [test: a directive after %% after a U+2028 on the line after accTitle]
 
 Inside a value written over several lines, such as the text of a description
 block or of a note, a string, the arguments of a call, a label, the direction of

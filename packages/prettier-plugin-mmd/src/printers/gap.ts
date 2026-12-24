@@ -14,7 +14,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
-import { collectValueNodes } from "./layout.ts"
+import { childrenOf, collectValueNodes } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -1088,16 +1088,19 @@ const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Whether the directive at `offset` follows a `%%` that only whitespace and
- * directives separate from the start of its line, which U+2028 and U+2029 end
- * too. With a space between them, the line is a comment that mermaid.js
- * removes (diagrams/common.md, Comments and directives). In the middle of a
- * line, the `%%` is text with the space or without it.
+ * Whether the directive at `offset` follows a `%%` that has no character of its
+ * text before it, or a U+2028 or a U+2029 between it and the character before.
+ * Only whitespace, line breaks, separators, and directives are skipped to find
+ * that character. After a separator, a space makes the `%%` a comment that
+ * mermaid.js removes (diagrams/common.md, Comments and directives). At the start
+ * of a text, the space changes no drawing, but the printer may remove what
+ * stands before the text, so the directive stays touching as written, and a
+ * second format decides the same.
  */
 function followsLineStartPercents(source: Source, offset: number): boolean {
   // A `%%` that closes a directive is none of its own.
   if (
-    !source.text.startsWith("%%", offset - 2) ||
+    source.text.slice(Math.max(offset - 2, 0), offset) !== "%%" ||
     findClosedDirectiveRangeEndingAt(source, offset) !== undefined
   )
     return false
@@ -1106,11 +1109,21 @@ function followsLineStartPercents(source: Source, offset: number): boolean {
     const directive = findClosedDirectiveRangeEndingAt(source, position)
     const before = source.text[position - 1]
     if (directive !== undefined) position = directive[0]
-    else if (before === undefined || "\n\u2028\u2029".includes(before))
-      return true
-    else if (isWhitespace(before)) position--
-    else return false
+    else if (before === "\u2028" || before === "\u2029") return true
+    else if (before !== undefined && isWhitespace(before)) position--
+    else break
   }
+  const text = findLeafNodeAt(source.root.body, offset - 2)
+  return text === undefined || position <= text.range[0]
+}
+
+/** The node without children below `node` that holds `offset`. */
+function findLeafNodeAt(node: Node, offset: number): Node | undefined {
+  const child = childrenOf(node).find(
+    (item) => item.range[0] <= offset && offset < item.range[1],
+  )
+  if (child === undefined) return undefined
+  return findLeafNodeAt(child, offset) ?? child
 }
 
 /**
