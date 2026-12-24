@@ -17361,12 +17361,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of an architecture diagram",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of an architecture diagram",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of an architecture diagram",
@@ -19106,7 +19106,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of an architecture diagram",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -19136,7 +19136,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -21812,7 +21812,7 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{y;z}%%\n",
-    "architecture-beta\n  accTitle: T%%{y;z}%%\n",
+    "architecture-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of an architecture diagram",
@@ -21947,12 +21947,12 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "architecture-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "architecture-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "architecture-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "architecture-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of an architecture diagram",
@@ -22121,6 +22121,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: U+3000 and a directive between a `{` on a line of its own and a comment",
     'C4Context\nBoundary(b,"B")\n{\u3000%%{init: {}}%% %% c\nPerson(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: a directive before a U+2028 and a comment",
+    'C4Context\nPerson(a,"A")%%{x}%%\u2028%% c',
+    'C4Context\n  Person(a, "A") %%{x}%%\n  %% c\n',
+  ],
+  [
+    "c4: a directive before a U+2029, a directive, and a comment",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\n}%%{x}%%\u2029%%{y}%% %% c',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %%{x}%%\n  %%{y}%% %% c\n',
   ],
   [
     "c4: exterior-whitespace-kinds",
@@ -26628,12 +26638,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of a radar chart",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of a radar chart",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of a radar chart",
@@ -28373,7 +28383,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of a radar chart",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -28403,7 +28413,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -31052,7 +31062,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{y;z}%%\n",
-    "radar-beta\n  accTitle: T%%{y;z}%%\n",
+    "radar-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a radar chart",
@@ -31187,12 +31197,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "radar-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "radar-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "radar-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "radar-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a radar chart",
@@ -35317,12 +35327,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of a Wardley map",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of a Wardley map",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of a Wardley map",
@@ -37512,7 +37522,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of a Wardley map",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -37542,7 +37552,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -40266,7 +40276,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{y;z}%%\n",
-    "wardley-beta\n  accTitle: T%%{y;z}%%\n",
+    "wardley-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map",
@@ -40401,12 +40411,12 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "wardley-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "wardley-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "wardley-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "wardley-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map",
@@ -42879,7 +42889,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "pie title: U+0085 before the directive is no whitespace",
       'pie\ntitle T\u0085%%{x}%%{B}\n"A": 1\n',
-      'pie\n  title T\u0085%%{x}%%\n  "A": 1\n',
+      'pie\n  title T\u0085 %%{x}%%\n  "A": 1\n',
     ],
     [
       "usecase accTitle: U+00A0 before the directive",

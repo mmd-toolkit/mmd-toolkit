@@ -189,6 +189,7 @@ function blockRules(
   return {
     kept: findC4KeptLines(source),
     printedEnd: (unit) => unit.range[1],
+    lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
       unit.statements.some(
         (statement) => classifyC4Statement(statement).kind === "boundary",

@@ -13,6 +13,7 @@ import {
   collectAtoms,
   collectValueNodes,
   expectToken,
+  headerColonRules,
   keptAsWritten,
   protectSemicolonPrefixes,
 } from "./layout.ts"
@@ -45,7 +46,7 @@ export function layoutCynefinHeader(
   const atoms = collectAtoms(source, keyword.range[0], end, [], [])
   return {
     atoms: protectSemicolonPrefixes(source, keyword.range[0], end, atoms),
-    rules: new Map(next?.value === ":" ? [[next.range[0], "none"]] : []),
+    rules: headerColonRules(next),
     outdented: new Set(),
     lineBreaks: "kept",
   }
@@ -127,6 +128,7 @@ export function layoutCynefinStatement(
       )
   }
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),

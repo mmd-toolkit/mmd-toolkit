@@ -981,6 +981,17 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 固定している mermaid.js の版を上げるときは、
 各場合の両方のテキストを描き直してから、例外を残します。
 
+data ブロックの閉じる `}` に接するディレクティブは、
+値の `}` の後ろに改行を残します。
+ディレクティブの前に空白を 1 つ置くと、値にその改行は残りません。
+この空白を置く規則は、次の節にあります。
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+レンダラーは本文を `}` より先まで読まず、
+対象にするどの版も両方の形を同じに描きます。
+この違いも、同じ関数が戻します。
+
+[fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
+
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 
 入力（エスケープ表記）:

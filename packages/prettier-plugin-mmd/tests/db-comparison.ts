@@ -22,6 +22,10 @@ import {
   labelTypeDiagramTypes,
 } from "./label-type-differences.ts"
 import {
+  lineEndDirectiveDbForFormattingComparison,
+  lineEndDirectiveDiagramTypes,
+} from "./line-end-directive-margins.ts"
+import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
 } from "./keyword-text-margins.ts"
@@ -187,6 +191,13 @@ function restoreDifferences(
     restored(
       "state.md#keyword-case",
       stateNotePositionDbForFormattingComparison(before, compared),
+    )
+  // The space before a directive comes first: the other functions compare the
+  // text without it.
+  if (lineEndDirectiveDiagramTypes.has(type))
+    restored(
+      "compatibility.md#directives-at-the-end-of-a-line",
+      lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.

@@ -37,6 +37,11 @@ describe("eventmodeling's permitted data margins", () => {
       before: "{\nx\ty\n}",
       after: "{\n  x\ty\n}",
     },
+    {
+      name: "the rest that a directive touching the closer leaves",
+      before: "{\n  x\n}\n",
+      after: "{\n  x\n}",
+    },
   ])("accepts $name", ({ before, after }) => {
     expect(
       eventmodelingEmbeddedForFormattingComparison([before], [after]),
