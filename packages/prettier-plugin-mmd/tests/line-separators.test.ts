@@ -411,6 +411,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  note right of Paid\n    Payment\n\u00a0wallet\n  end note\n",
   ],
   [
+    "a no-break space at the start of a one-line note",
+    "stateDiagram-v2\nnote right of A:  \u00a0x\n",
+    "stateDiagram-v2\n  note right of A:  \u00a0x\n",
+  ],
+  [
     "U+2028 on a later note row",
     "stateDiagram-v2\nnote right of Paid\n        Payment\n  \u2028wallet\nend note\n",
     "stateDiagram-v2\n  note right of Paid\n    Payment\n  \u2028wallet\n  end note\n",

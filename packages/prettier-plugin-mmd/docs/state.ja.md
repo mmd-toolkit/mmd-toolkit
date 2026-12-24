@@ -1518,9 +1518,19 @@ colon の後に空白を置いて書いた例は 1 件で、前にも空白を�
 を参照してください。
 
 [fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
+[fixture: notes/non-ascii-text-spaced]
 
-それ以外の始まりは書かれたままにし、本文が空のノート、コメントやディレクティブ、
-ASCII 以外の文字を含むノートも書かれたままにします。
+本文の中のコメントやディレクティブはその場に残し、
+コロンの空白は同じようにそろえます。
+本文のないノートは、`:` の後の空白 1 つを残します。
+その空白がないと、mermaid.js は行を拒否するためです。
+
+[fixture: notes/colon-spaced-before-percent-signs]
+[fixture: notes/empty-text-one-space]
+
+それ以外の始まりは書かれたままにします。
+2 行にわたるディレクティブの改行のような制御文字や、
+空白とタブのほかの空白文字を含むノートも書かれたままにします。
 
 [fixture: notes/colon-and-text-kept]
 

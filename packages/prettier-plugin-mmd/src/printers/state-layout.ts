@@ -1043,14 +1043,22 @@ function printNoteColonAndText(
   const spaceFirst = isSpaceOrTab(text[0] ?? "") && text[1] === ":"
   if (
     (!colonFirst && !spaceFirst) ||
-    text.includes("%%") ||
+    // mermaid.js trims the text of every whitespace character, and rule 1
+    // covers only spaces and tabs, so a text with another one, or with a
+    // control character, stays as written.
     [...text].some(
-      (character) => character > "~" || (character < " " && character !== "\t"),
+      (character) =>
+        character !== " " &&
+        character !== "\t" &&
+        (character.trim() === "" ||
+          character < " " ||
+          (character >= "\u007F" && character <= "\u009F")),
     )
   )
     return undefined
-  const body = text.slice(2).trim()
-  return body === "" ? undefined : ` : ${body}`
+  // Without text the space after the `:` stays: mermaid.js rejects the line
+  // without it.
+  return ` : ${text.slice(2).trim()}`
 }
 
 /**
