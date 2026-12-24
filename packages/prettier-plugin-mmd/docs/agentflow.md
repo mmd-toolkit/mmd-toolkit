@@ -2244,8 +2244,11 @@ A directive inside the statement declines ordinary joining and keeps the
 previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
-before it stay; text with its whitespace also stays as written, and so does the
-place of a later line that mermaid.js rejects once it is moved.
+before it stay, except a line break after a directive that ends a line, which is
+joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+text with its whitespace also stays as written, and so does the place of a later
+line that mermaid.js rejects once it is moved.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:

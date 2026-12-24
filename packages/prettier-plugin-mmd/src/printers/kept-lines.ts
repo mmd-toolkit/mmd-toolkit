@@ -14,6 +14,8 @@ import {
   findDirectiveRangeEndingAt,
   findDirectiveRangesBetween,
   findTokensBetween,
+  findLineFeedAfterDirective,
+  isInGapJoinedAfterDirective,
   findTriviaBetween,
   indexOutsideDirectives,
   isAtLineEnd,
@@ -2512,9 +2514,9 @@ export function joiningChangesIgnoredSemicolon(
  * - The line break before the last line stays where a `;` decides the end of
  *   that line (see `findLinesEndedBySemicolon`).
  * - A line break stays next to a comment or a directive: only whitespace lies
- *   between them. A comment takes the rest of its line, and a directive that a
- *   joined line keeps beside other text changes the whitespace that remains
- *   when mermaid.js removes it.
+ *   between them. A comment takes the rest of its line. The line break after a
+ *   directive that ends a line of the statement is not kept for it (see
+ *   `findLineFeedAfterDirective`).
  */
 export function findKeptBreaks(
   source: Source,
@@ -2528,7 +2530,11 @@ export function findKeptBreaks(
     at < end;
     at = indexOutsideDirectives(source, "\n", at + 1)
   ) {
-    if (isNextToTrivia(source, at, start, end)) kept.add(at)
+    if (
+      isNextToTrivia(source, at, start, end) &&
+      !isInGapJoinedAfterDirective(source, at, start, end)
+    )
+      kept.add(at)
   }
   const lines = readStatementLines(source, start, end)
   const joints = ["", " "]
@@ -2591,7 +2597,8 @@ function isNextToTrivia(
 /**
  * Whether the statement from `start` to `end` lies on several lines and has a
  * line break that stays: a line feed of `kept` (see `findKeptBreaks`), or a
- * comment or a directive in the statement.
+ * comment or a directive in the statement, other than one in a gap whose line
+ * feed a directive does not keep.
  */
 export function spansKeptBreaks(
   source: Source,
@@ -2601,15 +2608,19 @@ export function spansKeptBreaks(
 ): boolean {
   return (
     spansLines(source, start, end) &&
-    (kept.size > 0 || findTriviaBetween(source, start, end).length > 0)
+    (kept.size > 0 ||
+      findTriviaBetween(source, start, end).some(
+        (item) =>
+          !isInGapJoinedAfterDirective(source, item.range[0], start, end),
+      ))
   )
 }
 
 /**
  * Whether the gap from `from` to `to`, which holds a line break, stays broken
  * where the layout joins its line breaks: it holds a line feed of `kept` (see
- * `findKeptBreaks`), or a comment or a directive, which a joined line would
- * give the rest of the line or a gap of other whitespace.
+ * `findKeptBreaks`), or a comment or a directive, other than directives that
+ * end the line of the unit before (see `findLineFeedAfterDirective`).
  */
 export function gapKeepsLineBreak(
   source: Source,
@@ -2618,7 +2629,10 @@ export function gapKeepsLineBreak(
   to: number,
 ): boolean {
   for (const offset of kept) if (from <= offset && offset < to) return true
-  return findTriviaBetween(source, from, to).length > 0
+  return (
+    findTriviaBetween(source, from, to).length > 0 &&
+    findLineFeedAfterDirective(source, from, to) === undefined
+  )
 }
 
 /**

@@ -2453,8 +2453,10 @@ multi-line-statements/acc-descr-joined] [fixture:
 multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
 
-A line break next to a comment or a directive stays, while structural
-continuations and intervening trivia stand one level deeper.
+A line break next to a comment or a directive stays, except a line break after a
+directive that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+while structural continuations and intervening trivia stand one level deeper.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 

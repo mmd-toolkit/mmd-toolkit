@@ -1421,8 +1421,12 @@ mermaid.js は、リンクの文字列の中の改行を、Db の URL に記録�
 
 [fixture: click-statements/string-over-lines-kept]
 
-部分の間にコメント行かディレクティブがあると、その改行を保ち、
+部分の間にコメント行か、行の始めのディレクティブがあると、その改行を保ち、
 [複数行の文](#複数行の文)に従って構造部分の続きの列をそろえます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: click-statements/comment-line-between-parts-kept]
 [fixture: click-statements/directive-between-parts]
@@ -1725,6 +1729,10 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 click、weekday/weekend、includes/excludes、アクセシビリティの行の文では、
 注釈類の改行を保ちます。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 後続の構造部分と独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、

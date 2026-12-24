@@ -18,7 +18,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import { findLineFeedAfterDirective, isSpaceOrTab } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
@@ -349,8 +349,20 @@ export function printAtoms(
         previous = atom
         continue
       }
+      // The line feed after directives at the end of a line is joined where the
+      // layout joins the line break without them.
+      const joins =
+        layout.lineBreaks === "joined" ||
+        layout.joinedBefore?.has(atom.start) === true
+      const lineFeed = joins
+        ? findLineFeedAfterDirective(source, previous.end, atom.start)
+        : undefined
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
+        joinedLineFeed:
+          lineFeed !== undefined && !keptBreaks.has(lineFeed)
+            ? lineFeed
+            : undefined,
       })
       if (
         gap.breaksLine &&
@@ -484,6 +496,15 @@ export function printAtoms(
         // from the text, so the gap follows its ordinary rule as if they were
         // absent (see `printAbsentItems`). The other items keep the whitespace
         // written on each side of them.
+        // The blanks that the atom leaves out at its start are no whitespace
+        // of its own after the directives of the gap: a text that the next line
+        // holds, such as the title of a timeline after `title`, starts with the
+        // indentation of that line.
+        const firstEdit = atom.edits?.at(0)
+        const textStart =
+          firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
+            ? firstEdit.range[1]
+            : atom.start
         const absent =
           gap.trailing === null && gap.leading !== null
             ? printAbsentItems(
@@ -492,6 +513,7 @@ export function printAtoms(
                 atom.start,
                 gap.leading,
                 layout.rules.get(atom.start),
+                { atLineStart: false, atLineEnd: false, textStart },
               )
             : null
         if (absent !== null) current.push(absent)

@@ -239,11 +239,12 @@ count detect `xychart-beta` only, so the spelling stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A header after the first stands on a line of its own, and none is dropped: a
 later header with an orientation changes the orientation. A later header without
-one changes nothing and is kept too. A header with a comment or directive in its
-gap keeps that line break and aligns its continuation one level inside the
-header (see [Multi-line statements](#multi-line-statements)). A comment takes
-the rest of its line, as a line comment does in Prettier, so `horizontal` after
-a comment line stays on its line: with `horizontal` on the line of the comment
+one changes nothing and is kept too. A header with a comment, or a directive
+that starts a line, in its gap keeps that line break and aligns its continuation
+one level inside the header (see
+[Multi-line statements](#multi-line-statements)). A comment takes the rest of
+its line, as a line comment does in Prettier, so `horizontal` after a comment
+line stays on its line: with `horizontal` on the line of the comment
 (`xychart %% c horizontal`), mermaid.js draws another figure, since the comment
 takes `horizontal`.
 
@@ -971,10 +972,13 @@ multi-line-statements/plot-keyword-and-values-joined] [fixture:
 multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
-Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. For
-example, mermaid.js rejects `xychart %% orientation` followed by `horizontal` on
-the next line, so the comment cannot move onto the header. Place later parts and
+Keep line breaks between structural parts with a comment, or a directive that
+starts a line, in their gaps, and join a line break after a directive that ends
+a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+titles, headers, axes, plots and accessibility line statements. For example,
+mermaid.js rejects `xychart %% orientation` followed by `horizontal` on the next
+line, so the comment cannot move onto the header. Place later parts and
 standalone trivia lines one continuation level inside their statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. Preserve each gap's first line tail, including complete

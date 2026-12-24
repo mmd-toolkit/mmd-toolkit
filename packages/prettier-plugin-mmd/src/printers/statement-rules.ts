@@ -42,6 +42,7 @@ import {
   findStructuralTokenEndingBefore,
   findTokensBetween,
   findTriviaAt,
+  findLineFeedAfterDirective,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   holdsRemoved,
@@ -1316,6 +1317,45 @@ export function trimmedTextDirectiveEdits(
     { range: [range[0], range[0]], replacement: " " },
     ...leadingBlankEdits(source, textStart, " "),
   ]
+}
+
+/**
+ * The edit that joins the line feed after directives that start a text kept as
+ * written, after `from`, the end of its keyword: the line feed is one space,
+ * and so is it with the indentation of the next line unless `keepsIndentation`
+ * (see `findLineFeedAfterDirective`). None where the text starts on the line of
+ * the directives.
+ */
+export function joinedLeadingLineFeedEdits(
+  source: Source,
+  from: number,
+  to: number,
+  keepsIndentation: boolean,
+): TextEdit[] {
+  const trivia = findTriviaBetween(source, from, to)
+  let textStart = from
+  let index = 0
+  while (textStart < to) {
+    const item = trivia.at(index)
+    if (item?.range[0] === textStart) {
+      textStart = item.range[1]
+      index++
+    } else if (isWhitespace(source.text[textStart])) textStart++
+    else break
+  }
+  if (textStart >= to) return []
+  const lineFeed = findLineFeedAfterDirective(source, from, textStart)
+  if (lineFeed === undefined) return []
+  let start = lineFeed
+  while (
+    start > from &&
+    (isSpaceOrTab(source.text[start - 1]) || source.text[start - 1] === "\r")
+  )
+    start--
+  let end = lineFeed + 1
+  if (!keepsIndentation)
+    while (end < textStart && isSpaceOrTab(source.text[end])) end++
+  return [{ range: [start, end], replacement: " " }]
 }
 
 /**

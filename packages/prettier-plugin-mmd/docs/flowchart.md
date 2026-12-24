@@ -2664,9 +2664,11 @@ next line.
 
 [fixture: accessibility-lines/next-line-values]
 
-A real comment or directive prevents compact joining: mermaid.js rejects
-`accTitle: %% actual comment` followed by `Comment-separated title` and the node
-`A` on separate lines. Keep the previous
+A comment, or a directive that starts a line, prevents compact joining, while a
+line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+mermaid.js rejects `accTitle: %% actual comment` followed by
+`Comment-separated title` and the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules

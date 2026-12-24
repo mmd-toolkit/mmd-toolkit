@@ -509,7 +509,11 @@ Prettier は CSS の `margin: 1px`、改行、
 [corpus fixture: er/gram-attribute-split-lines]
 [corpus fixture: er/gram-name-then-key-next-line]
 
-部分の間にコメント行かディレクティブがある属性は、改行を保ちます。
+部分の間に、コメント行か、行の始めのディレクティブがある属性は、改行を保ちます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
@@ -1945,8 +1949,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
 
-ディレクティブやコメント行がある方向の行は改行を残し、
+コメント行か、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
@@ -3579,8 +3587,12 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
-コメント行やディレクティブがある文は改行を残し、
+コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 各隙間の最初の改行の前の空白は保ちます。
 アクセシビリティの文のテキストの中の空白は、
 1 行に書いたときと同じ規則に従います。

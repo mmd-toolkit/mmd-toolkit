@@ -43,6 +43,7 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
+  findLineFeedAfterDirective,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   isLineSeparator,
@@ -52,6 +53,7 @@ import {
 } from "./source.ts"
 import {
   accessibilityRules,
+  joinedLeadingLineFeedEdits,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -292,13 +294,18 @@ export function layoutC4Call(
       "the end of a C4 boundary call",
     )
     const gap = source.text.slice(previous.range[1], opening.range[0])
-    if (
+    const onLaterLine =
       gap.includes("\n") &&
       gap.trim() === "" &&
       !gap.includes("\u2028") &&
-      !gap.includes("\u2029") &&
-      findTriviaBetween(source, previous.range[1], opening.range[0]).length ===
-        0
+      !gap.includes("\u2029")
+    if (
+      onLaterLine ||
+      findLineFeedAfterDirective(
+        source,
+        previous.range[1],
+        opening.range[0],
+      ) !== undefined
     ) {
       // The brace is structural whitespace after the complete call, even
       // when a semicolon keeps the call's own text or the first child line.
@@ -589,24 +596,40 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     const atoms: Atom[] = [{ start, end }]
     const { value } = statement
     if (value !== null) {
-      const afterKeyword =
+      const drawsBlanks =
         statement.type === "C4TitleStatement" &&
         isReachedByWhiteSpace(source, ...value.range)
-          ? []
-          : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
+      const afterKeyword = drawsBlanks
+        ? []
+        : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
       // The runs of the text after the directives at its start are one space,
       // as without the directives (docs/compatibility.md, Runs of whitespace
       // in a text that are drawn the same).
+      const edits = [
+        ...afterKeyword,
+        ...editsBesides(
+          afterKeyword,
+          collapseRunEdits(source, separator, value.range[1]),
+        ),
+      ]
+      // The line feed after the directives is joined where the line can join
+      // without them.
+      const lineFeed = spansLinesThatCannotJoin(source, start, end, {
+        ignoresTrivia: true,
+      })
+        ? []
+        : joinedLeadingLineFeedEdits(
+            source,
+            separator,
+            value.range[1],
+            drawsBlanks,
+          )
       replaceInAtoms(
         source,
         atoms,
-        [
-          ...afterKeyword,
-          ...editsBesides(
-            afterKeyword,
-            collapseRunEdits(source, separator, value.range[1]),
-          ),
-        ].sort((a, b) => a.range[0] - b.range[0]),
+        [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
+          (a, b) => a.range[0] - b.range[0],
+        ),
       )
     }
     return { ...keptAsWritten(start, end), atoms }

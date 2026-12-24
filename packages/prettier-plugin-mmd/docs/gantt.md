@@ -1362,8 +1362,10 @@ changes the link.
 
 [fixture: click-statements/string-over-lines-kept]
 
-A comment line or directive between the parts keeps its line breaks, with
-ordinary structural continuations aligned under
+A comment line, or a directive that starts a line, between the parts keeps its
+line breaks, and a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+with ordinary structural continuations aligned under
 [Multi-line statements](#multi-line-statements).
 
 [fixture: click-statements/comment-line-between-parts-kept] [fixture:

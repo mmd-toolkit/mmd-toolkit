@@ -512,12 +512,14 @@ arrow]
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as the character of the direction beside it (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays: mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)`
-on the next line, where the comment has moved onto the direction's line. Before
-the first direction, before a `,`, and before the `)`, a comment line or a
-directive line stays where it is written, at column one or indented, and the
-next line is not indented; after a `,`, the comment line or the directive line
-and the next line stand one level deeper.
+directive stays, except a line break after a directive that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)` on the next line,
+where the comment has moved onto the direction's line. Before the first
+direction, before a `,`, and before the `)`, a comment line or a directive line
+stays where it is written, at column one or indented, and the next line is not
+indented; after a `,`, the comment line or the directive line and the next line
+stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. After the `(`, before a `,`, and before the `)`, a
 directive on the direction line keeps its surrounding padding, and a touching
@@ -534,9 +536,8 @@ as under [Directives](#directives): `(right,  %%{x}%%  down)` and
 directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
 ` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
 gap is printed as one space (see [Line separators](#line-separators)). Where a
-line break follows a directive after a `,`, the whitespace before it stays as
-written and the next line stands one level deeper: `(right,  %%{x}%%` and a line
-break stay. A run of spaces or tabs before the directive stays too.
+directive ends the line after a `,`, the line break is joined:
+`(right, %%{x}%%`, a line break, and `down)` is printed `(right, %%{x}%% down)`.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:

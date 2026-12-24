@@ -15,10 +15,12 @@ import {
   spansLines,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
+import { isHeldByColonForm } from "./accessibility-form.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveRangeAt,
   findFirstIndex,
+  findLineFeedAfterDirective,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -723,12 +725,46 @@ export function formatDescriptionBlock(
       indentDescriptionLines(
         source,
         block,
-        layout,
+        joinBlockOpening(source, block, layout),
         preservesBodyColumns,
         keepsFirstLineColumn,
       ),
     ),
   )
+}
+
+/**
+ * `layout` with the line feed after directives at the end of the keyword's line
+ * joined, for a block that without the directives is written on that line: one
+ * without a text, or one whose text the form with the `:` holds (see
+ * `findLineFeedAfterDirective`). The `{` of another block stays on its line, as
+ * without them.
+ */
+function joinBlockOpening(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  if (block.value !== null && !isHeldByColonForm(source, block)) return layout
+  const [start] = block.range
+  const keyword = expectToken(
+    findTokenStartingAt(source, start),
+    "the description keyword",
+  )
+  const brace = findDescriptionOpening(source, keyword, block.opening)
+  if (
+    brace === undefined ||
+    findLineFeedAfterDirective(source, keyword.range[1], brace.range[0]) ===
+      undefined ||
+    spansLinesThatCannotJoin(source, start, brace.range[1], {
+      ignoresTrivia: true,
+    })
+  )
+    return layout
+  return {
+    ...layout,
+    joinedBefore: new Set([...(layout.joinedBefore ?? []), brace.range[0]]),
+  }
 }
 
 /**

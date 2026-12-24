@@ -1482,6 +1482,93 @@ export function findDirectiveRangeEndingAt(
 }
 
 /**
+ * The line feed between `from` and `to`, two units of a statement, that the
+ * directive before it does not keep: the only line feed of the gap, after a
+ * closed directive on the line of the first unit, in a gap of closed
+ * directives and whitespace. A directive within a line is a mark like a block
+ * comment, so the line feed after it is joined where it would be joined
+ * without the directive (docs/compatibility.md, Line breaks after a
+ * directive). Undefined for every other gap: a directive on a line of its own,
+ * a `%%` comment, a `;`, or a U+2028 or a U+2029, which is printed as written
+ * (but see `spaceSeparatorsBeforeJoins`). `isBlank` says which characters may
+ * stand beside the line feed and the directives.
+ */
+export function findLineFeedAfterDirective(
+  source: Source,
+  from: number,
+  to: number,
+  isBlank: (character: string) => boolean = (character) =>
+    isSpaceOrTab(character) || character === "\r",
+): number | undefined {
+  let lineFeed: number | undefined
+  let position = from
+  const trivia = findTriviaBetween(source, from, to)
+  for (let index = 0; index <= trivia.length; index++) {
+    const item = trivia.at(index)
+    const itemStart = item?.range[0] ?? to
+    for (let offset = position; offset < itemStart; offset++) {
+      const character = source.text[offset]
+      if (character === "\n") {
+        if (index === 0 || lineFeed !== undefined) return undefined
+        lineFeed = offset
+      } else if (!isBlank(character)) {
+        return undefined
+      }
+    }
+    if (item === undefined) break
+    if (
+      item.type !== "Directive" ||
+      !source.text.startsWith("}%%", item.range[1] - 3)
+    )
+      return undefined
+    position = item.range[1]
+  }
+  return lineFeed
+}
+
+/**
+ * Whether `offset`, a line feed or the start of a comment or a directive in the
+ * statement from `start` to `end`, lies in a gap whose line feed a directive
+ * does not keep (see `findLineFeedAfterDirective`).
+ */
+export function isInGapJoinedAfterDirective(
+  source: Source,
+  offset: number,
+  start: number,
+  end: number,
+): boolean {
+  // Every whitespace character is walked over, so that the gap is judged whole.
+  const { trivia } = source
+  let from = offset
+  while (from > start) {
+    if (isWhitespace(source.text[from - 1])) from--
+    else {
+      const edge = from
+      const item =
+        trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
+      if (item?.range[1] !== edge) break
+      from = item.range[0]
+    }
+  }
+  let to = offset
+  while (to < end) {
+    if (isWhitespace(source.text[to])) to++
+    else {
+      const edge = to
+      const item =
+        trivia[findFirstIndex(trivia, (other) => other.range[0] >= edge)]
+      if (item?.range[0] !== edge) break
+      to = item.range[1]
+    }
+  }
+  return (
+    from > start &&
+    to < end &&
+    findLineFeedAfterDirective(source, from, to) !== undefined
+  )
+}
+
+/**
  * Whether `[start, end)` holds a comment, or a directive that is not part of
  * the directives at its end: directives that follow each other with spaces and
  * tabs only between them, the last of them followed by spaces and tabs only up

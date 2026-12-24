@@ -2556,17 +2556,20 @@ to 3 give a line break there no form, and
 multi-line-statements/more-lines-joined]
 
 Each line break of a statement is decided on its own. A line break next to a
-comment or a directive stays, while structural continuations and intervening
-trivia stand one level deeper, and the other line breaks of the statement are
-joined: `autonumber`, a line break, `5 %%{init: {}}%%`, a line break, and `2` is
-printed as `autonumber 5 %%{init: {}}%%`, a line break, and `2`. The whitespace
-before the first line break of each gap is retained: it can make mermaid.js read
-later lines as part of the same statement. The whitespace inside a value follows
-the rules of its text, here as on one line: a run of spaces and tabs inside the
-text of a note is printed as one space (see
+comment or a directive stays, except a line break after a directive that ends a
+line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+while structural continuations and intervening trivia stand one level deeper,
+and the other line breaks of the statement are joined: `autonumber`, a line
+break, `5`, a line break, and `%%{init: {}}%% 2` is printed as `autonumber 5`, a
+line break, and `%%{init: {}}%% 2`. The whitespace before the first line break
+of each gap is retained: it can make mermaid.js read later lines as part of the
+same statement. The whitespace inside a value follows the rules of its text,
+here as on one line: a run of spaces and tabs inside the text of a note is
+printed as one space (see
 [Whitespace between tokens](#whitespace-between-tokens)), so
 `Note over A, %%{init: {}}%%`, a line break, and `B: n   m` is printed
-`Note over A, %%{init: {}}%%`, a line break, and `B: n m`.
+`Note over A, %%{init: {}}%% B: n m`.
 
 [fixture: multi-line-statements/note-text-runs-collapsed]
 

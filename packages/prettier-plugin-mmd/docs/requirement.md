@@ -128,9 +128,11 @@ and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
 for spaces and tabs under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing comments
-or directives keeps its line breaks and indents other structural continuations
-one level inside the keyword.
+CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
+comments, or directives that start a line, keeps its line breaks (a line break
+after a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
+and indents other structural continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
@@ -231,9 +233,12 @@ requirementDiagram
 A field is printed on one line: its keyword, the `:` touching it, and its value
 after one space. The colon is the colon of a key: the line gives the field its
 one value (step 2 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Comments or
-directives keep their line breaks; structural continuations and intervening
-trivia stand one level inside the field.
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Comments, or
+directives that start a line, keep their line breaks, and a line break after a
+directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level inside the
+field.
 
 [fixture: fields/comment-and-directive-continuations] [fixture:
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
@@ -1026,10 +1031,12 @@ spaces and tabs between `direction` and its value, as Prettier prints
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper. A directive between two units has a
-space on each side where the ordinary gap has a space, as under
-[flowchart](./flowchart.md#directives).
+A direction line with a comment, or a directive that starts a line, keeps its
+line breaks and indents structural continuations one level deeper; a line break
+after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+A directive between two units has a space on each side where the ordinary gap
+has a space, as under [flowchart](./flowchart.md#directives).
 
 [fixture: direction/directive-and-comment-line-kept]
 
@@ -1117,16 +1124,22 @@ line break no form, and
 
 [fixture: statements-one-per-line/string-continued-after-styles]
 
-A statement of that kind with a comment line or a directive in it cannot be
-joined, and has to stay on the line of the statement before it; so does one that
-stands on a line that holds a `;`, since such a line keeps its statements
-together (see below). The line is printed as written, from the first statement
-to the end of the second.
+A statement of that kind with a comment line, or a directive that starts a line,
+in it cannot be joined, and has to stay on the line of the statement before it;
+so does one that stands on a line that holds a `;`, since such a line keeps its
+statements together (see below). The line is printed as written, from the first
+statement to the end of the second.
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept] [fixture:
-statements-one-per-line/continued-with-directive-kept] [fixture:
+statements-one-per-line/continued-with-directive-at-line-start-kept] [fixture:
 statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
 statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+A directive that ends a line of such a statement does not keep that line break
+(see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+
+[fixture: statements-one-per-line/continued-with-directive-joined]
 
 A statement of that kind that ends on a line that holds a kept `;`, such as the
 `;` of the class `c;` in `:::c;` or the last character of a comment, is printed
@@ -1839,12 +1852,14 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
-Comments and directives keep line breaks without freezing structural columns:
-continuations and intervening trivia stand one level deeper. This applies to
-block headers, fields, relationships and other statements. The line that holds
-the name and the `{` of a block stands at the level of its statement. The
-whitespace inside a value follows the rules of its text, here as on one line
-(see [Fields](#fields) and
+Comments, and directives that start a line, keep line breaks (a line break after
+a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
+without freezing structural columns: continuations and intervening trivia stand
+one level deeper. This applies to block headers, fields, relationships and other
+statements. The line that holds the name and the `{` of a block stands at the
+level of its statement. The whitespace inside a value follows the rules of its
+text, here as on one line (see [Fields](#fields) and
 [Accessibility statements](#accessibility-statements)). The whitespace before
 the first line break of each gap stays. After the `-` of a relation, before such
 a line break, it is needed: every version that counts rejects `a -`, a line

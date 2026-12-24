@@ -49832,3 +49832,57 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
     },
   )
 })
+
+describe("a U+2028 or U+2029 beside a line break after a directive", () => {
+  // docs/compatibility.md, Line breaks after a directive.
+  it.each([
+    [
+      "an accDescr block of one line, the separator before the directive",
+      "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
+      "architecture-beta\n  accDescr%%{x}%%: D\n",
+    ],
+    [
+      "an accDescr block over lines, the separator after the directive",
+      "architecture-beta\naccDescr %%{x}%%\u2029\n{ a\n b\n}\n",
+      "architecture-beta\n  accDescr %%{x}%% { a\n    b\n  }\n",
+    ],
+    [
+      "an empty accDescr block",
+      "erDiagram\naccDescr\u2028%%{x}%%\n{ }\n",
+      "erDiagram\n  accDescr %%{x}%% { }\n",
+    ],
+    [
+      "a flowchart accTitle, the separator before the directive",
+      "flowchart LR\naccTitle:\u2028%%{x}%%\nT\nA\n",
+      "flowchart LR\n  accTitle: %%{x}%% T\n  A\n",
+    ],
+    [
+      "an agentflow accDescr, the separator after the directive",
+      "agentflow-beta TB\naccDescr: %%{x}%%\u2029\nT\nA\n",
+      "agentflow-beta TB\n  accDescr: %%{x}%% T\n  A\n",
+    ],
+    [
+      "the brace of a C4 boundary",
+      'C4Context\nBoundary(b,"B") %%{x}%%\u2028\n{Person(a,"A")\n}\n',
+      'C4Context\n  Boundary(b, "B") %%{x}%% {\n    Person(a, "A")\n  }\n',
+    ],
+    [
+      "an eventmodeling frame",
+      "eventmodeling\ntf\u2028%%{x}%%\n01 evt A\n",
+      "eventmodeling\ntf %%{x}%% 01 evt A\n",
+    ],
+    [
+      "a requirement header keeps the separator and the line break",
+      "requirementDiagram\nrequirement\u2028%%{x}%%\nr {\nid: 1\n}\n",
+      "requirementDiagram\n  requirement\u2028%%{x}%%\n  r {\n    id: 1\n  }\n",
+    ],
+    [
+      "an er direction keeps the separator and the line break",
+      "erDiagram\ndirection\u2029%%{x}%%\nLR\n",
+      "erDiagram\n  direction\u2029%%{x}%%\n    LR\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    expect(await format(input)).toBe(output)
+    expect(await format(output)).toBe(output)
+  })
+})

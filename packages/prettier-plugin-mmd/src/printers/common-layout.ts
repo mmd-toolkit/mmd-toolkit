@@ -76,6 +76,7 @@ import {
   semicolonEndedTextEdits,
   semicolonTailEdits,
 } from "./text-runs.ts"
+import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -619,8 +620,12 @@ export function layoutCommonDescription(
       opening: brace.range[0],
     },
   )
-  const gapHasTrivia =
-    findTriviaBetween(source, opener.range[1], brace.range[0]).length > 0
+  const gapKeepsBreak = gapKeepsLineBreak(
+    source,
+    new Set(),
+    opener.range[1],
+    brace.range[0],
+  )
   // Plain whitespace before the opener is consumed by the block terminal;
   // real trivia keeps its authored break (docs/pie.md, Description blocks).
   layout = {
@@ -632,7 +637,7 @@ export function layoutCommonDescription(
     ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
-      ...(gapHasTrivia ? [] : [brace.range[0]]),
+      ...(gapKeepsBreak ? [] : [brace.range[0]]),
     ]),
     atoms: [
       ...layout.atoms,

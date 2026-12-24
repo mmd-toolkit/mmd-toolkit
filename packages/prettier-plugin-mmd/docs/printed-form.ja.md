@@ -179,6 +179,11 @@ Prettier が同じ所のブロックコメントの横に印字する空白で�
 `x = a/*c*/+b;` は `x = a /*c*/ + b;` に、
 `x = [/*c*/1];` は `x = [/*c*/ 1];` に、
 `x = {  /*c*/  };` は `x = {/*c*/};` に印字される。
+2 つの単位の間のそうしたディレクティブの後の改行は、
+そこのほかの空白と同じくつなぐ。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 行の最後の単位の後では、表の「行の中で、何かの後にあるコメント」の行の空白で、
 ディレクティブの前に空白 1 つを置き、行の終わりでは後ろに空白を置かない。
 `x = a;/*c*/` は `x = a; /*c*/` に、`x = a;   /*c*/   ` は `x = a; /*c*/` に、
@@ -1142,7 +1147,6 @@ HTML で複数行に書いた開始タグの `>` を、最初の行の列に置�
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture: c4/directives/directive-inline]
-[fixture: c4/boundary-bodies/opener-directive]
 [fixture: requirement/multi-line-statements/header-directive-continuation]
 [fixture: timeline/periods-and-events/events-on-later-lines]
 [fixture: class/multi-line-statements/comment-inside-kept]
@@ -1183,7 +1187,8 @@ AGENTS.md の 4 にある決め方で決めた形である。
   独立した行にあるコメントかディレクティブの後で自分の行にあるとき、
   `{` はそのコメントかディレクティブと同じ段に置き、
   `}` はその `{` と同じ段に置く。
-  `accDescr` の行だけにディレクティブがあるときは、`{` は文より 1 段内側に置く。
+  `accDescr` の行だけにディレクティブがあり、`{` の前の改行が残るときは、
+  `{` は文より 1 段内側に置く。
   これはブロックを持つ全図種で同じだが、treeview の罫線の読み方は除く。
   罫線の読み方では、字下げされた普通の行を罫線構文が拒否するので、
   `{` と `}` は文と同じ段に置く。
@@ -1195,7 +1200,7 @@ AGENTS.md の 4 にある決め方で決めた形である。
   コメントから `}` までのブロック全体をキーワードより 1 段内側に収める。
   文と同じ段の形は、`{` と `}` を兄弟の文の行の間に置く。
 
-  [fixture: architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+  [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 - timeline では、period のコロンの桁をそろえる余白を書かれたまま残す。
   `Long : y` の上の `A    : x` は、空白をそのまま持つ。

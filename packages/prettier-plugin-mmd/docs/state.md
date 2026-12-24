@@ -96,9 +96,12 @@ the next line is moved there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
 spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
-`class A {}`. Comments or directives between the name and the brace keep the
-line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper.
+`class A {}`. Comments, or directives that start a line, between the name and
+the brace keep the line breaks (a line break after a directive that ends a line
+is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+the brace aligns with the state keyword, and the intervening trivia stands one
+level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The line that holds the `{` of a block, with its name or
 on a line of its own, stands at the level of its statement.
@@ -108,7 +111,7 @@ composite-states/brace-after-one-space] [fixture:
 composite-states/alias-brace-on-next-line] [fixture:
 composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
 
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements
@@ -2578,8 +2581,10 @@ is a style of `a`, not a transition, and the printed text shows it.
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]
 
-A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper.
+A statement with a comment, or a directive that starts a line, keeps its line
+breaks, while a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The whitespace inside a text follows the rules of its
 text, here as on one line: a run of spaces and tabs inside the text of an
@@ -2612,7 +2617,7 @@ exceptions above keep the whole statement as written.
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
 
 Input
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):

@@ -549,11 +549,14 @@ resetframe 02 command Beta
 
 A declaration or note header split by a comment or directive keeps the trivia
 and the line completing the header one level inside its keyword. The line break
-next to the comment or directive stays. Where the data-body rules allow margin
-changes, put the body one further level inside that opening line. Keep the
-written order, value continuations and required hidden boundaries. The closer
-still stays at column one, since every version of mermaid.js that counts rejects
-it indented (see [Data blocks](#data-blocks) and
+next to the comment or directive stays, except a line break after a directive
+that ends a line, which is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Where the data-body rules allow margin changes, put the body one further level
+inside that opening line. Keep the written order, value continuations and
+required hidden boundaries. The closer still stays at column one, since every
+version of mermaid.js that counts rejects it indented (see
+[Data blocks](#data-blocks) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
@@ -1917,10 +1920,12 @@ entity Shop.Buy
 
 Do not wrap by `printWidth`. Ordinary whitespace-only component newlines follow
 their spacing rules, while trivia continuations retain structural depth. A line
-break next to a comment or a directive stays. The later lines of a statement and
-the comment or directive lines between them stand one level deeper than the
-statement, and the `}` that closes a block whose `{` stands on a later line
-stands at the level of the statement.
+break next to a comment or a directive stays, except a line break after a
+directive that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+The later lines of a statement and the comment or directive lines between them
+stand one level deeper than the statement, and the `}` that closes a block whose
+`{` stands on a later line stands at the level of the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for the column of the later lines. The eventmodeling form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`

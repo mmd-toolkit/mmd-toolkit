@@ -1366,9 +1366,12 @@ A period and its events are written over several lines in another way, with a
 colon at the start of a later line, and keep their line breaks (see
 [Periods and events](#periods-and-events)).
 
-In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
-later structural parts and standalone trivia one continuation level inside the
-statement, also under a section.
+In `accTitle` and `accDescr:` statements, keep the line breaks beside comments
+and beside directives that start a line, join a line break after a directive
+that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and align later structural parts and standalone trivia one continuation level
+inside the statement, also under a section.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. A comment takes the rest of its line, as a line comment
 does in Prettier, so the part after it stands on the next line; with the part

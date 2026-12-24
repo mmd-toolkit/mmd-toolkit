@@ -3868,9 +3868,12 @@ one space so the block boundary is clear.
 spaces and tabs: Prettier prints one space between a keyword and the `{` of its
 block (`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
 Whitespace-only interiors become `{}` because no text needs surrounding space.
-Plain opener whitespace can join; real trivia keeps its break.
+Plain opener whitespace can join; a comment keeps its break, and so does a
+directive on a line of its own.
 
-A line break next to a comment or a directive stays.
+A line break next to a comment or a directive stays, except a line break after a
+directive that ends a line, which is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
 comment or a directive written on a line of its own, with nothing after it on
 that line, between the parts of a statement: it stays on a line of its own, as
@@ -3879,11 +3882,12 @@ or without a space before it, is printed as a line break when a comment follows
 it, with the comment on a line of its own one level deeper so that its separate
 line does not depend on how an editor displays an invisible separator, and as
 one space when only a directive follows it and the `{` stands on a later line,
-with the directive on the line of `accDescr`. When a comment follows the
-directive, the directive and the comment stand on a line of their own one level
-deeper, as the comment does, so that their separate line does not depend on how
-an editor displays an invisible separator. Where the `{` follows the directive
-on its line, the line stays as written.
+with the directive on the line of `accDescr`; a block written with the colon has
+no space there. When a comment follows the directive, the directive and the
+comment stand on a line of their own one level deeper, as the comment does, so
+that their separate line does not depend on how an editor displays an invisible
+separator. Where the `{` follows the directive on its line, the line stays as
+written.
 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty

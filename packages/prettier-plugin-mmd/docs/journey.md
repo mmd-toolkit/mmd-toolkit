@@ -1023,15 +1023,18 @@ A task is never written over several lines.
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/value-on-next-line-joined]
 
-In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
-later structural parts and standalone trivia one continuation level inside the
-statement, also under a section. Preserve each first gap-line tail and complete
-directive interiors. The interior of a directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+In `accTitle` and `accDescr:` statements, keep the line breaks beside comments
+and beside directives that start a line, join a line break after a directive
+that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and align later structural parts and standalone trivia one continuation level
+inside the statement, also under a section. Preserve each first gap-line tail
+and complete directive interiors. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written, except where the interior has
+several lines and every line after the first, the line of the closing mark
+included, starts with `*`. A line break next to a comment or a directive stays,
+and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part

@@ -9,10 +9,16 @@ import {
   protectSemicolonPrefixes,
   replaceInAtoms,
   trimBracketedText,
+  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { collapseRunEdits, editsBesides } from "./text-runs.ts"
 import {
+  collapseRunEdits,
+  editsBesides,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
+import {
+  joinedLeadingLineFeedEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
   titleGapRule,
@@ -154,16 +160,31 @@ export function layoutVennStatement(
       textFrom,
       statement.value.range[1],
     ])
+    const edits = [
+      ...afterKeyword,
+      ...editsBesides(
+        afterKeyword,
+        collapseRunEdits(source, textFrom, statement.value.range[1]),
+      ),
+    ]
+    // The line feed after the directives is joined where the line can join
+    // without them.
+    const lineFeed = spansLinesThatCannotJoin(source, start, end, {
+      ignoresTrivia: true,
+    })
+      ? []
+      : joinedLeadingLineFeedEdits(
+          source,
+          textFrom,
+          statement.value.range[1],
+          isReachedByWhiteSpace(source, ...statement.value.range),
+        )
     replaceInAtoms(
       source,
       atoms,
-      [
-        ...afterKeyword,
-        ...editsBesides(
-          afterKeyword,
-          collapseRunEdits(source, textFrom, statement.value.range[1]),
-        ),
-      ].sort((a, b) => a.range[0] - b.range[0]),
+      [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
+        (a, b) => a.range[0] - b.range[0],
+      ),
     )
     return { ...keptAsWritten(start, end), atoms }
   }

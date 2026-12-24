@@ -94,8 +94,12 @@ Prettier がブロックの中の行をそう印字するためです。
 
 複合状態と、本体を持つ別名の定義の `{` は、空白 1 つの後に、名前の行に置きます。
 次の行に書かれた `{` は、その行に移します。
-名前と `{` の間にコメントかディレクティブがあれば改行を残し、
+名前と `{` の間にコメントか、行の始めのディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
@@ -111,7 +115,7 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/alias-brace-on-next-line]
 [fixture: composite-states/directive-before-body]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
@@ -2801,8 +2805,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/classdef-takes-next-line]
 
-コメントかディレクティブを含む文は改行を残し、
+コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 テキストの中の空白は、1 行に書いたときと同じ規則に従います。
@@ -2839,7 +2847,7 @@ style の語と語の間の連なりを空白 1
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
 
 入力
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):

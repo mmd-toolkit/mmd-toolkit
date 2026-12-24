@@ -529,8 +529,11 @@ written: Prettier prints `margin: 1px`, a line break, and `2px;` in CSS as
 [fixture: attribute-spacing/over-lines-joined] [corpus fixture:
 er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 
-An attribute with a comment line or a directive between its parts keeps its line
-breaks. Later structural parts and standalone trivia stand one level inside the
+An attribute with a comment line, or a directive that starts a line, between its
+parts keeps its line breaks; a line break after a directive that ends a line is
+joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
 written. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 gives the reason for the column of the later parts. An attribute that holds a
@@ -1950,12 +1953,14 @@ A value written on a later line is printed after `direction` on one line. Rules
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
 er/lex-direction-value-next-line]
 
-A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper, as
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a gap of a kind that Prettier does not have the form that the other diagram
-types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
-line breaks.
+A direction line with a comment, or a directive that starts a line, keeps its
+line breaks and indents structural continuations one level deeper (a line break
+after a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+as [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives a gap of a kind that Prettier does not have the form that the other
+diagram types print for it: [sequence](./sequence.md#multi-line-statements)
+keeps such line breaks.
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
 direction/comment-and-empty-line-kept]
@@ -3625,13 +3630,15 @@ multi-line-statements/accessibility-text-joined] [fixture:
 multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
-A statement with a comment or directive keeps its line breaks; structural
-continuations and intervening trivia stand one level deeper. The whitespace
-before the first line break of each gap stays unchanged, and the whitespace
-inside the text of an accessibility statement follows the rules of its text,
-here as on one line: a run of spaces and tabs inside the text of an `accDescr`
-is printed as one space, and that of an `accTitle` stays as written (see
-[Accessibility statements](#accessibility-statements)). The styles of a
+A statement with a comment, or a directive that starts a line, keeps its line
+breaks, and a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level deeper. The
+whitespace before the first line break of each gap stays unchanged, and the
+whitespace inside the text of an accessibility statement follows the rules of
+its text, here as on one line: a run of spaces and tabs inside the text of an
+`accDescr` is printed as one space, and that of an `accTitle` stays as written
+(see [Accessibility statements](#accessibility-statements)). The styles of a
 `classDef` or `style` statement whose text holds no `;` are printed as on one
 line, where no comment or directive stands between them: the colon, a run
 between two words of a style, and the colors are those of

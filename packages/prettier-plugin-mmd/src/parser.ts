@@ -3,6 +3,7 @@ import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
+import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
@@ -73,19 +74,33 @@ export function parseDocument(text: string): FormattedDocument {
   // thrown.
   const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
   const document = trimmed === undefined ? written : parseText(trimmed)
+  // A separator beside a line feed that is joined after a directive is printed
+  // as a space, so the document is read again with it written so
+  // (docs/compatibility.md, Line breaks after a directive).
+  const spaced = readAgain(
+    document,
+    spaceSeparatorsBeforeJoins(document.source),
+  )
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
-  // written so (docs/compatibility.md, A description block on one line). Text
-  // that does not parse written so is printed as it is.
-  const rewritten = rewriteDirectiveBlocks(document.source)
-  if (rewritten !== undefined) {
-    try {
-      return parseText(rewritten)
-    } catch {
-      return document
-    }
+  // written so (docs/compatibility.md, A description block on one line).
+  return readAgain(spaced, rewriteDirectiveBlocks(spaced.source))
+}
+
+/**
+ * The document of `rewritten`, or `document` where there is no rewritten text
+ * or it does not parse, so that the text is printed as it is.
+ */
+function readAgain(
+  document: FormattedDocument,
+  rewritten: string | undefined,
+): FormattedDocument {
+  if (rewritten === undefined) return document
+  try {
+    return parseText(rewritten)
+  } catch {
+    return document
   }
-  return document
 }
 
 /** Parses the text and chooses the printer of its diagram type. */
