@@ -519,14 +519,19 @@ line that ends with a directive is printed as
 printed `::: hot %%{x}%%`. The runs between words are one space on an icon line
 with a directive and on an icon or a class line with a comment too:
 `::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
-and tabs are dropped: `:::` followed by spaces and a U+00A0 is printed with the
-U+00A0 next to the `:::`, and it stays.
+and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
+or a U+3000 included, is printed as one space, as under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
+every version that counts draws the same board: `:::` followed by spaces and a
+U+00A0 is printed `:::` and one space.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
-class-spaces-then-no-break-space] [test: kanban: class-padding-then-u2028]
-[test: kanban: class-padding-then-u2029]
+class-of-spaces-and-a-no-break-space] [test: kanban:
+class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
+[test: kanban: class-padding-then-u2028] [test: kanban:
+class-padding-then-u2029]
 
 A later icon replaces an earlier one in the Db, and both are kept, because the
 printer drops no text. The printer never moves a decoration onto the line of its

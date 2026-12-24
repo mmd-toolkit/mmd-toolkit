@@ -162,6 +162,9 @@ function lineBlockRules(
     // (docs/kanban.md, Directives and Whitespace characters).
     joiningRegionsPrintedAsWritten: true,
     printedEnd: (line) => line.range[1],
+    // A class of whitespace only is printed as one space (kanban-layout.ts).
+    endsWithPrintedSpace: ({ cssClass }) =>
+      cssClass !== null && source.text.slice(...cssClass.range).trim() === "",
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

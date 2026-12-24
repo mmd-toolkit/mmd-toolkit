@@ -11250,6 +11250,16 @@ describe("a block diagram with a whitespace character that no fixture file holds
 const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
   [
     [
+      "kanban: class-of-spaces-and-a-no-break-space",
+      "kanban\n S\n   A\n   :::  \u00a0\n",
+      "kanban\n  S\n    A\n    ::: \n",
+    ],
+    [
+      "kanban: class-of-an-ideographic-space",
+      "kanban\n S\n   A\n   :::\u3000\n",
+      "kanban\n  S\n    A\n    ::: \n",
+    ],
+    [
       "kanban: class-spaces-then-no-break-space",
       "kanban\n S\n   A\n   :::  \u00a0hot\n",
       "kanban\n  S\n    A\n    :::\u00a0hot\n",
