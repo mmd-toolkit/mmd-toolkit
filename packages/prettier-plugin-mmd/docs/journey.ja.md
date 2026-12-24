@@ -778,6 +778,19 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a comment after the last]
 [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last]
 
+宣言された `white-space` が届くタイトルでは、
+その `;` の前と後ろの空白とタブを書かれたまま残します。
+mermaid.js は `;` を取り除き、その両側にあるものをタイトルの末尾として読み、
+タイトルがそれを描くためです。
+この宣言があるとき、`accDescr {style:#x} title x  ;  ` は変わりません。
+タイトルの `#` の後ろでは、
+`;` とその横の空白は `#` が始めるコメントの中にあります。
+そのため、宣言がないときと同じに印字し、`#` より前の空白だけを残します。
+`title a   b style:#x  ;  ` は `title a   b style:#x;` と印字します。
+
+[fixture: titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
+[fixture: titles-and-sections/title-white-space-ignored-semicolon-after-hash-blanks]
+
 キーワードと値の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ)を参照）。
 
