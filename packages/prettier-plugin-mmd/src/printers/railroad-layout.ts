@@ -11,7 +11,7 @@ import type { Doc } from "prettier"
 import { builders } from "prettier/doc"
 import type { AtomLayout, GapRule } from "./atoms.ts"
 import type { Gap, ItemRun } from "./gap.ts"
-import { readGap } from "./gap.ts"
+import { isSeparatedComment, readGap } from "./gap.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
@@ -102,9 +102,14 @@ export function layoutRailroadStatement(
   const grammaticalSemicolons = grammaticalSemicolonsOf(source)
   // Ordinary IR values can contain semicolons without freezing their calls.
   // The line rule reads whole lines, with what is printed on the same line.
+  const printedRange = printedLineRange(source, start, end)
+  const separatedComments = findTriviaBetween(source, ...printedRange)
+    .map((item) => item.range[0])
+    .filter((offset) => isSeparatedComment(source, offset))
   const joiningChanges = joiningChangesIgnoredSemicolon(
     source,
-    ...printedLineRange(source, start, end),
+    ...printedRange,
+    new Set(separatedComments),
   )
   // The calls on arguments lines take no account of the gaps and the line
   // breaks that decide which `;` the line rule ignores.

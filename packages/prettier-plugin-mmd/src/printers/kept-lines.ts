@@ -2471,12 +2471,14 @@ function readStatementLines(
  * them, and the `;` that the rule ignores in the joined line must be those
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
- * go.
+ * go. `spaced` holds the offsets before which the printer prints a space that
+ * the source does not hold.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
+  spaced: ReadonlySet<number> = new Set(),
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
@@ -2486,11 +2488,14 @@ export function joiningChangesIgnoredSemicolon(
   const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
   // tabs at the end of the one line and the start of the next, as the joint.
-  const trimmed = segments.map((segment, index) =>
-    trimSegment(segment, index > 0, index < segments.length - 1),
+  const printed = segments.map((segment, index) =>
+    addSpaces(
+      trimSegment(segment, index > 0, index < segments.length - 1),
+      spaced,
+    ),
   )
   return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn([joinSegments(trimmed, joint)])
+    const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
@@ -2688,6 +2693,25 @@ function trimSegment(
     text: segment.text.slice(from, to),
     offsets: segment.offsets.slice(from, to),
   }
+}
+
+/** The segment with a space before each character whose offset is `spaced`. */
+function addSpaces(
+  segment: ReadableSegment,
+  spaced: ReadonlySet<number>,
+): ReadableSegment {
+  if (!segment.offsets.some((offset) => spaced.has(offset))) return segment
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, offset] of segment.offsets.entries()) {
+    if (spaced.has(offset)) {
+      text += " "
+      offsets.push(-1)
+    }
+    text += segment.text[index]
+    offsets.push(offset)
+  }
+  return { text, offsets }
 }
 
 /**

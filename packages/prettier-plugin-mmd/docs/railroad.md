@@ -1498,11 +1498,12 @@ standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. Outside ordinary IR calls, inline comments keep their side and
 their line. A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `x = 1;// c` as `x = 1; // c`. Preserve marks, text, block
-continuation columns and source order. A line comment leaves its following
-operand or terminator on the next line. For the terminator of an ABNF rule,
-every version that counts rejects `r="comment"; note ;`, since the comment takes
-the terminator (see
+Prettier prints `x = 1;// c` as `x = 1; // c`. Where the gap before the comment
+decides which `;` mermaid.js ignores, it stays as written (see
+[Semicolons](#semicolons)). Preserve marks, text, block continuation columns and
+source order. A line comment leaves its following operand or terminator on the
+next line. For the terminator of an ABNF rule, every version that counts rejects
+`r="comment"; note ;`, since the comment takes the terminator (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
 line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
@@ -2218,18 +2219,22 @@ can ignore the last `;` of a line that holds `style` or `classDef` where a `:`
 is followed by a `#` with no whitespace between them. In railroad that `;` can
 be a required rule terminator or an ABNF comment mark, so formatting does not
 change which `;` is ignored: a gap between such a `:` and `#` keeps whether it
-holds whitespace, and lines are not joined where joining would change it. ABNF
-keeps the line break between `style=(":"` and `)%%{!#}%% ;`, and PEG keeps the
-line break between `r<-("sty%%{wrap}%%le:"` and `)%%{!#}%% ;`, since every
-version of mermaid.js that counts rejects the joined forms
-`style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`, respectively
-(see
+holds whitespace, and lines are not joined where joining would change it. The
+space before a comment (see [Comments](#comments)) is such whitespace:
+`/*style*/ r = (":"`, a line break, and `)/*#*/;` are printed as the one line
+`/*style*/ r = (":") /*#*/;`. ABNF keeps the line break between `style=(":"` and
+`)%%{!#}%% ;`, and PEG keeps the line break between `r<-("sty%%{wrap}%%le:"` and
+`)%%{!#}%% ;`, since every version of mermaid.js that counts rejects the joined
+forms `style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`,
+respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A call of a statement in which such a `:` and `#` stand is not broken into
 argument lines.
 
-[fixture: railroad/semicolons/ir-style-call-not-broken]
+[fixture: railroad/semicolons/ir-style-call-not-broken] [fixture:
+railroad/semicolons/ebnf-leading-c] [fixture:
+railroad/semicolons/ebnf-style-group-close]
 
 [fixture: railroad/semicolons/native-terminal-value] [fixture:
 railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
@@ -2651,8 +2656,7 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":"
-  )/*#*/;
+  /*style*/r = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`.
@@ -2662,8 +2666,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = (":"
-  )(*#*);
+  (*style*)r = (":") (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{!style}%% r=(\":\"\n)%%{!#}%% ;"`.
@@ -2696,8 +2699,7 @@ Output
 ```mmd
 railroad-beta
   /*x
-style*/r = terminal(":"
-  )/*#*/;
+style*/r = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`.
@@ -2707,8 +2709,7 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":"
-  )/*#*/;
+  /*style*/r = terminal(":") /*#*/;
 ```
 
 Input (escaped):
@@ -2720,7 +2721,7 @@ Output
 ```mmd
 railroad-beta
   a = terminal("style");
-  b = terminal(":")/*#*/;
+  b = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\naccDescr{style} b=(\":\"\n)/*#*/;"`.
@@ -2731,7 +2732,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   accDescr: style
-  b = (":")/*#*/;
+  b = (":") /*#*/;
 ```
 
 Input (escaped): `"railroad-abnf-beta\naccDescr{style} b=(\":\"\n)%%{!#}%% ;"`.
@@ -2764,8 +2765,7 @@ Output
 
 ```mmd
 railroad-beta
-  accDescr { style } %%{!keep}%% b = terminal(":"
-  )/*#*/;
+  accDescr { style } %%{!keep}%% b = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\na=\"x\";(*classDef*) b=(\":\"\n)(*#*);"`.
@@ -2776,8 +2776,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   a = "x";
-  (*classDef*) b = (":"
-  )(*#*);
+  (*classDef*) b = (":") (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{style}%% b=(\":\"\n)%%{!#}%% ;"`.

@@ -1018,7 +1018,8 @@ export function isSeparatedComment(source: Source, offset: number): boolean {
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
- * beside a mark).
+ * beside a mark). A gap that decides which `;` the line rule ignores stays as
+ * written.
  */
 function isTouchingComment(source: Source, item: GapItem): boolean {
   return (
@@ -1027,6 +1028,7 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
     (!isWhitespace(source.text[item.range[0] - 1]) ||
       followsTreeDescriptionBlock(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
+    !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
     !isKeptInEventModel(source, item.range[0])
   )
