@@ -41293,6 +41293,21 @@ describe("style semicolons", () => {
       "block\n  A\n  style A fill: #f00\n",
     ],
     [
+      "style semicolons: block before U+2028 and a directive",
+      "block\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "block\n  A\n  style A fill: #f00 %%{x}%%\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028\n",
+      "agentflow-beta\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028 and a directive",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "agentflow-beta\n  A\n  style A fill: #f00 %%{x}%%\n",
+    ],
+    [
       "style semicolons: venn before U+2028",
       "venn-beta\nset A\nstyle A fill:#f00%%{wrap;\u2028\n",
       "venn-beta\n  set A\n  style A fill:#f00%%{wrap;\u2028\n",

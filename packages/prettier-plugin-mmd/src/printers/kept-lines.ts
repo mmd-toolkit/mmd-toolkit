@@ -195,7 +195,9 @@ export function findLinesWithOwnSemicolons(
   visitOwnSemicolons(
     source,
     [0, source.text.length],
-    (offset) => isLastOnItsLine(source, offset),
+    (offset) =>
+      isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
   )
@@ -1261,7 +1263,8 @@ export function findSeparatorRunStart(
 
 /**
  * Whether the printer drops the `;` at `offset`: one that the line rule
- * ignores at the end of its line, which is dropped as a `;` that separates
+ * ignores at the end of its line, or right before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
  * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). Not one
  * right after a comment: with whitespace after it, the `;` lies inside the
@@ -1284,7 +1287,10 @@ export function isDroppedSemicolon(
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
   if (
-    !isLastOnItsLine(source, offset) ||
+    !(
+      isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset)
+    ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)

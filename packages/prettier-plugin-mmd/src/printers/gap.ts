@@ -2,6 +2,7 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
+  isDroppedBeforeSeparator,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
@@ -891,7 +892,9 @@ function isAbsentItem(part: Part): boolean {
  * (`keepsSeparatorsBeforeItems`), where a `;` with an item after it is kept.
  * Without it, the whitespace before that item would be read with the
  * statement: `class A c; %%{init: {}}%%` is accepted, and
- * `class A c %%{init: {}}%%` is rejected.
+ * `class A c %%{init: {}}%%` is rejected. The `;` of a style right before a
+ * U+2028 or U+2029 is dropped there too, as at the end of a line (see
+ * `isDroppedBeforeSeparator`).
  */
 function toRun(
   source: Source,
@@ -922,7 +925,8 @@ function toRun(
         .every((following) => following.item.type === "Comment")
     if (
       part.separates &&
-      !(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment)
+      (!(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment) ||
+        isDroppedBeforeSeparator(source, part.item.range[0]))
     ) {
       spacePending = true
       continue
