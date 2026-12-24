@@ -2918,7 +2918,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 1 行に書いたときと同じに印字します。
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
 です（[トークンの間の空白](#トークンの間の空白)を参照）。
-文の行に `;` があるときは、書かれたまま残します。
+文の行に残る `;` があるときは、書かれたまま残します。
+削除する `;` は数えません。
+削除する条件は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
+`classDef c`、コメント行、`fill:red;` は、
+最後の行を `fill: red` として印字します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
@@ -2933,6 +2938,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/style-runs-after-comment-line-formatted]
 [fixture: multi-line-statements/style-commas-after-comment-line-formatted]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
 
 [fixture: notes/payment-prose]
 

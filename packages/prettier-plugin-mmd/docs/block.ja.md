@@ -1839,9 +1839,14 @@ U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です
 [fixture: multi-line-statements/colon-in-value-kept]
 [fixture: multi-line-statements/semicolon-joined-styles-formatted]
 
-改行が残る文でも、行に `;` がなければ、
+改行が残る文でも、行に残る `;` がなければ、
 スタイルは 1 行に書いたときと同じに印字します。
-行に `;` があるときに改行が残る文は、
+削除する `;` は数えません。
+削除する条件は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
+`classDef c`、コメント行、`fill:red;` は、
+最後の行を `fill: red` として印字します。
+行に残る `;` があるときに改行が残る文は、
 スタイルの空白（連なりとタブも）を書かれたまま残します。
 色は、コンマが続くとき、空白、タブ、
 フォームフィードの後に文字が続くとき（`fill:#F00 x;` は `fill:#f00 x;`
@@ -1873,6 +1878,9 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
 [fixture: multi-line-statements/columns-over-lines-joined]
 [fixture: multi-line-statements/edge-over-lines-joined]
 [fixture: multi-line-statements/shape-over-lines-joined]

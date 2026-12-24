@@ -2671,9 +2671,13 @@ and that of an `accTitle`, of a description (also one that `state "…" as`
 gives), of a transition label, and of a note stays as written. The styles on a
 line after the line break of a comment or a directive are printed as on one
 line, so `fill:red,font-family:A   B` there is `fill: red, font-family: A B`
-(see [Whitespace between tokens](#whitespace-between-tokens)); where a line of
-the statement holds a `;`, they stay as written. Multiline note paragraph
-margins follow the limited [Notes](#notes) rule.
+(see [Whitespace between tokens](#whitespace-between-tokens)). Where a line of
+the statement holds a `;` that is kept, they stay as written. A `;` that is
+dropped does not count (see
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
+`classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
+the last line. Multiline note paragraph margins follow the limited
+[Notes](#notes) rule.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
@@ -2686,7 +2690,12 @@ multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-runs-after-directive-formatted] [fixture:
 multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
-multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture:
+multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
 
 [fixture: notes/payment-prose]
 

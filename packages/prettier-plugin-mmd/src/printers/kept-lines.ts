@@ -2803,18 +2803,21 @@ function isNextToTrivia(
 
 /**
  * Whether a line that holds part of the statement from `start` to `end` holds
- * a `;`. Without one the line rule ignores nothing, so the whitespace that is
+ * a `;` that the printer keeps (see `holdsKeptSemicolon`). Without one the
+ * line rule ignores nothing in the printed text, so the whitespace that is
  * printed inside the statement cannot change which of its lines join.
  */
-export function linesHoldSemicolon(
+export function linesHoldKeptSemicolon(
   source: Source,
   start: number,
   end: number,
 ): boolean {
   const last = source.text.indexOf("\n", end)
-  return source.text
-    .slice(lineStartOf(source, start), last < 0 ? source.text.length : last)
-    .includes(";")
+  return holdsKeptSemicolon(
+    source,
+    lineStartOf(source, start),
+    last < 0 ? source.text.length : last,
+  )
 }
 
 /**

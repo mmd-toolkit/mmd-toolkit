@@ -1682,22 +1682,25 @@ multi-line-statements/colon-in-value-kept] [fixture:
 multi-line-statements/semicolon-joined-styles-formatted]
 
 The styles of a statement that keeps a line break are printed as on one line
-where its lines hold no `;`. A statement that keeps a line break on lines that
-hold a `;` keeps the whitespace of its styles as written, runs and tabs
-included. Its colors are in lower case where a comma follows them, and where
-characters follow them after a space, a tab, or a form feed (`fill:#F00 x;`
-prints `fill:#f00 x;`). A color that any other character follows stays as
-written, before a comma as well (`fill:#F00`, a no-break space, and `x;` keeps
-`#F00`): a vertical tab, the wide spaces (a no-break space, U+1680, U+2000 to
-U+200A, U+202F, U+205F, U+3000, and U+FEFF), U+2028, U+2029, U+0085, U+180E,
-U+200B, and the control characters but a tab and a form feed are no whitespace
-there. The first character after the color decides, whatever follows it
-(`fill:#F00`, a space, and a vertical tab print `#f00`, while `fill:#F00`, a
-vertical tab, and a space keep `#F00`). A color that a `;` that the line rule
-ignores touches stays as written (`#ABC;`), and so does a color that any
-character but a space, a tab, or a form feed separates from the `;`, while a
-color that spaces, tabs, or form feeds separate from the `;` is in lower case
-(`#abc ;`). See [Rows](#rows) and
+where its lines hold no `;` that is kept. A `;` that is dropped does not count
+(see
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
+`classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
+the last line. A statement that keeps a line break on lines that hold a `;` that
+is kept keeps the whitespace of its styles as written, runs and tabs included.
+Its colors are in lower case where a comma follows them, and where characters
+follow them after a space, a tab, or a form feed (`fill:#F00 x;` prints
+`fill:#f00 x;`). A color that any other character follows stays as written,
+before a comma as well (`fill:#F00`, a no-break space, and `x;` keeps `#F00`): a
+vertical tab, the wide spaces (a no-break space, U+1680, U+2000 to U+200A,
+U+202F, U+205F, U+3000, and U+FEFF), U+2028, U+2029, U+0085, U+180E, U+200B, and
+the control characters but a tab and a form feed are no whitespace there. The
+first character after the color decides, whatever follows it (`fill:#F00`, a
+space, and a vertical tab print `#f00`, while `fill:#F00`, a vertical tab, and a
+space keep `#F00`). A color that a `;` that the line rule ignores touches stays
+as written (`#ABC;`), and so does a color that any character but a space, a tab,
+or a form feed separates from the `;`, while a color that spaces, tabs, or form
+feeds separate from the `;` is in lower case (`#abc ;`). See [Rows](#rows) and
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends). The line rule
 of mermaid.js removes the last `;` of a line that holds `style` or `classDef`, a
 later `:`, a `#` after that with no whitespace between them, and a later `;`
@@ -1714,7 +1717,12 @@ its own.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
-multi-line-statements/columns-over-lines-joined] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture:
+multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/columns-over-lines-joined] [fixture:
 multi-line-statements/edge-over-lines-joined] [fixture:
 multi-line-statements/shape-over-lines-joined] [fixture:
 multi-line-statements/class-definition-line-break-in-the-head] [fixture:
