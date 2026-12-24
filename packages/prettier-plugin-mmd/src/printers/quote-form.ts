@@ -205,7 +205,7 @@ interface QuoteRule {
   readonly partlyQuoted?: boolean
   /**
    * Whether a text without quotes can stand before a comment that a space or a
-   * tab comes before.
+   * tab comes before, as written or as printed (see `isSeparatedComment`).
    */
   readonly beforeSpacedComment?: boolean
 }
@@ -2074,7 +2074,8 @@ function respell(
           startsCommentAfterLineBreak ||
           (rule.beforeSpacedComment === true &&
             after === "%" &&
-            isSpaceOrTab(source.text[next - 1]) &&
+            (isSpaceOrTab(source.text[next - 1]) ||
+              isSeparatedComment(source, next)) &&
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     rule.joins?.(

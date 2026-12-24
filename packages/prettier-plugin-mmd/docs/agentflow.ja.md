@@ -3022,16 +3022,15 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 文字列はそれらを取り込まないためです。
 `connector C3 [T]%%{init: {}}%%` を印字すると、
 `connector C3["T"]%%{init: {}}%%` になります。
-コメントが続く名前は、コメントの前に空白かタブがあれば引用符を外します。
-mermaid.js が同じ名前を読むためで、
-`flow "C" %% note` は `flow C %% note` と印字します。
-コメントが接する名前は引用符を保ちます。
+コメントが続く名前は引用符を外します。
+コメントの前には空白 1 つを置き、mermaid.js は同じ名前を読むためです。
+`flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
-[fixture: quotes/name-touching-comment-kept]
+[fixture: quotes/name-touching-comment]
 
 flow のタイトルと形のラベルも、例と同じく引用符つきで印字します。
 例では 17 個のタイトルと 47 個のラベルを、

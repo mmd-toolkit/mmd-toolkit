@@ -2813,15 +2813,14 @@ would read as markdown. So `[a/b]` is printed `["a/b"]`, `[<b>x</b>]`
 A title is put in quotes before a comment, a `;`, or a directive, which a string
 does not join: `connector C3 [T]%%{init: {}}%%` is printed
 `connector C3["T"]%%{init: {}}%%`. A name that a comment follows loses its
-quotes where a space or a tab stands before the comment, since mermaid.js reads
-the same name: `flow "C" %% note` is printed `flow C %% note`. A name that the
-comment touches keeps them.
+quotes, since one space stands before the comment and mermaid.js reads the same
+name: `flow "C" %% note` and `flow "C"%% note` are printed `flow C %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes] [fixture:
 quotes/connector-titles-as-written] [fixture:
 quotes/names-and-titles-before-a-comment] [fixture:
-quotes/name-touching-comment-kept]
+quotes/name-touching-comment]
 
 The title of a flow and the label of a shape are printed in quotes in the same
 way, as the examples write the 17 titles and the 47 labels, none without quotes:
