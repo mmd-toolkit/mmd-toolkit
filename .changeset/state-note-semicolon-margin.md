@@ -2,9 +2,8 @@
 "prettier-plugin-mmd": minor
 ---
 
-In a state diagram, align a note body that holds a `;` one level inside the
-note, as any other body: a line `x;y` indented by eight spaces under
-`note right of A` is now indented by four. Earlier versions left such a body as
-written and gave no reason, so it kept whatever margin was typed while other
-bodies were aligned. Its lines are now aligned as theirs are, and mermaid.js
-draws the same text.
+Align the body of a `state` note over lines also where it holds a `;` or its
+header line holds a directive, and drop the spaces at the end of its text.
+Earlier versions left such a body as written, so it stood out of line beside
+other notes. The spaces at the end of an earlier line of the text, such as a
+Markdown line break, stay.

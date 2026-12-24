@@ -2,10 +2,9 @@
 "prettier-plugin-mmd": minor
 ---
 
-Print every line of an `accDescr {` block one level inside it, also where a
-directive is not closed and where no `}` closes the block: a comment line at the
-end of a text whose last block is open now stands under the text of the block
-and not under `accDescr`. Since 0.10.0 a block whose `}` stands on the line of
-such an open directive was kept as written, because what the directive joins
-cannot move, so its other lines could stand to the left of the block. Only the
-joined part stays where it is now.
+Indent the lines of an `accDescr { … }` block one level inside it in more
+places: in a `subgraph` or an agentflow `flow`, where a directive in the block
+is not closed, and where no `}` closes the block. These lines had been kept as
+written because moving a line can change the text that mermaid.js reads, so a
+line could stand to the left of its block. A line whose move changes that text
+still stays, such as the second line of text in a `subgraph`.
