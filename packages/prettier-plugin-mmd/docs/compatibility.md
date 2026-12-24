@@ -303,6 +303,7 @@ drawing shows that no version that counts needs the form.
 | [state](./state.md#whitespace-between-tokens)                                                         | `class A x,y`                                                                                                                                                                                                                                                                                                                | `class A x, y`                                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: state/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.md#whitespace-between-tokens)                                                         | `style A,B fill: red`                                                                                                                                                                                                                                                                                                        | `style A, B fill: red`                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: state/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.md#aliases)                                                                           | `state "d" as A :` followed by three spaces                                                                                                                                                                                                                                                                                  | `state "d" as A :` with nothing after the `:`                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 draw different structure                                                                                                                 | [fixture: state/aliases/second-description-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| [state](./state.md#aliases)                                                                           | the second description of an alias with spaces or tabs at either end, `state "d" as A :  two  `, in a diagram that declares `white-space`                                                                                                                                                                                    | one space after the `:` and none at the end                                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                               | [fixture: state/aliases/second-description-white-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [state](./state.md#statements-one-per-line)                                                           | `state z ""`                                                                                                                                                                                                                                                                                                                 | `state z`, next line `""`                                                                                               | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | every version that counts: 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 draws a state `""`                                                      | [fixture: state/statements-one-per-line/state-names-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.md#notes)                                                                             | `note left of%%x A`                                                                                                                                                                                                                                                                                                          | `note left of %%x A`                                                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                    | [fixture: state/notes/kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [state](./state.md#notes)                                                                             | `note left of A:hi`                                                                                                                                                                                                                                                                                                          | `note left of A : hi`                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [fixture: state/notes/kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -7167,11 +7168,12 @@ there: at the start and at the end of the title of a Gantt chart (`title    T`
 and `title T   ` stay, with a tab as with spaces) and of a timeline, and at the
 start of the title of a user journey, a sequence diagram, and a C4 diagram, in
 every version that counts; at the start and at the end of the title of a Venn
-diagram, in every version that counts. The figure of a timeline was wider with
-the spaces and tabs at the end of a title that sets its width, in every version
-that counts. The figure was the same with the spaces and tabs at the end of the
-title of a user journey, a sequence diagram, and a C4 diagram and without them,
-and they are dropped there as above (see
+diagram, in every version that counts; and at the start and at the end of the
+second description of a state alias, in every version that counts. The figure of
+a timeline was wider with the spaces and tabs at the end of a title that sets
+its width, in every version that counts. The figure was the same with the spaces
+and tabs at the end of the title of a user journey, a sequence diagram, and a C4
+diagram and without them, and they are dropped there as above (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The texts of a mindmap node and of a kanban card are in
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same).
@@ -7198,15 +7200,17 @@ venn/title/title-white-space-frontmatter-end-blanks-kept] [fixture:
 c4/title-and-accdescription/title-white-space-tabs-kept] [fixture:
 c4/title-and-accdescription/title-white-space-frontmatter-tabs-kept] [fixture:
 venn/title/title-white-space-tabs-kept] [fixture:
-venn/title/title-white-space-frontmatter-tabs-kept]
+venn/title/title-white-space-frontmatter-tabs-kept] [fixture:
+state/aliases/second-description-white-space-kept]
 
-The last event of a line of a timeline and the second description of a state
-with an alias lose the spaces and tabs at their end as a title does, not the
-whitespace at their start, which aligns the colons of a timeline: `2020 : e   `
-is printed `2020 : e`, and `state "d" as A : x   ` is printed
-`state "d" as A : x`. The spaces and tabs after the last event of a timeline
-line or the second description of a state alias stand at the end of a line.
-Prettier prints no whitespace there, so
+The last event of a line of a timeline loses the spaces and tabs at its end as a
+title does, not the whitespace at its start, which aligns the colons of a
+timeline: `2020 : e   ` is printed `2020 : e`. The second description of a state
+with an alias loses them at its end too, and those at its start become the one
+space after the `:`: `state "d" as A :   x   ` is printed `state "d" as A : x`
+(see [Aliases](./state.md#aliases)). The spaces and tabs after the last event of
+a timeline line or the second description of a state alias stand at the end of a
+line. Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
 
 [fixture: gantt/titles-and-sections/title-padding-dropped] [fixture:
@@ -7218,12 +7222,12 @@ timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
 timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 state/aliases/second-description-trailing-whitespace-dropped] [fixture:
 state/aliases/second-description-trailing-tab-dropped] [fixture:
-state/aliases/second-description-kept] [fixture:
-state/aliases/second-description-leading-tab-kept] [test: a no-break space at
-the end of the last event of a line of a timeline] [test: U+3000 and a form feed
-at the end of the last event of a line of a timeline] [test: a no-break space,
-U+3000, and a form feed at the end of an event of twenty W of a timeline] [test:
-a no-break space at the end of the second description of a state with an alias]
+state/aliases/second-description-leading-whitespace] [fixture:
+state/aliases/second-description-leading-tab] [test: a no-break space at the end
+of the last event of a line of a timeline] [test: U+3000 and a form feed at the
+end of the last event of a line of a timeline] [test: a no-break space, U+3000,
+and a form feed at the end of an event of twenty W of a timeline] [test: a
+no-break space at the end of the second description of a state with an alias]
 [test: user journey: a form feed at the end of a title] [test: timeline: a form
 feed at the end of a title] [test: sequence: a form feed at the end of a title]
 [test: C4: a form feed at the end of a title]
@@ -18582,9 +18586,9 @@ state/notes/strikethrough-spanning-lines-kept] [fixture:
 state/notes/marker-at-paragraph-boundary-kept]
 
 The second description of an alias definition is kept as written, except for the
-spaces and tabs at its end (see [Aliases](./state.md#aliases)).
+spaces and tabs at its start and at its end (see [Aliases](./state.md#aliases)).
 
-[fixture: state/aliases/second-description-kept] [fixture:
+[fixture: state/aliases/second-description-leading-whitespace] [fixture:
 state/aliases/second-description-trailing-whitespace-dropped] [fixture:
 state/aliases/second-description-trailing-tab-dropped]
 

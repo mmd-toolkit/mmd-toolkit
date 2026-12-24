@@ -328,6 +328,7 @@ railroad、swimlane、agentflow、use case。
 | [state](./state.ja.md#トークンの間の空白)                                                         | `class A x,y`                                                                                                                                                                                                                                                                        | `class A x, y`                                                                     | [1](./printed-form.ja.md#1-記号の横の空白)             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: state/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.ja.md#トークンの間の空白)                                                         | `style A,B fill: red`                                                                                                                                                                                                                                                                | `style A, B fill: red`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: state/whitespace-between-tokens/comma-lists-without-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.ja.md#別名)                                                                       | `state "d" as A :` の後の空白 3 つ                                                                                                                                                                                                                                                   | `state "d" as A :` の後が空                                                        | [1](./printed-form.ja.md#1-記号の横の空白)             | 11.17.2、12.0.0、12.3.0 が構造の違う図を描く                                                                                      | [fixture: state/aliases/second-description-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| [state](./state.ja.md#別名)                                                                       | `white-space` を宣言する図の、別名の 2 つ目の説明の両端にある空白かタブ、`state "d" as A :  two  `                                                                                                                                                                                   | `:` の後の空白 1 つと、末尾に何も置かない形                                        | [1](./printed-form.ja.md#1-記号の横の空白)             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: state/aliases/second-description-white-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [state](./state.ja.md#1-行に-1-文)                                                                | `state z ""`                                                                                                                                                                                                                                                                         | `state z`、次行に `""`                                                             | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)  | 対象の全版: 11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する。10.9.8 は状態 `""` を描く                                       | [fixture: state/statements-one-per-line/state-names-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [state](./state.ja.md#ノート)                                                                     | `note left of%%x A`                                                                                                                                                                                                                                                                  | `note left of %%x A`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)             | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                                      | [fixture: state/notes/kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [state](./state.ja.md#ノート)                                                                     | `note left of A:hi`                                                                                                                                                                                                                                                                  | `note left of A : hi`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: state/notes/kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -7294,6 +7295,7 @@ Gantt 図と timeline のタイトルの先頭と末尾（`title    T` と `titl
 末尾は空白でもタブでも同じです）と、user journey、sequence、
 C4 のタイトルの先頭は、対象にするどの版でも残します。
 Venn 図のタイトルの先頭と末尾も、対象にするどの版でも残します。
+別名を持つ state の 2 つ目の説明の先頭と末尾も、対象にするどの版でも残します。
 timeline の図は、図の幅を決めるタイトルの末尾に空白とタブがあると、
 対象にするどの版でも幅が広くなりました。
 user journey、sequence、C4 のタイトルの末尾の空白とタブは、
@@ -7326,12 +7328,16 @@ mindmap のノードと kanban のカードのテキストは、
 [fixture: c4/title-and-accdescription/title-white-space-frontmatter-tabs-kept]
 [fixture: venn/title/title-white-space-tabs-kept]
 [fixture: venn/title/title-white-space-frontmatter-tabs-kept]
+[fixture: state/aliases/second-description-white-space-kept]
 
-timeline の行の最後の event と、別名を持つ state の 2 つ目の説明も、
+timeline の行の最後の event は、
 タイトルと同じように末尾の空白とタブを除きますが、先頭の空白は除きません。
 その空白は timeline のコロンをそろえます。
-`2020 : e   ` は `2020 : e` と印字し、
-`state "d" as A : x   ` は `state "d" as A : x` と印字します。
+`2020 : e   ` は `2020 : e` と印字します。
+別名を持つ state の 2 つ目の説明も末尾のものを除き、
+先頭のものは `:` の後の空白 1 つになります。
+`state "d" as A :   x   ` は `state "d" as A : x`
+と印字します（[別名](./state.ja.md#別名)を参照）。
 timeline の行の最後の event と、別名を持つ state の 2 つ目の説明の後では、
 空白とタブが行末にあります。
 Prettier は、行末に空白を印字しないので、
@@ -7346,8 +7352,8 @@ Prettier は、行末に空白を印字しないので、
 [fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
 [fixture: state/aliases/second-description-trailing-whitespace-dropped]
 [fixture: state/aliases/second-description-trailing-tab-dropped]
-[fixture: state/aliases/second-description-kept]
-[fixture: state/aliases/second-description-leading-tab-kept]
+[fixture: state/aliases/second-description-leading-whitespace]
+[fixture: state/aliases/second-description-leading-tab]
 [test: a no-break space at the end of the last event of a line of a timeline]
 [test: U+3000 and a form feed at the end of the last event of a line of a timeline]
 [test: a no-break space, U+3000, and a form feed at the end of an event of twenty W of a timeline]
@@ -18550,10 +18556,11 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/strikethrough-spanning-lines-kept]
 [fixture: state/notes/marker-at-paragraph-boundary-kept]
 
-別名の定義の 2 つ目の説明は、末尾のスペースとタブを除き、書かれたまま残します。
+別名の定義の 2 つ目の説明は、先頭と末尾のスペースとタブを除き、
+書かれたまま残します。
 [別名](./state.ja.md#別名)を参照してください。
 
-[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-leading-whitespace]
 [fixture: state/aliases/second-description-trailing-whitespace-dropped]
 [fixture: state/aliases/second-description-trailing-tab-dropped]
 

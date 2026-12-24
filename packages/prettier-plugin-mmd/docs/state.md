@@ -1709,28 +1709,43 @@ between two things with one space on each side;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the alias `as`
 the same spacing for spaces and tabs.
 
-[fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
-[fixture: aliases/id-kept]
+[fixture: aliases/second-description-leading-whitespace] [fixture:
+aliases/tabs-between-parts] [fixture: aliases/id-kept]
 
 The `""` that it does not read before and after the string stand apart from it
 in the same way. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives that space for spaces and tabs too, as between values that follow one
 another: Prettier prints `content:"a""b"` as `content: "a" "b";` in CSS. `asA`
-is no `as`, and is rejected. The `:` before the second description stands after
-one space and the description after it as written: no example in the
-documentation of mermaid.js writes a second description, so the colon is printed
-as a mark that stands between two things (step 3 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
-description, the text after the `:`, is kept as written, except for the spaces
-and tabs at its end: mermaid.js draws the description without them (see
+is no `as`, and is rejected. The `:` before the second description has one space
+on each side. No example in the documentation of mermaid.js writes a second
+description, so the colon is printed as a mark that stands between two things
+(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)),
+and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it one
+space on each side, as Prettier prints `y=c?d:e` as `y = c ? d : e;`. mermaid.js
+draws the second description, the text after the `:`, without the spaces and
+tabs at its start and at its end, so the ones at its start are printed as that
+one space and the ones at its end are left out: `state "d" as A :two` and
+`state "d" as A :   two   ` are both printed `state "d" as A : two` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A no-break space at its end stays, since removing it changes the drawing (see
+The directives that start the description stand one space apart from the `:`,
+from each other, and from the text after them. The rest of the description is
+kept as written. A no-break space at its end stays, since removing it changes
+the drawing (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+Where the description starts with a no-break space or another whitespace
+character that is no space or tab, or with a second `:`, which leaves it empty,
+what is written after the first `:` stays. Where a declared `white-space`
+reaches the description, the whitespace at both ends is kept as written, since
+mermaid.js then draws it.
 
-[fixture: aliases/second-description-kept] [fixture:
+[fixture: aliases/second-description-leading-whitespace] [fixture:
+aliases/second-description-leading-tab] [fixture:
+aliases/second-description-leading-directive] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-trailing-tab-dropped] [fixture:
-aliases/second-description-leading-tab-kept]
+aliases/second-description-second-colon] [fixture:
+aliases/second-description-white-space-kept] [test: a no-break space before the
+second description of a state with an alias]
 
 A run of spaces inside the second description stays: where
 `flowchart.htmlLabels` is `false`, some of the versions that count draw every
@@ -1766,7 +1781,7 @@ preceding space for spaces and tabs as a mark between two things, as Prettier
 prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
 Input
-([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
+([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -1780,12 +1795,12 @@ state "d" as F
 ```
 
 Output
-([aliases/second-description-kept-output.mmd](../tests/fixtures/state/aliases/second-description-kept-output.mmd)):
+([aliases/second-description-leading-whitespace-output.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  state "Long name" as A :short
-  state "d" as B :  two spaces
+  state "Long name" as A : short
+  state "d" as B : two spaces
   state "" "y" "" as C
   state "d" as D {
     E
@@ -2646,13 +2661,17 @@ hash comment line, U+2028, a directive touching a comment] [test: state: a hash
 comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
 comment line, U+2029, a directive, two spaces, and a comment]
 
-A line that holds U+2028 or U+2029 is kept as written, the second description of
-an alias included, whitespace after the character too: `state "d" as A : x`, two
-spaces, U+2028, and two spaces stays as written. Removing the separator changes
-the description that the Db holds for the state, and the drawing of the state
-changes with it.
+A line that holds U+2028 or U+2029 is kept as written, except that the second
+description of an alias on it loses the whitespace at its start and at the end
+of the line as on other lines (see [Aliases](#aliases)): `state "d" as A : x`,
+two spaces, U+2028, and two spaces is printed without the two spaces after the
+U+2028. The U+2028 and the two spaces before it stay: removing the separator
+changes the description that the Db holds for the state, and the drawing of the
+state changes with it.
 
-[test: a second description of an alias with spaces after a U+2028]
+[test: a second description of an alias with spaces after a U+2028] [test: a
+second description of an alias with spaces before its text on a U+2028 line]
+[test: a second description of an alias that a U+2028 starts]
 
 Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. A separator outside that interior still keeps the line
@@ -2846,8 +2865,8 @@ Apart from description-body indentation under
 the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
-- the text of a value: a description (excluding the spaces and tabs before the
-  text of the second description of an alias definition), a label, a note, an id
+- the text of a value: a description (excluding the spaces and tabs at the ends
+  of the second description of an alias definition), a label, a note, an id
   after `as`, a pseudostate name, a style, apart from the whitespace around the
   colon of its key and its `,` and the runs between its words outside strings,
   comments, `url(`, and the escape after a backslash, the CSS class of a `class`
@@ -2855,8 +2874,7 @@ diagram or the input would be rejected:
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-kept] [fixture:
-  aliases/second-description-leading-tab-kept]
+  [fixture: aliases/second-description-inner-run-kept]
 
 - what follows the id of a note on one line, and the whitespace after the `:` of
   a description of only whitespace;
