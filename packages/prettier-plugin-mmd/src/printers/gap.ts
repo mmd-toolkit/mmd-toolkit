@@ -16,7 +16,10 @@ import {
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
-import { endsWithSpaceTakingKeyword } from "./agentflow-layout.ts"
+import {
+  dropsSemicolonBeforeComment,
+  endsWithSpaceTakingKeyword,
+} from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
@@ -1634,11 +1637,20 @@ function followsVennTitleWord(source: Source, offset: number): boolean {
  */
 function followsSpaceTakingName(source: Source, offset: number): boolean {
   let end = offset
+  let directiveFollows = false
   for (;;) {
     const directive = findDirectiveEndingAt(source, end)
-    if (directive !== undefined) end = directive.range[0]
-    else if (end > 0 && " \t;".includes(source.text[end - 1])) end--
-    else break
+    if (directive !== undefined) {
+      end = directive.range[0]
+      directiveFollows = true
+    } else if (
+      end > 0 &&
+      (" \t".includes(source.text[end - 1]) ||
+        (source.text[end - 1] === ";" &&
+          dropsSemicolonBeforeComment(source, end - 1, directiveFollows)))
+    ) {
+      end--
+    } else break
   }
   // `end` that closes a block and `global` that opens one are no names,
   // whatever else their source line holds before the printer splits it.

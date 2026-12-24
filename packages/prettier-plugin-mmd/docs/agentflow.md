@@ -443,7 +443,7 @@ comments/comment-touching-end-after-statements-on-line]
 
 A name that ends with the keyword `end` or `global` takes the whitespace after
 it, also before a comment: `flow Front end %% c` is printed
-`flow Front end%% c`. A comment that a directive separates from such a name
+`flow Front end%% c`. A comment that only a directive separates from such a name
 stays against the directive, since mermaid.js reads the whitespace after the
 directive as that of the name: `flow Front end%%{x}%%%% c` is not changed. After
 the `end` that closes a block the comment has its space there too. A `;` that
@@ -456,9 +456,12 @@ that the line rule ignores at the end of the comment follows it, or because a
 directive does, stays against the name: `connector Front end ; %% style:#x;` is
 printed `connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%`
 is printed `connector Front end; %%{x}%%`, also where the directive is not
-closed. A `;` at the end of the text is dropped with the whitespace before it. A
-keyword is a keyword where a unit of the name starts, by the lexical rules that
-agentflow reuses from flowchart
+closed. After a `;` that stays, one that is a statement of its own among them,
+the whitespace is no part of the name, so a comment has its space there:
+`flow Front end;%%{x}%%%% c` is printed `flow Front end;%%{x}%% %% c`. A `;` at
+the end of the text is dropped with the whitespace before it. A keyword is a
+keyword where a unit of the name starts, by the lexical rules that agentflow
+reuses from flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
 whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
@@ -478,6 +481,7 @@ forms.
 
 [fixture: comments/comment-after-directive-touching-end-name-kept] [fixture:
 comments/comment-after-directive-touching-end-closer-spaced] [fixture:
+comments/comment-after-kept-semicolon-spaced] [fixture:
 names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-name] [fixture:

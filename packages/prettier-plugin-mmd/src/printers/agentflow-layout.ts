@@ -1,3 +1,4 @@
+import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   AgentflowFlowStatement,
@@ -353,6 +354,41 @@ function dropsSeparatorAt(source: Source, offset: number): boolean {
     source.text[offset] === ";" &&
     !isOnKeptLine(source, offset) &&
     !keepsSemicolon(source, offset, offset)
+  )
+}
+
+/**
+ * Whether the printer drops the `;` at `offset`, after which only spaces, tabs,
+ * `;`, and directives stand before a comment on its line: one that the line
+ * rule ignores and that is dropped, or one that separates statements, which the
+ * gap drops before a comment unless a directive follows it, its line is kept,
+ * or a `;` that the line rule ignores and that stays follows the comment (see
+ * `toRun`). A `;` that is an empty statement of a `flow` or a `global` is
+ * printed as a statement. `dropsSeparatorAt` reads the gap for that answer, which the
+ * decision of the space before the comment cannot ask of the gap that it is a
+ * part of.
+ */
+export function dropsSemicolonBeforeComment(
+  source: Source,
+  offset: number,
+  directiveFollows: boolean,
+): boolean {
+  if (source.ignoredSemicolons.has(offset)) {
+    return isDroppedSemicolon(source, offset)
+  }
+  if (
+    directiveFollows ||
+    isOnKeptLine(source, offset) ||
+    isEmptyStatementInBlock(source, [offset, offset + 1])
+  ) {
+    return false
+  }
+  const lineEnd = lineEndOf(source, offset)
+  return ![...source.ignoredSemicolons].some(
+    (ignored) =>
+      offset < ignored &&
+      ignored < lineEnd &&
+      !isDroppedSemicolon(source, ignored),
   )
 }
 
