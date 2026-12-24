@@ -622,7 +622,7 @@ block stays as written in the cases listed there.
 [fixture: data-blocks/long-split] [fixture:
 data-blocks/long-prefix-too-long-kept] [fixture: data-blocks/one-line-padded]
 [fixture: data-blocks/one-line-space-only-padded] [fixture:
-data-blocks/one-line-directive-kept] [fixture:
+data-blocks/one-line-directive-padded] [fixture:
 data-blocks/one-line-kept-line-kept] [fixture:
 data-blocks/one-line-touching-blocks-kept] [fixture:
 data-blocks/one-line-surrounding-trivia] [fixture:
@@ -669,13 +669,13 @@ relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts the body there, as Prettier prints the lines inside a block, and the lines
 move by the same number, since YAML reads the nesting from the indentation of
 the lines against one another. A separate `}` aligns with the node, even if it
-had no margin; a closer after text stays on that line.
+had no margin, and a `}` after the text of the block is printed on a line of its
+own, as [Data blocks](./flowchart.md#data-blocks) says, with the cases of
+literal and folded scalars listed there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
-line of a block. A `}` after the text of a literal or folded scalar (`|`, `|-`,
-`|+`, `>`, `>-`, and `>+`) stays on its line. The formatter does not look at the
-kind of scalar, so a `}` after the text of a plain scalar stays too.
+line of a block.
 
 [fixture: data-blocks/section-and-item-margins] [fixture:
 data-blocks/nested-yaml] [fixture: data-blocks/closing-after-text] [fixture:

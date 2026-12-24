@@ -3254,12 +3254,14 @@ sequence 図では、`@{}` は拒否され、`@{   }` は受理されます。
 
 [fixture: data-blocks/one-line-space-only-padded]
 
+ブロックの中のディレクティブは、mermaid.js がブロックを読む前に取り除くので、
+文字を変えません。
+`A@{shape: rect %%{init: {}}%%}` は `A@{ shape: rect %%{init: {}}%% }`
+になります。
+
+[fixture: data-blocks/one-line-directive-padded]
+
 次の場合、ブロックは書かれたままにします。
-
-- `%%{` を含むとき。
-  ディレクティブは、複数行のブロックと同じく、文字と桁を保ちます。
-
-  [fixture: data-blocks/one-line-directive-kept]
 
 - その行が全体を保つ行であるとき。
   下の条件と同じです。
@@ -3273,18 +3275,17 @@ sequence 図では、`@{}` は拒否され、`@{   }` は受理されます。
 
   [fixture: data-blocks/one-line-touching-blocks-kept]
 
-- 文字列が 1 桁目の `---`、`...`、`%` で始まるとき。
-  mermaid.js は、`---` か `...` の後に空白か終わりが続く始まりを、
-  YAML の文書区切りとして読みます。
+- ディレクティブを除いた文字列が、1 桁目で、半角空白、タブ、
+  終わりのどれかが続く `---` か `...`、または `%` で始まるとき。
+  mermaid.js はそのような `---` と `...` を YAML の文書区切りとして読み、
   前に空白があれば普通の文字列になるので、`A@{---}` は拒否され、
   `A@{ --- }` は受理されます。
-  `---x` のような始まりは区切りでなく、
-  `%a: 1` は空白があってもなくても拒否されますが、
-  複数行のブロックの規則はこの 3 つの始まりを書かれたままにするので、
-  この規則も同じにします。
+  `%a: 1` は空白があってもなくても拒否されます。
+  `---x` のような始まりは区切りでなく、`A@{---x}` は `A@{ ---x }` になります。
   すでに空白かタブがあるブロックは整えます。
 
   [fixture: data-blocks/compat-document-marker-data-block-kept]
+  [fixture: data-blocks/one-line-directive-before-document-marker-kept]
   [fixture: data-blocks/one-line-document-marker-after-space-padded]
 
 - U+2028 か U+2029 を含むとき。
@@ -3430,10 +3431,10 @@ mermaid.js は、1 行のブロックのテキストを、
   [fixture: data-blocks/long-nested-kept]
   [fixture: data-blocks/long-comment-kept]
 
-- 両端を整える条件を満たすこと。
-  ブロック内にディレクティブがなく、行全体を保つ行でなく、
-  ほかのブロックと接していないことです。
+- ブロック内にディレクティブがなく、両端を整える条件を満たすこと。
+  行全体を保つ行でなく、ほかのブロックと接していないことです。
 
+  [fixture: data-blocks/long-directive-kept]
   [fixture: data-blocks/long-kept-line-kept]
 
 URL のように、直後に空白がない `:` を持つ値は分けます。
@@ -3470,15 +3471,19 @@ flowchart LR
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
-単独行の `}` は文の段に揃え、
-本文の後の `}` はその行に残して行と一緒に動かします。
+単独行の `}` は文の段に揃え、ブロックのテキストの後の `}` も、
+その前の半角空白とタブを除いて、独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
-リテラルスカラーや折りたたみスカラー（`|`、`|-`、`|+`、`>`、`>-`、
-`>+`）のテキストの後の `}` は、その行に残します。
-整形はスカラーの種類を見ないので、
-普通のスカラーのテキストの後の `}` も残ります。
+YAML は、普通のスカラーと引用符のスカラーの末尾の改行と空白を捨てるので、
+値は変わりません。
+リテラルスカラーか折りたたみスカラー（`|` か `>`）を持つブロックでは、
+`}` の前の半角空白とタブはスカラーの一部になりうるので、
+テキストの行の末尾に残します。
+`|+` か `>+` を持つブロックでは、`}` をテキストの後に残します。
+この 2 つはスカラーの末尾の改行をすべて保つので、
+`}` の前に改行を入れると値の改行が 1 つ増えます。
 
 [fixture: data-blocks/zero-and-shallow] [fixture: data-blocks/deep-nested-yaml]
 [fixture: data-blocks/closing-after-text]
@@ -3488,6 +3493,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: data-blocks/closing-after-folded-keep-text]
 [fixture: data-blocks/closing-after-strip-text]
 [fixture: data-blocks/closing-after-keep-text]
+[fixture: data-blocks/closing-after-tagged-keep-text]
+[fixture: data-blocks/closing-after-keep-indicator-line]
 [fixture: data-blocks/closing-after-blank-line]
 
 次の条件をすべて満たす場合だけ動かし、満たさなければ書かれた桁を保ちます。
@@ -3551,26 +3558,33 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 
   [fixture: data-blocks/kept-body-line] [fixture: data-blocks/kept-opening-line]
 
-- ブロックが文の最初の行から始まること。
-  その行の字下げを文の段として使うため、
-  `A -->` の改行後のブロックは桁を残します。
+- ブロックの `{` が、整形器が桁を決める行にあること。
+  文の最初の行、`A -->` の後のように文の 2 つの単位の間で始まる後の行、
+  その文の移動したブロックの `}` の行のいずれかです。
+  単位の間で始まる後の行は、文より 1 段内側にあります。
+  ラベルやディレクティブの中の改行で始まる行は桁が書かれたままで、
+  `}` をテキストの後に残した行の次の行も同じなので、
+  そこにあるブロックは桁を残します。
 
-  [fixture: data-blocks/later-statement-line-kept]
+  [fixture: data-blocks/later-statement-line-moved]
+  [fixture: data-blocks/label-line-break-before-block-kept]
+  [fixture: data-blocks/directive-line-break-before-block-kept]
+  [fixture: data-blocks/second-block-moved]
+  [fixture: data-blocks/two-blocks-closing-after-text]
+  [fixture: data-blocks/second-block-after-keep-text-kept]
 
-- 文に、1 行でも複数行でも、ほかのブロックがないこと。
-  1 つ動かすと、次のブロックは文の最初でない行から始まることになり、
-  `}@{` のように接するブロックは 1 つのテキストとして読まれるので、
-  移動するとその桁が分断されます。
-  ブロックを 2 つ持つ文は、複数行のブロックを書かれたまま残します。
-  1 行のブロックは、もう一方と接していなければ、
+- ブロックがほかのブロックと接していないこと。
+  `}@{` のように、間に何もないか、ディレクティブだけがある 2 つのブロックは、
+  mermaid.js が 1 つのテキストとして読むので、移動するとその桁が分断されます。
+  複数行のブロックを持つ文の 1 行のブロックは、そのブロックと接していなければ、
   名前と値を持つ波括弧の内側に空白 1 つを置く
   [規則 1](./printed-form.ja.md#1-記号の横の空白)
   が空白とタブに与える形で整えます。
 
-  [fixture: data-blocks/second-block-kept]
+  [fixture: data-blocks/touching-multiline-blocks-kept]
   [fixture: data-blocks/adjacent-single-line-after-kept]
   [fixture: data-blocks/adjacent-single-line-before-kept]
-  [fixture: data-blocks/separate-single-line-block-kept]
+  [fixture: data-blocks/separate-single-line-block-moved]
   [fixture: data-blocks/separate-one-line-next-to-multiline-padded]
   [fixture: data-blocks/edge-adjacent-single-line-kept]
 

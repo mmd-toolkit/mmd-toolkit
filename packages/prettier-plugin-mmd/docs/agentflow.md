@@ -1495,8 +1495,9 @@ metadata-blocks/label-quoted-lines-line-end-kept] [fixture:
 metadata-blocks/label-quoted-lines-line-tab-end-kept]
 
 A block on one line is printed with one space inside each end, and stays as
-written in the cases listed under [Data blocks](./flowchart.md#data-blocks). In
-a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written.
+written in the cases listed under [Data blocks](./flowchart.md#data-blocks). A
+block with a directive is padded too, and its colons stay as written:
+`A@{%%{init: {}}%%x:1}` is printed `A@{ %%{init: {}}%%x:1 }`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon no
 space after it: Prettier's YAML formatter prints the flow mapping `{x:1}` as
 `{ x:1 }`, since YAML reads `x:1` as one key, and `x: 1` is the key `x` with the
@@ -1511,8 +1512,8 @@ under the conditions listed there, a form decided under
 
 [fixture: metadata-blocks/long-split] [fixture: metadata-blocks/one-line-padded]
 [fixture: metadata-blocks/one-line-space-only-padded] [fixture:
-metadata-blocks/one-line-directive-kept] [fixture:
-metadata-blocks/block-directive-colon-kept] [fixture:
+metadata-blocks/one-line-directive-padded] [fixture:
+metadata-blocks/block-directive-colon-padded] [fixture:
 metadata-blocks/one-line-kept-line-kept] [fixture:
 metadata-blocks/one-line-touching-blocks-kept] [fixture:
 metadata-blocks/one-line-separate-blocks-padded] [fixture:
@@ -1530,7 +1531,8 @@ inside the statement, including in a `flow` body.
 Prettier prints the lines inside a block, and the lines move by the same number,
 since YAML reads the nesting from the indentation of the lines against one
 another. Nested YAML keeps its relative indentation; a separate `}` aligns with
-the statement, and a closer after text moves with that line.
+the statement, and a `}` after the text of the block is printed on a line of its
+own, as [Data blocks](./flowchart.md#data-blocks) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -1544,9 +1546,9 @@ The other shared movement conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks): keep inline-opening blocks and kept
 lines as written, and, with `useTabs`, the statement that holds a block of
 several lines as a whole. Keep embedded directives, zero-width indentation, and
-blocks starting after the statement's first line as written too. Surrounding
-comments, directives, empty descriptions, blank lines and separators follow
-their own rules.
+blocks on a line whose column the printer does not set, as written too.
+Surrounding comments, directives, empty descriptions, blank lines and separators
+follow their own rules.
 
 [fixture: metadata-blocks/inline-and-directive-kept] [fixture:
 metadata-blocks/kept-body-line] [fixture: metadata-blocks/zero-width-kept]
@@ -1588,14 +1590,15 @@ metadata-blocks/use-tabs-edge-continuation-moved] [fixture:
 metadata-blocks/use-tabs-directive-continuation-moved] [fixture:
 metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-A block after an arrow's newline retains its columns because it starts after the
-statement's first line, and a statement with two blocks, of one line or of
-several, retains both. The same holds for a `flow` header and a `connector`.
+A block after an arrow's newline moves with its line, which stands one level
+inside the statement. Blocks of a statement that do not touch move each, and
+blocks that touch stay as written, as [Data blocks](./flowchart.md#data-blocks)
+says. The same holds for a `flow` header and a `connector`.
 
-[fixture: metadata-blocks/later-statement-blocks-kept] [fixture:
+[fixture: metadata-blocks/later-statement-blocks] [fixture:
 metadata-blocks/adjacent-single-line-after-kept] [fixture:
 metadata-blocks/adjacent-single-line-before-kept] [fixture:
-metadata-blocks/separate-single-line-block-kept] [fixture:
+metadata-blocks/separate-single-line-block-moved] [fixture:
 metadata-blocks/container-header-adjacent-kept] [fixture:
 metadata-blocks/connector-adjacent-single-line-kept]
 

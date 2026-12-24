@@ -12,6 +12,8 @@ import { isNameLikeDataBlock } from "./sequence-name-blocks.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRangeAt,
+  findDirectiveRangesBetween,
   findFirstIndex,
   findTokenEndingBefore,
   findTriviaBetween,
@@ -319,10 +321,11 @@ export interface DataBlockPlacement {
 /**
  * The layout with the data blocks of the statement in `range` formatted: a
  * block of one line printed with one space inside each end (see
- * `padDataBlock`), and, where the statement holds no other block and the lines
- * can move (see `movesLines`), a block of several lines printed one level
- * inside the statement, with its closing `}` on a line of its own at the column
- * of the statement, in spaces (see `moveDataBlock`). The `{` of a JSON table
+ * `padDataBlock`), and, where the lines can move (see `movesLines`), a block of
+ * several lines that touches no other printed one level inside the statement,
+ * with its closing `}` on a line of its own at the column of the statement, in
+ * spaces (see `moveDataBlock`). A block moves only where the column of the
+ * line of its `{` is known (see `columnOfOpeningLine`). The `{` of a JSON table
  * of a use case diagram is printed right after its `@` (see
  * `findJsonTableBrace`). Where the printer indents with tabs, a statement that
  * holds a block of several lines is printed as written (see
@@ -342,27 +345,39 @@ export function formatDataBlocks(
   if (asWritten !== undefined) return asWritten
   const atoms = [...layout.atoms]
   let changed = false
+  // The line of the `}` alone on its line of the last block that moved, or the
+  // first line of the statement.
+  let closed = {
+    end: range[0],
+    column: util.getAlignmentSize(placement.statement, placement.tabWidth),
+  }
   for (let index = first; index < afterLast; index++) {
     const block = all[index]
     const brace = findJsonTableBrace(source, block, placement.kept)
     const padded = isOneLine(source.text.slice(...block.range))
       ? padDataBlock(source, all, index, placement.kept)
       : undefined
+    const column =
+      isOneLine(source.text.slice(...block.range)) ||
+      !movesLines(placement) ||
+      touchesBlock(source, all, index)
+        ? undefined
+        : columnOfOpeningLine(source, layout, block, placement, closed)
+    const moved =
+      column === undefined
+        ? undefined
+        : moveDataBlock(source, block, column, placement, brace)
     const doc =
-      (padded !== undefined
-        ? (splitDataBlock(
+      (padded === undefined
+        ? moved?.doc
+        : (splitDataBlock(
             source,
             block,
             range,
             placement,
             padded,
             afterLast - first === 1,
-          ) ?? padded)
-        : isOneLine(source.text.slice(...block.range))
-          ? undefined
-          : afterLast - first === 1 && movesLines(placement)
-            ? moveDataBlock(source, block, range, placement, brace)
-            : undefined) ??
+          ) ?? padded)) ??
       (brace === null
         ? undefined
         : ["@", printAsWritten(source, brace, block.range[1])])
@@ -390,8 +405,42 @@ export function formatDataBlocks(
       ],
     }
     changed = true
+    if (column !== undefined && moved?.closesAlone === true)
+      closed = { end: block.range[1], column }
   }
   return changed ? { ...layout, atoms } : layout
+}
+
+/**
+ * The column of the printed line that the `{` of a block stands on, or
+ * undefined where it is not known: that of the line of the last `}` that moved
+ * (`closed`) where no line break follows it, or one level inside the statement
+ * on a later line of the statement, which starts in the whitespace between two
+ * units of the statement. A line break in a unit, as in a label, or in a
+ * directive starts a line whose column is as written.
+ */
+function columnOfOpeningLine(
+  source: Source,
+  layout: AtomLayout,
+  block: Node,
+  placement: DataBlockPlacement,
+  closed: { readonly end: number; readonly column: number },
+): number | undefined {
+  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
+  if (lineFeed < closed.end) return closed.column
+  const atom =
+    layout.atoms[
+      findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
+    ]
+  if (
+    (atom !== undefined && atom.start <= lineFeed) ||
+    findDirectiveRangeAt(source, lineFeed) !== undefined
+  )
+    return undefined
+  return (
+    util.getAlignmentSize(placement.statement, placement.tabWidth) +
+    placement.tabWidth
+  )
 }
 
 /**
@@ -440,14 +489,12 @@ function isOneLine(text: string): boolean {
  * meaning. A block is padded only if
  *
  * - it is one of `paddedTypes`;
- * - no `%%{` lies in it: a directive in the block is written as it stands;
  * - it is on no kept line (see `KeptLines`);
- * - its text does not start at the first column with `---`, `...`, or `%`: a
- *   space before `---` or `...` makes a document marker an ordinary string, so
- *   `@{---}` is rejected while `@{ --- }` is accepted; the starts that are no
- *   marker stay as written as well, as in a block of several lines;
- * - it touches no other block: two blocks with nothing between them, or only
- *   directives, are read as one text.
+ * - its text without its directives, which mermaid.js removes, does not start
+ *   as a YAML mark (see `startsAsYamlMark`): a space before a document marker
+ *   makes it an ordinary string, so `@{---}` is rejected while `@{ --- }` is
+ *   accepted;
+ * - it touches no other block (see `touchesBlock`).
  *
  * Only spaces and tabs are removed at its ends: other whitespace, such as
  * U+00A0, is part of the text.
@@ -459,27 +506,60 @@ function padDataBlock(
   kept: KeptLines,
 ): Doc | undefined {
   const block = blocks[index]
-  const text = source.text.slice(...block.range)
-  const before = blocks[index - 1]
-  const after = blocks[index + 1]
   if (
     !paddedTypes.has(block.type) ||
     isNameLikeDataBlock(source, block) ||
-    text.includes("%%{") ||
-    startsWithYamlMark(text.slice(2)) ||
     holdsKeptLine(source, block.range, kept) ||
-    (before !== undefined &&
-      holdsOnlyDirectives(source, before.range[1], block.range[0])) ||
-    (after !== undefined &&
-      holdsOnlyDirectives(source, block.range[1], after.range[0]))
+    touchesBlock(source, blocks, index)
   )
     return undefined
+  if (startsAsYamlMark(textWithoutDirectives(source, block))) return undefined
+  const text = source.text.slice(...block.range)
   let start = 2
   let end = text.length - 1
   while (start < end && (text[start] === " " || text[start] === "\t")) start++
   while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   if (start === end) return "@{ }"
   return ["@{ ", text.slice(start, end), " }"]
+}
+
+/**
+ * Whether a block touches the one before or after it: with nothing between
+ * them, or only directives, mermaid.js reads the two as one text.
+ */
+function touchesBlock(
+  source: Source,
+  blocks: readonly Node[],
+  index: number,
+): boolean {
+  const block = blocks[index]
+  const before = blocks[index - 1]
+  const after = blocks[index + 1]
+  return (
+    (before !== undefined &&
+      holdsOnlyDirectives(source, before.range[1], block.range[0])) ||
+    (after !== undefined &&
+      holdsOnlyDirectives(source, block.range[1], after.range[0]))
+  )
+}
+
+/**
+ * The text inside `@{` and `}` of a block of one line without its directives,
+ * as mermaid.js reads it.
+ */
+function textWithoutDirectives(source: Source, block: Node): string {
+  const inside = block.range[1] - 1
+  let position = block.range[0] + 2
+  let read = ""
+  for (const [start, end] of findDirectiveRangesBetween(
+    source,
+    position,
+    inside,
+  )) {
+    read += source.text.slice(position, start)
+    position = end
+  }
+  return read + source.text.slice(position, inside)
 }
 
 /** Whether nothing but directives lies between two offsets, or nothing. */
@@ -502,6 +582,59 @@ function startsWithYamlMark(text: string): boolean {
   return (
     text.startsWith("---") || text.startsWith("...") || text.startsWith("%")
   )
+}
+
+/**
+ * Whether the text of a block of one line starts as a YAML mark: a document
+ * marker, `---` or `...` followed by a space, a tab, or the end, or `%`, which
+ * mermaid.js rejects with a space before it and without one.
+ */
+function startsAsYamlMark(text: string): boolean {
+  if (text.startsWith("%")) return true
+  return (
+    (text.startsWith("---") || text.startsWith("...")) &&
+    (text.length === 3 || isSpaceOrTab(text[3]))
+  )
+}
+
+/** The text of a line without the spaces at its start. */
+function withoutIndentation(row: string): string {
+  let start = 0
+  while (row[start] === " ") start++
+  return row.slice(start)
+}
+
+/**
+ * The indicators of the literal and folded scalars that the lines of a block
+ * may start: `|` or `>` with what follows it up to a space, where a value can
+ * stand, after a `:` or a `-` and whitespace, or at the start of a line.
+ */
+function blockScalarIndicators(rows: readonly string[]): string[] {
+  return rows.flatMap((row) => {
+    const text = withoutIndentation(row)
+    const starts = [0]
+    for (let index = 0; index < text.length; index++) {
+      const mark = text[index]
+      if (
+        (mark === ":" || (mark === "-" && index === 0)) &&
+        isSpaceOrTab(text[index + 1] ?? "")
+      )
+        starts.push(index + 1)
+    }
+    return starts.flatMap((from) => {
+      let start = from
+      while (isSpaceOrTab(text[start] ?? "")) start++
+      // A tag or an anchor can stand before the indicator.
+      while (text[start] === "!" || text[start] === "&") {
+        while (start < text.length && !isSpaceOrTab(text[start])) start++
+        while (isSpaceOrTab(text[start] ?? "")) start++
+      }
+      if (text[start] !== "|" && text[start] !== ">") return []
+      let end = start + 1
+      while (end < text.length && !isSpaceOrTab(text[end])) end++
+      return [text.slice(start, end)]
+    })
+  })
 }
 
 /**
@@ -664,6 +797,7 @@ function splitDataBlock(
   if (
     !splitTypes.has(block.type) ||
     !alone ||
+    source.text.slice(...block.range).includes("%%{") ||
     !splitsBlocks(placement) ||
     block.range[1] !== statement[1] ||
     source.text.slice(statement[0], block.range[0]).includes("\n")
@@ -863,24 +997,28 @@ function trimSpacesAndTabs(text: string): string {
  *   than the shallowest line that holds text: the whitespace before it is a
  *   line of the text, and a deeper one would be lost when the `}` moves;
  * - no line of the block, nor the line that the block starts on, is a kept
- *   line (see `KeptLines`);
- * - the block starts on the first line of its statement, whose indentation is
- *   then the indentation of the line that holds the `{`;
- * - the statement holds no other block: after the `}` of a block that moved,
- *   the next block would start on a line that is not the first of the
- *   statement, and the text of two blocks that touch is read as one.
+ *   line (see `KeptLines`).
+ *
+ * `column` is that of the line of the `{`, where the `}` goes; the lines go one
+ * level inside it.
+ *
+ * A `}` after text is printed on a line of its own, without the spaces and tabs
+ * before it, which stay where the block holds a literal or folded scalar, since
+ * they can be a part of it. Where the block holds `|+` or `>+`, which keeps
+ * every line break at its end, the `}` stays: a line break before it would be a
+ * part of the value. `closesAlone` says whether the printed `}` is alone on its
+ * line.
  */
 function moveDataBlock(
   source: Source,
   block: Node,
-  statement: Range,
+  column: number,
   placement: DataBlockPlacement,
   brace: number | null,
-): Doc | undefined {
+): { readonly doc: Doc; readonly closesAlone: boolean } | undefined {
   const text = source.text.slice(...block.range)
   if (
     text.includes("%%{") ||
-    source.text.slice(statement[0], block.range[0]).includes("\n") ||
     holdsKeptLine(source, block.range, placement.kept)
   )
     return undefined
@@ -899,8 +1037,19 @@ function moveDataBlock(
   // makes the row a row of the text, and the checks of the rows below apply.
   let closing = 0
   while (last[closing] === " ") closing++
-  const closesAlone = last.slice(closing) === "}"
-  const body = rows.slice(1, closesAlone ? -1 : undefined)
+  const alone = last.slice(closing) === "}"
+  const body = rows.slice(1, alone ? -1 : undefined)
+  const scalars = blockScalarIndicators(body)
+  const closesAlone =
+    alone || !scalars.some((indicator) => indicator.includes("+"))
+  // A tab or another whitespace character before the `}` is a character of its
+  // line, which the checks of the rows below read.
+  const afterText = !alone && !isWhitespace(last[closing])
+  if (afterText && closesAlone) {
+    let end = last.length - 1
+    while (scalars.length === 0 && isSpaceOrTab(last[end - 1])) end--
+    body[body.length - 1] = last.slice(0, end)
+  }
   const margins: number[] = []
   for (const row of body) {
     let margin = 0
@@ -928,16 +1077,13 @@ function moveDataBlock(
     )
   )
     return undefined
-  if (closesAlone) {
+  if (alone) {
     // The whitespace before the `}` is the last line of the block text. In a
     // literal or folded scalar it is an empty line where it is no wider than
     // the shallowest line, and a line with spaces of its own where it is wider.
     if (closing > shallowest) return undefined
   }
-  const target =
-    util.getAlignmentSize(placement.statement, placement.tabWidth) +
-    placement.tabWidth
-  const shift = target - shallowest
+  const shift = column + placement.tabWidth - shallowest
   // A line of only spaces is moved too, so that it keeps its width beyond the
   // indentation of a literal block scalar; one that the shift leaves without
   // width becomes empty, as does an empty line.
@@ -955,15 +1101,9 @@ function moveDataBlock(
   if (closesAlone) {
     // Spaces, also with `useTabs`: a tab makes the line before the `}` a line
     // with text in a scalar that keeps its empty lines (`|+`, `>+`).
-    docs.push(
-      literalline,
-      " ".repeat(
-        util.getAlignmentSize(placement.statement, placement.tabWidth),
-      ),
-      "}",
-    )
+    docs.push(literalline, " ".repeat(column), "}")
   }
-  return docs
+  return { doc: docs, closesAlone }
 }
 
 /** Whether the line of a range's start or one of its lines is a kept line. */

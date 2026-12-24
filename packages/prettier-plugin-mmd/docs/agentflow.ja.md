@@ -1621,8 +1621,8 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
 [データブロック](./flowchart.ja.md#データブロック)に挙げたとおりです。
-ディレクティブを含むブロック `A@{%%{init: {}}%%x:1}` は、
-書かれたまま印字します。
+ディレクティブを含むブロックも両端を整え、コロンは書かれたまま残します。
+`A@{%%{init: {}}%%x:1}` は `A@{ %%{init: {}}%%x:1 }` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 コロンの後に空白を置きません。
 Prettier の YAML の整形器は、流れの写像 `{x:1}` を `{ x:1 }` と印字します。
@@ -1640,8 +1640,8 @@ mermaid.js が読むキーでは、図も変わります。
 
 [fixture: metadata-blocks/long-split] [fixture: metadata-blocks/one-line-padded]
 [fixture: metadata-blocks/one-line-space-only-padded]
-[fixture: metadata-blocks/one-line-directive-kept]
-[fixture: metadata-blocks/block-directive-colon-kept]
+[fixture: metadata-blocks/one-line-directive-padded]
+[fixture: metadata-blocks/block-directive-colon-padded]
 [fixture: metadata-blocks/one-line-kept-line-kept]
 [fixture: metadata-blocks/one-line-touching-blocks-kept]
 [fixture: metadata-blocks/one-line-separate-blocks-padded]
@@ -1657,7 +1657,9 @@ mermaid.js が読むキーでは、図も変わります。
 文字がある最も浅い行を文の 1 段内側に置きます。
 `flow` の本文でも同じです。
 入れ子の YAML の字下げの差を保ち、単独行の `}` は文の段に揃え、
-本文の後の閉じ括弧はその行と一緒に動かします。
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
@@ -1675,7 +1677,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
 このほか、内部のディレクティブ、幅 0 の字下げ、
-文の最初の行より後から始まるブロックも、書かれたまま残します。
+整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
 区切りはそれぞれの規則に従います。
 
@@ -1725,14 +1727,17 @@ Prettier は、ブロックの中のすべての行を、
 [fixture: metadata-blocks/use-tabs-directive-continuation-moved]
 [fixture: metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-矢印の改行後のブロックは、文の最初の行より後から始まるため桁を残し、
-1 行でも複数行でも、ブロックを 2 つ持つ文は、どちらも桁を残します。
+矢印の改行後のブロックは、その行と一緒に移動します。
+その行は文より 1 段内側にあります。
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+接していない文のブロックはそれぞれ移動し、
+接しているブロックは書かれたまま残します。
 `flow` の見出しと `connector` も同じです。
 
-[fixture: metadata-blocks/later-statement-blocks-kept]
+[fixture: metadata-blocks/later-statement-blocks]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
-[fixture: metadata-blocks/separate-single-line-block-kept]
+[fixture: metadata-blocks/separate-single-line-block-moved]
 [fixture: metadata-blocks/container-header-adjacent-kept]
 [fixture: metadata-blocks/connector-adjacent-single-line-kept]
 

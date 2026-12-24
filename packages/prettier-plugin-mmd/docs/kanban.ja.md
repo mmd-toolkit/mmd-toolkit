@@ -694,7 +694,7 @@ mermaid.js は拒否します（既知の差異
 [fixture: data-blocks/long-prefix-too-long-kept]
 [fixture: data-blocks/one-line-padded]
 [fixture: data-blocks/one-line-space-only-padded]
-[fixture: data-blocks/one-line-directive-kept]
+[fixture: data-blocks/one-line-directive-padded]
 [fixture: data-blocks/one-line-kept-line-kept]
 [fixture: data-blocks/one-line-touching-blocks-kept]
 [fixture: data-blocks/one-line-surrounding-trivia]
@@ -746,14 +746,13 @@ section の本文はヘッダーから 2 段、item の本文は 3 段で、
 Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
 単独行の `}` は元の余白がなくてもノードの段に揃え、
-本文の後の閉じ括弧はその行に残します。
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
+リテラルスカラーと折りたたみスカラーの場合も、そこに挙げています。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 ブロックがノードの行で開くとき、その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
-リテラルスカラーや折りたたみスカラー（`|`、`|-`、`|+`、`>`、`>-`、
-`>+`）のテキストの後の `}` は、その行に残します。
-整形はスカラーの種類を見ないので、
-普通のスカラーのテキストの後の `}` も残ります。
 
 [fixture: data-blocks/section-and-item-margins]
 [fixture: data-blocks/nested-yaml] [fixture: data-blocks/closing-after-text]

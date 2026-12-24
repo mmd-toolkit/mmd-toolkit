@@ -652,6 +652,7 @@ id と `@{` の間のディレクティブは、
 Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: whitespace-between-tokens/data-block-padded]
+[fixture: whitespace-between-tokens/data-block-directive-padded]
 
 長いブロックも複数行には分けません。
 mermaid.js がその位置でブロック形式のマッピングの行を拒否するためです。
@@ -660,7 +661,6 @@ mermaid.js がその位置でブロック形式のマッピングの行を拒否
 
 その規則が書かれたままにする場合は、このブロックも書かれたままにします。
 
-[fixture: whitespace-between-tokens/data-block-directive-kept]
 [fixture: whitespace-between-tokens/data-block-kept-line-kept]
 [test: data blocks: sequence one line with U+2028 inside]
 [test: data blocks: sequence one line with U+2029 inside]
@@ -2798,7 +2798,9 @@ participant と actor のデータブロックには、
 文字のある本文行がちょうど 1 行の場合だけ、
 [データブロック](./flowchart.ja.md#データブロック)を適用します。
 その行を文の 1 段内側に動かし、単独行の `}` は文の段に揃えます。
-本文の後の閉じ括弧はその行と一緒に動かします。
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
