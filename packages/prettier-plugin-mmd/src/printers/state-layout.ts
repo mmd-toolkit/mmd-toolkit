@@ -67,6 +67,7 @@ import {
 import {
   findStateKeptLines,
   findStateSemicolonLines,
+  standsBeforeStyleComma,
 } from "./state-kept-lines.ts"
 import {
   addCssClassRules,
@@ -532,6 +533,7 @@ export function layoutStateStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
+      readsSeparators: printedStyled.type === "StateStyleStatement",
       keepsParenthesisPadding:
         printedStyled.type === "StateStyleStatement" &&
         readsStyleAsDescription(source, printedStyled.styles),
@@ -548,6 +550,7 @@ export function layoutStateStatement(
       ),
     ),
     outdented: new Set(),
+    spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
   }
 }
@@ -1486,6 +1489,8 @@ function addStyleCommaRules(
       statement.range[0],
       statement.range[1],
       styles,
+      false,
+      statement.type === "StateStyleStatement",
     ) ||
     // mermaid.js 10.9.8 draws the commas of such a `style` as the characters
     // of a description, so a space after one changes the drawing there.
@@ -1558,6 +1563,25 @@ function findCommasInKeptRegions(
       found.push({ comma, styleStart: styles[index].range[0] })
   }
   return found
+}
+
+/**
+ * The `,` of a `style` statement before which a U+2028 or U+2029 goes away with
+ * the spaces there (see `standsBeforeStyleComma`).
+ */
+function findSpacedStyleCommas(
+  source: Source,
+  statement: StateStatement,
+): ReadonlySet<number> {
+  if (statement.type !== "StateStyleStatement") return new Set()
+  const commas = statement.styles
+    .slice(0, -1)
+    .flatMap((style) => (style === null ? [] : [style.range[1]]))
+    .map((end) => findStructuralToken(source, end)?.range[0])
+    .filter((comma) => comma !== undefined)
+  return new Set(
+    commas.filter((comma) => standsBeforeStyleComma(source, statement, comma)),
+  )
 }
 
 /**

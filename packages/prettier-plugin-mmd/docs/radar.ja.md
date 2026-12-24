@@ -2995,9 +2995,14 @@ radar-beta
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`radar-beta %%{wrap}%% axis a` の `%%{wrap}%%` は、
+`radar-beta` と `axis a` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 普通の独立した開始位置は本文 1 段です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -3008,6 +3013,10 @@ JSON 整形や集約はしません。
 図固有の `RadarIgnoredText` ディレクティブは別の原文ノードです。
 
 [fixture: radar/global-directives/header-to-body]
+
+[fixture: radar/global-directives/two-between-statements-own-line]
+
+[fixture: radar/global-directives/line-break-between-statements-own-line]
 
 [fixture: radar/global-directives/global-components]
 

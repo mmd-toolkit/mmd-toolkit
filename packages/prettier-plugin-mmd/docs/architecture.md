@@ -4159,14 +4159,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. Swapping two `init` directives that set the same option changes
 the drawing. Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken;
-where the written directive touches `architecture-beta` on the header line,
-leaving it there makes it look like part of that keyword. Where a space
-separates the directive from the preceding header word, or the directive follows
-a `}`, the directive moves with the following unit, keeping its right-side
-contact or separation and breaking its left contact.
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `architecture-beta %%{wrap}%% service a(server)[A]`, `%%{wrap}%%` is printed
+on a line between `architecture-beta` and `service a(server)[A]`. A directive
+that is not closed, or that stands with a comment, moves with the following
+unit: its right boundary stays touching or separated, while its left contact is
+broken.
 
 [fixture: architecture/global-directives/header-to-body] [fixture:
 architecture/global-directives/directive-star-interior-kept]

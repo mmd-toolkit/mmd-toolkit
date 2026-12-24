@@ -834,20 +834,24 @@ Reuse [global directive opacity](./flowchart.md#directives): common removal
 supplies no separator, and semicolon selection reads source segments. Keep
 directives in their authored gaps, including multiline and EOF-reaching
 contents. Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken. A
-segment that holds a kept `;` is formatted as anywhere else, except where
-formatting could change which `;` the line rule ignores. The rule reads a
-segment from the first `:` after `style` or `classDef` to the last `#` before
-its last kept `;`, with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one plain space
-so that a tab does not make the gap depend on the editor's tab setting, and the
-rest of the segment follows the ordinary rules of this diagram. Text that no
-part of the layout holds stays as written. For example, changing
-`accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
-every version that counts draws (see
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `pie showData %%{wrap}%% "A": 1`, `%%{wrap}%%` is printed on a line between
+`pie showData` and `"A": 1`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. A segment that holds a kept `;` is
+formatted as anywhere else, except where formatting could change which `;` the
+line rule ignores. The rule reads a segment from the first `:` after `style` or
+`classDef` to the last `#` before its last kept `;`, with no whitespace between
+the `:` and the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps
+and the padding inside that stretch keep whether they hold whitespace, a run
+becoming one plain space so that a tab does not make the gap depend on the
+editor's tab setting, and the rest of the segment follows the ordinary rules of
+this diagram. Text that no part of the layout holds stays as written. For
+example, changing `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes
+the description text every version that counts draws (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A statement over several lines whose lines, joined with one space or with
 nothing, could change which `;` the line rule ignores keeps the text of each

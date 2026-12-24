@@ -3117,6 +3117,23 @@ function joinSegments(
   return { text, offsets }
 }
 
+/**
+ * The segment without the `;` that the printer leaves out before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`).
+ */
+function withoutDroppedSemicolons(
+  source: Source,
+  { text, offsets }: ReadableSegment,
+): ReadableSegment {
+  const kept = offsets.flatMap((offset, index) =>
+    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+  )
+  return {
+    text: kept.map((index) => text[index]).join(""),
+    offsets: kept.map((index) => offsets[index]),
+  }
+}
+
 /** The characters of a line-rule segment, with their offsets in the source. */
 interface ReadableSegment {
   readonly text: string
@@ -3653,7 +3670,9 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
  * ignores, and the same line with a space does. A line with several segments
  * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line.
+ * as a space, is such a line. The line is read as it is printed, without the
+ * `;` that is left out before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -3667,7 +3686,9 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first))
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) => withoutDroppedSemicolons(source, segment),
+    )
     decides =
       segments.length > 1 &&
       (ignoredSemicolonsIn(segments).length > 0 ||
