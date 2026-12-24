@@ -1785,7 +1785,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, and a statement",
     "flowchart TD\nB --> C\u2028%% c\n\n;\nD --> E\n",
-    "flowchart TD\n  B --> C\u2028%% c\n\n  D --> E\n",
+    "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -1825,7 +1825,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "block: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "block-beta\nA B\u2028%% c\n\n;\n",
-    "block-beta\n  A B\u2028%% c\n\n  ;\n",
+    "block-beta\n  A B\n  %% c\n\n  ;\n",
   ],
   [
     "treeview: a title, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -3255,17 +3255,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with an indented closing brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n    }\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with an empty line before its closing brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\n\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block on one line after a comment line after U+2028 inside the name of an ER entity",
@@ -3280,7 +3280,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a comment line after U+2028 and a space",
     "erDiagram\nA\u2028%% c\n {\n}\n",
-    "erDiagram\n  A\u2028%% c\n { }\n",
+    "erDiagram\n  A\u2028%% c\n {}\n",
   ],
   [
     "a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name",
@@ -3320,17 +3320,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block with spaces after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {  \n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with a tab after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\t\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar {\u2028\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { }\n",
+    "erDiagram\n  A\u2028%% c\nBar {}\n",
   ],
   [
     "an attribute block of an entity that follows another entity on the line, after a comment line after U+2028",
@@ -3350,12 +3350,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block of an entity that follows another entity on the line, after a comment line after U+2028",
     "erDiagram\nA\u2028%% c\nBar Zed {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed { }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
   ],
   [
     "an empty attribute block of an entity after a statement on its line, after a comment line after U+2028 and a space",
     "erDiagram\nX A\u2028%% c\n {\n}\n",
-    "erDiagram\n  X A\u2028%% c\n { }\n",
+    "erDiagram\n  X A\u2028%% c\n {}\n",
   ],
   [
     "an attribute and a closing brace with other indentation of an entity that follows another entity on the line, after a comment line after U+2028",
@@ -3550,27 +3550,27 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2029",
     'erDiagram\n"Z"\u2029 {\n}\n',
-    'erDiagram\n  "Z"\u2029 { }\n',
+    'erDiagram\n  "Z"\u2029 {}\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2028 in a subgraph",
     'erDiagram\nsubgraph S\n"Z"\u2028 {\n}\nend\n',
-    'erDiagram\n  subgraph S\n    "Z"\u2028 { }\n  end\n',
+    'erDiagram\n  subgraph S\n    "Z"\u2028 {}\n  end\n',
   ],
   [
     "an empty attribute block with an empty line before its closing brace after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\u2028\n}\n',
-    'erDiagram\n  "Z"\u2028 { }\n',
+    'erDiagram\n  "Z"\u2028 {}\n',
   ],
   [
     "an empty attribute block on one line after a name in quotes and U+2028",
@@ -3580,22 +3580,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines after U+2028 and class",
     "erDiagram\n\u2028class A a B {\n}\n",
-    "erDiagram\n  \u2028class A a B { }\n",
+    "erDiagram\n  \u2028class A a B {}\n",
   ],
   [
     "an empty attribute block over several lines after a semicolon that the line rule ignores and U+2028",
     'erDiagram\n"style:#x" ;\u2028 A {\n}\n',
-    'erDiagram\n  "style:#x"; \u2028 A { }\n',
+    'erDiagram\n  "style:#x"; \u2028 A {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after a semicolon that the line rule ignores",
     'erDiagram\nX "style:#x"; A {\u2028\n}\n',
-    'erDiagram\n  X "style:#x"; A { }\n',
+    'erDiagram\n  X "style:#x"; A {}\n',
   ],
   [
     "an empty attribute block with U+2028 after its opening brace after the ER entity 1 that touches a letter",
     "erDiagram\n1A {\u2028\n}\n",
-    "erDiagram\n  1A { }\n",
+    "erDiagram\n  1A {}\n",
   ],
   [
     "an attribute block over several lines after a name in quotes and U+2028",
@@ -3680,7 +3680,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "two spaces before the opening brace of an empty attribute block of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   { }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed   {}\n",
   ],
   [
     "a tab before the opening brace of an entity that follows a name that a comment line cuts",
@@ -3860,7 +3860,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines of an entity after a statement that starts with U+2028 and a comment line",
     "erDiagram\nX \u2028%% c\nA {\n}\n",
-    "erDiagram\n  X \u2028%% c\nA { }\n",
+    "erDiagram\n  X \u2028%% c\nA {}\n",
   ],
   [
     "an attribute block over several lines of an entity after the end of an ER subgraph and U+2028",
@@ -3870,7 +3870,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty attribute block over several lines of an entity after the end of an ER subgraph and U+2028",
     "erDiagram\nsubgraph S\nend\u2028A {\n}\n",
-    "erDiagram\n  subgraph S\n  end\u2028A { }\n",
+    "erDiagram\n  subgraph S\n  end\u2028A {}\n",
   ],
   [
     "an attribute block of an entity after the end of an ER subgraph and U+2028, and a comment line after U+2028 after its closing brace",
@@ -3920,7 +3920,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an ER statement attached to a class name after U+00A0, and a comment line after U+2028 and an empty attribute block over several lines",
     "erDiagram\n\u00a0class A \nX \u2028%% c\nB {\n}\n",
-    "erDiagram\n  \u00a0class A \nX \u2028%% c\nB { }\n",
+    "erDiagram\n  \u00a0class A \nX \u2028%% c\nB {}\n",
   ],
   [
     "an ER statement attached to a class name after U+2028, and a comment line after U+2028 and a statement",
@@ -7053,19 +7053,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  classDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
   ],
   [
-    "block: style-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
-    "block: style-ps-before-a-comment-and-a-directive-line-keeps-the-ps-and-lowers-the-color",
+    "block: style-ps-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2029%% c\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2029%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
-    "block: classdef-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color",
+    "block: classdef-ls-before-a-comment-and-a-directive-line-is-dropped",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n%%{x}%%\n",
-    "block-beta\n  classDef c fill:#abc\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  classDef c fill: #abc\n  %% c\n  %%{x}%%\n",
   ],
   [
     "block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped",
@@ -7073,9 +7073,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  b\n",
   ],
   [
     "block: style-ls-before-a-comment-line-a-directive-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
@@ -7093,9 +7093,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%%{x}%%\n%% d\nb\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-keeps-the-ls",
+    "block: style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n%% d\n%%{y}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n%% d\n%%{y}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n  %% d\n  %%{y}%%\n",
   ],
   [
     "block: style-ls-before-two-comment-lines-and-a-statement-keeps-the-lines",
@@ -7103,14 +7103,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%% d\nb\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%% d\n\nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%% d\n\n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n\n  b\n",
   ],
   [
-    "block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-keeps-the-ls-and-lowers-the-color",
+    "block: style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-is-dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n  \nb\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n  \n  b\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  b\n",
   ],
   [
     "block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped",
@@ -7393,19 +7393,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c fill:#f00,stroke:#ABC;;\n",
   ],
   [
-    "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028",
+    "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%% d\n%% e\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%% d\n%% e\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n  %% e\n  %%{x}%%\n",
   ],
   [
-    "a directive line after an empty line, to the end of the text, after a style statement and a U+2028",
+    "a directive line after an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\n%%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  %%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  %%{x}%%\n",
   ],
   [
-    "a directive line and an empty line, to the end of the text, after a style statement and a U+2028",
+    "a directive line and an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n%%{x}%%\n\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n%%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{x}%%\n",
   ],
   [
     "a no-break space between a color and the semicolon in a class definition that a line break joins stays as written",
@@ -8208,9 +8208,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00\u2028%% c\n%%{y}%%;\n",
   ],
   [
-    "an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case",
+    "an empty line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n\n;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n\n  ;\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  ;\n",
   ],
   [
     "a directive line and a line that holds only a semicolon after the comment line, after a style statement and a U+2028: the U+2028 stays and the color is in lower case",
@@ -8925,6 +8925,150 @@ describe("a state diagram with a semicolon that a line keeps", () => {
 
 describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * mermaid.js removes directive lines, so a comment line after U+2028 that only
+ * such lines follow goes to a line of its own (docs/compatibility.md, A comment
+ * line after U+2028 or U+2029).
+ */
+describe("a comment line that only directive lines follow", () => {
+  it.each([
+    [
+      "flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n%%{x}%%\n",
+      "flowchart LR\n  A\n  %% c\n  %%{x}%%\n",
+    ],
+    [
+      "flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n%% d\n%%{x}%%\n",
+      "flowchart LR\n  A\n  %% c\n  %% d\n  %%{x}%%\n",
+    ],
+    [
+      "class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n%%{x}%%\n",
+      "classDiagram\n  class A\n  %% c\n  %%{x}%%\n",
+    ],
+    [
+      "class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n%% d\n%%{x}%%\n",
+      "classDiagram\n  class A\n  %% c\n  %% d\n  %%{x}%%\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * A comment line after U+2028 that an empty line follows goes to a line of its
+ * own, but a header and a statement that goes on past it stay as written
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+describe("a comment line that an empty line follows", () => {
+  it.each([
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\u00a0\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\u00a0\n  D\n",
+    ],
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\u2028\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\u2028\n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n\u00a0\nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n\u00a0\n  class D\n",
+    ],
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA\nclassDef x fill:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A\n  classDef x fill:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n \nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n \n  class D\n",
+    ],
+    [
+      "class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nclassDef x fill:red\u2028%% c\n \nclass D\n",
+      "classDiagram\n  class A\n  classDef x fill:red\u2028%% c\n \n  class D\n",
+    ],
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA\nclassDef x fill:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A\n  classDef x fill:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n\t\nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n\t\n  class D\n",
+    ],
+    [
+      "class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nclassDef x fill:red\u2028%% c\n\t\nclass D\n",
+      "classDiagram\n  class A\n  classDef x fill:red\u2028%% c\n\t\n  class D\n",
+    ],
+    [
+      "flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n \t\nB\n",
+      "flowchart LR\n  A\n  %% c\n\n  B\n",
+    ],
+    [
+      "flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n\nB\n",
+      "flowchart LR\n  A\n  %% c\n\n  B\n",
+    ],
+    [
+      "class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped",
+      "classDiagram\nclass A\u2028%% c\n\nclass B\n",
+      "classDiagram\n  class A\n  %% c\n\n  class B\n",
+    ],
+    [
+      "block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
+      "block-beta\na\u2028%% c\n\nb\n",
+      "block-beta\n  a\n  %% c\n\n  b\n",
+    ],
+    [
+      "block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped",
+      "block-beta\na\u2028%% c\n%%{x}%%\n\nb\n",
+      "block-beta\n  a\n  %% c\n  %%{x}%%\n\n  b\n",
+    ],
+    [
+      "flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays",
+      "flowchart LR\nsubgraph S\u2028%% c\n\nB\nend\n",
+      "flowchart LR\n  subgraph S\u2028%% c\n\n    B\n  end\n",
+    ],
+    [
+      "flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays",
+      "flowchart LR\nA\u2028%% c\n\n-->B\n",
+      "flowchart LR\n  A\u2028%% c\n\n-->B\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })
@@ -11514,7 +11658,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: db-metadata-comment-ls",
       "kanban\n S@{}%% c\u2028   A\n",
-      "kanban\n  S@{ }%% c\u2028   A\n",
+      "kanban\n  S@{}%% c\u2028   A\n",
     ],
     [
       "kanban: shape-comment-ps",
@@ -22008,7 +22152,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ps-empty-block-gap",
     'C4Context accDescr {\u2029}\naccDescr {}Person(a,"A")',
-    'C4Context accDescr {\u2029}\n  accDescr {}Person(a, "A")\n',
+    'C4Context accDescr {}\n  accDescr {}Person(a, "A")\n',
   ],
   [
     "c4: cr-bare-and-named-values",
@@ -40264,10 +40408,10 @@ describe("a comment after the directives that end the title or the value of an a
  * Semicolons).
  */
 describe("the accDescr line of a railroad diagram, after a U+2029", () => {
-  it("keeps released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, as printed", async () => {
+  it("keeps a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, as printed", async () => {
     await expectKept(
       'railroad-abnf-beta\naccDescr: \u2029  T;\nr = "a";\n',
-      'railroad-abnf-beta\n  accDescr: \u2029  T;\n  r = "a";\n',
+      'railroad-abnf-beta\n  accDescr: T;\n  r = "a";\n',
     )
   })
 })
@@ -44001,7 +44145,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and empty lines in a C4 diagram",
       'C4Context\nPerson(a, "A") %% c\n\n\n',
-      'C4Context\n  Person(a, "A") %% c\n\n\n',
+      'C4Context\n  Person(a, "A") %% c\n',
     ],
     [
       "a final comment on a line of its own and empty lines in a C4 diagram",
@@ -44036,7 +44180,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a last line of one space after a line break in a C4 diagram",
       'C4Context\nPerson(a, "A") %% c\n \n',
-      'C4Context\n  Person(a, "A") %% c\n \n',
+      'C4Context\n  Person(a, "A") %% c\n',
     ],
     [
       "a final comment after a statement and a last line of two spaces without a line break in a kanban board",
@@ -44215,16 +44359,6 @@ const c4GapAfterCommentExamples: readonly (readonly [
   string,
   string,
 ])[] = [
-  [
-    "a comment after the brace of an accDescr block and empty lines in a C4 diagram",
-    'C4Context\naccDescr {\nD\n} %% c\n\n\nPerson(a, "A")\n',
-    'C4Context\n  accDescr {\n    D\n  } %% c\n\n\n  Person(a, "A")\n',
-  ],
-  [
-    "a comment after the brace of an accDescr block and empty lines at the end of a C4 diagram",
-    "C4Context\naccDescr {\nD\n} %% c\n\n\n",
-    "C4Context\n  accDescr {\n    D\n  } %% c\n\n\n",
-  ],
   [
     "a comment after the header and empty lines in a C4 diagram",
     'C4Context %% c\n\n\nPerson(a, "A")\n',
@@ -44629,27 +44763,27 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a final comment after a Rel and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nPerson(b, "B")\nRel(a, b, "x") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x") %% c\n',
   ],
   [
     "a final comment after a System and empty lines in a C4 diagram",
     'C4Context\nSystem(s, "S") %% c\n\n\n',
-    'C4Context\n  System(s, "S") %% c\n\n\n',
+    'C4Context\n  System(s, "S") %% c\n',
   ],
   [
     "a final comment after an UpdateElementStyle and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nUpdateElementStyle(a, "green") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, "green") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, "green") %% c\n',
   ],
   [
     "a final comment after an UpdateLayoutConfig and empty lines in a C4 diagram",
     'C4Context\nPerson(a, "A")\nUpdateLayoutConfig($c4ShapeInRow="2") %% c\n\n\n',
-    'C4Context\n  Person(a, "A")\n  UpdateLayoutConfig($c4ShapeInRow = "2") %% c\n\n\n',
+    'C4Context\n  Person(a, "A")\n  UpdateLayoutConfig($c4ShapeInRow = "2") %% c\n',
   ],
   [
     "a final comment after the brace that closes a boundary and empty lines in a C4 diagram",
     'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n\n',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n\n\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
   ],
   [
     "a comment after a title followed by empty lines and a statement in a C4 diagram",
@@ -44766,6 +44900,16 @@ const directiveAndCommentLineExamples: readonly (readonly [
     'C4Context\naccDescr: T  %%{x}%%\u00a0\nPerson(a, "A")\n',
     'C4Context\n  accDescr: T %%{x}%%\n  Person(a, "A")\n',
   ],
+  [
+    "a comment after the brace of an accDescr block and empty lines in a C4 diagram",
+    'C4Context\naccDescr {\nD\n} %% c\n\n\nPerson(a, "A")\n',
+    'C4Context\n  accDescr {\n    D\n  } %% c\n\n  Person(a, "A")\n',
+  ],
+  [
+    "a comment after the brace of an accDescr block and empty lines at the end of a C4 diagram",
+    "C4Context\naccDescr {\nD\n} %% c\n\n\n",
+    "C4Context\n  accDescr {\n    D\n  } %% c\n",
+  ],
 ]
 
 describe("the directives and comments on the lines of a kanban board, a mindmap, and a C4 diagram", () => {
@@ -44792,16 +44936,6 @@ const lastLineAfterCommentExamples: readonly (readonly [
     "a final comment after a statement, two empty lines, and a last line of two spaces in a kanban board",
     "kanban\n  S[x] %% c\n\n\n  ",
     "kanban\n  S[x] %% c\n\n\n  \n",
-  ],
-  [
-    "a final comment after a statement, an empty line, and a last line of one space in a C4 diagram",
-    'C4Context\nPerson(a, "A") %% c\n\n ',
-    'C4Context\n  Person(a, "A") %% c\n\n \n',
-  ],
-  [
-    "a final comment after the brace that closes a boundary, an empty line, and a last line of one space in a C4 diagram",
-    'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n ',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n\n \n',
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a kanban board",
@@ -44907,16 +45041,6 @@ const lastLineAfterCommentExamples: readonly (readonly [
     "a final comment after the brace of an accDescr block and a last line of one space without a line break in a C4 diagram",
     "C4Context\naccDescr {\nT\n} %% c\n ",
     "C4Context\n  accDescr {\n    T\n  } %% c\n",
-  ],
-  [
-    "a final comment after the brace of an accDescr block and a last line of one space after a line break in a C4 diagram",
-    "C4Context\naccDescr {\nT\n} %% c\n \n",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n \n",
-  ],
-  [
-    "a final comment after the brace of an accDescr block, an empty line, and a last line of one space in a C4 diagram",
-    "C4Context\naccDescr {\nT\n} %% c\n\n ",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n\n \n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of a U+2028 without a line break in a C4 diagram",
@@ -45074,6 +45198,26 @@ const lastLineLeftOutAfterCommentExamples: readonly (readonly [
     "a last line of one space after an empty line and a line break after a final comment on a line of its own in a kanban board",
     "kanban\n  S[x]\n%% c\n\n \n",
     "kanban\n  S[x]\n  %% c\n",
+  ],
+  [
+    "a final comment after a statement, an empty line, and a last line of one space in a C4 diagram",
+    'C4Context\nPerson(a, "A") %% c\n\n ',
+    'C4Context\n  Person(a, "A") %% c\n',
+  ],
+  [
+    "a final comment after the brace that closes a boundary, an empty line, and a last line of one space in a C4 diagram",
+    'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\n ',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
+  ],
+  [
+    "a final comment after the brace of an accDescr block and a last line of one space after a line break in a C4 diagram",
+    "C4Context\naccDescr {\nT\n} %% c\n \n",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
+  ],
+  [
+    "a final comment after the brace of an accDescr block, an empty line, and a last line of one space in a C4 diagram",
+    "C4Context\naccDescr {\nT\n} %% c\n\n ",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
   ],
 ]
 
