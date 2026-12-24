@@ -100,7 +100,7 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
   [
     "treemap color before a dropped semicolon and its padding",
     'treemap-beta\n"Root"\n  "A": 1:::zz\nclassDef zz color:#C0FFEE\u2028;\nclassDef zz color:#C0FFEE\u2029;\nclassDef zz color:#C0FFEE\u00a0;\nclassDef zz color:#C0FFEE\u3000;\nclassDef zz color:#C0FFEE\f;\n',
-    'treemap\n  "Root"\n    "A": 1:::zz\n  classDef zz color:#C0FFEE\u2028\n  classDef zz color:#C0FFEE\u2029\n  classDef zz color: #C0FFEE\u00a0\n  classDef zz color: #C0FFEE\u3000\n  classDef zz color: #c0ffee\n',
+    'treemap\n  "Root"\n    "A": 1:::zz\n  classDef zz color: #C0FFEE\u2028\n  classDef zz color: #C0FFEE\u2029\n  classDef zz color: #C0FFEE\u00a0\n  classDef zz color: #C0FFEE\u3000\n  classDef zz color: #c0ffee\n',
   ],
   [
     "color boundary controls",
@@ -215,6 +215,126 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
  */
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
+  [
+    "state: U+2028 and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2029, a carriage return, and a line break before a last comment line",
+    "stateDiagram-v2\n[*] --> A\u2029\r\n%% c\n",
+    "stateDiagram-v2\n  [*] --> A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, a no-break space, and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\u00a0\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, spaces, and a line break before a last comment line",
+    "stateDiagram-v2\nA \u2028  \n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and a line break before a directive and a last comment line",
+    "stateDiagram-v2\nA\u2028\n%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and an empty line before a last comment line",
+    "stateDiagram-v2\nA\u2028\n\n%% c\n",
+    "stateDiagram-v2\n  A\n\n  %% c\n",
+  ],
+  [
+    "state: U+2028 inside a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028%% d\n",
+  ],
+  [
+    "state: U+2028 at the end of a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028\n",
+  ],
+  [
+    "state: a no-break space before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u00a0%% c\n{\nA\n}\n',
+    'stateDiagram-v2\n  state "d" as X\u00a0%% c\n  {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u2028%% c\n',
+    'stateDiagram-v2\n  state "d" as X\n  %% c\n',
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text",
+    "stateDiagram-v2\nA --> B : x\u2028%% c\n",
+    "stateDiagram-v2\n  A --> B : x\n  %% c\n",
+  ],
+  [
+    "state: U+2029 before a comment line at the end of the text",
+    "stateDiagram-v2\nA : x\u2029%% c\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a directive and a comment line at the end of the text",
+    "stateDiagram-v2\nA\u2028%%{x}%%\u2028%% c\n%% d\n\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after a classDef",
+    "stateDiagram-v2\nA\nclass A c\nclassDef c fill:#F00\u2028%% c\n",
+    "stateDiagram-v2\n  A\n  class A c\n  classDef c fill: #f00\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after the header",
+    "stateDiagram-v2\u2028%% c\n",
+    "stateDiagram-v2\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a last comment line on a line that a ; keeps",
+    "stateDiagram-v2\nA;\u2028%% c\n",
+    "stateDiagram-v2\n  A;\u2028%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive over two lines follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{init: {\n}}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{init: {\n}}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that two directives and a comment follow",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%% %%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%% %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a directive line and a comment line",
+    "stateDiagram-v2\nA\u2028%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that an unclosed directive follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n%%{x\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n  %%{x\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a number-sign comment follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A : x\u2028%% c\n# d\n",
+  ],
+  [
+    "state: U+2028 before an unclosed directive and a comment line",
+    "stateDiagram-v2\nA : x\u2028%%{x\n%% c\n",
+    "stateDiagram-v2\n  A : x\u2028%%{x\n%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a statement follows",
+    "stateDiagram-v2\nA\u2028%% c\n\nC\n",
+    "stateDiagram-v2\n  A\u2028%% c\n\n  C\n",
+  ],
   [
     "ignored semicolon trailing blanks: pie/nbsp",
     'pie\naccDescr: style fill:#f00 "A":1 ;\u00a0\n',
@@ -1937,7 +2057,7 @@ const classLineSeparatorExamples: readonly (readonly [
   [
     "U+2028, a directive, and a comment after a name in backquotes",
     "classDiagram\nclass `notex`\u2028%%{x}%%%% c\n\n",
-    "classDiagram\n  class notex\n  %%{x}%%%% c\n",
+    "classDiagram\n  class notex\n  %%{x}%% %% c\n",
   ],
   [
     "U+2028, a directive, and a body with a comment after a name in backquotes",
@@ -5767,131 +5887,131 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: selected-comment-ls-kept",
     "mindmap\nRoot[x]%% style:#fill;\u2028 Child\n",
-    "mindmap\n  Root[x]%% style:#fill;\n    Child\n",
+    "mindmap\n  Root[x] %% style:#fill;\n    Child\n",
   ],
   [
     "mindmap: comment-ps-semicolon-after",
     "mindmap\nRoot[x]%% c\u2029 Child;y\n",
-    "mindmap\n  Root[x]%% c\n    Child;y\n",
+    "mindmap\n  Root[x] %% c\n    Child;y\n",
   ],
   [
     "mindmap: comment-ls-semicolon-both",
     "mindmap\nRoot[x;y]%% c;\u2028 Child;y\n",
-    "mindmap\n  Root[x;y]%% c;\n    Child;y\n",
+    "mindmap\n  Root[x;y] %% c;\n    Child;y\n",
   ],
   [
     "mindmap: icon-comment-ps-kept",
     "mindmap\nRoot\n::icon(i;j)%% c\u2029 Child;y\n",
-    "mindmap\n  Root\n  ::icon(i;j)%% c\n    Child;y\n",
+    "mindmap\n  Root\n  ::icon(i;j) %% c\n    Child;y\n",
   ],
   [
     "mindmap: selected-comment-ps-wide",
     "mindmap\n     Root[x]%% style:#fill;\u2029        Child;y\n",
-    "mindmap\n  Root[x]%% style:#fill;\n      Child;y\n",
+    "mindmap\n  Root[x] %% style:#fill;\n      Child;y\n",
   ],
   [
     "mindmap: selected-comment-ls-zero",
     "mindmap\nRoot[x]%% style:#fill;\u2028Child;y\n",
-    "mindmap\n Root[x]%% style:#fill;\n  Child;y\n",
+    "mindmap\n Root[x] %% style:#fill;\n  Child;y\n",
     { tabWidth: 0 },
   ],
   [
     "mindmap: icon-comment-ls-tabs",
     "mindmap\nRoot\n::icon(i)%% style:#fill;\u2028Child;y\n",
-    "mindmap\n\tRoot\n\t::icon(i)%% style:#fill;\n\t\tChild;y\n",
+    "mindmap\n\tRoot\n\t::icon(i) %% style:#fill;\n\t\tChild;y\n",
     { useTabs: true },
   ],
   [
     "U+2028 before a directive that starts the line",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%% C\n",
-    "mindmap\n  R[x]%% c\n   %%{init: {}}%% C\n",
+    "mindmap\n  R[x] %% c\n   %%{init: {}}%% C\n",
   ],
   [
     "U+2029 before a directive that touches the text",
     "mindmap\nR[x]%% c\u2029%%{init: {}}%%C\n",
-    "mindmap\n  R[x]%% c\n   %%{init: {}}%%C\n",
+    "mindmap\n  R[x] %% c\n   %%{init: {}}%%C\n",
   ],
   [
     "U+2028 and whitespace before and after a directive",
     "mindmap\nR[x]%% c\u2028   %%{init: {}}%%   C\n",
-    "mindmap\n  R[x]%% c\n      %%{init: {}}%%   C\n",
+    "mindmap\n  R[x] %% c\n      %%{init: {}}%%   C\n",
   ],
   [
     "U+2028 before two directives",
     "mindmap\nR[x]%% c\u2028%%{a}%% %%{b}%%  C\n",
-    "mindmap\n  R[x]%% c\n   %%{a}%% %%{b}%%  C\n",
+    "mindmap\n  R[x] %% c\n   %%{a}%% %%{b}%%  C\n",
   ],
   [
     "U+2028 before a directive and an icon",
     "mindmap\nR[x]%% c\u2028%%{x}%% ::icon(y)\n",
-    "mindmap\n  R[x]%% c\n %%{x}%% ::icon(y)\n",
+    "mindmap\n  R[x] %% c\n %%{x}%% ::icon(y)\n",
   ],
   [
     "U+2028 before a directive and a class",
     "mindmap\nR[x]%% c\u2028%%{x}%% :::cls\n",
-    "mindmap\n  R[x]%% c\n %%{x}%% :::cls\n",
+    "mindmap\n  R[x] %% c\n %%{x}%% :::cls\n",
   ],
   [
     "U+2028 before a directive in a deeper line",
     "mindmap\n  R\n    A[x]%% c\u2028%%{x}%%     B\n",
-    "mindmap\n  R\n    A[x]%% c\n %%{x}%%     B\n",
+    "mindmap\n  R\n    A[x] %% c\n %%{x}%%     B\n",
   ],
   [
     "U+2028 after a selected semicolon before a directive",
     "mindmap\nR[x]%% style:#x;\u2028%%{x}%% C\n",
-    "mindmap\n  R[x]%% style:#x;\n   %%{x}%% C\n",
+    "mindmap\n  R[x] %% style:#x;\n   %%{x}%% C\n",
   ],
   [
     "U+2028 before a directive with a tab width of 0",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%% C\n",
-    "mindmap\n R[x]%% c\n  %%{init: {}}%% C\n",
+    "mindmap\n R[x] %% c\n  %%{init: {}}%% C\n",
     { tabWidth: 0 },
   ],
   [
     "U+2028 before a directive with tabs",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%% C\n",
-    "mindmap\n\tR[x]%% c\n\t\t%%{init: {}}%% C\n",
+    "mindmap\n\tR[x] %% c\n\t\t%%{init: {}}%% C\n",
     { useTabs: true },
   ],
   [
     "U+2028 before a comment line and a directive",
     "mindmap\nR[x]%% c\u2028%% d\n%%{x}%% C\n",
-    "mindmap\n  R[x]%% c\n    %% d\n   %%{x}%% C\n",
+    "mindmap\n  R[x] %% c\n    %% d\n   %%{x}%% C\n",
   ],
   [
     "U+2028 before a comment line and an indented directive",
     "mindmap\nR[x]%% c\u2028%% d\n  %%{x}%% C\n",
-    "mindmap\n  R[x]%% c\n      %% d\n     %%{x}%% C\n",
+    "mindmap\n  R[x] %% c\n      %% d\n     %%{x}%% C\n",
   ],
   [
     "U+2028 before a directive, a comment line, and a directive",
     "mindmap\nR[x]%% c\u2028%%{a}%% %% d\n%%{x}%% C\n",
-    "mindmap\n  R[x]%% c\n    %%{a}%% %% d\n   %%{x}%% C\n",
+    "mindmap\n  R[x] %% c\n    %%{a}%% %% d\n   %%{x}%% C\n",
   ],
   [
     "U+2028 before two comment lines and a directive",
     "mindmap\nR[x]%% c\u2028%% d\n%% e\n%%{x}%% C\n",
-    "mindmap\n  R[x]%% c\n    %% d\n    %% e\n   %%{x}%% C\n",
+    "mindmap\n  R[x] %% c\n    %% d\n    %% e\n   %%{x}%% C\n",
   ],
   [
     "U+2028 and U+2029 before two directives in two lines",
     "mindmap\nR[x]%% c\u2028%%{x}%% C[z]%% e\u2029%%{y}%% D\n",
-    "mindmap\n  R[x]%% c\n   %%{x}%% C[z]%% e\n   %%{y}%% D\n",
+    "mindmap\n  R[x] %% c\n   %%{x}%% C[z] %% e\n   %%{y}%% D\n",
   ],
   [
     "U+2028 before a directive and a sibling",
     "mindmap\nR[x]%% c\u2028%%{x}%% C\n  D\n",
-    "mindmap\n  R[x]%% c\n   %%{x}%% C\n    D\n",
+    "mindmap\n  R[x] %% c\n   %%{x}%% C\n    D\n",
   ],
   [
     "U+2028 before a directive line of its own",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%%\n  C\n",
-    "mindmap\n  R[x]%% c\n    %%{init: {}}%%\n    C\n",
+    "mindmap\n  R[x] %% c\n    %%{init: {}}%%\n    C\n",
   ],
   [
     "U+2028 before an empty line",
     "mindmap\nR[x]%% c\u2028\n  C\n",
-    "mindmap\n  R[x]%% c\n\n    C\n",
+    "mindmap\n  R[x] %% c\n\n    C\n",
   ],
 ]
 
@@ -11299,7 +11419,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: comment-ls-split-count",
       "kanban\n S[x]%% c\u2028   A\n",
-      "kanban\n  S[x]%% c\u2028   A\n",
+      "kanban\n  S[x] %% c\u2028   A\n",
     ],
     [
       "kanban: comment-line-ls-taken",
@@ -11389,12 +11509,12 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: div-between-real-comments-ls-node",
       "kanban\n S[x]%% c\n%%{ }%%\u2028   A\n",
-      "kanban\n  S[x]%% c\n%%{ }%%\u2028   A\n",
+      "kanban\n  S[x] %% c\n%%{ }%%\u2028   A\n",
     ],
     [
       "kanban: div-between-real-comments-ps-node",
       "kanban\n S[x]%% c\n%%{ }%%\u2029   A\n",
-      "kanban\n  S[x]%% c\n%%{ }%%\u2029   A\n",
+      "kanban\n  S[x] %% c\n%%{ }%%\u2029   A\n",
     ],
     [
       "kanban: div-header-comment-ls-node",
@@ -11471,17 +11591,17 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: lex-icon-comment-ls",
       "kanban\n S\n ::icon(x)%% c\u2028   A\n",
-      "kanban\n  S\n  ::icon(x)%% c\u2028   A\n",
+      "kanban\n  S\n  ::icon(x) %% c\u2028   A\n",
     ],
     [
       "kanban: db-metadata-comment-ls",
       "kanban\n S@{}%% c\u2028   A\n",
-      "kanban\n  S@{}%% c\u2028   A\n",
+      "kanban\n  S@{} %% c\u2028   A\n",
     ],
     [
       "kanban: shape-comment-ps",
       "kanban\n S[x]%% c\u2029   A\n",
-      "kanban\n  S[x]%% c\u2029   A\n",
+      "kanban\n  S[x] %% c\u2029   A\n",
     ],
     [
       "kanban: common-comment-ps-swallows-suffix",
@@ -11496,62 +11616,62 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: directive-before-unicode-comment",
       "kanban\n S[x]%%{init: {}}%%%% c\u2028   A\n",
-      "kanban\n  S[x]%%{init: {}}%%%% c\u2028   A\n",
+      "kanban\n  S[x]%%{init: {}}%% %% c\u2028   A\n",
     ],
     [
       "kanban: directive-after-unicode-comment",
       "kanban\n S[x]%% c\u2029 %%{init: {}}%%  A\n",
-      "kanban\n  S[x]%% c\u2029 %%{init: {}}%%  A\n",
+      "kanban\n  S[x] %% c\u2029 %%{init: {}}%%  A\n",
     ],
     [
       "kanban: comment-ls-then-item-on-semicolon-line",
       "kanban\n S[x]%% c;\u2028 T\n",
-      "kanban\n  S[x]%% c;\u2028   T\n",
+      "kanban\n  S[x] %% c;\u2028   T\n",
     ],
     [
       "kanban: comment-ps-then-section-on-semicolon-line",
       "kanban\n S[x]%% c; \u2029T;x\n   A;b\n",
-      "kanban\n  S[x]%% c; \u2029 T;x\n    A;b\n",
+      "kanban\n  S[x] %% c; \u2029 T;x\n    A;b\n",
     ],
     [
       "kanban: semicolon-in-a-comment-with-text-after-it",
       "kanban\n S\n   A[x]%% c;\u2028    B\n",
-      "kanban\n  S\n    A[x]%% c;\u2028   B\n",
+      "kanban\n  S\n    A[x] %% c;\u2028   B\n",
     ],
     [
       "kanban: semicolon-line-comment-ps-then-directive-line",
       "kanban\n S[x]%% c;\u2029 %%{init: {}}%%  T\n",
-      "kanban\n  S[x]%% c;\u2029 %%{init: {}}%%  T\n",
+      "kanban\n  S[x] %% c;\u2029 %%{init: {}}%%  T\n",
     ],
     [
       "kanban: semicolon-line-comment-ls-then-empty-line",
       "kanban\n S[x]%% c;\u2028\n\n T\n",
-      "kanban\n  S[x]%% c;\u2028\n\n  T\n",
+      "kanban\n  S[x] %% c;\u2028\n\n  T\n",
     ],
     [
       "kanban: semicolon-line-two-comments-then-item",
       "kanban\n S[x]%% a;\u2028%% b\u2028 T\n",
-      "kanban\n  S[x]%% a;\u2028%% b\u2028 T\n",
+      "kanban\n  S[x] %% a;\u2028%% b\u2028 T\n",
     ],
     [
       "kanban: semicolon-line-comment-ls-then-semicolon-node",
       "kanban\n S[x]%% c;\u2028 T;x\n   A\n",
-      "kanban\n  S[x]%% c;\u2028   T;x\n    A\n",
+      "kanban\n  S[x] %% c;\u2028   T;x\n    A\n",
     ],
     [
       "kanban: semicolon-line-empty-data-then-comment-ls",
       "kanban\n S@{}%% c;\u2028 T\n",
-      "kanban\n  S@{}%% c;\u2028   T\n",
+      "kanban\n  S@{} %% c;\u2028   T\n",
     ],
     [
       "kanban: semicolon-line-icon-comment-ls-then-item",
       "kanban\n S\n   A\n ::icon(a;b)%% c\u2028 T\n",
-      "kanban\n  S\n    A\n    ::icon(a;b)%% c\u2028   T\n",
+      "kanban\n  S\n    A\n    ::icon(a;b) %% c\u2028   T\n",
     ],
     [
       "kanban: semicolon-line-comment-ls-between-items",
       "kanban\n S\n   A[x]%% c;\u2028   B\n   C\n",
-      "kanban\n  S\n    A[x]%% c;\u2028   B\n    C\n",
+      "kanban\n  S\n    A[x] %% c;\u2028   B\n    C\n",
     ],
     [
       "kanban: semicolon-line-crlf-trailing-whitespace",
@@ -11561,140 +11681,140 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: selected-ls-column-short",
       "kanban\n R[root]%% style:#fill;\u2028C;y\n   D\n",
-      "kanban\n  R[root]%% style:#fill;\u2028 C;y\n    D\n",
+      "kanban\n  R[root] %% style:#fill;\u2028 C;y\n    D\n",
     ],
     [
       "kanban: selected-ps-column-wide",
       "kanban\n     R[x]%% classDef:#fill;\u2029    C;y\n       D\n",
-      "kanban\n  R[x]%% classDef:#fill;\u2029 C;y\n    D\n",
+      "kanban\n  R[x] %% classDef:#fill;\u2029 C;y\n    D\n",
     ],
     [
       "kanban: selected-ls-card-short",
       "kanban\nR[x]%% style:#fill;\u2028C\n D;y\n",
-      "kanban\n  R[x]%% style:#fill;\u2028   C\n    D;y\n",
+      "kanban\n  R[x] %% style:#fill;\u2028   C\n    D;y\n",
     ],
     [
       "kanban: selected-ps-card-wide",
       "kanban\n R\n     A[x]%% style:#fill;\u2029        C;y\n   D\n",
-      "kanban\n  R\n    A[x]%% style:#fill;\u2029   C;y\n    D\n",
+      "kanban\n  R\n    A[x] %% style:#fill;\u2029   C;y\n    D\n",
     ],
     [
       "kanban: selected-icon-ls-column",
       "kanban\n R\n       ::icon(i)%% style:#fill;\u2028C;y\n   D\n",
-      "kanban\n  R\n  ::icon(i)%% style:#fill;\u2028 C;y\n    D\n",
+      "kanban\n  R\n  ::icon(i) %% style:#fill;\u2028 C;y\n    D\n",
     ],
     [
       "kanban: selected-icon-ps-card",
       "kanban\nR\n::icon(i;j)%% style:#fill;\u2029  C\n D\n",
-      "kanban\n  R\n  ::icon(i;j)%% style:#fill;\u2029   C\n    D\n",
+      "kanban\n  R\n  ::icon(i;j) %% style:#fill;\u2029   C\n    D\n",
     ],
     [
       "kanban: selected-data-ls-column",
       "kanban\n R@{ticket: Q}%% style:#fill;\u2028C;y\n   D\n",
-      "kanban\n  R@{ticket: Q}%% style:#fill;\u2028 C;y\n    D\n",
+      "kanban\n  R@{ticket: Q} %% style:#fill;\u2028 C;y\n    D\n",
     ],
     [
       "kanban: selected-data-ps-card",
       "kanban\n   R\n      A[x]@{ticket: Q}%% style:#fill;\u2029       C;y\n     D\n",
-      "kanban\n  R\n    A[x]@{ticket: Q}%% style:#fill;\u2029   C;y\n    D\n",
+      "kanban\n  R\n    A[x]@{ticket: Q} %% style:#fill;\u2029   C;y\n    D\n",
     ],
     [
       "kanban: after-shape-ls-column",
       "kanban\n   R[x]%% c\u2028  C;y\n     D\n",
-      "kanban\n  R[x]%% c\u2028 C;y\n    D\n",
+      "kanban\n  R[x] %% c\u2028 C;y\n    D\n",
     ],
     [
       "kanban: after-icon-ps-card",
       "kanban\nR\n ::icon(i)%% c\u2029 C;y\n D\n",
-      "kanban\n  R\n  ::icon(i)%% c\u2029   C;y\n    D\n",
+      "kanban\n  R\n  ::icon(i) %% c\u2029   C;y\n    D\n",
     ],
     [
       "kanban: after-data-ls-card",
       "kanban\n R@{}%% c\u2028       C;y\n   D\n",
-      "kanban\n  R@{}%% c\u2028   C;y\n    D\n",
+      "kanban\n  R@{} %% c\u2028   C;y\n    D\n",
     ],
     [
       "kanban: before-shape-ps-column",
       "kanban\n     R[x;y]%% c\u2029    C\n       D\n",
-      "kanban\n  R[x;y]%% c\u2029 C\n    D\n",
+      "kanban\n  R[x;y] %% c\u2029 C\n    D\n",
     ],
     [
       "kanban: before-data-ls-column",
       "kanban\n R@{ticket: Q}%% style:#fill;\u2028C\n   D\n",
-      "kanban\n  R@{ticket: Q}%% style:#fill;\u2028 C\n    D\n",
+      "kanban\n  R@{ticket: Q} %% style:#fill;\u2028 C\n    D\n",
     ],
     [
       "kanban: both-data-ps-column",
       "kanban\n R@{ticket: 'Q;R'}%% c;\u2029C;y\n   D\n",
-      "kanban\n  R@{ticket: 'Q;R'}%% c;\u2029 C;y\n    D\n",
+      "kanban\n  R@{ticket: 'Q;R'} %% c;\u2029 C;y\n    D\n",
     ],
     [
       "kanban: selected-column-zero",
       "kanban\n   R[x]%% style:#fill;\u2028  C;y\n     D\n",
-      "kanban\n R[x]%% style:#fill;\u2028C;y\n  D\n",
+      "kanban\n R[x] %% style:#fill;\u2028C;y\n  D\n",
       { tabWidth: 0 },
     ],
     [
       "kanban: selected-card-tabs",
       "kanban\nR[x]%% style:#fill;\u2029    C;y\n D\n",
-      "kanban\n\tR[x]%% style:#fill;\u2029\tC;y\n\t\tD\n",
+      "kanban\n\tR[x] %% style:#fill;\u2029\tC;y\n\t\tD\n",
       { useTabs: true },
     ],
     [
       "kanban: selected-column-directive",
       "kanban\n     R[x]%% style:#fill;\u2029%%{init: {}}%%    C;y\n       D\n",
-      "kanban\n  R[x]%% style:#fill;\u2029%%{init: {}}%% C;y\n    D\n",
+      "kanban\n  R[x] %% style:#fill;\u2029%%{init: {}}%% C;y\n    D\n",
     ],
     [
       "kanban: selected-before-blank-line",
       "kanban\n R[x]%% style:#fill;\u2028\n\n   C;y\n",
-      "kanban\n  R[x]%% style:#fill;\u2028\n\n    C;y\n",
+      "kanban\n  R[x] %% style:#fill;\u2028\n\n    C;y\n",
     ],
     [
       "kanban: selected-terminal-separator",
       "kanban\n R[x]%% style:#fill;\u2029",
-      "kanban\n  R[x]%% style:#fill;\u2029\n",
+      "kanban\n  R[x] %% style:#fill;\u2029\n",
     ],
     [
       "kanban: comment-line-then-directive-item",
       "kanban\nS[x]%% c\u2028%% d\n%%{x}%% C\n  D\n",
-      "kanban\n  S[x]%% c\u2028%% d\n  %%{x}%% C\n    D\n",
+      "kanban\n  S[x] %% c\u2028%% d\n  %%{x}%% C\n    D\n",
     ],
     [
       "kanban: comment-line-then-indented-directive-item",
       "kanban\nS[x]%% c\u2028%% d\n  %%{x}%% C\n  D\n",
-      "kanban\n  S[x]%% c\u2028%% d\n  %%{x}%% C\n    D\n",
+      "kanban\n  S[x] %% c\u2028%% d\n  %%{x}%% C\n    D\n",
     ],
     [
       "kanban: directive-and-comment-line-then-item",
       "kanban\nS[x]%% c\u2028%%{init: {}}%% %% d\n  C\n  D\n",
-      "kanban\n  S[x]%% c\u2028%%{init: {}}%% %% d\n   C\n    D\n",
+      "kanban\n  S[x] %% c\u2028%%{init: {}}%% %% d\n   C\n    D\n",
     ],
     [
       "kanban: directive-comment-line-directive-item",
       "kanban\nS[x]%% c\u2028%%{a}%% %% d\n%%{x}%% C\n  D\n",
-      "kanban\n  S[x]%% c\u2028%%{a}%% %% d\n  %%{x}%% C\n    D\n",
+      "kanban\n  S[x] %% c\u2028%%{a}%% %% d\n  %%{x}%% C\n    D\n",
     ],
     [
       "kanban: selected-comment-line-then-directive-item",
       "kanban\nS[x]%% style:#x;\u2028%% d\n%%{x}%% C\n  D\n",
-      "kanban\n  S[x]%% style:#x;\u2028%% d\n  %%{x}%% C\n    D\n",
+      "kanban\n  S[x] %% style:#x;\u2028%% d\n  %%{x}%% C\n    D\n",
     ],
     [
       "kanban: comment-line-then-directive-section",
       "kanban\n  S[x]%% c\u2028%% d\n%%{x}%% C\n",
-      "kanban\n  S[x]%% c\u2028%% d\n%%{x}%% C\n",
+      "kanban\n  S[x] %% c\u2028%% d\n%%{x}%% C\n",
     ],
     [
       "kanban: comment-line-then-directive-section-tabs",
       "kanban\n  S[x]%% c\u2028%% d\n%%{x}%% C\n",
-      "kanban\n\tS[x]%% c\u2028%% d\n%%{x}%%C\n",
+      "kanban\n\tS[x] %% c\u2028%% d\n%%{x}%%C\n",
       { useTabs: true },
     ],
     [
       "kanban: comment-line-then-directive-section-zero",
       "kanban\n  S[x]%% c\u2028%% d\n%%{x}%% C\n",
-      "kanban\n S[x]%% c\u2028%% d\n%%{x}%%C\n",
+      "kanban\n S[x] %% c\u2028%% d\n%%{x}%%C\n",
       { tabWidth: 0 },
     ],
     [
@@ -12017,8 +12137,10 @@ describe("each whitespace character that is no space or tab after a directive th
   })
 
   it("a comment that touches the directive that follows a shape of a mindmap node", async () => {
-    const text = "mindmap\n  root\n    a[t] %%{x}%%%% c\n"
-    await expectKept(text, text)
+    await expectKept(
+      "mindmap\n  root\n    a[t] %%{x}%%%% c\n",
+      "mindmap\n  root\n    a[t] %%{x}%% %% c\n",
+    )
   })
 
   it("a whitespace character that is no space or tab after the directive of a kanban class line", async () => {
@@ -40284,27 +40406,27 @@ describe("style semicolons", () => {
     [
       "treemap style terminators kept after U+2028 and U+2029 before comments",
       'treemap\nclassDef aa fill:coral\u2028;\n%% c\n"x": 1\nclassDef bb fill:coral\u2029;\n%% d\n"y": 2\n',
-      'treemap\n  classDef aa fill:coral\u2028;\n  %% c\n  "x": 1\n  classDef bb fill:coral\u2029;\n  %% d\n  "y": 2\n',
+      'treemap\n  classDef aa fill: coral\u2028;\n  %% c\n  "x": 1\n  classDef bb fill: coral\u2029;\n  %% d\n  "y": 2\n',
     ],
     [
       "treemap style terminators dropped and U+2028 and U+2029 kept before statements",
       'treemap\nclassDef aa fill:coral\u2028;\n"x": 1\nclassDef bb fill:coral\u2029;\n"y": 2\n',
-      'treemap\n  classDef aa fill:coral\u2028\n  "x": 1\n  classDef bb fill:coral\u2029\n  "y": 2\n',
+      'treemap\n  classDef aa fill: coral\u2028\n  "x": 1\n  classDef bb fill: coral\u2029\n  "y": 2\n',
     ],
     [
       "treemap whitespace after U+2028 and U+2029 keeps the terminator before comments",
       'treemap\nclassDef aa fill:coral\u2028\u00a0;\n%% c\n"x": 1\nclassDef bb fill:coral\u2029\u00a0\u2028 ;\n%% d\n"y": 2\nclassDef cc fill:red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n%% e\n"z": 3\n',
-      'treemap\n  classDef aa fill:coral\u2028\u00a0;\n  %% c\n  "x": 1\n  classDef bb fill:coral\u2029\u00a0\u2028 ;\n  %% d\n  "y": 2\n  classDef cc fill:red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n  %% e\n  "z": 3\n',
+      'treemap\n  classDef aa fill: coral\u2028\u00a0;\n  %% c\n  "x": 1\n  classDef bb fill: coral\u2029\u00a0\u2028 ;\n  %% d\n  "y": 2\n  classDef cc fill: red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n  %% e\n  "z": 3\n',
     ],
     [
       "treemap a comment line at the end of the text keeps the terminator after whitespace that is no space or tab",
       "treemap\nclassDef aa fill:red\u2028\u00a0;\n%% c\nclassDef bb fill:red\u2028\u2028;\n%% d\n",
-      "treemap\n  classDef aa fill:red\u2028\u00a0;\n  %% c\n  classDef bb fill:red\u2028\u2028;\n  %% d\n",
+      "treemap\n  classDef aa fill: red\u2028\u00a0;\n  %% c\n  classDef bb fill: red\u2028\u2028;\n  %% d\n",
     ],
     [
       "treemap spaces and tabs after U+2028 or U+2029 go with the dropped terminator",
       'treemap\nclassDef aa fill:red\u2028 ;\n"x": 1\nclassDef bb fill:red\u2028\t;\n"y": 2\nclassDef cc fill:red\u2029 ;\n',
-      'treemap\n  classDef aa fill:red\u2028\n  "x": 1\n  classDef bb fill:red\u2028\n  "y": 2\n  classDef cc fill:red\u2029\n',
+      'treemap\n  classDef aa fill: red\u2028\n  "x": 1\n  classDef bb fill: red\u2028\n  "y": 2\n  classDef cc fill: red\u2029\n',
     ],
     [
       "ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab",
@@ -40339,7 +40461,7 @@ describe("style semicolons", () => {
     [
       "treemap directive and comment lines after a style terminator that follows U+2028",
       'treemap\nclassDef aa fill:coral\u2028;\n%%{init: {}}%%\n%% c\n"x": 1\n',
-      'treemap\n  classDef aa fill:coral\u2028;\n%%{init: {}}%%\n  %% c\n  "x": 1\n',
+      'treemap\n  classDef aa fill: coral\u2028;\n%%{init: {}}%%\n  %% c\n  "x": 1\n',
     ],
     [
       "treemap style terminators dropped and whitespace that CSS does not read kept",
@@ -40749,22 +40871,22 @@ describe("style semicolons", () => {
     [
       "treemap classDef: two separators before a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028\u2029 %% d;\n",
-      "treemap\n  classDef zz color:red\u2028\u2029 %% d;\n",
+      "treemap\n  classDef zz color: red\u2028\u2029 %% d;\n",
     ],
     [
       "treemap classDef: three spaces between a U+2028 and a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028   %% d;\n",
-      "treemap\n  classDef zz color:red\u2028   %% d;\n",
+      "treemap\n  classDef zz color: red\u2028   %% d;\n",
     ],
     [
       "treemap classDef: a tab between a U+2028 and a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028\t%% d;\n",
-      "treemap\n  classDef zz color:red\u2028\t%% d;\n",
+      "treemap\n  classDef zz color: red\u2028\t%% d;\n",
     ],
     [
       "treemap classDef two styles: two separators before a comment that ends in a semicolon",
       "treemap\nclassDef zz fill:red , color:blue\u2028\u2029 %% d;\n",
-      "treemap\n  classDef zz fill:red , color:blue\u2028\u2029 %% d;\n",
+      "treemap\n  classDef zz fill: red, color: blue\u2028\u2029 %% d;\n",
     ],
     [
       "treemap classDef without a style: two separators before a comment that ends in a semicolon",
@@ -42129,7 +42251,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "requirement: a hash comment line, U+2028, a directive touching a comment",
     "requirementDiagram\n# c \u2028 %%{x}%%%% c\n\nrequirement r {\n}\n",
-    "requirementDiagram\n  # c\n  %%{x}%%%% c\n\n  requirement r {\n  }\n",
+    "requirementDiagram\n  # c\n  %%{x}%% %% c\n\n  requirement r {\n  }\n",
   ],
   [
     "requirement: a hash comment line, U+2029, a directive, two spaces, and a comment",
@@ -42234,7 +42356,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "state: a hash comment line, U+2028, a directive touching a comment",
     "stateDiagram-v2\n# c \u2028 %%{x}%%%% c\n\n[*] --> A\n",
-    "stateDiagram-v2\n  # c\n  %%{x}%%%% c\n\n  [*] --> A\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n\n  [*] --> A\n",
   ],
   [
     "state: a hash comment line, U+2028, a directive, a tab, and a comment",
@@ -42249,7 +42371,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "timeline: a hash comment line, U+2028, a directive touching a comment",
     "timeline\n# c \u2028 %%{x}%%%% c\n\ntitle T\n",
-    "timeline\n  # c\n  %%{x}%%%% c\n\n  title T\n",
+    "timeline\n  # c\n  %%{x}%% %% c\n\n  title T\n",
   ],
   [
     "timeline: a percent comment line, U+2028, a directive, a tab, and a comment",
@@ -45141,8 +45263,8 @@ function directivesWithGapsAndAComment(gaps: readonly string[]): string {
 /**
  * The header line of an ishikawa diagram with directives, the given gaps, and a
  * comment stays as written where a gap holds a U+2028 or a U+2029, the other
- * gaps included, and prints each gap that is not empty as one space otherwise
- * (docs/ishikawa.md, Standalone directives).
+ * gaps included, and prints each gap that is not empty, and the gap before the
+ * comment, as one space otherwise (docs/ishikawa.md, Standalone directives).
  */
 async function expectMixedGapsOnTheHeaderLine(
   gaps: readonly string[],
@@ -45150,7 +45272,11 @@ async function expectMixedGapsOnTheHeaderLine(
   const written = directivesWithGapsAndAComment(gaps)
   const printed = gaps.some((gap) => gap === "\u2028" || gap === "\u2029")
     ? written
-    : directivesWithGapsAndAComment(gaps.map((gap) => (gap === "" ? "" : " ")))
+    : directivesWithGapsAndAComment(
+        gaps.map((gap, index) =>
+          gap === "" && index < gaps.length - 1 ? "" : " ",
+        ),
+      )
   await expectKept(
     `ishikawa ${written}\n  R\n    A\n`,
     `ishikawa ${printed}\n  R\n    A\n`,
@@ -45192,7 +45318,7 @@ describe("the whitespace between a directive and the comment on a line of a dire
       }
       await expectKept(
         before.replace("{line}", "%%{x}%%%% c  d"),
-        after.replace("{line}", "%%{x}%%%% c  d"),
+        after.replace("{line}", "%%{x}%% %% c  d"),
       )
     }
   })
@@ -48121,13 +48247,13 @@ describe("the exceptions to the rule for a line that a comment line after a line
   it("a mindmap puts a comment line after U+2028 that ends a comment after a node on a line of its own", async () => {
     await expectKept(
       "mindmap\nR[x]%% c\u2028%% d\n   C\n",
-      "mindmap\n  R[x]%% c\n      %% d\n      C\n",
+      "mindmap\n  R[x] %% c\n      %% d\n      C\n",
     )
   })
   it("a mindmap puts a comment line after U+2029 that ends a comment after a node on a line of its own", async () => {
     await expectKept(
       "mindmap\nR[x]%% c\u2029%% d\n   C\n",
-      "mindmap\n  R[x]%% c\n      %% d\n      C\n",
+      "mindmap\n  R[x] %% c\n      %% d\n      C\n",
     )
   })
   it("a mindmap keeps a line that a comment line after U+2029 joins where the separator ends no diagram comment", async () => {
@@ -48248,7 +48374,7 @@ describe("title and composite-head boundaries beside hidden forms", () => {
     [
       "C4 title: two U+2028 before a directive and a touching comment at the end",
       "C4Context\ntitle \u2028\u2028 %%{x}%%%% c\n",
-      "C4Context\n  title \u2028\n  %%{x}%%%% c\n",
+      "C4Context\n  title \u2028\n  %%{x}%% %% c\n",
     ],
     [
       "Gantt title: two U+2028 before a directive and a touching comment at the end",

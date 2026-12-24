@@ -824,7 +824,7 @@ function holdsSemicolonOnLine(text: string, offset: number): boolean {
 
 /**
  * Where the text that the lexer reads ends: after the last character that is no
- * whitespace and lies in none of the `regions` that mermaid.js removes, and, with
+ * whitespace and lies in none of the `regions` that are not read, and, with
  * `skipsSemicolons`, no `;`.
  */
 function findReadEnd(
@@ -874,7 +874,9 @@ function findNodeRanges(
  * A comment line goes to a line of its own past such lines only in a block
  * diagram, and in a flowchart or a class diagram after a line that ends with no
  * literal, and never after a line that holds a `;` (docs/block.md, Line
- * separators). Elsewhere the line and what follows it stay as written.
+ * separators). In a state diagram the directive lines are never text
+ * (docs/state.md, Line separators). Elsewhere the line and what follows it stay
+ * as written.
  */
 function keepsDirectiveLines(
   text: string,
@@ -882,6 +884,7 @@ function keepsDirectiveLines(
   literalRanges: readonly Range[],
   regionStart: number,
 ): boolean {
+  if (root.body.type === "StateDiagram") return false
   let index = findFirstIndex(
     root.tokens,
     (candidate) => candidate.range[0] >= regionStart,

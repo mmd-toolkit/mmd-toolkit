@@ -19,6 +19,10 @@ import type { TextSlots } from "./text-runs.ts"
 export const textSlots: TextSlots = {
   // er
   ErAttribute: ["dataType"],
+  // gitGraph
+  GitgraphTagOption: ["value"],
+  // cynefin
+  CynefinTransitionStatement: ["label"],
   // sequence
   SequenceBoxStatement: ["text"],
   SequenceText: ["value"],
